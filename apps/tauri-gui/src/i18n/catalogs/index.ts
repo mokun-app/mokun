@@ -51,6 +51,7 @@ import { talk } from "./sections/talk.js";
 import { speech } from "./sections/speech.js";
 import { restoredGrants } from "./sections/restored-grants.js";
 import { changesReview } from "./sections/changes-review.js";
+import { textSearch } from "./sections/text-search.js";
 import { keptWorktrees } from "./sections/kept-worktrees.js";
 
 export type { UiCatalog } from "./section.js";
@@ -111,7 +112,8 @@ const SECTIONS = {
   speech,
   restoredGrants,
   keptWorktrees,
-  changesReview
+  changesReview,
+  textSearch
 } as const;
 
 type Sections = typeof SECTIONS;

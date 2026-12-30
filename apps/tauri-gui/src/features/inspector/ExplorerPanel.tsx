@@ -34,6 +34,13 @@ import {
   useExplorerSearch,
   type SearchFiles
 } from "./ExplorerSearchResults.js";
+import {
+  ExplorerSearchScopePicker,
+  ExplorerTextResults,
+  useWorkspaceTextSearch,
+  type ExplorerSearchScope,
+  type SearchText
+} from "./ExplorerTextResults.js";
 import { ExplorerDeleteDialog } from "./ExplorerDeleteDialog.js";
 import { explorerStatus, explorerStatusCopy } from "./explorer-status.js";
 import { ExplorerTreeView } from "./ExplorerTreeView.js";
@@ -66,12 +73,15 @@ export interface ExplorerPanelProps {
   listDir: ListDir;
   /** Runtime fuzzy file search (`searchWorkspaceFiles`). */
   searchFiles: SearchFiles;
+  /** Runtime search in the files' text (`searchWorkspaceText`). */
+  searchText?: SearchText | undefined;
   /** Porcelain status by workspace-relative path (from the git plane). */
   gitStatus: Readonly<Record<string, string>>;
   /** Present: `workspaceRoot` is the chat's working folder, not the code workspace. */
   folder?: ExplorerFolderProfile | undefined;
   /** Opens a file in the editor; `pinned: false` = preview tab. */
-  onOpenFile?: ((path: string, options: { pinned: boolean }) => void) | undefined;
+  onOpenFile?:
+    ((path: string, options: { pinned: boolean; reveal?: { line: number } }) => void) | undefined;
   /** Opens an absolute path with the OS default app (Rust containment-validated). */
   onOpenExternal?: ((absolutePath: string) => void) | undefined;
   /** Reveals an absolute path in the OS file manager (Rust containment-validated). */
@@ -100,6 +110,7 @@ export function ExplorerPanel({
   workspaceRoot,
   listDir,
   searchFiles,
+  searchText,
   gitStatus,
   folder,
   onOpenFile,
@@ -133,7 +144,11 @@ export function ExplorerPanel({
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [treeFocus, setTreeFocus] = useState(0);
   const [resultsFocus, setResultsFocus] = useState(0);
-  const search = useExplorerSearch(filter, searchFiles, filesRevision);
+  const [scope, setScope] = useState<ExplorerSearchScope>("names");
+  const inContents = scope === "contents";
+  const query = filter.trim();
+  const search = useExplorerSearch(inContents ? "" : query, searchFiles, filesRevision);
+  const text = useWorkspaceTextSearch(inContents ? query : "", searchText, filesRevision);
   const filterInputId = "explorer-filter";
 
   const clearFilter = useCallback(() => setFilter(""), []);
@@ -172,10 +187,9 @@ export function ExplorerPanel({
     ops.startCreate(kind, dir);
   };
 
-  const query = filter.trim();
   const status = explorerStatus({
     hasRoot: Boolean(workspaceRoot),
-    query,
+    query: inContents ? "" : query,
     results: search.results,
     searchFailed: search.failed,
     root: tree.cache.get("")
@@ -198,6 +212,7 @@ export function ExplorerPanel({
       <ExplorerFilterField
         mode={mode}
         id={filterInputId}
+        prompt={uiText(inContents ? "textSearch.prompt" : "inspector.files.filter")}
         value={filter}
         onChange={setFilter}
         onKeyDown={(event) => {
@@ -214,6 +229,9 @@ export function ExplorerPanel({
           }
         }}
       />
+      {searchText ? (
+        <ExplorerSearchScopePicker mode={mode} scope={scope} onChange={setScope} />
+      ) : null}
       <Divider mode={mode} strength="section" />
       {ops.error ? (
         <ExplorerNotice mode={mode} tone="danger" onDismiss={ops.dismissError}>
@@ -223,6 +241,12 @@ export function ExplorerPanel({
 
       {statusCopy ? (
         <EmptyState mode={mode} {...statusCopy} />
+      ) : inContents && query.length > 0 ? (
+        <ExplorerTextResults
+          mode={mode}
+          found={text}
+          onOpen={(path, line) => onOpenFile?.(path, { pinned: true, reveal: { line } })}
+        />
       ) : query.length > 0 ? (
         <ExplorerSearchResults
           mode={mode}

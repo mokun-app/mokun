@@ -345,3 +345,42 @@ describe("ExplorerPanel", () => {
     expect(active.getAttribute("aria-selected")).toBe("true");
   });
 });
+
+describe("search in file contents", () => {
+  const color = {
+    path: "src/lib/color.ts",
+    matches: [{ line: 12, text: "blend(a, b)", positions: [0, 1, 2, 3, 4] }]
+  };
+
+  it("lists the matching lines by file and opens the file at the line", async () => {
+    const searchText = vi.fn(async () => ({ files: [color], matchCount: 1, truncated: false }));
+    const { props } = renderExplorer({ searchText });
+    fireEvent.change(screen.getByLabelText("Filter files"), { target: { value: " blend " } });
+    fireEvent.click(screen.getByRole("radio", { name: "File contents" }));
+    expect(await screen.findByText("1 match in 1 file")).toBeDefined();
+    expect(searchText).toHaveBeenCalledWith("blend");
+    fireEvent.click(screen.getByRole("button", { name: "color.ts, line 12: blend(a, b)" }));
+    expect(props.onOpenFile).toHaveBeenCalledWith("src/lib/color.ts", {
+      pinned: true,
+      reveal: { line: 12 }
+    });
+  });
+
+  it("says that more lines match, that none do, and why a search failed", async () => {
+    const searchText = vi
+      .fn()
+      .mockResolvedValueOnce({ files: [color], matchCount: 500, truncated: true })
+      .mockResolvedValueOnce({ files: [], matchCount: 0, truncated: false })
+      .mockRejectedValueOnce(new Error("the folder is gone"));
+    renderExplorer({ searchText });
+    const type = (value: string) =>
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+    type("b");
+    fireEvent.click(screen.getByRole("radio", { name: "File contents" }));
+    expect(await screen.findByText("The first 500 matches, in 1 file")).toBeDefined();
+    type("bz");
+    expect(await screen.findByText("No matches")).toBeDefined();
+    type("bzz");
+    expect(await screen.findByText("the folder is gone")).toBeDefined();
+  });
+});

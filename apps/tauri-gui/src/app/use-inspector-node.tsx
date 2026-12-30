@@ -257,6 +257,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
               workspaceRoot={workspaceRoot}
               listDir={editorFileIO.listDir}
               searchFiles={editorFileIO.searchFiles}
+              searchText={editorFileIO.searchText}
               fileOperation={editorFileIO.fileOperation}
               onUndoOperation={actions.undoOperation}
               filesRevision={workspaceFilesRevision}

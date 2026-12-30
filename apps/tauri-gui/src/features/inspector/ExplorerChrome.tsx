@@ -185,12 +185,14 @@ export function WorkingFolderHeader({
 export function ExplorerFilterField({
   mode,
   id,
+  prompt,
   value,
   onChange,
   onKeyDown
 }: {
   mode: ThemeMode;
   id: string;
+  prompt: string;
   value: string;
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
@@ -202,8 +204,8 @@ export function ExplorerFilterField({
         mode={mode}
         fluid
         id={id}
-        aria-label={uiText("inspector.files.filter")}
-        placeholder={uiText("inspector.files.filter")}
+        aria-label={prompt}
+        placeholder={prompt}
         value={value}
         spellCheck={false}
         onChange={(event) => onChange(event.target.value)}

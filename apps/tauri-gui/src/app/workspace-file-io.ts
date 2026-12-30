@@ -8,6 +8,7 @@
 
 import type { ChatStore } from "../application/chat-store.js";
 import { isRecord } from "../domain/is-record.js";
+import { readTextMatches, type WorkspaceTextMatches } from "../domain/workspace-text-search.js";
 import { readWorkingFolderStatus, type WorkingFolderStatus } from "../domain/working-folder.js";
 import { uiText } from "../i18n/ui-text.js";
 
@@ -75,6 +76,8 @@ export interface WorkspaceFileIO {
     force?: boolean
   ): Promise<WorkspaceWriteOutcome>;
   searchFiles(query: string, limit?: number): Promise<WorkspaceSearchHit[]>;
+  /** The lines of the files that hold `query`. */
+  searchText(query: string): Promise<WorkspaceTextMatches>;
   fileOperation(
     op: WorkspaceFileOp,
     path: string,
@@ -243,6 +246,15 @@ export function createWorkspaceFileIO(
             ]
           : []
       );
+    },
+
+    async searchText(query) {
+      const outcome = await store.executeRaw("searchWorkspaceText", { query, ...rootParam });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (!isRecord(result) || result.success !== true) {
+        throw new Error(failure(outcome, result, uiText("app.errors.search")));
+      }
+      return readTextMatches(result);
     },
 
     async fileOperation(op, path, extra) {

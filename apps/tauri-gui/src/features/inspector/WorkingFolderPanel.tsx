@@ -130,6 +130,7 @@ export function WorkingFolderPanel({
       workspaceRoot={status.root}
       listDir={io.listDir}
       searchFiles={io.searchFiles}
+      searchText={io.searchText}
       gitStatus={NO_GIT}
       folder={profile}
       filesRevision={filesRevision}
