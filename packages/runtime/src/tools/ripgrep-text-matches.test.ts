@@ -54,6 +54,14 @@ describe("findTextMatches", () => {
     expect(marked(match!)).toEqual(["needle"]);
   });
 
+  it("starts a line shortly before a match that stands far in", async () => {
+    file("tint.ts", `  const shade = blend(base, overlay, 0.35) + needle(1);\n`);
+    const [match] = (await findTextMatches(root, "needle", { limit: 5 })).files[0]!.matches;
+    expect(match!.ranges[0]![0]).toBeLessThan(20);
+    expect(match!.text.endsWith("needle(1);")).toBe(true);
+    expect(marked(match!)).toEqual(["needle"]);
+  });
+
   it("leaves out credentials, dependencies and build output", async () => {
     file(".env", "TOKEN=needle\n");
     file("node_modules/pkg/index.js", "needle\n");

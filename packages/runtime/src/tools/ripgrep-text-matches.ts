@@ -34,7 +34,7 @@ const RG = resolveTool("rg");
 export interface TextMatchLine {
   /** 1-based line of the file. */
   line: number;
-  /** The line without its indentation, cut around the first match when it is long. */
+  /** The line without its indentation, cut to start shortly before the first match. */
   text: string;
   /** Matched stretches of `text` as `[start, end)` in UTF-16 units. */
   ranges: Array<[number, number]>;
@@ -60,16 +60,15 @@ export interface TextMatches {
 const MAX_LINES_PER_FILE = 100;
 /** Characters of a shown line. @provenance design */
 const MAX_LINE_CHARS = 240;
-/** Characters kept before the first match of a cut line. @provenance design */
-const LEAD_CHARS = 40;
+/** Characters before the first match: a match further in would end up outside a narrow list. @provenance design */
+const LEAD_CHARS = 16;
 
 /** Cuts a line to what a list row can show and moves the ranges along. */
 function shownLine(raw: string, ranges: Array<[number, number]>): Omit<TextMatchLine, "line"> {
   const line = trimTrailing(raw, "\r\n");
   const first = ranges[0]?.[0] ?? 0;
   const indent = Math.min(line.length - line.trimStart().length, first);
-  const wanted =
-    line.length - indent > MAX_LINE_CHARS ? Math.max(indent, first - LEAD_CHARS) : indent;
+  const wanted = Math.max(indent, first - LEAD_CHARS);
   const start = wanted === 0 ? 0 : graphemeCutIndex(line, wanted);
   const rest = line.slice(start);
   const kept = rest.slice(0, graphemeCutIndex(rest, MAX_LINE_CHARS));
