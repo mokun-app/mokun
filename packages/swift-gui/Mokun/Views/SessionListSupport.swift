@@ -94,20 +94,23 @@ struct SessionListRow: View {
             if isRenaming {
                 renameField
             } else {
-                Button(action: onTap) { line }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(displayTitle)
-                    .accessibilityValue(accessibilityValue)
-                    .help(tooltip)
-                    .accessibilityHint("Open chat")
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                HStack(spacing: 0) {
+                    Button(action: onTap) { line }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(displayTitle)
+                        .accessibilityValue(accessibilityValue)
+                        .help(tooltip)
+                        .accessibilityHint("Open chat")
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    if isHovered { actionsButton }
+                }
                     .background(SidebarRowBackground(
                         cornerRadius: SessionListMetrics.rowCornerRadius,
                         isSelected: isSelected,
                         hoverFill: isHovered ? MokunTheme.panelBackground.opacity(MokunOpacity.strong) : .clear
                     ))
                     .onHover { hovering in withAnimation(MokunMotion.quick) { isHovered = hovering } }
-                    .mokunContextMenu { contextMenu }
+                    .mokunContextMenu { actionsMenu }
             }
         }
     }
@@ -238,56 +241,6 @@ struct SessionListRow: View {
         }
         .padding(.horizontal, 8)
         .mokunFocusOnAppear { renameFocused = true }
-    }
-
-    @ViewBuilder
-    private var contextMenu: some View {
-        Button {
-            onRenameStart()
-        } label: {
-            Label("Rename", mokunSymbol: MokunSymbol.edit)
-        }
-
-        if let onTogglePin {
-            Button(action: onTogglePin) {
-                Label(session.isPinned ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: session.isPinned ? "pin.slash" : "pin")
-            }
-        }
-
-        if let onToggleArchive {
-            Button(action: onToggleArchive) {
-                Label("Archive", systemImage: "archivebox")
-            }
-        }
-
-        if let onMoveToProject {
-            Button(action: onMoveToProject) {
-                Label("Move to project…", systemImage: "folder")
-            }
-        }
-
-        if let onMakeAgent {
-            Button(action: onMakeAgent) {
-                Label("Make an automation from this chat", systemImage: "bolt")
-            }
-        }
-
-        if let onDiscardWorktree, SessionWorktreeDiscardPolicy.isOffered(for: session) {
-            let busy = SessionWorktreeDiscardPolicy.isBusy(status)
-            Button(action: onDiscardWorktree) {
-                Label("Discard worktree", systemImage: "folder.badge.minus")
-            }
-            .disabled(busy)
-            .help(busy ? SessionWorktreeDiscardPolicy.runningText : "")
-        }
-
-        Divider()
-
-        Button(role: .destructive) {
-            onDelete()
-        } label: {
-            Label("Delete", systemImage: "trash")
-        }
     }
 }
 

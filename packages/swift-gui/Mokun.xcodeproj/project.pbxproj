@@ -54,6 +54,7 @@
 		KEEBC9F121E949E856BD3CEC /* ChatDeleteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = KEEPC9F121E949E856BD3CEC /* ChatDeleteSheet.swift */; };
 		566A0C9907FC03E42FA14C3D /* ChatProjectTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8705F941A9877F9E34BE97 /* ChatProjectTreeView.swift */; };
 		C9FAD2994CCCC66681988CC1 /* ProjectTreeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE53AE5777ADDD50F0E0DA41 /* ProjectTreeRow.swift */; };
+		B9DD672580B560DC0A01172E /* SessionListRowMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9DD672580B560DC0A01172E /* SessionListRowMenu.swift */; };
 		C0FDE33BE74C1EFBC5016EE3 /* PointerDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A497FEA5B297A33155137A34 /* PointerDrag.swift */; };
 		F46AA21371B20FEA1742439C /* ProjectTreeReorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEDA606476B2E2EA6E36450 /* ProjectTreeReorder.swift */; };
 		8F031610E44EB3F03D431B82 /* ProjectHomeRunsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8764D8D7881DFCF66642900 /* ProjectHomeRunsRow.swift */; };
@@ -1382,6 +1383,7 @@
 		KEEPC9F121E949E856BD3CEC /* ChatDeleteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDeleteSheet.swift; sourceTree = "<group>"; };
 		FE8705F941A9877F9E34BE97 /* ChatProjectTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectTreeView.swift; sourceTree = "<group>"; };
 		BE53AE5777ADDD50F0E0DA41 /* ProjectTreeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTreeRow.swift; sourceTree = "<group>"; };
+		F9DD672580B560DC0A01172E /* SessionListRowMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListRowMenu.swift; sourceTree = "<group>"; };
 		A497FEA5B297A33155137A34 /* PointerDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointerDrag.swift; sourceTree = "<group>"; };
 		0CEDA606476B2E2EA6E36450 /* ProjectTreeReorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTreeReorder.swift; sourceTree = "<group>"; };
 		D8764D8D7881DFCF66642900 /* ProjectHomeRunsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHomeRunsRow.swift; sourceTree = "<group>"; };
@@ -3004,6 +3006,7 @@
 				KEEPC9F121E949E856BD3CEC /* ChatDeleteSheet.swift */,
 				FE8705F941A9877F9E34BE97 /* ChatProjectTreeView.swift */,
 				BE53AE5777ADDD50F0E0DA41 /* ProjectTreeRow.swift */,
+				F9DD672580B560DC0A01172E /* SessionListRowMenu.swift */,
 				A497FEA5B297A33155137A34 /* PointerDrag.swift */,
 				0CEDA606476B2E2EA6E36450 /* ProjectTreeReorder.swift */,
 				D8764D8D7881DFCF66642900 /* ProjectHomeRunsRow.swift */,
@@ -4783,6 +4786,7 @@
 				KEEBC9F121E949E856BD3CEC /* ChatDeleteSheet.swift in Sources */,
 				566A0C9907FC03E42FA14C3D /* ChatProjectTreeView.swift in Sources */,
 				C9FAD2994CCCC66681988CC1 /* ProjectTreeRow.swift in Sources */,
+				B9DD672580B560DC0A01172E /* SessionListRowMenu.swift in Sources */,
 				C0FDE33BE74C1EFBC5016EE3 /* PointerDrag.swift in Sources */,
 				F46AA21371B20FEA1742439C /* ProjectTreeReorder.swift in Sources */,
 				8F031610E44EB3F03D431B82 /* ProjectHomeRunsRow.swift in Sources */,

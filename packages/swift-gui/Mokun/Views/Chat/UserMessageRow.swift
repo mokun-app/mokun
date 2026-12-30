@@ -16,6 +16,7 @@ struct UserRow: View {
     @Environment(MokunAppState.self) private var appState
     @State private var showFullText = false
     @State private var showRestoreConfirm = false
+    @State private var rewindPreview: RewindPreview?
     @State private var isRestoring = false
     @State private var changedFiles: [String]?
     /// The whole message, trimmed, once fetched, when the wire carried only a preview (`textDeferred`).
@@ -265,7 +266,7 @@ struct UserRow: View {
 
             if message.offers(.rewind, generating: isGenerating), let runId = message.checkpointRunId {
                 Button {
-                    showRestoreConfirm = true
+                    askToRestore(runId: runId)
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: MokunAction.messageRestore.symbol)
@@ -295,7 +296,7 @@ struct UserRow: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("Project files return to their state before this message, and the conversation rewinds to this point. Later checkpoints are undone too.")
+                    Text(RewindPreview.question(rewindPreview))
                 }
                 .changedFilesAlert(files: $changedFiles, offersKeep: true) { answer in
                     restore(runId: runId, onChanged: answer)
@@ -310,6 +311,13 @@ struct UserRow: View {
         }
         .padding(.top, 2)
         .padding(.trailing, 4)
+    }
+
+    private func askToRestore(runId: String) {
+        Task {
+            rewindPreview = await apiService.previewRewind(runId: runId)
+            showRestoreConfirm = true
+        }
     }
 
     private func restore(runId: String, onChanged: ChangedFilesAnswer? = nil) {

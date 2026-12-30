@@ -2284,6 +2284,40 @@
         }
       }
     },
+    "Bring back the files and messages this restore took away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien und Nachrichten zurückholen, die das Wiederherstellen entfernt hat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperar los archivos y mensajes que quitó esta restauración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupérer les fichiers et messages retirés par cette restauration"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この復元で失われたファイルとメッセージを元に戻す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找回此次恢复移除的文件和消息"
+          }
+        }
+      }
+    },
     "Browse the skills.sh skill registry" : {
       "localizations" : {
         "de" : {
@@ -2552,6 +2586,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在修改页面"
+          }
+        }
+      }
+    },
+    "Chat actions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat-Aktionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones del chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions du chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットの操作"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天操作"
           }
         }
       }
@@ -5733,6 +5801,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件名"
+          }
+        }
+      }
+    },
+    "Files that change:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Dateien ändern sich:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos que cambian:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers modifiés :"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更されるファイル："
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会更改的文件："
           }
         }
       }
@@ -9025,6 +9127,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无效：只能在应用设置中允许"
+          }
+        }
+      }
+    },
+    "No project files have changed since this message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit dieser Nachricht haben sich keine Dateien im Projekt geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún archivo del proyecto ha cambiado desde este mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun fichier du projet n’a changé depuis ce message."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このメッセージ以降、プロジェクトのファイルは変更されていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自此消息以来，项目文件没有更改。"
           }
         }
       }
@@ -12685,6 +12821,40 @@
         }
       }
     },
+    "The restore could not be undone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wiederherstellen konnte nicht rückgängig gemacht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo deshacer la restauración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La restauration n’a pas pu être annulée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元を取り消せませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法撤销此次恢复。"
+          }
+        }
+      }
+    },
     "The setting was not saved." : {
       "localizations" : {
         "de" : {
@@ -14348,6 +14518,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以先做别的事，Mokun 会继续工作。"
+          }
+        }
+      }
+    },
+    "You can undo this until you send the next message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das rückgängig machen, bis du die nächste Nachricht sendest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes deshacerlo hasta que envíes el siguiente mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez annuler jusqu’à l’envoi du message suivant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のメッセージを送信するまでは取り消せます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在发送下一条消息之前，你都可以撤销。"
           }
         }
       }

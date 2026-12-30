@@ -146,12 +146,15 @@ struct PlainSystemRow: View {
         } else if let started = AgentStartedNotice.make(message) {
             AgentStartedNoticeRow(notice: started, isFirst: isFirst)
         } else if kind == .info {
-            Text(presentation.title)
-                .font(isFirst
-                      ? MokunType.chrome(MokunType.sectionTitle, weight: .medium)
-                      : MokunType.chatChrome(fontSize, offset: -3, min: MokunType.caption, max: MokunType.bodySmall))
-                .foregroundStyle(MokunTheme.inkMuted)
-                .multilineTextAlignment(.center)
+            VStack(spacing: 8) {
+                Text(presentation.title)
+                    .font(isFirst
+                          ? MokunType.chrome(MokunType.sectionTitle, weight: .medium)
+                          : MokunType.chatChrome(fontSize, offset: -3, min: MokunType.caption, max: MokunType.bodySmall))
+                    .foregroundStyle(MokunTheme.inkMuted)
+                    .multilineTextAlignment(.center)
+                if message.offers(.undoRewind, generating: session.generating) { UndoRestoreButton() }
+            }
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.horizontal, 20)
                 .padding(.vertical, isFirst ? 14 : 6)

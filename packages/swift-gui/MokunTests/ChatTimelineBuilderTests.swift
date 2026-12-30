@@ -13,6 +13,14 @@ final class ChatTimelineBuilderTests: XCTestCase {
         XCTAssertFalse(row.offers(.edit, generating: true))
     }
 
+    func testARestoredChatThatOffersUndoIsNotAnEmptyChat() {
+        var notice = message(id: "n1", order: 0, role: .system, text: "Checkpoint restored")
+        let builder = ChatTimelineBuilder(mode: .code)
+        XCTAssertFalse(builder.hasRealContent(builder.build(messages: [notice])))
+        notice.actions = ["undoRewind"]
+        XCTAssertTrue(builder.hasRealContent(builder.build(messages: [notice])))
+    }
+
     func testAnAnswerShowsOnlyTheSourcesTheRuntimeStoredOnIt() {
         let webHit = MessageCitation(url: "https://example.com/docs", title: "Docs", publishedAt: nil)
         let user = message(id: "u1", order: 0, role: .user, text: "Research this")

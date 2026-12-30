@@ -14,6 +14,31 @@ enum CheckpointRestoreOutcome: Equatable {
     }
 }
 
+/// What a restore would put back, asked before the question to the user.
+struct RewindPreview: Equatable {
+    let files: [String]
+    let undoable: Bool
+
+    init?(wire raw: Any?) {
+        guard let wire = raw as? [String: Any], let files = wire["files"] as? [String] else { return nil }
+        self.files = files
+        undoable = wire["undoable"] as? Bool == true
+    }
+
+    /// The restore question; without a preview it says only what a restore does.
+    static func question(_ preview: RewindPreview?) -> String {
+        let effect = String(localized: "Project files return to their state before this message, and the conversation rewinds to this point. Later checkpoints are undone too.")
+        guard let preview else { return effect }
+        let files = preview.files.isEmpty
+            ? String(localized: "No project files have changed since this message.")
+            : ChangedFilesList.text(preview.files, intro: String(localized: "Files that change:"))
+        let wayBack = preview.undoable
+            ? String(localized: "You can undo this until you send the next message.")
+            : String(localized: "This cannot be undone.")
+        return [effect, files, wayBack].joined(separator: "\n\n")
+    }
+}
+
 /// The user's answer to `CheckpointRestoreOutcome.asksAbout`.
 enum ChangedFilesAnswer: String {
     case overwrite, keep
@@ -27,6 +52,21 @@ extension MokunAPIService {
             params: ["runId": runId],
             onChanged: onChanged,
             fallback: String(localized: "The checkpoint could not be restored.")
+        )
+    }
+
+    /// Nil when the runtime did not say; the restore can still be asked for.
+    func previewRewind(runId: String) async -> RewindPreview? {
+        RewindPreview(wire: try? await performActionRaw(method: "previewRewind", params: ["runId": runId]))
+    }
+
+    /// Takes the last restore back, files and conversation.
+    func undoRewind(onChanged: ChangedFilesAnswer? = nil) async -> CheckpointRestoreOutcome {
+        await restore(
+            method: "undoRewind",
+            params: [:],
+            onChanged: onChanged,
+            fallback: String(localized: "The restore could not be undone.")
         )
     }
 
@@ -92,7 +132,7 @@ extension View {
             Button("Overwrite", role: .destructive) { answer(.overwrite) }
             Button("Cancel", role: .cancel) {}
         } message: { names in
-            Text(ChangedFilesList.text(names))
+            Text(ChangedFilesList.text(names, intro: String(localized: "Changed outside this chat since its last edit:")))
         }
     }
 }
@@ -101,10 +141,46 @@ enum ChangedFilesList {
     /// Names a dialog lists before it counts the rest.
     static let limit = 6
 
-    static func text(_ files: [String]) -> String {
+    static func text(_ files: [String], intro: String) -> String {
         let rest = files.count - limit
         let more = rest > 0 ? [String(localized: "and \(rest) more")] : []
-        let intro = String(localized: "Changed outside this chat since its last edit:")
         return ([intro, ""] + files.prefix(limit) + more).joined(separator: "\n")
+    }
+}
+
+extension ChatTimelineItem {
+    /// A chat restored to before its first message holds only this notice; the start page would hide its "Undo".
+    var offersUndoRestore: Bool {
+        guard case .system(let message) = self else { return false }
+        return message.offers(.undoRewind, generating: false)
+    }
+}
+
+/// "Undo" under a restored checkpoint's notice, until the next message.
+struct UndoRestoreButton: View {
+    @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
+    @State private var isUndoing = false
+    @State private var changedFiles: [String]?
+
+    var body: some View {
+        Button("Undo") { undo() }
+            .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            .disabled(isUndoing)
+            .help("Bring back the files and messages this restore took away")
+            .changedFilesAlert(files: $changedFiles, offersKeep: false) { undo(onChanged: $0) }
+    }
+
+    private func undo(onChanged: ChangedFilesAnswer? = nil) {
+        isUndoing = true
+        Task {
+            let outcome = await apiService.undoRewind(onChanged: onChanged)
+            isUndoing = false
+            switch outcome {
+            case .done: break
+            case .asksAbout(let files): changedFiles = files
+            case .failed(let reason): appState.showToast(reason, isError: true)
+            }
+        }
     }
 }

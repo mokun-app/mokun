@@ -121,7 +121,7 @@ struct TalkStamp: Codable, Hashable {
 
 /// A name in `StoreMessage.actions`.
 enum StoreMessageAction: String {
-    case regenerate, edit, fork, rewind
+    case regenerate, edit, fork, rewind, undoRewind
 }
 
 /// One `StoreMessage.noticeArgs` value (runtime `NoticeArgs`: string | number | boolean).

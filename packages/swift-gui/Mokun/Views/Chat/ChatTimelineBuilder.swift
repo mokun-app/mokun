@@ -411,7 +411,7 @@ struct ChatTimelineBuilder {
     }
 
     func hasRealContent(_ items: [ChatTimelineItem]) -> Bool {
-        items.contains { !$0.isSystem }
+        items.contains { !$0.isSystem || $0.offersUndoRestore }
     }
 
     private func assistantFooterTimestamp(

@@ -397,7 +397,7 @@ enum IpcActionEnvelope {
         "fileChangePreview",
         "listWorkspaceFiles",
         "readWorkspaceFile",
-        "searchWorkspaceFiles", "searchWorkspaceText", "undoneCheckpointFiles",
+        "searchWorkspaceFiles", "searchWorkspaceText", "undoneCheckpointFiles", "previewRewind", "undoRewind",
         "workingFolderStatus",
         "resolvePermission",
         "resolvePlanApproval",
