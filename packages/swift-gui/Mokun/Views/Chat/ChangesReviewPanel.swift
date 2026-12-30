@@ -141,7 +141,7 @@ struct ChangesPanel: View {
         if scope == .uncommitted {
             if !workspace.files.isEmpty {
                 countLine(
-                    Text("\(workspace.files.count) changed files"),
+                    Text(DiffApplyPlane.headerTitle(visibleCount: workspace.files.count, revertedCount: 0)),
                     additions: workspace.insertions, deletions: workspace.deletions
                 )
             }

@@ -139,10 +139,10 @@ final class ChangesReviewStoreTests: XCTestCase {
         store.openUncommitted(at: "src/tint.ts", in: "a")
         XCTAssertTrue(store.isOpen(for: "a"))
         XCTAssertEqual(store.scope(for: "a"), .uncommitted)
-        XCTAssertEqual(store.shownUncommittedFile(in: "a"), "src/tint.ts")
+        XCTAssertEqual(store.shownUncommitted(in: "a")?.path, "src/tint.ts")
         store.show(.answer, in: "a")
-        XCTAssertNil(store.shownUncommittedFile(in: "a"))
-        XCTAssertNil(store.shownUncommittedFile(in: "b"))
+        XCTAssertNil(store.shownUncommitted(in: "a"))
+        XCTAssertNil(store.shownUncommitted(in: "b"))
     }
 
     func testTheAnswerSideStartsAtTheNewestChanges() {

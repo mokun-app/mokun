@@ -196,7 +196,7 @@ struct UncommittedChanges: View {
     @Environment(ChangesReviewStore.self) private var changes
 
     var body: some View {
-        let focus = changes.shownUncommittedFile(in: chat)
+        let focus = changes.shownUncommitted(in: chat)
         WorkspaceChangesContent {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -204,9 +204,9 @@ struct UncommittedChanges: View {
                         .padding(ChangesPanel.inset)
                 }
                 .onChange(of: focus, initial: true) {
-                    guard let focus else { return }
-                    expanded(focus).wrappedValue = true
-                    withAnimation(MokunMotion.standard) { proxy.scrollTo(focus, anchor: .top) }
+                    guard let path = focus?.path else { return }
+                    expanded(path).wrappedValue = true
+                    withAnimation(MokunMotion.standard) { proxy.scrollTo(path, anchor: .top) }
                 }
             }
         }

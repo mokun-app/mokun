@@ -27,6 +27,14 @@ final class ChangeCommentDraft {
 @MainActor
 @Observable
 final class ChangesReviewStore {
+    /// The uncommitted file the user asked for; asking again brings it into view again.
+    struct UncommittedFocus: Equatable {
+        let path: String
+        private let request = UUID()
+
+        init(path: String) { self.path = path }
+    }
+
     enum Scope: Hashable {
         case answer
         case uncommitted
@@ -50,8 +58,7 @@ final class ChangesReviewStore {
         var follows = false
         var isOpen = false
         var scope = Scope.answer
-        /// The uncommitted file the user asked for.
-        var uncommittedFile: String?
+        var uncommitted: UncommittedFocus?
         var comments: [ChangeComment] = []
         var drafts: [ChangeLine: ChangeCommentDraft] = [:]
     }
@@ -73,7 +80,7 @@ final class ChangesReviewStore {
     }
 
     func openUncommitted(at path: String?, in chat: String?) {
-        self[chat].uncommittedFile = path
+        self[chat].uncommitted = path.map(UncommittedFocus.init)
         self[chat].scope = .uncommitted
         self[chat].isOpen = true
     }
@@ -86,9 +93,9 @@ final class ChangesReviewStore {
     }
 
     /// The uncommitted file the open column stands at.
-    func shownUncommittedFile(in chat: String?) -> String? {
+    func shownUncommitted(in chat: String?) -> UncommittedFocus? {
         let chat = self[chat]
-        return chat.isOpen && chat.scope == .uncommitted ? chat.uncommittedFile : nil
+        return chat.isOpen && chat.scope == .uncommitted ? chat.uncommitted : nil
     }
 
     /// The column as it was, from the composer's comments.

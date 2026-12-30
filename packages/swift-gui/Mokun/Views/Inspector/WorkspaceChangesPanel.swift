@@ -18,7 +18,7 @@ struct WorkspaceChangesPanel: View {
                 ScrollView {
                     LazyVStack(spacing: 2) {
                         ForEach(model.files) { file in
-                            DiffFileRow(file: file, isSelected: changes.shownUncommittedFile(in: chat) == file.path) {
+                            DiffFileRow(file: file, isSelected: changes.shownUncommitted(in: chat)?.path == file.path) {
                                 changes.openUncommitted(at: file.path, in: chat)
                             }
                         }
