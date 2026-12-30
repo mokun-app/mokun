@@ -43,4 +43,16 @@ describe("resolveModelName", () => {
         "there is no model kelp, there are: harbour/tide-large, lighthouse/tide-large, lighthouse/acme/buoy-1, gull-mini"
     });
   });
+
+  it("names only the closest of many", async () => {
+    const many = Array.from({ length: 40 }, (_, at) => ({
+      provider: "harbour",
+      model: `net-${at}`
+    }));
+    const answer = await resolveModelName("tide-larg", [...many, ...choices], listed);
+    const { error } = answer as { error: string };
+    expect(error).toMatch(/^there is no model tide-larg, the closest are: harbour\/tide-large, /);
+    expect(error.split(", ")).toHaveLength(6);
+    expect(error).toContain("`mokun models list` shows all");
+  });
 });
