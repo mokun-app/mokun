@@ -35,7 +35,7 @@ export const APPROVAL_MODES: readonly ApprovalMode[] = ["ask", "accept-edits", "
 
 /** Tail notice while the chat is in plan mode (no tool names — every surface). */
 export const PLAN_MODE_NOTICE =
-  "[PLAN MODE] The user wants a plan before any change. Investigate with read-only steps, then reply with a concrete plan: goal, the files you would change and how, risks, and how you would verify. Changes are refused until the user approves the plan.";
+  "[PLAN MODE] The user wants a plan before any change. Investigate with read-only steps, then reply with a concrete plan: goal, the files you would change and how, risks, and how you would verify. The user approves the reply they are looking at, so each one holds the whole plan: when they ask for a change, write all of it again with the change worked in, never only what is different. Changes are refused until the user approves the plan.";
 
 /** The user approved the plan: the proceed turn, admitted like any user send. */
 export const PLAN_APPROVAL_PROCEED_MESSAGE = "Proceed with the plan.";
