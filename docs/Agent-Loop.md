@@ -197,7 +197,7 @@ Ambient facts stay on the Epoch plane so baseline sections stay byte-stable with
 
 ## Verification & completion gates
 
-Mokun does not treat "the model stopped calling tools" as proof the task is done.
+Mokun does not treat "the model stopped calling tools" as proof the task is done. The one exception is a plan: in plan mode, with no file changed by the run, the answer is delivered as it is, because its open steps wait for the user's approval (`answersWithPlan`).
 
 | Stage               | Mechanism                                                                                                     | User-visible signal                                                                                                |
 | ------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |

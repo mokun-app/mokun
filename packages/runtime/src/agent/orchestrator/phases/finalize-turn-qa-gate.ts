@@ -2,7 +2,8 @@
  * The completion gates that run after the final-turn gate pipeline has decided
  * the turn is a genuine final answer:
  * 1. deliverable fidelity
- * 2. **structural yield** (open work todos + unfinished slices) — code mode
+ * 2. **structural yield** (open work todos + unfinished slices) — code mode;
+ *    a plan awaiting approval ends here (`answersWithPlan`)
  * 3. final verification tier (auto-verify of the outstanding plan) when
  *    `finalQaGateMode` permits the current evidence tier. Only fact checks
  *    (`checkBlocksDone`) hold Done; heuristic findings are reported, not
@@ -35,6 +36,7 @@ import {
 } from "./finalize-turn-recovery-obligations.js";
 import { runFinalVerificationTier } from "./finalize-turn-final-verification.js";
 import {
+  answersWithPlan,
   mintGatesRan,
   requiresFinalVerificationTier,
   verificationOptOut,
@@ -61,7 +63,7 @@ export type CompletionGateHost = RunControlHost &
     | "unresolvedPartialDeliverables"
     | "workspaceRoot"
   > &
-  OwnerCallbacksHost<"getActiveTodoObligationEpochId" | "getTodos"> &
+  OwnerCallbacksHost<"getActiveTodoObligationEpochId" | "getApprovalMode" | "getTodos"> &
   Pick<FinalizePhaseHost, "recordOutcomeAwareQaNudge">;
 
 export interface CompletionGateOptions {
@@ -101,6 +103,10 @@ export async function runCompletionGates(
   // Fact obligations of this run (open recoveries).
   const factGate = runRecoveryObligationGate({ host, tctx, discardCurrentAssistantTurn });
   if (factGate) return factGate;
+
+  if (answersWithPlan(host, loopCtx)) {
+    return { kind: "gates_passed", evidence: verificationOptOut("plan_awaits_approval") };
+  }
 
   const finalTier = requiresFinalVerificationTier(host, loopCtx);
   const yielded = await runStructuralYieldGate(options, finalTier);

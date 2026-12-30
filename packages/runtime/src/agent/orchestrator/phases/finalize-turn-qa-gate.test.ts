@@ -148,6 +148,55 @@ describe("runCompletionGates recovery obligations (fact-based, both modes)", () 
   });
 });
 
+describe("runCompletionGates with a plan awaiting approval", () => {
+  const TODOS = [{ id: "1", status: "pending" as const, content: "Add the tide table" }];
+
+  async function answerIn(mode: "plan" | "accept-edits", changed: string[] = []) {
+    const { host, tctx } = makeContext(await makeTempDir("mokun-plan-gate-"), {
+      responseMode: "code",
+      userMessage: "plan the tide table"
+    });
+    const slice = (id: string) => ({ id, title: id, allowedPatterns: ["*"], acceptanceChecks: [] });
+    tctx.loopCtx.plan.setSlicePlan({ activeIndex: 0, slices: [slice("table"), slice("export")] });
+    for (const file of changed) {
+      tctx.loopCtx.files.filesModifiedThisSession.set(file, "workspace_create");
+    }
+    Object.assign(host, {
+      owner: { getApprovalMode: () => mode, getTodos: () => TODOS },
+      responseMode: "code",
+      finalQaGateMode: "proportional",
+      registry: { all: () => [] },
+      transitionTurn: vi.fn(),
+      history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false }
+    });
+    const discard = vi.fn();
+    const result = await runCompletionGates({
+      host,
+      tctx,
+      discardCurrentAssistantTurn: discard,
+      assistantText: "1. Add the tide table."
+    });
+    return { result, discard };
+  }
+
+  it("keeps the plan: its open steps are the proposal, not unfinished work", async () => {
+    const { result, discard } = await answerIn("plan");
+    expect(result).toMatchObject({
+      kind: "gates_passed",
+      evidence: { tier: "opt_out", reason: "plan_awaits_approval" }
+    });
+    expect(discard).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["another mode", "accept-edits", []],
+    ["a run that already changed files", "plan", ["src/tides.ts"]]
+  ] as const)("still holds open steps in %s", async (_case, mode, changed) => {
+    const { discard } = await answerIn(mode, [...changed]);
+    expect(discard).toHaveBeenCalled();
+  });
+});
+
 describe("runCompletionGates QA exhaustion", () => {
   it("returns a blocked completion outcome when a fact check stays red", async () => {
     const { host, tctx } = makeContext(await makeTempDir("mokun-qa-stop-"), {
