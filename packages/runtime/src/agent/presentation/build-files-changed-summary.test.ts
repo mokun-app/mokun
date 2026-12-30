@@ -43,6 +43,26 @@ describe("withDiffCounts", () => {
   });
 });
 
+describe("a write that changed no file", () => {
+  it.each(["failed", "cancelled", "running", "pending"] as const)(
+    "leaves out a %s one",
+    (phase) => {
+      const write = { icon: "write", toolName: "workspace_create", additions: 2 } as const;
+      const steps = [
+        step({ ...write, targetPath: "tides.txt", phase }),
+        step({ ...write, targetPath: "harbor.txt", additions: 0 })
+      ];
+      expect(buildFilesChangedSummary(steps)?.files.map((file) => file.path)).toEqual([
+        "harbor.txt"
+      ]);
+      expect(withDiffCounts(steps).map((entry) => entry.countsInDiff === true)).toEqual([
+        false,
+        true
+      ]);
+    }
+  );
+});
+
 describe("buildFilesChangedSummary for a multi-file write", () => {
   it("lists one row per changed file and keeps the totals the sum of the rows", () => {
     const steps = [

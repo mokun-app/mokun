@@ -5,10 +5,11 @@ import type {
 } from "../../contracts/presentation-types.js";
 import { isPreview } from "./preview-step.js";
 
+/** A write that is done: one that failed, was refused or never finished changed no file. */
 export function isWriteDiffStep(
-  step: Pick<TurnStepSnapshot, "kind" | "icon" | "toolName" | "phrases">
+  step: Pick<TurnStepSnapshot, "kind" | "phase" | "icon" | "toolName" | "phrases">
 ): boolean {
-  if (step.kind !== "tool" || isPreview(step)) return false;
+  if (step.kind !== "tool" || step.phase !== "completed" || isPreview(step)) return false;
   if (step.icon === "write") return true;
   const name = step.toolName?.toLowerCase() ?? "";
   return (

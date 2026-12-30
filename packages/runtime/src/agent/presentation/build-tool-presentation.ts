@@ -188,7 +188,7 @@ export function buildToolPresentation(input: ToolPresentationInput): MessagePres
   if (effective.previewed) return buildPreviewPresentation(effective);
   const presentation = buildToolStepPresentation(effective);
   const { icon } = presentation;
-  return isWriteDiffStep({ kind: "tool", icon, toolName: input.toolName })
+  return isWriteDiffStep({ kind: "tool", phase: input.phase, icon, toolName: input.toolName })
     ? { ...presentation, countsInDiff: true }
     : presentation;
 }

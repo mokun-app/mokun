@@ -154,6 +154,7 @@ function withWriteFacts(
 function withDiffFlag(message: StoreMessage, presentation: MessagePresentation) {
   const counts = isWriteDiffStep({
     kind: "tool",
+    phase: presentation.phase,
     icon: presentation.icon,
     ...(message.toolName ? { toolName: message.toolName } : {}),
     ...(presentation.phrases ? { phrases: presentation.phrases } : {})
