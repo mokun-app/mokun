@@ -31,7 +31,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.egress_probe":
     "`{tool}` souhaite contacter {url} directement depuis Mokun, hors du bac à sable. Votre confirmation est requise.",
   "ask.permission.refused_host":
-    "Vous avez refusé {hosts} à une commande dans ce chat. `{tool}` veut l’ouvrir maintenant.",
+    "{hosts} n’a pas été autorisé pour une commande dans ce chat. `{tool}` veut l’ouvrir maintenant.",
   "ask.permission.debug_outside_sandbox":
     "Démarrer `{program}` dans le débogueur hors du bac à sable ? Le programme et chaque expression évaluée s’exécutent avec tous vos accès à cet ordinateur.",
   "ask.permission.unsandboxed_code":

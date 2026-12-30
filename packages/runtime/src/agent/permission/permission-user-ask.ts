@@ -21,6 +21,7 @@ import {
 } from "./permission-batch-ask.js";
 import {
   formatPermissionRejection,
+  type PermissionRejectCode,
   type PermissionResolution,
   normalizePermissionResolution
 } from "../../permissions/permission-resolution.js";
@@ -143,7 +144,13 @@ function offeredWidening(
   return widening;
 }
 
-/** A no refuses the hosts for the chat's web tools too, until a yes; a stopped question answers nothing. */
+/** Codes of a question that ended without an answer. */
+const UNANSWERED: ReadonlySet<PermissionRejectCode> = new Set(["cancelled", "superseded"]);
+
+/**
+ * A no refuses the hosts for the chat's web tools too, until a yes. A run with nobody to ask
+ * answers no as well; a stopped question answers nothing.
+ */
 function noteWideningAnswer(
   grants: SessionShellGrants,
   widening: SandboxWidening,
@@ -151,7 +158,7 @@ function noteWideningAnswer(
 ): void {
   grants.noteAnswered(widening);
   if (decision.allowed) grants.liftRefusal(widening.hosts);
-  else if (decision.code === "user_denied") grants.noteRefused(widening.hosts);
+  else if (!UNANSWERED.has(decision.code)) grants.noteRefused(widening.hosts);
 }
 
 /** Whether the allowed list, read after the answer, covers the asked command. */

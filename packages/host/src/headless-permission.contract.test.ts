@@ -165,10 +165,10 @@ describe("headless controller: a forced ask is refused with the reason", () => {
 });
 
 describe("headlessRefusal", () => {
-  it("names the approval a forced ask needs, and cancels any other", () => {
+  it("names the approval an ask needs, or the code the runtime gives", () => {
     expect(headlessRefusal(true)).toEqual({ allowed: false, code: "needs_user_approval" });
     expect(headlessRefusal(true, "workspace_file_access").code).toBe("needs_user_approval");
-    expect(headlessRefusal(false)).toEqual({ allowed: false, code: "cancelled" });
+    expect(headlessRefusal(false)).toEqual({ allowed: false, code: "needs_user_approval" });
     expect(headlessRefusal(false, "workspace_file_access").code).toBe("workspace_file_access");
     expect(headlessRefusal(false, undefined, true)).toEqual({
       allowed: false,

@@ -30,7 +30,7 @@ describe("mokun exec refusals", () => {
   it("adds the calls refused without a question, each once", () => {
     const found = unaskedRefusals(
       [
-        toolResult("call-1", "[permission denied: run cancelled]"),
+        toolResult("call-1", "[permission denied: needs the user's approval]"),
         toolResult("call-2", "Refused", "[permission denied] plan mode\nwrites nothing"),
         toolResult("call-3", "[permission denied: malformed shell call] no command"),
         toolResult("call-4", "3 boats")

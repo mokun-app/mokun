@@ -11,10 +11,10 @@ import {
 } from "@mokun/runtime";
 
 /**
- * What a run with nobody to ask answers a parked ask with: a forced ask names
- * the approval it needs (the model is told to stay local or say what the user
- * must approve), a flagged one says it needs the user's confirmation, any
- * other is a plain cancel.
+ * What a run with nobody to ask answers a parked ask with: that the call needs
+ * the user's approval (the model is told to stay local or say what the user
+ * must approve). Where the runtime gives a code of its own, or flags the call,
+ * an ask that is not forced says that instead.
  */
 export function headlessRefusal(
   forced: boolean,
@@ -22,12 +22,13 @@ export function headlessRefusal(
   flagged = false
 ): Extract<PermissionResolution, { allowed: false }> {
   if (forced) return { allowed: false, code: "needs_user_approval" };
-  return { allowed: false, code: denyCode ?? (flagged ? "needs_user_confirmation" : "cancelled") };
+  const plain = flagged ? "needs_user_confirmation" : "needs_user_approval";
+  return { allowed: false, code: denyCode ?? plain };
 }
 
 /**
  * The headless run's `permissionController.ask`: the runtime's verdict model,
- * with no dialog to fall back on. A plain ask is cancelled, a flagged one refused with its own code; a forced ask (the
+ * with no dialog to fall back on. A plain ask is refused for want of an approval, a flagged one with its own code; a forced ask (the
  * user's own decision for this call — a URL that leaves the machine, an
  * untrusted-content flow) is refused with the reason, never answered by the
  * run's own sandbox or auto-approve.

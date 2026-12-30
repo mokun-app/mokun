@@ -149,7 +149,7 @@ describe("a host the user refused", () => {
     await run(call("web_fetch", { url: "https://docs.example.com/" }));
     expect(prompts).toHaveLength(1);
     await run(fetchPage);
-    expect(reasons[1]).toContain(`You refused ${HOST}`);
+    expect(reasons[1]).toContain(`${HOST} was not allowed`);
     // A plain yes is for this call; the next one is asked again.
     await run(fetchPage);
     expect(prompts).toHaveLength(3);
@@ -167,6 +167,13 @@ describe("a host the user refused", () => {
     await run(fetchPage);
     expect(prompts).toHaveLength(2);
     expect(grants.refusedHosts()).toEqual([]);
+  });
+
+  it("is also one that a run with nobody to ask could not open", async () => {
+    const { run, ran } = chat(() => ({ allowed: false, code: "needs_user_approval" }));
+    await run(shell(COMMAND));
+    expect(await run(fetchPage)).toContain("needs the user's approval");
+    expect(ran).toEqual([]);
   });
 
   it("is not one a stopped question named", async () => {

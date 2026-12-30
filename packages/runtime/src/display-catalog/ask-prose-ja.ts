@@ -31,7 +31,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.egress_probe":
     "`{tool}` がサンドボックスの外で Mokun から直接 {url} に接続しようとしています。確認が必要です。",
   "ask.permission.refused_host":
-    "このチャットでは、コマンドによる {hosts} へのアクセスを拒否しました。`{tool}` が今それを開こうとしています。",
+    "このチャットでは、コマンドによる {hosts} へのアクセスは許可されませんでした。`{tool}` が今それを開こうとしています。",
   "ask.permission.debug_outside_sandbox":
     "サンドボックスの外で、デバッガを使って `{program}` を起動しますか？プログラムとその中で評価される式は、このコンピュータへの全アクセス権で実行されます。",
   "ask.permission.unsandboxed_code":
