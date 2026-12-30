@@ -225,12 +225,12 @@ export class LiveTurnTracker {
       ...(input.argsPreview ? { argsPreview: input.argsPreview } : {})
     });
     const browser = runningBrowserFacts(input.toolName, input.args, !streamActivity);
+    const facts = { input, presentation, browser, streamActivity };
     const index = this.indexOfCall(input.toolCallId);
     const current = this.steps[index];
     if (current) {
       // A straggling argument chunk after a settle must not reopen the step.
       if (!isToolInFlight(current)) return this.getPresentation();
-      const facts = { input, presentation, browser, streamActivity };
       this.steps[index] = restreamedToolStep(current, facts);
       if (streamActivity || input.designDraft) this.argumentStreamSteps.add(current.id);
       return this.getPresentation();
@@ -238,9 +238,7 @@ export class LiveTurnTracker {
     const id = `step_tool_${randomUUID().slice(0, 8)}`;
     this.toolStepIds.set(input.toolCallId, id);
     this.modelTurnToolStepIds.add(id);
-    this.steps.push(
-      openedToolStep(id, { input, presentation, browser, streamActivity }, this.todoStamp())
-    );
+    this.steps.push(openedToolStep(id, facts, this.todoStamp()));
     if (streamActivity || input.designDraft) this.argumentStreamSteps.add(id);
     return this.getPresentation();
   }
