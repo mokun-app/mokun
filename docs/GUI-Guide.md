@@ -120,12 +120,12 @@ The composer's **+** menu attaches files, sets a working folder (Chat mode), and
 
 The approval-mode picker sets how much the agent may do in this chat without asking:
 
-| Mode                                       | Behavior                                                                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| **Ask before edits** (`ask`)               | File edits and commands that may change files ask first                                                            |
-| **Accept edits** (`accept-edits`, default) | File edits, deletes and sandboxed commands run; flagged or unsandboxed commands, `git` tool changes and pushes ask |
-| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                            |
-| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** switches back to Accept edits and continues            |
+| Mode                                       | Behavior                                                                                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ask before edits** (`ask`)               | File edits and commands that may change files ask first                                                                                                       |
+| **Accept edits** (`accept-edits`, default) | File edits, deletes and sandboxed commands run; flagged or unsandboxed commands and pushes ask, and so does a commit that starts one of your repo’s Git hooks |
+| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                                                                       |
+| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** switches back to Accept edits and continues                                                       |
 
 ### File references (`#`)
 
@@ -634,7 +634,7 @@ Type `mokun` in a project folder and Code mode opens there, with the same models
 | `mokun --prompt "…"`          | Send this as the first message                        |
 | `mokun -p "…"`                | Answer once without a screen and exit, for scripts    |
 
-**Keys.** Return sends (queued while a run works), Ctrl+J starts a new line, Esc stops the run or closes a box, Shift+Tab changes the approval mode, Ctrl+P lists every command, Ctrl+S the chats, Ctrl+T the settings, Ctrl+O expands steps and thinking, Ctrl+B shows or hides the sidebar, Ctrl+V adds a picture or files from the clipboard, and Ctrl+C twice quits. Type `/` for commands, `@` to add a file of the project and `!` to run a command yourself; Return then adds its output to your message. Arrow up brings back earlier messages, also after a restart. `/help` shows them all.
+**Keys.** Return sends (queued while a run works), Ctrl+J starts a new line, Esc stops the run or closes a box, Shift+Tab changes the approval mode, Ctrl+P lists every command, Ctrl+S the chats, Ctrl+T the settings, Ctrl+O expands steps and thinking, Ctrl+B shows or hides the sidebar, Ctrl+V adds a picture or files from the clipboard, and Ctrl+C twice quits. Type `/` for commands, `@` to add a file of the project and `!` to run a command yourself; once it is done, Return adds its output to your message. Text you type while its box is open goes to the input, and a command that still runs goes on. `/find` finds text in this chat. Arrow up brings back earlier messages, also after a restart. `/help` shows them all.
 
 **A question that was closed.** Esc on a permission question only closes the box: the run keeps waiting, and `/answer` brings the question back. If you were typing when it appeared, just go on: the text lands in the input, and the question returns once the input is empty.
 
