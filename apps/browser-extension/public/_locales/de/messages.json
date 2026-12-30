@@ -132,7 +132,7 @@
     "message": "Ein ausgewählter Tab wird bereits verwendet."
   },
   "errorRequestClosed": {
-    "message": "Die Anfrage wurde geschlossen. Versuche es erneut."
+    "message": "Die Anfrage wurde beendet. Versuche es erneut."
   },
   "errorUnsupportedColor": {
     "message": "Diese Farbe für Tab-Gruppen wird nicht unterstützt."

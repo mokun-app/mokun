@@ -2270,7 +2270,7 @@ export const chat: SectionCatalogs<typeof en> = {
       close: "Fermer la recherche"
     },
     createdFiles: {
-      downloaded: "« {{name}} » enregistré",
+      downloaded: "«\u202f{{name}}\u202f» enregistré",
       download: "Télécharger",
       browser: "Navigateur",
       revealFailed: "Impossible d’afficher {{name}} dans son dossier.",

@@ -29,7 +29,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.permission.egress_probe": "`{tool}` 想由 Mokun 直接访问 {url}（不经沙盒）。这需要你的确认。",
   "ask.permission.refused_host": "此聊天中未允许命令访问 {hosts}。`{tool}` 现在想打开它。",
   "ask.permission.debug_outside_sandbox":
-    "要在沙盒外的调试器中启动 `{program}` 吗？程序以及在其中求值的每个表达式都将以你对这台电脑的完整访问权限运行。",
+    "要在沙盒外用调试器启动 `{program}` 吗？该程序及其中计算的每个表达式都会拥有你在这台电脑上的全部权限。",
   "ask.permission.unsandboxed_code":
     "`{tool}` 想在你的电脑上运行代码，但当前未启用系统沙盒，运行不受隔离限制。这需要你的确认。",
   "ask.permission.save_project_document":

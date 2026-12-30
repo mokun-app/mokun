@@ -19,8 +19,10 @@ export const OUTCOME_PROSE_ES: OutcomeProseTable = {
       ? "1 archivo de pruebas no se pudo ejecutar"
       : `${a.count} archivos de pruebas no se pudieron ejecutar`,
   "outcome.tests_failed": (a) => (a.count === 1 ? "1 prueba falló" : `${a.count} pruebas fallaron`),
-  "outcome.tests_failed_of": (a) => `Pruebas fallidas: ${a.count} de ${a.total}`,
-  "outcome.tests_passed_of": (a) => `Pruebas superadas: ${a.count} de ${a.total}`,
+  "outcome.tests_failed_of": (a) =>
+    `${a.count} de ${a.total} ${a.total === 1 ? "prueba" : "pruebas"} ${a.count === 1 ? "falló" : "fallaron"}`,
+  "outcome.tests_passed_of": (a) =>
+    `${a.count} de ${a.total} ${a.total === 1 ? "prueba" : "pruebas"} ${a.count === 1 ? "superada" : "superadas"}`,
   "outcome.not_run": "no ejecutado",
   "outcome.exit_code": "salida {code}"
 };

@@ -61,7 +61,7 @@ export const designSlides: SectionCatalogs<typeof en> = {
     movedTo: "幻灯片已移到第 {{position}} 位",
     moveUp: "上移",
     moveDown: "下移",
-    duplicate: "复制",
+    duplicate: "创建副本",
     delete: "删除",
     keepsOne: "演示文稿至少要保留一张幻灯片"
   },

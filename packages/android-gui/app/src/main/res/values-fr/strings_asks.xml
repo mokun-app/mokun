@@ -36,7 +36,7 @@
     <string name="asks_input_previous">Question précédente</string>
     <string name="asks_input_next">Question suivante</string>
     <string name="asks_input_progress">%1$d/%2$d</string>
-    <string name="asks_input_hint_tree">Les sélecteurs arborescents ne sont pas disponibles dans cette version — saisissez la valeur choisie.</string>
-    <string name="asks_input_hint_file">Les sélecteurs de fichiers ne sont pas disponibles dans cette version — saisissez un chemin relatif au projet.</string>
-    <string name="asks_input_hint_form">La mise en page de formulaire n’est pas disponible dans cette version — saisissez les réponses sous forme de lignes key=value.</string>
+    <string name="asks_input_hint_tree">Les sélecteurs arborescents ne sont pas disponibles dans cette version : saisissez la valeur choisie.</string>
+    <string name="asks_input_hint_file">Les sélecteurs de fichiers ne sont pas disponibles dans cette version : saisissez un chemin relatif au projet.</string>
+    <string name="asks_input_hint_form">La mise en page de formulaire n’est pas disponible dans cette version : saisissez les réponses sous forme de lignes key=value.</string>
 </resources>

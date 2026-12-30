@@ -157,5 +157,5 @@ export const STEP_TITLES_OUTCOME_FR: StepOutcomeTitleTable = {
   cancelled_run_goal: "Changement de l’objectif annulé",
   step_failed: "Échec de l’étape",
   step_cancelled: "Étape annulée",
-  step_declined: "Refusé par vous"
+  step_declined: "Vous avez refusé"
 };

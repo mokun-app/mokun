@@ -55,9 +55,8 @@ export const NOTICES_FR: NoticeCatalog = {
     withTexts(
       a,
       ["reason"],
-      ({ reason }) =>
-        `Un hook du projet a bloqué le message envoyé en cours d’exécution\u00a0: ${reason}`
-    ) ?? "Un hook du projet a bloqué le message envoyé en cours d’exécution.",
+      ({ reason }) => `Un hook du projet a bloqué le message en file d’attente\u00a0: ${reason}`
+    ) ?? "Un hook du projet a bloqué le message en file d’attente.",
   hook_message: (a) =>
     withTexts(a, ["message"], ({ message }) => `Hook du projet\u00a0: ${message}`),
   skill_hook_consent: (a) => {

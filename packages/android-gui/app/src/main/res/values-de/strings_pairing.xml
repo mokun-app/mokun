@@ -29,7 +29,7 @@
     <string name="scan_camera_allow">Kamera erlauben</string>
     <string name="scan_camera_refused">Die Kamera ist für Mokun aus. Du kannst stattdessen den Kopplungslink eingeben.</string>
     <string name="scan_type_link">Link eingeben</string>
-    <string name="pair_scan_qr">Kopplungs-QR scannen</string>
+    <string name="pair_scan_qr">Kopplungs-QR-Code scannen</string>
     <string name="pair_link_header">Kopplungslink</string>
     <string name="pair_link_ok">Mokun-Kopplungslink</string>
     <string name="pair_address">Adresse</string>

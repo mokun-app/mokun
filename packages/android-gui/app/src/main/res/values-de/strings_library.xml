@@ -4,7 +4,7 @@
     <string name="library_filter_type">Nach Typ filtern</string>
     <string name="library_all_types">Alle Typen</string>
     <string name="library_filter_project">Nach Projekt filtern</string>
-    <string name="library_clear_filter">Löschen</string>
+    <string name="library_clear_filter">Zurücksetzen</string>
     <string name="library_truncated">Nur die neuesten Dateien sind aufgeführt.</string>
     <string name="library_failed">Bibliothek konnte nicht geladen werden</string>
     <string name="library_empty">Noch keine Dateien</string>

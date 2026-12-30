@@ -29,7 +29,7 @@
     <string name="scan_camera_allow">Autoriser l’appareil photo</string>
     <string name="scan_camera_refused">L’appareil photo est désactivé pour Mokun. Vous pouvez saisir le lien d’association à la place.</string>
     <string name="scan_type_link">Saisir le lien</string>
-    <string name="pair_scan_qr">Scanner le QR d’association</string>
+    <string name="pair_scan_qr">Scanner le code QR d’association</string>
     <string name="pair_link_header">Lien d’association</string>
     <string name="pair_link_ok">Lien d’association Mokun</string>
     <string name="pair_address">Adresse</string>

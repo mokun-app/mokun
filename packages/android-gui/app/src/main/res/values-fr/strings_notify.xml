@@ -26,7 +26,7 @@
     <string name="notify_choice_all">Toutes</string>
     <string name="notify_choice_important">Importantes</string>
     <string name="notify_choice_off">Désactivées</string>
-    <string name="notify_ongoing">Afficher un avis pendant la rédaction d’une réponse</string>
+    <string name="notify_ongoing">Afficher une notification pendant la rédaction d’une réponse</string>
     <string name="notify_connected_only">Les notifications arrivent tant que cette app est connectée à votre %1$s.</string>
     <string name="notify_allow_title">Autoriser les notifications</string>
     <string name="notify_allow_reason">Pour savoir quand une réponse est prête ou que Mokun a besoin de vous. Rien ne quitte votre %1$s.</string>

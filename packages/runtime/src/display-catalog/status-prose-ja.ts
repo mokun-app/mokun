@@ -312,7 +312,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
     "1 回のメッセージに添付できるファイルは最大 {count} 件です。",
   "design.error.attach_failed": "ファイルを添付できませんでした：{detail}",
   "design.error.edit_alike_too_many":
-    "このページには同じ種類の要素が{count}個を超えてあります。変更は Mokun に依頼してください。",
+    "このページには同じ種類の要素が {count} 個を超えています。変更は Mokun に依頼してください。",
   "design.error.edit_target_missing":
     "この要素はページのソースコード内に見つかりません（スクリプトによる生成、または埋め込みコンテンツ内の要素です）。Mokun に変更を依頼してください。",
   "design.error.edit_not_an_image": "変更する画像を選んでください。",

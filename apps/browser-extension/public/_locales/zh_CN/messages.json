@@ -27,7 +27,7 @@
     }
   },
   "connectWarning": {
-    "message": "允许后，连接将可访问整个浏览器，包括已登录的会话、Cookie 以及其他标签页和窗口中的内容。"
+    "message": "允许后即可访问整个浏览器，包括已登录的会话、Cookie 以及其他标签页和窗口中的内容。"
   },
   "groupsTitle": {
     "message": "标签页组"
@@ -42,7 +42,7 @@
     "message": "无标题"
   },
   "selectedNothing": {
-    "message": "未选择任何内容。$CLIENT$ 将获得一个新的空白标签页。",
+    "message": "未选择任何内容，将为 $CLIENT$ 打开一个新的空白标签页。",
     "placeholders": {
       "client": {
         "content": "$1",
@@ -90,7 +90,7 @@
     }
   },
   "errorRelayMissing": {
-    "message": "当 Mokun 想使用你的浏览器时，会打开此页面。请从 Mokun 发起连接。"
+    "message": "Mokun 需要使用你的浏览器时会自动打开此页面。请从 Mokun 发起连接。"
   },
   "errorRelayInvalid": {
     "message": "中继地址无效：$URL$",

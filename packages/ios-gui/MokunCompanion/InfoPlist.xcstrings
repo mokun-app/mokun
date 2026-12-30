@@ -141,7 +141,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Mikrofon wird für das Diktieren in den Chat und für Gespräche mit Mokun per Sprache verwendet."
+            "value" : "Das Mikrofon wird zum Diktieren in den Chat und für Sprachgespräche mit Mokun verwendet."
           }
         },
         "en" : {
@@ -165,7 +165,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マイクはチャットへの音声入力と、Mokun との音声会話に使用されます。"
+            "value" : "マイクはチャットへの音声入力や、Mokun との音声会話に使用します。"
           }
         },
         "zh-Hans" : {

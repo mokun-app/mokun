@@ -147,7 +147,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "label.debugging": "正在逐步执行程序",
   "label.debug_breakpoints": "正在设置断点",
   "label.debug_values": "正在调试器中查看值",
-  "label.debug_stop": "正在结束调试器",
+  "label.debug_stop": "正在关闭调试器",
   "label.running_analysis": "正在运行分析",
   "label.searching_project_chats_for": "正在项目聊天中搜索“{query}”",
   "label.listing_project_chats": "正在列出项目聊天",

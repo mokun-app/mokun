@@ -726,7 +726,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%2$@に %1$lld 件の一致"
+                  "value" : "%2$@ で %1$lld 件の一致"
                 }
               }
             }
@@ -763,7 +763,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les messages /goal ne peuvent pas être pris en compte maintenant — ils s’exécutent après la tâche en cours."
+            "value" : "Les messages /goal ne peuvent pas être pris en compte maintenant ; ils s’exécutent après la tâche en cours."
           }
         },
         "ja" : {
@@ -887,7 +887,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ein Video, das überall abspielt"
+            "value" : "ein Video, das überall läuft"
           }
         },
         "es" : {
@@ -3124,7 +3124,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "组合对象…"
+            "value" : "与…组合"
           }
         }
       }
@@ -3180,7 +3180,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les commandes ne peuvent pas être prises en compte maintenant — elles s’exécutent après la tâche en cours."
+            "value" : "Les commandes ne peuvent pas être prises en compte maintenant ; elles s’exécutent après la tâche en cours."
           }
         },
         "ja" : {
@@ -3518,7 +3518,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commit auf %@"
+            "value" : "Auf %@ committen"
           }
         },
         "es" : {
@@ -3912,7 +3912,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de le prendre en compte maintenant — %@"
+            "value" : "Impossible de le prendre en compte maintenant : %@"
           }
         },
         "ja" : {
@@ -4182,7 +4182,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überrasch mich"
+            "value" : "Überrasche mich"
           }
         },
         "en" : {
@@ -4212,7 +4212,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "给我惊喜"
+            "value" : "自由发挥"
           }
         }
       }
@@ -4802,7 +4802,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を書き出す"
+            "value" : "%@ を書き出す"
           }
         },
         "zh-Hans" : {
@@ -5114,7 +5114,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git 还不知道你是谁。请在 Git 中设置 user.name 和 user.email，然后重新提交。"
+            "value" : "Git 尚未配置你的身份。请在 Git 中设置 user.name 和 user.email，然后重新提交。"
           }
         }
       }
@@ -5818,7 +5818,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le garder avec les commentaires de cette page"
+            "value" : "Conserver avec les commentaires de cette page"
           }
         },
         "ja" : {
@@ -7200,19 +7200,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachricht, von Mokun geschrieben"
+            "value" : "Nachricht (von Mokun geschrieben)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mensaje, escrito por Mokun"
+            "value" : "Mensaje escrito por Mokun"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message, rédigé par Mokun"
+            "value" : "Message rédigé par Mokun"
           }
         },
         "ja" : {
@@ -7224,7 +7224,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提交信息，由 Mokun 撰写"
+            "value" : "提交信息（由 Mokun 撰写）"
           }
         }
       }
@@ -7246,7 +7246,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les messages qui ajoutent des connecteurs ne peuvent pas être pris en compte maintenant — ils s’exécutent après la tâche en cours."
+            "value" : "Les messages qui ajoutent des connecteurs ne peuvent pas être pris en compte maintenant ; ils s’exécutent après la tâche en cours."
           }
         },
         "ja" : {
@@ -7280,7 +7280,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les messages avec pièces jointes ne peuvent pas être pris en compte maintenant — ils partent après cette exécution."
+            "value" : "Les messages avec pièces jointes ne peuvent pas être pris en compte maintenant ; ils partent après cette exécution."
           }
         },
         "ja" : {
@@ -7859,7 +7859,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota guardada. La página aún no ha cambiado."
+            "value" : "Nota guardada. La página sigue sin cambios."
           }
         },
         "fr" : {
@@ -8265,7 +8265,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "öffnet in jedem Browser"
+            "value" : "lässt sich in jedem Browser öffnen"
           }
         },
         "es" : {
@@ -10069,19 +10069,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An Mokun senden (Eingabetaste)"
+            "value" : "An Mokun senden (Return-Taste)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviarlo a Mokun (Intro)"
+            "value" : "Enviarlo a Mokun (Retorno)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’envoyer à Mokun (Entrée)"
+            "value" : "L’envoyer à Mokun (Retour)"
           }
         },
         "ja" : {
@@ -10149,7 +10149,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prendre en compte — Mokun le lira après l’étape en cours"
+            "value" : "Prendre en compte : Mokun le lira après l’étape en cours"
           }
         },
         "ja" : {
@@ -11059,13 +11059,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Der erste Treffer, in %2$@"
+                  "value" : "Der erste Treffer in %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Die ersten %1$lld Treffer, in %2$@"
+                  "value" : "Die ersten %1$lld Treffer in %2$@"
                 }
               }
             }
@@ -11095,19 +11095,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Las primeras %1$lld de coincidencias, en %2$@"
+                  "value" : "Las primeras %1$lld de coincidencias en %2$@"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "La primera coincidencia, en %2$@"
+                  "value" : "La primera coincidencia en %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Las primeras %1$lld coincidencias, en %2$@"
+                  "value" : "Las primeras %1$lld coincidencias en %2$@"
                 }
               }
             }
@@ -11119,19 +11119,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Les premiers %1$lld de résultats, dans %2$@"
+                  "value" : "Les %1$lld premiers résultats dans %2$@"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Le premier résultat, dans %2$@"
+                  "value" : "Le premier résultat dans %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Les %1$lld premiers résultats, dans %2$@"
+                  "value" : "Les %1$lld premiers résultats dans %2$@"
                 }
               }
             }
@@ -11143,7 +11143,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%2$@で最初の %1$lld 件"
+                  "value" : "%2$@ で最初の %1$lld 件"
                 }
               }
             }
@@ -11351,7 +11351,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n’y a rien à inclure dans un commit."
+            "value" : "Aucune modification à commiter."
           }
         },
         "ja" : {
@@ -24634,7 +24634,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld anders eingestellt, bleiben so"
+            "value" : "%lld mit eigener Einstellung bleiben unverändert"
           }
         },
         "es" : {
@@ -59679,13 +59679,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crear diseño (Intro)"
+            "value" : "Crear diseño (Retorno)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer le design (Entrée)"
+            "value" : "Créer le design (Retour)"
           }
         },
         "ja" : {
@@ -72460,19 +72460,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dateiänderungen, Löschungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
+            "value" : "Dateiänderungen, Löschungen und Befehle in der Sandbox laufen; riskantere Aktionen fragen nach"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las ediciones, las eliminaciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
+            "value" : "Las ediciones, las eliminaciones y los comandos en la sandbox se ejecutan; las acciones más arriesgadas piden confirmación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modifications, les suppressions et les commandes en bac à sable s’exécutent ; le plus risqué demande"
+            "value" : "Les modifications, les suppressions et les commandes en bac à sable s’exécutent ; les actions plus risquées demandent confirmation"
           }
         },
         "ja" : {

@@ -1107,7 +1107,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "Änderungen annehmen",
-          help: "Dateiänderungen, Löschungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
+          help: "Dateiänderungen, Löschungen und Befehle in der Sandbox laufen; riskantere Aktionen fragen nach"
         },
         fullAuto: {
           label: "Vollautomatisch",
@@ -2054,7 +2054,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "Aceptar ediciones",
-          help: "Las ediciones, las eliminaciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
+          help: "Las ediciones, las eliminaciones y los comandos en la sandbox se ejecutan; las acciones más arriesgadas piden confirmación"
         },
         fullAuto: {
           label: "Automático total",
@@ -3029,7 +3029,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "Accepter les modifications",
-          help: "Les modifications, les suppressions et les commandes en bac à sable s’exécutent ; le plus risqué demande"
+          help: "Les modifications, les suppressions et les commandes en bac à sable s’exécutent ; les actions plus risquées demandent confirmation"
         },
         fullAuto: {
           label: "Entièrement automatique",
@@ -3764,7 +3764,7 @@ export const app: SectionCatalogs<typeof en> = {
         afterRun: "S’exécute après la tâche en cours",
         steering: "Reçu. Mokun le lira dès que l’étape en cours sera terminée.",
         unsupported: "Ce runtime ne peut pas envoyer maintenant les messages en file d’attente",
-        steerNow: "Prendre en compte — Mokun le lira après l’étape en cours",
+        steerNow: "Prendre en compte : Mokun le lira après l’étape en cours",
         attachmentsAfterRun:
           "Les messages avec pièces jointes s’exécutent après la tâche en cours.",
         commandAfterRun: "Les commandes s’exécutent après la tâche en cours.",

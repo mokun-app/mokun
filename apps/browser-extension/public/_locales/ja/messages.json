@@ -132,7 +132,7 @@
     "message": "選択したタブがすでに使用中です。"
   },
   "errorRequestClosed": {
-    "message": "リクエストが閉じられました。もう一度お試しください。"
+    "message": "リクエストが終了しました。もう一度お試しください。"
   },
   "errorUnsupportedColor": {
     "message": "このタブグループの色には対応していません。"

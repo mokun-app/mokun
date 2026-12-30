@@ -573,11 +573,11 @@ export const design: SectionCatalogs<typeof en> = {
       formatFor: {
         pdf: "zum Drucken oder Verschicken",
         png: "als Bild",
-        html: "öffnet in jedem Browser",
+        html: "lässt sich in jedem Browser öffnen",
         zip: "alle Dateien, z. B. für den Webhoster",
         pptx: "in PowerPoint weiterbearbeiten",
         pptxImage: "sieht aus wie hier, nicht bearbeitbar",
-        mp4: "ein Video, das überall abspielt",
+        mp4: "ein Video, das überall läuft",
         gif: "eine kurze Schleife für Chats und Websites",
         webm: "ein kleines Video für Websites",
         wav: "nur der Ton"
@@ -674,7 +674,7 @@ export const design: SectionCatalogs<typeof en> = {
       scope: "Änderungen anwenden auf",
       onlyThis: "Nur dieses",
       all: "Alle {{n}}",
-      kept: "{{n}} anders eingestellt, bleiben so"
+      kept: "{{n}} mit eigener Einstellung bleiben unverändert"
     },
     edit: {
       loadingTokens: "Design-Tokens der Seite werden gelesen…",
@@ -778,7 +778,7 @@ export const design: SectionCatalogs<typeof en> = {
       layout: "Aufbau",
       colors: "Farben",
       type: "Schrift",
-      free: "Überrasch mich",
+      free: "Überrasche mich",
       own: "In eigenen Worten (optional)",
       create: "Erstellen"
     },
@@ -803,7 +803,7 @@ export const design: SectionCatalogs<typeof en> = {
       menuVariants: "Varianten",
       menuDevice: "Gerät",
       zoomHelp: "Zoom · {{keys}} in der Seite",
-      noPage: "Verfügbar, sobald die erste Seite geschrieben ist",
+      noPage: "Verfügbar, sobald die erste Seite erstellt ist",
       menuMore: "Weitere Aktionen",
       videoLength: "Videolänge",
       verbOn: "{{label}} (an)",
@@ -1334,7 +1334,7 @@ export const design: SectionCatalogs<typeof en> = {
       menuVariants: "Variantes",
       menuDevice: "Dispositivo",
       zoomHelp: "Zoom · {{keys}} en la página",
-      noPage: "Disponible cuando se escriba la primera página",
+      noPage: "Disponible en cuanto se cree la primera página",
       menuMore: "Más acciones",
       videoLength: "Duración del video",
       verbOn: "{{label}} (activado)",
@@ -1414,7 +1414,7 @@ export const design: SectionCatalogs<typeof en> = {
       editTextHint: "Haz doble clic para editar el texto",
       askToChange: "Que Mokun lo cambie",
       askTitle: "Enviarlo a Mokun (Intro)",
-      noteSaved: "Nota guardada. La página aún no ha cambiado.",
+      noteSaved: "Nota guardada. La página sigue sin cambios.",
       noteClose: "Cerrar",
       builtByScript: "Un script crea este elemento, así que solo Mokun puede cambiarlo."
     },
@@ -1870,7 +1870,7 @@ export const design: SectionCatalogs<typeof en> = {
       menuVariants: "Variantes",
       menuDevice: "Appareil",
       zoomHelp: "Zoom · {{keys}} dans la page",
-      noPage: "Disponible dès que la première page est écrite",
+      noPage: "Disponible dès que la première page est prête",
       menuMore: "Plus d’actions",
       videoLength: "Durée de la vidéo",
       verbOn: "{{label}} (activé)",
@@ -1938,7 +1938,7 @@ export const design: SectionCatalogs<typeof en> = {
       collected_other: "{{count}} éléments",
       collectedTitle: "Maj + clic ajoute ou retire des éléments",
       commentText: "Texte du commentaire",
-      addToPageTitle: "Le garder avec les commentaires de cette page",
+      addToPageTitle: "Conserver avec les commentaires de cette page",
       addToMessage: "Ajouter au message",
       placeholder: "Que faut-il changer ?",
       suggestShorter: "Plus court",
@@ -2151,7 +2151,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "演示全部变体",
       presentPage: "演示此页面",
       openBoard: "打开白板",
-      blendWith: "组合对象…",
+      blendWith: "与…组合",
       device: {
         fit: "适应窗口",
         phone: "手机",
@@ -2367,7 +2367,7 @@ export const design: SectionCatalogs<typeof en> = {
       layout: "版式",
       colors: "配色",
       type: "字体",
-      free: "给我惊喜",
+      free: "自由发挥",
       own: "用你自己的话说（可选）",
       create: "创建"
     },
@@ -2392,7 +2392,7 @@ export const design: SectionCatalogs<typeof en> = {
       menuVariants: "变体",
       menuDevice: "设备",
       zoomHelp: "缩放 · 在页面中按 {{keys}}",
-      noPage: "第一个页面写好后即可使用",
+      noPage: "首个页面生成后即可使用",
       menuMore: "更多操作",
       videoLength: "视频时长",
       verbOn: "{{label}}（已开启）",
@@ -2777,7 +2777,7 @@ export const design: SectionCatalogs<typeof en> = {
       scope: "変更の適用先",
       onlyThis: "これだけ",
       all: "すべて（{{n}}）",
-      kept: "{{n}}件は個別の設定があるためそのまま"
+      kept: "{{n}} 件は個別の設定があるためそのまま"
     },
     edit: {
       loadingTokens: "ページのデザイントークンを読み込み中…",
@@ -2905,7 +2905,7 @@ export const design: SectionCatalogs<typeof en> = {
       menuVariants: "バリエーション",
       menuDevice: "デバイス",
       zoomHelp: "ズーム · ページ内で {{keys}}",
-      noPage: "最初のページが書き込まれると使えます",
+      noPage: "最初のページが作成されると使えます",
       menuMore: "その他のアクション",
       videoLength: "ビデオの長さ",
       verbOn: "{{label}}（オン）",

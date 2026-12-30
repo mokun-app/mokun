@@ -321,7 +321,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "design.error.too_many_brief_files": "Un message peut contenir au maximum {count} fichiers.",
   "design.error.attach_failed": "Impossible de joindre le fichier\u00a0: {detail}",
   "design.error.edit_alike_too_many":
-    "Cette page compte plus de {count} éléments de ce type — demandez à Mokun de les modifier.",
+    "Cette page compte plus de {count} éléments de ce type\u202f; demandez à Mokun de les modifier.",
   "design.error.edit_target_missing":
     "Cet élément ne figure pas dans le code source de la page (il est généré par un script ou se trouve dans un contenu intégré)\u202f; demandez à Mokun de le modifier.",
   "design.error.edit_not_an_image": "Choisissez une image à modifier.",

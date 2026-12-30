@@ -157,5 +157,5 @@ export const STEP_TITLES_OUTCOME_ZH_HANS: StepOutcomeTitleTable = {
   cancelled_run_goal: "已取消切换运行目标",
   step_failed: "步骤失败",
   step_cancelled: "步骤已取消",
-  step_declined: "已被你拒绝"
+  step_declined: "你已拒绝"
 };

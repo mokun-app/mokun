@@ -1100,7 +1100,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage Mokun, dieses Projekt zu prüfen, zu ändern oder zu erklären"
+            "value" : "Bitte Mokun, dieses Projekt zu prüfen, zu ändern oder zu erklären"
           }
         },
         "es" : {
@@ -1168,7 +1168,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage nach der schlichten, verlässlichen Lösung"
+            "value" : "Bitte um die schlichte, verlässliche Lösung"
           }
         },
         "es" : {
@@ -1236,7 +1236,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage nach dem gezielten, sauberen Fix"
+            "value" : "Bitte um einen gezielten, sauberen Fix"
           }
         },
         "es" : {
@@ -1270,7 +1270,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage nach der Fassung mit Quellen"
+            "value" : "Bitte um die Fassung mit Quellen"
           }
         },
         "es" : {
@@ -1304,7 +1304,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage nach der praxisnahen Fassung"
+            "value" : "Bitte um die praxisnahe Fassung"
           }
         },
         "es" : {
@@ -4459,7 +4459,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静、沉静，最适合专注。"
+            "value" : "夜色静谧，最适合专注。"
           }
         }
       }
@@ -6162,7 +6162,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上线前的黎明前夜，总是最静也最亮。"
+            "value" : "黎明前的夜最暗，上线前也是。"
           }
         }
       }

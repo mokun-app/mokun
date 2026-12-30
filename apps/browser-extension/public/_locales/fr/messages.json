@@ -27,7 +27,7 @@
     }
   },
   "connectWarning": {
-    "message": "Si vous autorisez, la connexion aura accès à tout le navigateur, y compris aux sessions ouvertes, aux cookies et au contenu des autres onglets et fenêtres."
+    "message": "L’autorisation donne accès à tout le navigateur, y compris aux sessions ouvertes, aux cookies et au contenu des autres onglets et fenêtres."
   },
   "groupsTitle": {
     "message": "Groupes d’onglets"
@@ -42,7 +42,7 @@
     "message": "Sans titre"
   },
   "selectedNothing": {
-    "message": "Aucune sélection. $CLIENT$ reçoit un nouvel onglet vide.",
+    "message": "Aucune sélection. Un nouvel onglet vide sera ouvert pour $CLIENT$.",
     "placeholders": {
       "client": {
         "content": "$1",
@@ -90,7 +90,7 @@
     }
   },
   "errorRelayMissing": {
-    "message": "Mokun ouvre cette page lorsqu’il veut utiliser votre navigateur. Pour y arriver, lancez la connexion depuis Mokun."
+    "message": "Mokun ouvre cette page lorsqu’il souhaite utiliser votre navigateur. Pour y accéder, lancez la connexion depuis Mokun."
   },
   "errorRelayInvalid": {
     "message": "L’adresse du relais n’est pas valide : $URL$",
@@ -132,7 +132,7 @@
     "message": "Un onglet sélectionné est déjà utilisé."
   },
   "errorRequestClosed": {
-    "message": "La demande a été fermée. Réessayez."
+    "message": "La demande a été interrompue. Réessayez."
   },
   "errorUnsupportedColor": {
     "message": "Cette couleur de groupe d’onglets n’est pas prise en charge."

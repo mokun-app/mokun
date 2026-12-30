@@ -323,7 +323,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.title_batch": "{count} Änderungen anwenden?",
   "ask.card.mode_why": "Freigabemodus: Vor Änderungen fragen",
   "ask.card.asks_each_time":
-    "Wird jedes Mal gefragt: Diese Zeile schreibt eine Datei oder führt einen Befehl in einem anderen aus",
+    "Fragt jedes Mal nach: Diese Zeile schreibt eine Datei oder führt einen Befehl in einem anderen aus",
   "ask.card.title_browser": "Diese Browser-Aktion erlauben?",
   "ask.card.title_stdin": "Eingabe für Shell-Aufgabe freigeben?",
   "ask.card.title_command": "Diesen Befehl ausführen?",
@@ -360,7 +360,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.help_on": "Auf {label} immer erlauben",
   "ask.card.help_widening":
     "Weitere Befehle erreichen {label} ohne Nachfrage, auch in späteren Chats. Lässt sich unter Einstellungen › Shell & Sicherheit wieder entfernen.",
-  "ask.card.widening_why": "Öffnet nur {what}; die Sandbox bleibt an",
+  "ask.card.widening_why": "Öffnet nur {what}; die Sandbox bleibt aktiv",
   "ask.card.help_browser":
     "Solche Browser-Aktionen auf {label} immer erlauben. Lässt sich unter Einstellungen › Shell & Sicherheit wieder entfernen.",
   "ask.card.help_browser_control":

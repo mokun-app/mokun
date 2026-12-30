@@ -46,7 +46,7 @@
     <string name="info_connectors_enabled_for">Aktiviert für %1$s</string>
     <string name="info_connectors_empty">Keine Connectors. Füge sie in der Mokun-App auf deinem %1$s hinzu.</string>
     <string name="info_turns">Durchgänge %1$d</string>
-    <string name="info_running_count">%1$d laufen</string>
+    <string name="info_running_count">%1$d aktiv</string>
     <string name="info_todo_done">Erledigt</string>
     <string name="info_todo_open">Offen</string>
     <string name="info_todo_dropped">Verworfen</string>

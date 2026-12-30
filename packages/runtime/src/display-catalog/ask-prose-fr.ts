@@ -31,9 +31,9 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.egress_probe":
     "`{tool}` souhaite contacter {url} directement depuis Mokun, hors du bac à sable. Votre confirmation est requise.",
   "ask.permission.refused_host":
-    "{hosts} n’a pas été autorisé pour une commande dans ce chat. `{tool}` veut l’ouvrir maintenant.",
+    "{hosts} n’a pas été autorisé pour une commande dans ce chat. `{tool}` souhaite maintenant l’ouvrir.",
   "ask.permission.debug_outside_sandbox":
-    "Démarrer `{program}` dans le débogueur hors du bac à sable ? Le programme et chaque expression évaluée s’exécutent avec tous vos accès à cet ordinateur.",
+    "Démarrer `{program}` dans le débogueur hors du bac à sable\u202f? Le programme et chaque expression évaluée s’exécutent avec tous vos accès à cet ordinateur.",
   "ask.permission.unsandboxed_code":
     "`{tool}` souhaite exécuter du code sur votre ordinateur, mais aucun bac à sable du système n’est actif ici pour l’isoler. Votre confirmation est requise.",
   "ask.permission.save_project_document":
@@ -371,7 +371,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.card.help_on": "Toujours autoriser sur {label}",
   "ask.card.help_widening":
     "Les prochaines commandes accèdent à {label} sans demander, y compris dans les chats suivants. Pour la retirer\u00a0: Réglages › Shell et sécurité.",
-  "ask.card.widening_why": "Ouvre uniquement {what}\u00a0; le bac à sable reste actif",
+  "ask.card.widening_why": "Ouvre uniquement {what}\u202f; le bac à sable reste actif",
   "ask.card.help_browser":
     "Toujours autoriser ce type d’action du navigateur sur {label}. Pour la retirer\u00a0: Réglages › Shell et sécurité.",
   "ask.card.help_browser_control":

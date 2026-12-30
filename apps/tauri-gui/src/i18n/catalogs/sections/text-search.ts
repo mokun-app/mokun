@@ -32,8 +32,8 @@ export const textSearch: SectionCatalogs<typeof en> = {
     files_other: "{{count}} Dateien",
     matches_one: "{{count}} Treffer in {{files}}",
     matches_other: "{{count}} Treffer in {{files}}",
-    firstMatches_one: "Der erste Treffer, in {{files}}",
-    firstMatches_other: "Die ersten {{count}} Treffer, in {{files}}",
+    firstMatches_one: "Der erste Treffer in {{files}}",
+    firstMatches_other: "Die ersten {{count}} Treffer in {{files}}",
     noMatchesHint: "Versuche weniger oder andere Zeichen.",
     failed: "Dateien konnten nicht durchsucht werden"
   },
@@ -50,9 +50,9 @@ export const textSearch: SectionCatalogs<typeof en> = {
     matches_one: "{{count}} coincidencia en {{files}}",
     matches_many: "{{count}} de coincidencias en {{files}}",
     matches_other: "{{count}} coincidencias en {{files}}",
-    firstMatches_one: "La primera coincidencia, en {{files}}",
-    firstMatches_many: "Las primeras {{count}} de coincidencias, en {{files}}",
-    firstMatches_other: "Las primeras {{count}} coincidencias, en {{files}}",
+    firstMatches_one: "La primera coincidencia en {{files}}",
+    firstMatches_many: "Las primeras {{count}} de coincidencias en {{files}}",
+    firstMatches_other: "Las primeras {{count}} coincidencias en {{files}}",
     noMatchesHint: "Prueba con menos caracteres o con otros.",
     failed: "No se pudo buscar en los archivos"
   },
@@ -69,9 +69,9 @@ export const textSearch: SectionCatalogs<typeof en> = {
     matches_one: "{{count}} résultat dans {{files}}",
     matches_many: "{{count}} de résultats dans {{files}}",
     matches_other: "{{count}} résultats dans {{files}}",
-    firstMatches_one: "Le premier résultat, dans {{files}}",
-    firstMatches_many: "Les premiers {{count}} de résultats, dans {{files}}",
-    firstMatches_other: "Les {{count}} premiers résultats, dans {{files}}",
+    firstMatches_one: "Le premier résultat dans {{files}}",
+    firstMatches_many: "Les {{count}} premiers résultats dans {{files}}",
+    firstMatches_other: "Les {{count}} premiers résultats dans {{files}}",
     noMatchesHint: "Essayez avec moins de caractères ou d’autres caractères.",
     failed: "Impossible de rechercher dans les fichiers"
   },
@@ -83,8 +83,8 @@ export const textSearch: SectionCatalogs<typeof en> = {
     results: "一致した行",
     match: "{{name}}、{{line}} 行目：{{text}}",
     files_other: "{{count}} 個のファイル",
-    matches_other: "{{files}}に {{count}} 件の一致",
-    firstMatches_other: "{{files}}で最初の {{count}} 件",
+    matches_other: "{{files}} で {{count}} 件の一致",
+    firstMatches_other: "{{files}} で最初の {{count}} 件",
     noMatchesHint: "文字を減らすか、別の文字をお試しください。",
     failed: "ファイル内を検索できませんでした"
   },
@@ -98,7 +98,7 @@ export const textSearch: SectionCatalogs<typeof en> = {
     files_other: "{{count}} 个文件",
     matches_other: "{{files}}中有 {{count}} 处匹配",
     firstMatches_other: "{{files}}中的前 {{count}} 处匹配",
-    noMatchesHint: "请尝试更少或不同的字符。",
+    noMatchesHint: "请尝试缩短关键词或更换搜索词。",
     failed: "无法搜索文件内容"
   }
 };

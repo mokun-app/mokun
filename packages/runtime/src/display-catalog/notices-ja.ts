@@ -49,9 +49,8 @@ export const NOTICES_JA: NoticeCatalog = {
     withTexts(
       a,
       ["reason"],
-      ({ reason }) =>
-        `プロジェクトのフックが実行中に送信されたメッセージをブロックしました：${reason}`
-    ) ?? "プロジェクトのフックが実行中に送信されたメッセージをブロックしました。",
+      ({ reason }) => `プロジェクトのフックが送信待ちのメッセージをブロックしました：${reason}`
+    ) ?? "プロジェクトのフックが送信待ちのメッセージをブロックしました。",
   hook_message: (a) =>
     withTexts(a, ["message"], ({ message }) => `プロジェクトのフック：${message}`),
   skill_hook_consent: (a) => {

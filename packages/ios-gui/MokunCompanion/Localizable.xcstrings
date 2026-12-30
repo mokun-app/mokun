@@ -698,7 +698,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它可能已进入睡眠，或 Mokun 已关闭。"
+            "value" : "设备是否已睡眠，或 Mokun 已关闭？"
           }
         }
       }
@@ -1768,7 +1768,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Stimme ist synthetisch. Ihre Sprachmodelle haben Nutzungsbedingungen, die gelten, wenn du sie verwendest."
+            "value" : "Die Stimme ist synthetisch. Für die zugehörigen Sprachmodelle gelten Nutzungsbedingungen, sobald du sie verwendest."
           }
         },
         "es" : {
@@ -3997,13 +3997,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "100 %"
+            "value" : "100 %"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "100 %"
+            "value" : "100 %"
           }
         },
         "ja" : {
@@ -7195,7 +7195,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このチャットの Mokun の計画がここに表示されます。"
+            "value" : "このチャットの Mokun のプランがここに表示されます。"
           }
         },
         "zh-Hans" : {
@@ -8762,7 +8762,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声入力を開始できませんでした。"
+            "value" : "オーディオを開始できませんでした。"
           }
         },
         "zh-Hans" : {
@@ -12182,19 +12182,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er läuft nicht von selbst, und „Jetzt ausführen“ wird abgelehnt, bis du ihm auf deinem %@ vertraust."
+            "value" : "Sie läuft nicht von selbst, und „Jetzt ausführen“ wird abgelehnt, bis du ihr auf deinem %@ vertraust."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ejecuta por sí solo y «Ejecutar ahora» se rechaza hasta que confíes en él en tu %@."
+            "value" : "No se ejecuta por sí sola y «Ejecutar ahora» se rechaza hasta que confíes en ella en tu %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il ne s’exécute pas tout seul et « Exécuter maintenant » est refusé tant que vous ne lui avez pas fait confiance sur votre %@."
+            "value" : "Elle ne s’exécute pas toute seule et « Exécuter maintenant » est refusé tant que vous ne lui avez pas fait confiance sur votre %@."
           }
         },
         "ja" : {
@@ -14103,13 +14103,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ningún horario ni carpeta inicia una automatización. @ y Ejecutar ahora siguen funcionando."
+            "value" : "Ningún horario ni carpeta inicia una automatización. @ y «Ejecutar ahora» siguen funcionando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun horaire ni dossier ne lance d’automatisation. @ et Exécuter maintenant fonctionnent toujours."
+            "value" : "Aucun horaire ni dossier ne lance d’automatisation. @ et « Exécuter maintenant » fonctionnent toujours."
           }
         },
         "ja" : {
@@ -14121,7 +14121,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有任何计划或文件夹会启动自动化。@ 和“立即运行”仍然可用。"
+            "value" : "不会由定时计划或文件夹触发自动化。@ 和“立即运行”仍然可用。"
           }
         }
       }
@@ -14768,7 +14768,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开一个地址，或让聊天打开一个页面。"
+            "value" : "输入网址，或在聊天中让 Mokun 打开页面。"
           }
         }
       }
@@ -15324,7 +15324,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus Einstellungen → Begleit-App einfügen"
+            "value" : "Aus Einstellungen → Begleit-App einsetzen"
           }
         },
         "es" : {
@@ -15342,13 +15342,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定 → コンパニオンアプリから貼り付け"
+            "value" : "設定 → コンパニオンアプリからペースト"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 设置 → 配套应用 粘贴"
+            "value" : "从“设置 → 配套应用”粘贴"
           }
         }
       }
@@ -18276,7 +18276,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun App 中的 设置 → 配套应用会显示一次性配对二维码。它几分钟后失效，只能用于一部手机。"
+            "value" : "Mokun App 中的“设置 → 配套应用”会显示一次性配对二维码。它几分钟后失效，仅限一部手机使用。"
           }
         }
       }
@@ -18941,13 +18941,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salida de skills"
+            "value" : "Salida del skill"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sortie de skills"
+            "value" : "Sortie du skill"
           }
         },
         "ja" : {
@@ -19625,31 +19625,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachsteuern…"
+            "value" : "Sofort senden…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redirigir…"
+            "value" : "Enviar ya…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réorienter…"
+            "value" : "Envoyer maintenant…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "軌道修正…"
+            "value" : "今すぐ送信…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "调整方向…"
+            "value" : "立即发送…"
           }
         }
       }
@@ -20934,7 +20934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Zertifikat des %@s ist nicht das, mit dem dieses iPhone gekoppelt wurde. Entferne den %@ und kopple erneut."
+            "value" : "Das Zertifikat dieses %@ ist nicht das, mit dem dieses iPhone gekoppelt wurde. Entferne den %@ und kopple erneut."
           }
         },
         "es" : {
@@ -21648,7 +21648,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Server sagt, dass er löscht oder überschreibt."
+            "value" : "Laut Server werden Daten gelöscht oder überschrieben."
           }
         },
         "es" : {
@@ -21682,7 +21682,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Server sagt, dass er nur liest."
+            "value" : "Laut Server werden Daten nur gelesen."
           }
         },
         "es" : {
@@ -21842,7 +21842,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 %@ 需要重新配对。请移除它，并在 设置 → 配套应用中扫描新代码。"
+            "value" : "此 %@ 需要重新配对。请先移除，并在“设置 → 配套应用”中扫描新代码。"
           }
         }
       }
@@ -22012,7 +22012,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 iPhone 已不再与该 %@ 配对（401）。请移除该 %@，并在 设置 → 配套应用中重新配对。"
+            "value" : "此 iPhone 已不再与该 %@ 配对（401）。请移除该 %@，并在“设置 → 配套应用”中重新配对。"
           }
         }
       }
@@ -22022,13 +22022,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Seite fragt nach einem Passkey. Beantworte das am %@."
+            "value" : "Diese Seite fragt nach einem Passkey. Bestätige das auf dem %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta página solicita una passkey. Respóndelo en el %@."
+            "value" : "Esta página solicita una passkey. Confírmalo en el %@."
           }
         },
         "fr" : {
@@ -22046,7 +22046,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此页面需要通行密钥。请在 %@ 上回应。"
+            "value" : "此页面需要通行密钥。请在 %@ 上确认。"
           }
         }
       }
@@ -22056,13 +22056,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Seite möchte, dass du eine Datei auswählst. Beantworte das am %@."
+            "value" : "Diese Seite möchte, dass du eine Datei auswählst. Wähle sie auf dem %@ aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta página quiere que elijas un archivo. Respóndelo en el %@."
+            "value" : "Esta página quiere que elijas un archivo. Elígelo en el %@."
           }
         },
         "fr" : {
@@ -22080,7 +22080,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此页面需要你选择一个文件。请在 %@ 上回应。"
+            "value" : "此页面需要你选择一个文件。请在 %@ 上选择。"
           }
         }
       }
@@ -22682,7 +22682,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez « Autoriser les chats de code depuis le téléphone » dans Réglages › App compagnon sur votre %@."
+            "value" : "Activez « Autoriser les chats de code depuis le téléphone » dans Réglages › App compagnon sur votre %@."
           }
         },
         "ja" : {
@@ -23113,7 +23113,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höchstens %1$lld Anhänge pro Nachricht – übersprungen: %2$lld."
+            "value" : "Höchstens %1$lld Anhänge pro Nachricht – %2$lld übersprungen."
           }
         },
         "en" : {
@@ -23147,7 +23147,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hasta %#@att@ por mensaje: omitidos %2$lld."
+            "value" : "Hasta %#@att@ por mensaje: se omitieron %2$lld."
           },
           "substitutions" : {
             "att" : {
@@ -23181,7 +23181,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jusqu’à %1$lld pièces jointes par message — ignorées : %2$lld."
+            "value" : "Jusqu’à %1$lld pièces jointes par message (%2$lld ignorées)."
           }
         },
         "ja" : {
@@ -24329,7 +24329,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopplungslink einfügen"
+            "value" : "Kopplungslink einsetzen"
           }
         },
         "es" : {
@@ -24347,7 +24347,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ペアリングリンクを貼り付け"
+            "value" : "ペアリングリンクをペースト"
           }
         },
         "zh-Hans" : {

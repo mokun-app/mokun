@@ -31,7 +31,7 @@
     <string name="composer_queue_goal_after">Les messages de suivi /goal s’exécutent après la tâche en cours.</string>
     <string name="composer_queue_mcp_after">Les messages de suivi qui ajoutent des connecteurs s’exécutent après la tâche en cours.</string>
     <string name="composer_queue_gone">Ce message a déjà quitté la file d’attente.</string>
-    <string name="composer_queue_no_answer">Le %1$s n’a pas répondu — le message reste en file d’attente.</string>
+    <string name="composer_queue_no_answer">Le %1$s n’a pas répondu : le message reste en file d’attente.</string>
     <string name="composer_queue_refused">Impossible d’envoyer maintenant ce message (%1$s). Il reste en file d’attente.</string>
     <string name="composer_steer_placeholder">Envoyer maintenant…</string>
     <string name="composer_photo">Photo</string>
@@ -58,7 +58,7 @@
     <string name="composer_model_sign_in">Reconnectez-vous sur le %1$s</string>
     <string name="composer_model_footer">Les fournisseurs et les clés se gèrent dans Mokun sur votre %1$s.</string>
     <string name="composer_built_in">Intégré</string>
-    <string name="composer_built_in_note">Toujours disponible dans ce chat — rien à activer.</string>
+    <string name="composer_built_in_note">Toujours disponible dans ce chat : rien à activer.</string>
     <string name="composer_enabled_for">Activé pour %1$s</string>
     <string name="composer_enabled">Activés</string>
     <string name="composer_no_connectors">Aucun connecteur. Ajoutez-en dans l’app Mokun sur votre %1$s.</string>
@@ -73,10 +73,10 @@
     <string name="composer_replace_confirm">Remplacer le brouillon</string>
     <string name="composer_replace_message">Modifier un message remplace le texte saisi.</string>
     <string name="composer_refused">Le message n’a pas été envoyé (%1$s).</string>
-    <string name="composer_no_answer_send">Impossible de joindre le %1$s — message non envoyé.</string>
+    <string name="composer_no_answer_send">Impossible de joindre le %1$s : message non envoyé.</string>
     <string name="composer_needs_connection">Les pièces jointes et les modifications nécessitent une connexion à votre %1$s.</string>
     <string name="composer_draft_not_created">Le %1$s n’a pas démarré le chat. Réessayez.</string>
-    <string name="composer_too_many">Jusqu’à %1$d pièces jointes par message — %2$d ignorées.</string>
+    <string name="composer_too_many">Jusqu’à %1$d pièces jointes par message (%2$d ignorées).</string>
     <string name="composer_photo_unreadable">Impossible de lire la photo %1$d de la galerie.</string>
     <string name="composer_photo_not_encoded">Impossible d’encoder la photo.</string>
     <string name="composer_file_unreadable">Impossible de lire %1$s.</string>
@@ -84,7 +84,7 @@
     <string name="composer_upload_no_answer">Impossible de joindre le %1$s pour envoyer la pièce jointe.</string>
     <string name="composer_upload_unreadable">Le %1$s a renvoyé une réponse illisible lors de l’envoi.</string>
     <string name="composer_upload_rejected">Le %1$s a refusé la pièce jointe.</string>
-    <string name="composer_mode_no_answer">Le %1$s n’a pas répondu — le mode d’approbation est inchangé.</string>
+    <string name="composer_mode_no_answer">Le %1$s n’a pas répondu : le mode d’approbation est inchangé.</string>
     <string name="composer_mode_refused">Impossible de changer le mode d’approbation (%1$s).</string>
     <string name="composer_and_more">%1$s (et %2$d autres)</string>
     <plurals name="composer_queue_many">
