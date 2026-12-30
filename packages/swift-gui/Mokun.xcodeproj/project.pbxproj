@@ -648,6 +648,7 @@
 		INSP000000005 /* InspectorArtifactsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000015 /* InspectorArtifactsPanel.swift */; };
 		INSP000000006 /* WorkspaceFileTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000016 /* WorkspaceFileTree.swift */; };
 		INSP000000007 /* InspectorFilesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000017 /* InspectorFilesPanel.swift */; };
+		B430509DE9816F796B08EFAE /* ExplorerTextResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = F430509DE9816F796B08EFAE /* ExplorerTextResults.swift */; };
 		INSP000000008 /* InspectorBackgroundPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000018 /* InspectorBackgroundPanel.swift */; };
 		INSP000000009 /* WorkspaceGitStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000019 /* WorkspaceGitStatus.swift */; };
 		INSPBGTASKS1 /* BackgroundTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSPBGTASKS2 /* BackgroundTasks.swift */; };
@@ -1037,6 +1038,7 @@
 		TESTCOMPSURF1 /* ChatComposerSurfacePickersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCOMPSURF2 /* ChatComposerSurfacePickersTests.swift */; };
 		TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */; };
 		TESTCKPTRST1 /* CheckpointRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCKPTRST2 /* CheckpointRestoreTests.swift */; };
+		B7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift */; };
 		B7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift */; };
 		B5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */; };
 		TESTDRAFT001 /* ChatInputDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDRAFT011 /* ChatInputDraftTests.swift */; };
@@ -1163,6 +1165,7 @@
 		63435D9FF44FCBC17A563948 /* ComposerFolderMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */; };
 		1C1C7D74151C2D184F348E71 /* ComposerProjectContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69E0D6CDFDA0CF3F10B5D1DA /* ComposerProjectContext.swift */; };
 		VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMDIFFAPPLY2 /* DiffApplyViewModel.swift */; };
+		B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */; };
 		BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F72088FE99839DC49130 /* GitCommitModel.swift */; };
 		B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */; };
 		VMMCP000001 /* MCPViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMCP000002 /* MCPViewModel.swift */; };
@@ -1954,6 +1957,7 @@
 		INSP000000015 /* InspectorArtifactsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorArtifactsPanel.swift; sourceTree = "<group>"; };
 		INSP000000016 /* WorkspaceFileTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceFileTree.swift; sourceTree = "<group>"; };
 		INSP000000017 /* InspectorFilesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorFilesPanel.swift; sourceTree = "<group>"; };
+		F430509DE9816F796B08EFAE /* ExplorerTextResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerTextResults.swift; sourceTree = "<group>"; };
 		INSP000000018 /* InspectorBackgroundPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorBackgroundPanel.swift; sourceTree = "<group>"; };
 		INSP000000019 /* WorkspaceGitStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceGitStatus.swift; sourceTree = "<group>"; };
 		INSPBGTASKS2 /* BackgroundTasks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTasks.swift; sourceTree = "<group>"; };
@@ -2343,6 +2347,7 @@
 		TESTCOMPSURF2 /* ChatComposerSurfacePickersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatComposerSurfacePickersTests.swift; sourceTree = "<group>"; };
 		TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModelTests.swift; sourceTree = "<group>"; };
 		TESTCKPTRST2 /* CheckpointRestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointRestoreTests.swift; sourceTree = "<group>"; };
+		F7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextSearchTests.swift; sourceTree = "<group>"; };
 		F7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitModelTests.swift; sourceTree = "<group>"; };
 		F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStoreTests.swift; sourceTree = "<group>"; };
 		TESTDRAFT011 /* ChatInputDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputDraftTests.swift; sourceTree = "<group>"; };
@@ -2470,6 +2475,7 @@
 		6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerFolderMenu.swift; sourceTree = "<group>"; };
 		69E0D6CDFDA0CF3F10B5D1DA /* ComposerProjectContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerProjectContext.swift; sourceTree = "<group>"; };
 		VMDIFFAPPLY2 /* DiffApplyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModel.swift; sourceTree = "<group>"; };
+		F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextSearch.swift; sourceTree = "<group>"; };
 		FF64F72088FE99839DC49130 /* GitCommitModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitModel.swift; sourceTree = "<group>"; };
 		F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStore.swift; sourceTree = "<group>"; };
 		VMMCP000002 /* MCPViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPViewModel.swift; sourceTree = "<group>"; };
@@ -3470,6 +3476,7 @@
 				KEEP4F4E282228ED2C543DF4 /* LibraryCatalog.swift */,
 				INSP000000016 /* WorkspaceFileTree.swift */,
 				INSP000000017 /* InspectorFilesPanel.swift */,
+				F430509DE9816F796B08EFAE /* ExplorerTextResults.swift */,
 				EXPLED000214 /* ExplorerActions.swift */,
 				WFOLD00009F /* InspectorFilesPanel+WorkingFolder.swift */,
 				WFOLD00007F /* ExplorerActions+WorkingFolder.swift */,
@@ -3654,6 +3661,7 @@
 				TESTTURNROW2 /* TurnToolRowPolicyTests.swift */,
 				TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */,
 				TESTCKPTRST2 /* CheckpointRestoreTests.swift */,
+				F7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift */,
 				F7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift */,
 				F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */,
 				TESTKBCHR002 /* MokunKeyboardChromeTests.swift */,
@@ -3997,6 +4005,7 @@
 				SKHOOKVM002 /* SettingsViewModel+SkillHooks.swift */,
 				VMBACKUPPANE002 /* SettingsViewModel+Backup.swift */,
 				VMDIFFAPPLY2 /* DiffApplyViewModel.swift */,
+				F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */,
 				FF64F72088FE99839DC49130 /* GitCommitModel.swift */,
 				F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */,
 				VMCHATTIMELN2 /* ChatTimelineViewModel.swift */,
@@ -4622,6 +4631,7 @@
 				SKHOOKVM001 /* SettingsViewModel+SkillHooks.swift in Sources */,
 				VMBACKUPPANE001 /* SettingsViewModel+Backup.swift in Sources */,
 				VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */,
+				B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */,
 				BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */,
 				B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */,
 				VMCHATTIMELN1 /* ChatTimelineViewModel.swift in Sources */,
@@ -4998,6 +5008,7 @@
 				KEEB4F4E282228ED2C543DF4 /* LibraryCatalog.swift in Sources */,
 				INSP000000006 /* WorkspaceFileTree.swift in Sources */,
 				INSP000000007 /* InspectorFilesPanel.swift in Sources */,
+				B430509DE9816F796B08EFAE /* ExplorerTextResults.swift in Sources */,
 				INSP000000008 /* InspectorBackgroundPanel.swift in Sources */,
 				INSPCANVAS01 /* ChatCanvasPane.swift in Sources */,
 				CANVASBAR001 /* ChatCanvasPane+Bar.swift in Sources */,
@@ -5325,6 +5336,7 @@
 				TESTTURNROW1 /* TurnToolRowPolicyTests.swift in Sources */,
 				TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */,
 				TESTCKPTRST1 /* CheckpointRestoreTests.swift in Sources */,
+				B7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift in Sources */,
 				B7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift in Sources */,
 				B5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift in Sources */,
 				TESTKBCHR001 /* MokunKeyboardChromeTests.swift in Sources */,

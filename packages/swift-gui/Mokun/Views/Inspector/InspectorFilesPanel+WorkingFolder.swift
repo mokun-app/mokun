@@ -3,6 +3,31 @@ import SwiftUI
 /// The working-folder profile of the explorer panel: what the chat may do
 /// there, which files it changed, and how a delivered file is shown.
 extension InspectorFilesPanel {
+    var openPageInCanvas: ((String) -> Void)? {
+        { path in canvasStore.open(path: path, sessionId: apiService.displayedSessionId) }
+    }
+
+    /// The runtime attaches the workspace it serves; the page is its workspace-relative path. The
+    /// window's one Open in Design dialog asks where the design goes.
+    var openPageInDesign: ((String) -> Void)? {
+        guard let designStore else { return nil }
+        return { page in
+            designStore.openInDesignRequest = OpenInDesignRequest(
+                name: (page as NSString).lastPathComponent, source: .workspace(seedPage: page))
+        }
+    }
+
+    @ViewBuilder
+    var rootContextMenu: some View {
+        if canMutate {
+            Button("New file…") { explorer.beginNewEntry(folder: false, in: "") }
+            Button("New folder…") { explorer.beginNewEntry(folder: true, in: "") }
+            Divider()
+        }
+        Button("Collapse folders") { explorer.collapseAll() }
+        Button("Refresh") { explorer.reload() }
+    }
+
     /// The store has switched to this panel's folder and profile; until then it still holds the previous tree.
     var isBound: Bool {
         explorer.profile == profile && explorer.workspaceRoot == (workspaceRoot?.isEmpty == false ? workspaceRoot : nil)

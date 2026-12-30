@@ -3,6 +3,7 @@ import SwiftUI
 /// "Go to file" field under the explorer toolbar. Down-arrow hands focus to the results.
 struct ExplorerSearchField: View {
     @Binding var filter: String
+    let prompt: LocalizedStringKey
     let isSearching: Bool
     let focus: FocusState<Bool>.Binding
     let onSubmit: () -> Void
@@ -15,7 +16,7 @@ struct ExplorerSearchField: View {
                 .font(MokunType.glyph(MokunIconSize.inline, weight: .semibold))
                 .foregroundStyle(MokunTheme.inkMuted)
                 .accessibilityHidden(true)
-            TextField("Go to file", text: $filter)
+            TextField(prompt, text: $filter)
                 .textFieldStyle(.plain)
                 .font(MokunType.chrome(MokunType.caption, weight: .medium))
                 .focused(focus)

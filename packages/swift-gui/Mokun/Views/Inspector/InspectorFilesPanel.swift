@@ -12,10 +12,12 @@ struct InspectorFilesPanel: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(WorkspaceEditorStore.self) private var editorStore
     @Environment(WorkspaceExplorerStore.self) var explorer
-    @Environment(ChatCanvasStore.self) private var canvasStore
-    @Environment(DesignTabStore.self) private var designStore: DesignTabStore?
+    @Environment(ChatCanvasStore.self) var canvasStore
+    @Environment(DesignTabStore.self) var designStore: DesignTabStore?
 
     @State private var filter = ""
+    @State private var searchScope = ExplorerSearchScope.names
+    @State private var textSearch = WorkspaceTextSearchModel()
     @State private var deleteCandidate: WorkspaceFileNode?
     @State private var dropTarget: String?
     @State var folderStatus = WorkingFolderStatusModel()
@@ -45,6 +47,7 @@ struct InspectorFilesPanel: View {
                 toolbar
             }
             searchField
+            ExplorerSearchScopePicker(scope: $searchScope)
             MokunDivider(strength: .section)
             if let undo = explorer.lastUndo {
                 ExplorerUndoNotice(
@@ -75,7 +78,7 @@ struct InspectorFilesPanel: View {
         }
         .onChange(of: apiService.workspace.filesRevision) { _, _ in
             explorer.reload(after: .milliseconds(150))
-            if isFiltering { explorer.updateFilter(filter) }
+            if isFiltering { search() }
             refreshStatus()
         }
         .onChange(of: apiService.chromeState?.generating) { was, now in
@@ -84,9 +87,8 @@ struct InspectorFilesPanel: View {
         .onReceive(NotificationCenter.default.publisher(for: .mokunRevealChatDeliverable)) { note in
             revealDeliverable(note)
         }
-        .onChange(of: filter) { _, value in
-            explorer.updateFilter(value)
-        }
+        .onChange(of: filter) { search() }
+        .onChange(of: searchScope) { search() }
         .onChange(of: workspaceRoot) { _, _ in
             filter = ""
         }
@@ -122,11 +124,12 @@ struct InspectorFilesPanel: View {
     private var searchField: some View {
         ExplorerSearchField(
             filter: $filter,
-            isSearching: explorer.isSearching,
+            prompt: searchScope == .names ? "Go to file" : "Search in files",
+            isSearching: explorer.isSearching || textSearch.isSearching,
             focus: $filterFocused,
             onSubmit: openFirstSearchResult,
             onDownArrow: {
-                guard isFiltering, let first = explorer.searchResults.first else { return false }
+                guard isFiltering, searchScope == .names, let first = explorer.searchResults.first else { return false }
                 explorer.selection = first.path
                 treeFocused = true
                 return true
@@ -266,14 +269,33 @@ struct InspectorFilesPanel: View {
         .id("inline-edit-\(edit.parent)")
     }
 
+    @ViewBuilder
     private var searchResults: some View {
-        ExplorerSearchResultsList(
-            explorer: explorer,
-            actions: actions,
-            focus: $treeFocused,
-            onFocusFilter: { filterFocused = true },
-            onClearFilter: { filter = "" }
-        )
+        switch searchScope {
+        case .names:
+            ExplorerSearchResultsList(
+                explorer: explorer,
+                actions: actions,
+                focus: $treeFocused,
+                onFocusFilter: { filterFocused = true },
+                onClearFilter: { filter = "" }
+            )
+        case .contents:
+            ExplorerTextResults(search: textSearch, onOpen: openMatch)
+        }
+    }
+
+    private func search() {
+        explorer.updateFilter(searchScope == .names ? filter : "")
+        textSearch.search(searchScope == .contents ? filter : "", root: profile.wireRoot, in: apiService)
+    }
+
+    /// The results stay: one search usually opens several of its lines.
+    private func openMatch(_ path: String, line: Int) {
+        guard profile.usesEditor, let workspaceRoot else {
+            return activate(ExplorerActions.fileNode(path), pinned: true)
+        }
+        editorStore.openFile(workspaceRoot: workspaceRoot, relativePath: path, line: line)
     }
 
     // MARK: - Actions
@@ -290,31 +312,6 @@ struct InspectorFilesPanel: View {
             openInDesign: profile == .workspace ? openPageInDesign : nil,
             openInCanvas: profile == .workspace ? openPageInCanvas : nil
         )
-    }
-
-    private var openPageInCanvas: ((String) -> Void)? {
-        { path in canvasStore.open(path: path, sessionId: apiService.displayedSessionId) }
-    }
-
-    /// The runtime attaches the workspace it serves; the page is its workspace-relative path. The
-    /// window's one Open in Design dialog asks where the design goes.
-    private var openPageInDesign: ((String) -> Void)? {
-        guard let designStore else { return nil }
-        return { page in
-            designStore.openInDesignRequest = OpenInDesignRequest(
-                name: (page as NSString).lastPathComponent, source: .workspace(seedPage: page))
-        }
-    }
-
-    @ViewBuilder
-    private var rootContextMenu: some View {
-        if canMutate {
-            Button("New file…") { explorer.beginNewEntry(folder: false, in: "") }
-            Button("New folder…") { explorer.beginNewEntry(folder: true, in: "") }
-            Divider()
-        }
-        Button("Collapse folders") { explorer.collapseAll() }
-        Button("Refresh") { explorer.reload() }
     }
 
     private func activate(_ node: WorkspaceFileNode, pinned: Bool) {
@@ -334,6 +331,10 @@ struct InspectorFilesPanel: View {
     }
 
     private func openFirstSearchResult() {
+        if searchScope == .contents {
+            guard let file = textSearch.matches.files.first, let match = file.matches.first else { return }
+            return openMatch(file.path, line: match.line)
+        }
         guard let hit = explorer.searchResults.first else { return }
         activate(ExplorerActions.fileNode(hit.path), pinned: true)
         filter = ""
