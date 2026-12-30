@@ -133,7 +133,8 @@ final class ChatInputViewModel {
         updateAgentPalette(for: inputText)
     }
 
-    /// The `@` popup follows a draft that still is `@handle` without a space.
+    /// The `@` popup follows a draft that still is `@handle` without a space. While an agent matches it covers
+    /// the file menu the same `@` opened.
     func updateAgentPalette(for text: String) {
         guard let query = AgentMention.query(in: text), !mentionableAgents.isEmpty else {
             dismissAgentPalette()
@@ -146,6 +147,7 @@ final class ChatInputViewModel {
 
     func acceptAgent(_ option: AgentMentionOption) {
         inputText = AgentMention.completion(for: option)
+        dismissAutocomplete()
         dismissAgentPalette()
     }
 
@@ -214,7 +216,9 @@ final class ChatInputViewModel {
             case .arrowUp: agentSelection = max(0, agentSelection - 1)
             case .arrowDown: agentSelection = min(agentSuggestions.count - 1, agentSelection + 1)
             case .tabOrEnter: acceptAgent(agentSuggestions[min(agentSelection, agentSuggestions.count - 1)])
-            case .escape: dismissAgentPalette()
+            case .escape:
+                dismissAgentPalette()
+                dismissAutocomplete()
             case .slashTyped: break
             }
             return

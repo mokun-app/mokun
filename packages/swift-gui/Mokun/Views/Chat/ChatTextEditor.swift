@@ -106,6 +106,9 @@ struct ChatTextEditor: NSViewRepresentable {
         let tv = SendableTextView()
         tv.delegate              = context.coordinator
         tv.isRichText            = false
+        // A draft carries code, paths and flags: `"` and `--` are sent as typed.
+        tv.isAutomaticQuoteSubstitutionEnabled = false
+        tv.isAutomaticDashSubstitutionEnabled  = false
         tv.allowsUndo            = true
         let font = ComposerFont(size: fontSize, face: context.environment.proseFace)
         tv.font                  = font.nsFont
@@ -151,18 +154,7 @@ struct ChatTextEditor: NSViewRepresentable {
             (scroll as? AutoSizingScrollView)?.recalcHeight()
         }
         if tv.string != text {
-            tv.replaceText(with: text)
-            // Setting the text resets typingAttributes and the stored attributes.
-            let editorFont = tv.font ?? requestedFont.nsFont
-            tv.textColor = MokunTheme.editorText
-            tv.typingAttributes[.foregroundColor] = MokunTheme.editorText
-            tv.typingAttributes[.font] = editorFont
-            if let textStorage = tv.textStorage {
-                let range = NSRange(location: 0, length: textStorage.length)
-                textStorage.addAttribute(.foregroundColor, value: MokunTheme.editorText, range: range)
-                textStorage.addAttribute(.font, value: editorFont, range: range)
-            }
-            tv.applyTokenHighlight()
+            tv.showDraft(text, font: requestedFont.nsFont)
             (scroll as? AutoSizingScrollView)?.recalcHeight()
         }
         if let autoSizing = scroll as? AutoSizingScrollView,
@@ -550,10 +542,10 @@ class SendableTextView: NSTextView {
         super.keyDown(with: event)
     }
 
-    /// An `@` opens the file menu after whitespace; the draft's first `@` is the agent palette's (`AgentMention`),
-    /// and one inside a word (`mia@example.org`) is just text.
+    /// An `@` opens the file menu at the start of a word; one inside a word (`mia@example.org`) is just text.
     private func startsWord(at location: Int) -> Bool {
-        guard location > 0, location <= string.utf16.count else { return false }
+        guard location > 0 else { return true }
+        guard location <= string.utf16.count else { return false }
         let previous = String.Index(utf16Offset: location - 1, in: string)
         return string[previous].isWhitespace
     }

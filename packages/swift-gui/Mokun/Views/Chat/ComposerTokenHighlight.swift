@@ -90,3 +90,20 @@ struct ComposerTokenHighlight: Equatable {
         return end
     }
 }
+
+extension SendableTextView {
+    /// Puts a draft the app set (a starter, an edited message, another chat's draft) into the field.
+    /// Replacing the text drops its attributes, and `font` then answers the system's default: the caller names it.
+    func showDraft(_ text: String, font: NSFont) {
+        replaceText(with: text)
+        textColor = MokunTheme.editorText
+        typingAttributes[.foregroundColor] = MokunTheme.editorText
+        typingAttributes[.font] = font
+        if let textStorage {
+            let range = NSRange(location: 0, length: textStorage.length)
+            textStorage.addAttribute(.foregroundColor, value: MokunTheme.editorText, range: range)
+            textStorage.addAttribute(.font, value: font, range: range)
+        }
+        applyTokenHighlight()
+    }
+}

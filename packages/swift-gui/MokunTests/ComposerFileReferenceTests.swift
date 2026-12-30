@@ -75,6 +75,34 @@ final class ComposerFileReferenceTests: XCTestCase {
         XCTAssertEqual(textView.selectedRange().location, (textView.string as NSString).length)
     }
 
+    func testADraftSetIntoAnEmptyFieldKeepsTheComposerFontForItAndForTyping() throws {
+        let textView = SendableTextView()
+        let font = try XCTUnwrap(NSFont(name: "Georgia", size: 17))
+
+        textView.showDraft("Explain this.", font: font)
+        XCTAssertEqual(textView.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont, font)
+
+        textView.showDraft("", font: font)
+        textView.insertText("typed", replacementRange: NSRange(location: 0, length: 0))
+        XCTAssertEqual(textView.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont, font)
+    }
+
+    func testALeadingAtOpensTheFilesUnlessAnAgentAnswersIt() {
+        let model = ChatInputViewModel()
+        model.inputText = "@"
+        model.updateAgentPalette(for: "@")
+        model.handleAutocompleteEvent(.hashTyped(cursorUtf16Offset: 1))
+        XCTAssertTrue(model.showAutocomplete)
+        XCTAssertFalse(model.showAgentPalette)
+
+        model.mentionableAgents = [AgentMentionOption(name: "morning", title: "Morning briefing")]
+        model.updateAgentPalette(for: "@")
+        XCTAssertTrue(model.showAgentPalette)
+        model.handleCommandEvent(.escape)
+        XCTAssertFalse(model.showAgentPalette)
+        XCTAssertFalse(model.showAutocomplete, "one escape closes what the @ opened")
+    }
+
     // MARK: - Drop routing
 
     func testTreeDragRoutesToAReferenceEvenThoughItAlsoCarriesAFileURL() throws {

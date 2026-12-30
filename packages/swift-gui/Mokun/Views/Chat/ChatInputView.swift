@@ -257,7 +257,7 @@ struct ChatInputView: View {
                 text: $model.inputText,
                 onSend: sendMessage,
                 onAutocompleteEvent: handleAutocompleteEvent,
-                isAutocompleteActive: viewModel.showAutocomplete,
+                isAutocompleteActive: viewModel.showAutocomplete && !viewModel.showAgentPalette,
                 onCommandEvent: handleCommandEvent,
                 isCommandPaletteActive: viewModel.showCommandPalette || viewModel.showAgentPalette,
                 onAttachmentImport: ingestAttachmentImport,
