@@ -54,7 +54,7 @@ export function testRunDetail(
 ): StepDetail {
   const folder = [args?.working_directory, args?.cwd].find((dir) => typeof dir === "string");
   const checks = report.failures.map(({ name, reason, file, line }): StepDetailCheck => {
-    const path = file && folder && !isAbsolute(file) ? join(folder as string, file) : file;
+    const path = file && folder && !isAbsolute(file) ? join(folder, file) : file;
     return {
       label: name,
       passed: false,

@@ -77,17 +77,8 @@ function chatColumnNode(
   workspaceName: string,
   workspaceRoot: string
 ): JSX.Element {
-  const {
-    chatStore,
-    view,
-    ui,
-    commands,
-    inspectorCommands,
-    designSurface,
-    workbench,
-    surfaces,
-    shellLayout
-  } = model;
+  const { chatStore, view, ui, commands, inspectorCommands, designSurface, workbench, surfaces } =
+    model;
   const { shell } = ui;
   const { design } = designSurface;
   const { destinations, capabilities, dialogs } = surfaces;

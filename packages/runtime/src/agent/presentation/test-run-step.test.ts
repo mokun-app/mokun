@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { NODE_REPORT, VITEST_UNLOADED_REPORT } from "../../tools/shell/test-report.fixtures.js";
+import {
+  NODE_REPORT,
+  VITEST_UNLOADED_REPORT
+} from "../../tools/shell/test-support/test-report-outputs.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { deriveStepDetail } from "./display-detail.js";
 

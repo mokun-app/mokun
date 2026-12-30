@@ -362,7 +362,7 @@
       "note": "the run-control key identifiers the harness sets and retires — enum tokens, never matched against text"
     },
     "tools/shell/test-report.ts": {
-      "count": 3,
+      "count": 4,
       "kind": "code-or-enum",
       "note": "the summary lines test runners print (vitest, pytest, cargo, …) — tool output, not words from anyone"
     },

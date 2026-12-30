@@ -11,7 +11,7 @@ import {
   TAP_REPORT,
   VITEST_REPORT,
   VITEST_UNLOADED_REPORT
-} from "./test-report.fixtures.js";
+} from "./test-support/test-report-outputs.js";
 
 describe("readTestReport", () => {
   it("reads node's own runner in both of its formats", () => {
