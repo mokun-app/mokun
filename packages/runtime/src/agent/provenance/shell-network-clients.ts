@@ -54,12 +54,18 @@ const baseName = (token: string): string => (token.split("/").pop() ?? token).to
 const isClientName = (word: string): boolean =>
   Object.hasOwn(NETWORK_COMMANDS, word) || CONTAINER_CLIS.has(word) || REGISTRY_CLIENTS.has(word);
 
+const runsScript = (word: string, verb: string): boolean =>
+  SCRIPT_RUNNERS.has(word) && SCRIPT_VERBS.has(verb);
+
+/** A single command that runs a script of the project's own `package.json` (`npm start`, `pnpm run dev`). */
+export function runsPackageScript(segment: string): boolean {
+  const { word, rest } = commandWord(tokenizeSegment(stripLeadingEnvAssignments(segment)));
+  return runsScript(word, rest[0] ?? "");
+}
+
 /** A client whose verb, the word right after it, stays on this machine; an option before the verb is not read. */
 function staysOnThisMachine(word: string, verb: string): boolean {
-  return (
-    (SCRIPT_RUNNERS.has(word) && SCRIPT_VERBS.has(verb)) ||
-    (word === "git" && GIT_LOCAL_VERBS.has(verb))
-  );
+  return runsScript(word, verb) || (word === "git" && GIT_LOCAL_VERBS.has(verb));
 }
 
 /** An interpreter given no script file runs what its input carries: a pipe, a here-document, a redirect. */

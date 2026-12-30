@@ -42,7 +42,7 @@ export function localOriginKey(url: string): string | null {
 }
 
 /** Mokun's own IPC and model-server ports are never a dev server, whatever a task prints. */
-function isProtectedOrigin(key: string): boolean {
+export function isProtectedOrigin(key: string): boolean {
   return isSandboxLoopbackPortProtected(Number(key.slice(key.lastIndexOf(":") + 1)));
 }
 

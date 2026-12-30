@@ -20,11 +20,8 @@ import { isSinkAtWorkspaceRoot } from "./persistent-instruction-sinks.js";
 import { judgedStretches, lineKey, unmaskedTexts, windowsOfGain } from "./sink-gain.js";
 import type { SinkChange, UnjudgedReason } from "./sink-watch.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
-import {
-  commandWindowHashes,
-  denseWindowShare,
-  extractUrlsAndDomains
-} from "./tool-result-provenance.js";
+import { commandWindowHashes, denseWindowShare } from "./tool-result-provenance.js";
+import { extractUrlsAndDomains } from "./named-urls.js";
 import { trustedUserTexts } from "./user-authored-text.js";
 
 export interface SinkVerdict {

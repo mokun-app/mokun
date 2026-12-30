@@ -3,10 +3,10 @@ import { callListsMatchedFiles, capturesExternalPixels, readPathsOfCall } from "
 import {
   buildShingleHashes,
   buildToolResultProvenance,
-  extractUrlsAndDomains,
   hasShingleableText,
   shingleOverlap
 } from "./tool-result-provenance.js";
+import { extractUrlsAndDomains } from "./named-urls.js";
 import type { ToolResultProvenance } from "./types.js";
 import { EgressGrants } from "./egress-grants.js";
 import { ReuseAllowances } from "./reuse-allowances.js";
@@ -23,6 +23,7 @@ import {
   type OfferedSources,
   type ResultOrigin
 } from "./ledger-support.js";
+import { devServersOfSession } from "../../tools/browser-pane/browser-pane-dev-origins.js";
 import type { SubmitUntrustedInput } from "../../contracts/untrusted-input.js";
 
 export type { OfferedSources, ResultOrigin } from "./ledger-support.js";
@@ -66,6 +67,9 @@ export class UntrustedContentLedger {
   private readonly reuse = new ReuseAllowances();
   private readonly shingles = new UntrustedShingleStore(this.reuse);
   private untrustedVisual = false;
+
+  /** `sessionId`: the chat whose running servers answer as the project itself. */
+  constructor(private readonly sessionId = "") {}
 
   noteToolResult(provenance: ToolResultProvenance, content: string, origin?: ResultOrigin): void {
     if (provenance.provenanceClass !== "untrusted_origin") return;
@@ -271,7 +275,9 @@ export class UntrustedContentLedger {
     ) {
       this.noteUntrustedVisual();
     }
-    const base = buildToolResultProvenance(toolName, content, argumentsJson, workspaceRoot);
+    const base = buildToolResultProvenance(toolName, content, argumentsJson, workspaceRoot, () =>
+      workspaceRoot ? devServersOfSession(workspaceRoot, this.sessionId) : []
+    );
     if (base.provenanceClass === "untrusted_origin") {
       const url = singlePageOf(toolName, argumentsJson, workspaceRoot);
       this.noteToolResult(base, content, { tool: toolName, ...(url ? { url } : {}) });

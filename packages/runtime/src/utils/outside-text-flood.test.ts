@@ -12,7 +12,7 @@ import { extractListedSourceCitations } from "../agent/presentation/formatters/l
 import { shortenParameterDescription } from "../tools/parameter-description-shortener.js";
 import { countSearchMatchLines } from "../agent/presentation/result-evidence.js";
 import { extractUrlsFromText } from "../agent/provenance/egress-destinations.js";
-import { extractUrlsAndDomains } from "../agent/provenance/tool-result-provenance.js";
+import { extractUrlsAndDomains } from "../agent/provenance/named-urls.js";
 import { isInertSvgLogo } from "../design/design-svg-logo.js";
 import { sniffFavicon } from "./favicon-image.js";
 import { extractRelevantFilePaths } from "../tools/compaction-rehydration.js";

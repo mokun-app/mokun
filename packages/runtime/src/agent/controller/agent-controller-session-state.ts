@@ -57,7 +57,7 @@ export class ControllerSessionState {
     if (this.untrustedLedger?.sessionId === sessionId) {
       return { ledger: this.untrustedLedger.ledger, isNew: false };
     }
-    const ledger = new UntrustedContentLedger();
+    const ledger = new UntrustedContentLedger(sessionId);
     this.untrustedLedger = { sessionId, ledger };
     return { ledger, isNew: true };
   }

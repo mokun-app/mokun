@@ -28,7 +28,7 @@ import { lineInstallsPackages, lineRunsNetworkClient } from "./shell-network-cli
 import { shellTextToJudge } from "./inert-git-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { semanticOverlapForText } from "./semantic-provenance.js";
-import { extractUrlsAndDomains } from "./tool-result-provenance.js";
+import { extractUrlsAndDomains } from "./named-urls.js";
 import { isDevServerUrl } from "../../tools/browser-pane/browser-pane-dev-origins.js";
 import { isRegistryHostAllowed } from "../../sandbox/registry-proxy.js";
 import { isLocalHost, textNamesHost } from "./user-named-hosts.js";

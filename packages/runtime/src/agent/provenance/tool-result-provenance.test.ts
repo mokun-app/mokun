@@ -6,10 +6,10 @@ import {
   buildShingleHashes,
   buildToolResultProvenance,
   classifyToolResultProvenanceClass,
-  extractUrlsAndDomains,
   provenanceTextLength,
   shingleOverlap
 } from "./tool-result-provenance.js";
+import { extractUrlsAndDomains } from "./named-urls.js";
 
 /** Invented reference text with no repeated 24-character window: a paragraph per index. */
 function page(paragraphs: number): string[] {

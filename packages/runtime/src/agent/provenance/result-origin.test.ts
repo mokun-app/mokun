@@ -49,6 +49,60 @@ describe("shell output origin", () => {
     }
   });
 
+  it("takes the answer of the project's own server for the project's output", () => {
+    const smoke = [
+      "node src/server.ts & PID=$!; sleep 0.6",
+      "base=http://127.0.0.1:4810",
+      `A=$(curl -s -X POST "$base/berths" -H 'content-type: application/json' -d '{"name":"quay"}')`,
+      'curl -si "$base/berths/$(echo "$A" | jq -r .id)" | head -20',
+      "kill $PID"
+    ].join("\n");
+    for (const command of [
+      smoke,
+      "npm start > server.log 2>&1 & sleep 1; curl -s localhost:4810/berths?page=2",
+      "PORT=4810 python3 -m http.server 4810 & curl -sS -w '%{http_code}' http://localhost:4810/"
+    ]) {
+      expect(shell(command), command).toBe(false);
+    }
+  });
+
+  it("keeps every other local answer foreign", () => {
+    const start = "node src/server.ts & sleep 1; ";
+    for (const command of [
+      "curl -s http://127.0.0.1:4810/berths",
+      `${start}curl -s http://127.0.0.1:4810/ http://127.0.0.1:9222/json`,
+      `${start}curl -s http://127.0.0.1:4810/; curl -s https://sample.test/`,
+      `${start}curl -sL http://127.0.0.1:4810/`,
+      `${start}curl -s --resolve sample.test:80:127.0.0.1 http://sample.test/`,
+      `${start}curl -s -x http://proxy.sample.test http://127.0.0.1:4810/`,
+      `${start}curl -s --connect-to ::sample.test:80 http://127.0.0.1:4810/`,
+      `${start}http_proxy=http://proxy.sample.test curl -s http://127.0.0.1:4810/`,
+      `${start}curl -s http://127.0.0.1:4810@sample.test/`,
+      `${start}curl -s "http://127.0.0.1:4810$PATH_PART"`,
+      `${start}curl -s "$URL"`,
+      `${start}curl -s http://127.0.0.1:4810/$ID`,
+      `${start}base=http://127.0.0.1:4810; base=http://sample.test; curl -s "$base/"`,
+      `${start}base=http://127.0.0.1:4810; read base; curl -s "$base/"`,
+      `${start}curl -s http://127.0.0.1:4810/; git log -3`,
+      "ssh -N -L 4810:db:80 ops@sample.test & curl -s http://127.0.0.1:4810/",
+      "docker run -p 4810:80 sample/web & curl -s http://127.0.0.1:4810/",
+      "sleep 1 & curl -s http://127.0.0.1:4810/"
+    ]) {
+      expect(shell(command), command).toBe(true);
+    }
+  });
+
+  it("knows the servers the chat's running tasks listen on, unless a network client is behind one", () => {
+    const asks = (command: string, origin: string, server: string) =>
+      resultCarriesForeignText("shell_exec", JSON.stringify({ command }), "", undefined, () => [
+        { origin, command: server }
+      ]);
+    const command = "curl -s -i http://127.0.0.1:4810/berths";
+    expect(asks(command, "http://loopback:4810", "npm start")).toBe(false);
+    expect(asks(command, "http://loopback:9222", "npm start")).toBe(true);
+    expect(asks(command, "http://loopback:4810", "ssh -L 4810:db:80 ops@sample.test")).toBe(true);
+  });
+
   it("reads git history by the shape of the call, not by words in it", () => {
     expect(shell("git log --oneline -20")).toBe(true);
     expect(shell("git show 4f1c2ab")).toBe(true);

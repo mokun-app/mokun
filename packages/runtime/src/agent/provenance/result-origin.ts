@@ -38,6 +38,7 @@ import {
   isExternalPageUrl
 } from "./browser-call-facts.js";
 import { trimTrailing } from "../../utils/char-trim.js";
+import { asksOwnServersOnly, type OwnServers } from "./own-server-requests.js";
 
 /** The user's unsandboxed terminal carries whatever they ran or pasted there: never trusted text, and its content must not reach a network sink unasked. */
 const USER_TERMINAL_READ_TOOL = "read_terminal";
@@ -293,7 +294,7 @@ function gitCallCarriesForeignText(call: GitCall): boolean {
 
 /**
  * True when the result of this call is text somebody else wrote: a shell line
- * that prints a remote response or fetched refs, git history and review
+ * that prints a response or fetched refs (not from the project's own server), git history and review
  * threads, a non-local page, a read inside a dependency tree, another
  * conversation's transcript. Web, MCP and
  * research tools are untrusted by their name's owner (`classifyToolResultProvenanceClass`).
@@ -302,7 +303,8 @@ export function resultCarriesForeignText(
   toolName: string,
   argumentsJson: string,
   content: string,
-  workspaceRoot?: string
+  workspaceRoot?: string,
+  ownServers: OwnServers = () => []
 ): boolean {
   if (
     TRANSCRIPT_READ_TOOLS.has(resolveEffectiveSessionToolName(toolName, argumentsJson)) ||
@@ -315,11 +317,9 @@ export function resultCarriesForeignText(
   const git = resolveGitCall(toolName, args);
   if (git) return gitCallCarriesForeignText(git);
   const command = shellCommandOfCall(toolName, args, content);
-  if (
-    command !== undefined &&
-    expandShellCommandSegments(command).some(segmentCarriesForeignText)
-  ) {
-    return true;
+  if (command !== undefined) {
+    const foreign = expandShellCommandSegments(command).filter(segmentCarriesForeignText);
+    if (foreign.length > 0 && !asksOwnServersOnly(command, foreign, ownServers)) return true;
   }
   return readSourcePaths(toolName, args, command).some((read) =>
     isDependencyTreePath(read, workspaceRoot)

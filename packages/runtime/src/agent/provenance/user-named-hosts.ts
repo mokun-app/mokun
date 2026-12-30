@@ -8,7 +8,7 @@
  */
 
 import { registrableDomainOf } from "../../utils/public-suffix.js";
-import { extractUrlsAndDomains } from "./tool-result-provenance.js";
+import { extractUrlsAndDomains } from "./named-urls.js";
 
 const BARE_HOST_RE = /(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}(?![\w-])/gi;
 

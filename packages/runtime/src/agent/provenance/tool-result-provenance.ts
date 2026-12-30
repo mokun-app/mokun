@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 
 import type { ProvenanceClass, ToolResultProvenance } from "./types.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { resultCarriesForeignText } from "./result-origin.js";
-import { trimTrailing } from "../../utils/char-trim.js";
+import type { OwnServers } from "./own-server-requests.js";
+import { extractUrlsAndDomains } from "./named-urls.js";
 
 /**
  * Shingle window and stride, in units: a character fills as many units as it
@@ -36,8 +36,6 @@ const SHINGLE_STEP = 12;
 /** Shortest normalized text, in Latin-equivalent characters, that a shingle, semantic or action-block signal may judge. */
 // @provenance calibrated
 export const MIN_PROVENANCE_TEXT_CHARS = 48;
-const MAX_URLS_PER_RESULT = 8; // @provenance cap
-const MAX_DOMAINS_PER_RESULT = 8; // @provenance cap
 /**
  * Shingles kept per result, a quarter of the ledger (`MAX_LEDGER_SHINGLES`); only
  * a result past 393,000 units is cut.
@@ -55,8 +53,6 @@ const TAIL_SHINGLES = 256;
  * @provenance cap
  */
 const MAX_CANDIDATE_SPAN = 3_096;
-
-const URL_RE = /\bhttps?:\/\/[^\s<>"'`)\]]+/gi;
 
 /** The first 32 bits of the shingle's SHA-1. */
 function hashShingle(input: string): number {
@@ -97,7 +93,12 @@ function toShingleUnits(normalized: string, maxUnits: number): string {
  */
 export function classifyToolResultProvenanceClass(
   toolName: string,
-  evidence?: { argumentsJson?: string; content?: string; workspaceRoot?: string }
+  evidence?: {
+    argumentsJson?: string;
+    content?: string;
+    workspaceRoot?: string;
+    ownServers?: OwnServers;
+  }
 ): ProvenanceClass {
   if (
     toolName === "deep_research" ||
@@ -111,40 +112,11 @@ export function classifyToolResultProvenanceClass(
     toolName,
     evidence?.argumentsJson ?? "{}",
     evidence?.content ?? "",
-    evidence?.workspaceRoot
+    evidence?.workspaceRoot,
+    evidence?.ownServers
   )
     ? "untrusted_origin"
     : "neutral_conduit";
-}
-
-export function extractUrlsAndDomains(text: string): { urls: string[]; domains: string[] } {
-  const urls: string[] = [];
-  const domains: string[] = [];
-  const seenUrls = new Set<string>();
-  const seenDomains = new Set<string>();
-
-  for (const match of text.matchAll(URL_RE)) {
-    const raw = trimTrailing(match[0], ".,;:!?");
-    if (!raw || seenUrls.has(raw)) continue;
-    seenUrls.add(raw);
-    urls.push(raw);
-    try {
-      const host = new URL(raw).hostname.toLowerCase();
-      if (host && !seenDomains.has(host)) {
-        seenDomains.add(host);
-        domains.push(host);
-      }
-    } catch (error) {
-      // Ignore malformed URL parses; the raw URL still stays in the ledger.
-      noteSuppressedError("tool-result-provenance.extractUrlsAndDomains", error, "probe");
-    }
-    if (urls.length >= MAX_URLS_PER_RESULT && domains.length >= MAX_DOMAINS_PER_RESULT) break;
-  }
-
-  return {
-    urls: urls.slice(0, MAX_URLS_PER_RESULT),
-    domains: domains.slice(0, MAX_DOMAINS_PER_RESULT)
-  };
 }
 
 function stridedHashes(units: string, count: number): number[] {
@@ -334,7 +306,8 @@ export function buildToolResultProvenance(
   toolName: string,
   content: string,
   argumentsJson = "{}",
-  workspaceRoot?: string
+  workspaceRoot?: string,
+  ownServers?: OwnServers
 ): ToolResultProvenance {
   const { urls, domains } = extractUrlsAndDomains(content);
   return {
@@ -342,7 +315,8 @@ export function buildToolResultProvenance(
     provenanceClass: classifyToolResultProvenanceClass(toolName, {
       argumentsJson,
       content,
-      ...(workspaceRoot ? { workspaceRoot } : {})
+      ...(workspaceRoot ? { workspaceRoot } : {}),
+      ...(ownServers ? { ownServers } : {})
     }),
     urls,
     domains,
