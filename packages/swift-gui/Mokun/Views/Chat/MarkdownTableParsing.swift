@@ -24,6 +24,16 @@ extension MarkdownText {
         return isMarkdownTableRow(lines[0]) && isMarkdownTableSeparatorRow(lines[1])
     }
 
+    /// A table starts at a row with a separator row under it; a line that merely holds a `|` is text.
+    nonisolated static func startsMarkdownTable(_ lines: [String], at index: Int) -> Bool {
+        listMarkerMatch(lines[index]) == nil && isMarkdownTableBlock(Array(lines[index...].prefix(2)))
+    }
+
+    /// A list item ends the table above it.
+    nonisolated static func continuesMarkdownTable(_ line: String) -> Bool {
+        isMarkdownTableSeparatorRow(line) || (isMarkdownTableRow(line) && listMarkerMatch(line) == nil)
+    }
+
     /// Split a markdown table row like `| A | B | C |` into `["A", "B", "C"]`.
     nonisolated static func splitTableRow(_ line: String) -> [String] {
         var s = line.trimmingCharacters(in: .whitespaces)

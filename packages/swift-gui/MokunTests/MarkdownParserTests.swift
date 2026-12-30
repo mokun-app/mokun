@@ -102,6 +102,23 @@ final class MarkdownParserTests: XCTestCase {
         XCTAssertEqual(MarkdownText.splitTableRow(#"| C:\Users\dev | a \| b | \n |"#), [#"C:\Users\dev"#, "a | b", #"\n"#])
     }
 
+    func testALineWithAPipeIsNoTable() {
+        let list = MarkdownText.parseProseBlocks("- first\n- `a || b` counts\n- last")
+        guard list.count == 1, case .bulletList(let items) = list.first else { return XCTFail("one list expected") }
+        XCTAssertEqual(items.map(\.text), ["first", "`a || b` counts", "last"])
+        let prose = MarkdownText.parseProseBlocks("Use a | b here\nand go on")
+        guard prose.count == 1, case .prose = prose.first else { return XCTFail("one paragraph expected") }
+    }
+
+    func testAListItemEndsTheTableAboveIt() {
+        let blocks = MarkdownText.parseProseBlocks("| a | b |\n|---|---|\n| 1 | 2 |\n- c | d")
+        guard blocks.count == 2, case .table(_, _, let rows) = blocks[0], case .bulletList(let items) = blocks[1] else {
+            return XCTFail("a table and a list expected")
+        }
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(items.map(\.text), ["c | d"])
+    }
+
     func testSingleColumnTable() {
         let blocks = MarkdownText.parseBlocks("""
         | Name |

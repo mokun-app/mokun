@@ -197,10 +197,6 @@ extension MarkdownText {
         func flushTable() {
             guard let tLines = tableLines, !tLines.isEmpty else { tableLines = nil; return }
             tableLines = nil
-            guard tLines.count >= 2, isMarkdownTableSeparatorRow(tLines[1]) else {
-                appendProseOrMedia(tLines.joined(separator: "\n"))
-                return
-            }
             // Row 0 is the header, row 1 the separator; later rows made only of
             // dashes, colons or empty cells are data.
             let headers = splitTableRow(tLines[0])
@@ -229,12 +225,6 @@ extension MarkdownText {
                 quoteLines = []
             }
         }
-        func isTableRow(_ line: String) -> Bool {
-            isMarkdownTableRow(line)
-        }
-        func isSeparatorRow(_ line: String) -> Bool {
-            isMarkdownTableSeparatorRow(line)
-        }
         func makeListItem(_ text: String, number: Int? = nil) -> ListItem {
             let normalized = text.trimmingCharacters(in: .whitespaces)
             if normalized.hasPrefix("[ ]") || normalized.hasPrefix("[-]") {
@@ -260,25 +250,25 @@ extension MarkdownText {
             }
             return false
         }
-        func isBlockElementStart(_ trimmed: String, line: String) -> Bool {
+        func isBlockElementStart(_ trimmed: String, at index: Int) -> Bool {
             if trimmed.hasPrefix("#") {
                 var level = 0
                 var rest = trimmed[trimmed.startIndex...]
                 while rest.first == "#" { level += 1; rest = rest.dropFirst() }
                 if level <= 6, rest.first == " " || rest.isEmpty { return true }
             }
-            if isTableRow(trimmed) || isSeparatorRow(trimmed) { return true }
+            if startsMarkdownTable(lines, at: index) { return true }
             if trimmed == "$$" || (trimmed.hasPrefix("$$") && trimmed.hasSuffix("$$") && trimmed.count > 4) { return true }
             if trimmed.lowercased().hasPrefix("<details") { return true }
             if trimmed == "---" || trimmed == "***" || trimmed == "___" || trimmed == "- - -" || trimmed == "* * *" {
                 return true
             }
-            if listMarkerMatch(line) != nil { return true }
+            if listMarkerMatch(lines[index]) != nil { return true }
             if trimmed.hasPrefix("> ") || trimmed == ">" { return true }
             return false
         }
 
-        for line in lines {
+        for (index, line) in lines.enumerated() {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             let lower = trimmed.lowercased()
 
@@ -339,7 +329,7 @@ extension MarkdownText {
                 quoteLines.append(content)
                 continue
             } else if !quoteLines.isEmpty {
-                if trimmed.isEmpty || isBlockElementStart(trimmed, line: line) {
+                if trimmed.isEmpty || isBlockElementStart(trimmed, at: index) {
                     flushQuote()
                 } else {
                     quoteLines.append(line)
@@ -348,7 +338,7 @@ extension MarkdownText {
             }
 
             // Table
-            if isTableRow(trimmed) || isSeparatorRow(trimmed) {
+            if tableLines == nil ? startsMarkdownTable(lines, at: index) : continuesMarkdownTable(line) {
                 if tableLines == nil {
                     flushProse(); flushBullets(); flushNumbered()
                     tableLines = []
