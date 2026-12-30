@@ -88,7 +88,10 @@ struct InspectorFilesPanel: View {
             revealDeliverable(note)
         }
         .onChange(of: filter) { search() }
-        .onChange(of: searchScope) { search() }
+        .onChange(of: searchScope) {
+            search()
+            filterFocused = true
+        }
         .onChange(of: workspaceRoot) { _, _ in
             filter = ""
         }

@@ -83,10 +83,10 @@ In Chat mode, the last assistant answer offers **Regenerate** (message actions o
 
 Every message you send starts a checkpoint — files are snapshotted before the agent's first write, and shell commands are covered by ghost snapshots. Hover one of your messages and click **Restore checkpoint** to rewind both the workspace files _and_ the conversation to just before that message (a confirmation explains that later checkpoints are undone too).
 
-To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. There are no `/rewind` or `/checkpoints` commands.
+To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. When a later answer changes files, the open review moves on to them, unless a comment is waiting; a review of an earlier answer says so and offers **Show the latest**. There are no `/rewind` or `/checkpoints` commands.
 
 **Commit** on the strip above the composer opens a card with the changed files and a message Mokun has already written. Untick files that should wait, change the message, then commit; the chat goes on as before.
 
-The Files panel's search field finds file names, or, switched to **File contents**, the lines inside the project's files; a click opens the file at that line.
+The Files panel's search field finds file names, or, switched to **File contents**, the lines inside the project's files; a click opens the file at that line. The search window has the same search in its **In files** tab; in Code mode ⌘⇧F opens it there.
 
 See Guardrails for details.

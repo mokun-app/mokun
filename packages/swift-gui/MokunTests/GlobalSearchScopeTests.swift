@@ -34,6 +34,25 @@ final class GlobalSearchScopeTests: XCTestCase {
         XCTAssertEqual(GlobalSearchKindFilter.files.kinds, [.artifact])
     }
 
+    func testTheFilesTabNeedsACodeProjectAndStandsBesideAllOnItsOwn() {
+        XCTAssertEqual(GlobalSearchKindFilter.offered(nil, text: true), [.all, .chats, .projects, .files, .text])
+        XCTAssertEqual(GlobalSearchKindFilter.offered(inventory([.all], [.chat]), text: true), [.all, .text])
+        XCTAssertEqual(GlobalSearchKindFilter.offered(inventory([.all], [.chat])), [])
+        let post = Notification(name: .mokunSearchEverything, object: GlobalSearchKindFilter.text)
+        XCTAssertEqual(GlobalSearchKindFilter.requested(by: post), .text)
+    }
+
+    func testEveryMatchingLineIsARowOfItsOwn() {
+        let line = { WorkspaceTextMatches.Line(line: $0, text: "mix()", ranges: [[0, 3]]) }
+        let found = WorkspaceTextMatches(files: [
+            .init(path: "src/tint.ts", matches: [line(2), line(9)]), .init(path: "src/zoom.ts", matches: [line(2)])
+        ])
+        XCTAssertEqual(
+            GlobalSearchCatalog.rows(found).map(\.id),
+            ["line:2:src/tint.ts", "line:9:src/tint.ts", "line:2:src/zoom.ts"]
+        )
+    }
+
     // MARK: What exists (runtime inventory)
 
     private func inventory(_ scopes: Set<GlobalSearchScope>, _ kinds: Set<GlobalSearchHit.Kind>) -> GlobalSearchInventory {
@@ -42,7 +61,7 @@ final class GlobalSearchScopeTests: XCTestCase {
 
     func testUnknownInventoryOffersEverything() {
         XCTAssertEqual(GlobalSearchScope.available(hasWorkspace: true), [.all, .workspace, .archived])
-        XCTAssertEqual(GlobalSearchKindFilter.offered(nil), GlobalSearchKindFilter.allCases)
+        XCTAssertEqual(GlobalSearchKindFilter.offered(nil), [.all, .chats, .projects, .files])
     }
 
     func testScopesNarrowToTheInventoryAndKeepTheirOrder() {

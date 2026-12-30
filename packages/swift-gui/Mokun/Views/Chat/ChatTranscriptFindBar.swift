@@ -56,6 +56,6 @@ struct ChatTranscriptFindBar: View {
     private var matchLabel: String {
         guard !timeline.findNeedle.isEmpty else { return "" }
         guard !timeline.findMatchIds.isEmpty else { return String(localized: "No matches") }
-        return String(localized: "\(timeline.findIndex + 1) of \(timeline.findMatchIds.count)")
+        return String(localized: "Message \(timeline.findIndex + 1) of \(timeline.findMatchIds.count)")
     }
 }

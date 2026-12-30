@@ -3,7 +3,7 @@ import Observation
 
 /// The lines of a project's files that hold a text (`searchWorkspaceText`), grouped by file.
 struct WorkspaceTextMatches: Decodable, Equatable {
-    struct Line: Decodable, Equatable, Identifiable {
+    struct Line: Decodable, Hashable, Identifiable {
         let line: Int
         let text: String
         /// Matched characters of `text` as `[start, end)` in UTF-16 units.
@@ -34,13 +34,15 @@ struct WorkspaceTextMatches: Decodable, Equatable {
 
 @MainActor
 protocol WorkspaceTextSearching: AnyObject {
-    func searchWorkspaceText(query: String, root: WorkspaceFileRoot) async throws -> WorkspaceTextMatches
+    /// `limit` lines at most; nil takes the runtime's own maximum.
+    func searchWorkspaceText(query: String, root: WorkspaceFileRoot, limit: Int?) async throws -> WorkspaceTextMatches
 }
 
 extension MokunAPIService: WorkspaceTextSearching {
-    func searchWorkspaceText(query: String, root: WorkspaceFileRoot) async throws -> WorkspaceTextMatches {
+    func searchWorkspaceText(query: String, root: WorkspaceFileRoot, limit: Int?) async throws -> WorkspaceTextMatches {
         var params: [String: Any] = ["query": query]
         if root != .workspace { params["root"] = root.rawValue }
+        if let limit { params["limit"] = limit }
         let raw = try await performActionRaw(method: "searchWorkspaceText", params: params)
         let data = try JSONSerialization.data(withJSONObject: raw as? [String: Any] ?? [:])
         return try JSONDecoder().decode(WorkspaceTextMatches.self, from: data)
@@ -72,7 +74,7 @@ final class WorkspaceTextSearchModel {
             guard !Task.isCancelled else { return }
             var found = WorkspaceTextMatches()
             do {
-                found = try await source.searchWorkspaceText(query: query, root: root)
+                found = try await source.searchWorkspaceText(query: query, root: root, limit: nil)
             } catch {
                 found.error = error.localizedDescription
             }

@@ -13,6 +13,9 @@ struct GlobalSearchPalette: View {
     var offersIncognito = false
     /// A new chat can start from here: the "Ask Mokun" row exists.
     var offersAsk = false
+    /// A code project is open: the text of its files can be searched.
+    var offersText = false
+    @Binding var kind: GlobalSearchKindFilter
     let onOpen: (GlobalSearchCatalog.Row) -> Void
     let onRun: (GlobalSearchAutomation) -> Void
     let onDismiss: () -> Void
@@ -34,8 +37,8 @@ struct GlobalSearchPalette: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var query = ""
-    @State private var kind = GlobalSearchKindFilter.all
     @State private var result = GlobalSearchResult.empty
+    @State private var lines = WorkspaceTextMatches()
     /// The tab `result` was requested for: its layout (caps, "Show all") follows the answer, not the click.
     @State private var answeredKind = GlobalSearchKindFilter.all
     @State private var totals: TotalsSnapshot?
@@ -52,12 +55,15 @@ struct GlobalSearchPalette: View {
     private var scopes: [GlobalSearchScope] { GlobalSearchScope.available(hasWorkspace: workspaceName != nil, inventory: inventory) }
     /// The requested scope while it is offered, else the first that is (no archive yet, nothing outside the workspace).
     private var scope: GlobalSearchScope { GlobalSearchScope.shown(appState.searchScope, in: scopes) }
-    private var offeredKinds: [GlobalSearchKindFilter] { GlobalSearchKindFilter.offered(inventory) }
+    private var offeredKinds: [GlobalSearchKindFilter] { GlobalSearchKindFilter.offered(inventory, text: offersText) }
     /// The archive only holds chats: its tabs are hidden, so the request is "All"; so it is for a tab that no longer exists.
     private var activeKind: GlobalSearchKindFilter { scope == .archived ? .all : kind.shown(in: offeredKinds) }
+    /// The files of one project have no scope to pick.
+    private var offeredScopes: [GlobalSearchScope] { activeKind == .text ? [] : scopes }
     private var searchKey: SearchKey { SearchKey(query: trimmedQuery, scope: scope, kind: activeKind) }
 
     private var rows: [GlobalSearchCatalog.Row] {
+        if answeredKind == .text { return GlobalSearchCatalog.rows(lines) }
         var extras = GlobalSearchCatalog.Extras()
         if scope == .all { extras.commands = GlobalSearchCatalog.commands(matching: trimmedQuery, offersIncognito: offersIncognito) }
         if !trimmedQuery.isEmpty, scope != .archived, answeredKind == .all {
@@ -81,7 +87,7 @@ struct GlobalSearchPalette: View {
             GlobalSearchFilterBar(
                 scope: Binding(get: { scope }, set: { appState.searchScope = $0 }),
                 kind: Binding(get: { activeKind }, set: { kind = $0 }),
-                scopes: scopes,
+                scopes: offeredScopes,
                 kinds: offeredKinds,
                 workspaceName: workspaceName,
                 totals: tabTotals
@@ -89,7 +95,7 @@ struct GlobalSearchPalette: View {
             MokunDivider(strength: .section)
             results(rows: rows)
             MokunDivider(strength: .section)
-            GlobalSearchFooter(slot: footerSlot(rows), scopeSwitch: GlobalSearchScope.showsControl(scopes))
+            GlobalSearchFooter(slot: footerSlot(rows), scopeSwitch: GlobalSearchScope.showsControl(offeredScopes))
         }
         .task(id: searchKey) { await search(searchKey) }
         .task { await loadAutomations() }
@@ -97,9 +103,7 @@ struct GlobalSearchPalette: View {
 
     private func searchField(rows: [GlobalSearchCatalog.Row]) -> some View {
         PaletteSearchField(
-            placeholder: scope == .archived
-                ? LocalizedStringKey("Search archived chats")
-                : LocalizedStringKey("Search chats, projects and files…"),
+            placeholder: placeholder,
             text: $query,
             isSearching: isSearching,
             onKey: { handle($0, rows: rows) },
@@ -108,11 +112,17 @@ struct GlobalSearchPalette: View {
         )
     }
 
+    private var placeholder: LocalizedStringKey {
+        if activeKind == .text { return LocalizedStringKey("Search in files") }
+        return scope == .archived ? LocalizedStringKey("Search archived chats") : LocalizedStringKey("Search chats, projects and files…")
+    }
+
     private func handle(_ press: KeyPress, rows: [GlobalSearchCatalog.Row]) -> KeyPress.Result {
         switch press.key {
         case .downArrow: move(1, count: rows.count)
         case .upArrow: move(-1, count: rows.count)
         case .tab:
+            guard !offeredScopes.isEmpty else { return .handled }
             appState.searchScope = scope.cycled(hasWorkspace: workspaceName != nil, inventory: inventory, backward: press.modifiers.contains(.shift))
         case .delete:
             guard press.phase == .down, press.modifiers.contains(.command), let hit = archivableHit(in: rows) else { return .ignored }
@@ -138,12 +148,13 @@ struct GlobalSearchPalette: View {
         } else {
             PaletteResults(selectedId: rows.indices.contains(selected) ? rows[selected].id : nil) {
                 if hasNoResults(rows: rows) {
-                    GlobalSearchNoResults(query: trimmedQuery, scope: scope, workspaceName: workspaceName, canSearchEverywhere: scopes.contains(.all)) {
+                    GlobalSearchNoResults(query: trimmedQuery, scope: activeKind == .text ? .workspace : scope, workspaceName: workspaceName, canSearchEverywhere: scopes.contains(.all)) {
                         appState.searchScope = .all
+                        if kind == .text { kind = .all }
                     }
                 }
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    if index == 0 || rows[index - 1].group != row.group, row.group != .ask {
+                    if index == 0 || rows[index - 1].group != row.group, row.group != .ask, row.group != .lines {
                         PaletteGroupHeader(
                             title: row.group.title(isRecent: trimmedQuery.isEmpty),
                             isFirst: index == 0,
@@ -170,6 +181,7 @@ struct GlobalSearchPalette: View {
     /// The plain message of an empty list without a query.
     private func emptyMessage(rows: [GlobalSearchCatalog.Row]) -> String? {
         guard rows.isEmpty, !isSearching, trimmedQuery.isEmpty else { return nil }
+        if activeKind == .text { return String(localized: "Type to find text in this project’s files.") }
         return scope == .archived
             ? String(localized: "No archived chats")
             : String(localized: "No chats, projects or files yet.")
@@ -264,6 +276,14 @@ struct GlobalSearchPalette: View {
             guard !Task.isCancelled else { return }
         }
         do {
+            if key.kind == .text {
+                let found = key.query.isEmpty ? WorkspaceTextMatches() : try await apiService.searchWorkspaceText(
+                    query: key.query, root: .workspace, limit: GlobalSearchKindFilter.tabLimit
+                )
+                guard !Task.isCancelled else { return }
+                lines = found
+                return settle(.text, error: found.error)
+            }
             let next = try await apiService.searchEverything(
                 query: key.query,
                 fresh: opening,
@@ -274,15 +294,19 @@ struct GlobalSearchPalette: View {
             guard !Task.isCancelled else { return }
             needsFresh = false
             result = next
-            answeredKind = key.kind
             if let known = next.inventory { inventory = known }
             if key.kind == .all { totals = TotalsSnapshot(query: key.query, scope: key.scope, result: next) }
-            errorMessage = nil
+            settle(key.kind, error: nil)
         } catch {
             guard !Task.isCancelled else { return }
             needsFresh = false
-            errorMessage = error.localizedDescription
+            settle(answeredKind, error: error.localizedDescription)
         }
+    }
+
+    private func settle(_ kind: GlobalSearchKindFilter, error: String?) {
+        answeredKind = kind
+        errorMessage = error
         selected = 0
         isSearching = false
     }

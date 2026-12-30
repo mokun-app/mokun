@@ -62,6 +62,8 @@ enum GlobalSearchKindFilter: CaseIterable, Hashable {
     case chats
     case projects
     case files
+    /// The lines of the code project's files; only its own tab searches them.
+    case text
 
     /// Rows a single-kind tab asks for: the runtime's per-group maximum.
     static let tabLimit = 50
@@ -72,6 +74,7 @@ enum GlobalSearchKindFilter: CaseIterable, Hashable {
         case .chats: return [.chat]
         case .projects: return [.project]
         case .files: return [.artifact]
+        case .text: return []
         }
     }
 
@@ -81,14 +84,26 @@ enum GlobalSearchKindFilter: CaseIterable, Hashable {
         case .chats: return String(localized: "Chats")
         case .projects: return String(localized: "Projects")
         case .files: return String(localized: "Files")
+        case .text: return String(localized: "In files", comment: "Search palette tab: finds text inside the project's files")
         }
     }
 
     /// The tabs to show: "All" plus the kinds that exist, none below two kinds; unknown offers every tab.
-    static func offered(_ inventory: GlobalSearchInventory?) -> [GlobalSearchKindFilter] {
-        guard let inventory else { return allCases }
+    /// `text` needs an open code project.
+    static func offered(_ inventory: GlobalSearchInventory?, text: Bool = false) -> [GlobalSearchKindFilter] {
+        let own = existing(inventory)
+        return text ? (own.isEmpty ? [.all] : own) + [.text] : own
+    }
+
+    private static func existing(_ inventory: GlobalSearchInventory?) -> [GlobalSearchKindFilter] {
+        guard let inventory else { return allCases.filter { $0 != .text } }
         let existing = allCases.filter { tab in tab.kinds?.first.map(inventory.kinds.contains) ?? false }
         return existing.count < 2 ? [] : [.all] + existing
+    }
+
+    /// The tab a notification's object asks for; any other object means "All".
+    static func requested(by notification: Notification) -> GlobalSearchKindFilter {
+        notification.object as? GlobalSearchKindFilter ?? .all
     }
 
     /// The selected tab while it is still offered, else "All".

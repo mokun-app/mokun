@@ -35,7 +35,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
         case .openFolder: return String(localized: "Open folder")
         case .searchEverything: return String(localized: "Search")
         case .focusComposer: return String(localized: "Focus composer")
-        case .findInChats: return String(localized: "Find in chats")
+        case .findInChats: return String(localized: "Find in chats or files")
         case .findInThread: return String(localized: "Find in thread")
         case .stopGeneration: return String(localized: "Stop generation")
         case .toggleTerminal: return String(localized: "Toggle terminal")

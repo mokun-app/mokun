@@ -15,7 +15,7 @@ struct GlobalSearchRow: View {
         } content: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(MokunType.chrome(MokunType.body, weight: .medium))
+                    .font(isCode ? MokunType.mono(MokunType.monoCaption) : MokunType.chrome(MokunType.body, weight: .medium))
                     .foregroundStyle(isQuiet ? MokunTheme.inkMuted : MokunTheme.ink)
                     .lineLimit(1)
                 if let secondary {
@@ -61,6 +61,11 @@ struct GlobalSearchRow: View {
         return false
     }
 
+    private var isCode: Bool {
+        if case .line = row.content { return true }
+        return false
+    }
+
     private var tag: String? {
         switch row.content {
         case .hit(let hit): return GlobalSearchCatalog.tag(for: hit, scope: scope)
@@ -75,6 +80,9 @@ struct GlobalSearchRow: View {
         switch row.content {
         case .command(let command): return AttributedString(command.title)
         case .hit(let hit): return GlobalSearchCatalog.highlighted(hit.title, ranges: hit.titleRanges)
+        case .line(_, let line):
+            let shown = line.shown
+            return QuickOpenHighlight.attributed(shown.text, positions: shown.positions, offset: 0)
         case .showAll(let group, let total, let atLeast):
             return AttributedString(GlobalSearchCatalog.showAllTitle(group, total: total, atLeast: atLeast))
         case .automation(let automation): return AttributedString(automation.title)
@@ -86,6 +94,7 @@ struct GlobalSearchRow: View {
     private var secondary: AttributedString? {
         switch row.content {
         case .hit(let hit): return hit.secondaryText(scope: scope)
+        case .line(let path, let line): return AttributedString("\(path):\(line.line)")
         case .automation(let automation): return automation.detail.isEmpty ? nil : AttributedString(automation.detail)
         case .setting(let setting): return AttributedString(setting.category.title)
         default: return nil
@@ -137,6 +146,7 @@ private struct GlobalSearchGlyph: View {
         case .command(let command): return command.systemImage
         case .automation: return ChatDestination.agents.systemImage
         case .setting: return "gearshape"
+        case .line: return "doc.text"
         case .ask: return "sparkles"
         default: return "bubble.left"
         }

@@ -14,7 +14,8 @@ App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard s
 | **⌘L**               | Focus composer                                  |
 | **⌘.**               | Stop generation                                 |
 | **⌘F**               | Find in the open thread                         |
-| **⌘⇧F**              | Find in chats (sidebar)                         |
+| **↑ / ↓**            | Earlier sent messages, in an empty composer     |
+| **⌘⇧F**              | Find in chats; in Code mode, search in files    |
 | **⌘P**               | Go to File (Code mode)                          |
 | **⌘`**               | Show / hide terminal (Code mode)                |
 | **⌃⌘S**              | Toggle sidebar                                  |

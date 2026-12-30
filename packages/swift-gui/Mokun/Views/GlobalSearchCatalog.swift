@@ -90,6 +90,7 @@ enum GlobalSearchCatalog {
         case chats
         case projects
         case artifacts
+        case lines
         case automations
         case settings
         case ask
@@ -102,7 +103,7 @@ enum GlobalSearchCatalog {
             case .artifacts: return String(localized: "Files")
             case .automations: return String(localized: "Automations", comment: "Saved recipes that run on request, on a schedule or when a file arrives")
             case .settings: return String(localized: "Settings")
-            case .ask: return ""
+            case .lines, .ask: return ""
             }
         }
     }
@@ -111,6 +112,8 @@ enum GlobalSearchCatalog {
         enum Content: Hashable {
             case command(GlobalSearchCommand)
             case hit(GlobalSearchHit)
+            /// A line of a project file that holds the query.
+            case line(path: String, WorkspaceTextMatches.Line)
             /// "Show all N chats": switches to that group's tab.
             case showAll(Group, total: Int?, atLeast: Bool)
             case automation(GlobalSearchAutomation)
@@ -126,6 +129,7 @@ enum GlobalSearchCatalog {
             switch content {
             case .command(let command): return "command:\(command.rawValue)"
             case .hit(let hit): return hit.id
+            case .line(let path, let line): return "line:\(line.line):\(path)"
             case .showAll(let group, _, _): return "showAll:\(group.rawValue)"
             case .automation(let automation): return "automation:\(automation.projectId ?? ""):\(automation.name)"
             case .setting(let hit): return "setting:\(hit.id)"
@@ -182,6 +186,12 @@ enum GlobalSearchCatalog {
         rows += extras.settings.prefix(settingCap).map { Row(group: .settings, content: .setting($0)) }
         if let ask = extras.ask { rows.append(Row(group: .ask, content: .ask(ask))) }
         return rows
+    }
+
+    static func rows(_ matches: WorkspaceTextMatches) -> [Row] {
+        matches.files.flatMap { file in
+            file.matches.map { Row(group: .lines, content: .line(path: file.path, $0)) }
+        }
     }
 
     private static func hitRows(

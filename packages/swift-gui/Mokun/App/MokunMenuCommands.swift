@@ -248,8 +248,8 @@ struct MokunMenuCommands: Commands {
             }
             .applyHotKey(.findInThread)
 
-            Button("Find in chats") {
-                NotificationCenter.default.post(name: .mokunSearchEverything, object: GlobalSearchScope.workspace)
+            Button(appState.surfaceMode == .code ? LocalizedStringKey("Search in files") : LocalizedStringKey("Find in chats")) {
+                NotificationCenter.default.post(name: .mokunSearchEverything, object: GlobalSearchKindFilter.text)
             }
             .applyHotKey(.findInChats)
 

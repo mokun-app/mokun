@@ -8,7 +8,7 @@ Sessions are full conversation histories, stored in `sessions.db` (SQLite) under
 | New chat in a worktree       | Branch button beside it (Code mode, git repos) — the chat works on a new branch in its own git worktree                                                                                                   |
 | Switch                       | Click any session; a running chat keeps running in the background                                                                                                                                         |
 | Rename, pin, archive, delete | Right-click the session (delete asks for confirmation)                                                                                                                                                    |
-| Search                       | **Search** row (⌘K) — chats, projects and files (delivered ones, and the open code project's own); **Find in chats** (⌘⇧F) — titles, message text and semantic hits                                       |
+| Search                       | **Search** row (⌘K) — chats, projects and files (delivered ones, and the open code project's own); **Find in chats** (⌘⇧F; in Code mode **Search in files**) — titles, message text and semantic hits     |
 
 Pinned chats sort first; archived chats leave the list and live behind the **Archive** row at its end. The last active session is reopened on relaunch.
 

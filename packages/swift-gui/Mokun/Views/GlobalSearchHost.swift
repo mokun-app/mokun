@@ -10,7 +10,7 @@ import SwiftUI
 // Tauri twin: `app/use-search-palette.tsx` + `features/search/search-palette-model.ts`.
 
 extension Notification.Name {
-    /// Opens (or closes) the search palette; the object is the `GlobalSearchScope` to open on (none = everywhere).
+    /// Opens (or closes) the search palette; the object is the `GlobalSearchScope` or the tab to open on (none = everywhere).
     /// Posted by ⌘K, ⌘⇧F, the Chat menu, the sidebar's Search row and the Archive page.
     static let mokunSearchEverything = Notification.Name("mokunSearchEverything")
 }
@@ -30,6 +30,8 @@ struct GlobalSearchHost: View {
     @Environment(DesignTabStore.self) private var designStore: DesignTabStore?
     @Environment(AgentsBackgroundModel.self) private var background: AgentsBackgroundModel?
 
+    @State private var kind = GlobalSearchKindFilter.all
+
     private var router: ChatHitRouter {
         ChatHitRouter(
             appState: appState,
@@ -41,10 +43,12 @@ struct GlobalSearchHost: View {
         )
     }
 
-    /// A new chat starts in the Chat tab, and in the Code tab once a folder is open.
-    private var offersAsk: Bool {
-        router.inChatTab || (appState.surfaceMode == .code && !MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace))
+    private var hasCodeProject: Bool {
+        appState.surfaceMode == .code && !MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace)
     }
+
+    /// A new chat starts in the Chat tab, and in the Code tab once a folder is open.
+    private var offersAsk: Bool { router.inChatTab || hasCodeProject }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -57,6 +61,8 @@ struct GlobalSearchHost: View {
                     workspaceName: router.workspaceName,
                     offersIncognito: router.inChatTab,
                     offersAsk: offersAsk,
+                    offersText: hasCodeProject,
+                    kind: $kind,
                     onOpen: { row in
                         appState.isSearchPresented = false
                         open(row)
@@ -74,12 +80,17 @@ struct GlobalSearchHost: View {
         .animation(MokunMotion.standard, value: appState.isSearchPresented)
         .onReceive(NotificationCenter.default.publisher(for: .mokunSearchEverything)) { note in
             guard apiService.isConnected || appState.isSearchPresented else { return }
-            let scope = GlobalSearchScope.requested(by: note)
-            if appState.isSearchPresented, appState.searchScope != scope {
-                appState.searchScope = scope
+            let wanted = GlobalSearchKindFilter.requested(by: note)
+            // Without a code project there are no files to look in: the open workspace's chats are searched.
+            let scope = wanted == .text && !hasCodeProject ? .workspace : GlobalSearchScope.requested(by: note)
+            let wantsText = wanted == .text && hasCodeProject
+            let changes = appState.searchScope != scope || (kind == .text) != wantsText
+            appState.searchScope = scope
+            if appState.isSearchPresented, !changes {
+                appState.isSearchPresented = false
             } else {
-                appState.searchScope = scope
-                appState.isSearchPresented.toggle()
+                if !appState.isSearchPresented || changes { kind = wantsText ? .text : .all }
+                appState.isSearchPresented = true
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .mokunOpenFolder)) { _ in
@@ -100,6 +111,7 @@ struct GlobalSearchHost: View {
             case .project: router.openProject(id: hit.projectId ?? hit.hitId)
             case .artifact: openArtifact(hit)
             }
+        case .line(let path, let line): openLine(line.line, of: path)
         case .automation(let automation):
             showAutomationsTab()
             appState.openAgentEditor(name: automation.name, projectId: automation.projectId)
@@ -182,18 +194,20 @@ struct GlobalSearchHost: View {
         }
     }
 
+    private func openLine(_ line: Int?, of path: String) {
+        guard let root = apiService.scope?.workspaceRoot else { return }
+        appState.navigationGuard.run {
+            appState.dismissModal()
+            appState.showChat()
+            editorStore.openFile(workspaceRoot: root, relativePath: path, line: line)
+        }
+    }
+
     /// A project file opens in the editor, as from Go to File. A delivered one as on the Library page:
     /// Canvas files beside the displayed chat, others in their app.
     private func openArtifact(_ hit: GlobalSearchHit) {
         guard let path = hit.absolutePath else { return }
-        if hit.area == .workspace, let relative = hit.path, let root = apiService.scope?.workspaceRoot {
-            appState.navigationGuard.run {
-                appState.dismissModal()
-                appState.showChat()
-                editorStore.openFile(workspaceRoot: root, relativePath: relative)
-            }
-            return
-        }
+        if hit.area == .workspace, let relative = hit.path { return openLine(nil, of: relative) }
         if router.inChatTab, CanvasRenderer.canOpen(path: path), let sessionId = apiService.displayedSessionId {
             appState.navigationGuard.run {
                 appState.dismissModal()
