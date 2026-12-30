@@ -157,9 +157,10 @@ function offeredAllowPrefixes(
 ): AllowOffer {
   const { command, parsedArgs } = facts;
   const flagged = staysInSandbox ? facts.safetyFlagged : facts.flagged;
-  if (!command || facts.forced || flagged || facts.workspaceFileAccess !== null) {
-    return NO_ALLOW_OFFER;
-  }
+  if (!command || facts.forced || facts.workspaceFileAccess !== null) return NO_ALLOW_OFFER;
+  const eachTime =
+    shellAllowSegments(command) === undefined ? { asksEachTime: true as const } : undefined;
+  if (flagged) return { ...NO_ALLOW_OFFER, ...eachTime };
   const { allowedCommands, workspaceRoot } = input;
   const start = shellStartDirectory(workspaceRoot, input.shellReach?.startDirectory, parsedArgs);
   if (onlyNetworkAsks(input, facts, start)) return NO_ALLOW_OFFER;
@@ -180,11 +181,10 @@ function offeredAllowPrefixes(
   const suggestedPrefixes = answering(suggestShellCommandAllowPrefixes(command, unanswered));
   const programs = answering(suggestProgramAllowPrefixes(unanswered));
   const widens = programs.some((program) => !suggestedPrefixes.includes(program));
-  const uncoverable = !suggestedPrefixes.length && shellAllowSegments(command) === undefined;
   return {
     suggestedPrefixes,
     programPrefixes: widens ? programs : [],
-    ...(uncoverable ? { asksEachTime: true as const } : {})
+    ...(suggestedPrefixes.length === 0 ? eachTime : undefined)
   };
 }
 
