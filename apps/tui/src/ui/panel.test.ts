@@ -65,6 +65,14 @@ describe("ListPanel", () => {
     expect(panel.render(COLUMNS).join("\n")).toContain("60 of 60 lines");
   });
 
+  it("keeps the paging keys only while part of the lead is out of sight", () => {
+    const long = permission(command);
+    const short = permission(["echo north quay"]);
+    for (const panel of [long, short]) panel.render(COLUMNS);
+    expect(long.capturesViewportInput).toBe(true);
+    expect(short.capturesViewportInput).toBe(false);
+  });
+
   it("pages through a long list and jumps to its ends", () => {
     const items = Array.from({ length: 80 }, (_, at) => ({ label: `berth ${at + 1}` }));
     const panel = new ListPanel({ title: "Berths", items, onCancel() {} }, () => ROWS);

@@ -119,6 +119,11 @@ export class ListPanel implements Component {
 
   invalidate(): void {}
 
+  /** With part of the lead out of sight the paging keys are the box's, else they scroll the chat behind a docked one. */
+  get capturesViewportInput(): boolean {
+    return this.leadCut;
+  }
+
   /** Highlights a row. */
   select(index: number): void {
     this.index = Math.max(0, index);
