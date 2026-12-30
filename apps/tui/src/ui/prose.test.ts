@@ -50,6 +50,30 @@ describe("Prose", () => {
     ]);
   });
 
+  it("keeps the dollar signs of shell variables", () => {
+    for (const line of [
+      "add $HOME/bin:$HOME/.local/bin to your PATH",
+      "add $HOME/bin to your PATH",
+      "PATH=${HOME}/bin:${PATH} works too",
+      "between $5 and $10 a berth"
+    ]) {
+      expect(rowsOf(line, 80)).toEqual([["", line]]);
+    }
+  });
+
+  it("draws a formula, also beside code that names shell variables", () => {
+    expect(rowsOf("the tide is $x^2$ high, see `$HOME/a:$HOME/b`", 80)).toEqual([
+      ["", "the tide is x² high, see $HOME/a:$HOME/b"]
+    ]);
+  });
+
+  it("keeps the dollar signs once a growing text shows a shell variable", () => {
+    const prose = new Prose();
+    prose.rows("a", "add $HOME/bin", 80);
+    const [row] = prose.rows("a", "add $HOME/bin:$HOME/.local/bin", 80);
+    expect(stripVTControlCharacters(row!.text).trimEnd()).toBe("add $HOME/bin:$HOME/.local/bin");
+  });
+
   it("gives plain rows where the code has no ground of its own", () => {
     const rows = new Prose().rows("a", "```\nx\n```", 20);
     expect(flatRows(rows).map((row) => stripVTControlCharacters(row).trim())).toEqual(["x"]);

@@ -87,8 +87,9 @@ private struct KaTeXProseWebView: View {
 // MARK: - Inline Markdown (AttributedString)
 
 struct InlineMarkdown: View {
+    /// A name or `{` right after the closing `$` makes it a shell variable (`$HOME/bin:$HOME/lib`).
     private nonisolated static let inlineMathRegex = try? NSRegularExpression(
-        pattern: #"(?<!\$)\$(?!\$)([^\$\n]+?)\$(?!\$)"#
+        pattern: #"(?<!\$)\$(?!\$)([^\$\n]+?)\$(?![\$A-Za-z_{(])"#
     )
     let text: String
     let lineSpacingScale: CGFloat

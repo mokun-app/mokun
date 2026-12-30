@@ -196,6 +196,12 @@ final class MarkdownRendererTests: XCTestCase {
         XCTAssertFalse(InlineMarkdown.looksLikeInlineMath("5/M Input-Token, "))
     }
 
+    func testShellVariablesAreNotInlineMath() {
+        XCTAssertFalse(InlineMarkdown.containsInlineMath("add $HOME/bin:$HOME/.local/bin to your PATH"))
+        XCTAssertFalse(InlineMarkdown.containsInlineMath("PATH=${HOME}/bin:${PATH} works too"))
+        XCTAssertTrue(InlineMarkdown.containsInlineMath("水位は$x^2$です"))
+    }
+
     func testDollarsInsideCodeSpansAreNotInlineMath() {
         // Skill-hook consent bullet: two shell variables on one line.
         XCTAssertFalse(InlineMarkdown.containsInlineMath(

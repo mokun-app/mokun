@@ -47,10 +47,18 @@ export function codeRows(drawn: readonly string[]): Row[] {
   return rows;
 }
 
+const CODE = /(`+)[\s\S]*?\1/g;
+// `$HOME/bin:$HOME/.local/bin`: a name or `{` right after the closing `$` makes it a shell variable.
+const SHELL_VARIABLES = /\$[^$\n]+\$[A-Za-z_{(]/;
+
+/** Whether `$…$` in this text stands for a formula, which is drawn without its dollar signs. */
+const writesFormulas = (markdown: string): boolean =>
+  !markdown.includes("$") || !SHELL_VARIABLES.test(markdown.replace(CODE, ""));
+
 export type Highlight = NonNullable<MarkdownTheme["highlightCode"]>;
 
 export class Prose {
-  private readonly blocks = new Map<string, Markdown>();
+  private readonly blocks = new Map<string, { formulas: boolean; markdown: Markdown }>();
   private readonly theme: MarkdownTheme;
 
   constructor(highlightCode?: Highlight) {
@@ -65,14 +73,17 @@ export class Prose {
   rows(key: string, markdown: string, width: number, quiet = false): Row[] {
     // A terminal without hyperlinks would print the whole address behind a local file's name.
     const text = markdown.replace(/\[([^\]]+)\]\((?:<file:\/\/[^>]*>|file:\/\/[^)]*)\)/g, "$1");
+    const formulas = writesFormulas(text);
     let block = this.blocks.get(key);
-    if (!block) {
-      block = new Markdown(text, 0, 0, quiet ? quietTheme : this.theme);
+    if (block?.formulas !== formulas) {
+      const colors = quiet ? quietTheme : this.theme;
+      const options = { renderLatex: formulas };
+      block = { formulas, markdown: new Markdown(text, 0, 0, colors, undefined, options) };
       this.blocks.set(key, block);
     } else {
-      block.setText(text);
+      block.markdown.setText(text);
     }
-    const rows = codeRows(block.render(width));
+    const rows = codeRows(block.markdown.render(width));
     // Over the drawn rows, since pi-tui gives code and tables no default style.
     return quiet ? rows.map((row) => ({ ...row, text: paint.mutedBeneath(row.text) })) : rows;
   }
