@@ -17,6 +17,8 @@ import { drawsGrounds, paint } from "./theme.js";
 
 /** @provenance design */
 export const SIDEBAR_WIDTH = 32;
+/** Columns below which the sidebar gives way to the chat. @provenance design */
+export const SIDEBAR_MIN_COLUMNS = 108;
 
 export interface SidebarSource {
   view(): ChatStoreView;

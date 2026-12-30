@@ -23,13 +23,10 @@ import { HomeFooter, HomeHead, HomeHints } from "./ui/home.js";
 import { Pet, PET_MIN_ROWS } from "./ui/pet.js";
 import { Preview } from "./ui/preview.js";
 import type { PromptBox } from "./ui/prompt.js";
-import { Sidebar, SIDEBAR_WIDTH } from "./ui/sidebar.js";
+import { Sidebar, SIDEBAR_MIN_COLUMNS, SIDEBAR_WIDTH } from "./ui/sidebar.js";
 import { Footer, Header, unusual, waitsForPerson } from "./ui/status.js";
 import { paint } from "./ui/theme.js";
 import { Transcript } from "./ui/transcript.js";
-
-/** Columns below which the sidebar gives way to the chat. @provenance design */
-const SIDEBAR_MIN_COLUMNS = 108;
 
 /** Rows a prompt keeps on the smallest terminal: a line, the status and its edges. @provenance design */
 const PROMPT_MIN_ROWS = 4;

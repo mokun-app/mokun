@@ -54,6 +54,9 @@ latest chats (`recallPrompts` in `src/session.ts`). `/clear`, `/resume` and `/co
 file]` writes the chat to a file, and leaving prints the command that opens this chat again.
 
 `!command` runs in the project folder; enter then adds its output to the message, escape drops it.
+Text typed while its box is open goes to the prompt: the box of a finished command closes, that of a
+running one comes back once the prompt is empty (`src/shell.ts`). `/find` opens the search of
+ctrl+shift+f, which many terminals cannot tell from ctrl+f.
 
 Messages sent while a run works wait above the input (`src/ui/queue.ts`), each with _Send now_,
 _Edit_ and _✕_. Enter with nothing typed sends the oldest one now: the agent reads it after its

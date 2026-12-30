@@ -7,6 +7,7 @@ import { killProcessGroup, trackProcessGroup } from "@mokun/runtime/platform/pro
 import type { App } from "./app.js";
 import { cleanText } from "./runtime/sanitize.js";
 import { wrap } from "./ui/lines.js";
+import type { ReaderOptions } from "./ui/reader.js";
 import { paint } from "./ui/theme.js";
 
 /** Characters of output kept; the end is what a failing command explains itself with. @provenance cap */
@@ -45,24 +46,42 @@ export function runShell(app: App, command: string): void {
     const text = cleanText(output.trimEnd());
     app.prompt?.insertTextAtCursor(`\`${command}\` (${state}):\n\`\`\`\n${text}\n\`\`\`\n`);
   };
-  const { close } = app.reader(
-    {
-      title: `$ ${command}`,
-      lines: (width) => [
-        ...wrap(cleanText(output.trimEnd()) || "(no output)", width),
-        "",
-        state === "exit 0" ? paint.success("✓ done") : paint.warning(`● ${state}`)
-      ],
-      get keys() {
-        return state === "running" ? [] : [{ key: "enter", label: "add to message", run: insert }];
-      },
-      escape: () => (state === "running" ? "stop" : "close"),
-      end: true
+  let close = () => {};
+  let aside = false;
+  /** What is typed goes to the prompt. A box whose command still runs comes back after it. */
+  const stepAside = (data: string) => {
+    aside = state === "running";
+    close();
+    app.typeOn(data);
+    if (!aside) return;
+    app.say(`Still running: ${command} · its box comes back once this is sent or cleared`);
+    const forget = app.whenEmptied(() => {
+      if (app.hasOverlay()) return;
+      forget();
+      aside = false;
+      show();
+    });
+  };
+  const box: ReaderOptions = {
+    title: `$ ${command}`,
+    lines: (width) => [
+      ...wrap(cleanText(output.trimEnd()) || "(no output)", width),
+      "",
+      state === "exit 0" ? paint.success("✓ done") : paint.warning(`● ${state}`)
+    ],
+    get keys() {
+      return state === "running" ? [] : [{ key: "enter", label: "add to message", run: insert }];
     },
-    () => {
-      if (state !== "running") return;
+    escape: () => (state === "running" ? "stop" : "close"),
+    onType: stepAside,
+    end: true
+  };
+  const show = () => {
+    ({ close } = app.reader(box, () => {
+      if (state !== "running" || aside) return;
       killProcessGroup(child.pid);
       app.say(`Stopped: ${command}`);
-    }
-  );
+    }));
+  };
+  show();
 }

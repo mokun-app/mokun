@@ -235,8 +235,7 @@ export function createDialogs(app: App): () => void {
     if (!shown) return;
     shown.close();
     shown.aside = true;
-    app.lastTyped = Date.now();
-    app.prompt?.handleInput?.(data);
+    app.typeOn(data);
     app.say("The box comes back once this is sent or cleared");
   };
   const sync = () => {
@@ -261,9 +260,9 @@ export function createDialogs(app: App): () => void {
     app.closeAll();
     shown = { id: ask.id, close: ask.open(stepAside), aside: false };
   };
-  app.promptEmptied = () => {
+  app.whenEmptied(() => {
     if (shown?.aside) sync();
-  };
+  });
   app.reopenAsk = () => {
     if (!waitingAsk(app)) return app.say("Nothing is waiting for you");
     shown?.close();

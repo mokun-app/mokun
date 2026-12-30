@@ -9,6 +9,7 @@ import {
 } from "@earendil-works/pi-tui";
 
 import { BODY_INSET, frame } from "./frame.js";
+import { isTyping } from "./panel.js";
 
 export interface ReaderOptions {
   title: string;
@@ -18,6 +19,8 @@ export interface ReaderOptions {
   keys?: Array<{ key: string; label: string; run: () => void }>;
   /** What escape does, where it is more than closing. */
   escape?: () => string;
+  /** Text typed into the box was meant for the prompt and goes here. */
+  onType?: (data: string) => void;
   /** Stays at the last line while output arrives, unless the person scrolled up from there. */
   end?: boolean;
   /** Keeps its height however little there is to read yet. */
@@ -64,6 +67,7 @@ export class ReaderPanel implements Component {
   }
 
   handleInput(data: string): void {
+    if (this.options.onType && isTyping(data)) return this.options.onType(data);
     if (matchesKey(data, Key.escape) || data === "q") return this.onClose();
     if (matchesKey(data, Key.up)) this.scroll(-1);
     else if (matchesKey(data, Key.down)) this.scroll(1);

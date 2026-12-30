@@ -25,7 +25,7 @@ const KEYS = [
   ["ctrl+t", "settings"],
   ["ctrl+o", "open all steps and thoughts; a click opens one"],
   ["ctrl+b", "sidebar"],
-  ["ctrl+shift+f", "search the chat"],
+  ["ctrl+shift+f", "find text in this chat, like /find"],
   ["ctrl+c twice", "quit"],
   ["@", "add a file of the project"],
   ["ctrl+v", "add the picture or files in the clipboard"],
@@ -67,6 +67,11 @@ async function projectKnowledge(app: App): Promise<void> {
 const appCommands: Command[] = [
   { name: "pet", description: "Show or hide the desk pet", run: togglePet },
   { name: "settings", description: "Settings of Mokun and this terminal", run: settings },
+  {
+    name: "find",
+    description: "Find text in this chat",
+    run: (app, argument) => app.find(argument)
+  },
   { name: "knowledge", description: "Project knowledge index", run: projectKnowledge },
   {
     name: "sidebar",

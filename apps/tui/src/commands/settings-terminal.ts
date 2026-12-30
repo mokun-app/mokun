@@ -4,6 +4,7 @@ import type { App } from "../app.js";
 import { writePreferences } from "../runtime/preferences.js";
 import type { ListItem } from "../ui/panel.js";
 import { PET_MIN_ROWS } from "../ui/pet.js";
+import { SIDEBAR_MIN_COLUMNS } from "../ui/sidebar.js";
 
 const SECTION = "Terminal";
 
@@ -22,6 +23,9 @@ export function togglePet(app: App): void {
 export function toggleSidebar(app: App): void {
   app.sidebarWanted = !app.sidebarWanted;
   writePreferences({ sidebar: app.sidebarWanted });
+  if (app.tui.terminal.columns < SIDEBAR_MIN_COLUMNS) {
+    app.say(app.sidebarWanted ? "The sidebar appears when the window is wider" : "Sidebar off");
+  }
   app.refresh();
 }
 

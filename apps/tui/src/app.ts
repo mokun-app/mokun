@@ -59,8 +59,9 @@ export class App {
   lastTyped = 0;
   /** Shows the runtime's waiting ask again after it was closed; set by the dialogs. */
   reopenAsk: () => void = () => {};
-  /** The prompt was sent or cleared; set by the dialogs. */
-  promptEmptied: () => void = () => {};
+  private readonly onEmptied = new Set<() => void>();
+  /** Searches what the chat on screen shows; set by the terminal that draws it. */
+  find: (text: string) => void = () => {};
   /** How the terminal shows pictures; null when it cannot. */
   pictures: ImageProtocol = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -173,6 +174,22 @@ export class App {
 
   read(title: string, lines: ReaderOptions["lines"]): void {
     this.reader({ title, lines });
+  }
+
+  /** Text typed into a box that steps aside for it. */
+  typeOn(data: string): void {
+    this.lastTyped = Date.now();
+    this.prompt?.handleInput?.(data);
+  }
+
+  /** Runs `then` whenever the prompt was sent or cleared, until the returned function is called. */
+  whenEmptied(then: () => void): () => void {
+    this.onEmptied.add(then);
+    return () => void this.onEmptied.delete(then);
+  }
+
+  promptEmptied(): void {
+    for (const then of [...this.onEmptied]) then();
   }
 
   /** Puts an earlier text back into the prompt; sending it runs `submit` instead of a new message. */

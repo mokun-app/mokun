@@ -34,9 +34,14 @@ import { followTerminal, paint } from "./ui/theme.js";
 
 /** Wait for the terminal to report its colours. @provenance design */
 const COLOR_QUERY_MS = 500;
+/** ctrl+shift+f, the only way into the search full screen mode brings along. */
+const SEARCH_KEY = "\x1b[102;6u";
+
 /** Full screen mode keeps the focus reports for itself, so they are read before it. */
 class WatchedTerminal extends ProcessTerminal {
   watch: (data: string) => void = () => {};
+  /** Hands over keys as if they had been pressed. */
+  press: (data: string) => void = () => {};
   private readonly pictures = new PictureLayer();
 
   override write(data: string): void {
@@ -44,6 +49,7 @@ class WatchedTerminal extends ProcessTerminal {
   }
 
   override start(onInput: (data: string) => void, onResize: () => void): void {
+    this.press = onInput;
     super.start((data) => {
       this.watch(data);
       onInput(data);
@@ -148,6 +154,10 @@ async function open(options: StartOptions): Promise<void> {
   bindKeys(session, prompt, quit);
   const dialogs = createDialogs(app);
   const notifier = createNotifier(app, (data) => app.tui.terminal.write(data));
+  app.find = (text) => {
+    terminal.press(SEARCH_KEY);
+    if (text) terminal.press(text);
+  };
   terminal.watch = (data) => void notifier.focus(data);
   follow(session, () => {
     dialogs();
