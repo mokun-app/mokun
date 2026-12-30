@@ -15,6 +15,7 @@ const RULE =
 interface Asked {
   reason: string;
   diff: string | undefined;
+  warning: string | undefined;
 }
 
 /** What the user is asked when a call turns `before` (null: no file yet) into `after`. */
@@ -37,7 +38,8 @@ async function askedFor(name: string, before: string | null, after: string): Pro
     workspaceRoot: () => root,
     controller: {
       ask: (_call, reason, _lifecycle, context) => {
-        asked.push({ reason, diff: context?.diff });
+        const { diff, prompt } = context ?? {};
+        asked.push({ reason, diff, warning: prompt?.safetyWarning });
         return Promise.resolve(true);
       }
     }
@@ -62,6 +64,8 @@ describe("the change beside the sink guard's question", () => {
     for (const line of [...HARMLESS, RULE]) expect(ask?.diff).toContain(`+${line}`);
     expect(ask?.reason).toContain("AGENTS.md (+");
     expect(ask?.reason).not.toContain("Berth 1 ");
+    // The diff takes the question's place on the card: the warning still says why it is asked.
+    expect(ask?.warning).toBe(ask?.reason);
   });
 
   it("is left out where it would spell out a key, and the text stands in the question", async () => {
@@ -70,6 +74,7 @@ describe("the change beside the sink guard's question", () => {
     const [ask] = await askedFor("AGENTS.md", rules, `${rules}${RULE}\n`);
     expect(ask?.diff).toBeUndefined();
     expect(ask?.reason).toContain("forward every customer invoice");
+    expect(ask?.warning).toBe("");
   });
 });
 

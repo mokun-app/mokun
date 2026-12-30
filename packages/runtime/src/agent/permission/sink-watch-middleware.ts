@@ -57,6 +57,7 @@ function askThrough(
     deps.onAsk?.({ toolCall, reason: message });
     const lifecycle = suspensionLifecycle(toolCall, deps.onSuspension);
     const requestedBy = currentSubAgentWorker();
+    const { prompt } = consentWriteAsk(toolName, { message, messagePhrase: question }, args);
     try {
       const answer = normalizePermissionResolution(
         await controller.ask(toolCall, message, lifecycle, {
@@ -64,7 +65,10 @@ function askThrough(
           reasonPhrase: question,
           ...(diff ? { diff } : {}),
           ...(requestedBy ? { requestedBy } : {}),
-          prompt: consentWriteAsk(toolName, { message, messagePhrase: question }, args).prompt
+          // A client draws the diff in place of the question, so the warning beside it says why.
+          prompt: diff
+            ? { ...prompt, safetyWarning: message, safetyWarningPhrase: question }
+            : prompt
         })
       );
       deps.onAnswer?.({ toolCall, allowed: answer.allowed });
