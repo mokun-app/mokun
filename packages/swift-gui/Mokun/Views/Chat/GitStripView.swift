@@ -13,12 +13,22 @@ struct ComposerGitStrip: View {
     var body: some View {
         if appState.surfaceMode.capabilities.showsCodeTools,
            let strip = apiService.workspace.gitStrip {
-            GitStripBar(
-                strip: strip,
-                runningAction: store.runningAction,
-                onCommand: perform
-            )
+            VStack(spacing: 6) {
+                if let commit = store.commit {
+                    GitCommitCard(model: commit, branch: strip.branch) {
+                        withAnimation(MokunMotion.standard) { store.closeCommit() }
+                    }
+                    .transition(.opacity.combined(with: .offset(y: 6)))
+                }
+                GitStripBar(
+                    strip: strip,
+                    runningAction: store.runningAction,
+                    onCommand: perform
+                )
+            }
             .padding(.bottom, 6)
+            // The card holds files of the folder it was opened in.
+            .onChange(of: apiService.scope?.workspaceRoot) { store.closeCommit() }
         }
     }
 
@@ -26,6 +36,8 @@ struct ComposerGitStrip: View {
         switch command {
         case .viewPullRequest(let url):
             ChatLinkOpenPolicy.open(url)
+        case .run(.commit):
+            withAnimation(MokunMotion.standard) { store.openCommit(git: apiService) }
         case .run(let action):
             store.run(action) { action in await apiService.runGitStripAction(action) }
         }

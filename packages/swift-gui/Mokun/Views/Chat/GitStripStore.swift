@@ -11,6 +11,22 @@ final class GitStripStore {
     /// The runtime's `reason` for the last failed action (composer notice line).
     var actionError: String?
     @ObservationIgnored private var actionTask: Task<Void, Never>?
+    /// The commit the user is looking over; nothing is committed before its button is pressed.
+    private(set) var commit: GitCommitModel?
+
+    /// Opens the commit card, or closes the open one.
+    func openCommit(git: any GitCommitting) {
+        guard commit == nil else { return closeCommit() }
+        actionError = nil
+        let model = GitCommitModel(git: git)
+        commit = model
+        model.start { await $0.load() }
+    }
+
+    func closeCommit() {
+        commit?.cancelPendingWork()
+        commit = nil
+    }
 
     /// Runs while generating too — the runtime queues it like a typed message.
     func run(_ action: GitStripAction, perform: @escaping @MainActor (GitStripAction) async -> WorkbenchActionResult) {
