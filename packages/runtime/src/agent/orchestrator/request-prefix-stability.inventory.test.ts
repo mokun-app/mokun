@@ -96,6 +96,9 @@ function isSideCall(request: ScriptedRequest): boolean {
   return SIDE_CALL_BRIEFS.some((prefix) => brief.startsWith(prefix));
 }
 
+/** Shaped like a compaction bridge: any other reply gives way to the mechanical seed. */
+const SIDE_REPLY = "## Goal\n- Fix the parser.\n\n## Next Steps\n- Run the tests.";
+
 /** Scripted model; once the script is spent it answers, so harness-added turns never throw. */
 class CapturingGateway {
   readonly requests: ScriptedRequest[] = [];
@@ -105,7 +108,7 @@ class CapturingGateway {
   async *streamChatCompletion(request: ScriptedRequest): AsyncGenerator<ChatCompletionChunk> {
     this.requests.push(structuredClone(request));
     if (isSideCall(request)) {
-      yield contentChunk("Summary.");
+      yield contentChunk(SIDE_REPLY);
       yield finishChunk("stop");
       return;
     }
