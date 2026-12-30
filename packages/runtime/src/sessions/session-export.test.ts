@@ -24,6 +24,28 @@ describe("session export", () => {
     expect(turns.some((turn) => turn.body.includes("harness nudge"))).toBe(false);
   });
 
+  it("puts a step under Mokun, not under the message it answers", () => {
+    const { content } = exportSessionTranscript(
+      {
+        title: "Tides",
+        messages: [
+          { role: "user", text: "Search that" },
+          { role: "tool", presentation: { summary: "Searched web · 3 hits" } },
+          { role: "assistant", text: "Here is the answer." },
+          { role: "user", text: "Thanks" }
+        ]
+      },
+      "markdown"
+    );
+    expect(content.split("\n").filter((line) => line.startsWith("#"))).toEqual([
+      "# Tides",
+      "## You",
+      "## Mokun",
+      "### Searched web · 3 hits",
+      "## You"
+    ]);
+  });
+
   it("says what a tool row's detail shows, never the stored result", () => {
     const stored = "ok: true\nactive_step_id: null";
     const turns = collectExportTurns([

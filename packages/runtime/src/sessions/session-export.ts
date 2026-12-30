@@ -168,7 +168,12 @@ function escapeHtml(text: string): string {
 
 function renderMarkdown(title: string, turns: readonly ExportTurn[], exportedAt: string): string {
   const parts = [`# ${title}`, "", `*Exported from Mokun — ${exportedAt}*`, "", "---", ""];
+  let speaker = "";
   for (const turn of turns) {
+    // A step is Mokun's own: it opens Mokun's section where the user spoke last.
+    const heading = turn.kind === "tool" ? "Mokun" : turn.heading;
+    if (heading !== speaker || turn.kind === "user") parts.push(`## ${heading}`, "");
+    speaker = heading;
     if (turn.kind === "tool") {
       parts.push(`### ${turn.body.split("\n")[0]}`);
       const rest = turn.body.split("\n").slice(1).join("\n").trim();
@@ -176,7 +181,7 @@ function renderMarkdown(title: string, turns: readonly ExportTurn[], exportedAt:
       parts.push("");
       continue;
     }
-    parts.push(`## ${turn.heading}`, "", turn.body, "");
+    parts.push(turn.body, "");
   }
   return parts.join("\n");
 }
