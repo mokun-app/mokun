@@ -125,12 +125,10 @@ function countActivity(
       continue;
     }
     const kind = classifyTool(step);
-    const file = isFileKind(kind) ? fileKey(step) : undefined;
-    if (file !== undefined) {
-      if (seenFiles.has(`${kind}:${file}`)) continue;
-      seenFiles.add(`${kind}:${file}`);
-    }
-    counts.byKind[kind] += 1;
+    const files = isFileKind(kind) ? stepFiles(step) : [];
+    const fresh = files.filter((file) => !seenFiles.has(`${kind}:${file}`));
+    for (const file of fresh) seenFiles.add(`${kind}:${file}`);
+    counts.byKind[kind] += files.length > 0 ? fresh.length : 1;
   }
   return counts;
 }
@@ -140,9 +138,19 @@ function isFileKind(kind: ActivityKind): boolean {
   return kind === "read" || kind === "write" || kind === "artifact";
 }
 
-function fileKey(step: TurnStepSnapshot): string | undefined {
-  const path = step.targetPath?.trim();
-  return path ? canonicalTargetPath(path) : undefined;
+/** The files a step touched: each one of a multi-file write, else its target. */
+function stepFiles(step: TurnStepSnapshot): string[] {
+  const paths = step.fileChanges?.length
+    ? step.fileChanges.map((change) => change.path)
+    : [step.targetPath ?? ""];
+  return [
+    ...new Set(
+      paths
+        .map((path) => path.trim())
+        .filter(Boolean)
+        .map(canonicalTargetPath)
+    )
+  ];
 }
 
 /**

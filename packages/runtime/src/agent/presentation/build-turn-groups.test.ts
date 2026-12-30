@@ -315,6 +315,18 @@ describe("buildTurnGroups headline", () => {
     expect(buildTurnGroups(steps)[0]!.headline).toEqual(textPhrase("Running the type check"));
   });
 
+  it("counts every file of a call that edits several", () => {
+    const change = (path: string) => ({ path, additions: 1, deletions: 0 });
+    const steps = [
+      tool("a", "workspace_replace", {
+        targetPath: "src/tides.ts",
+        fileChanges: [change("src/tides.ts"), change("src/berths.ts"), change("docs/tides.md")]
+      }),
+      tool("b", "workspace_replace", { targetPath: "src/berths.ts" })
+    ];
+    expect(buildTurnGroups(steps)[0]!.chips.map((entry) => entry.text)).toEqual(["Edited 3 files"]);
+  });
+
   it("lets no single call name several finished ones: the activity does", () => {
     const steps = [
       tool("a", "workspace_replace", { phrases: catalogTitle, targetPath: "src/tides.ts" }),
