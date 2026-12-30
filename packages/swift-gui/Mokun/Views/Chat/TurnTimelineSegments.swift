@@ -71,7 +71,9 @@ enum TurnHeaderLine {
 
     /// A shut live group: the running call's label and target, else the thinking clock.
     static func live(steps: [TurnStepSnapshot], now: Date = Date()) -> String {
-        if let running = liveRunningSteps(in: steps).last { return call(running) }
+        let inFlight = liveRunningSteps(in: steps)
+        // A call that waits its turn is named only while none runs.
+        if let current = inFlight.last(where: { $0.phase == .running }) ?? inFlight.last { return call(current) }
         let ms = TurnThinkingDuration.totalMs(steps, now: now)
         return ms >= TurnThinkingDuration.minDisplayedMs ? formatThinkingDuration(ms) : String(localized: "Thinking…")
     }

@@ -18,6 +18,7 @@ import {
 import { isRunning } from "../../../tauri-gui/src/features/chat/rail-beats.js";
 import {
   aggregateDiffStats,
+  currentCall,
   groupFallbackTitle,
   groupHeader,
   liveGroupLine
@@ -63,7 +64,7 @@ function line(lead: string, text: string, facts: readonly string[], width: numbe
 }
 
 function runningFor(steps: readonly ChatStepView[], now: number): string {
-  const call = steps.findLast((step) => step.kind === "tool" && isRunning(step.phase));
+  const call = currentCall(steps);
   return call?.startedAt ? paint.muted(elapsed(now - call.startedAt)) : "";
 }
 
@@ -96,7 +97,7 @@ function headerRow(segment: GroupSegment, open: boolean, live: boolean, context:
 
 /** The newest output of the call in flight, so that a long command shows that it works. */
 function liveOutput(steps: readonly ChatStepView[], width: number): string[] {
-  const call = steps.findLast((step) => step.kind === "tool" && isRunning(step.phase));
+  const call = currentCall(steps);
   const printed = call?.liveOutput?.split("\n").filter((row) => row.trim()) ?? [];
   return printed
     .slice(-LIVE_OUTPUT_ROWS)

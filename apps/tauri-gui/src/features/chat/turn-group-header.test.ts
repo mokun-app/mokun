@@ -123,6 +123,13 @@ describe("liveGroupLine", () => {
     expect(liveGroupLine([step("b"), running], 0)).toBe("Reading… src/main.ts");
   });
 
+  it("names the call that runs, not one that waits behind it", () => {
+    const running = step("a", { phase: "running", title: "Running", activity: "npm test" });
+    const waiting = step("b", { phase: "pending", title: "Deleting", activity: "notes.md" });
+    expect(liveGroupLine([running, waiting], 0)).toBe("Running… npm test");
+    expect(liveGroupLine([waiting], 0)).toBe("Deleting… notes.md");
+  });
+
   it("ticks the thinking clock while a thought runs and no call does", () => {
     const thought = step("th", { kind: "thinking", phase: "running", startedAt: 1_000 });
     expect(liveGroupLine([thought], 1_100)).toBe("Thinking…");

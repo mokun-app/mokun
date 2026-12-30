@@ -25,8 +25,10 @@ import {
   cancelledStepFields,
   settleInFlightSteps,
   failedStepFields,
+  isToolInFlight,
   openedToolStep,
   progressedToolStep,
+  queueBehind,
   restreamedToolStep,
   settledToolStep,
   type LiveToolInput,
@@ -150,9 +152,7 @@ export class LiveTurnTracker {
 
   /** True while any tool step is still in flight (blocks late reasoning revival). */
   hasRunningTool(): boolean {
-    return this.steps.some(
-      (step) => step.kind === "tool" && (step.phase === "running" || step.phase === "pending")
-    );
+    return this.steps.some(isToolInFlight);
   }
 
   /** The running thought's own text out of the cumulative reasoning stream (`ThoughtEpisodes.openBody`). */
@@ -225,24 +225,15 @@ export class LiveTurnTracker {
       ...(input.argsPreview ? { argsPreview: input.argsPreview } : {})
     });
     const browser = runningBrowserFacts(input.toolName, input.args, !streamActivity);
-    const existingId = this.toolStepIds.get(input.toolCallId);
-    if (existingId) {
-      const index = this.steps.findIndex((step) => step.id === existingId);
-      if (index >= 0) {
-        const current = this.steps[index]!;
-        // A straggling argument chunk after a settle must not reopen the step.
-        if (current.phase !== "running" && current.phase !== "pending") {
-          return this.getPresentation();
-        }
-        this.steps[index] = restreamedToolStep(current, {
-          input,
-          presentation,
-          browser,
-          streamActivity
-        });
-        if (streamActivity || input.designDraft) this.argumentStreamSteps.add(existingId);
-        return this.getPresentation();
-      }
+    const index = this.indexOfCall(input.toolCallId);
+    const current = this.steps[index];
+    if (current) {
+      // A straggling argument chunk after a settle must not reopen the step.
+      if (!isToolInFlight(current)) return this.getPresentation();
+      const facts = { input, presentation, browser, streamActivity };
+      this.steps[index] = restreamedToolStep(current, facts);
+      if (streamActivity || input.designDraft) this.argumentStreamSteps.add(current.id);
+      return this.getPresentation();
     }
     const id = `step_tool_${randomUUID().slice(0, 8)}`;
     this.toolStepIds.set(input.toolCallId, id);
@@ -268,11 +259,28 @@ export class LiveTurnTracker {
     return null;
   }
 
+  private indexOfCall(toolCallId: string): number {
+    const stepId = this.toolStepIds.get(toolCallId);
+    return stepId ? this.steps.findIndex((step) => step.id === stepId) : -1;
+  }
+
+  /** The model call is complete: its first call is up, the rest wait. */
+  queueTools(firstCallId: string | undefined): void {
+    queueBehind(this.steps, firstCallId && this.toolStepIds.get(firstCallId));
+  }
+
+  /** A waiting call has its turn; calls that run beside it keep running. */
+  startTool(toolCallId: string): boolean {
+    const index = this.indexOfCall(toolCallId);
+    if (this.steps[index]?.phase !== "pending") return false;
+    this.steps[index] = { ...this.steps[index], phase: "running" };
+    return true;
+  }
+
   /** The running tool's file, resolved from complete arguments. Returns true when the step changed. */
   setResolvedPath(toolCallId: string, target: StepTarget | undefined): boolean {
-    const stepId = this.toolStepIds.get(toolCallId);
-    const index = stepId ? this.steps.findIndex((step) => step.id === stepId) : -1;
-    const current = index >= 0 ? this.steps[index] : undefined;
+    const index = this.indexOfCall(toolCallId);
+    const current = this.steps[index];
     if (
       !current ||
       current.phase !== "running" ||
@@ -289,7 +297,7 @@ export class LiveTurnTracker {
     toolCallId: string,
     fields: Pick<TurnStepSnapshot, "subAgentId" | "browser">
   ): boolean {
-    const index = this.steps.findIndex((step) => step.id === this.toolStepIds.get(toolCallId));
+    const index = this.indexOfCall(toolCallId);
     const current = this.steps[index];
     const changed = Object.entries(fields).some(
       ([key, value]) => current?.[key as keyof typeof fields] !== value
@@ -301,11 +309,10 @@ export class LiveTurnTracker {
 
   /** The call's arguments are complete and the tool starts: drop the "Writing · N KB" line. */
   endArgumentStream(toolCallId: string): boolean {
-    const stepId = this.toolStepIds.get(toolCallId);
-    if (!stepId || !this.argumentStreamSteps.delete(stepId)) return false;
-    const index = this.steps.findIndex((step) => step.id === stepId);
-    if (index < 0) return false;
-    this.steps[index] = withoutArgumentStream(this.steps[index]!);
+    const index = this.indexOfCall(toolCallId);
+    const current = this.steps[index];
+    if (!current || !this.argumentStreamSteps.delete(current.id)) return false;
+    this.steps[index] = withoutArgumentStream(current);
     return true;
   }
 
@@ -316,16 +323,13 @@ export class LiveTurnTracker {
    * Returns false when the step is unknown, no longer running or unchanged.
    */
   progressTool(toolCallId: string, update: ToolProgressUpdate): boolean {
-    const stepId = this.toolStepIds.get(toolCallId);
-    if (!stepId) return false;
-    const index = this.steps.findIndex((step) => step.id === stepId);
-    if (index < 0) return false;
-    const current = this.steps[index]!;
-    if (current.phase !== "running" && current.phase !== "pending") return false;
+    const index = this.indexOfCall(toolCallId);
+    const current = this.steps[index];
+    if (!current || !isToolInFlight(current)) return false;
     const progressed = progressedToolStep(current, update);
     if (!progressed) return false;
     this.steps[index] = progressed.step;
-    if (progressed.activity) this.argumentStreamSteps.delete(stepId);
+    if (progressed.activity) this.argumentStreamSteps.delete(current.id);
     return true;
   }
 
@@ -336,12 +340,9 @@ export class LiveTurnTracker {
     stats?: { additions?: number; deletions?: number },
     presentation?: SettledToolPresentation
   ): void {
-    const stepId = this.toolStepIds.get(toolCallId);
-    if (!stepId) return;
-    const index = this.steps.findIndex((step) => step.id === stepId);
-    if (index < 0) return;
-    const current = this.steps[index]!;
-    if (current.phase === "cancelled") return;
+    const index = this.indexOfCall(toolCallId);
+    const current = this.steps[index];
+    if (!current || current.phase === "cancelled") return;
     this.steps[index] = settledToolStep(current, outcome, stats, presentation);
     if (outcome === "completed" && current.toolName && toolCallWritesTodoList(current.toolName)) {
       this.steps = restampFrom(this.steps, index, this.modelTurnToolStepIds, this.activeTodo?.());

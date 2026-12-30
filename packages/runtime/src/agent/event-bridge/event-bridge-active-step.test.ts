@@ -117,3 +117,40 @@ describe("the running step behind activeToolCallId", () => {
     });
   }
 });
+
+describe("several calls of one model message", () => {
+  const call = (id: string, path: string) => ({
+    id,
+    type: "function" as const,
+    function: { name: "workspace_read", arguments: JSON.stringify({ path }) }
+  });
+  const phases = (store: AgentStore) =>
+    store
+      .getState()
+      .liveTurnPresentation?.steps.flatMap(({ kind, phase }) => (kind === "tool" ? [phase] : []));
+
+  it("runs the one that is up and lets the others wait", () => {
+    const { store, orchestrator } = harness();
+    const calls = [call("a", "one.md"), call("b", "two.md")];
+    const base = { orchestratorId: "main" };
+    orchestrator.emit({ type: "content", ...base, content: "", toolCalls: calls } as never);
+    expect(phases(store)).toEqual(["running", "running"]);
+    orchestrator.emit({ type: "turn_ended", ...base, content: "", toolCalls: calls } as never);
+    expect(phases(store)).toEqual(["running", "pending"]);
+    const start = (index: number) => {
+      const { id, function: fn } = calls[index]!;
+      orchestrator.emit({
+        type: "tool_call",
+        ...base,
+        toolName: fn.name,
+        toolCallId: id,
+        arguments: fn.arguments
+      } as never);
+    };
+    start(0);
+    expect(phases(store)).toEqual(["running", "pending"]);
+    // Calls that run side by side all say so.
+    start(1);
+    expect(phases(store)).toEqual(["running", "running"]);
+  });
+});

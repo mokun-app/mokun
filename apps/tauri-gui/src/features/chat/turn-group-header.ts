@@ -84,12 +84,18 @@ export function runningCallLine(call: ChatStepView): string {
   return target ? `${runningLabel(call)} ${target}` : runningLabel(call);
 }
 
+/** The call that is up: the last one that runs, else the last one still waiting its turn. */
+export function currentCall(steps: readonly ChatStepView[]): ChatStepView | undefined {
+  const calls = steps.filter((step) => step.kind === "tool" && isRunning(step.phase));
+  return calls.findLast((step) => step.phase === "running") ?? calls.at(-1);
+}
+
 /**
  * What a live group's header says right now: the running call's line, else the
  * thought's clock; null when nothing runs (the header then keeps its summary).
  */
 export function liveGroupLine(steps: readonly ChatStepView[], now: number): string | null {
-  const call = steps.findLast((step) => step.kind === "tool" && isRunning(step.phase));
+  const call = currentCall(steps);
   if (call) return runningCallLine(call);
   const thinking = steps.some((step) => step.kind === "thinking" && isRunning(step.phase));
   return thinking ? (liveThinkingText(steps, now) ?? uiText("chat.thinking.thinking")) : null;

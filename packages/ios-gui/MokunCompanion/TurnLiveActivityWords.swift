@@ -21,7 +21,9 @@ struct TurnLiveWords: Equatable {
         default: waitStatus = nil
         }
         self.plan = plan
-        runningTool = steps.last { $0.kind == .tool && ($0.phase == .running || $0.phase == .pending) }
+        // A call that waits its turn is named only while none runs.
+        runningTool = steps.last { $0.kind == .tool && $0.phase == .running }
+            ?? steps.last { $0.kind == .tool && $0.phase == .pending }
         runningThought = steps.last { $0.kind == .thinking && ($0.phase == .running || $0.phase == .pending) }
         self.liveStatus = liveStatus
     }

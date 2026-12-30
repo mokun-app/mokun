@@ -76,9 +76,10 @@ function handleGenericToolCall(bridge: AgentEventBridge, callEvent: ToolCallAgen
       parsedArgs
     );
     bridge.designDraft?.end(callEvent.toolCallId);
+    const started = bridge.liveTurnTracker.startTool(callEvent.toolCallId);
     const streamEnded = bridge.liveTurnTracker.endArgumentStream(callEvent.toolCallId);
     const targeted = markStepTarget(bridge, callEvent.toolCallId, callEvent.toolName, parsedArgs);
-    if (streamEnded || targeted || staged) bridge.syncLiveTurnPresentation();
+    if (started || streamEnded || targeted || staged) bridge.syncLiveTurnPresentation();
   }
   bridge.store.setActiveTool(callEvent.toolName, callEvent.toolCallId ?? null);
 }

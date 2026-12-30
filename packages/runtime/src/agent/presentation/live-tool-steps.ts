@@ -243,6 +243,18 @@ export function failedStepFields(
   };
 }
 
+export const isToolInFlight = (step: TurnStepSnapshot): boolean =>
+  step.kind === "tool" && (step.phase === "running" || step.phase === "pending");
+
+/** The model's calls are written: `next` runs, the others wait their turn as pending, in place. */
+export function queueBehind(steps: TurnStepSnapshot[], next: string | undefined): void {
+  for (const [i, step] of steps.entries()) {
+    if (!isToolInFlight(step)) continue;
+    const phase = step.id === next ? "running" : "pending";
+    if (step.phase !== phase) steps[i] = { ...step, phase };
+  }
+}
+
 /** Moves every running / pending tool step to a terminal `phase`, in place; returns their toolCallIds. */
 export function settleInFlightSteps(
   steps: TurnStepSnapshot[],
@@ -253,8 +265,7 @@ export function settleInFlightSteps(
   const completedAt = Date.now();
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i]!;
-    if (step.kind !== "tool") continue;
-    if (step.phase !== "running" && step.phase !== "pending") continue;
+    if (!isToolInFlight(step)) continue;
     const rebuilt = step.toolName
       ? buildToolPresentation({
           toolName: step.toolName,

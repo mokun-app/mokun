@@ -200,6 +200,8 @@ export function handleTurnEndedEvent(
     const firstTool = endedEvent.toolCalls?.[0];
     if (firstTool?.function?.name) {
       bridge.store.setActiveTool(firstTool.function.name, firstTool.id ?? null);
+      bridge.liveTurnTracker.queueTools(firstTool.id);
+      bridge.syncLiveTurnPresentation();
     }
   } else {
     bridge.store.setActiveTool(null);

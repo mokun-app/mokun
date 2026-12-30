@@ -13,9 +13,11 @@ final class TurnRailRowsTests: XCTestCase {
         XCTAssertEqual(Array(TurnHeaderClock(ticking: false).entries(from: start, mode: .normal)), [start])
     }
 
-    private func call(_ id: String, title: String, subtitle: String?, running: Bool) -> TurnStepSnapshot {
+    private func call(
+        _ id: String, title: String, subtitle: String?, running: Bool, waits: Bool = false
+    ) -> TurnStepSnapshot {
         TurnStepSnapshot(
-            id: id, kind: .tool, phase: running ? .running : .completed, title: title, summary: "",
+            id: id, kind: .tool, phase: waits ? .pending : running ? .running : .completed, title: title, summary: "",
             subtitle: subtitle, icon: .read, reasoning: nil, toolCallId: id, toolName: "workspace_read",
             argsPreview: nil, startedAt: 1_000, completedAt: running ? nil : 2_000
         )
@@ -33,6 +35,9 @@ final class TurnRailRowsTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 13)
         let running = call("c1", title: "Reading", subtitle: "notes.md", running: true)
         XCTAssertEqual(TurnHeaderLine.live(steps: [thinking("t1", running: false), running], now: now), "Reading notes.md")
+        let waiting = call("c2", title: "Deleting", subtitle: "old.md", running: false, waits: true)
+        XCTAssertEqual(TurnHeaderLine.live(steps: [running, waiting], now: now), "Reading notes.md")
+        XCTAssertEqual(TurnHeaderLine.live(steps: [waiting], now: now), "Deleting old.md")
         XCTAssertEqual(TurnHeaderLine.live(steps: [thinking("t1", running: true)], now: now), formatThinkingDuration(12_000))
         // The gap between a thought and its call still says thinking, with the time so far.
         XCTAssertEqual(
