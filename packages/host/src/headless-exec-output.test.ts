@@ -31,14 +31,18 @@ describe("mokun exec refusals", () => {
     const found = unaskedRefusals(
       [
         toolResult("call-1", "[permission denied: needs the user's approval]"),
-        toolResult("call-2", "Refused", "[permission denied] plan mode\nwrites nothing"),
+        toolResult(
+          "call-2",
+          "Refused",
+          "[permission denied] matched rule Bash(npm start:*)\nDo the rest."
+        ),
         toolResult("call-3", "[permission denied: malformed shell call] no command"),
         toolResult("call-4", "3 boats")
       ],
       asked
     );
     expect(found.map((entry) => entry.text)).toEqual([
-      "shell_exec: [permission denied] plan mode writes nothing"
+      "shell_exec: [permission denied] matched rule Bash(npm start:*)"
     ]);
   });
 

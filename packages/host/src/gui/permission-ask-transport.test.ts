@@ -3,6 +3,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   AgentStore,
   createPermissionMiddleware,
+  enqueuePermissionAsk,
   createSessionShellGrants,
   ownedResourcesOfSession,
   PermissionPolicyEngine,
@@ -154,6 +155,37 @@ describe("mokun exec: nobody answers the parked ask", () => {
     expect(result).toContain("needs the user's approval");
     expect(result).not.toContain("run cancelled");
     expect(denied).toHaveLength(1);
+  });
+
+  it("answers each waiting ask once, though settling one fires the store again", () => {
+    const store = new AgentStore();
+    const denied: string[] = [];
+    const settled: string[] = [];
+    const ask = (toolCallId: string) => ({
+      entry: {
+        toolCallId,
+        toolName: "shell_exec",
+        reason: toolCallId,
+        // As the card does: the tool row learns of the answer before the dialog closes.
+        resolve: () => {
+          settled.push(toolCallId);
+          store.setState((prev) => ({ ...prev }));
+        }
+      }
+    });
+    enqueuePermissionAsk(store, ask("first"));
+    enqueuePermissionAsk(store, ask("second"));
+    enqueuePermissionAsk(store, ask("third"));
+    const stop = answerAsksHeadless(
+      { store } as unknown as SessionScope,
+      { dangerouslySkipSandbox: false },
+      denied
+    );
+    store.setState((prev) => ({ ...prev }));
+    stop();
+    expect(settled).toEqual(["first", "second", "third"]);
+    expect(denied).toHaveLength(3);
+    expect(store.getState().pendingPermission).toBeUndefined();
   });
 
   it.each(cases)("%s stays refused under --dangerously-skip-sandbox", async (_n, name, args) => {

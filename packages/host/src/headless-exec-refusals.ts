@@ -54,9 +54,12 @@ export function answerAsksHeadless(
   denied: string[],
   refusals: Refusal[] = []
 ): () => void {
+  // Answering an ask fires the store while that ask still stands: it is answered once.
+  let answered: PermissionAsk | undefined;
   return scope.store.subscribe((state) => {
     const permission = state.pendingPermission;
-    if (permission) {
+    if (permission && permission !== answered) {
+      answered = permission;
       // A forced ask is the user's own decision: the flag never answers it.
       if (options.dangerouslySkipSandbox && permission.forced !== true) {
         completePermissionAsk(scope.store, true);
@@ -95,7 +98,8 @@ export function unaskedRefusals(
     if (!body.startsWith(REFUSAL_MARK) || NOT_A_REFUSAL.some((mark) => body.startsWith(mark))) {
       return [];
     }
-    const why = body.replace(/\s+/g, " ").slice(0, REASON_CHARS).trim();
+    // The first line says why; what follows is addressed to the model.
+    const why = body.split("\n", 1)[0]!.replace(/\s+/g, " ").slice(0, REASON_CHARS).trim();
     return [
       {
         text: `${message.toolName ?? "tool"}: ${why}`,
