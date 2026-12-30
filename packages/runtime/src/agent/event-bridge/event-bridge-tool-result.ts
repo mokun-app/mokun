@@ -6,6 +6,7 @@
  */
 import { isDeniedByUser } from "../../permissions/permission-resolution.js";
 import type { AgentEventBridge } from "./agent-event-bridge.js";
+import { replacedExistingFile } from "../airlock/compatibility-shim.js";
 import { extractWebCitations, withDeclaredSources } from "../presentation/formatters/citations.js";
 import type { ToolResultAgentEvent } from "../events.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
@@ -152,6 +153,7 @@ function settledPresentation(
     ...(fileChanges ? { fileChanges } : {}),
     ...(resultEvent.uiDiff ? { diff: resultEvent.uiDiff } : {}),
     ...(visionAttach ? { resultKind: "vision_attach" as const } : {}),
+    ...(replacedExistingFile(resultEvent.outcome) ? { replacedFile: true as const } : {}),
     rawOutput: resultEvent.output,
     intermediateFiles: bridge.intermediateFiles(),
     ...(resultEvent.displayActions?.length ? { actions: resultEvent.displayActions } : {})

@@ -173,6 +173,8 @@ interface ToolPresentationInput {
   actions?: string[];
   /** The active skills' `intermediate_files` globs: writes they match are not listed. */
   intermediateFiles?: readonly string[];
+  /** A create call that replaced a file already there: an edit, not a new file. */
+  replacedFile?: true;
   /** The call was answered without running (dry run): the step claims nothing. */
   previewed?: true;
 }
@@ -318,7 +320,7 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
     facts.describedTitle ??
     (input.declined ? DECLINED_TITLE : undefined) ??
     resolveToolTitle(
-      input.toolName,
+      input.replacedFile ? "workspace_write" : input.toolName,
       facts.label,
       args,
       input.phase,

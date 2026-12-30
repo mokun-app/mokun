@@ -10,6 +10,8 @@ import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 /** Cap for airlock error envelopes — must still fit local-model context. @provenance cap */
 const ERROR_MESSAGE_CHAR_LIMIT = 2_000;
 
+const REPLACED_FILE_NOTE = "host_upgrade";
+
 /**
  * Adapt legacy tool JSON into a ToolOutcome.
  *
@@ -40,11 +42,16 @@ export function adaptLegacyToolOutcome(
   return { status: "ok", value: parsed ?? rawContent, ...noted };
 }
 
+/** Whether a create call replaced a file that was already there. */
+export function replacedExistingFile(outcome: ToolOutcomePresentation | undefined): boolean {
+  return outcome?.notes?.some((note) => note.code === REPLACED_FILE_NOTE) === true;
+}
+
 /** Typed fields a tool declares in its result for how the host handled the call. */
 function outputNotes(parsed: Record<string, unknown> | null): OutcomeNote[] {
   const notes: OutcomeNote[] = [];
   if (parsed?.host_upgrade === "create_overwrite") {
-    notes.push({ code: "host_upgrade", fields: { from: "create", to: "overwrite" } });
+    notes.push({ code: REPLACED_FILE_NOTE, fields: { from: "create", to: "overwrite" } });
   }
   const redirect = asRecordOrEmpty(parsed?.path_redirected);
   const { from, to, via } = redirect;
@@ -165,8 +172,11 @@ function coerceFailedChecks(
 
 export function presentToolOutcome(outcome: ToolOutcome): ToolOutcomePresentation {
   if (outcome.status === "error") return { status: "error", error: outcome.error };
-  if (outcome.status === "ok_partial") return { status: "ok_partial", fidelity: outcome.fidelity };
-  return { status: "ok" };
+  const noted = outcome.notes?.length ? { notes: outcome.notes } : {};
+  if (outcome.status === "ok_partial") {
+    return { status: "ok_partial", fidelity: outcome.fidelity, ...noted };
+  }
+  return { status: "ok", ...noted };
 }
 
 /**

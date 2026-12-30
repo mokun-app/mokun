@@ -20,4 +20,5 @@ export interface ToolOutcomePresentation {
   status: ToolOutcome["status"];
   fidelity?: FidelityReport;
   error?: { code: string; message: string; retryable?: boolean };
+  notes?: OutcomeNote[];
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { adaptLegacyToolOutcome } from "./compatibility-shim.js";
+import {
+  adaptLegacyToolOutcome,
+  presentToolOutcome,
+  replacedExistingFile
+} from "./compatibility-shim.js";
 import { renderHarnessAnswer, renderModelContent } from "./outcome-renderer.js";
 import type { AirlockInputReport } from "./types.js";
 
@@ -36,6 +40,15 @@ describe("typed outcome notes and codes", () => {
     );
     expect(text).toContain("full-file overwrite");
     expect(text).not.toContain("[UPGRADED");
+  });
+
+  it("hands the notes of a call on to the clients' side of the outcome", () => {
+    const raw = JSON.stringify({ success: true, path: "a.txt", host_upgrade: "create_overwrite" });
+    const presented = presentToolOutcome(adaptLegacyToolOutcome("workspace_create", {}, raw, []));
+    expect(replacedExistingFile(presented)).toBe(true);
+    const plain = adaptLegacyToolOutcome("workspace_create", {}, '{"success":true}', []);
+    expect(presentToolOutcome(plain)).toEqual({ status: "ok" });
+    expect(replacedExistingFile(undefined)).toBe(false);
   });
 
   it("leaves a plain create byte-identical", () => {
