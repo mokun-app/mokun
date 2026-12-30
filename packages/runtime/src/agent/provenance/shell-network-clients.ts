@@ -10,6 +10,7 @@ import {
   stripLeadingEnvAssignments,
   tokenizeSegment
 } from "../../sandbox/shell/shell-command-segments.js";
+import { runsScript } from "../../sandbox/shell/package-scripts.js";
 import { parseShell } from "../../sandbox/shell/shell-parse.js";
 import { hasInlineCodeFlag, shellWords } from "../../sandbox/shell/shell-words.js";
 import { commandWord } from "./shell-retrieval.js";
@@ -37,11 +38,6 @@ const INDIRECT_RUNNERS = new Set(["eval", "source", ".", "alias", "open", "osasc
 const INTERPRETER_RE =
   /^(?:python|py|node|perl|ruby|php|bash|sh|zsh|dash|ksh|fish|pwsh|powershell)[\d.]*$/;
 
-/** The JavaScript package managers' verbs that run a script of the project's own `package.json`. */
-const SCRIPT_RUNNERS = new Set(["npm", "pnpm", "yarn", "bun"]);
-
-const SCRIPT_VERBS = new Set(["run", "run-script", "test", "start"]);
-
 /** `git` verbs that work on the local repository and never contact a remote. */
 const GIT_LOCAL_VERBS = new Set(
   "add commit status diff log show branch checkout switch restore stash tag merge rebase reset rm mv init worktree cherry-pick revert blame grep describe rev-parse apply".split(
@@ -53,15 +49,6 @@ const baseName = (token: string): string => (token.split("/").pop() ?? token).to
 
 const isClientName = (word: string): boolean =>
   Object.hasOwn(NETWORK_COMMANDS, word) || CONTAINER_CLIS.has(word) || REGISTRY_CLIENTS.has(word);
-
-const runsScript = (word: string, verb: string): boolean =>
-  SCRIPT_RUNNERS.has(word) && SCRIPT_VERBS.has(verb);
-
-/** A single command that runs a script of the project's own `package.json` (`npm start`, `pnpm run dev`). */
-export function runsPackageScript(segment: string): boolean {
-  const { word, rest } = commandWord(tokenizeSegment(stripLeadingEnvAssignments(segment)));
-  return runsScript(word, rest[0] ?? "");
-}
 
 /** A client whose verb, the word right after it, stays on this machine; an option before the verb is not read. */
 function staysOnThisMachine(word: string, verb: string): boolean {

@@ -6,6 +6,11 @@ import type { PermissionRejectCode, PermissionResolution } from "../contracts/pe
 export const REFUSED_NEXT_STEP =
   "Do not repeat this call: continue another way, or ask the user what to do instead.";
 
+/** What a refusal by a rule ends with: the rule names one spelling and means what the command does. */
+export const RULE_REFUSED_NEXT_STEP =
+  "This is about what the call does, not about its wording: do not reach the same result with " +
+  "another command or tool. Do the rest of the task, or say what stands in the way and ask the user.";
+
 const DENIED_BY_USER = "[permission denied by user]";
 
 /** The result of a call the user said no to; `next` tells the model what follows from it. */

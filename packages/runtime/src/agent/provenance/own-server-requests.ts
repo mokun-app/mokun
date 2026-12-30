@@ -14,9 +14,10 @@ import {
   localOriginKey,
   type DevServer
 } from "../../tools/browser-pane/browser-pane-dev-origins.js";
+import { packageScriptOf } from "../../sandbox/shell/package-scripts.js";
 import { parseShell, type ShellWord } from "../../sandbox/shell/shell-parse.js";
 import { shellWords } from "../../sandbox/shell/shell-words.js";
-import { lineRunsNetworkClient, runsPackageScript } from "./shell-network-clients.js";
+import { lineRunsNetworkClient } from "./shell-network-clients.js";
 import { FETCH_FLAGS, runnerTargets } from "./shell-retrieval.js";
 import { NETWORK_COMMANDS } from "./shell-sink-hosts.js";
 
@@ -143,7 +144,7 @@ function serversStarted(line: string): number {
     (unit, at) =>
       unit.kind === "command" &&
       units[at + 1]?.connector === "&" &&
-      (runsPackageScript(unit.text) || runnerTargets(unit.text).length > 0) &&
+      (packageScriptOf(unit.text) !== undefined || runnerTargets(unit.text).length > 0) &&
       !lineRunsNetworkClient(unit.text)
   ).length;
 }

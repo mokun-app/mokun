@@ -1,5 +1,6 @@
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
+import { RULE_REFUSED_NEXT_STEP } from "../../permissions/permission-resolution.js";
 import { approvalModeRequiresAsk, type ApprovalMode } from "../../permissions/approval-mode.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type {
@@ -42,7 +43,10 @@ export function denialOf(
 ): { reason: string; answer: string } | undefined {
   if (boundary?.decision === "deny") return { reason: boundary.message, answer: boundary.message };
   if (evaluation.decision === "deny") {
-    return { reason: evaluation.reason, answer: `[permission denied] ${evaluation.reason}` };
+    return {
+      reason: evaluation.reason,
+      answer: `[permission denied] ${evaluation.reason}\n${RULE_REFUSED_NEXT_STEP}`
+    };
   }
   return undefined;
 }

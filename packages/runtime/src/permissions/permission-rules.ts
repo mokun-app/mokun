@@ -20,6 +20,7 @@ import {
   shellCommandMatchesRestrictiveRule,
   shellSegmentMatchesAllowRule
 } from "./shell-rule-match.js";
+import { shellRuleRestricts } from "./shell-rule-scripts.js";
 import { shellRuleMatchesOnlyBySuffix } from "./shell-rule-suffix-match.js";
 import { pathRuleMatch } from "./permission-path-rule.js";
 
@@ -190,7 +191,7 @@ function matchedRule(
     if (rule.decision === "allow") return undefined;
     if (!pattern) return rule;
     return pattern.kind === "command" &&
-      shellCommandMatchesRestrictiveRule(facts.stdin, pattern, platform)
+      shellRuleRestricts(facts.stdin, pattern, workspaceRoot, platform)
       ? rule
       : undefined;
   }
@@ -218,9 +219,7 @@ function matchedRule(
   if (pattern.kind === "command") {
     if (facts.command === undefined) return undefined;
     if (rule.decision !== "allow") {
-      return shellCommandMatchesRestrictiveRule(facts.command, pattern, platform)
-        ? rule
-        : undefined;
+      return shellRuleRestricts(facts.command, pattern, workspaceRoot, platform) ? rule : undefined;
     }
     const segments = shellAllowSegments(facts.command);
     return segments !== undefined &&
