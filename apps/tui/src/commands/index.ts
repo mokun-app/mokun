@@ -16,6 +16,7 @@ import { workCommands } from "./work.js";
 const KEYS = [
   ["enter", "send; queued while a run works"],
   ["enter on empty prompt", "send the oldest queued message now"],
+  ["↑ on empty prompt", "change the last queued message, else an earlier one again"],
   ["alt+enter / ctrl+j", "new line"],
   ["esc", "stop the run, close a box"],
   ["esc esc", "rewind, with an empty prompt and no run"],
@@ -48,7 +49,13 @@ function help(app: App): void {
     ...KEYS.map(([key, what]) => `${key!.padEnd(22)}${paint.muted(what!)}`),
     "",
     paint.bold("Commands"),
-    ...commands().map((entry) => `${slashNames(entry).padEnd(22)}${paint.muted(entry.description)}`)
+    ...commands().map(
+      (entry) => `${slashNames(entry).padEnd(22)}${paint.muted(entry.description)}`
+    ),
+    "",
+    paint.bold("Your own commands"),
+    `${".mokun/commands/".padEnd(22)}${paint.muted("changelog.md in it makes /changelog; its text is the message sent")}`,
+    `${".claude/commands/".padEnd(22)}${paint.muted("is read as well")}`
   ]);
 }
 
