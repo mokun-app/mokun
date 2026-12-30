@@ -1125,6 +1125,7 @@
 		TIMELINE00001 /* ChatTimelineBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = TIMELINE00011 /* ChatTimelineBuilder.swift */; };
 		TOOLDENS01 /* ChatToolDensity.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLDENS11 /* ChatToolDensity.swift */; };
 		TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLIMGPRV02 /* ToolImagePreview.swift */; };
+		STEPCHKLST01 /* StepChecksList.swift in Sources */ = {isa = PBXBuildFile; fileRef = STEPCHKLST02 /* StepChecksList.swift */; };
 		STEPLIST0001 /* StepDetailListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = STEPLIST0011 /* StepDetailListViews.swift */; };
 		TOOLWIDGET01 /* ToolInlineWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLWIDGET11 /* ToolInlineWidgetView.swift */; };
 		TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNFILECHG02 /* TurnFilesChangedCard.swift */; };
@@ -2422,6 +2423,7 @@
 		TIMELINE00011 /* ChatTimelineBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineBuilder.swift; sourceTree = "<group>"; };
 		TOOLDENS11 /* ChatToolDensity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatToolDensity.swift; sourceTree = "<group>"; };
 		TOOLIMGPRV02 /* ToolImagePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolImagePreview.swift; sourceTree = "<group>"; };
+		STEPCHKLST02 /* StepChecksList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepChecksList.swift; sourceTree = "<group>"; };
 		STEPLIST0011 /* StepDetailListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDetailListViews.swift; sourceTree = "<group>"; };
 		TOOLWIDGET11 /* ToolInlineWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolInlineWidgetView.swift; sourceTree = "<group>"; };
 		TURNFILECHG02 /* TurnFilesChangedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnFilesChangedCard.swift; sourceTree = "<group>"; };
@@ -3300,6 +3302,7 @@
 				CHAT000000032 /* ToolDiffPreview.swift */,
 				DIFFSTAT002 /* DiffStatsPlane.swift */,
 				TOOLIMGPRV02 /* ToolImagePreview.swift */,
+				STEPCHKLST02 /* StepChecksList.swift */,
 				STEPLIST0011 /* StepDetailListViews.swift */,
 				CHAT000000036 /* BottomTerminalPanel.swift */,
 				STERMVIEW002 /* TerminalScreenView.swift */,
@@ -4932,6 +4935,7 @@
 				CHAT000000031 /* ToolDiffPreview.swift in Sources */,
 				DIFFSTAT001 /* DiffStatsPlane.swift in Sources */,
 				TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */,
+				STEPCHKLST01 /* StepChecksList.swift in Sources */,
 				STEPLIST0001 /* StepDetailListViews.swift in Sources */,
 				CHAT000000035 /* BottomTerminalPanel.swift in Sources */,
 				STERMVIEW001 /* TerminalScreenView.swift in Sources */,

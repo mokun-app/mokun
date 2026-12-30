@@ -183,6 +183,7 @@ export function reconstructToolStep(message: StoreMessage): TurnStepSnapshot | n
     ...(mp.command ? { command: mp.command } : {}),
     ...(mp.program ? { program: mp.program } : {}),
     ...(mp.outcome ? { outcome: mp.outcome } : {}),
+    ...(mp.tone ? { tone: mp.tone } : {}),
     ...(mp.subAgentId ? { subAgentId: mp.subAgentId } : {}),
     startedAt: mp.startedAt ?? message.createdAt,
     ...(mp.completedAt !== undefined ? { completedAt: mp.completedAt } : {}),

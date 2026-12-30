@@ -28,6 +28,8 @@ import {
   resolveStepSubtitlePhrase,
   resolveStepSummaryPhrase
 } from "./step-row-text.js";
+import { testRunOf, testRunTitle } from "./test-run-step.js";
+import type { TestReport } from "../../tools/shell/test-report.js";
 import { BUILTIN_TOOL_ICONS } from "../../tools/builtin-tool-icons.js";
 import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
 import type {
@@ -177,6 +179,8 @@ interface ToolPresentationInput {
   replacedFile?: true;
   /** The call was answered without running (dry run): the step claims nothing. */
   previewed?: true;
+  /** The tests the call ran: the step is their report. */
+  tests?: TestReport;
 }
 
 /** The `session` and `artifact` frontdoors present as the handler their action runs. */
@@ -188,7 +192,11 @@ export function buildToolPresentation(input: ToolPresentationInput): MessagePres
   );
   const effective = handler === name ? input : { ...input, toolName: handler };
   if (effective.previewed) return buildPreviewPresentation(effective);
-  const presentation = buildToolStepPresentation(effective);
+  const settled = input.phase === "completed" || input.phase === "failed";
+  const tests = settled ? testRunOf(effective, input.rawOutput) : undefined;
+  const presentation = tests
+    ? buildToolStepPresentation({ ...effective, phase: "completed", isError: false, tests })
+    : buildToolStepPresentation(effective);
   const { icon } = presentation;
   return isWriteDiffStep({ kind: "tool", phase: input.phase, icon, toolName: input.toolName })
     ? { ...presentation, countsInDiff: true }
@@ -273,7 +281,8 @@ function collectStepFacts(input: ToolPresentationInput): StepFacts {
   const description = resolveStepDescription(toolName, args, input.argsPreview);
   const outcome = railOutcome(input.phase, input.isError);
   const stopped = outcome === "failed" || outcome === "cancelled";
-  const describedTitle = description && !stopped ? textPhrase(description) : undefined;
+  const describedTitle =
+    description && !stopped && !input.tests ? textPhrase(description) : undefined;
   return {
     input,
     toolName,
@@ -317,6 +326,7 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
   const toolTitle =
     session.title ??
     mcp.title ??
+    (input.tests ? testRunTitle(input.tests) : undefined) ??
     facts.describedTitle ??
     (input.declined ? DECLINED_TITLE : undefined) ??
     resolveToolTitle(
@@ -351,6 +361,7 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
     title,
     summary,
     ...(stepOutcome ? { outcome: stepOutcome.text } : {}),
+    ...(input.tests?.failed ? { tone: "warning" as const } : {}),
     ...(phrases ? { phrases } : {}),
     icon,
     ...(subtitle ? { subtitle } : {}),

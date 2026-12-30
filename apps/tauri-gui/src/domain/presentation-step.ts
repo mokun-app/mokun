@@ -43,6 +43,8 @@ export interface ChatStepView {
   targetPath?: string;
   /** The short result phrase of a finished step ("8 results"), localized on the wire. */
   outcome?: string;
+  /** A finished step that did its job and still asks for a look (a test run with failed tests). */
+  tone?: "warning";
   /** The program a shell step runs (`npm`, `pytest`), also while it runs. */
   program?: string;
   /** `spawn_subagent` / `subagent_task` steps: the agent the call started or addressed. */
@@ -116,6 +118,7 @@ export function readTurnStep(value: unknown): ChatStepView | null {
   ] as const) {
     if (typeof value[key] === "number") step[key] = value[key];
   }
+  if (value.tone === "warning") step.tone = value.tone;
   if (value.countsInDiff === true) step.countsInDiff = true;
   if (value.resolvedAccess === "read" || value.resolvedAccess === "write") {
     step.resolvedAccess = value.resolvedAccess;

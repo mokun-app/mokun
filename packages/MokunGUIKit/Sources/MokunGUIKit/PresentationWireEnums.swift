@@ -19,6 +19,11 @@ public enum PresentationPhase: String, LenientWireEnum, Sendable {
     public static var unknown: PresentationPhase { .completed }
 }
 
+/// How a finished step asks for attention (runtime `StepTone`).
+public enum StepTone: String, Codable, Sendable {
+    case warning
+}
+
 /// What a step is (runtime `PresentationKind`).
 public enum PresentationKind: String, LenientWireEnum, Sendable {
     case thinking, tool, answer

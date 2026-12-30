@@ -21,6 +21,11 @@ export const OUTCOME_PROSE_EN = {
   "outcome.pages": (a) => (a.count === 1 ? "1 page" : `${a.count} pages`),
   "outcome.checks_passed": "{passed} of {total} passed",
   "outcome.checks_all_passed": "all {total} passed",
+  "outcome.tests_failed": (a) => (a.count === 1 ? "1 test failed" : `${a.count} tests failed`),
+  "outcome.tests_failed_of": (a) =>
+    `${a.count} of ${a.total} ${a.total === 1 ? "test" : "tests"} failed`,
+  "outcome.tests_passed_of": (a) =>
+    `${a.count} of ${a.total} ${a.total === 1 ? "test" : "tests"} passed`,
   "outcome.not_run": "not run",
   "outcome.exit_code": "exit {code}"
 } satisfies Record<string, PhraseTemplate>;
@@ -39,5 +44,8 @@ export const OUTCOME_PROSE_REQUIRED_ARGS: Partial<Record<OutcomeProseKey, readon
   "outcome.warnings": ["count"],
   "outcome.findings": ["count"],
   "outcome.records": ["count"],
-  "outcome.pages": ["count"]
+  "outcome.pages": ["count"],
+  "outcome.tests_failed": ["count"],
+  "outcome.tests_failed_of": ["count", "total"],
+  "outcome.tests_passed_of": ["count", "total"]
 };

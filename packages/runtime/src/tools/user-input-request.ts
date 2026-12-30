@@ -12,7 +12,6 @@ import {
   USER_INPUT_MAX_OPTIONS,
   USER_INPUT_MAX_STEPS
 } from "./user-input-question-policy.js";
-import type { UserInputStepPhrases } from "../contracts/presentation-types.js";
 import { resolveWorkspaceToolPath } from "../workspace/workspace-path-resolve.js";
 import { missingTargetError } from "./tool-arg-targets.js";
 import { truncate } from "../utils/text-utils.js";
@@ -21,7 +20,8 @@ import type {
   UserInputStepKind,
   NormalizedUserInputOption,
   NormalizedUserInputTreeNode,
-  NormalizedUserInputFormField
+  NormalizedUserInputFormField,
+  UserInputStepPhrases
 } from "../contracts/user-input-request.js";
 
 export const USER_INPUT_MAX_TREE_NODES = 40; // @provenance cap

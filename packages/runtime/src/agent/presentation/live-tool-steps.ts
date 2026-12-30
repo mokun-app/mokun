@@ -155,6 +155,7 @@ export interface SettledToolPresentation {
   program?: string;
   /** The collapsed row's result phrase; its catalog keys ride in `phrases.outcome`. */
   outcome?: string;
+  tone?: TurnStepSnapshot["tone"];
   /** UI-only unified diff — light wire strips this; expand restores via fetchTurnDetails. */
   diff?: string;
   /** What each file of a multi-file write changed. */
@@ -201,6 +202,7 @@ export function settledToolStep(
     ...(presentation?.command ? { command: presentation.command } : {}),
     ...(presentation?.program ? { program: presentation.program } : {}),
     ...(presentation?.outcome ? { outcome: presentation.outcome } : {}),
+    ...(presentation?.tone ? { tone: presentation.tone } : {}),
     ...(presentation?.diff ? { diff: presentation.diff } : {}),
     ...(presentation?.fileChanges ? { fileChanges: presentation.fileChanges } : {}),
     ...(presentation?.actions?.length ? { actions: presentation.actions } : {}),

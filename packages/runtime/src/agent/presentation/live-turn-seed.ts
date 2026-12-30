@@ -27,6 +27,7 @@ export type LiveTurnSeedEntry =
         command?: string;
         program?: string;
         outcome?: string;
+        tone?: TurnStepSnapshot["tone"];
         additions?: number;
         deletions?: number;
         fileChanges?: FileChangeStat[];

@@ -16,7 +16,8 @@ import {
   isDisplayLocale,
   type DisplayLocale
 } from "../utils/display-locale.js";
-import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
+import type { UserInputStepPhrases } from "../contracts/user-input-request.js";
 import type { PermissionPromptPhrases } from "../contracts/permission-presentation.js";
 import {
   WIRE_LOCALIZERS,

@@ -50,6 +50,8 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
     public var browser: BrowserStepFacts?
     /// Short result phrase of a finished step ("8 results"), localized on the wire.
     public var outcome: String?
+    /// Set on a finished step that did its job and still asks for a look (a test run with failed tests).
+    public var tone: StepTone?
     /// The program a shell step runs (`npm`); present while running too.
     public var program: String?
     /// `answer` steps: the transcript message whose prose the rail paints (runtime `messageId`).
@@ -69,7 +71,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         actions: [String]? = nil, activity: String? = nil, liveOutput: String? = nil, mcpApp: McpAppBinding? = nil,
         designDraft: DesignDraftStep? = nil, phrases: StepPhraseKeys? = nil, browser: BrowserStepFacts? = nil,
         outcome: String? = nil, program: String? = nil, messageId: String? = nil, countsInDiff: Bool? = nil,
-        detail: StepDetail? = nil
+        detail: StepDetail? = nil, tone: StepTone? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -102,6 +104,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         self.phrases = phrases
         self.browser = browser
         self.outcome = outcome
+        self.tone = tone
         self.program = program
         self.messageId = messageId
         self.countsInDiff = countsInDiff
@@ -144,6 +147,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         detail = c.lenient(StepDetail.self, .detail)
         designDraft = c.lenient(DesignDraftStep.self, .designDraft)
         phrases = c.lenient(StepPhraseKeys.self, .phrases)
+        tone = c.lenient(StepTone.self, .tone)
         browser = c.lenient(BrowserStepFacts.self, .browser)
     }
 }

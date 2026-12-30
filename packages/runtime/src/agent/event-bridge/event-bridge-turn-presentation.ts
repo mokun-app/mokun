@@ -215,6 +215,7 @@ export function openTurnTranscriptSeed(store: AgentStore): LiveTurnSeedEntry[] {
               ...(mp.command ? { command: mp.command } : {}),
               ...(mp.program ? { program: mp.program } : {}),
               ...(mp.outcome ? { outcome: mp.outcome } : {}),
+              ...(mp.tone ? { tone: mp.tone } : {}),
               ...(mp.additions !== undefined ? { additions: mp.additions } : {}),
               ...(mp.deletions !== undefined ? { deletions: mp.deletions } : {}),
               ...(mp.fileChanges ? { fileChanges: mp.fileChanges } : {})

@@ -92,7 +92,7 @@ function subcommandOf(args: readonly string[]): string | undefined {
   return args.find((arg) => !arg.startsWith("-") && !arg.startsWith("+"));
 }
 
-/** The command line runs a test: its last program is a runner, or any command invokes `pytest` / a package manager's `test` script. */
+/** The command line runs a test: its last program is a runner, or any command invokes `pytest`, `node --test`, a runner through `npx` or a package manager's `test` script. */
 export function isTestCommand(command: string): boolean {
   const lines = commandLines(command);
   const last = lines.at(-1);
@@ -102,8 +102,11 @@ export function isTestCommand(command: string): boolean {
   }
   return lines.some(({ word, args }) => {
     if (word.startsWith("python")) return args[0] === "-m" && args[1] === "pytest";
+    if (word === "node") return args.includes("--test");
+    if (word === "npx" || word === "bunx")
+      return TEST_RUNNER_PROGRAMS.has(subcommandOf(args) ?? "");
     if (!SCRIPT_RUNNERS.has(word)) return false;
-    return args[0] === "test" || (args[0] === "run" && args[1] === "test");
+    return args[0] === "test" || (args[0] === "run" && /^test(?::|$)/.test(args[1] ?? ""));
   });
 }
 

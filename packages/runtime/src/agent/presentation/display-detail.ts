@@ -20,6 +20,7 @@ import { factsOfRecord } from "./display-detail-facts.js";
 import { sealStepDetail } from "./display-detail-gate.js";
 import { mcpDetailList, readableFields } from "./display-detail-list.js";
 import { researchDetail, webSearchDetail, withPageRecords } from "./display-detail-web.js";
+import { testRunDetail, testRunReport } from "./test-run-step.js";
 import { readStepResult, type StepDetailInput } from "./display-step-result.js";
 import { collectStepImages } from "./display-detail-images.js";
 import {
@@ -128,6 +129,8 @@ export function deriveStepDetail(
   const result = readStepResult(input.output);
   if (!result) return undefined;
   const { body, record, refs } = result;
+  const tests = testRunReport(input, result);
+  if (tests && tests.failed > 0) return testRunDetail(tests, body, input.args, previewChars);
   const card = toolDisplayCard(input.toolName);
   // A verify run keeps its verdict, checks and screenshot when it did not pass; a fields card
   // keeps its facts and findings, which matter most when the run failed.

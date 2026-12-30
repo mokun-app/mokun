@@ -206,5 +206,6 @@ export const RESULT_PROSE_ZH_HANS: ResultProseTable = {
   "detail.target": "目标",
   "detail.failed_no_reason": "未提供原因",
   "detail.not_found": "未找到",
-  "detail.show_raw": "显示原始输出"
+  "detail.show_raw": "显示原始输出",
+  "detail.show_full_output": "显示完整输出"
 };

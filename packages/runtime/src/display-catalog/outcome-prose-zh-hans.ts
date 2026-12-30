@@ -14,6 +14,9 @@ export const OUTCOME_PROSE_ZH_HANS: OutcomeProseTable = {
   "outcome.pages": (a) => `${a.count} 个页面`,
   "outcome.checks_passed": "{passed}/{total} 项通过",
   "outcome.checks_all_passed": "全部 {total} 项通过",
+  "outcome.tests_failed": (a) => `${a.count} 项测试失败`,
+  "outcome.tests_failed_of": (a) => `${a.total} 项测试中 ${a.count} 项失败`,
+  "outcome.tests_passed_of": (a) => `${a.total} 项测试中 ${a.count} 项通过`,
   "outcome.not_run": "未运行",
   "outcome.exit_code": "退出码 {code}"
 };

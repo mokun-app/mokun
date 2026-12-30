@@ -109,53 +109,6 @@ private struct StepFactsList: View {
     }
 }
 
-/// One line per check: a pass / fail glyph, the label (monospaced when it is code), a failed check's reason below.
-private struct StepChecksList: View {
-    let checks: [StepDetailCheck]
-    @Environment(\.chatFontSize) private var fontSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(Array(checks.enumerated()), id: \.offset) { _, check in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: check.passed ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(MokunType.chatCaption(fontSize))
-                        .foregroundStyle(check.passed ? MokunTheme.success : MokunTheme.danger)
-                        .accessibilityLabel(check.passed ? String(localized: "Passed") : String(localized: "Failed"))
-                    VStack(alignment: .leading, spacing: 1) {
-                        label(check)
-                        if let note = check.note, !note.isEmpty {
-                            Text(note)
-                                .font(MokunType.chatCaption(fontSize))
-                                .foregroundStyle(MokunTheme.inkMuted)
-                                .lineLimit(2)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func label(_ check: StepDetailCheck) -> some View {
-        let text = Text(check.label).foregroundStyle(MokunTheme.inkSecondary)
-        if check.code == true {
-            text
-                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(check.label)
-        } else {
-            text
-                .font(MokunType.chatCaption(fontSize))
-                .lineLimit(2)
-                .truncationMode(.tail)
-                .help(check.label)
-        }
-    }
-}
-
 /// Verbatim output under its command, in the diff card's frame and code size. The command is the
 /// card's head; head and output each scroll past their own row cap, so a long script never pushes
 /// its result out of sight.

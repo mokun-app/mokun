@@ -164,9 +164,10 @@ struct TurnBeatCall: View {
     /// rail row shows under the pointer, a failure is in danger ink, a running call shimmers.
     private func face(_ words: Words) -> some View {
         let ink = failed ? MokunTheme.danger : MokunTheme.railInk
+        let glyphInk = item.step.tone == .warning ? MokunTheme.warning : ink
         return HStack(spacing: 6) {
             MokunSymbolImage(name: symbol, pointSize: MokunIconSize.inline, weight: .medium)
-                .foregroundStyle(ink)
+                .foregroundStyle(glyphInk)
                 .accessibilityHidden(true)
             if running {
                 ActivityShimmeringText(text: words.title, font: MokunType.chatCaption(fontSize), active: !reduceMotion)

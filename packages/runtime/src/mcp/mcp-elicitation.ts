@@ -10,7 +10,8 @@ import type { McpToolBridge } from "./mcp-tool-bridge.js";
 import { currentShellTaskOwner } from "../tools/shell/shell-task-owner.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { phrase, renderBasePhrase, textPhrase } from "../display-catalog/render-phrase.js";
-import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
+import type { UserInputStepPhrases } from "../contracts/user-input-request.js";
 import {
   phrasedQuestion,
   type PhrasedQuestionFields

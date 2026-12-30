@@ -62,19 +62,23 @@ export interface StepDetailList {
 /**
  * One check a verifying tool ran, drawn as a pass / fail line. `label` is the
  * check's own name when it has one; `code` marks a label that is a selector or
- * an expression (drawn in monospace). `note` says why a failed check failed.
+ * an expression (drawn in monospace). `note` says why a failed check failed,
+ * `place` where (`test/tint.test.ts:12`), with the file link that opens it when it
+ * names a readable file.
  */
 export interface StepDetailCheck {
   label: string;
   passed: boolean;
   code?: boolean;
   note?: string;
+  place?: string;
+  url?: string;
 }
 
 export interface StepDetail {
   /** Labelled facts about the result, from the tool's data. */
   facts?: StepDetailFact[];
-  /** The checks a verify run made, failed ones first. */
+  /** The checks a verify run made, failed ones first; of a test run, the failed tests. */
   checks?: StepDetailCheck[];
   list?: StepDetailList;
   /** What a research run found, one line each (the sources' own words). */

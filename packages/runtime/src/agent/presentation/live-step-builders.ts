@@ -25,6 +25,7 @@ export function seededToolStep(
   const command = tool.presentation?.command ?? built.command;
   const program = tool.presentation?.program ?? built.program;
   const outcome = tool.presentation?.outcome ?? built.outcome;
+  const tone = tool.presentation?.tone;
   return {
     id,
     kind: "tool",
@@ -44,6 +45,7 @@ export function seededToolStep(
     ...(targetPaths ? { targetPaths } : {}),
     ...(command ? { command } : {}),
     ...(program ? { program } : {}),
+    ...(tone ? { tone } : {}),
     ...(outcome ? { outcome } : {}),
     ...(tool.presentation?.additions !== undefined
       ? { additions: tool.presentation.additions }

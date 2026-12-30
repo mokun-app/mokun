@@ -1,3 +1,8 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { AgentEventBridge } from "./agent-event-bridge.js";
@@ -180,5 +185,51 @@ describe("tool card lines a guard wrote", () => {
     expect(message?.presentation?.actions).toEqual(["Taken from https://a.test/p"]);
     expect(message?.presentation?.phrases?.actions).toEqual([note]);
     expect(message?.text).not.toContain("Taken from");
+  });
+
+  it("settles a test run with failed tests as a done step that asks for a look", () => {
+    const root = makeTempDirSync("mokun-test-run-");
+    writeFileSync(join(root, "tint_test.go"), "package tint\n");
+    const store = new AgentStore({ messages: [] });
+    const orchestrator = new FakeOrchestrator();
+    new AgentEventBridge(orchestrator as never, store, 0, {}, undefined, root, null).attach();
+    orchestrator.emit({ type: "turn_started", orchestratorId: "main" });
+    orchestrator.emit({
+      type: "tool_call",
+      orchestratorId: "main",
+      toolName: "shell_exec",
+      toolCallId: "call-tests",
+      arguments: '{"command":"go test ./..."}'
+    } as never);
+    orchestrator.emit({
+      type: "tool_result",
+      orchestratorId: "main",
+      toolName: "shell_exec",
+      toolCallId: "call-tests",
+      output:
+        "Error: command exited with code 1\n--- FAIL: TestMix (0.00s)\n    tint_test.go:3: got 1, want 2\nFAIL\n",
+      outcome: { ok: false, status: "error" } as never
+    });
+    const message = messageOf(store, "call-tests");
+    expect(message?.isError).toBe(false);
+    expect(message?.presentation).toMatchObject({
+      phase: "completed",
+      tone: "warning",
+      title: "1 test failed",
+      subtitle: "go test ./..."
+    });
+    expect(message?.presentation?.detail?.checks).toEqual([
+      {
+        label: "TestMix",
+        passed: false,
+        note: "got 1, want 2",
+        place: "tint_test.go:3",
+        url: `${pathToFileURL(join(root, "tint_test.go")).href}#L3`
+      }
+    ]);
+    const step = store
+      .getState()
+      .liveTurnPresentation?.steps.find((entry) => entry.toolCallId === "call-tests");
+    expect(step).toMatchObject({ phase: "completed", tone: "warning" });
   });
 });

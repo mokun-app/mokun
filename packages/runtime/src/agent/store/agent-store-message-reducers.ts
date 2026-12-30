@@ -187,9 +187,10 @@ export function applyToolMessageState(
     role: "tool",
     text: storedText,
     ...(storedModelText !== undefined ? { modelText: storedModelText } : {}),
-    // A preview's call was not executed, which is no failure of it.
+    // A preview's call was not executed, and a test run with failed tests did its job: no failure of either.
     isError:
       !isPreview(presentation) &&
+      presentation?.tone === undefined &&
       isPresentedToolResultError(storedText, toolOutcome, storedModelText),
     ...(toolOutcome ? { toolOutcome } : {}),
     ...(toolName !== undefined ? { toolName } : {}),

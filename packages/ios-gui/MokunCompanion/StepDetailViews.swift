@@ -245,6 +245,13 @@ private struct StepChecksList: View {
                                 .foregroundStyle(MokunTheme.inkMuted)
                                 .lineLimit(2)
                         }
+                        if let place = check.place, !place.isEmpty {
+                            Text(place)
+                                .companionFont(MokunType.railMono)
+                                .foregroundStyle(MokunTheme.inkMuted)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

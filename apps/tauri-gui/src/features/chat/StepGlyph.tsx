@@ -57,8 +57,9 @@ export function StepGlyph({ mode, step }: { mode: ThemeMode; step: ChatStepView 
       </span>
     );
   }
+  const ink = step.tone === "warning" ? palette.warning : palette.railInk;
   return (
-    <span style={{ color: palette.railInk, display: "inline-flex" }}>
+    <span style={{ color: ink, display: "inline-flex" }}>
       <Icon id={step.kind === "thinking" ? "memory" : step.icon} size={size} />
     </span>
   );

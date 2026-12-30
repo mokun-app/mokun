@@ -19,6 +19,7 @@
  */
 
 import { statSync } from "node:fs";
+import { isAbsolute, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tryResolveGrantedReadPath, type GrantPathContext } from "../../../tools/sandbox-roots.js";
@@ -100,6 +101,23 @@ function decodeHref(raw: string): string {
   }
 }
 
+function spanUrl(span: LineSpan, abs: string): string {
+  return `${pathToFileURL(abs).href}${lineFragment(span)}`;
+}
+
+/** The place a tool reported (`src/app.ts:42`) as a link, spelled from the workspace when it lies in it. */
+export function linkedPlace(
+  place: string,
+  ctx: FileReferenceLinkContext
+): { place: string; url?: string } {
+  const span = splitLineSpan(place);
+  const abs = tryResolveGrantedReadPath(span.path, ctx);
+  if (!abs || !(ctx.isFile ?? defaultIsFile)(abs)) return { place };
+  const inside = ctx.workspaceRoot ? relative(ctx.workspaceRoot, abs) : "..";
+  const path = isAbsolute(span.path) && !/^\.\.|^[a-z]:/i.test(inside) ? inside : span.path;
+  return { place: `${path}${place.slice(span.path.length)}`, url: spanUrl(span, abs) };
+}
+
 /**
  * Rewrite workspace file references in an answer into `file://` links. Pure
  * apart from the filesystem check; resolution goes through the grant plane.
@@ -118,7 +136,7 @@ export function resolveFileReferenceLinks(text: string, ctx: FileReferenceLinkCo
       abs = candidate && isFile(candidate) ? candidate : null;
       resolved.set(key, abs);
     }
-    return abs ? `${pathToFileURL(abs).href}${lineFragment(span)}` : null;
+    return abs ? spanUrl(span, abs) : null;
   };
 
   const rewrite = (prose: string): string =>

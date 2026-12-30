@@ -14,6 +14,9 @@ export const OUTCOME_PROSE_ES: OutcomeProseTable = {
   "outcome.pages": (a) => (a.count === 1 ? "1 página" : `${a.count} páginas`),
   "outcome.checks_passed": "{passed} de {total} superadas",
   "outcome.checks_all_passed": "las {total} superadas",
+  "outcome.tests_failed": (a) => (a.count === 1 ? "1 prueba falló" : `${a.count} pruebas fallaron`),
+  "outcome.tests_failed_of": (a) => `Pruebas fallidas: ${a.count} de ${a.total}`,
+  "outcome.tests_passed_of": (a) => `Pruebas superadas: ${a.count} de ${a.total}`,
   "outcome.not_run": "no ejecutado",
   "outcome.exit_code": "salida {code}"
 };

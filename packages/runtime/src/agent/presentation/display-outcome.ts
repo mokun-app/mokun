@@ -21,6 +21,7 @@ import { failedItem, itemsOf, valueAt } from "./display-detail-card.js";
 import { sealStepOutcome } from "./display-detail-gate.js";
 import { shellExitCode } from "./display-detail-output.js";
 import { webSearchHitCount } from "./display-detail-web.js";
+import { testRunReport } from "./test-run-step.js";
 import { readStepResult, type StepDetailInput, type StepResult } from "./display-step-result.js";
 
 /** A step's outcome: the base-language text and the catalog phrase(s) behind it. */
@@ -121,6 +122,8 @@ export function deriveStepOutcome(input: StepDetailInput): StepOutcome | undefin
   if (input.failed && !keepsBody && input.toolName !== "workspace_browser_verify") return undefined;
   const result = readStepResult(input.output);
   if (!result) return undefined;
+  // The title of a test run already counts its tests.
+  if (testRunReport(input, result)) return undefined;
   const parts = cardParts(card, input, result);
   const [first, ...rest] = parts;
   if (!first) return undefined;

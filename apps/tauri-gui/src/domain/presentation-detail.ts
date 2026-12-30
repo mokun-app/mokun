@@ -17,6 +17,9 @@ export interface StepDetailCheckView {
   passed: boolean;
   code?: boolean;
   note?: string;
+  /** Where a failed test failed (`test/tint.test.ts:12`) and the file link that opens it. */
+  place?: string;
+  url?: string;
 }
 
 export interface StepDetailOutputView {
@@ -82,7 +85,9 @@ function readChecks(value: unknown): StepDetailCheckView[] {
       label: entry.label,
       passed: entry.passed,
       ...(entry.code === true ? { code: true } : {}),
-      ...(note ? { note } : {})
+      ...(note ? { note } : {}),
+      ...(typeof entry.place === "string" && entry.place ? { place: entry.place } : {}),
+      ...(typeof entry.url === "string" ? { url: entry.url } : {})
     });
   }
   return checks;

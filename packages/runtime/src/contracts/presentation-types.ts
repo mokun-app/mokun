@@ -60,24 +60,8 @@ export interface StepPhrases {
   actions?: DisplayPhrase[];
 }
 
-/** A question option's catalog phrases (absent = data, shown as is). */
-export interface UserInputOptionPhrases {
-  label?: DisplayPhrase;
-  description?: DisplayPhrase;
-}
-
-/**
- * The catalog phrases behind a question step the runtime itself authors
- * (`pendingUserInput`): runtime-only, never on the wire — each client's frame
- * shows them in its UI language (`ipc/localized-state.ts`).
- */
-export interface UserInputStepPhrases {
-  question?: DisplayPhrase;
-  reason?: DisplayPhrase;
-  placeholder?: DisplayPhrase;
-  /** By option id. */
-  options?: Readonly<Record<string, UserInputOptionPhrases>>;
-}
+/** A step that did its job and still asks for a look (a test run with failed tests); drawn in the warning colour. */
+export type StepTone = "warning";
 
 /** Structured presentation attached to committed transcript messages. */
 export interface MessagePresentation {
@@ -94,6 +78,7 @@ export interface MessagePresentation {
    * right edge; set when the result arrives, never while the step runs.
    */
   outcome?: string;
+  tone?: StepTone;
   /** Catalog keys behind `title` / `subtitle` / `summary` / `outcome`. */
   phrases?: StepPhrases;
   icon: PresentationIcon;
@@ -241,6 +226,7 @@ export interface TurnStepSnapshot {
   subtitle?: string;
   /** The collapsed row's result phrase (`MessagePresentation.outcome`); absent while the step runs. */
   outcome?: string;
+  tone?: StepTone;
   /** Catalog keys behind `title` / `subtitle` / `summary` / `outcome`. */
   phrases?: StepPhrases;
   icon: PresentationIcon;

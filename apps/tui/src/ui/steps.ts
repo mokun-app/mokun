@@ -16,8 +16,10 @@ export interface StepExtras {
 /** The labelled parts of a detail, listed once the step is opened. */
 function listedRows(detail: StepDetailView, width: number): string[] {
   const facts = (detail.facts ?? []).map((fact) => `${fact.label}: ${fact.value}`);
-  const checks = (detail.checks ?? []).map(
-    (check) => `${check.passed ? "✓" : "✗"} ${check.label}${check.note ? ` · ${check.note}` : ""}`
+  const checks = (detail.checks ?? []).map((check) =>
+    [`${check.passed ? "✓" : "✗"} ${check.label}`, check.note, check.place]
+      .filter(Boolean)
+      .join(" · ")
   );
   const records = (detail.list?.records ?? []).map((record) =>
     record.url ? `${record.title} · ${record.url}` : record.title

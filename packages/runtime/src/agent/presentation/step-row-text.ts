@@ -136,6 +136,7 @@ export function resolveStepSubtitlePhrase(facts: StepFacts): DisplayPhrase | und
   const subtitleValue =
     session.subtitle ??
     mcp.subtitle ??
+    (input.tests && facts.command ? compactShellCommand(facts.command, 72) : undefined) ??
     (facts.description && facts.stopped ? facts.description : undefined) ??
     resolveSubtitle({
       toolName,

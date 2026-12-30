@@ -7,6 +7,7 @@
     "subtitle": "beds",
     "summary": "Read plan.md",
     "outcome": "12 lines",
+    "tone": "warning",
     "phrases": {
       "title": {
         "key": "step.read",
@@ -138,6 +139,7 @@
     "summary": "Browsing",
     "subtitle": "localhost",
     "outcome": "1 page",
+    "tone": "warning",
     "phrases": {
       "title": {
         "key": "step.read",

@@ -19,12 +19,19 @@ public struct StepDetailCheck: Codable, Hashable, Sendable {
     public var code: Bool?
     /// Why a failed check failed, one line.
     public var note: String?
+    /// Where a failed test failed (`test/tint.test.ts:12`) and the file link that opens it.
+    public var place: String?
+    public var url: String?
 
-    public init(label: String, passed: Bool, code: Bool? = nil, note: String? = nil) {
+    public init(
+        label: String, passed: Bool, code: Bool? = nil, note: String? = nil, place: String? = nil, url: String? = nil
+    ) {
         self.label = label
         self.passed = passed
         self.code = code
         self.note = note
+        self.place = place
+        self.url = url
     }
 }
 

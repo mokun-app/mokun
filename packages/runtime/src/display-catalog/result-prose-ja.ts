@@ -209,5 +209,6 @@ export const RESULT_PROSE_JA: ResultProseTable = {
   "detail.target": "対象",
   "detail.failed_no_reason": "理由は示されていません",
   "detail.not_found": "見つかりません",
-  "detail.show_raw": "元の出力を表示"
+  "detail.show_raw": "元の出力を表示",
+  "detail.show_full_output": "出力をすべて表示"
 };

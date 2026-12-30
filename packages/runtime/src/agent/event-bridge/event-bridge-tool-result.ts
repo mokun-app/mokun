@@ -17,6 +17,8 @@ import {
   resolveWriteDiffStats
 } from "../presentation/index.js";
 import { resolveFileChanges } from "../presentation/file-changes.js";
+import { linkedPlace } from "../presentation/formatters/file-reference-links.js";
+import { testRunOf } from "../presentation/test-run-step.js";
 import { browserStepFacts } from "../presentation/browser-step-card.js";
 import type { StepDetail } from "../../contracts/step-detail-types.js";
 import { deriveStepDetail } from "../presentation/display-detail.js";
@@ -68,6 +70,16 @@ function resolveDetail(
   });
 }
 
+/** The places failed tests name, as links the clients open. */
+function withLinkedPlaces(detail: StepDetail, bridge: AgentEventBridge): StepDetail {
+  if (!detail.checks?.some((check) => check.place)) return detail;
+  const roots = { workspaceRoot: bridge.workspaceRoot ?? "", grants: bridge.fileLinkGrants() };
+  const checks = detail.checks.map((check) =>
+    check.place ? { ...check, ...linkedPlace(check.place, roots) } : check
+  );
+  return { ...detail, checks };
+}
+
 /** What a finished call's output says: sources, widget, how it ended and what it changed. */
 function settledResultFacts(
   resultEvent: ToolResultAgentEvent,
@@ -86,8 +98,11 @@ function settledResultFacts(
       : extractArtifactQualityWidget(resultEvent.output, resultEvent.toolName, args);
   const declined = isDeniedByUser(resultEvent.output);
   const cancelled = declined || declaresCancelledResult(resultEvent.output);
+  // Failed tests are what a test run reports, not a call that broke.
+  const reported = testRunOf({ toolName: resultEvent.toolName, args }, resultEvent.output);
   const failed =
     !cancelled &&
+    !reported &&
     (isPresentedToolResultError(resultEvent.output, resultEvent.outcome) ||
       isPresentedToolResultError(resultSummary, resultEvent.outcome));
   const phase: "cancelled" | "failed" | "completed" = cancelled
@@ -175,7 +190,8 @@ function settledPresentation(
     presentation.phrases = { ...presentation.phrases, actions: resultEvent.displayActionPhrases };
   }
   // A cancelled call has no body to open: its result text is guidance for the model.
-  const detail = cancelled ? undefined : resolveDetail(resultEvent, args, failed);
+  const derived = cancelled ? undefined : resolveDetail(resultEvent, args, failed);
+  const detail = derived && withLinkedPlaces(derived, bridge);
   if (detail) presentation.detail = detail;
   const subAgentId = bridge.subAgentIdFor(resultEvent.toolName, resultEvent.toolCallId, args);
   if (subAgentId) presentation.subAgentId = subAgentId;
@@ -216,6 +232,7 @@ function finishToolCallStep(
     ...(presentation.command ? { command: presentation.command } : {}),
     ...(presentation.program ? { program: presentation.program } : {}),
     ...(presentation.outcome ? { outcome: presentation.outcome } : {}),
+    ...(presentation.tone ? { tone: presentation.tone } : {}),
     ...(presentation.diff ? { diff: presentation.diff } : {}),
     ...(presentation.fileChanges ? { fileChanges: presentation.fileChanges } : {}),
     ...(presentation.actions?.length ? { actions: presentation.actions } : {}),

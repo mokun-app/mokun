@@ -52,6 +52,8 @@ public struct MessagePresentation: Codable, Hashable, Sendable {
     public var detail: StepDetail?
     /// Short result phrase of a finished step ("8 results"), localized on the wire.
     public var outcome: String?
+    /// Set on a finished step that did its job and still asks for a look (a test run with failed tests).
+    public var tone: StepTone?
     /// The program a shell step runs (`npm`); present while running too.
     public var program: String?
 
@@ -65,7 +67,7 @@ public struct MessagePresentation: Codable, Hashable, Sendable {
         chapter: ChapterPresentation? = nil, sideTask: SideTaskPresentation? = nil,
         emailDraft: EmailDraftPresentation? = nil, followUps: FollowUpsPresentation? = nil,
         places: PlacesPresentation? = nil, detail: StepDetail? = nil, outcome: String? = nil,
-        program: String? = nil
+        program: String? = nil, tone: StepTone? = nil
     ) {
         self.kind = kind
         self.phase = phase
@@ -97,6 +99,7 @@ public struct MessagePresentation: Codable, Hashable, Sendable {
         self.places = places
         self.detail = detail
         self.outcome = outcome
+        self.tone = tone
         self.program = program
     }
 
@@ -126,6 +129,7 @@ public struct MessagePresentation: Codable, Hashable, Sendable {
         program = try c.decodeIfPresent(String.self, forKey: .program)
         mcpServer = c.lenient(String.self, .mcpServer)
         phrases = c.lenient(StepPhraseKeys.self, .phrases)
+        tone = c.lenient(StepTone.self, .tone)
         countsInDiff = c.lenient(Bool.self, .countsInDiff)
         actions = c.lenient([String].self, .actions)
         writtenFiles = c.lenient([String].self, .writtenFiles)
