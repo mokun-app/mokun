@@ -12,26 +12,28 @@ import { changedRefusal } from "./checkpoint-changed-refusal.js";
 type Store = IpcServerDeps["store"];
 export type UndoRewindParams = IpcGenerationMethods["undoRewind"]["params"];
 
-interface PendingUndo {
-  /** The restore's notice row, which offers the undo. */
-  noticeId: string;
+/** The conversation a restore cut. */
+interface CutConversation {
   messages: StoreMessage[];
   /** Puts the model-facing history back. */
   restoreHistory: () => void;
+  /** False when the cut turns changed no file: then only the conversation comes back. */
+  filesRestored: boolean;
+}
+
+interface PendingUndo extends CutConversation {
+  /** The restore's notice row, which offers the undo. */
+  noticeId: string;
 }
 
 const pendingByStore = new WeakMap<Store, PendingUndo>();
 
 /** Remembers the conversation a restore cut; called once its notice is written. */
-export function offerRewindUndo(
-  store: Store,
-  messages: StoreMessage[],
-  restoreHistory: () => void
-): void {
+export function offerRewindUndo(store: Store, cut: CutConversation): void {
   const notice = store
     .getState()
     .messages.findLast((message) => message.noticeKind === "checkpoint_restored");
-  if (notice) pendingByStore.set(store, { noticeId: notice.id, messages, restoreHistory });
+  if (notice) pendingByStore.set(store, { ...cut, noticeId: notice.id });
 }
 
 /** The row that offers the undo, or undefined once a later message went out. */
@@ -60,14 +62,14 @@ export function undoRewind(
   if (changed.length > 0) return changedRefusal(changed);
 
   const undone = manager.undoRewind();
-  if (!undone) return gone;
+  if (!undone && pending.filesRestored) return gone;
   pendingByStore.delete(store);
   store.setState((prev) => ({ ...prev, messages: pending.messages }));
   pending.restoreHistory();
   deps.persistSession?.();
   return {
     success: true,
-    filesRestored: undone.restored.length,
-    ...(undone.errors.length > 0 ? { errors: undone.errors } : {})
+    filesRestored: undone?.restored.length ?? 0,
+    ...(undone?.errors.length ? { errors: undone.errors } : {})
   };
 }

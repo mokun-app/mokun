@@ -161,7 +161,11 @@ export function rewindTo(
 
   noticeRestoredFiles(deps.store, restored, conversationRewound);
   if (restoreHistory && restored.undoable) {
-    offerRewindUndo(deps.store, state.messages, restoreHistory);
+    offerRewindUndo(deps.store, {
+      messages: state.messages,
+      restoreHistory,
+      filesRestored: restored.runsUndone > 0
+    });
   }
   // The files are restored already; a chat that came back whole would describe changes long undone.
   if (conversationRewound) deps.persistSession?.();

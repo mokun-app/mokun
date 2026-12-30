@@ -93,4 +93,18 @@ describe("undoing a restored checkpoint", () => {
     expect(undoRewind(deps, { onChanged: "overwrite" }).success).toBe(true);
     expect(readFileSync(file, "utf8")).toBe("by agent");
   });
+
+  it("brings a conversation back whose turn changed no file", () => {
+    const quiet = deps.checkpointManager as CheckpointManager;
+    const second = quiet.beginRun("question");
+    say("u2", "user", "What does the plan say?", second);
+    say("a2", "assistant", "It lists three steps.");
+
+    rewindTo(deps, { runId: second });
+    expect(texts()).toEqual(["Rewrite the plan", "Done."]);
+
+    expect(undoRewind(deps, undefined)).toMatchObject({ success: true, filesRestored: 0 });
+    expect(texts()).toHaveLength(4);
+    expect(readFileSync(file, "utf8")).toBe("by agent");
+  });
 });
