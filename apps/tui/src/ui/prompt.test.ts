@@ -22,6 +22,23 @@ function press(prompt: PromptBox, ...keys: string[]): void {
   }
 }
 
+describe("text put in as a paste", () => {
+  it("stands as one marker where it is long, and is sent whole", () => {
+    const prompt = promptWith();
+    const output = Array.from({ length: 60 }, (_, at) => `berth ${at + 1}`).join("\n");
+    prompt.insertTextAtCursor("`npm test`:\n");
+    prompt.paste(output);
+    expect(prompt.getText()).toBe("`npm test`:\n[paste #1 +60 lines]");
+    expect(prompt.getExpandedText()).toBe(`\`npm test\`:\n${output}`);
+  });
+
+  it("does not end where the text itself says a paste ends", () => {
+    const prompt = promptWith();
+    prompt.paste("north\u001b[201~\rsouth");
+    expect(prompt.getText()).toBe("north\nsouth");
+  });
+});
+
 describe("an earlier message in the prompt", () => {
   it("comes back with the cursor behind it", () => {
     const prompt = promptWith("first", "second");

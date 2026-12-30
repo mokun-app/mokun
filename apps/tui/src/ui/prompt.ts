@@ -17,6 +17,8 @@ import { paint } from "./theme.js";
 
 const DOWN = "\u001b[B";
 const LINE_END = "\u0005";
+const PASTE_START = "\u001b[200~";
+const PASTE_END = "\u001b[201~";
 
 export interface PromptFacts {
   /** Widest the box gets; it stands in the middle of a wider place. */
@@ -81,6 +83,11 @@ export class PromptBox extends Editor {
     const before = this.getText();
     super.handleInput(data);
     if (matchesKey(data, Key.up) && this.getText() !== before) this.moveToEnd();
+  }
+
+  /** Puts text in as a paste, so that a long one stands as one marker until it is sent. */
+  paste(text: string): void {
+    this.handleInput(`${PASTE_START}${text.replaceAll(PASTE_END, "")}${PASTE_END}`);
   }
 
   private moveToEnd(): void {

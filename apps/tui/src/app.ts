@@ -23,6 +23,7 @@ export interface PromptField extends Component {
   getExpandedText(): string;
   setText(text: string): void;
   insertTextAtCursor(text: string): void;
+  paste(text: string): void;
   addToHistory(text: string): void;
 }
 

@@ -119,7 +119,7 @@ export async function pasteClipboard(app: App): Promise<void> {
     return attach(app, { data: bytes.toString("base64"), filename }, { bytes, mime: "image/png" });
   }
   const text = await clipboard?.getText();
-  if (text) app.prompt?.insertTextAtCursor(text);
+  if (text) app.prompt?.paste(text);
   else app.say(clipboard ? "The clipboard is empty" : "The clipboard cannot be read here");
 }
 

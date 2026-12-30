@@ -44,7 +44,9 @@ export function runShell(app: App, command: string): void {
   const insert = () => {
     close();
     const text = cleanText(output.trimEnd());
-    app.prompt?.insertTextAtCursor(`\`${command}\` (${state}):\n\`\`\`\n${text}\n\`\`\`\n`);
+    app.prompt?.insertTextAtCursor(`\`${command}\` (${state}):\n`);
+    app.prompt?.paste(`\`\`\`\n${text}\n\`\`\``);
+    app.prompt?.insertTextAtCursor("\n");
   };
   let close = () => {};
   let aside = false;

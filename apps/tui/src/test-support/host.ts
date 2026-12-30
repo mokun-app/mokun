@@ -36,6 +36,7 @@ export function testPrompt(app: App, history: string[] = []): PromptField {
     getExpandedText: () => text,
     setText,
     insertTextAtCursor: (more) => setText(text + more),
+    paste: (more) => setText(text + more),
     addToHistory: (entry) => void history.push(entry),
     handleInput: (data) => setText(text + data),
     render: () => [],
