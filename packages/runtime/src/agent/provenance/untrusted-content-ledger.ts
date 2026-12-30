@@ -285,7 +285,7 @@ export class UntrustedContentLedger {
     if (base.provenanceClass === "untrusted_origin") {
       const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot);
       this.noteToolResult(base, content, origin);
-      return base;
+      return origin.gitHistory ? { ...base, gitHistory: true } : base;
     }
     const reads = readPathsOfCall(
       toolName,

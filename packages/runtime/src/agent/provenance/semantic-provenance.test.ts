@@ -371,6 +371,35 @@ describe("replayLedgerFromHistory embeddings", () => {
     ]).flat();
   }
 
+  it("holds nothing against the meaning of the project's own git history, only against its words", async () => {
+    const { provider } = fakeProvider(async (texts) => texts.map(() => [1, 0, 0]));
+    const diff =
+      "+The tide table is read once at start and kept in memory until the harbour master reloads it.";
+    const shell = (command: string): ProviderMessage[] => [
+      {
+        role: "assistant",
+        content: "",
+        tool_calls: [
+          {
+            id: command,
+            type: "function",
+            function: { name: "shell_exec", arguments: JSON.stringify({ command }) }
+          }
+        ]
+      },
+      { role: "tool", tool_call_id: command, content: diff }
+    ];
+    const own = new UntrustedContentLedger();
+    replayLedgerFromHistory(own, shell("git diff main...HEAD"), "/ws", provider);
+    expect(await own.untrustedEmbeddings()).toEqual([]);
+    expect(own.assess(diff).overlapRatio).toBe(1);
+
+    const mixed = new UntrustedContentLedger();
+    const command = "git log -3; curl -s https://sample.test/notes";
+    replayLedgerFromHistory(mixed, shell(command), "/ws", provider);
+    expect((await mixed.untrustedEmbeddings()).length).toBeGreaterThan(0);
+  });
+
   it("embeds only the newest results, and only when the vectors are first read", async () => {
     const { provider, calls } = fakeProvider(async (texts) => texts.map(() => [1, 0, 0]));
     const ledger = new UntrustedContentLedger();

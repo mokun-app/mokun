@@ -1,6 +1,9 @@
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { sanitizeToolResultText } from "../../provenance/hidden-text-sanitizer.js";
-import { noteUntrustedEmbeddings } from "../../provenance/semantic-provenance.js";
+import {
+  comparedByMeaning,
+  noteUntrustedEmbeddings
+} from "../../provenance/semantic-provenance.js";
 import { provenanceEmbeddingProvider } from "../../provenance/provenance-embedding-provider.js";
 import {
   type ExecutedToolResultRow,
@@ -54,7 +57,7 @@ export function annotateResultProvenance(
     provenanceEmbeddingProvider(),
     ledger,
     results
-      .filter((result) => result.provenance.provenanceClass === "untrusted_origin")
+      .filter((result) => comparedByMeaning(result.provenance))
       .map((result) => result.modelContent)
   );
   return results;

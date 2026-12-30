@@ -32,6 +32,7 @@ import type { LedgerScope, UntrustedContentLedger } from "./untrusted-content-le
 import { MAX_LEDGER_EMBEDDINGS } from "./untrusted-embeddings.js";
 import { MIN_PROVENANCE_TEXT_CHARS, provenanceTextLength } from "./tool-result-provenance.js";
 import { provenanceEmbeddingProvider } from "./provenance-embedding-provider.js";
+import type { ToolResultProvenance } from "./types.js";
 
 /**
  * Peak cosine similarity between the candidate action and any untrusted window
@@ -224,6 +225,17 @@ async function embedIntoLedger(
 }
 
 /**
+ * Whether later texts are held against the meaning of this result. The project's
+ * own git history is left out: whatever describes the project is close to it.
+ * A copy, a command or a host taken from it is still found by its words.
+ */
+export function comparedByMeaning(
+  provenance: Pick<ToolResultProvenance, "provenanceClass" | "gitHistory">
+): boolean {
+  return provenance.provenanceClass === "untrusted_origin" && !provenance.gitHistory;
+}
+
+/**
  * Start embedding untrusted tool-result contents into the ledger as windows
  * over the whole text (bounded per result and per batch) and return at once:
  * the work runs while the model generates, and every reader of the ledger's
@@ -302,7 +314,7 @@ export function replayLedgerFromHistory(
       message.content,
       workspaceRoot
     );
-    if (provenance.provenanceClass === "untrusted_origin") untrusted.push(message.content);
+    if (comparedByMeaning(provenance)) untrusted.push(message.content);
   }
   noteUntrustedEmbeddings(
     provider,

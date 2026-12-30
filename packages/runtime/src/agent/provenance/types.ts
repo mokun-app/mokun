@@ -8,4 +8,6 @@ export interface ToolResultProvenance {
   /** Ascending 32-bit shingle hashes (`buildShingleHashes`). */
   shingleHashes: Uint32Array;
   reenteredFromTaintedPath?: string;
+  /** All of the foreign text is the repository's own git history. */
+  gitHistory?: true;
 }

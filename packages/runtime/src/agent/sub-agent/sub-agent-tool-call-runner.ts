@@ -13,9 +13,9 @@ import type {
 import { extractDirectTextWrites } from "../provenance/direct-write-content.js";
 import { sanitizeToolResultText } from "../provenance/hidden-text-sanitizer.js";
 import { classifyToolResultProvenanceClass } from "../provenance/tool-result-provenance.js";
-import type { ProvenanceClass } from "../provenance/types.js";
+import type { ToolResultProvenance } from "../provenance/types.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
-import { noteUntrustedEmbeddings } from "../provenance/semantic-provenance.js";
+import { comparedByMeaning, noteUntrustedEmbeddings } from "../provenance/semantic-provenance.js";
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
 import { compactToolResultForHistory } from "../../tools/tool-result-budget.js";
 import { composeMiddlewares } from "../tool-middleware.js";
@@ -159,11 +159,16 @@ function classifyRunResult(
   rawResult: string,
   ledger: UntrustedContentLedger | undefined,
   cwd: string | undefined
-): ProvenanceClass {
+): Pick<ToolResultProvenance, "provenanceClass" | "gitHistory"> {
   const { name, arguments: argumentsJson } = toolCall.function;
   return ledger
-    ? ledger.noteToolResultFlow(name, argumentsJson, rawResult, cwd).provenanceClass
-    : classifyToolResultProvenanceClass(name, { argumentsJson, content: rawResult });
+    ? ledger.noteToolResultFlow(name, argumentsJson, rawResult, cwd)
+    : {
+        provenanceClass: classifyToolResultProvenanceClass(name, {
+          argumentsJson,
+          content: rawResult
+        })
+      };
 }
 
 /** The call as the user's PreToolUse hook leaves it, or the refusal it answers with. */
@@ -286,25 +291,20 @@ function renderSubAgentResult(
     : undefined;
   const rawResult = airlocked?.rawContent ?? output;
   const provenanceContext = config.parentBrief?.provenance;
-  const provenanceClass = classifyRunResult(
-    toolCall,
-    rawResult,
-    provenanceContext?.ledger,
-    config.cwd
-  );
+  const provenance = classifyRunResult(toolCall, rawResult, provenanceContext?.ledger, config.cwd);
   // Same hardening as the parent loop: no forged control markers in any
   // output, no invisible characters in untrusted output.
   const result = sanitizeToolResultText(
     airlocked ? extractUiDiff(airlocked.modelContent).clean : output,
     rawResult,
-    { stripHidden: provenanceClass === "untrusted_origin", defang: true }
+    { stripHidden: provenance.provenanceClass === "untrusted_origin", defang: true }
   );
   if (provenanceContext) {
     for (const write of extractDirectTextWrites(toolCall)) {
       provenanceContext.ledger.noteWrite(write.path, write.content, write.source);
     }
     // As in the parent loop: the text the model reads, not the raw output behind it.
-    if (provenanceClass === "untrusted_origin") {
+    if (comparedByMeaning(provenance)) {
       noteUntrustedEmbeddings(provenanceEmbeddingProvider(), provenanceContext.ledger, [result]);
     }
   }
