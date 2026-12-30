@@ -46,12 +46,13 @@ public struct ToolDiffHunk: Identifiable, Hashable, Sendable {
         self.unifiedLines = Self.makeUnifiedLines(id: id, rows: unifiedSource ?? rows)
     }
 
-    /// Flatten the before/after pairing back into a single unified sequence.
+    /// Flatten the before/after pairing back into a single unified sequence. An unchanged line carries its
+    /// number in the new file: that is the line an editor opens and a comment names.
     private static func makeUnifiedLines(id: String, rows: [ToolDiffRow]) -> [ToolDiffUnifiedLine] {
         var out: [ToolDiffUnifiedLine] = []
         for (index, row) in rows.enumerated() {
             if let before = row.before, before.kind == .context {
-                out.append(ToolDiffUnifiedLine(id: "\(id)-c\(index)", line: before))
+                out.append(ToolDiffUnifiedLine(id: "\(id)-c\(index)", line: row.after ?? before))
                 continue
             }
             if let before = row.before {

@@ -23,7 +23,10 @@ export interface DiffHunk {
   header: string;
   /** Paired for the side-by-side view. */
   rows: DiffRow[];
-  /** Diff order (a run's removals before its additions) for the unified view. */
+  /**
+   * Diff order (a run's removals before its additions) for the unified view. An unchanged line has
+   * its number in the new file: the line an editor opens and a comment names.
+   */
   unified: DiffLine[];
 }
 
@@ -65,7 +68,7 @@ function unifiedOf(rows: DiffRow[]): DiffLine[] {
   const out: DiffLine[] = [];
   for (const row of rows) {
     if (row.before?.kind === "context") {
-      out.push(row.before);
+      out.push(row.after ?? row.before);
       continue;
     }
     if (row.before) out.push(row.before);
