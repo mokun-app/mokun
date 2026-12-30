@@ -7,7 +7,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { ChatStore } from "../application/chat-store.js";
 import { useWorkspaceTextSearch } from "../features/inspector/ExplorerTextResults.js";
 import { lineRows, type PaletteRow } from "../features/search/search-palette-rows.js";
-import { createWorkspaceFileIO } from "./workspace-file-io.js";
+import { chatFileIO } from "./workspace-file-io.js";
 
 /**
  * Matching lines asked for.
@@ -35,7 +35,10 @@ export function usePaletteLines(
   const searchText = useCallback(
     async (text: string) => {
       try {
-        return await createWorkspaceFileIO(chatStore).searchText(text, LINE_LIMIT);
+        return await chatFileIO(chatStore, chatStore.getSnapshot().stream).searchText(
+          text,
+          LINE_LIMIT
+        );
       } finally {
         if (latest.current === text) setAnswered(text);
       }

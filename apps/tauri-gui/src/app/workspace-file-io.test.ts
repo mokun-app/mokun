@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWorkspaceFileIO } from "./workspace-file-io.js";
+import { chatFileIO, createWorkspaceFileIO } from "./workspace-file-io.js";
 
 type Outcome =
   | { kind: "ok"; id: string; result: unknown }
@@ -172,5 +172,38 @@ describe("createWorkspaceFileIO", () => {
     expect(await fileIO.workingFolderStatus()).toBeNull();
     answer = { success: false, error: "No session" };
     await expect(fileIO.workingFolderStatus()).rejects.toThrow("No session");
+  });
+});
+
+describe("chatFileIO", () => {
+  it("reads and saves the shown chat's own copy, for that chat whoever is in front", async () => {
+    const executeRaw = vi.fn(async () => ok({ success: true, content: "x", modifiedAtMs: 7 }));
+    const copyIO = chatFileIO({ executeRaw }, { workingCopyRoot: "/p/copy", sessionId: "chat-a" });
+    await copyIO.readFile("a.ts");
+    expect(executeRaw).toHaveBeenLastCalledWith(
+      "readWorkspaceFile",
+      { path: "a.ts", root: "working-copy" },
+      { sessionId: "chat-a" }
+    );
+    await copyIO.writeFile("a.ts", "y", 7);
+    expect(executeRaw).toHaveBeenLastCalledWith(
+      "writeWorkspaceFile",
+      { path: "a.ts", content: "y", expectedModifiedAtMs: 7, root: "working-copy" },
+      { sessionId: "chat-a" }
+    );
+  });
+
+  it("names no root for a chat in the project folder, nor for the project's own files", async () => {
+    const executeRaw = vi.fn(async () => ok({ success: true, content: "x" }));
+    await chatFileIO({ executeRaw }, { workingCopyRoot: null, sessionId: "chat-a" }).readFile("a");
+    expect(executeRaw).toHaveBeenLastCalledWith("readWorkspaceFile", { path: "a" });
+    await chatFileIO({ executeRaw }, { workingCopyRoot: "/p/copy", sessionId: "chat-a" })
+      .forRoot("workspace")
+      .readFile("a");
+    expect(executeRaw).toHaveBeenLastCalledWith(
+      "readWorkspaceFile",
+      { path: "a" },
+      { sessionId: "chat-a" }
+    );
   });
 });

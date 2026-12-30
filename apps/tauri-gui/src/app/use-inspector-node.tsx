@@ -6,6 +6,8 @@
  * untouched.
  */
 
+import { chatFilesRoot } from "../domain/chat-roots.js";
+import { relativeUnder } from "../domain/workspace-path.js";
 import { useCallback, useMemo } from "react";
 import type { JSX } from "react";
 import { Inspector } from "../features/inspector/Inspector.js";
@@ -62,6 +64,19 @@ function useInspectorActions(input: ShellNodesInput) {
 }
 
 type InspectorActions = ReturnType<typeof useInspectorActions>;
+
+/** Open in Design names a page by its path in the project folder, a page of the chat's own copy included. */
+function usePageInDesign(
+  open: ShellNodesInput["openWorkspaceInDesign"],
+  project: string | null,
+  files: string | null
+): ShellNodesInput["openWorkspaceInDesign"] {
+  return useMemo(() => {
+    if (!open || !project || !files || project === files) return open;
+    const copy = relativeUnder(project, files);
+    return copy === null ? undefined : (page) => open(page && `${copy}/${page}`);
+  }, [open, project, files]);
+}
 
 /** The Uncommitted-files slot: the list whose rows open in the changes column. */
 function changesPanel(input: ShellNodesInput, actions: InspectorActions): JSX.Element {
@@ -148,6 +163,21 @@ function useGitStatusByPath(files: ReadonlyArray<{ path: string; status: string 
   return useMemo(() => Object.fromEntries(files.map((file) => [file.path, file.status])), [files]);
 }
 
+/**
+ * Only a visible inspector surface that can offer the slot polls: Code always, Chat once the
+ * transcript ran shell work, and only once the runtime connection is ready.
+ */
+function useInspectorBackground(input: ShellNodesInput) {
+  const { view, surface } = input;
+  return useBackgroundTasks(
+    input.inspectorCommands.shellTaskApi,
+    `${view.stream.workspaceRoot ?? ""}|${view.focusedSessionId ?? ""}`,
+    view.connection === "ready" &&
+      input.inspectorVisible &&
+      (surface === "code" || sessionHasShellWork(view.stream.messages))
+  );
+}
+
 /** The inspector's column and its rail: the same slots, one availability. */
 export interface InspectorNodes {
   inspector: JSX.Element;
@@ -169,10 +199,12 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
     homeDir,
     revealInFileManagerLabel
   } = input;
-  const { inspector, shellTaskApi, editorFileIO } = inspectorCommands;
+  const { inspector, editorFileIO } = inspectorCommands;
   const isChat = surface === "chat";
   const { sources, workingFolder, subAgentRuns } = chatOverview;
   const { workspaceRoot, todos, workspaceFilesRevision, messages } = view.stream;
+  const filesRoot = chatFilesRoot(view.stream);
+  const openPageInDesign = usePageInDesign(openWorkspaceInDesign, workspaceRoot, filesRoot);
   // The explorer's folder: Code its workspace, Chat the attached working folder.
   const folderAvailable = isChat
     ? workingFolder !== null
@@ -183,17 +215,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
   const folderPanel = useFolderPanel(input, actions);
   const gitStatusByPath = useGitStatusByPath(inspector.gitFiles);
 
-  // Only a visible inspector surface that can offer the slot polls: Code always, Chat once the
-  // transcript ran shell work, and only once the runtime connection is ready.
-  const backgroundActive =
-    view.connection === "ready" &&
-    input.inspectorVisible &&
-    (surface === "code" || sessionHasShellWork(messages));
-  const background = useBackgroundTasks(
-    shellTaskApi,
-    `${workspaceRoot ?? ""}|${view.focusedSessionId ?? ""}`,
-    backgroundActive
-  );
+  const background = useInspectorBackground(input);
   const { availability, unread, badges } = useSlotFacts(
     input,
     inspector,
@@ -226,7 +248,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
           ) : (
             <ExplorerPanel
               mode={theme}
-              workspaceRoot={workspaceRoot}
+              workspaceRoot={filesRoot}
               listDir={editorFileIO.listDir}
               searchFiles={editorFileIO.searchFiles}
               searchText={editorFileIO.searchText}
@@ -242,7 +264,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
               onReveal={actions.revealUpload}
               revealLabel={revealInFileManagerLabel}
               onOpenInCanvas={actions.openCanvas}
-              onOpenInDesign={openWorkspaceInDesign}
+              onOpenInDesign={openPageInDesign}
             />
           ),
           changes: changesPanel(input, actions),
@@ -273,11 +295,11 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
       view.focusedSessionId,
       previewLoader,
       openInDesign,
-      openWorkspaceInDesign,
+      openPageInDesign,
       canvasPath,
       revealInFileManagerLabel,
       homeDir,
-      workspaceRoot,
+      filesRoot,
       editorFileIO,
       folderPanel,
       workspaceFilesRevision,

@@ -5,7 +5,7 @@ import type { AppModel } from "./use-app-model.js";
 
 /** The editor companion: a paper shell card. */
 export function editorCardNode(model: AppModel): JSX.Element {
-  const { view, ui, inspectorCommands, workbench, shellLayout, surfaces } = model;
+  const { ui, inspectorCommands, workbench, shellLayout, surfaces } = model;
   const { shell } = ui;
   return (
     <div
@@ -23,7 +23,7 @@ export function editorCardNode(model: AppModel): JSX.Element {
     >
       <div data-editor-card="" style={shellCardStyle(shell.theme, "paper")}>
         <EditorHost
-          root={view.stream.workspaceRoot}
+          root={workbench.workspaceFiles.editorProps.workspaceRoot}
           leaveGuard={ui.leaveGuard.guard}
           projects={model.commands.projects}
           parked={{
@@ -34,7 +34,6 @@ export function editorCardNode(model: AppModel): JSX.Element {
           shown={{
             active: shellLayout.companion === "editor",
             mode: shell.theme,
-            fileIO: inspectorCommands.editorFileIO,
             platform: surfaces.capabilities.platform,
             ...workbench.workspaceFiles.editorProps
           }}

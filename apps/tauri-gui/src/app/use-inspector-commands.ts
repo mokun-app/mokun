@@ -35,7 +35,7 @@ import {
   type ChatFileRoots,
   type ChatFilesListing
 } from "../application/artifact-catalog.js";
-import { createWorkspaceFileIO, type WorkspaceFileIO } from "./workspace-file-io.js";
+import { chatFileIO, type WorkspaceFileIO } from "./workspace-file-io.js";
 import { readOfficePreview, type OfficePreviewView } from "../domain/office-preview.js";
 import { readTablePreviewResult, type TablePreviewView } from "../domain/table-preview.js";
 import { readFileChangeResult, type FileChangeView } from "../domain/file-change.js";
@@ -92,7 +92,7 @@ export interface InspectorCommands {
   };
   /** The terminal drawer's tabs and shells, kept across project and mode switches. */
   terminalTabs: TerminalTabStore;
-  /** Workspace file IO for the explorer, editor and Quick Open (`workspace-file-io.ts`). */
+  /** File IO of the folder the shown chat works in, for the explorer, editor and Quick Open (`workspace-file-io.ts`). */
   editorFileIO: WorkspaceFileIO;
   /** The focused chat's session + library roots (chat surface, once listed). */
   chatFileRoots: ChatFileRoots | null;
@@ -216,7 +216,11 @@ export function useInspectorCommands(
     [chatStore]
   );
 
-  const editorFileIO = useMemo(() => createWorkspaceFileIO(chatStore), [chatStore]);
+  const { workingCopyRoot, sessionId: streamChat } = view.stream;
+  const editorFileIO = useMemo(
+    () => chatFileIO(chatStore, { workingCopyRoot, sessionId: streamChat }),
+    [chatStore, workingCopyRoot, streamChat]
+  );
   const markArtifactsSeen = useCallback(() => setInspector((prev) => artifactsSeen(prev)), []);
 
   // Office files and PDFs as page images (`renderDocumentPreview`); the

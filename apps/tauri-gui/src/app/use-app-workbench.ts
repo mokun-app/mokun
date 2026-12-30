@@ -4,6 +4,7 @@
  * interaction answers, composer state and the chat overview facts.
  */
 
+import { chatFilesRoot } from "../domain/chat-roots.js";
 import type { Dispatch, SetStateAction } from "react";
 import type { AppShellState } from "../application/app-shell-store.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
@@ -40,7 +41,7 @@ export function useAppWorkbench(input: AppWorkbenchInput) {
   };
   const openFileLink = useFileLinkOpener({
     surface: shell.surface,
-    workspaceRoot: view.stream.workspaceRoot,
+    workspaceRoot: chatFilesRoot(view.stream),
     chatFileRoots: inspectorCommands.chatFileRoots,
     openEditorFile: workspaceFiles.openEditorFile,
     openCanvas: openCanvasArtifact,

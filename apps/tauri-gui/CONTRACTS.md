@@ -311,9 +311,12 @@ code-surface companion beside the chat) owns tabs, not a tree. Both consume runt
 - `workspaceFileOperation` (`createFile`, `createFolder`, `rename` incl. moves,
   `duplicate`, `delete`) is checkpointed; Undo is `revertCheckpointFile` with
   the returned `runId` and resulting `path`. Delete always asks first;
-- the file calls above (not `writeWorkspaceFile`) take an optional `root`
-  (`workspace` by default, or `working-folder`; an enum, never a path): with a
-  working folder attached to the chat the explorer shows it as a second root,
+- the file calls above take an optional `root` (`workspace` by default,
+  `working-copy` or `working-folder`; an enum, never a path). While the snapshot
+  names a `workingCopyRoot` (the chat works in its own git worktree), the
+  explorer, editor, Quick Open and text search show that folder and send
+  `working-copy` with the chat it belongs to (`chatFileIO`); the project home
+  keeps to `workspace`. With a working folder attached to the chat the explorer shows it as a second root,
   and `workingFolderStatus` supplies its absolute `root`, `access` and the
   files this chat changed there (`changes`, each with `runId` + `undoPath` for
   `revertCheckpointFile`). Send the displayed chat's `sessionId`;

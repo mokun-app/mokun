@@ -1,10 +1,9 @@
 /**
  * The chat column: `ChatView` wired to the app commands, plus the composer's
- * blocking asks (permission and ask-user render in the composer dock, not as
- * a modal). Extracted from `App.tsx` so the
- * root stays a layout composition.
+ * blocking asks (permission and ask-user render in the composer dock, not as a modal).
  */
 
+import { chatFilesRoot } from "../domain/chat-roots.js";
 import { readImportApp } from "../domain/import-preview.js";
 import type { ImportedChatPort } from "../features/chat/ImportedChatBar.js";
 import { importAppName } from "../features/import/import-labels.js";
@@ -361,7 +360,7 @@ function renderImageHost(input: ChatPaneInput): ReactNode {
     <StepImageHostProvider
       loader={input.previewLoader}
       sessionId={input.view.focusedSessionId}
-      workspaceRoot={input.view.stream.workspaceRoot ?? null}
+      workspaceRoot={chatFilesRoot(input.view.stream)}
     >
       <SubAgentInspectorProvider
         shown={input.subAgentInspector.shown}

@@ -89,6 +89,7 @@ export const SNAPSHOT_KEY_OWNERS: Readonly<Record<string, KeyOwner>> = {
     storedIn: "workspaceSummary"
   },
   workspaceRoot: stream("workspaceRoot"),
+  workingCopyRoot: stream("workingCopyRoot"),
   workspaceFilesRevision: stream("workspaceFilesRevision"),
   folderIndexProgress: scalar("folderIndexProgress"),
   designSystemImportProgress: scalar("designSystemImportProgress"),

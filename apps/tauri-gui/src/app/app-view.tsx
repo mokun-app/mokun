@@ -4,6 +4,7 @@
  * dialogs. Plain functions over the model — no state or effects here.
  */
 
+import { chatFilesRoot } from "../domain/chat-roots.js";
 import type { JSX } from "react";
 import { selectGenerating } from "../application/chat-store.js";
 import { shellDesignPreviewOpen } from "../application/design-shell.js";
@@ -62,7 +63,7 @@ function codeHomeNode(model: AppModel, workspaceRoot: string): JSX.Element | nul
       platform={capabilities.platform}
       revealLabel={capabilities.revealInFileManagerLabel}
       homeDir={capabilities.homeDir}
-      openEditorFile={model.workbench.workspaceFiles.openEditorFile}
+      openEditorFile={model.workbench.workspaceFiles.openProjectFile}
       onOpenInDesign={
         model.designSurface.openWorkspaceInDesign
           ? () => model.designSurface.openWorkspaceInDesign?.()
@@ -284,7 +285,7 @@ function companionSplitNode(
           mode={shell.theme}
           chat={view.focusedSessionId}
           messages={view.stream.sessionId === view.focusedSessionId ? view.stream.messages : []}
-          workspaceRoot={view.stream.workspaceRoot}
+          workspaceRoot={chatFilesRoot(view.stream)}
           commands={commands}
           openEditorFile={workbench.workspaceFiles.openEditorFile}
           uncommitted={shell.surface === "code" ? inspectorCommands.workspaceChanges : undefined}

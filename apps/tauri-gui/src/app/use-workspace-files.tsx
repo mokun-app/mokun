@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { chatFilesRoot } from "../domain/chat-roots.js";
 import { createWorkspaceFileEvents } from "../domain/workspace-file-events.js";
 import { QuickOpen } from "../features/editor/QuickOpen.js";
 import type { EditorOpenRequest } from "../features/editor/WorkspaceEditor.js";
@@ -32,6 +33,40 @@ function modalOpen(): boolean {
   return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]') !== null;
 }
 
+/**
+ * The folder the editor shows: the one the chat works in, or the project's own
+ * for a file the project home opened, whatever copy the chat behind it has.
+ */
+function useEditorFolder(view: ShellChatView, fileIO: InspectorCommands["editorFileIO"]) {
+  const chatRoot = chatFilesRoot(view.stream);
+  const [ofProject, setOfProject] = useState(false);
+  useEffect(() => setOfProject(false), [chatRoot]);
+  const editorIO = useMemo(
+    () => (ofProject ? fileIO.forRoot("workspace") : fileIO),
+    [fileIO, ofProject]
+  );
+  const workspaceRoot = ofProject ? view.stream.workspaceRoot : chatRoot;
+  return { chatRoot, workspaceRoot, editorIO, setOfProject };
+}
+
+/** Quick Open's recent paths in the shown folder; they follow a rename and forget a deleted file. */
+function useRecentFiles(
+  root: string | null,
+  fileEvents: ReturnType<typeof createWorkspaceFileEvents>
+) {
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => setRecent([]), [root]);
+  useEffect(
+    () =>
+      fileEvents.subscribe((event) => {
+        if (event.kind === "renamed") setRecent((prev) => renameRecent(prev, event.from, event.to));
+        else if (event.kind === "deleted") setRecent((prev) => removeRecent(prev, event.path));
+      }),
+    [fileEvents]
+  );
+  return [recent, setRecent] as const;
+}
+
 export function useWorkspaceFiles(
   theme: ThemeMode,
   view: ShellChatView,
@@ -39,7 +74,8 @@ export function useWorkspaceFiles(
   setShell: (update: (prev: AppShellState) => AppShellState) => void
 ) {
   const fileIO = inspectorCommands.editorFileIO;
-  const { workspaceRoot, workspaceFilesRevision: filesRevision } = view.stream;
+  const { workspaceFilesRevision: filesRevision } = view.stream;
+  const { chatRoot, workspaceRoot, editorIO, setOfProject } = useEditorFolder(view, fileIO);
   // Latest callbacks without re-creating the stable openers each render.
   const selectPanel = useRef(inspectorCommands.selectPanel);
   selectPanel.current = inspectorCommands.selectPanel;
@@ -51,29 +87,21 @@ export function useWorkspaceFiles(
   const [activeEditorPath, setActiveEditorPath] = useState<string | null>(null);
   const [revealRequest, setRevealRequest] = useState<RevealRequest | null>(null);
   const [quickOpenVisible, setQuickOpenVisible] = useState(false);
-  const [recent, setRecent] = useState<string[]>([]);
   const fileEvents = useMemo(() => createWorkspaceFileEvents(), []);
+  const [recent, setRecent] = useRecentFiles(chatRoot, fileEvents);
 
   useEffect(() => {
-    setRecent([]);
     setOpenRequest(null);
     setActiveEditorPath(null);
-  }, [workspaceRoot]);
-
-  useEffect(
-    () =>
-      fileEvents.subscribe((event) => {
-        if (event.kind === "renamed") setRecent((prev) => renameRecent(prev, event.from, event.to));
-        else if (event.kind === "deleted") setRecent((prev) => removeRecent(prev, event.path));
-      }),
-    [fileEvents]
-  );
+  }, [chatRoot]);
 
   const openFile = useCallback(
     (
       path: string,
-      options?: { pinned?: boolean; focus?: boolean; reveal?: EditorLineReveal }
+      options?: { pinned?: boolean; focus?: boolean; reveal?: EditorLineReveal },
+      project = false
     ): void => {
+      setOfProject(project);
       nonce.current += 1;
       setOpenRequest({
         path,
@@ -85,7 +113,7 @@ export function useWorkspaceFiles(
       setRecent((prev) => pushRecent(prev, path));
       showEditor();
     },
-    [showEditor]
+    [showEditor, setOfProject, setRecent]
   );
 
   const revealInExplorer = useCallback(
@@ -102,9 +130,9 @@ export function useWorkspaceFiles(
   }, [activeEditorPath, revealInExplorer]);
 
   const openQuickOpen = useCallback((): void => {
-    if (!workspaceRoot || modalOpen()) return;
+    if (!chatRoot || modalOpen()) return;
     setQuickOpenVisible(true);
-  }, [workspaceRoot]);
+  }, [chatRoot]);
 
   const search = useCallback(
     (query: string, limit: number) => fileIO.searchFiles(query, limit),
@@ -136,15 +164,21 @@ export function useWorkspaceFiles(
         openFile(path, { pinned: true, ...(reveal ? { reveal } : {}) }),
       [openFile]
     ),
+    /** A file of the project folder itself (the project home). */
+    openProjectFile: useCallback(
+      (path: string) => openFile(path, { pinned: true }, true),
+      [openFile]
+    ),
     openQuickOpen,
     revealActiveFile,
-    searchMentions: workspaceRoot ? searchMentions : undefined,
+    searchMentions: chatRoot ? searchMentions : undefined,
     activeEditorPath,
     revealRequest,
     fileEvents,
     quickOpenNode,
     editorProps: {
       workspaceRoot,
+      fileIO: editorIO,
       openRequest,
       filesRevision,
       fileEvents,

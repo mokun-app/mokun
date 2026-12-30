@@ -45,8 +45,11 @@ export interface WorkspaceSearchHit {
 
 export type WorkspaceFileOp = "createFile" | "createFolder" | "rename" | "duplicate" | "delete";
 
-/** Which tree a file call addresses: the chat/code workspace, or the chat's attached working folder. */
-export type WorkspaceFileRoot = "workspace" | "working-folder";
+/**
+ * Which tree a file call addresses: the chat/code workspace, the chat's own copy
+ * of it (a git worktree), or the chat's attached working folder.
+ */
+export type WorkspaceFileRoot = "workspace" | "working-copy" | "working-folder";
 
 export type WorkspaceOpOutcome =
   | {
@@ -141,10 +144,25 @@ async function fetchWorkingFolderStatus(store: Executor): Promise<WorkingFolderS
   return readWorkingFolderStatus(result);
 }
 
+function readEntry(entry: unknown): Array<{ path: string; name: string; isDirectory: boolean }> {
+  return isRecord(entry) &&
+    typeof entry.path === "string" &&
+    typeof entry.name === "string" &&
+    typeof entry.isDirectory === "boolean"
+    ? [{ path: entry.path, name: entry.name, isDirectory: entry.isDirectory }]
+    : [];
+}
+
+function executorFor(executor: Executor, chat: string): Executor {
+  return {
+    executeRaw: (method, params, options) =>
+      executor.executeRaw(method, params, { ...options, sessionId: chat })
+  };
+}
+
 /**
- * `root: "working-folder"` sends the enum on every call that takes it, so the
- * runtime resolves the displayed chat's own folder grant; `writeFile` is the
- * editor's and always addresses the workspace.
+ * Every call but the workspace's names its tree by the enum, so the runtime
+ * resolves the folder from the chat itself.
  */
 export function createWorkspaceFileIO(
   store: Executor,
@@ -165,14 +183,7 @@ export function createWorkspaceFileIO(
       if (!isRecord(result) || result.success !== true || !Array.isArray(result.entries)) {
         throw new Error(failure(outcome, result, uiText("app.errors.listFiles")));
       }
-      const entries = result.entries.flatMap((entry) =>
-        isRecord(entry) &&
-        typeof entry.path === "string" &&
-        typeof entry.name === "string" &&
-        typeof entry.isDirectory === "boolean"
-          ? [{ path: entry.path, name: entry.name, isDirectory: entry.isDirectory }]
-          : []
-      );
+      const entries = result.entries.flatMap(readEntry);
       return { entries, truncated: result.truncated === true };
     },
 
@@ -224,7 +235,8 @@ export function createWorkspaceFileIO(
         path,
         content,
         expectedModifiedAtMs,
-        ...(force === true ? { force: true } : {})
+        ...(force === true ? { force: true } : {}),
+        ...rootParam
       });
       const result = outcome.kind === "ok" ? outcome.result : null;
       if (!isRecord(result) || result.success !== true) {
@@ -281,4 +293,18 @@ export function createWorkspaceFileIO(
 
     workingFolderStatus: () => fetchWorkingFolderStatus(store)
   };
+}
+
+/**
+ * The files of the folder the shown chat works in. Those of its own copy are
+ * bound to that chat: a call made while another chat comes to the front still
+ * lands in the copy its file was read from.
+ */
+export function chatFileIO(
+  store: Executor,
+  shown: { workingCopyRoot: string | null; sessionId: string | null }
+): WorkspaceFileIO {
+  const { workingCopyRoot, sessionId } = shown;
+  if (workingCopyRoot === null || sessionId === null) return createWorkspaceFileIO(store);
+  return createWorkspaceFileIO(executorFor(store, sessionId), "working-copy");
 }

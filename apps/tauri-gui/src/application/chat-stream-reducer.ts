@@ -25,6 +25,7 @@
  *   index but leave transcript state untouched.
  */
 
+import { chatRootsOf, NO_CHAT_ROOTS, readChatRoots, type ChatRoots } from "../domain/chat-roots.js";
 import { applyLiveTurnDelta, applyMessagesDelta } from "@mokun/runtime/ipc/browser";
 import type { LiveTurnPresentation, RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
 import { readTodos, type TodoItemView } from "../domain/todo.js";
@@ -171,7 +172,7 @@ function patchScalars(current: Scalars, patch: Record<string, unknown>): Scalars
   return next ?? current;
 }
 
-export interface ChatStreamState {
+export interface ChatStreamState extends ChatRoots {
   connectionId: string | null;
   runtimeInstanceId: string | null;
   /** The chat `messages` belong to, from the latest full snapshot. */
@@ -185,7 +186,6 @@ export interface ChatStreamState {
   /** Session task list from the latest snapshot or `todos` patch. */
   todos: TodoItemView[];
   /** Workspace root from the latest full snapshot (null for chat surface). */
-  workspaceRoot: string | null;
   /** Generated workspace summary from the latest full snapshot. */
   workspaceSummary: string;
   /**
@@ -210,8 +210,6 @@ export interface ChatStreamState {
   sessionChatMcpServers: string[];
   /** Live MCP diagnostics + chat capability catalog for the composer. */
   toolDiagnostics: ToolDiagnosticsView;
-  /** Chat working folder (display only; the native grant owner sets it). */
-  workingFolder: string | null;
   /** False in the generic chat space — memory is project-only (Swift `memoryEnabled`). */
   memoryEnabled: boolean;
   needsFreshSnapshot: boolean;
@@ -229,7 +227,7 @@ export const INITIAL_CHAT_STREAM_STATE: ChatStreamState = {
   streamingReasoning: null,
   scalars: {},
   todos: [],
-  workspaceRoot: null,
+  ...NO_CHAT_ROOTS,
   workspaceSummary: "",
   workspaceFilesRevision: 0,
   providerHealth: null,
@@ -241,7 +239,6 @@ export const INITIAL_CHAT_STREAM_STATE: ChatStreamState = {
   transcriptOlderAvailable: false,
   sessionChatMcpServers: [],
   toolDiagnostics: EMPTY_TOOL_DIAGNOSTICS,
-  workingFolder: null,
   memoryEnabled: true,
   needsFreshSnapshot: false,
   invalidatedReason: null
@@ -257,14 +254,13 @@ function readMessages(value: unknown): WireMessage[] | null {
   return out;
 }
 
-interface SnapshotRead {
+interface SnapshotRead extends ChatRoots {
   messages: WireMessage[];
   liveTurn: LiveTurnPresentation | null;
   streamingText: string | null;
   streamingReasoning: string | null;
   scalars: Scalars;
   todos: TodoItemView[];
-  workspaceRoot: string | null;
   workspaceSummary: string;
   workspaceFilesRevision: number;
   providerHealth: string | null;
@@ -277,8 +273,6 @@ interface SnapshotRead {
   /** Session composer MCP pins — a full-snapshot field, never patched. */
   sessionChatMcpServers: string[];
   toolDiagnostics: ToolDiagnosticsView;
-  /** Chat working folder (display only; the native grant owner sets it). */
-  workingFolder: string | null;
   memoryEnabled: boolean;
   runtimeInstanceId: string;
   sessionId: string | null;
@@ -317,7 +311,7 @@ function readSnapshot(data: unknown): SnapshotRead | null {
       typeof data.streamingReasoning === "string" ? data.streamingReasoning : null,
     scalars,
     todos: readTodos(data.todos),
-    workspaceRoot: typeof data.workspaceRoot === "string" ? data.workspaceRoot : null,
+    ...readChatRoots(data),
     workspaceSummary: typeof data.workspaceSummary === "string" ? data.workspaceSummary : "",
     workspaceFilesRevision: readRevision(data.workspaceFilesRevision) ?? 0,
     providerHealth: typeof data.providerHealth === "string" ? data.providerHealth : null,
@@ -329,7 +323,6 @@ function readSnapshot(data: unknown): SnapshotRead | null {
     transcriptOlderAvailable: typeof older === "boolean" ? older : null,
     sessionChatMcpServers: pins(data.sessionChatMcpServers),
     toolDiagnostics: readToolDiagnostics(data.toolDiagnostics),
-    workingFolder: typeof data.workingFolder === "string" ? data.workingFolder : null,
     memoryEnabled: data.memoryEnabled !== false,
     runtimeInstanceId: data.runtimeInstanceId,
     sessionId: typeof data.sessionId === "string" && data.sessionId ? data.sessionId : null
@@ -401,7 +394,7 @@ function applySnapshot(
     streamingReasoning: snapshot.streamingReasoning,
     scalars: snapshot.scalars,
     todos: snapshot.todos,
-    workspaceRoot: snapshot.workspaceRoot,
+    ...chatRootsOf(snapshot),
     workspaceSummary: snapshot.workspaceSummary,
     workspaceFilesRevision: snapshot.workspaceFilesRevision,
     providerHealth: snapshot.providerHealth,
@@ -413,7 +406,6 @@ function applySnapshot(
     transcriptOlderAvailable: olderAvailable && !exhausted,
     sessionChatMcpServers: snapshot.sessionChatMcpServers,
     toolDiagnostics: snapshot.toolDiagnostics,
-    workingFolder: snapshot.workingFolder,
     memoryEnabled: snapshot.memoryEnabled,
     needsFreshSnapshot: false,
     invalidatedReason: null

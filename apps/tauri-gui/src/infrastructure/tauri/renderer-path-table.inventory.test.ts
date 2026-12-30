@@ -51,13 +51,14 @@ const REVIEWED_EXCEPTIONS: ReadonlySet<string> = new Set([
   "writeWorkspaceFile.path",
   "workspaceFileOperation.path",
   "workspaceFileOperation.newPath",
-  // An enum (`workspace` | `working-folder`), never a location: the runtime resolves the
-  // chat's own working-folder grant.
+  // An enum (`workspace` | `working-copy` | `working-folder`), never a location: the runtime
+  // resolves the chat's own copy of the project and its working-folder grant.
   "listWorkspaceFiles.root",
   "readWorkspaceFile.root",
   "searchWorkspaceFiles.root",
   "searchWorkspaceText.root",
   "workspaceFileOperation.root",
+  "writeWorkspaceFile.root",
   // An enum (`workspace` | `workingFolder`), never a location: the runtime resolves the repository
   // from the chat's own scope.
   "loadWorkspaceGitChanges.folder",
