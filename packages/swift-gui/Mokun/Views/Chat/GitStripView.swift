@@ -28,8 +28,8 @@ struct ComposerGitStrip: View {
                 )
             }
             .padding(.bottom, 6)
-            // The card holds files of the folder it was opened in.
-            .onChange(of: apiService.scope?.workspaceRoot) { store.closeCommit() }
+            // The card holds the files and the draft of the chat it was opened in.
+            .onChange(of: [apiService.scope?.workspaceRoot, apiService.displayedSessionId]) { store.closeCommit() }
         }
     }
 
