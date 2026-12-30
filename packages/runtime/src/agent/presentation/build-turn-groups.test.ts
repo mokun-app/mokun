@@ -310,13 +310,20 @@ describe("buildTurnGroups headline", () => {
     expect(buildTurnGroups(steps)[0]!.headline).toBeUndefined();
   });
 
-  it("uses the last described step once the group is done", () => {
-    const steps = [
-      described("a", "Checking the lockfile"),
-      described("b", "Running the type check"),
-      tool("c", "workspace_read", { phrases: catalogTitle })
-    ];
+  it("keeps the words for a lone step once it is done", () => {
+    const steps = [thought("t"), described("a", "Running the type check")];
     expect(buildTurnGroups(steps)[0]!.headline).toEqual(textPhrase("Running the type check"));
+  });
+
+  it("lets no single call name several finished ones: the activity does", () => {
+    const steps = [
+      tool("a", "workspace_replace", { phrases: catalogTitle, targetPath: "src/tides.ts" }),
+      tool("b", "workspace_replace", { phrases: catalogTitle, targetPath: "src/berths.ts" }),
+      described("c", "Re-run the tests after the rename")
+    ];
+    const group = buildTurnGroups(steps)[0]!;
+    expect(group.headline).toBeUndefined();
+    expect(group.chips.map((entry) => entry.text)).toEqual(["Edited 2 files", "1 command"]);
   });
 
   it("has no headline when no step is described", () => {

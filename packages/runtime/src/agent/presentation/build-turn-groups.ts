@@ -247,11 +247,15 @@ function inFlight(step: TurnStepSnapshot): boolean {
   return step.phase === "running" || step.phase === "pending";
 }
 
-/** The running described step's title; once nothing runs, the last described step's. */
+/**
+ * The running described step's title. Once nothing runs, only a lone step's: the words for one of
+ * several calls would stand for all of them, where the activity chips say what was done.
+ */
 function groupHeadline(steps: readonly TurnStepSnapshot[]): DisplayPhrase | undefined {
   const tools = steps.filter((step) => step.kind === "tool");
   const running = tools.filter(inFlight);
-  const source = running.length > 0 ? running.findLast(isDescribed) : tools.findLast(isDescribed);
+  const named = running.length > 0 || tools.length > 1 ? running : tools;
+  const source = named.findLast(isDescribed);
   if (!source) return undefined;
   return source.phrases?.title ?? textPhrase(source.title);
 }

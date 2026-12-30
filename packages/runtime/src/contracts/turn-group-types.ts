@@ -20,7 +20,7 @@ export interface TurnGroup {
   stepIds: string[];
   /** Two or more tool steps: the group folds under its header; fewer stay plain rows. */
   collapses: boolean;
-  /** The model's own description of the step now running, else of the last step done; absent when no step is described. */
+  /** The model's own description of the step now running, else of the group's only step; absent once several are done and when it is not described: the chips say it then. */
   headline?: DisplayPhrase;
   /** Base-language rendering of `headline`. */
   headlineText?: string;

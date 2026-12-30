@@ -114,7 +114,7 @@ public struct TurnGroup: Codable, Hashable, Sendable, Identifiable {
     public let stepIds: [String]
     /// Two or more tool steps. Every group draws one header line; this only says whether it counts tools.
     public let collapses: Bool
-    /// The model's own description of the step now running, else of the last one done.
+    /// The model's own description of the step now running, else of the group's only step.
     public let headlineText: String?
     public let chips: [Chip]
     public let runs: [Run]?
