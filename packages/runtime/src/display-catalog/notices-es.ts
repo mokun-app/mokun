@@ -161,6 +161,10 @@ export const NOTICES_ES: NoticeCatalog = {
       `Chat ${p.session} restaurado (${p.messages} ${plural(p.messages, "mensaje", "mensajes")}).`
     );
   },
+  chat_forked: (a) =>
+    a.fromWorktree === true
+      ? "Bifurcado de un chat con su propio worktree. Este trabaja en la carpeta del proyecto."
+      : "Bifurcado de otro chat. Ambos trabajan en los mismos archivos.",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

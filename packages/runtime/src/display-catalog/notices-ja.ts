@@ -152,6 +152,10 @@ export const NOTICES_JA: NoticeCatalog = {
     const p = sessionParts(a);
     return p && `セッション ${p.session} を復元しました（${p.messages} 件のメッセージ）。`;
   },
+  chat_forked: (a) =>
+    a.fromWorktree === true
+      ? "専用のワークツリーで動くチャットから分岐しました。このチャットはプロジェクトフォルダで作業します。"
+      : "別のチャットから分岐しました。どちらも同じファイルで作業します。",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

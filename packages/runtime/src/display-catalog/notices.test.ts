@@ -82,6 +82,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
     "Script finished (exit code 0)\n\n```\n$ echo hi\nhi\n```"
   ],
   session_restored: [{ session: "s-123", messages: 42 }, "Session s-123 restored (42 messages)."],
+  chat_forked: [{ fromWorktree: false }, "Forked from another chat. Both work on the same files."],
   checkpoint_restored: [
     {
       filesChanged: 3,

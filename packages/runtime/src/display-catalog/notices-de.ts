@@ -154,6 +154,10 @@ export const NOTICES_DE: NoticeCatalog = {
       `Sitzung ${p.session} wiederhergestellt (${p.messages} ${p.messages === 1 ? "Nachricht" : "Nachrichten"}).`
     );
   },
+  chat_forked: (a) =>
+    a.fromWorktree === true
+      ? "Von einem Chat mit eigenem Worktree abgezweigt. Dieser hier arbeitet im Projektordner."
+      : "Von einem anderen Chat abgezweigt. Beide arbeiten an denselben Dateien.",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

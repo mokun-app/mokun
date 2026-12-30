@@ -166,6 +166,10 @@ export const NOTICES_FR: NoticeCatalog = {
       `Session ${p.session} restaurée (${p.messages} ${plural(p.messages, "message", "messages")}).`
     );
   },
+  chat_forked: (a) =>
+    a.fromWorktree === true
+      ? "Branche créée à partir d’une conversation dans son propre worktree. Celle-ci travaille dans le dossier du projet."
+      : "Branche créée à partir d’une autre conversation. Les deux travaillent sur les mêmes fichiers.",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

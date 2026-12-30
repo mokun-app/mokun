@@ -98,6 +98,8 @@ export type NoticeArgsByKind = {
     replacedMessages?: number;
   };
   session_restored: { session: string; messages: number };
+  /** First line of a forked code chat; `fromWorktree`: the chat it came from works in a worktree. */
+  chat_forked: { fromWorktree: boolean };
   /** `@name` / "Run now" started an agent run in its own chat; shown in the chat it was started from. */
   agent_started: { title: string; sessionId: string };
   /** A request this chat sent to another chat ended without a reply; `reason` is a `RunOutcome` or `ended`. */

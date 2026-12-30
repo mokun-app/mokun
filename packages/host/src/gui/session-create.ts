@@ -13,6 +13,7 @@ import { appDefaultPickOf, projectOf } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { isScopeBusy } from "./session-scope.js";
 import { focusSessionScope, windowChat, type ShownChat } from "./session-focus.js";
+import { boundWorktreeOf } from "./session-worktree-wiring.js";
 import { loadSessionMigrating, saveSessionScope } from "./session-persist.js";
 
 /**
@@ -134,5 +135,12 @@ export function forkSession(
     workspace
   );
   chat.switchTo(newId);
+  // A chat without a code folder has no files to share.
+  const fork = ctx.isChatMode ? undefined : ctx.sessionHost.get(newId);
+  if (fork) {
+    const fromWorktree = typeof boundWorktreeOf(ctx, sourceId) === "object";
+    fork.store.applyNotice("chat_forked", { fromWorktree });
+    saveSessionScope(ctx, fork);
+  }
   return { sessionId: newId };
 }

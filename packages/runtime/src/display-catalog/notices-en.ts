@@ -143,6 +143,10 @@ export const NOTICES_EN: NoticeCatalog = {
     const p = sessionParts(a);
     return p && `Session ${p.session} restored (${p.messages} messages).`;
   },
+  chat_forked: (a) =>
+    a.fromWorktree === true
+      ? "Forked from a chat in its own worktree. This one works in the project folder."
+      : "Forked from another chat. Both work on the same files.",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

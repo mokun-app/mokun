@@ -131,6 +131,10 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     const p = sessionParts(a);
     return p && `会话 ${p.session} 已恢复（${p.messages} 条消息）。`;
   },
+  chat_forked: (a) =>
+    a.fromWorktree === true
+      ? "从使用独立工作树的聊天分叉而来。此聊天在项目文件夹中工作。"
+      : "从另一个聊天分叉而来。两个聊天处理相同的文件。",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

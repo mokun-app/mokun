@@ -156,4 +156,12 @@ describe("the approval mode belongs to the chat", { timeout: 60_000 }, () => {
     const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
     expect(modeOf(ctx.sessionHost.get(sessionId)!)).toBe("plan");
   });
+
+  it("tells a fork that both chats work on the same files, and stores it", () => {
+    const { ctx, scope } = savedChat();
+    const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
+    const last = loadSession(sessionId)?.messages.at(-1);
+    expect(last).toMatchObject({ noticeKind: "chat_forked", noticeArgs: { fromWorktree: false } });
+    expect(shown(scope)).toEqual(["one", "answer one"]);
+  });
 });
