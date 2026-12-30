@@ -200,54 +200,57 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         all.filter { $0.isAvailable(on: mode) }
     }
 
-    /// Section order of the palette; categories outside it follow, alphabetically.
+    /// Section order of the palette; categories outside it share one last section.
     static let categoryOrder = ["Skill", "Create", "Analyze", "Code"]
 
-    /// Stable regroup by section, so the list index the keyboard moves along is the row order on screen.
-    static func groupedForDisplay(_ commands: [ComposerSlashCommand]) -> [ComposerSlashCommand] {
-        func rank(_ command: ComposerSlashCommand) -> Int {
-            categoryOrder.firstIndex { $0.caseInsensitiveCompare(command.category) == .orderedSame } ?? categoryOrder.count
-        }
-        return commands.enumerated()
-            .sorted { lhs, rhs in
-                let (l, r) = (rank(lhs.element), rank(rhs.element))
-                if l != r { return l < r }
-                if l == categoryOrder.count, lhs.element.category != rhs.element.category {
-                    return lhs.element.category < rhs.element.category
-                }
-                return lhs.offset < rhs.offset
-            }
-            .map(\.element)
+    private var sectionIndex: Int {
+        Self.categoryOrder.firstIndex { $0.caseInsensitiveCompare(category) == .orderedSame } ?? Self.categoryOrder.count
     }
 
+    /// The commands matching `query` in the order on screen, so the keyboard's index is the row's. The section
+    /// with the closest match leads: a typed name is never behind one that only mentions it.
     static func filtered(_ commands: [ComposerSlashCommand], by query: String) -> [ComposerSlashCommand] {
-        groupedForDisplay(ranked(commands, by: query))
+        let matches = ranked(commands, by: query)
+        let closest = Dictionary(matches.map { ($0.command.sectionIndex, $0.rank) }, uniquingKeysWith: min)
+        let sections = closest.sorted { ($0.value, $0.key) < ($1.value, $1.key) }.map(\.key)
+        return sections.flatMap { section in matches.map(\.command).filter { $0.sectionIndex == section } }
     }
 
-    private static func ranked(_ commands: [ComposerSlashCommand], by query: String) -> [ComposerSlashCommand] {
+    /// The palette's sections, from a list `filtered` ordered; a nil category is the shared last section.
+    static func sections(of commands: [ComposerSlashCommand]) -> [(category: String?, commands: [ComposerSlashCommand])] {
+        var sections: [(category: String?, commands: [ComposerSlashCommand])] = []
+        for command in commands {
+            let index = command.sectionIndex
+            let category = categoryOrder.indices.contains(index) ? categoryOrder[index] : nil
+            if let last = sections.indices.last, sections[last].category == category {
+                sections[last].commands.append(command)
+            } else {
+                sections.append((category, [command]))
+            }
+        }
+        return sections
+    }
+
+    private static func ranked(_ commands: [ComposerSlashCommand], by query: String) -> [(rank: Int, command: ComposerSlashCommand)] {
         let sorted = commands.sorted { lhs, rhs in
-            let lhsSkill = lhs.category.caseInsensitiveCompare("Skill") == .orderedSame
-            let rhsSkill = rhs.category.caseInsensitiveCompare("Skill") == .orderedSame
-            if lhsSkill != rhsSkill { return lhsSkill && !rhsSkill }
             if lhs.category != rhs.category { return lhs.category < rhs.category }
             let byLabel = lhs.label.localizedCaseInsensitiveCompare(rhs.label)
             return byLabel == .orderedSame ? lhs.id < rhs.id : byLabel == .orderedAscending
         }
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !q.isEmpty else { return sorted }
+        guard !q.isEmpty else { return sorted.map { (0, $0) } }
         return sorted
-            .compactMap { command -> (Int, ComposerSlashCommand)? in
-                let haystack = "\(command.id) \(command.label) \(command.category) \(command.detail)".lowercased()
-                if command.id.hasPrefix(q) { return (0, command) }
-                if command.label.lowercased().hasPrefix(q) { return (1, command) }
-                if haystack.contains(q) { return (2, command) }
-                return nil
-            }
-            .sorted { lhs, rhs in
-                if lhs.0 != rhs.0 { return lhs.0 < rhs.0 }
-                return lhs.1.id < rhs.1.id
-            }
-            .map(\.1)
+            .compactMap { command in command.matchRank(q).map { (rank: $0, command: command) } }
+            .sorted { ($0.rank, $0.command.id) < ($1.rank, $1.command.id) }
+    }
+
+    /// How closely the command matches the lowercased query, 0 the closest; nil when it does not.
+    private func matchRank(_ query: String) -> Int? {
+        let name = id.lowercased()
+        if name == query { return 0 }
+        if name.hasPrefix(query) { return 1 }
+        if label.lowercased().hasPrefix(query) { return 2 }
+        return "\(id) \(label) \(category) \(detail)".lowercased().contains(query) ? 3 : nil
     }
 
     static func leadingCommand(in text: String, commands: [ComposerSlashCommand] = all) -> ComposerSlashCommand? {

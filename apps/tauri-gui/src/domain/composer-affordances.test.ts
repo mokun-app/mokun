@@ -53,14 +53,15 @@ describe("composer affordances", () => {
     expect(middleTruncate("short", MODEL_PILL_MAX_CHARS)).toBe("short");
   });
 
-  it("groups palette commands in Swift category order with Other last", () => {
+  it("groups palette commands in the order they come, unknown categories under Other", () => {
     const groups = groupComposerCommands([
       { id: "review", category: "Code" },
+      { id: "archify", category: "Skill" },
       { id: "compact", category: "Session" },
-      { id: "dashboard", category: "Create" },
-      { id: "archify", category: "Skill" }
+      { id: "other", category: "Misc" }
     ]);
-    expect(groups.map((group) => group.title)).toEqual(["Skill", "Create", "Code", "Other"]);
+    expect(groups.map((group) => group.title)).toEqual(["Code", "Skill", "Other"]);
+    expect(groups[2]?.items).toHaveLength(2);
   });
 
   it("draws the runtime's icon key, the agent rows and the generic glyph otherwise", () => {

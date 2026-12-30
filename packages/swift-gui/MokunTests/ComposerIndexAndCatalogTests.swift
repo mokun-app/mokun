@@ -76,7 +76,23 @@ final class ComposerIndexAndCatalogTests: XCTestCase {
         let searched = ComposerSlashCommand.filtered(commands, by: "s")
 
         XCTAssertEqual(empty.map(\.category), ["Skill", "Create", "Analyze", "Code", "Misc"])
-        XCTAssertEqual(searched.map(\.category), ComposerSlashCommand.groupedForDisplay(searched).map(\.category))
+        XCTAssertEqual(ComposerSlashCommand.sections(of: empty).map(\.category), ["Skill", "Create", "Analyze", "Code", nil])
+        XCTAssertEqual(searched.first?.id, "scan", "a name that starts with the query leads")
+    }
+
+    func testATypedCommandLeadsASkillThatOnlyMentionsTheWord() {
+        let commands = [
+            ComposerSlashCommand(id: "poster", label: "poster", category: "Skill", detail: "Not for a commit message."),
+            ComposerSlashCommand(id: "commit-notes", label: "commit-notes", category: "Skill", detail: ""),
+            ComposerSlashCommand(id: "compact", label: "Compact", category: "Session", detail: ""),
+            ComposerSlashCommand(id: "commit", label: "Commit", category: "Code", detail: "")
+        ]
+
+        let typed = ComposerSlashCommand.filtered(commands, by: "commit")
+
+        XCTAssertEqual(typed.map(\.id), ["commit", "commit-notes", "poster"])
+        XCTAssertEqual(ComposerSlashCommand.sections(of: typed).map(\.category), ["Code", "Skill"])
+        XCTAssertEqual(ComposerSlashCommand.filtered(commands, by: "co").map(\.id), ["commit-notes", "poster", "commit", "compact"])
     }
 
     func testDraftStaysWithItsChatAcrossSwitches() {

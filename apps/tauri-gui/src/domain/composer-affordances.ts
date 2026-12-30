@@ -6,7 +6,7 @@
  * inline. Presentation only: the runtime owns every decision behind them.
  */
 
-import type { ComposerSurface } from "./composer-commands.js";
+import { COMMAND_SECTIONS, commandSection, type ComposerSurface } from "./composer-commands.js";
 import { uiText } from "../i18n/ui-text.js";
 
 /**
@@ -159,20 +159,20 @@ function commandCategoryTitle(category: string): string {
   }
 }
 
-/** Swift `ComposerCommandPalette.categoryOrder` grouping (+ trailing "Other"). */
+/** The palette's sections, in the order their first command comes (`filterComposerCommands`). */
 export function groupComposerCommands<T extends { category: string }>(
   items: readonly T[]
 ): Array<{ title: string; items: T[] }> {
-  const order = ["Skill", "Create", "Analyze", "Code", "Agent"];
-  const groups: Array<{ title: string; items: T[] }> = [];
-  const known = new Set<T>();
-  for (const category of order) {
-    const matches = items.filter((item) => item.category.toLowerCase() === category.toLowerCase());
-    if (matches.length === 0) continue;
-    for (const match of matches) known.add(match);
-    groups.push({ title: commandCategoryTitle(category), items: matches });
+  const groups = new Map<number, { title: string; items: T[] }>();
+  for (const item of items) {
+    const section = commandSection(item.category);
+    const group = groups.get(section);
+    if (group) group.items.push(item);
+    else {
+      const known = COMMAND_SECTIONS[section];
+      const title = known ? commandCategoryTitle(known) : uiText("app.domain.commands.other");
+      groups.set(section, { title, items: [item] });
+    }
   }
-  const other = items.filter((item) => !known.has(item));
-  if (other.length > 0) groups.push({ title: uiText("app.domain.commands.other"), items: other });
-  return groups;
+  return [...groups.values()];
 }

@@ -45,6 +45,26 @@ describe("composer-commands", () => {
     expect(filterComposerCommands(commands, "review", "chat")).toHaveLength(0);
   });
 
+  it("puts a typed command before a skill that only mentions the word", () => {
+    const command = (id: string, category: string, detail = "") => ({
+      id,
+      label: id,
+      category,
+      detail
+    });
+    const list = [
+      command("poster", "Skill", "Not for a commit message."),
+      command("commit-notes", "Skill"),
+      command("compact", "Session"),
+      command("commit", "Code")
+    ];
+    const ids = (query: string) =>
+      filterComposerCommands(list, query, "code").map((entry) => entry.id);
+    expect(ids("commit")).toEqual(["commit", "commit-notes", "poster"]);
+    expect(ids("co")).toEqual(["commit-notes", "poster", "commit", "compact"]);
+    expect(ids("")).toEqual(["commit-notes", "poster", "commit", "compact"]);
+  });
+
   it("extracts the slash query only while typing a bare command", () => {
     expect(slashQuery("/rev")).toBe("rev");
     expect(slashQuery("/review this")).toBeNull();

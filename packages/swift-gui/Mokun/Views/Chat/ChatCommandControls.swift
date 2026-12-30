@@ -6,7 +6,6 @@ struct ComposerCommandPalette: View {
     let selectedIndex: Int
     let onSelect: (ComposerSlashCommand) -> Void
 
-    private var categoryOrder: [String] { ComposerSlashCommand.categoryOrder }
     private let maxVisibleRows = 8
     private let rowHeight: CGFloat = 44
 
@@ -21,16 +20,8 @@ struct ComposerCommandPalette: View {
         }
     }
 
-    private var grouped: [(String, [ComposerSlashCommand])] {
-        categoryOrder.compactMap { category in
-            let commands = suggestions.filter { $0.category.caseInsensitiveCompare(category) == .orderedSame }
-            return commands.isEmpty ? nil : (category, commands)
-        }
-    }
-
-    private var uncategorized: [ComposerSlashCommand] {
-        let known = Set(grouped.flatMap(\.1))
-        return suggestions.filter { !known.contains($0) }
+    private var sections: [(category: String?, commands: [ComposerSlashCommand])] {
+        ComposerSlashCommand.sections(of: suggestions)
     }
 
     private func absoluteIndex(for command: ComposerSlashCommand) -> Int {
@@ -39,8 +30,7 @@ struct ComposerCommandPalette: View {
 
     private var scrollHeight: CGFloat {
         let visibleRows = min(suggestions.count, maxVisibleRows)
-        let categoryHeaders = grouped.count + (uncategorized.isEmpty ? 0 : 1)
-        return CGFloat(visibleRows) * rowHeight + CGFloat(categoryHeaders) * 18 + 8
+        return CGFloat(visibleRows) * rowHeight + CGFloat(sections.count) * 18 + 8
     }
 
     var body: some View {
@@ -62,11 +52,8 @@ struct ComposerCommandPalette: View {
             ScrollViewReader { proxy in
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(alignment: .leading, spacing: 8) {
-                        ForEach(grouped, id: \.0) { category, commands in
-                            commandSection(title: Self.categoryTitle(category), commands: commands)
-                        }
-                        if !uncategorized.isEmpty {
-                            commandSection(title: String(localized: "Other"), commands: uncategorized)
+                        ForEach(sections, id: \.category) { category, commands in
+                            commandSection(title: category.map(Self.categoryTitle) ?? String(localized: "Other"), commands: commands)
                         }
                     }
                     .padding(.vertical, 2)
