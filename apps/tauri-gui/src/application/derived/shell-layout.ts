@@ -23,7 +23,7 @@
 export type InspectorMode = "shown" | "hidden" | "auto";
 export type ShellSurface = "chat" | "code";
 export type SidebarMode = "auto" | "hidden";
-export type ShellCompanion = "none" | "canvas" | "editor" | "browser";
+export type ShellCompanion = "none" | "canvas" | "editor" | "browser" | "changes";
 export type ShellCompanionFocus = "companion" | "chat";
 export type ShellCompanionPresentation = "none" | "split" | "exclusive";
 
@@ -113,6 +113,8 @@ export const SHELL_METRICS = {
   editorDefaultWidth: 520,
   browserMinWidth: 420,
   browserDefaultWidth: 560,
+  changesMinWidth: 420,
+  changesDefaultWidth: 560,
   resizeHandleHitWidth: 8,
   titlebarHeight: 56,
   terminalMaxHeightRatio: 0.3,
@@ -137,12 +139,13 @@ export function clampInspectorWidth(width: number | undefined): number {
 export function companionMinWidth(companion: ShellCompanion): number {
   if (companion === "editor") return SHELL_METRICS.editorMinWidth;
   if (companion === "browser") return SHELL_METRICS.browserMinWidth;
+  if (companion === "changes") return SHELL_METRICS.changesMinWidth;
   return SHELL_METRICS.canvasMinWidth;
 }
 
 /**
- * Canvas and browser replace an auto inspector (it would only repeat what
- * they show) and, in the chat surface, a forced one too; the editor keeps it
+ * Canvas, browser and changes replace an auto inspector (it would only repeat
+ * what they show) and, in the chat surface, a forced one too; the editor keeps it
  * as its file navigator.
  */
 export function companionRetiresInspector(
@@ -150,13 +153,14 @@ export function companionRetiresInspector(
   inspectorMode: InspectorMode,
   surface: ShellSurface
 ): boolean {
-  if (companion !== "canvas" && companion !== "browser") return false;
+  if (companion === "none" || companion === "editor") return false;
   return inspectorMode === "auto" || surface === "chat";
 }
 
 export function companionDefaultWidth(companion: ShellCompanion): number {
   if (companion === "editor") return SHELL_METRICS.editorDefaultWidth;
   if (companion === "browser") return SHELL_METRICS.browserDefaultWidth;
+  if (companion === "changes") return SHELL_METRICS.changesDefaultWidth;
   return SHELL_METRICS.canvasDefaultWidth;
 }
 

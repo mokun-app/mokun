@@ -241,12 +241,6 @@ private final class FakeQueueClient: MokunAPIClient {
     private(set) var cleared: [String?] = []
     private(set) var updated: [(String?, String)] = []
 
-    func sendMessage(
-        _ text: String, attachments: [String]?, commandHint: ComposerCommandHint?,
-        chatMcpServers: [String]?, goal: Bool, sessionId: String?
-    ) async throws -> MokunAPIService.SendMessageResult {
-        MokunAPIService.SendMessageResult(success: true, queued: false)
-    }
     func cancelGeneration() async throws -> Bool { true }
     func regenerateResponse(userMessageId: String, assistantMessageId: String) async throws -> Bool { true }
     func editUserMessage(

@@ -42,8 +42,26 @@ extension MokunAPIService {
         )
     }
 
+    /// Puts an undone file back to what the undo replaced.
+    func redoCheckpointFile(
+        runId: String, path: String, onChanged: ChangedFilesAnswer? = nil
+    ) async -> CheckpointRestoreOutcome {
+        await restore(
+            method: "revertCheckpointFile",
+            params: ["runId": runId, "path": path, "redo": true],
+            onChanged: onChanged,
+            fallback: String(localized: "The change could not be redone.")
+        )
+    }
+
+    /// The files of a run that are undone and can be put back; nil when the runtime did not say.
+    func undoneCheckpointFiles(runId: String) async -> [String]? {
+        let raw = try? await performActionRaw(method: "undoneCheckpointFiles", params: ["runId": runId])
+        return (raw as? [String: Any])?["paths"] as? [String]
+    }
+
     private func restore(
-        method: String, params: [String: String], onChanged: ChangedFilesAnswer?, fallback: String
+        method: String, params: [String: Any], onChanged: ChangedFilesAnswer?, fallback: String
     ) async -> CheckpointRestoreOutcome {
         var params = params
         params["onChanged"] = onChanged?.rawValue

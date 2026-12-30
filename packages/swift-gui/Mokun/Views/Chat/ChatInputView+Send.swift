@@ -138,6 +138,7 @@ extension ChatInputView {
             ? Array(viewModel.chatMcpServers).sorted()
             : nil
         viewModel.rememberComposerMcpPins(for: apiService.displayedSessionId)
+        let comments = isDirect || changeComments.isEmpty ? [] : changes?.takeComments(in: sessionId) ?? []
 
         if !isDirect {
             withAnimation(MokunMotion.send) {
@@ -151,8 +152,8 @@ extension ChatInputView {
         viewModel.attachError = nil
 
         // Don't optimistically mutate when queueing a follow-up or editing mid-thread —
-        // the runtime owns those transcript rewrites.
-        if !willQueue, editingId == nil, apiService.currentState != nil {
+        // the runtime owns those transcript rewrites, and writes the comments into the message.
+        if !willQueue, editingId == nil, comments.isEmpty, apiService.currentState != nil {
             viewModel.applyOptimisticUserMessage(draft, to: apiService)
         }
         refreshComposerPlaceholder()
@@ -175,9 +176,11 @@ extension ChatInputView {
                         attachments: draft.attachmentsForRequest,
                         commandHint: draft.commandHint,
                         chatMcpServers: mcpServers,
+                        comments: comments,
                         sessionId: sessionId
                     )
                 }
+                if !result.success { changes?.giveBack(comments, to: sessionId) }
                 if !result.success, let remedy = result.remedy {
                     // No model or provider: the draft stays and the place that fixes it opens, no error.
                     await MainActor.run {
@@ -219,6 +222,7 @@ extension ChatInputView {
                         showSendError(message, sessionId: sessionId)
                         return
                     }
+                    changes?.giveBack(comments, to: sessionId)
                     let message = String(localized: "Failed to send — \(error.localizedDescription)")
                     toastIfElsewhere(message, sessionId: sessionId)
                     if isDirect {

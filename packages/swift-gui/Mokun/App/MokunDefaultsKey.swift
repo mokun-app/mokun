@@ -28,6 +28,7 @@ enum MokunDefaultsKey {
     static let chatCanvasSplitWidth = "chatCanvasSplitWidth"
     static let workspaceEditorSplitWidth = "workspaceEditorSplitWidth"
     static let browserSplitWidth = "browserSplitWidth"
+    static let changesSplitWidth = "changesSplitWidth"
     static let bottomTerminalVisible = "bottomTerminalVisible"
     static let terminalPanelHeight = "terminalPanelHeight"
     static let inspectorMode = "inspectorMode"
@@ -117,6 +118,7 @@ enum MokunDefaultsKey {
         static let chatCanvasSplitWidth = Double(ShellCompanion.canvas.standardWidth)
         static let workspaceEditorSplitWidth = Double(ShellCompanion.editor.standardWidth)
         static let browserSplitWidth = Double(ShellCompanion.browser.standardWidth)
+        static let changesSplitWidth = Double(ShellCompanion.changes.standardWidth)
         static let bottomTerminalVisible = false
         static let terminalPanelHeight: Double = 240
         static let designNotesVisible = true

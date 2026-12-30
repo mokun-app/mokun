@@ -92,6 +92,7 @@
 		ABC1234567890 /* App/MokunApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567891 /* App/MokunApp.swift */; };
 		ABC1234567892 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567893 /* ContentView.swift */; };
 		W4SLOTB00011 /* ContentView+Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = W4SLOTF00011 /* ContentView+Inspector.swift */; };
+		B26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift */; };
 		CVMCPTB00001 /* ContentView+McpTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = CVMCPTF00001 /* ContentView+McpTrust.swift */; };
 		ABC1234567894 /* Models/MokunModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567895 /* Models/MokunModels.swift */; };
 		ABC1234567896 /* Services/MokunAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567897 /* Services/MokunAPIService.swift */; };
@@ -171,6 +172,7 @@
 		ANETPOL00001 /* ArtifactNetworkPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANETPOL00002 /* ArtifactNetworkPolicy.swift */; };
 		ANETPOLT1 /* ArtifactNetworkPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANETPOLT2 /* ArtifactNetworkPolicyTests.swift */; };
 		APIACTIONS001 /* Services/MokunAPIService+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIACTIONS011 /* Services/MokunAPIService+Actions.swift */; };
+		B66BBD9AE5E90D118F6F5D3E /* Services/MokunAPIService+Send.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66BBD9AE5E90D118F6F5D3E /* Services/MokunAPIService+Send.swift */; };
 		APIATTACH0001 /* Services/MokunAPIService+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIATTACH0011 /* Services/MokunAPIService+Attachments.swift */; };
 		APIBACKUP0001 /* Services/MokunAPIService+Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIBACKUP0011 /* Services/MokunAPIService+Backup.swift */; };
 		APIDIAGN0001 /* Services/MokunAPIService+Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIDIAGN0011 /* Services/MokunAPIService+Diagnostics.swift */; };
@@ -1035,6 +1037,7 @@
 		TESTCOMPSURF1 /* ChatComposerSurfacePickersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCOMPSURF2 /* ChatComposerSurfacePickersTests.swift */; };
 		TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */; };
 		TESTCKPTRST1 /* CheckpointRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCKPTRST2 /* CheckpointRestoreTests.swift */; };
+		B5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */; };
 		TESTDRAFT001 /* ChatInputDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDRAFT011 /* ChatInputDraftTests.swift */; };
 		TESTEDSTORE1 /* WorkspaceEditorStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */; };
 		TESTFIND01 /* TranscriptFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTFIND02 /* TranscriptFindTests.swift */; };
@@ -1129,6 +1132,8 @@
 		STEPLIST0001 /* StepDetailListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = STEPLIST0011 /* StepDetailListViews.swift */; };
 		TOOLWIDGET01 /* ToolInlineWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLWIDGET11 /* ToolInlineWidgetView.swift */; };
 		TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNFILECHG02 /* TurnFilesChangedCard.swift */; };
+		B003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift */; };
+		B8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift */; };
 		TURNPRES001 /* TurnPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNPRES011 /* TurnPresentation.swift */; };
 		TURNPREV001 /* TurnToolResultPreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNPREV011 /* TurnToolResultPreviewSupport.swift */; };
 		TURNROWPOL01 /* TurnToolRowPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNROWPOL11 /* TurnToolRowPolicy.swift */; };
@@ -1157,6 +1162,7 @@
 		63435D9FF44FCBC17A563948 /* ComposerFolderMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */; };
 		1C1C7D74151C2D184F348E71 /* ComposerProjectContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69E0D6CDFDA0CF3F10B5D1DA /* ComposerProjectContext.swift */; };
 		VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMDIFFAPPLY2 /* DiffApplyViewModel.swift */; };
+		B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */; };
 		VMMCP000001 /* MCPViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMCP000002 /* MCPViewModel.swift */; };
 		MCPBNDVM01 /* McpBundleInstallModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPBNDVM02 /* McpBundleInstallModel.swift */; };
 		VMMCPTRST1 /* McpProjectTrustViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMCPTRST2 /* McpProjectTrustViewModel.swift */; };
@@ -1384,6 +1390,7 @@
 		ABC1234567891 /* App/MokunApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunApp.swift; sourceTree = "<group>"; };
 		ABC1234567893 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		W4SLOTF00011 /* ContentView+Inspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+Inspector.swift"; sourceTree = "<group>"; };
+		F26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+Titlebar.swift"; sourceTree = "<group>"; };
 		CVMCPTF00001 /* ContentView+McpTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+McpTrust.swift"; sourceTree = "<group>"; };
 		ABC1234567895 /* Models/MokunModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/MokunModels.swift; sourceTree = "<group>"; };
 		ABC1234567897 /* Services/MokunAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/MokunAPIService.swift; sourceTree = "<group>"; };
@@ -1471,6 +1478,7 @@
 		ANETPOL00002 /* ArtifactNetworkPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactNetworkPolicy.swift; sourceTree = "<group>"; };
 		ANETPOLT2 /* ArtifactNetworkPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactNetworkPolicyTests.swift; sourceTree = "<group>"; };
 		APIACTIONS011 /* Services/MokunAPIService+Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Actions.swift"; sourceTree = "<group>"; };
+		F66BBD9AE5E90D118F6F5D3E /* Services/MokunAPIService+Send.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Send.swift"; sourceTree = "<group>"; };
 		APIATTACH0011 /* Services/MokunAPIService+Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Attachments.swift"; sourceTree = "<group>"; };
 		APIBACKUP0011 /* Services/MokunAPIService+Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Backup.swift"; sourceTree = "<group>"; };
 		APIDIAGN0011 /* Services/MokunAPIService+Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Diagnostics.swift"; sourceTree = "<group>"; };
@@ -2332,6 +2340,7 @@
 		TESTCOMPSURF2 /* ChatComposerSurfacePickersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatComposerSurfacePickersTests.swift; sourceTree = "<group>"; };
 		TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModelTests.swift; sourceTree = "<group>"; };
 		TESTCKPTRST2 /* CheckpointRestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointRestoreTests.swift; sourceTree = "<group>"; };
+		F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStoreTests.swift; sourceTree = "<group>"; };
 		TESTDRAFT011 /* ChatInputDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputDraftTests.swift; sourceTree = "<group>"; };
 		TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorStoreTests.swift; sourceTree = "<group>"; };
 		TESTFIND02 /* TranscriptFindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFindTests.swift; sourceTree = "<group>"; };
@@ -2427,6 +2436,8 @@
 		STEPLIST0011 /* StepDetailListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDetailListViews.swift; sourceTree = "<group>"; };
 		TOOLWIDGET11 /* ToolInlineWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolInlineWidgetView.swift; sourceTree = "<group>"; };
 		TURNFILECHG02 /* TurnFilesChangedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnFilesChangedCard.swift; sourceTree = "<group>"; };
+		F003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewPanel.swift; sourceTree = "<group>"; };
+		F8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeLineComments.swift; sourceTree = "<group>"; };
 		TURNPRES011 /* TurnPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPresentation.swift; sourceTree = "<group>"; };
 		TURNPREV011 /* TurnToolResultPreviewSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnToolResultPreviewSupport.swift; sourceTree = "<group>"; };
 		TURNROWPOL11 /* TurnToolRowPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnToolRowPolicy.swift; sourceTree = "<group>"; };
@@ -2455,6 +2466,7 @@
 		6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerFolderMenu.swift; sourceTree = "<group>"; };
 		69E0D6CDFDA0CF3F10B5D1DA /* ComposerProjectContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerProjectContext.swift; sourceTree = "<group>"; };
 		VMDIFFAPPLY2 /* DiffApplyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModel.swift; sourceTree = "<group>"; };
+		F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStore.swift; sourceTree = "<group>"; };
 		VMMCP000002 /* MCPViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPViewModel.swift; sourceTree = "<group>"; };
 		MCPBNDVM02 /* McpBundleInstallModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpBundleInstallModel.swift; sourceTree = "<group>"; };
 		VMMCPTRST2 /* McpProjectTrustViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpProjectTrustViewModel.swift; sourceTree = "<group>"; };
@@ -2823,6 +2835,7 @@
 				APILSP000011 /* Services/MokunAPIService+LanguageServers.swift */,
 				APISTATE0011 /* Services/MokunAPIService+State.swift */,
 				APIACTIONS011 /* Services/MokunAPIService+Actions.swift */,
+				F66BBD9AE5E90D118F6F5D3E /* Services/MokunAPIService+Send.swift */,
 				APIATTACH0011 /* Services/MokunAPIService+Attachments.swift */,
 				L2UNKSND011 /* Services/UnknownSendLedger.swift */,
 				APIONEPAGE011 /* Services/MokunAPIService+Canvas.swift */,
@@ -2973,6 +2986,7 @@
 				WELCSUP011 /* WelcomeViewSupport.swift */,
 				ABC1234567893 /* ContentView.swift */,
 				W4SLOTF00011 /* ContentView+Inspector.swift */,
+				F26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift */,
 				CVMCPTF00001 /* ContentView+McpTrust.swift */,
 				RESIZESHELL0F /* MainShellLayout.swift */,
 				SHELLCHROME0F /* ShellChrome.swift */,
@@ -3242,6 +3256,8 @@
 				FINDTHREAD04 /* TranscriptFindHighlight.swift */,
 				FINDBAR0002 /* ChatTranscriptFindBar.swift */,
 				TURNFILECHG02 /* TurnFilesChangedCard.swift */,
+				F003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift */,
+				F8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift */,
 				CHATDELIV011 /* ChatDeliverablePolicy.swift */,
 				FOLDIDXC011 /* FolderIndexConfirmationView.swift */,
 				FOLDIDXV011 /* FolderIndexViews.swift */,
@@ -3631,6 +3647,7 @@
 				TESTTURNROW2 /* TurnToolRowPolicyTests.swift */,
 				TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */,
 				TESTCKPTRST2 /* CheckpointRestoreTests.swift */,
+				F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */,
 				TESTKBCHR002 /* MokunKeyboardChromeTests.swift */,
 				TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */,
 				TESTSESSVM02 /* SessionListViewModelTests.swift */,
@@ -3972,6 +3989,7 @@
 				SKHOOKVM002 /* SettingsViewModel+SkillHooks.swift */,
 				VMBACKUPPANE002 /* SettingsViewModel+Backup.swift */,
 				VMDIFFAPPLY2 /* DiffApplyViewModel.swift */,
+				F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */,
 				VMCHATTIMELN2 /* ChatTimelineViewModel.swift */,
 				PLCMAP04 /* PlacesMapModel.swift */,
 				VMSESSIONLIST2 /* SessionListViewModel.swift */,
@@ -4472,6 +4490,7 @@
 				27E962FA2FA88D2000D538A2 /* RecentProjectsStore.swift in Sources */,
 				ABC1234567892 /* ContentView.swift in Sources */,
 				W4SLOTB00011 /* ContentView+Inspector.swift in Sources */,
+				B26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift in Sources */,
 				CVMCPTB00001 /* ContentView+McpTrust.swift in Sources */,
 				RESIZESHELL0B /* MainShellLayout.swift in Sources */,
 				SHELLCHROME0B /* ShellChrome.swift in Sources */,
@@ -4552,6 +4571,7 @@
 				APILSP000001 /* Services/MokunAPIService+LanguageServers.swift in Sources */,
 				APISTATE0001 /* Services/MokunAPIService+State.swift in Sources */,
 				APIACTIONS001 /* Services/MokunAPIService+Actions.swift in Sources */,
+				B66BBD9AE5E90D118F6F5D3E /* Services/MokunAPIService+Send.swift in Sources */,
 				APIATTACH0001 /* Services/MokunAPIService+Attachments.swift in Sources */,
 				L2UNKSND001 /* Services/UnknownSendLedger.swift in Sources */,
 				APIPANEL0001 /* Services/MokunAPIService+PanelCache.swift in Sources */,
@@ -4593,6 +4613,7 @@
 				SKHOOKVM001 /* SettingsViewModel+SkillHooks.swift in Sources */,
 				VMBACKUPPANE001 /* SettingsViewModel+Backup.swift in Sources */,
 				VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */,
+				B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */,
 				VMCHATTIMELN1 /* ChatTimelineViewModel.swift in Sources */,
 				PLCMAP03 /* PlacesMapModel.swift in Sources */,
 				VMSESSIONLIST1 /* SessionListViewModel.swift in Sources */,
@@ -4875,6 +4896,8 @@
 				FINDTHREAD03 /* TranscriptFindHighlight.swift in Sources */,
 				FINDBAR0001 /* ChatTranscriptFindBar.swift in Sources */,
 				TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */,
+				B003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift in Sources */,
+				B8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift in Sources */,
 				CHATDELIV001 /* ChatDeliverablePolicy.swift in Sources */,
 				FOLDIDXC001 /* FolderIndexConfirmationView.swift in Sources */,
 				FOLDIDXV001 /* FolderIndexViews.swift in Sources */,
@@ -5291,6 +5314,7 @@
 				TESTTURNROW1 /* TurnToolRowPolicyTests.swift in Sources */,
 				TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */,
 				TESTCKPTRST1 /* CheckpointRestoreTests.swift in Sources */,
+				B5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift in Sources */,
 				TESTKBCHR001 /* MokunKeyboardChromeTests.swift in Sources */,
 				TESTTIMELNVM1 /* ChatTimelineViewModelTests.swift in Sources */,
 				TESTSESSVM01 /* SessionListViewModelTests.swift in Sources */,

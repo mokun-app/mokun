@@ -12,6 +12,7 @@ struct ChatInputView: View {
     @Environment(GitStripStore.self) var gitStrip
     /// Element references (browser pick, Design Ask in chat) waiting for this composer.
     @Environment(ComposerReferenceInbox.self) var referenceInbox
+    @Environment(ChangesReviewStore.self) var changes: ChangesReviewStore?
     @Environment(RuntimeManager.self) var runtimeManager
     @Environment(ChatProjectStore.self) var chatProjects: ChatProjectStore?
     @Environment(AgentsBackgroundModel.self) var agentsBackground: AgentsBackgroundModel?
@@ -115,6 +116,7 @@ struct ChatInputView: View {
         return ChatInputDraftBuilder.canSend(
             inputText: viewModel.inputText,
             attachments: pendingAttachments,
+            hasComments: !changeComments.isEmpty,
             isConnected: apiService.isConnected
         )
     }
@@ -326,6 +328,9 @@ struct ChatInputView: View {
             designReference: designChatReference?.chip,
             onRemoveDesignReference: { designStore?.select.dismissChatReference() },
             onRemoveAttachment: removeAttachment,
+            comments: changeComments,
+            onShowComments: { changes?.reopen(in: apiService.displayedSessionId) },
+            onRemoveComments: { changes?.removeComments(in: apiService.displayedSessionId) },
             command: activeComposerCommand,
             onRemoveCommand: removeActiveComposerCommand,
             editingMessageId: editingMessageId,
@@ -528,20 +533,5 @@ struct ChatInputView: View {
             .onChange(of: appState.pendingComposerPrefill) { _, _ in adoptOnboardingPrefill() }
             // The runtime names the submit's topic once it has read it.
             .onChange(of: apiService.chromeState?.submitTopic) { _, _ in refreshComposerPlaceholder() }
-    }
-
-    func handleComposerAppear() {
-        showDisplayedChat()
-        viewModel.applySurfaceMode(appState.surfaceMode)
-        adoptComposerReferences()
-        adoptCodeHandoff()
-        adoptOnboardingPrefill()
-        viewModel.fileSource = apiService
-        refreshComposerCommands()
-        refreshComposerPlaceholder()
-        loadThinkingMode()
-        applySessionPinsFromRuntime()
-        loadChatMcpServers()
-        loadComposerSkills()
     }
 }

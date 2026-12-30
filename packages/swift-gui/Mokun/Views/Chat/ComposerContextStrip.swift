@@ -34,6 +34,10 @@ struct ComposerContextStrip: View {
     var designReference: AttachmentReference? = nil
     var onRemoveDesignReference: () -> Void = {}
     let onRemoveAttachment: (PendingAttachment) -> Void
+    /// The comments on changed lines that go out with the message (`ChangesReviewStore`).
+    var comments: [ChangeComment] = []
+    var onShowComments: () -> Void = {}
+    var onRemoveComments: () -> Void = {}
 
     let command: ComposerSlashCommand?
     let onRemoveCommand: (ComposerSlashCommand) -> Void
@@ -47,7 +51,7 @@ struct ComposerContextStrip: View {
     private var showsMcp: Bool { showsSkillsAndMcp && !pinnedMcp.isEmpty }
 
     var hasContent: Bool {
-        accessory != nil || project != nil || folder != nil || showsSkills || showsMcp || !attachments.isEmpty || designReference != nil || command != nil || editingMessageId != nil
+        accessory != nil || project != nil || folder != nil || showsSkills || showsMcp || !attachments.isEmpty || designReference != nil || !comments.isEmpty || command != nil || editingMessageId != nil
     }
 
     var body: some View {
@@ -101,6 +105,9 @@ struct ComposerContextStrip: View {
                 }
                 if let designReference {
                     ReferenceChip(reference: designReference, onRemove: onRemoveDesignReference, height: MokunControlSize.compactIcon)
+                }
+                if !comments.isEmpty {
+                    ChangeCommentsChip(comments: comments, onShow: onShowComments, onRemove: onRemoveComments)
                 }
                 if let command {
                     ComposerCommandChip(command: command) { onRemoveCommand(command) }

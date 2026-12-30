@@ -178,4 +178,10 @@ final class ChatInputDraftTests: XCTestCase {
         attachment.ipcId = ipcId
         return attachment
     }
+
+    func testCommentsAloneAreAMessage() {
+        XCTAssertTrue(ChatInputDraftBuilder.canSend(inputText: " ", attachments: [], hasComments: true, isConnected: true))
+        XCTAssertFalse(ChatInputDraftBuilder.canSend(inputText: " ", attachments: [], isConnected: true))
+        XCTAssertFalse(ChatInputDraftBuilder.canSend(inputText: "", attachments: [], hasComments: true, isConnected: false))
+    }
 }

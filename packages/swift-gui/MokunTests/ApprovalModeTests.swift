@@ -111,13 +111,6 @@ private final class FakeApprovalClient: MokunAPIClient {
     private(set) var calls: [String] = []
     private(set) var modeSessionIds: [String?] = []
 
-    func sendMessage(
-        _ text: String, attachments: [String]?, commandHint: ComposerCommandHint?,
-        chatMcpServers: [String]?, goal: Bool, sessionId: String?
-    ) async throws -> MokunAPIService.SendMessageResult {
-        calls.append("send:\(text)")
-        return MokunAPIService.SendMessageResult(success: true, queued: false)
-    }
     func cancelGeneration() async throws -> Bool { true }
     func regenerateResponse(userMessageId: String, assistantMessageId: String) async throws -> Bool { true }
     func editUserMessage(

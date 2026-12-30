@@ -5,6 +5,21 @@
 import SwiftUI
 
 extension ChatInputView {
+    func handleComposerAppear() {
+        showDisplayedChat()
+        viewModel.applySurfaceMode(appState.surfaceMode)
+        adoptComposerReferences()
+        adoptCodeHandoff()
+        adoptOnboardingPrefill()
+        viewModel.fileSource = apiService
+        refreshComposerCommands()
+        refreshComposerPlaceholder()
+        loadThinkingMode()
+        applySessionPinsFromRuntime()
+        loadChatMcpServers()
+        loadComposerSkills()
+    }
+
     func applyChatInputNotifications<V: View>(_ view: V) -> some View {
         view
             .onReceive(NotificationCenter.default.publisher(for: .mokunStopGeneration)) { _ in

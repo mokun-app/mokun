@@ -62,13 +62,16 @@ extension ShellCompanion {
     /// the slot (in the browser's place — the Design tab has no browser): the
     /// Canvas may open in front of it and closing it returns to the preview,
     /// never to a chat-only layout. Elsewhere the browser, then the Canvas,
-    /// then the code editor.
+    /// then the code editor. A turn's changes stand in front of all of them
+    /// while they are open, and closing them returns to what was there.
     static func resolve(
+        changesOpen: Bool = false,
         designPreviewOpen: Bool,
         browserOpen: Bool,
         canvasVisible: Bool,
         editorVisible: Bool
     ) -> ShellCompanion {
+        if changesOpen { return .changes }
         if designPreviewOpen { return canvasVisible ? .canvas : .browser }
         if browserOpen { return .browser }
         if canvasVisible { return .canvas }

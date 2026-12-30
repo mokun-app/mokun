@@ -8,15 +8,6 @@ protocol MokunAPIClient: AnyObject {
     var currentState: AgentState? { get }
     var isConnected: Bool { get }
 
-    func sendMessage(
-        _ text: String,
-        attachments: [String]?,
-        commandHint: ComposerCommandHint?,
-        chatMcpServers: [String]?,
-        goal: Bool,
-        sessionId: String?
-    ) async throws -> MokunAPIService.SendMessageResult
-
     func cancelGeneration() async throws -> Bool
     func regenerateResponse(userMessageId: String, assistantMessageId: String) async throws -> Bool
     func editUserMessage(

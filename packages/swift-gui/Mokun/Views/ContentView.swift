@@ -15,6 +15,7 @@ struct ContentView: View {
     @Environment(ChatFilesStore.self) private var chatFiles
     @Environment(WorkspaceEditorStore.self) private var editorStore
     @Environment(BrowserPaneStore.self) private var browserStore
+    @Environment(ChangesReviewStore.self) private var changesReview
     @State var vm = AppShellViewModel()
     @State var designStore = DesignTabStore()
     @State private var appManagementPermission = AppManagementPermissionModel.shared
@@ -32,7 +33,8 @@ struct ContentView: View {
     @AppStorage(MokunDefaultsKey.chatCanvasSplitWidth) private var canvasSplitWidthStored = MokunDefaultsKey.Default.chatCanvasSplitWidth
     @AppStorage(MokunDefaultsKey.workspaceEditorSplitWidth) private var editorSplitWidthStored = MokunDefaultsKey.Default.workspaceEditorSplitWidth
     @AppStorage(MokunDefaultsKey.browserSplitWidth) private var browserSplitWidthStored = MokunDefaultsKey.Default.browserSplitWidth
-    @AppStorage(MokunDefaultsKey.bottomTerminalVisible) private var isTerminalVisible = MokunDefaultsKey.Default.bottomTerminalVisible
+    @AppStorage(MokunDefaultsKey.changesSplitWidth) private var changesSplitWidthStored = MokunDefaultsKey.Default.changesSplitWidth
+    @AppStorage(MokunDefaultsKey.bottomTerminalVisible) var isTerminalVisible = MokunDefaultsKey.Default.bottomTerminalVisible
 
     var body: some View {
         ZStack {
@@ -151,6 +153,7 @@ struct ContentView: View {
     var activeCompanion: ShellCompanion {
         let sessionId = apiService.displayedSessionId
         return ShellCompanion.resolve(
+            changesOpen: changesReview.isOpen(for: sessionId),
             designPreviewOpen: isDesignPreviewOpen,
             browserOpen: browserStore.isOpen(for: sessionId),
             canvasVisible: canvasStore.isOpen(for: sessionId),
@@ -262,13 +265,13 @@ struct ContentView: View {
         )
     }
 
-    /// Canvas and browser can fill the detail (full screen); the editor cannot.
+    /// Canvas and browser can fill the detail (full screen); editor and changes cannot.
     private func isCompanionExpanded(_ companion: ShellCompanion) -> Bool {
         let sessionId = apiService.displayedSessionId
         switch companion {
         case .canvas: return canvasStore.isExpanded(for: sessionId)
         case .browser: return isDesignPreviewOpen ? designStore.preview.isExpanded : browserStore.isExpanded(for: sessionId)
-        case .editor, .none: return false
+        case .editor, .changes, .none: return false
         }
     }
 
@@ -276,6 +279,7 @@ struct ContentView: View {
         switch companion {
         case .editor: return editorSplitWidthStored
         case .browser: return browserSplitWidthStored
+        case .changes: return changesSplitWidthStored
         case .canvas, .none: return canvasSplitWidthStored
         }
     }
@@ -293,9 +297,10 @@ struct ContentView: View {
             let sessionId = apiService.displayedSessionId
             let keepCanvasMounted = canvasStore.isOpen(for: sessionId)
             let showsCanvas = companion == .canvas
-            // A canvas in front of the design preview leaves the preview where it
+            // A surface in front of the design preview leaves the preview where it
             // would be on its own, so its web view neither remounts nor reflows.
-            let previewLayout = showsCanvas && isDesignPreviewOpen
+            let coversPreview = companion != .browser && isDesignPreviewOpen
+            let previewLayout = coversPreview
                 ? resolveLayout(windowWidth: proxy.size.width, companion: .browser)
                 : shellLayout
             let sharesDetail = companion != .none
@@ -383,7 +388,7 @@ struct ContentView: View {
                             shellLayout: previewLayout,
                             height: proxy.size.height,
                             width: designStore.previewWidthBinding(previewLayout.companion),
-                            isCovered: showsCanvas,
+                            isCovered: coversPreview,
                             project: project,
                             projects: chatProjects
                         )
@@ -398,6 +403,13 @@ struct ContentView: View {
                             shellLayout: shellLayout,
                             height: proxy.size.height,
                             width: $editorSplitWidthStored
+                        )
+                    }
+                    if companion == .changes {
+                        ChangesCompanionColumn(
+                            shellLayout: shellLayout,
+                            height: proxy.size.height,
+                            width: $changesSplitWidthStored
                         )
                     }
                 }
@@ -564,72 +576,6 @@ struct ContentView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     // Only the content column fades: sidebar, titlebar and the
     // companion slot (live web views) stay put.
-    }
-
-    /// Widest form first: the trailing group may only use the room beside the
-    /// centered mode switcher, so it sheds its labels before the switcher does.
-    private func titlebarCenterAndTrailing(shellLayout: MainShellLayout, split: ShellCompanionLayout, companion: ShellCompanion) -> some View {
-        ViewThatFits(in: .horizontal) {
-            titlebarRow(shellLayout: shellLayout, split: split, companion: companion, compactFocus: false, compactModes: false)
-            titlebarRow(shellLayout: shellLayout, split: split, companion: companion, compactFocus: true, compactModes: false)
-            titlebarRow(shellLayout: shellLayout, split: split, companion: companion, compactFocus: true, compactModes: true)
-        }
-    }
-
-    private func titlebarRow(
-        shellLayout: MainShellLayout, split: ShellCompanionLayout, companion: ShellCompanion,
-        compactFocus: Bool, compactModes: Bool
-    ) -> some View {
-        ShellTitlebarLayout {
-            MokunModeSwitcher(selected: surface, iconOnly: compactModes) { selectSurface($0) }
-            titlebarTrailing(shellLayout: shellLayout, split: split, companion: companion, compactFocus: compactFocus)
-        }
-    }
-
-    /// The companion focus switch, then the quiet view group: browser, terminal, inspector.
-    private func titlebarTrailing(
-        shellLayout: MainShellLayout, split: ShellCompanionLayout, companion: ShellCompanion, compactFocus: Bool
-    ) -> some View {
-        let showsPanelToggle = supportsGenericInspector
-        let showsTerminal = appState.surfaceMode.capabilities.showsTerminal
-        return HStack(spacing: 8) {
-            if split.presentation == .exclusive && !split.allowsSplit {
-                ShellCompanionFocusSwitch(
-                    companion: companion,
-                    focus: split.showsChat ? .chat : .companion,
-                    iconOnly: compactFocus
-                ) { focus in
-                    appState.companionFocus = focus
-                }
-            }
-            if surface.showsBrowserToggle || showsTerminal || showsPanelToggle {
-                ShellViewGroup {
-                    if surface.showsBrowserToggle {
-                        BrowserTitlebarToggle()
-                    }
-                    if showsTerminal {
-                        ShellViewSegment(
-                            systemImage: "terminal",
-                            help: isTerminalVisible ? String(localized: "Hide terminal") : String(localized: "Show terminal"),
-                            isSelected: isTerminalVisible
-                        ) {
-                            isTerminalVisible.toggle()
-                        }
-                    }
-                    if supportsGenericInspector {
-                        ShellViewSegment(
-                            systemImage: "sidebar.trailing",
-                            help: inspectorToggleHelp(columnShown: shellLayout.showsRightInspector),
-                            isSelected: shellLayout.showsRightInspector
-                        ) {
-                            toggleInspectorForCurrentWindow()
-                        }
-                    }
-                }
-            }
-        }
-        .padding(.trailing, ShellTitlebarMetrics.trailingInset)
-        .frame(height: MainShellLayout.titlebarHeight)
     }
 
     var isDesignPreviewOpen: Bool {

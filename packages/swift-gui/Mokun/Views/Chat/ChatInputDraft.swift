@@ -458,13 +458,14 @@ enum ChatInputDraftBuilder {
     static func canSend(
         inputText: String,
         attachments: [PendingAttachment],
+        hasComments: Bool = false,
         isConnected: Bool
     ) -> Bool {
         guard isConnected else { return false }
         let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasText = !trimmed.isEmpty
         let hasAttachments = !attachments.isEmpty
-        guard hasText || hasAttachments else { return false }
+        guard hasText || hasAttachments || hasComments else { return false }
         if hasAttachments {
             return attachments.allSatisfy { $0.ipcId != nil }
         }

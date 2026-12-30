@@ -162,8 +162,14 @@ extension ChatInputView {
         }
     }
 
+    /// The comments on changed lines this chat's next message takes along.
+    var changeComments: [ChangeComment] {
+        composerStart == nil && editingMessageId == nil ? changes?.comments(in: apiService.displayedSessionId) ?? [] : []
+    }
+
     var inputPlaceholder: String {
         if let composerStart { return composerStart.placeholder }
+        if !changeComments.isEmpty { return String(localized: "Add a word, or just send the comments") }
         if isGenerating { return String(localized: "Queue a follow-up…") }
         if let profiled = composerProfile.placeholder { return profiled }
         return composerPlaceholder.isEmpty

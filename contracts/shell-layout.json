@@ -1,5 +1,5 @@
 {
-  "$comment": "Shared shell layout table. Swift MainShellLayout (MainShellLayoutContractTests) and Tauri resolveShellLayout (shell-layout.test.ts) must reproduce every metric and case. Change both resolvers and this file together. The browser companion uses the canvas width rules with its own browserMin/DefaultWidth metrics. In the chat surface the Canvas and browser retire even a forced inspector; the code surface keeps it while the split fits. An inspector the user reopened beside the open companion stays (inspectorBesideCompanion) and only yields to the split minimum. windowAxisOffset is how far the window center lies right of the middle column center: centered content (transcript, composer, start pages) sits on the same axis as the window-centered mode switch, so a sidebar or inspector toggle does not move it. A companion splits the content, so the chat centers in its own column (0).",
+  "$comment": "Shared shell layout table. Swift MainShellLayout (MainShellLayoutContractTests) and Tauri resolveShellLayout (shell-layout.test.ts) must reproduce every metric and case. Change both resolvers and this file together. The browser and changes companions use the canvas width rules with their own Min/DefaultWidth metrics. In the chat surface the Canvas, browser and changes retire even a forced inspector; the code surface keeps it while the split fits. An inspector the user reopened beside the open companion stays (inspectorBesideCompanion) and only yields to the split minimum. windowAxisOffset is how far the window center lies right of the middle column center: centered content (transcript, composer, start pages) sits on the same axis as the window-centered mode switch, so a sidebar or inspector toggle does not move it. A companion splits the content, so the chat centers in its own column (0).",
   "metrics": {
     "minimumWindowWidth": 640,
     "minimumWindowHeight": 600,
@@ -20,6 +20,8 @@
     "editorDefaultWidth": 520,
     "browserMinWidth": 420,
     "browserDefaultWidth": 560,
+    "changesMinWidth": 420,
+    "changesDefaultWidth": 560,
     "resizeHandleHitWidth": 8,
     "titlebarHeight": 56,
     "terminalMaxHeightRatio": 0.3,
@@ -618,6 +620,43 @@
         "sidebarWidth": 272,
         "inspectorWidth": 320,
         "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1240,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 680,
+          "companionWidth": 560,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "chat: changes retire even a forced inspector",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "shown",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "changes",
         "companionExpanded": false,
         "companionFocus": "companion",
         "companionWidth": 560,

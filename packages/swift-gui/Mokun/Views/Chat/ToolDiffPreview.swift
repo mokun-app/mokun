@@ -83,7 +83,7 @@ struct ToolDiffPreview: View {
                 RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
                     .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8)
             )
-            .textSelection(.enabled)
+            .diffTextSelection()
 
             if remainingLineCount > 0 {
                 Button {
@@ -175,6 +175,8 @@ private struct ToolDiffUnifiedHunkView: View {
                 .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(background(entry.line))
+                .changeCommentTarget(entry.line)
+                ChangeCommentSlot(lines: [entry.line])
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous))
@@ -226,8 +228,11 @@ private struct ToolDiffHunkView: View {
             ForEach(hunk.rows.prefix(rowCount)) { row in
                 HStack(spacing: 0) {
                     ToolDiffCell(line: row.before, side: .before, columnWidth: columnWidth, lineLimit: lineLimit)
+                        .changeCommentTarget(row.commentLine(at: row.before))
                     ToolDiffCell(line: row.after, side: .after, columnWidth: columnWidth, lineLimit: lineLimit)
+                        .changeCommentTarget(row.after)
                 }
+                ChangeCommentSlot(lines: row.commentLines)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous))

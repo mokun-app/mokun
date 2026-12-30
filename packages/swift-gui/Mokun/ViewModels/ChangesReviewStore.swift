@@ -1,0 +1,137 @@
+import Foundation
+import MokunGUIKit
+import Observation
+
+/// One line of a change, as a comment names it. The text is part of it: two edits of one file in the
+/// same turn count their lines on their own.
+struct ChangeLine: Hashable {
+    let path: String
+    let line: ToolDiffLine
+}
+
+struct ChangeComment: Identifiable, Equatable {
+    let id = UUID()
+    let place: ChangeLine
+    let text: String
+}
+
+/// A comment being written. Its own object, so typing redraws only its field.
+@MainActor
+@Observable
+final class ChangeCommentDraft {
+    var text = ""
+}
+
+/// The review of a turn's changes beside the chat, one per chat, and the comments on its lines, which
+/// go out with that chat's next message.
+@MainActor
+@Observable
+final class ChangesReviewStore {
+    struct Review {
+        let id = UUID()
+        let summary: TurnFilesChangedSummary
+        let applyModel: DiffApplyViewModel
+        /// The file the user asked for, when it was one.
+        var focus: String?
+    }
+
+    private struct Chat {
+        var review: Review?
+        var isOpen = false
+        var comments: [ChangeComment] = []
+        var drafts: [ChangeLine: ChangeCommentDraft] = [:]
+    }
+
+    private var chats: [String: Chat] = [:]
+
+    private subscript(chat: String?) -> Chat {
+        get { chats[chat ?? ""] ?? Chat() }
+        set { chats[chat ?? ""] = newValue }
+    }
+
+    // MARK: Review
+
+    func open(_ review: Review, in chat: String?) {
+        self[chat].review = review
+        self[chat].isOpen = true
+    }
+
+    /// The last review again, from the composer's comments.
+    func reopen(in chat: String?) {
+        if self[chat].review != nil { self[chat].isOpen = true }
+    }
+
+    func close(in chat: String?) {
+        if self[chat].isOpen { self[chat].isOpen = false }
+    }
+
+    func isOpen(for chat: String?) -> Bool { self[chat].isOpen }
+
+    func review(for chat: String?) -> Review? { self[chat].review }
+
+    // MARK: Comments
+
+    func comments(in chat: String?) -> [ChangeComment] { self[chat].comments }
+
+    func draft(at place: ChangeLine, in chat: String?) -> ChangeCommentDraft? { self[chat].drafts[place] }
+
+    func beginComment(at place: ChangeLine, in chat: String?) {
+        guard self[chat].drafts[place] == nil else { return }
+        self[chat].drafts[place] = ChangeCommentDraft()
+    }
+
+    func cancelComment(at place: ChangeLine, in chat: String?) {
+        self[chat].drafts[place] = nil
+    }
+
+    /// Keeps the written comment; an empty one stays open.
+    func addComment(at place: ChangeLine, in chat: String?) {
+        let text = self[chat].drafts[place]?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !text.isEmpty else { return }
+        self[chat].comments.append(ChangeComment(place: place, text: text))
+        self[chat].drafts[place] = nil
+    }
+
+    func removeComment(_ id: ChangeComment.ID, in chat: String?) {
+        self[chat].comments.removeAll { $0.id == id }
+    }
+
+    func removeComments(in chat: String?) {
+        self[chat].comments = []
+    }
+
+    /// Hands the comments to a message that is about to go.
+    func takeComments(in chat: String?) -> [ChangeComment] {
+        let comments = self[chat].comments
+        if !comments.isEmpty { self[chat].comments = [] }
+        return comments
+    }
+
+    /// The message did not go: its comments wait again, ahead of any written since.
+    func giveBack(_ comments: [ChangeComment], to chat: String?) {
+        guard !comments.isEmpty else { return }
+        self[chat].comments = comments + self[chat].comments
+    }
+}
+
+extension ChangeComment {
+    /// What the composer's chip says for `comments`.
+    static func summary(_ comments: [ChangeComment]) -> String {
+        let files = Set(comments.map(\.place.path))
+        guard files.count == 1, let file = files.first else {
+            return String(localized: "\(comments.count) comments")
+        }
+        let name = (file as NSString).lastPathComponent
+        return String(localized: "\(comments.count) comments on \(name)")
+    }
+
+    /// One entry of `sendMessage`'s `codeComments`.
+    var payload: [String: Any] {
+        let kind = switch place.line.kind {
+        case .added: "added"
+        case .removed: "removed"
+        case .context: "context"
+        }
+        return ["path": place.path, "line": place.line.number, "kind": kind, "code": place.line.text, "text": text]
+    }
+}

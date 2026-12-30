@@ -17,62 +17,6 @@ private struct WorkspaceGitChangesActionEnvelope: Decodable {
 }
 
 extension MokunAPIService {
-    /// `attachments` is the kind-agnostic id list from `attach` — send exactly
-    /// the composer's own ids; the runtime no longer sweeps in pending ones.
-    ///
-    /// Each user send carries a fresh `clientMessageId`; the runtime admits an
-    /// id once, so a transport failure (timeout, dropped connection) is retried
-    /// once with the same id — never a second message.
-    func sendMessage(
-        _ text: String,
-        attachments: [String]? = nil,
-        commandHint: ComposerCommandHint? = nil,
-        chatMcpServers: [String]? = nil,
-        goal: Bool = false,
-        sessionId: String? = nil
-    ) async throws -> SendMessageResult {
-        let session = sessionId ?? displayedSessionId ?? ""
-        let clientMessageId = unknownSends.id(for: text, session: session)
-        var params: [String: Any] = ["text": text, "clientMessageId": clientMessageId]
-        if let attachments, !attachments.isEmpty { params["attachments"] = attachments }
-        if let commandHint {
-            params["commandHint"] = commandHint.payload
-        }
-        if let chatMcpServers {
-            params["chatMcpServers"] = chatMcpServers
-        }
-        if goal {
-            params["goal"] = true
-        }
-        do {
-            let result: SendMessageResult
-            do {
-                result = SendMessageResult.parse(
-                    try await performActionRaw(method: "sendMessage", params: params, sessionId: sessionId)
-                )
-            } catch let error as URLError where Self.isRetryableSendFailure(error) {
-                result = SendMessageResult.parse(
-                    try await performActionRaw(method: "sendMessage", params: params, sessionId: sessionId)
-                )
-            }
-            unknownSends.settle(session: session)
-            return result
-        } catch {
-            if APIError.isOutcomeUnknown(error) {
-                unknownSends.remember(id: clientMessageId, text: text, session: session)
-            } else {
-                unknownSends.settle(session: session)
-            }
-            throw error
-        }
-    }
-
-    /// The send may or may not have reached the runtime — safe to repeat
-    /// only because the runtime dedups on `clientMessageId`.
-    nonisolated static func isRetryableSendFailure(_ error: URLError) -> Bool {
-        [.timedOut, .networkConnectionLost].contains(error.code)
-    }
-
     /// Result of `sendMessage` / `editUserMessage`. A failure carries the
     /// runtime `reason` (shown to the user) and, for `attachment_missing`,
     /// the expired ids.
@@ -454,7 +398,7 @@ enum IpcActionEnvelope {
         "fileChangePreview",
         "listWorkspaceFiles",
         "readWorkspaceFile",
-        "searchWorkspaceFiles",
+        "searchWorkspaceFiles", "searchWorkspaceText", "undoneCheckpointFiles",
         "workingFolderStatus",
         "resolvePermission",
         "resolvePlanApproval",
@@ -472,7 +416,7 @@ enum IpcActionEnvelope {
         "writeWorkspaceFile",
         "getMcpAppView",
         "callMcpAppTool",
-        "runGitStripAction",
+        "runGitStripAction", "loadGitCommitFiles", "draftGitCommitMessage", "commitGitFiles",
         "startSideTask",
         "dismissSideTask",
         "updateEmailDraft",

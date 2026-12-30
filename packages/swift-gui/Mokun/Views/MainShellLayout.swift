@@ -209,25 +209,27 @@ enum ShellCompanion: String, Equatable {
     case canvas
     case editor
     case browser
+    /// A turn's changes (`ChangesCompanionColumn`).
+    case changes
 
     var minimumWidth: CGFloat {
         switch self {
         case .editor: return 380
-        case .none, .canvas, .browser: return 420
+        case .none, .canvas, .browser, .changes: return 420
         }
     }
 
     var standardWidth: CGFloat {
         switch self {
         case .editor: return 520
-        case .none, .canvas, .browser: return 560
+        case .none, .canvas, .browser, .changes: return 560
         }
     }
 
-    /// Canvas and browser replace an auto inspector and, in the chat surface,
+    /// Canvas, browser and changes replace an auto inspector and, in the chat surface,
     /// a forced one too; the editor keeps it as its file navigator.
     func retiresInspector(inspectorMode: String, surface: MokunSurfaceMode) -> Bool {
-        guard self == .canvas || self == .browser else { return false }
+        guard self != .none, self != .editor else { return false }
         return inspectorMode == "auto" || surface == .chat
     }
 
@@ -237,6 +239,7 @@ enum ShellCompanion: String, Equatable {
         case .canvas: return String(localized: "Canvas")
         case .editor: return String(localized: "Editor", comment: "Companion pane beside the chat")
         case .browser: return String(localized: "Browser", comment: "Companion pane beside the chat")
+        case .changes: return String(localized: "Changes")
         }
     }
 
@@ -246,6 +249,7 @@ enum ShellCompanion: String, Equatable {
         case .canvas: return "macwindow"
         case .editor: return "doc.text"
         case .browser: return "globe"
+        case .changes: return "arrow.left.arrow.right"
         }
     }
 }

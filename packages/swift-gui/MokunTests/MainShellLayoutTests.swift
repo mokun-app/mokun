@@ -96,6 +96,8 @@ final class MainShellLayoutTests: XCTestCase {
             "editorDefaultWidth": ShellCompanion.editor.standardWidth,
             "browserMinWidth": ShellCompanion.browser.minimumWidth,
             "browserDefaultWidth": ShellCompanion.browser.standardWidth,
+            "changesMinWidth": ShellCompanion.changes.minimumWidth,
+            "changesDefaultWidth": ShellCompanion.changes.standardWidth,
             "resizeHandleHitWidth": MainShellLayout.resizeHandleHitWidth,
             "titlebarHeight": MainShellLayout.titlebarHeight,
             "terminalMaxHeightRatio": MainShellLayout.terminalMaxHeightRatio,
@@ -173,7 +175,7 @@ final class MainShellLayoutTests: XCTestCase {
     }
 
     func testCompanionNeverHidesTheChatWithoutAnExclusivePresentation() {
-        for companion in [ShellCompanion.canvas, .editor, .browser] {
+        for companion in [ShellCompanion.canvas, .editor, .browser, .changes] {
             for width in stride(from: MainShellLayout.minimumWindowSize.width, through: 3_200, by: 2) {
                 let layout = MainShellLayout.resolve(
                     windowWidth: width,
@@ -199,7 +201,7 @@ final class MainShellLayoutTests: XCTestCase {
 
     /// Canvas full screen → chat must not re-flow the mounted chat from 0 width.
     func testHiddenExclusivePaneKeepsTheFullPaneLayoutWidth() {
-        for companion in [ShellCompanion.canvas, .editor, .browser] {
+        for companion in [ShellCompanion.canvas, .editor, .browser, .changes] {
             for width: CGFloat in [700, 1_000, 1_600, 2_400] {
                 for focus in [ShellCompanionFocus.chat, .companion] {
                     let layout = MainShellLayout.resolve(

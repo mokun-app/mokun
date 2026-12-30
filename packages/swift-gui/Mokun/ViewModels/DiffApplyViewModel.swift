@@ -2,30 +2,50 @@ import Foundation
 import Observation
 import MokunGUIKit
 
-/// An undo that would overwrite newer content of `changed`.
-struct ChangedFileUndo {
+/// The two ways to put one file of a run back.
+enum ChangedFileMove {
+    case undo, redo
+}
+
+/// An undo or redo that would overwrite newer content of `changed`.
+struct ChangedFileQuestion {
+    let move: ChangedFileMove
     let file: TurnFilesChangedFile
     let changed: [String]
 }
 
-/// Diff-Apply plane (Option A): post-apply review — Undo via checkpoint, Open in Editor.
+/// Files undone per checkpoint run, for every card and review of that run.
+@MainActor
+@Observable
+final class UndoneFiles {
+    static let shared = UndoneFiles()
+
+    private var byRun: [String: Set<String>] = [:]
+
+    subscript(run: String?) -> Set<String> {
+        get { run.flatMap { byRun[$0] } ?? [] }
+        set { if let run { byRun[run] = newValue } }
+    }
+}
+
+/// Diff-Apply plane (Option A): post-apply review — Undo and Redo via checkpoint, Open in Editor.
 /// Pre-apply Accept/Reject stays deferred (Option B); do not invent parallel staging here.
 @MainActor
 @Observable
 final class DiffApplyViewModel {
-    var revertedPaths: Set<String> = []
+    var revertedPaths: Set<String> {
+        get { UndoneFiles.shared[checkpointRunId] }
+        set { UndoneFiles.shared[checkpointRunId] = newValue }
+    }
     var pendingPath: String?
     var failure: String?
-    /// The undo waits for an answer: something other than this chat wrote the files since.
-    var asksAbout: ChangedFileUndo?
+    /// Waits for an answer: something other than this chat wrote the files since.
+    var asksAbout: ChangedFileQuestion?
     var hydratedPreviews: [ToolDiffPreviewData] = []
     var hydrating = false
 
-    /// Files undone per checkpoint run; a card rebuilt by a lazy list keeps showing them as undone.
-    private static var revertedByRun: [String: Set<String>] = [:]
-
     private var hydrateAttempted = false
-    private var undoTask: Task<Void, Never>?
+    private var moveTask: Task<Void, Never>?
     private var hydrateTask: Task<Void, Never>?
 
     private(set) var checkpointRunId: String?
@@ -42,9 +62,6 @@ final class DiffApplyViewModel {
         self.hydrationSources = hydrationSources
         if !hydrateAttempted || hydratedPreviews.isEmpty {
             hydratedPreviews = seedPreviews
-        }
-        if let checkpointRunId, let known = Self.revertedByRun[checkpointRunId] {
-            revertedPaths.formUnion(known)
         }
     }
 
@@ -75,7 +92,15 @@ final class DiffApplyViewModel {
         diffPreviews.filter { $0.path == path }
     }
 
-    func undo(
+    /// What the runtime still knows as undone, so a review opened after a restart offers Redo again.
+    func loadUndoneFiles(apiService: MokunAPIService) async {
+        guard let runId = checkpointRunId, !runId.isEmpty,
+              let paths = await apiService.undoneCheckpointFiles(runId: runId) else { return }
+        UndoneFiles.shared[runId].formUnion(paths)
+    }
+
+    func put(
+        _ move: ChangedFileMove,
         file: TurnFilesChangedFile,
         onChanged: ChangedFilesAnswer? = nil,
         apiService: MokunAPIService
@@ -83,17 +108,25 @@ final class DiffApplyViewModel {
         guard let runId = checkpointRunId, !runId.isEmpty, pendingPath == nil else { return }
         pendingPath = file.path
         failure = nil
-        undoTask = Task { [weak self] in
-            let outcome = await apiService.undoCheckpointFile(runId: runId, path: file.path, onChanged: onChanged)
+        moveTask = Task { [weak self] in
+            let outcome = switch move {
+            case .undo: await apiService.undoCheckpointFile(runId: runId, path: file.path, onChanged: onChanged)
+            case .redo: await apiService.redoCheckpointFile(runId: runId, path: file.path, onChanged: onChanged)
+            }
             guard let self else { return }
             switch outcome {
             case .done:
-                self.revertedPaths.insert(file.path)
-                Self.revertedByRun[runId, default: []].insert(file.path)
+                switch move {
+                case .undo: UndoneFiles.shared[runId].insert(file.path)
+                case .redo: UndoneFiles.shared[runId].remove(file.path)
+                }
             case .asksAbout(let files):
-                self.asksAbout = ChangedFileUndo(file: file, changed: files)
+                self.asksAbout = ChangedFileQuestion(move: move, file: file, changed: files)
             case .failed(let refusal):
-                self.failure = String(localized: "Couldn’t undo \(file.displayName): \(refusal)")
+                self.failure = switch move {
+                case .undo: String(localized: "Couldn’t undo \(file.displayName): \(refusal)")
+                case .redo: String(localized: "Couldn’t redo \(file.displayName): \(refusal)")
+                }
             }
             self.pendingPath = nil
         }
