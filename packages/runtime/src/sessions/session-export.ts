@@ -1,11 +1,13 @@
 /**
  * Session transcript export.
  *
- * Client of the session JSON — not a parallel store. Tool rows use the airlock
- * display channel (presentation summary + `text`), never `modelText`. Secrets
+ * Client of the session JSON — not a parallel store. Tool rows say what the app
+ * shows (presentation label + the readable parts of its `detail`), never the
+ * result the tool stored and never `modelText`. Secrets
  * go through `redactSessionTranscript`. Do not mint `export-policy.ts`.
  */
 
+import type { StepDetail } from "../contracts/step-detail-types.js";
 import { redactSessionTranscript } from "../utils/redaction.js";
 import { truncate } from "../utils/text-utils.js";
 import { APP_PALETTE } from "../utils/app-palette.generated.js";
@@ -23,7 +25,7 @@ export interface SessionExportMessage {
   modelText?: string;
   /** Set on a user-role row another conversation sent (`send_session_message`). */
   fromSession?: unknown;
-  presentation?: { title?: string; summary?: string } | null;
+  presentation?: { title?: string; summary?: string; detail?: StepDetail } | null;
 }
 
 export interface SessionExportInput {
@@ -62,6 +64,31 @@ function toolLabel(message: SessionExportMessage): string {
   return message.toolName?.trim() || "tool";
 }
 
+/** The parts of a row's expanded body a person reads; verbatim data behind a raw control stays out. */
+function detailText(detail: StepDetail | undefined): string {
+  if (!detail) return "";
+  const { facts = [], checks = [], list, findings = [], output, failure } = detail;
+  const lines = [
+    ...facts.map((fact) => `${fact.label}: ${fact.value}`),
+    ...checks.map(
+      (check) =>
+        `${check.passed ? "Passed" : "Failed"}: ${check.label}${check.note ? ` — ${check.note}` : ""}`
+    ),
+    ...(list?.records ?? []).map(
+      (record) => `- ${record.title}${record.url ? ` (${record.url})` : ""}`
+    ),
+    ...(list?.moreLabel ? [list.moreLabel] : []),
+    ...findings.map((finding) => `- ${finding}`)
+  ];
+  if (output && !list && output.rawLabel === undefined) {
+    if (output.command) lines.push(`$ ${output.command}`);
+    lines.push(output.truncated ? `${output.preview}…` : output.preview);
+    if (output.exitCode) lines.push(`Exit code ${output.exitCode}`);
+  }
+  if (failure) lines.push(failure);
+  return lines.join("\n");
+}
+
 export interface ExportTurn {
   heading: string;
   body: string;
@@ -75,10 +102,12 @@ export interface ExportTurn {
 /**
  * Visible export turns. Skips control-audience and empty rows; system notices
  * (run failures and the like, as the user saw them) only with `notices`.
+ * With `storedToolText` a tool row carries its stored result instead of the
+ * shown detail, for a model that reads what the tool returned.
  */
 export function collectExportTurns(
   messages: readonly SessionExportMessage[],
-  options: { notices?: boolean } = {}
+  options: { notices?: boolean; storedToolText?: boolean } = {}
 ): ExportTurn[] {
   const turns: ExportTurn[] = [];
   for (const message of messages) {
@@ -113,7 +142,10 @@ export function collectExportTurns(
     }
     if (message.role === "tool") {
       const label = toolLabel(message);
-      const summary = text ? truncate(text, MAX_TOOL_SUMMARY_CHARS, "…") : "";
+      const said = options.storedToolText
+        ? text
+        : redactSessionTranscript(detailText(message.presentation?.detail).trim());
+      const summary = said ? truncate(said, MAX_TOOL_SUMMARY_CHARS, "…") : "";
       const body = summary && summary !== label ? `${label}\n\n${summary}` : label;
       turns.push({
         heading: "Tool",

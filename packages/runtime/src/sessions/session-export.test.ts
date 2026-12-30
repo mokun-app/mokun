@@ -14,7 +14,6 @@ describe("session export", () => {
       {
         role: "tool",
         toolName: "web_search",
-        text: "3 hits",
         presentation: { title: "Searched web", summary: "Searched web · 3 hits" }
       },
       { role: "assistant", text: "Here is the answer." },
@@ -25,13 +24,79 @@ describe("session export", () => {
     expect(turns.some((turn) => turn.body.includes("harness nudge"))).toBe(false);
   });
 
+  it("says what a tool row's detail shows, never the stored result", () => {
+    const stored = "ok: true\nactive_step_id: null";
+    const turns = collectExportTurns([
+      {
+        role: "tool",
+        text: stored,
+        presentation: { summary: "Updated the workplan" }
+      },
+      { role: "tool", toolName: "fixture_tool", text: stored },
+      {
+        role: "tool",
+        text: stored,
+        isError: true,
+        presentation: {
+          summary: "Ran checks",
+          detail: {
+            facts: [{ label: "Port", value: "8080" }],
+            checks: [{ label: "header is visible", passed: false, note: "not found" }],
+            list: {
+              records: [{ title: "Fixture page", url: "https://example.test/a" }],
+              rawLabel: "Show raw"
+            },
+            output: { preview: "raw-list-data", truncated: false },
+            failure: "exit 2: fixture server did not start"
+          }
+        }
+      },
+      {
+        role: "tool",
+        presentation: {
+          summary: "Ran a command",
+          detail: {
+            output: { preview: "2 passed", truncated: true, command: "npm test", exitCode: 1 }
+          }
+        }
+      },
+      {
+        role: "tool",
+        presentation: {
+          summary: "Read the queue",
+          detail: { output: { preview: '{"id":1}', truncated: false, rawLabel: "Show raw" } }
+        }
+      }
+    ]);
+    expect(turns.map((turn) => turn.body)).toEqual([
+      "Updated the workplan",
+      "fixture_tool",
+      [
+        "Ran checks\n",
+        "Port: 8080",
+        "Failed: header is visible — not found",
+        "- Fixture page (https://example.test/a)",
+        "exit 2: fixture server did not start"
+      ].join("\n"),
+      "Ran a command\n\n$ npm test\n2 passed…\nExit code 1",
+      "Read the queue"
+    ]);
+  });
+
+  it("carries the stored result for a model reader", () => {
+    const row = { role: "tool", text: "12 rows", presentation: { summary: "Queried" } };
+    const [turn] = collectExportTurns([row], { storedToolText: true });
+    expect(turn?.body).toBe("Queried\n\n12 rows");
+  });
+
   it("redacts a secret before the 800-character summary cut can split it", () => {
     const key = "sk-A1b2C3d4E5f6G7h8I9j0K1l2";
     // The cut at 800 lands inside the key, after "sk-A1b2C3".
     const text = `${"y".repeat(790)} ${key}`;
+    const detail = { output: { preview: text, truncated: false } };
     const turns = collectExportTurns(
       [
-        { role: "tool", toolName: "shell_exec", text },
+        { role: "tool", toolName: "shell_exec", presentation: { detail } },
         { role: "system", text: `${"n".repeat(790)} ${key}` }
       ],
       { notices: true }

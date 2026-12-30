@@ -1,8 +1,8 @@
 /**
  * A chat as bounded plain text for another agent: the same visible turns the
  * transcript export shows (`sessions/session-export.ts` — control-audience rows
- * skipped, tool rows as their display summary, failures and notices as the
- * user saw them), secrets redacted, control markers neutralized, the newest
+ * skipped, failures and notices as the user saw them; tool rows with their
+ * stored result, which a model needs whole), secrets redacted, control markers neutralized, the newest
  * turns kept when the budget runs out. Every cut says so in the text.
  * Readers: `mokun_read_chat` (external MCP clients) and `read_session`.
  */
@@ -53,7 +53,7 @@ export function renderTranscriptText(
     const { role = "", text = "", modelText } = message;
     return { ...message, text: authoredAnswerText({ role, text, modelText }) };
   });
-  const turns = collectExportTurns(authored, { notices: true });
+  const turns = collectExportTurns(authored, { notices: true, storedToolText: true });
   const end = Math.max(0, turns.length - Math.max(0, Math.floor(options.skipTurns ?? 0)));
   const recent = turns.slice(Math.max(0, end - Math.max(1, options.lastTurns)), end);
   const blocks: string[] = [];

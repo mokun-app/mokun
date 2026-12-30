@@ -27,7 +27,7 @@ import {
   type MessageActionScope
 } from "../../agent/presentation/message-actions.js";
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
-import { withFullStepDetail } from "../step-detail-fetch.js";
+import { withFullStepDetail, withWholeStepOutputs } from "../step-detail-fetch.js";
 import type { SessionProcessorContext } from "./session-processor-types.js";
 import { subAgentMessageDetails, subAgentTurnDetails } from "./sub-agent-chat-handlers.js";
 
@@ -304,10 +304,12 @@ export function handleExportSession(context: SessionProcessorContext, params: un
     });
     return { success: true, ...exported };
   }
+  // A stored record is read raw: restore gives its rows what the app would show.
+  const shown = sessionId === live.sessionId ? live.messages : restoreMigrated(messages);
   const exported = exportSessionTranscript(
     {
       ...(record?.title ? { title: record.title } : {}),
-      messages
+      messages: withWholeStepOutputs(shown)
     },
     normalizeExportFormat(format)
   );

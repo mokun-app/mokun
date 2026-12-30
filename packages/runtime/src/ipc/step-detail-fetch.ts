@@ -9,6 +9,7 @@ import { isPreview } from "../agent/presentation/preview-step.js";
 import { deriveStepDetail } from "../agent/presentation/display-detail.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { isRecord } from "../utils/unknown-record.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import type { HeavyMessageDetails } from "./turn-fidelity-details.js";
 
 /** The fields of a stored message (live `StoreMessage` or persisted record) the derivation reads. */
@@ -60,4 +61,17 @@ export function withFullStepDetail(
     ...(detail?.output ? { output: detail.output.preview } : {}),
     ...(detail?.failure ? { failure: detail.failure } : {})
   };
+}
+
+/** The rows with every cut output preview replaced by the whole output, for an export. */
+export function withWholeStepOutputs(messages: StoreMessage[]): StoreMessage[] {
+  return messages.map((message) => {
+    const { presentation } = message;
+    const detail = presentation?.detail;
+    if (!presentation || !detail?.output?.truncated) return message;
+    const whole = withFullStepDetail({ messageId: message.id }, messages).output;
+    if (whole === undefined) return message;
+    const output = { ...detail.output, preview: whole, truncated: false };
+    return { ...message, presentation: { ...presentation, detail: { ...detail, output } } };
+  });
 }
