@@ -31,6 +31,8 @@ export const ASK_PROSE_DE: AskProseTable = {
     "`{tool}` möchte {url} im angemeldeten Browser öffnen. Dafür ist deine Freigabe nötig.",
   "ask.permission.egress_probe":
     "`{tool}` möchte direkt über Mokun (außerhalb der Sandbox) auf {url} zugreifen. Dafür ist deine Freigabe nötig.",
+  "ask.permission.refused_host":
+    "Du hast {hosts} in diesem Chat für einen Befehl abgelehnt. `{tool}` möchte die Adresse jetzt öffnen.",
   "ask.permission.debug_outside_sandbox":
     "`{program}` im Debugger außerhalb der Sandbox starten? Das Programm und jeder darin ausgewertete Ausdruck laufen mit deinem vollen Zugriff auf diesen Rechner.",
   "ask.permission.unsandboxed_code":

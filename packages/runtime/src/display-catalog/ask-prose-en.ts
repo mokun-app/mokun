@@ -35,6 +35,8 @@ export const ASK_PROSE_EN = {
     "`{tool}` wants to open {url} with your signed-in browser state. This needs your confirmation.",
   "ask.permission.egress_probe":
     "`{tool}` wants to contact {url} from Mokun itself, outside the sandbox. This needs your confirmation.",
+  "ask.permission.refused_host":
+    "You refused {hosts} to a command in this chat. `{tool}` wants to open it now.",
   "ask.permission.debug_outside_sandbox":
     "Start `{program}` in the debugger outside the sandbox? The program, and every expression evaluated in it, runs with your full access to this computer.",
   "ask.permission.unsandboxed_code":

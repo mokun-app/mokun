@@ -39,6 +39,7 @@ import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
+import { hostsOfferedWith } from "./permission-network-offer.js";
 
 /** What an assessment reads beyond the call: the engine, the host's live facts and the chat's grants. */
 export interface AssessmentDeps {
@@ -75,6 +76,8 @@ export interface AssessedCall {
   owedChatRule?: PermissionRememberRule;
   evaluation: PolicyEvaluation;
   boundary: PathBoundaryVerdict | undefined;
+  /** Hosts a yes to this command opens with it (`hostsOfferedWith`). */
+  offeredHosts: string[];
 }
 
 /** A refusal the plane answers itself (plan mode, a policy or boundary deny): the decision's reason and the call's answer. */
@@ -124,6 +127,39 @@ function mcpAskFacts(
     : undefined;
 }
 
+/** The reasons beyond the rules that put a call to the user: owed asks (`permission-owed-asks.ts`) and data flow. */
+async function forcedReasonsOf(
+  deps: AssessmentDeps,
+  call: Pick<AssessedCall, "toolCall" | "risk" | "evaluation" | "hostContext" | "workspaceRoot">
+): Promise<
+  Pick<AssessedCall, "owedAsk" | "untrustedFlowPhrase" | "owedChatRule" | "offeredHosts">
+> {
+  const { toolCall, risk, evaluation, hostContext, workspaceRoot } = call;
+  const { sessionGrants } = deps;
+  const { name, arguments: args } = toolCall.function;
+  const mcp = mcpAskFacts(name, hostContext, sessionGrants);
+  const owedAsk = owedAskOf(name, args, workspaceRoot, risk, mcp, sessionGrants.refusedHosts());
+  const offeredHosts = hostsOfferedWith(
+    toolCall,
+    evaluation,
+    sessionGrants,
+    hostContext,
+    workspaceRoot
+  );
+  // A yes that opens hosts is judged as what it is: a run with the network open.
+  const flowPhrase = await deps.getUntrustedFlow?.(toolCall, {
+    ...chatShellSandboxFacts(sessionGrants, hostContext),
+    ...(offeredHosts.length > 0 ? { shellSandboxClosed: false, shellNetworkClosed: false } : {})
+  });
+  return {
+    owedAsk,
+    untrustedFlowPhrase: askPhrases(flowPhrase, owedAsk?.phrase),
+    // Data the agent read is behind this call too: the answer stays per call.
+    ...(owedAsk?.chatRule && !flowPhrase ? { owedChatRule: owedAsk.chatRule } : {}),
+    offeredHosts
+  };
+}
+
 /**
  * Judge one call: plan mode, owed and data-flow asks, the policy verdict and
  * the path boundary. Records nothing; the caller reports the decision.
@@ -154,14 +190,6 @@ export async function assessCall(
   const planRefusal = planRefusalOf(approvalMode, toolCall, hostContext);
   if (planRefusal) return { refusal: { toolCall, reason: "plan_mode", answer: planRefusal } };
 
-  // Data-flow provenance and owed asks (`permission-owed-asks.ts`): the user's answer.
-  const mcp = mcpAskFacts(toolName, hostContext, deps.sessionGrants);
-  const owedAsk = owedAskOf(toolName, toolCall.function.arguments, workspaceRoot, risk, mcp);
-  const flowPhrase = await deps.getUntrustedFlow?.(
-    toolCall,
-    chatShellSandboxFacts(deps.sessionGrants, hostContext)
-  );
-  const untrustedFlowPhrase = askPhrases(flowPhrase, owedAsk?.phrase);
   const evaluation = evaluateToolCall({
     engine: deps.engine,
     toolCall,
@@ -172,6 +200,13 @@ export async function assessCall(
     hostContext,
     approvalMode,
     hookAllowed: deps.isHookAllowed?.(toolCall.id, toolCall.function.arguments) === true
+  });
+  const reasons = await forcedReasonsOf(deps, {
+    toolCall,
+    risk,
+    evaluation,
+    hostContext,
+    workspaceRoot
   });
   // Path boundary: this layer owns the ASK. A stored allow-rule wins, except for a
   // consent-bearing config among the write paths (`alwaysAsk`): the user answers that per call.
@@ -198,12 +233,9 @@ export async function assessCall(
       approvalMode,
       targetPath,
       subjectAccess,
-      owedAsk,
-      untrustedFlowPhrase,
-      // Data the agent read is behind this call too: the answer stays per call.
-      ...(owedAsk?.chatRule && !flowPhrase ? { owedChatRule: owedAsk.chatRule } : {}),
       evaluation,
-      boundary
+      boundary,
+      ...reasons
     }
   };
 }
@@ -309,6 +341,7 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     sessionMcpGrants: sessionGrants.mcpGrants(),
     sessionBrowserSites: [...sessionGrants.browserSites],
     pendingSandboxWidening: (command) => sessionGrants.pending(command),
+    offeredHosts: a.offeredHosts,
     credentialWidened: sessionGrants.granted().credentialFiles.length > 0
   });
   return { reason, reasonPhrase, rememberablePathPrefix, forcedDialog, preflight };

@@ -3,14 +3,16 @@
  * destructive nor a secret class. Three kinds travel the dialog's existing
  * `rememberRule` channel under one scheme, so the user's settings never see
  * them: the middleware that owns the chat keeps them in memory and they end
- * with the chat. The sites a browser ask opened are kept beside them.
+ * with the chat. The sites a browser ask opened are kept beside them, and so
+ * are the hosts the user refused, which a web tool then asks about.
  *
  * - a command: the exact command, or the reviewed operation it is, may leave
  *   the sandbox;
  * - a git grant: the `git` tool's `commit`;
  * - a widening: the sandbox stays on and opens by exactly what a denial of
- *   this chat named (a credential file read, a host through the proxy). It can
- *   never name more than a denial did, so a rule cannot widen on its own say.
+ *   this chat named (a credential file read, a host through the proxy) or a
+ *   question of the plane offered (a host its command spells out). It can
+ *   never name more than those did, so a rule cannot widen on its own say.
  *   A plain yes opens it for the approved run alone (`forOneRun`).
  *   It travels under its own scheme because the host keeps it for the project
  *   (`project-sandbox-grants.ts`) and later chats there start with it.
@@ -24,6 +26,7 @@ import {
   parseSessionGitRule,
   parseSessionMcpRule,
   parseSessionShellRule,
+  parseSessionWebRule,
   parseWideningRule,
   WIDENING_MAX_ENTRIES
 } from "./session-shell-rules.js";
@@ -50,6 +53,14 @@ export interface SessionShellGrants extends SandboxWideningStore {
   pending(command: string): SandboxWidening;
   /** The user answered an ask that named these; the next one is not about them. */
   noteAnswered(widening: SandboxWidening): void;
+  /** A question names these hosts because its command spells them out: a yes may open them. */
+  noteOffered(hosts: readonly string[]): void;
+  /** The user said no to opening these hosts. */
+  noteRefused(hosts: readonly string[]): void;
+  /** The user allowed these again. */
+  liftRefusal(hosts: readonly string[]): void;
+  /** The hosts the user said no to in this chat and has not allowed since. */
+  refusedHosts(): string[];
   /**
    * The chat's store with `widening` open on top, for one process: its own
    * identity at the registry proxy, closed again when that process ends.
@@ -180,15 +191,16 @@ class SessionShellGrantsStore implements SessionShellGrants {
 
   private rememberWidening(widening: SandboxWidening): void {
     const before = this.wideningFiles.size + this.wideningHosts.size;
-    // Only what a denial of this chat named; anything else in the rule is ignored.
+    // Only what a denial named or a question offered; anything else in the rule is ignored.
     SessionShellGrantsStore.unionInto(
       this.wideningFiles,
-      widening.credentialFiles.filter((file) => this.denials.names("credentialFiles", file))
+      widening.credentialFiles.filter((file) => this.denials.mayOpen("credentialFiles", file))
     );
     SessionShellGrantsStore.unionInto(
       this.wideningHosts,
-      widening.hosts.filter((host) => this.denials.names("hosts", host))
+      widening.hosts.filter((host) => this.denials.mayOpen("hosts", host))
     );
+    this.denials.liftRefusal([...this.wideningHosts]);
     if (this.wideningFiles.size + this.wideningHosts.size > before) {
       this.epoch += 1;
       this.options.onWidened?.(this.granted());
@@ -199,6 +211,11 @@ class SessionShellGrantsStore implements SessionShellGrants {
     const widening = parseWideningRule(rule);
     if (widening) {
       this.rememberWidening(widening);
+      return true;
+    }
+    const webHosts = parseSessionWebRule(rule);
+    if (webHosts) {
+      this.denials.liftRefusal(webHosts);
       return true;
     }
     const gitKey = parseSessionGitRule(rule);
@@ -249,14 +266,18 @@ class SessionShellGrantsStore implements SessionShellGrants {
 
   pending = (command: string): SandboxWidening => this.denials.pending(command, this.granted());
   noteAnswered = (widening: SandboxWidening): void => this.denials.noteAnswered(widening);
+  noteOffered = (hosts: readonly string[]): void => this.denials.noteOffered(hosts);
+  noteRefused = (hosts: readonly string[]): void => this.denials.noteRefused(hosts);
+  liftRefusal = (hosts: readonly string[]): void => this.denials.liftRefusal(hosts);
+  refusedHosts = (): string[] => this.denials.refusedHosts();
 
   forOneRun = (widening: SandboxWidening): SandboxWideningStore => {
     const token = randomBytes(16).toString("hex");
     this.oneRunTokens.add(token);
     const files = widening.credentialFiles.filter((file) =>
-      this.denials.names("credentialFiles", file)
+      this.denials.mayOpen("credentialFiles", file)
     );
-    const hosts = widening.hosts.filter((host) => this.denials.names("hosts", host));
+    const hosts = widening.hosts.filter((host) => this.denials.mayOpen("hosts", host));
     return {
       granted: () => {
         const kept = this.granted();

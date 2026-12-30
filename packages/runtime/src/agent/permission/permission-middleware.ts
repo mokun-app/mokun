@@ -3,7 +3,11 @@ import {
   createSessionShellGrants,
   type SessionShellGrants
 } from "../../permissions/session-shell-grants.js";
-import { widenedRunNote, withoutEscalate } from "../../permissions/session-shell-escalation.js";
+import {
+  callEscalates,
+  widenedRunNote,
+  withoutEscalate
+} from "../../permissions/session-shell-escalation.js";
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
 import { assessCall, assessedAsks, type AssessmentDeps } from "./permission-call-assessment.js";
 import { currentToolBatch, modeAskMemberOf, type BatchAskPlan } from "./permission-batch-ask.js";
@@ -179,7 +183,8 @@ async function runGatedCall(
   const ran = withOneRunWidening(opened?.once?.store, () =>
     runPastThePlane(judged, toolCall, hostContext, run, a.owedAsk, workspaceRoot)
   );
-  if (!sent) return await ran;
+  // A command that never asked to leave ran where it was sent: nothing to explain.
+  if (!sent || !callEscalates(madeCall)) return await ran;
   sessionGrants.noteSandboxRun(madeCall.id);
   return widenedRunNote(await ran, sessionGrants, opened?.once?.label);
 }

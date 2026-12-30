@@ -1,6 +1,7 @@
 /**
- * What the sandbox stopped this chat's commands at, and which of it the user
- * was already asked about. An escalate ask offers to open exactly that.
+ * What the sandbox stopped this chat's commands at, what a question offered to
+ * open before a run needed it, and how the user answered. An escalate ask
+ * offers to open exactly what was stopped.
  */
 
 import type { SandboxWidening } from "../sandbox/types.js";
@@ -12,6 +13,16 @@ import { isEmptyWidening } from "./session-shell-rules.js";
 
 /** Denied commands remembered, newest last. @provenance cap */
 const DENIED_COMMANDS_MAX = 8;
+/** Hosts offered or refused remembered, newest last. @provenance cap */
+const ANSWERED_HOSTS_MAX = 64;
+
+function noteNewest(into: Set<string>, entries: readonly string[]): void {
+  for (const entry of entries) {
+    into.delete(entry);
+    into.add(entry);
+  }
+  while (into.size > ANSWERED_HOSTS_MAX) into.delete(into.values().next().value!);
+}
 
 /**
  * The programs a command line runs: the command word of every command on it,
@@ -41,6 +52,7 @@ export function programsOf(command: string): Set<string> {
 export interface SandboxDenialsState {
   denied: Array<[string, SandboxWidening]>;
   answered?: string[];
+  refused?: string[];
 }
 
 const entriesOf = (widening: SandboxWidening): string[] => [
@@ -53,10 +65,15 @@ export class SandboxDenials {
   readonly byLine: Map<string, SandboxWidening>;
   /** Files and hosts the user answered for and no later denial named again. */
   private readonly answered: Set<string>;
+  /** Hosts a question named because its command spells them out. */
+  private readonly offered = new Set<string>();
+  /** Hosts the user said no to and has not allowed since. */
+  private readonly refused: Set<string>;
 
   constructor(saved?: SandboxDenialsState) {
     this.byLine = new Map(saved?.denied);
     this.answered = new Set(saved?.answered);
+    this.refused = new Set(saved?.refused);
   }
 
   note(facts: SandboxWidening, line: string): void {
@@ -76,6 +93,27 @@ export class SandboxDenials {
   /** The user said yes or no to these: an ask about something else names them no more. */
   noteAnswered(widening: SandboxWidening): void {
     for (const entry of entriesOf(widening)) this.answered.add(entry);
+  }
+
+  noteOffered(hosts: readonly string[]): void {
+    noteNewest(this.offered, hosts);
+  }
+
+  noteRefused(hosts: readonly string[]): void {
+    noteNewest(this.refused, hosts);
+  }
+
+  liftRefusal(hosts: readonly string[]): void {
+    for (const host of hosts) this.refused.delete(host);
+  }
+
+  refusedHosts(): string[] {
+    return [...this.refused];
+  }
+
+  /** A denial named the entry, or a question offered it: what a yes may open. */
+  mayOpen(kind: keyof SandboxWidening, entry: string): boolean {
+    return this.names(kind, entry) || (kind === "hosts" && this.offered.has(entry));
   }
 
   names(kind: keyof SandboxWidening, entry: string): boolean {
@@ -108,7 +146,8 @@ export class SandboxDenials {
   snapshot(): SandboxDenialsState {
     return {
       denied: [...this.byLine].map(([line, facts]) => [line, structuredClone(facts)]),
-      answered: [...this.answered]
+      answered: [...this.answered],
+      refused: [...this.refused]
     };
   }
 }

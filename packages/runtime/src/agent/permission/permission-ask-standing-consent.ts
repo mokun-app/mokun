@@ -58,6 +58,19 @@ export function grantedReach(
   };
 }
 
+/** The allowed commands answer `command` started in `startDirectory`. */
+export function allowlistCovers(
+  input: Pick<
+    PermissionAskPreflightInput,
+    "workspaceRoot" | "shellReach" | "shippedEverywhere" | "allowedCommands"
+  >,
+  command: string,
+  startDirectory: string
+): boolean {
+  const reach = grantedReach(input, startDirectory);
+  return isShellCommandAllowed(command, input.allowedCommands, input.workspaceRoot, reach);
+}
+
 /**
  * Auto-approve semantics for an unforced shell ask:
  *  - OS sandbox: a NEW unflagged command runs contained. Stdin is not covered:
@@ -79,9 +92,8 @@ export function standingConsentAllows(
   const heldAsk = flagged || approvalModeHoldsShellAsk(input);
   if (input.osSandboxActive && executesShellCommand && !heldAsk) return true;
   if (input.shellAutoApprove && (executesShellCommand || isStdinDelivery) && !heldAsk) return true;
+  if (command && allowlistCovers(input, command, facts.startDirectory)) return true;
   const reach = grantedReach(input, facts.startDirectory);
-  if (command && isShellCommandAllowed(command, input.allowedCommands, input.workspaceRoot, reach))
-    return true;
   if (
     command &&
     executesShellCommand &&

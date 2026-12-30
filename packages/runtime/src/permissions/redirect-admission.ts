@@ -8,7 +8,8 @@
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
-function hostOf(url: string): string | undefined {
+/** The lower-case host of a URL; undefined for text that is none. */
+export function hostOf(url: string): string | undefined {
   try {
     return new URL(url).hostname.toLowerCase();
   } catch (error) {

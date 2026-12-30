@@ -76,6 +76,14 @@ export function shellStartDirectory(
   return path.resolve(startDirectory ?? workspaceRoot, own);
 }
 
+/** The call asks to leave the sandbox. */
+export function callEscalates(call: ProviderToolCall): boolean {
+  const args = parseNormalizedToolArguments(call.function.arguments ?? "", {
+    toolName: call.function.name
+  });
+  return args.escalate === true;
+}
+
 /** The call with its leave-sandbox flag dropped: the user chose a widening over leaving. */
 export function withoutEscalate(call: ProviderToolCall): ProviderToolCall {
   const args = parseNormalizedToolArguments(call.function.arguments ?? "", {

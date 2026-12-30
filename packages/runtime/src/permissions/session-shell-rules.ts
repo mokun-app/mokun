@@ -1,7 +1,7 @@
 /**
  * The rule strings a chat-scoped answer travels as (`rememberRule` of the
  * dialog), and the labels shown for them: a command, a `git` commit, an MCP
- * tool, a widening of the sandbox. What each one allows is decided in
+ * tool, a host the user had refused, a widening of the sandbox. What each one allows is decided in
  * `session-shell-grants.ts`.
  */
 import path from "node:path";
@@ -147,6 +147,24 @@ export function parseSessionMcpRule(rule: string): string | undefined {
 
 /** Entries of a widening rule or a denial list the store keeps. @provenance cap */
 export const WIDENING_MAX_ENTRIES = 16;
+
+/** The chat-scoped answer that lets the web tools read hosts the user had refused. */
+export function sessionWebRule(hosts: readonly string[]): SessionShellRule {
+  return { rule: `${SCHEME}${JSON.stringify({ web: hosts })}`, label: hosts.join(", ") };
+}
+
+/** The hosts a session rule lets the web tools read again; undefined for any other rule. */
+export function parseSessionWebRule(rule: string): string[] | undefined {
+  if (!rule.startsWith(SCHEME)) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(rule.slice(SCHEME.length));
+    const hosts = isRecord(parsed) ? nonEmptyStrings(parsed.web) : [];
+    return hosts.length > 0 ? hosts : undefined;
+  } catch (error) {
+    noteSuppressedError("session-shell-rules.parseWeb", error, "probe");
+    return undefined;
+  }
+}
 function nonEmptyStrings(value: unknown): string[] {
   return Array.isArray(value)
     ? value

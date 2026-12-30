@@ -30,7 +30,9 @@ import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { joinedPhrase, phrase } from "../../display-catalog/render-phrase.js";
 import { resolveMcpRailTitle } from "../presentation/mcp-step-phrases.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
-import { sessionMcpRule } from "../../permissions/session-shell-rules.js";
+import { sessionMcpRule, sessionWebRule } from "../../permissions/session-shell-rules.js";
+import { hostOf } from "../../permissions/redirect-admission.js";
+import { declaredUrlTargets } from "../../tools/tool-arg-targets.js";
 import type { PermissionRememberRule } from "./permission-ask-types.js";
 
 /**
@@ -244,6 +246,28 @@ function projectDocumentOwedAsk(toolName: string, argumentsJson: string): OwedAs
   };
 }
 
+/**
+ * A web tool runs on Mokun's side of the sandbox and asks nothing. For a host
+ * the user would not open to a command that would undo the answer, so the same
+ * host is asked there too, with a yes for the rest of the chat on offer.
+ */
+function refusedHostOwedAsk(
+  toolName: string,
+  argumentsJson: string,
+  refusedHosts: readonly string[]
+): OwedAsk | undefined {
+  if (refusedHosts.length === 0) return undefined;
+  const args = parseNormalizedToolArguments(argumentsJson, { toolName });
+  const named = new Set(declaredUrlTargets(toolName, args).map((url) => hostOf(url)));
+  const hosts = refusedHosts.filter((host) => named.has(host));
+  if (hosts.length === 0) return undefined;
+  return {
+    phrase: phrase("ask.permission.refused_host", { tool: toolName, hosts: hosts.join(", ") }),
+    chatRule: sessionWebRule(hosts),
+    run: (fn) => fn()
+  };
+}
+
 /** The branch a push without `branch` sends: the one `.git/HEAD` names, else `HEAD`. */
 function currentBranchLabel(root: string | undefined): string {
   if (!root) return "HEAD";
@@ -304,7 +328,8 @@ export function owedAskOf(
   argumentsJson: string,
   workspaceRoot: string | undefined,
   risk: RiskTier = "medium",
-  mcp?: McpOwedAskContext
+  mcp?: McpOwedAskContext,
+  refusedHosts: readonly string[] = []
 ): OwedAsk | undefined {
   const asks = [
     egressOwedAsk(toolName, argumentsJson),
@@ -313,7 +338,8 @@ export function owedAskOf(
     unsandboxedCodeOwedAsk(toolName, argumentsJson),
     debugOwedAsk(toolName, argumentsJson, workspaceRoot),
     projectDocumentOwedAsk(toolName, argumentsJson),
-    publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk, mcp)
+    publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk, mcp),
+    refusedHostOwedAsk(toolName, argumentsJson, refusedHosts)
   ].filter((ask): ask is OwedAsk => ask !== undefined);
   const [first, ...rest] = asks;
   if (!first || rest.length === 0) return first;

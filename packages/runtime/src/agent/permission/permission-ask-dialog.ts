@@ -13,7 +13,11 @@ import {
   sessionEscalationRule,
   shellStartDirectory
 } from "../../permissions/session-shell-escalation.js";
-import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
+import {
+  gitRememberRule,
+  parseWideningRule,
+  wideningRule
+} from "../../permissions/session-shell-rules.js";
 import {
   suggestProgramAllowPrefixes,
   suggestShellCommandAllowPrefixes
@@ -27,7 +31,7 @@ import {
   splitShellCommandDisplaySteps,
   splitShellCommandSegments
 } from "../../sandbox/shell/shell-command-segments.js";
-import { grantedReach } from "./permission-ask-standing-consent.js";
+import { grantedReach, standingConsentAllows } from "./permission-ask-standing-consent.js";
 import { readToolCallPurpose } from "../../tools/definitions/tool-call-purpose.js";
 import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
 import type { BrowserApprovalPage } from "../presentation/formatters/tool-labels-browser-approval.js";
@@ -116,22 +120,46 @@ type AllowOffer = Pick<PermissionAskPrompt, "suggestedPrefixes" | "programPrefix
 
 const NO_ALLOW_OFFER: AllowOffer = { suggestedPrefixes: [], programPrefixes: [] };
 
+/** With the network open the command would run without a question, so only the network is worth remembering. */
+function onlyNetworkAsks(
+  input: PermissionAskPreflightInput,
+  facts: AskFacts,
+  startDirectory: string
+): boolean {
+  return (
+    facts.escalate &&
+    standingConsentAllows(input, {
+      command: facts.command,
+      executesShellCommand: true,
+      isStdinDelivery: false,
+      flagged: facts.safetyFlagged,
+      escalate: false,
+      startDirectory
+    })
+  );
+}
+
 /**
  * What "always allow" offers: the command as narrow as it can be named, and
  * every command of its programs. Nothing for a forced ask, a flagged command
+ * (one that leaves the sandbox is, one the ask keeps inside it is not)
  * or a path-guarded read, and never a choice that would leave this same
  * command asking again (a redirection into a file, a subshell).
  */
-function offeredAllowPrefixes(input: PermissionAskPreflightInput, facts: AskFacts): AllowOffer {
+function offeredAllowPrefixes(
+  input: PermissionAskPreflightInput,
+  facts: AskFacts,
+  staysInSandbox: boolean
+): AllowOffer {
   const { command, parsedArgs } = facts;
-  if (!command || facts.forced || facts.flagged || facts.workspaceFileAccess !== null) {
+  const flagged = staysInSandbox ? facts.safetyFlagged : facts.flagged;
+  if (!command || facts.forced || flagged || facts.workspaceFileAccess !== null) {
     return NO_ALLOW_OFFER;
   }
   const { allowedCommands, workspaceRoot } = input;
-  const reach = grantedReach(
-    input,
-    shellStartDirectory(workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
-  );
+  const start = shellStartDirectory(workspaceRoot, input.shellReach?.startDirectory, parsedArgs);
+  if (onlyNetworkAsks(input, facts, start)) return NO_ALLOW_OFFER;
+  const reach = grantedReach(input, start);
   const unanswered = shellSegmentsNotAllowed(
     splitShellCommandSegments(command.trim()),
     allowedCommands,
@@ -191,6 +219,8 @@ export interface AskFacts {
   escalate: boolean;
   safety: ShellSafetyVerdict;
   flagged: boolean;
+  /** `flagged` without the wish to leave the sandbox. */
+  safetyFlagged: boolean;
   workspaceFileAccess: ReturnType<typeof classifyWorkspaceShellFileAccess> | null;
   privateHosts: string[];
   safetyWarningPhrase: ReturnType<typeof shellSafetyWarningPhrase>;
@@ -222,23 +252,21 @@ function offeredRememberRule(
   facts: AskFacts
 ): PermissionRememberRule | undefined {
   const { toolName, parsedArgs, command, forced, escalate, safety } = facts;
-  const escalationRule =
-    escalate && isPermanentlyAllowable(safety) && command
+  const rememberable = command !== "" && isPermanentlyAllowable(safety);
+  const shellRule = !rememberable
+    ? undefined
+    : escalate
       ? sessionEscalationRule(
           command,
           input.pendingSandboxWidening?.(command),
           input.workspaceRoot,
           shellStartDirectory(input.workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
         )
-      : undefined;
+      : wideningRule({ credentialFiles: [], hosts: [...(input.offeredHosts ?? [])] });
   if (forced) {
-    return escalationRule && parseWideningRule(escalationRule.rule)
-      ? escalationRule
-      : input.owedChatRule;
+    return shellRule && parseWideningRule(shellRule.rule) ? shellRule : input.owedChatRule;
   }
-  return (
-    askRememberRule(toolName, parsedArgs, input.browserPage, input.workspaceRoot) ?? escalationRule
-  );
+  return askRememberRule(toolName, parsedArgs, input.browserPage, input.workspaceRoot) ?? shellRule;
 }
 
 /** The dialog for a call no standing consent answered. */
@@ -279,7 +307,7 @@ export function buildAskVerdict(
       displayReason: renderBasePhrase(displayReasonPhrase),
       displayReasonPhrase,
       ...(sites?.rules.length ? { chatSiteRules: sites.rules } : {}),
-      ...offeredAllowPrefixes(input, facts),
+      ...offeredAllowPrefixes(input, facts, !!parseWideningRule(rememberRule?.rule ?? "")),
       ...(input.generalChats ? { generalChats: true as const } : {}),
       safety,
       safetyWarning,

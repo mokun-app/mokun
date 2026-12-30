@@ -27,6 +27,13 @@ describe("a command the sandbox was opened for", () => {
     expect(view.alwaysOptions).toMatchObject([{ kind: "rule", label: view.alwaysLabel }]);
   });
 
+  it("offers the command, which keeps the host, where the command itself is asked too", () => {
+    const view = card({ command, reason: command, rememberRule, suggestedPrefixes: [command] });
+    expect(view.subtitle).toBe("Opens only events.example.org; the sandbox stays on");
+    expect(view.alwaysOptions.map((option) => option.kind)).toEqual(["prefix", "prefix"]);
+    expect(view.alwaysOptions[0]?.help).toContain("Later commands reach events.example.org");
+  });
+
   it("names the general chats where the chat has no project", () => {
     const view = card({ command, reason: command, rememberRule, generalChats: true });
     expect(view.alwaysLabel).toBe("Always in general chats: events.example.org");

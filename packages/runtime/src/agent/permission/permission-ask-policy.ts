@@ -131,6 +131,8 @@ function shapeVerdict(
 interface CallSafety {
   safety: ShellSafetyVerdict;
   flagged: boolean;
+  /** The verdict without the wish to leave the sandbox. */
+  safetyFlagged: boolean;
   uncontainedStdin: boolean;
   workspaceFileAccess: ReturnType<typeof classifyWorkspaceShellFileAccess> | null;
 }
@@ -154,11 +156,11 @@ function classifyCallSafety(
   // Stdin lands in an already-running process whose containment is unknown
   // (it may have been started with escalate): never relax its payload
   // classification for the OS sandbox.
-  const flagged =
-    isShellSafetyFlagged(
-      safety,
-      input.osSandboxActive && !forced && !isStdinDelivery && input.credentialWidened !== true
-    ) || escalate;
+  const safetyFlagged = isShellSafetyFlagged(
+    safety,
+    input.osSandboxActive && !forced && !isStdinDelivery && input.credentialWidened !== true
+  );
+  const flagged = safetyFlagged || escalate;
   // A credential file is already `flagged`; other reach limits are path rules,
   // which only workspace tools are judged against. Uncontained, under such a
   // rule, a shell read/search is asked and no standing consent answers it.
@@ -167,7 +169,7 @@ function classifyCallSafety(
     executesShellCommand && command && !escalate && guardedRead
       ? classifyWorkspaceShellFileAccess(command, input.workspaceRoot)
       : null;
-  return { safety, flagged, uncontainedStdin, workspaceFileAccess };
+  return { safety, flagged, safetyFlagged, uncontainedStdin, workspaceFileAccess };
 }
 
 /**
@@ -274,6 +276,7 @@ export function resolvePermissionAskPreflight(
     escalate: shape.escalate,
     safety: classified.safety,
     flagged: classified.flagged,
+    safetyFlagged: classified.safetyFlagged,
     workspaceFileAccess: classified.workspaceFileAccess,
     privateHosts,
     safetyWarningPhrase: shellSafetyWarningPhrase(classified.safety)

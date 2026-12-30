@@ -7,7 +7,12 @@
 
 import type { AgentState } from "../../contracts/agent-state.js";
 import { ACCEPT_EDITS_MODE } from "../../permissions/approval-mode.js";
-import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import {
+  joinedPhrase,
+  phrase,
+  renderBasePhrase,
+  textPhrase
+} from "../../display-catalog/render-phrase.js";
 import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../utils/display-locale.js";
 import { resolveMcpRailTitle } from "./mcp-step-phrases.js";
@@ -172,6 +177,11 @@ function programChoice(names: string[]): CommandChoice {
   };
 }
 
+/** The choice also keeps what the question opens, for the project. */
+function helpWithOpened(help: DisplayPhrase, label: string): DisplayPhrase {
+  return joinedPhrase("ask.layout.paragraphs", [help, phrase("ask.card.help_widening", { label })]);
+}
+
 /** Each choice for the project first, then for every project. */
 function commandOptions(
   choices: readonly CommandChoice[],
@@ -240,14 +250,18 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
       help: phrase(ask.readsOutside ? "ask.card.help_path_read" : "ask.card.help_path", { folder })
     });
   }
-  if (ask.rememberRule) {
+  const prefixes = (ask.suggestedPrefixes ?? []).filter((prefix) => prefix.trim());
+  const widening =
+    ask.rememberRule && parseWideningRule(ask.rememberRule.rule) ? ask.rememberRule : undefined;
+  // The host alone would leave the command asking: the command's own choices keep both.
+  const keptWithCommand = widening && prefixes.length > 0;
+  if (ask.rememberRule && !keptWithCommand) {
     options.push({
       kind: "rule",
       value: ask.rememberRule.rule,
       ...ruleOption(ask, ask.rememberRule)
     });
   }
-  const prefixes = (ask.suggestedPrefixes ?? []).filter((prefix) => prefix.trim());
   if (isMcpTool(ask.toolName)) {
     if (!ask.forced) {
       const names = prefixes.length > 0 ? prefixes : [ask.toolName];
@@ -261,10 +275,11 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
     }
     return options;
   }
+  const opened = keptWithCommand ? widening.label : undefined;
   const choices = [
     ...(prefixes.length > 0 ? [prefixChoice(prefixes)] : []),
     ...(ask.programPrefixes?.length ? [programChoice(ask.programPrefixes)] : [])
-  ];
+  ].map((choice) => (opened ? { ...choice, help: helpWithOpened(choice.help, opened) } : choice));
   return [...options, ...commandOptions(choices, ask.generalChats === true)];
 }
 

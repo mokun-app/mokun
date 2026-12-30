@@ -159,6 +159,8 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
   sessionBrowserSites?: readonly string[];
   /** What denials of this exact command named and the chat has not allowed: offered instead of leaving the sandbox. */
   pendingSandboxWidening?: (command: string) => SandboxWidening;
+  /** Hosts the command spells out and the sandbox refuses: a yes to running it opens them with it. */
+  offeredHosts?: readonly string[];
   /** The sandbox is open to a credential file here: secret-class findings stay flagged. */
   credentialWidened?: boolean;
   /** Whether the stdin target runs outside the OS sandbox; defaults to the task registry. */

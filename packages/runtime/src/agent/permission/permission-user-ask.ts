@@ -30,7 +30,8 @@ import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
-import type { SandboxWideningStore } from "../../sandbox/types.js";
+import type { SandboxWidening, SandboxWideningStore } from "../../sandbox/types.js";
+import { commandIsAllowlisted } from "./permission-network-offer.js";
 
 /** Moves the turn to awaiting_permission while a dialog is open, and back when it closes. */
 export function suspensionLifecycle(
@@ -90,7 +91,9 @@ function declinedRejection(
 /**
  * Keeps what an approving answer asked to remember. An ask that offered a
  * widening keeps the sandbox on for either yes: the remembered one opens it for
- * the project, a plain one for this call.
+ * the project, a plain one for this call. A command the answer put on the
+ * allowed list keeps the widening too: without it the command would be stopped
+ * and asked about again.
  */
 function rememberApprovedAnswer(
   decision: Extract<PermissionResolution, { allowed: true }>,
@@ -99,6 +102,8 @@ function rememberApprovedAnswer(
     tool: string;
     access: "read" | "write";
     sessionGrants: SessionShellGrants;
+    /** The command is on the allowed list now: the client added it with this answer. */
+    commandAllowed: () => boolean;
     onRememberPath:
       ((event: { pathPrefix: string; tool: string; access: "read" | "write" }) => void) | undefined;
     onRememberRule: ((event: { rule: string; tool: string }) => void) | undefined;
@@ -120,9 +125,38 @@ function rememberApprovedAnswer(
   if (rememberRule) return parseWideningRule(rememberRule) ? {} : undefined;
   const offer = prompt.rememberRule;
   const widening = offer && parseWideningRule(offer.rule);
-  return widening
-    ? { once: { store: sessionGrants.forOneRun(widening), label: offer.label } }
-    : undefined;
+  if (!widening) return undefined;
+  if (prompt.suggestedPrefixes.length > 0 && remember.commandAllowed()) {
+    sessionGrants.remember(offer.rule);
+    return {};
+  }
+  return { once: { store: sessionGrants.forOneRun(widening), label: offer.label } };
+}
+
+/** What a yes to this question opens in the sandbox; the store then lets the answer open it. */
+function offeredWidening(
+  grants: SessionShellGrants,
+  prompt: PermissionAskPrompt
+): SandboxWidening | undefined {
+  const widening = parseWideningRule(prompt.rememberRule?.rule ?? "");
+  if (widening) grants.noteOffered(widening.hosts);
+  return widening;
+}
+
+/** A no refuses the hosts for the chat's web tools too, until a yes; a stopped question answers nothing. */
+function noteWideningAnswer(
+  grants: SessionShellGrants,
+  widening: SandboxWidening,
+  decision: PermissionResolution
+): void {
+  grants.noteAnswered(widening);
+  if (decision.allowed) grants.liftRefusal(widening.hosts);
+  else if (decision.code === "user_denied") grants.noteRefused(widening.hosts);
+}
+
+/** Whether the allowed list, read after the answer, covers the asked command. */
+function commandAllowedNow(deps: AssessmentDeps, a: AssessedCall): boolean {
+  return commandIsAllowlisted(a.toolCall, deps.getPermissionAskContext?.(), a.workspaceRoot ?? "");
 }
 
 /** The change the dialog shows; a flagged call shows no content. */
@@ -157,7 +191,6 @@ export async function askUserBeforeRun(input: {
     input;
   const { toolCall, boundary, owedAsk, subjectAccess } = a;
   const { sessionGrants } = deps;
-  const toolName = toolCall.function.name;
   const prepared = prepareAsk(deps, a);
   const { reasonPhrase, reason, rememberablePathPrefix, forcedDialog, preflight } = prepared;
   let opened: OpenedSandbox | undefined;
@@ -190,6 +223,7 @@ export async function askUserBeforeRun(input: {
         prompt: grouped?.prompt ?? preflight.prompt
       });
     };
+    const widening = offeredWidening(sessionGrants, preflight.prompt);
     const subject = modeOnlySubject(a, prepared);
     let decision: PermissionResolution;
     try {
@@ -205,16 +239,16 @@ export async function askUserBeforeRun(input: {
     } finally {
       lifecycle.resume();
     }
-    const widening = parseWideningRule(preflight.prompt.rememberRule?.rule ?? "");
-    if (widening) sessionGrants.noteAnswered(widening);
+    if (widening) noteWideningAnswer(sessionGrants, widening, decision);
     if (!decision.allowed) {
       onDecision?.({ toolCall, decision: "deny", reason: decision.code });
       return { rejection: declinedRejection(decision.code, preflight, boundary, owedAsk) };
     }
     opened = rememberApprovedAnswer(decision, preflight.prompt, {
-      tool: toolName,
+      tool: toolCall.function.name,
       access: subjectAccess,
       sessionGrants,
+      commandAllowed: () => commandAllowedNow(deps, a),
       onRememberPath,
       onRememberRule
     });
