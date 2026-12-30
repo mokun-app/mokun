@@ -334,6 +334,8 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.scope_project": "En este proyecto",
   "ask.card.scope_everywhere": "En todos los proyectos",
   "ask.card.scope_general_chats": "En los chats generales",
+  "ask.card.scope_opens": "{scope}, abre {label}",
+  "ask.card.scope_opens_here": "{scope}, abre {label} solo aquí",
   "ask.card.group_prefix_more": "{first} y {count} más",
   "ask.card.always_path": "Todo lo que esté dentro de {folder}",
   "ask.card.always_chat": "{label}: solo en este chat",

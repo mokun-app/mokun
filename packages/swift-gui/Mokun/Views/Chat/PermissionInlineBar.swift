@@ -335,7 +335,7 @@ struct PermissionInlineBar: View {
                     .accessibilityAddTraits(.isHeader)
             }
             ForEach(options) { option in
-                ComposerMenuRow(icon: "checkmark.shield", title: option.shortLabel ?? option.label) {
+                ComposerMenuRow(icon: "checkmark.shield", title: option.shortLabel ?? option.label, titleLines: 3) {
                     showsAlwaysOptions = false
                     grant(option)
                 }

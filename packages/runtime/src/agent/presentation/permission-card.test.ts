@@ -34,6 +34,17 @@ describe("a command the sandbox was opened for", () => {
     expect(view.alwaysOptions[0]?.help).toContain("Later commands reach events.example.org");
   });
 
+  it("names the host in each choice, which only the project keeps", () => {
+    const ask = { command, reason: command, rememberRule, suggestedPrefixes: [command] };
+    expect(card(ask).alwaysOptions.map((option) => option.shortLabel)).toEqual([
+      "In this project, opens events.example.org",
+      "In all projects, opens events.example.org only here"
+    ]);
+    expect(card({ ...ask, generalChats: true }, "de").alwaysOptions[0]?.label).toBe(
+      `In allgemeinen Chats, öffnet events.example.org: Befehle, die mit ${command} beginnen`
+    );
+  });
+
   it("names the general chats where the chat has no project", () => {
     const view = card({ command, reason: command, rememberRule, generalChats: true });
     expect(view.alwaysLabel).toBe("Always in general chats: events.example.org");

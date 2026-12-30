@@ -303,6 +303,8 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.scope_project": "在此项目中",
   "ask.card.scope_everywhere": "在所有项目中",
   "ask.card.scope_general_chats": "在通用聊天中",
+  "ask.card.scope_opens": "{scope}，并开放 {label}",
+  "ask.card.scope_opens_here": "{scope}，仅在此处开放 {label}",
   "ask.card.group_prefix_more": "{first} 及另外 {count} 项",
   "ask.card.always_path": "{folder} 中的所有内容",
   "ask.card.always_chat": "{label}：仅限此次聊天",

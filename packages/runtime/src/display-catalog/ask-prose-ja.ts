@@ -329,6 +329,8 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.scope_project": "このプロジェクト内で",
   "ask.card.scope_everywhere": "すべてのプロジェクトで",
   "ask.card.scope_general_chats": "一般チャットで",
+  "ask.card.scope_opens": "{scope}（{label} を開放）",
+  "ask.card.scope_opens_here": "{scope}（{label} の開放はここだけ）",
   "ask.card.group_prefix_more": "{first} とその他 {count} 件",
   "ask.card.always_path": "{folder} 内のすべて",
   "ask.card.always_chat": "{label}：このチャットのみ",

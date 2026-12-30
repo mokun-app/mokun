@@ -271,6 +271,7 @@ struct ComposerMcpPopover: View {
 struct ComposerMenuRow: View {
     let icon: String
     let title: String
+    var titleLines = 1
     var subtitle: String? = nil
     var badge: String? = nil
     var isActive = false
@@ -293,13 +294,12 @@ struct ComposerMenuRow: View {
                     Text(title)
                         .font(MokunTheme.chromeFont(MokunType.body, weight: isActive ? .semibold : .medium))
                         .foregroundStyle(MokunTheme.ink)
-                        .lineLimit(1)
+                        .lineLimit(titleLines)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(MokunTheme.chromeFont(MokunType.caption))
                             .foregroundStyle(MokunTheme.inkMuted)
                             .lineLimit(1)
-                            .truncationMode(.tail)
                     }
                 }
                 Spacer(minLength: 6)

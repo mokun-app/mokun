@@ -322,6 +322,8 @@ export const ASK_PROSE_EN = {
   "ask.card.scope_project": "In this project",
   "ask.card.scope_everywhere": "In all projects",
   "ask.card.scope_general_chats": "In general chats",
+  "ask.card.scope_opens": "{scope}, opens {label}",
+  "ask.card.scope_opens_here": "{scope}, opens {label} only here",
   "ask.card.group_prefix_more": "{first} and {count} more",
   "ask.card.always_path": "Anything inside {folder}",
   "ask.card.always_chat": "{label}: for this chat only",

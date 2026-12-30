@@ -182,15 +182,25 @@ function helpWithOpened(help: DisplayPhrase, label: string): DisplayPhrase {
   return joinedPhrase("ask.layout.paragraphs", [help, phrase("ask.card.help_widening", { label })]);
 }
 
+/** How far each choice reaches; what the question opens stays with the project under both. */
+function scopePhrases(generalChats: boolean, opened: string | undefined) {
+  const here = phrase(generalChats ? "ask.card.scope_general_chats" : "ask.card.scope_project");
+  const everywhere = phrase("ask.card.scope_everywhere");
+  if (!opened) return { project: here, global: everywhere };
+  return {
+    project: phrase("ask.card.scope_opens", { scope: here, label: opened }),
+    global: phrase("ask.card.scope_opens_here", { scope: everywhere, label: opened })
+  };
+}
+
 /** Each choice for the project first, then for every project. */
 function commandOptions(
   choices: readonly CommandChoice[],
-  generalChats: boolean
+  scopes: ReturnType<typeof scopePhrases>
 ): PermissionAlwaysOptionPhrases[] {
-  const here = phrase(generalChats ? "ask.card.scope_general_chats" : "ask.card.scope_project");
   return choices.flatMap(({ id, names, group, what, help }) =>
     (["project", "global"] as const).map((scope): PermissionAlwaysOptionPhrases => {
-      const shortLabel = scope === "project" ? here : phrase("ask.card.scope_everywhere");
+      const shortLabel = scopes[scope];
       return {
         id: scope === "project" ? id : `${id}-everywhere`,
         kind: "prefix",
@@ -280,7 +290,7 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
     ...(prefixes.length > 0 ? [prefixChoice(prefixes)] : []),
     ...(ask.programPrefixes?.length ? [programChoice(ask.programPrefixes)] : [])
   ].map((choice) => (opened ? { ...choice, help: helpWithOpened(choice.help, opened) } : choice));
-  return [...options, ...commandOptions(choices, ask.generalChats === true)];
+  return [...options, ...commandOptions(choices, scopePhrases(ask.generalChats === true, opened))];
 }
 
 export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
