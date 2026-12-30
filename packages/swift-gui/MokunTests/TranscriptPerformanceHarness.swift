@@ -118,6 +118,7 @@ final class PerfHarness {
             .environment(ComposerReferenceInbox())
             .environment(GitStripStore())
             .environment(ChangesReviewStore())
+            .environment(WorkspaceChangesModel())
             .environment(ChatFilesStore())
             .environment(McpProjectTrustViewModel())
             .environment(\.chatFontSize, ChatTextSize.defaultPoints)

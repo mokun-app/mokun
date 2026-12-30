@@ -120,7 +120,6 @@
   "packages/swift-gui/Mokun/Views/Editor/SyntaxHighlighting.swift": 412,
   "packages/swift-gui/Mokun/Views/Editor/WorkspaceEditorStore.swift": 511,
   "packages/swift-gui/Mokun/Views/Inspector/ArtifactPreviewViews.swift": 605,
-  "packages/swift-gui/Mokun/Views/Inspector/WorkspaceChangesPanel.swift": 623,
   "packages/swift-gui/Mokun/Views/SessionListSupport.swift": 454,
   "packages/swift-gui/Mokun/Views/Settings/SettingsChrome.swift": 520,
   "packages/swift-gui/Mokun/Views/Settings/SettingsView+Companion.swift": 460,

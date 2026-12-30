@@ -1,7 +1,7 @@
 /**
- * The Changes slot's git state (Code only — Chat has no Changes slot and never asks): loads the
- * workspace's repository, probes it once per workspace, polls silently while Changes or Folder is
- * on screen and runs the discards, reloading after each. The runtime picks the repository itself,
+ * The uncommitted files (Code only — Chat never asks): loads the workspace's repository, probes it
+ * once per workspace, polls silently while the Folder or Uncommitted-files slot is selected or a
+ * view follows the list, and runs the discards, reloading after each. The runtime picks the repository itself,
  * so no request names a folder.
  */
 
@@ -20,24 +20,18 @@ import {
   gitChangesListed,
   gitChangesParams,
   gitCleared,
-  type InspectorState
+  gitUnanswered,
+  type InspectorState,
+  type WorkspaceChanges
 } from "../application/inspector-store.js";
 import { toastReason } from "./command-toast.js";
 import { pollWhileVisible } from "./poll-while-visible.js";
-
-export interface GitChanges {
-  /** Non-silent load in flight (Swift `isLoading` — not set by the 4s poll). */
-  gitLoading: boolean;
-  loadGitChanges: (options?: { silent?: boolean }) => Promise<void>;
-  discardFile: (path: string, isUntracked: boolean) => Promise<void>;
-  discardHunk: (path: string, patchBody: string) => Promise<void>;
-}
 
 /** The strip's counts move with a commit: the list re-reads then, not at the next poll. */
 function useStripReload(
   view: ShellChatView,
   shown: boolean,
-  load: GitChanges["loadGitChanges"]
+  load: (options?: { silent?: boolean }) => Promise<void>
 ): void {
   const strip = readGitStrip(view.stream.scalars.gitStrip);
   const counts = strip
@@ -51,13 +45,41 @@ function useStripReload(
   }, [counts, shown, load]);
 }
 
+/** Who shows the list right now, besides the inspector's slots. */
+function useFollowers(): { followed: boolean; follow: WorkspaceChanges["follow"] } {
+  const [followers, setFollowers] = useState(0);
+  const follow = useCallback(() => {
+    setFollowers((count) => count + 1);
+    return () => setFollowers((count) => count - 1);
+  }, []);
+  return { followed: followers > 0, follow };
+}
+
+function useDiscards(
+  chatStore: ChatStore,
+  reload: () => Promise<void>
+): Pick<WorkspaceChanges, "discardFile" | "discardHunk"> {
+  const run = useCallback(
+    async (method: string, params: Record<string, unknown>): Promise<void> => {
+      const outcome = await chatStore.command(method, params);
+      if (outcome.kind === "refused") toastReason(outcome);
+      else await reload();
+    },
+    [chatStore, reload]
+  );
+  return {
+    discardFile: (path, isUntracked) => void run("discardWorkspaceGitFile", { path, isUntracked }),
+    discardHunk: (path, patchBody) => void run("discardWorkspaceGitHunk", { path, patchBody })
+  };
+}
+
 export function useGitChanges(
   chatStore: ChatStore,
   view: ShellChatView,
   surface: MokunSurfaceMode,
   inspector: InspectorState,
   setInspector: Dispatch<SetStateAction<InspectorState>>
-): GitChanges {
+): WorkspaceChanges {
   const [gitLoading, setGitLoading] = useState(false);
   const ready = view.connection === "ready";
   const isCode = surface === "code";
@@ -83,6 +105,8 @@ export function useGitChanges(
     [chatStore, isCode, setInspector]
   );
 
+  const { followed, follow } = useFollowers();
+
   // Probe once per workspace; a swapped one drops the previous list first.
   const folderKey = view.stream.workspaceRoot;
   useEffect(() => {
@@ -91,11 +115,12 @@ export function useGitChanges(
     void loadGitChanges({ silent: true });
   }, [ready, folderKey, loadGitChanges, setInspector]);
 
-  // Swift `WorkspaceChangesPanel` (and the explorer's git badges): load on
-  // open + silent 4s poll while Changes or Folder is active (not while hidden).
+  // Load on open + silent 4s poll while somebody shows the list or the explorer's
+  // git badges (not while hidden).
   const { activePanel } = inspector;
   const gitPanelShown =
-    isCode && (activePanel === "changes" || activePanel === "folder" || activePanel === null);
+    isCode &&
+    (followed || activePanel === "changes" || activePanel === "folder" || activePanel === null);
   useEffect(() => {
     if (!gitPanelShown || !ready) return;
     // Opening the panel while a surface switch drops the connection is not an error to show.
@@ -105,23 +130,14 @@ export function useGitChanges(
 
   useStripReload(view, gitPanelShown && ready, loadGitChanges);
 
-  const discardFile = useCallback(
-    async (path: string, isUntracked: boolean): Promise<void> => {
-      const params = { path, isUntracked };
-      const outcome = await chatStore.command("discardWorkspaceGitFile", params);
-      if (outcome.kind === "refused") toastReason(outcome);
-      else await loadGitChanges();
-    },
-    [chatStore, loadGitChanges]
-  );
-  const discardHunk = useCallback(
-    async (path: string, patchBody: string): Promise<void> => {
-      const params = { path, patchBody };
-      const outcome = await chatStore.command("discardWorkspaceGitHunk", params);
-      if (outcome.kind === "refused") toastReason(outcome);
-      else await loadGitChanges();
-    },
-    [chatStore, loadGitChanges]
-  );
-  return { gitLoading, loadGitChanges, discardFile, discardHunk };
+  const discards = useDiscards(chatStore, loadGitChanges);
+  return {
+    files: inspector.gitFiles,
+    error: inspector.gitError,
+    notRepo: inspector.gitRepo === false,
+    loading: gitLoading || gitUnanswered(inspector),
+    follow,
+    reload: () => void loadGitChanges(),
+    ...discards
+  };
 }

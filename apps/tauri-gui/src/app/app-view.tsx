@@ -53,6 +53,7 @@ function codeHomeNode(model: AppModel, workspaceRoot: string): JSX.Element | nul
       chatStore={chatStore}
       view={view}
       commands={commands}
+      uncommitted={model.inspectorCommands.workspaceChanges}
       support={chrome.codeHome}
       workspaceRoot={workspaceRoot}
       {...dialogs.codeHome}
@@ -286,6 +287,7 @@ function companionSplitNode(
           workspaceRoot={view.stream.workspaceRoot}
           commands={commands}
           openEditorFile={workbench.workspaceFiles.openEditorFile}
+          uncommitted={shell.surface === "code" ? inspectorCommands.workspaceChanges : undefined}
           onClose={ui.changes.close}
         />
       ) : null}

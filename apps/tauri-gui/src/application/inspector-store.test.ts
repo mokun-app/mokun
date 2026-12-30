@@ -13,7 +13,6 @@ import {
   gitChangesParams,
   gitCleared,
   gitUnanswered,
-  gitFileSelected,
   hunkPatchBody,
   panelSelected
 } from "./inspector-store.js";
@@ -105,16 +104,15 @@ describe("gitChangesListed", () => {
     expect(gitUnanswered(gitChangesListed(INITIAL_INSPECTOR, noRepo))).toBe(false);
   });
 
-  it("adopts fresh lists and clears errors and stale selection", () => {
+  it("adopts fresh lists and clears errors", () => {
     let state = gitChangesListed(INITIAL_INSPECTOR, { success: false, error: "no repo" });
     expect(state.gitError).toBe("no repo");
     expect(state.gitFiles).toEqual([]);
     state = gitChangesListed(state, gitResult);
     expect(state.gitError).toBeNull();
     expect(state.gitFiles.map((file) => file.id)).toEqual(["src/a.ts", "new.md"]);
-    state = gitFileSelected(state, "src/a.ts");
     state = gitChangesListed(state, { success: true, files: [] });
-    expect(state.selectedGitFileId).toBeNull();
+    expect(state.gitFiles).toEqual([]);
   });
 
   it("keeps the previous list on failure and ignores malformed payloads", () => {
@@ -143,17 +141,17 @@ describe("gitChangesListed", () => {
   });
 
   it("treats repo:false as no repository, not as an error, and drops the previous list", () => {
-    const loaded = gitFileSelected(
-      gitChangesListed(INITIAL_INSPECTOR, { ...gitResult, repo: true, revision: "r1" }),
-      "new.md"
-    );
+    const loaded = gitChangesListed(INITIAL_INSPECTOR, {
+      ...gitResult,
+      repo: true,
+      revision: "r1"
+    });
     expect(loaded.gitAvailable).toBe(true);
     const none = gitChangesListed(loaded, { success: true, repo: false, files: [], revision: "" });
     expect(none.gitAvailable).toBe(false);
     expect(none.gitFiles).toEqual([]);
     expect(none.gitError).toBeNull();
     expect(none.gitRevision).toBeNull();
-    expect(none.selectedGitFileId).toBeNull();
     expect(gitChangesListed(none, { success: true, repo: false, files: [] })).toBe(none);
   });
 
@@ -176,14 +174,6 @@ describe("gitChangesListed", () => {
     const failed = gitChangesListed(loaded, { success: false, error: "boom" });
     expect(failed.gitRevision).toBeNull();
     expect(gitChangesListed(failed, { success: false, error: "boom" })).toBe(failed);
-  });
-
-  it("selects only known files", () => {
-    const loaded = gitChangesListed(INITIAL_INSPECTOR, gitResult);
-    expect(gitFileSelected(loaded, "ghost")).toBe(loaded);
-    const selected = gitFileSelected(loaded, "new.md");
-    expect(selected.selectedGitFileId).toBe("new.md");
-    expect(gitFileSelected(selected, null).selectedGitFileId).toBeNull();
   });
 
   it("builds hunk patch bodies for reverse-apply", () => {

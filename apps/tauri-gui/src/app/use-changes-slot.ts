@@ -1,13 +1,22 @@
-/** Shows a chat's reviewed changes beside it, from the files-changed card or the composer's comments. */
+/** Shows a chat's changes beside it: from the files-changed card, the uncommitted list or the composer's comments. */
 
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import type { AppShellState } from "../application/app-shell-store.js";
-import { reviewChanges, type ChangesReview } from "../application/changes-review.js";
+import {
+  reviewChanges,
+  showChangesScope,
+  showUncommittedFile,
+  useChangesScope,
+  useUncommittedFocus,
+  type ChangesReview
+} from "../application/changes-review.js";
 import { shellChangesClosed, shellChangesOpened } from "../application/shell-changes.js";
 
 export interface ChangesSlot {
   review: (review: Omit<ChangesReview, "id">) => void;
-  /** The last review again. */
+  /** The uncommitted files, at `path`. */
+  openUncommitted: (path: string) => void;
+  /** The column as it was. */
   show: () => void;
   close: () => void;
 }
@@ -23,10 +32,25 @@ export function useChangesSlot(
   const review = useCallback(
     (next: Omit<ChangesReview, "id">) => {
       reviewChanges(chat, next);
+      showChangesScope(chat, "answer");
+      show();
+    },
+    [chat, show]
+  );
+  const openUncommitted = useCallback(
+    (path: string) => {
+      showUncommittedFile(chat, path);
       show();
     },
     [chat, show]
   );
   const close = useCallback(() => setShell(shellChangesClosed), [setShell]);
-  return { review, show, close };
+  return { review, openUncommitted, show, close };
+}
+
+/** The uncommitted file the open column stands at, for the list that marks its row. */
+export function useShownUncommittedFile(chat: string | null, columnOpen: boolean): string | null {
+  const scope = useChangesScope(chat);
+  const focus = useUncommittedFocus(chat);
+  return columnOpen && scope === "uncommitted" ? (focus?.path ?? null) : null;
 }

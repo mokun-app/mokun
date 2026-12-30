@@ -152,7 +152,7 @@ struct CodeProjectHomePage: View {
             )
         case .changes:
             if scope == .attached {
-                WorkspaceChangesPanel(workspaceRoot: root)
+                WorkspaceChangesHomeTab(workspaceRoot: root)
                     .frame(maxWidth: .infinity, minHeight: 320, alignment: .topLeading)
                     .homeCard()
             } else {

@@ -56,6 +56,16 @@ function input(tab: ProjectHomeTab, overrides: Partial<CodeHomeHostInput> = {}):
       stream: { workspaceRoot: "/work/garden-app" }
     } as ShellChatView,
     commands: {} as AppCommands,
+    uncommitted: {
+      files: [],
+      error: null,
+      notRepo: false,
+      loading: false,
+      follow: () => () => {},
+      reload: () => {},
+      discardFile: () => {},
+      discardHunk: () => {}
+    },
     support: support(),
     workspaceRoot: "/work/other",
     customize: { panes: [], content: {}, indexList: null },

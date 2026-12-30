@@ -39,6 +39,11 @@ const en = {
   deleted: "Deleted",
   fromEarlier: "From an earlier answer",
   showLatest: "Show the latest",
+  lastAnswer: "Last answer",
+  uncommitted: "Uncommitted",
+  lastAnswerTip: "What the last answer changed",
+  uncommittedTip: "Everything not committed yet",
+  noneInChat: "No changes in this chat yet",
   committed: "Committed: {{subject}}"
 } as const;
 
@@ -82,6 +87,11 @@ export const changesReview: SectionCatalogs<typeof en> = {
     deleted: "Gelöscht",
     fromEarlier: "Aus einer früheren Antwort",
     showLatest: "Neueste anzeigen",
+    lastAnswer: "Letzte Antwort",
+    uncommitted: "Nicht committet",
+    lastAnswerTip: "Was die letzte Antwort geändert hat",
+    uncommittedTip: "Alles, was noch nicht committet ist",
+    noneInChat: "In diesem Chat noch keine Änderungen",
     committed: "Committet: {{subject}}"
   },
   es: {
@@ -124,6 +134,11 @@ export const changesReview: SectionCatalogs<typeof en> = {
     deleted: "Eliminado",
     fromEarlier: "De una respuesta anterior",
     showLatest: "Mostrar la más reciente",
+    lastAnswer: "Última respuesta",
+    uncommitted: "Sin commit",
+    lastAnswerTip: "Lo que cambió la última respuesta",
+    uncommittedTip: "Todo lo que aún no está en un commit",
+    noneInChat: "Aún no hay cambios en este chat",
     committed: "Commit hecho: {{subject}}"
   },
   fr: {
@@ -167,6 +182,11 @@ export const changesReview: SectionCatalogs<typeof en> = {
     deleted: "Supprimé",
     fromEarlier: "D’une réponse précédente",
     showLatest: "Afficher la plus récente",
+    lastAnswer: "Dernière réponse",
+    uncommitted: "Non commité",
+    lastAnswerTip: "Ce que la dernière réponse a modifié",
+    uncommittedTip: "Tout ce qui n’est pas encore dans un commit",
+    noneInChat: "Aucune modification dans ce chat pour l’instant",
     committed: "Commit créé : {{subject}}"
   },
   ja: {
@@ -203,6 +223,11 @@ export const changesReview: SectionCatalogs<typeof en> = {
     deleted: "削除",
     fromEarlier: "以前の回答の変更",
     showLatest: "最新を表示",
+    lastAnswer: "最新の回答",
+    uncommitted: "未コミット",
+    lastAnswerTip: "最新の回答で変更された内容",
+    uncommittedTip: "まだコミットしていない変更すべて",
+    noneInChat: "このチャットにはまだ変更がありません",
     committed: "コミットしました：{{subject}}"
   },
   "zh-Hans": {
@@ -239,6 +264,11 @@ export const changesReview: SectionCatalogs<typeof en> = {
     deleted: "已删除",
     fromEarlier: "来自较早的回答",
     showLatest: "显示最新",
+    lastAnswer: "上次回答",
+    uncommitted: "未提交",
+    lastAnswerTip: "上次回答所做的更改",
+    uncommittedTip: "所有尚未提交的更改",
+    noneInChat: "此对话中还没有更改",
     committed: "已提交：{{subject}}"
   }
 };

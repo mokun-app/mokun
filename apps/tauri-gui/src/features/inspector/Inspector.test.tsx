@@ -100,9 +100,11 @@ describe("Inspector", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("explains Code's empty Changes and Background slots", () => {
+  it("explains Code's empty Uncommitted-files and Background slots", () => {
     render(shell("folder", { surface: "code" }));
-    expect(tab("Changes").parentElement?.getAttribute("title")).toBe("Not a git repository");
+    expect(tab("Uncommitted files").parentElement?.getAttribute("title")).toBe(
+      "Not a git repository"
+    );
     expect(tab("Background").parentElement?.getAttribute("title")).toBe("No background tasks");
   });
 

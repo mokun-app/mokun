@@ -1,79 +1,93 @@
 /**
- * A turn's changes beside the chat (Swift `ChangesReviewPanel`): the summary,
- * an expand-all toggle and the close button, then one collapsible row per file
- * with Undo, Redo and Open, and its diff, whose lines take comments.
+ * The changes column beside the chat (Swift `ChangesPanel`): one place for what the last answer
+ * did and, in a code project, for everything not committed yet. The header carries the counts, the
+ * expand-all toggle, the switch between the two and the close button.
  */
 
-import { useEffect, useId, useRef, useState, type JSX } from "react";
-import type { ChangesReview } from "../../application/changes-review.js";
-import type { TurnFilesChangedFileView } from "../../domain/presentation.js";
+import { useEffect, useState, type JSX } from "react";
+import {
+  useUndoneFiles,
+  type ChangesReview,
+  type ChangesScope,
+  type UncommittedFocus
+} from "../../application/changes-review.js";
+import type { WorkspaceChanges } from "../../application/inspector-store.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Divider } from "../../ui/primitives/Divider.js";
-import { InlineError } from "../../ui/primitives/InlineError.js";
+import { EmptyState } from "../../ui/primitives/EmptyState.js";
+import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
+import { paletteFor, roleStyle, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import {
-  iconSizes,
-  motion,
-  paletteFor,
-  radii,
-  roleStyle,
-  sizeStyle,
-  withAlpha,
-  type ThemeMode
-} from "../../ui/theme/tokens.js";
-import {
-  allExpanded,
-  splitChangedPath,
-  toggleAllExpanded,
-  toggleExpandedPath
-} from "./files-review-expansion.js";
-import { ToolDiffView } from "./ToolDiffView.js";
-import {
-  ChangedPath,
-  DiffStatBadges,
-  FileKindGlyph,
-  linkButtonStyle
-} from "./TurnFilesChangedParts.js";
-import {
-  useChangesReview,
-  type ChangesReviewActions,
-  type ChangesReviewModel
-} from "./use-changes-review.js";
+  changeTotals,
+  useFollowChanges,
+  WorkspaceChangesContent
+} from "../inspector/WorkspaceChangesStates.js";
+import { AnswerChanges } from "./AnswerChanges.js";
+import { ChangedFileList } from "./ChangedFileCard.js";
 import { EarlierNotice } from "./ChangesEarlierNotice.js";
+import { allExpanded, toggleAllExpanded, toggleExpandedPath } from "./files-review-expansion.js";
+import { DiffStatBadges } from "./TurnFilesChangedParts.js";
+import { UncommittedFileCards } from "./UncommittedFileCards.js";
+import type { ChangesReviewActions } from "./use-changes-review.js";
+
+/** The uncommitted side and the switch to it (a code project only). */
+export interface UncommittedSide {
+  scope: ChangesScope;
+  onScope: (scope: ChangesScope) => void;
+  changes: WorkspaceChanges;
+  focus: UncommittedFocus | null;
+  onOpenFile: (path: string) => void;
+}
 
 interface PanelProps {
   mode: ThemeMode;
   chat: string | null;
-  review: ChangesReview;
+  /** Null while this chat has changed nothing. */
+  review: ChangesReview | null;
   actions: ChangesReviewActions;
+  uncommitted?: UncommittedSide | undefined;
   /** Present when a newer answer has changed files since the one shown. */
   onShowLatest?: (() => void) | undefined;
   onClose: () => void;
 }
 
-export function ChangesReviewPanel({
-  mode,
-  chat,
-  review,
-  actions,
-  onShowLatest,
-  onClose
-}: PanelProps): JSX.Element {
-  const { files, focus } = review;
-  const model = useChangesReview(review, actions);
-  const { undone, failure, hydrating } = model;
-  const baseId = useId();
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const [expanded, setExpanded] = useState(() => new Set(files.map((file) => file.path)));
-  const live = files.filter((file) => !undone.has(file.path));
-  const livePaths = live.map((file) => file.path);
+const NO_PATHS: ReadonlySet<string> = new Set();
 
+/** Which cards of the view in front are folded; another view starts with all open. */
+function useCollapsed(view: string, focus: UncommittedFocus | null) {
+  const [state, setState] = useState({ view, paths: NO_PATHS });
+  const collapsed = state.view === view ? state.paths : NO_PATHS;
   useEffect(() => {
-    const index = files.findIndex((file) => file.path === focus);
-    if (index > 0) listRef.current?.children[index]?.scrollIntoView({ block: "start" });
-  }, [files, focus]);
+    if (!focus) return;
+    setState((prev) => {
+      if (!prev.paths.has(focus.path)) return prev;
+      const paths = new Set(prev.paths);
+      paths.delete(focus.path);
+      return { ...prev, paths };
+    });
+  }, [focus]);
+  return {
+    isOpen: (path: string) => !collapsed.has(path),
+    toggle: (path: string) => setState({ view, paths: toggleExpandedPath(collapsed, path) }),
+    set: (paths: ReadonlySet<string>) => setState({ view, paths })
+  };
+}
 
+export function ChangesReviewPanel(props: PanelProps): JSX.Element {
+  const { mode, review, uncommitted } = props;
+  const scope = uncommitted?.scope ?? "answer";
+  const undone = useUndoneFiles(review?.checkpointRunId ?? null);
+  const live = (review?.files ?? []).filter((file) => !undone.has(file.path));
+  const paths =
+    scope === "answer"
+      ? live.map((file) => file.path)
+      : (uncommitted?.changes.files ?? []).map((file) => file.path);
+  const folding = useCollapsed(
+    `${scope}:${scope === "answer" ? (review?.id ?? "") : ""}`,
+    scope === "uncommitted" ? (uncommitted?.focus ?? null) : null
+  );
+  const expanded = new Set(paths.filter(folding.isOpen));
   return (
     <section
       aria-label={uiText("chat.filesChanged.changes")}
@@ -81,290 +95,199 @@ export function ChangesReviewPanel({
       style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column" }}
     >
       <PanelHeader
-        mode={mode}
-        live={live}
-        undoneCount={files.length - live.length}
-        hydrating={hydrating}
-        allOpen={allExpanded(livePaths, expanded)}
-        onToggleAll={() => setExpanded(toggleAllExpanded(livePaths, expanded))}
-        onClose={onClose}
-      />
-      {onShowLatest ? <EarlierNotice mode={mode} onShowLatest={onShowLatest} /> : null}
-      <Divider mode={mode} />
-      {failure ? (
-        <div style={{ padding: "12px 12px 0" }}>
-          <InlineError mode={mode}>{failure}</InlineError>
-        </div>
-      ) : null}
-      <div
-        ref={listRef}
-        className="cx-changes-review"
-        style={{
-          flex: 1,
-          minHeight: 0,
-          overflowY: "auto",
-          padding: 12,
-          display: "flex",
-          flexDirection: "column",
-          gap: 8
+        {...props}
+        allOpen={allExpanded(paths, expanded)}
+        canFold={paths.length > 1}
+        onToggleAll={() => {
+          const next = toggleAllExpanded(paths, expanded);
+          folding.set(new Set(paths.filter((path) => !next.has(path))));
         }}
-      >
-        {files.map((file, index) => (
-          <FileRow
-            key={file.path}
-            mode={mode}
-            chat={chat}
-            model={model}
-            file={file}
-            panelId={`${baseId}-diff-${index}`}
-            open={expanded.has(file.path) && !undone.has(file.path)}
-            onToggle={() => setExpanded(toggleExpandedPath(expanded, file.path))}
-          />
-        ))}
-      </div>
+        summary={
+          scope === "uncommitted" ? (
+            <UncommittedSummary mode={mode} changes={uncommitted!.changes} />
+          ) : review ? (
+            <AnswerSummary
+              mode={mode}
+              live={live}
+              undoneCount={review.files.length - live.length}
+            />
+          ) : null
+        }
+      />
+      {scope === "answer" && props.onShowLatest ? (
+        <EarlierNotice mode={mode} onShowLatest={props.onShowLatest} />
+      ) : null}
+      <Divider mode={mode} />
+      {scope === "uncommitted" ? (
+        <UncommittedChanges mode={mode} chat={props.chat} side={uncommitted!} folding={folding} />
+      ) : review ? (
+        <AnswerChanges
+          key={review.id}
+          mode={mode}
+          chat={props.chat}
+          review={review}
+          actions={props.actions}
+          isOpen={folding.isOpen}
+          onToggle={folding.toggle}
+        />
+      ) : (
+        <EmptyState mode={mode} glyph="seal-check" text={uiText("changesReview.noneInChat")} />
+      )}
     </section>
   );
 }
 
 function PanelHeader({
   mode,
-  live,
-  undoneCount,
-  hydrating,
+  uncommitted,
+  summary,
+  canFold,
   allOpen,
   onToggleAll,
   onClose
-}: {
-  mode: ThemeMode;
-  live: readonly TurnFilesChangedFileView[];
-  undoneCount: number;
-  hydrating: boolean;
+}: PanelProps & {
+  summary: JSX.Element | null;
+  canFold: boolean;
   allOpen: boolean;
   onToggleAll: () => void;
-  onClose: () => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const toggleLabel = uiText(
     allOpen ? "chat.filesChanged.collapseAll" : "chat.filesChanged.expandAll"
   );
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: 16, flexShrink: 0 }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: 8,
+        padding: 16,
+        flexShrink: 0
+      }}
+    >
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
         <h2 style={{ margin: 0, ...roleStyle("body", "semibold"), color: palette.ink }}>
           {uiText("chat.filesChanged.changes")}
         </h2>
-        <SummaryLine mode={mode} live={live} undoneCount={undoneCount} hydrating={hydrating} />
+        {summary}
       </div>
-      {live.length > 1 ? (
+      {canFold ? (
         <ToolbarButton
           mode={mode}
           glyph={allOpen ? "arrows-in" : "arrows-out"}
           label={toggleLabel}
-          text={toggleLabel}
           onClick={onToggleAll}
         />
       ) : null}
+      {uncommitted ? <ScopeSwitch mode={mode} side={uncommitted} /> : null}
       <ToolbarButton mode={mode} glyph="x" label={uiText("shell.modal.close")} onClick={onClose} />
     </div>
   );
 }
 
-function SummaryLine({
+function ScopeSwitch({ mode, side }: { mode: ThemeMode; side: UncommittedSide }): JSX.Element {
+  const segment = (value: ChangesScope, label: string, help: string) => ({
+    value,
+    label,
+    title: label,
+    help
+  });
+  return (
+    <SegmentedControl<ChangesScope>
+      mode={mode}
+      label={uiText("chat.filesChanged.changes")}
+      segments={[
+        segment(
+          "answer",
+          uiText("changesReview.lastAnswer"),
+          uiText("changesReview.lastAnswerTip")
+        ),
+        segment(
+          "uncommitted",
+          uiText("changesReview.uncommitted"),
+          uiText("changesReview.uncommittedTip")
+        )
+      ]}
+      value={side.scope}
+      onChange={side.onScope}
+    />
+  );
+}
+
+function summaryStyle(mode: ThemeMode) {
+  return {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
+    ...sizeStyle("caption", "medium"),
+    color: paletteFor(mode).inkMuted
+  } as const;
+}
+
+function AnswerSummary({
   mode,
   live,
-  undoneCount,
-  hydrating
+  undoneCount
 }: {
   mode: ThemeMode;
-  live: readonly TurnFilesChangedFileView[];
+  live: ChangesReview["files"];
   undoneCount: number;
-  hydrating: boolean;
 }): JSX.Element {
-  const palette = paletteFor(mode);
   const additions = live.reduce((sum, file) => sum + file.additions, 0);
   const deletions = live.reduce((sum, file) => sum + file.deletions, 0);
-  const parts = [
-    uiText("chat.filesChanged.fileCount", { count: live.length }),
-    undoneCount > 0 ? uiText("chat.filesChanged.undoneCount", { count: undoneCount }) : null,
-    hydrating ? uiText("chat.filesChanged.loadingDiffs") : null
-  ].filter((part): part is NonNullable<typeof part> => part !== null);
   return (
-    <span
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: 6,
-        ...sizeStyle("caption", "medium"),
-        color: palette.inkMuted
-      }}
-    >
-      {parts.map((part, index) => (
-        <span key={part}>{index > 0 ? `· ${part}` : part}</span>
-      ))}
+    <span style={summaryStyle(mode)}>
+      <span>{uiText("chat.filesChanged.fileCount", { count: live.length })}</span>
+      {undoneCount > 0 ? (
+        <span>· {uiText("chat.filesChanged.undoneCount", { count: undoneCount })}</span>
+      ) : null}
       <DiffStatBadges mode={mode} additions={additions} deletions={deletions} />
     </span>
   );
 }
 
-interface FileRowProps {
-  mode: ThemeMode;
-  chat: string | null;
-  model: ChangesReviewModel;
-  file: TurnFilesChangedFileView;
-  panelId: string;
-  open: boolean;
-  onToggle: () => void;
-}
-
-function FileRow(props: FileRowProps): JSX.Element {
-  const { mode, chat, model, file, panelId, open, onToggle } = props;
-  const palette = paletteFor(mode);
-  const diff = model.diffs[file.path];
-  return (
-    <section
-      style={{
-        flexShrink: 0,
-        borderRadius: radii.panel,
-        border: `1px solid ${withAlpha(palette.borderSoft, 0.8)}`,
-        background: palette.panelBackground,
-        overflow: "hidden"
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 12px 0 0" }}>
-        <RowToggle
-          mode={mode}
-          file={file}
-          panelId={panelId}
-          expanded={open}
-          disabled={model.undone.has(file.path)}
-          onToggle={onToggle}
-        />
-        <RowActions mode={mode} model={model} file={file} />
-      </div>
-      <div id={panelId} role="region" aria-label={splitChangedPath(file.path).name} hidden={!open}>
-        {open ? (
-          <div style={{ padding: "0 12px 12px" }}>
-            {diff ? (
-              <ToolDiffView mode={mode} diff={diff} commenting={{ chat, path: file.path }} />
-            ) : (
-              <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
-                {uiText(
-                  model.hydrating ? "chat.filesChanged.loadingDiffs" : "chat.canvas.noChangesToShow"
-                )}
-              </span>
-            )}
-          </div>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-function RowToggle({
+function UncommittedSummary({
   mode,
-  file,
-  panelId,
-  expanded,
-  disabled,
-  onToggle
+  changes
 }: {
   mode: ThemeMode;
-  file: TurnFilesChangedFileView;
-  panelId: string;
-  expanded: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}): JSX.Element {
-  const palette = paletteFor(mode);
+  changes: WorkspaceChanges;
+}): JSX.Element | null {
+  if (changes.files.length === 0) return null;
   return (
-    <button
-      type="button"
-      className="cx-hover-row"
-      aria-expanded={expanded}
-      aria-controls={panelId}
-      disabled={disabled}
-      onClick={onToggle}
-      title={file.path}
-      style={{
-        flex: 1,
-        minWidth: 0,
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        padding: 12,
-        textAlign: "start",
-        cursor: "default"
-      }}
-    >
-      <span
-        aria-hidden="true"
-        style={{
-          display: "inline-flex",
-          color: palette.inkMuted,
-          transform: expanded ? "rotate(90deg)" : "none",
-          transition: `transform ${motion.quick}`
-        }}
-      >
-        <PhosphorGlyph id="caret-right" size={iconSizes.control} />
-      </span>
-      <FileKindGlyph mode={mode} path={file.path} />
-      <span
-        style={{
-          minWidth: 0,
-          display: "flex",
-          alignItems: "baseline",
-          gap: 8,
-          textDecoration: disabled ? "line-through" : "none"
-        }}
-      >
-        <ChangedPath mode={mode} path={file.path} muted={disabled} />
-      </span>
-    </button>
+    <span style={summaryStyle(mode)}>
+      <span>{uiText("inspector.changes.count", { count: changes.files.length })}</span>
+      <DiffStatBadges mode={mode} {...changeTotals(changes.files)} />
+    </span>
   );
 }
 
-function RowActions({
+function UncommittedChanges({
   mode,
-  model,
-  file
-}: Pick<FileRowProps, "mode" | "model" | "file">): JSX.Element {
-  const palette = paletteFor(mode);
-  const undone = model.undone.has(file.path);
-  const pending = model.pendingPath === file.path;
-  const moveLabel = undone
-    ? uiText(pending ? "changesReview.redoing" : "changesReview.redo")
-    : uiText(pending ? "chat.filesChanged.undoing" : "chat.filesChanged.undo");
+  chat,
+  side,
+  folding
+}: {
+  mode: ThemeMode;
+  chat: string | null;
+  side: UncommittedSide;
+  folding: ReturnType<typeof useCollapsed>;
+}): JSX.Element {
+  useFollowChanges(side.changes);
   return (
-    <>
-      {undone ? (
-        <span style={{ ...sizeStyle("caption", "semibold"), color: palette.inkMuted }}>
-          {uiText("chat.filesChanged.undone")}
-        </span>
-      ) : (
-        <>
-          <DiffStatBadges mode={mode} additions={file.additions} deletions={file.deletions} />
-          <button
-            type="button"
-            className="cx-chrome-btn"
-            onClick={() => model.open(file)}
-            style={linkButtonStyle(palette.accent)}
-          >
-            {uiText("chat.common.open")}
-          </button>
-        </>
-      )}
-      {model.canMove ? (
-        <button
-          type="button"
-          className="cx-chrome-btn"
-          disabled={model.pendingPath !== null}
-          onClick={() => void model.move(file, undone)}
-          style={linkButtonStyle(undone ? palette.accent : palette.danger, pending)}
-        >
-          {moveLabel}
-        </button>
-      ) : null}
-    </>
+    <WorkspaceChangesContent mode={mode} changes={side.changes}>
+      <ChangedFileList focus={side.focus}>
+        <UncommittedFileCards
+          mode={mode}
+          changes={side.changes}
+          isOpen={folding.isOpen}
+          onToggle={folding.toggle}
+          onOpenFile={side.onOpenFile}
+          commenting={{ chat }}
+        />
+      </ChangedFileList>
+    </WorkspaceChangesContent>
   );
 }

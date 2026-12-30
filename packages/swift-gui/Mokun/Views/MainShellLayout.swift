@@ -209,7 +209,7 @@ enum ShellCompanion: String, Equatable {
     case canvas
     case editor
     case browser
-    /// A turn's changes (`ChangesCompanionColumn`).
+    /// The changes column (`ChangesCompanionColumn`).
     case changes
 
     var minimumWidth: CGFloat {
@@ -227,9 +227,9 @@ enum ShellCompanion: String, Equatable {
     }
 
     /// Canvas, browser and changes replace an auto inspector and, in the chat surface,
-    /// a forced one too; the editor keeps it as its file navigator.
+    /// a forced one too; the editor and the changes of a code project keep it as their file list.
     func retiresInspector(inspectorMode: String, surface: MokunSurfaceMode) -> Bool {
-        guard self != .none, self != .editor else { return false }
+        guard self != .none, self != .editor, !(self == .changes && surface == .code) else { return false }
         return inspectorMode == "auto" || surface == .chat
     }
 

@@ -96,6 +96,8 @@ export interface ShellNodesInput {
   onOpenSearch?: ((scope: SearchScope) => void) | undefined;
   /** Opens the Archive page (from the Design tab it switches to the Chat tab first). */
   onOpenArchive?: (() => void) | undefined;
+  /** The uncommitted-files list: which file the column beside the chat stands at, and showing one there. */
+  uncommitted: { shownFile: string | null; open: (path: string) => void };
   /** Opens a workspace file through the editor owner, matching Swift Files. */
   openEditorFile: (path: string) => void;
   /** Explorer ⇄ editor wiring (open requests, active file, reveal, file events). */

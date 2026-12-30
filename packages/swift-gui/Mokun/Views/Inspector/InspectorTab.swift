@@ -20,7 +20,7 @@ enum InspectorTab: String, CaseIterable, Identifiable {
         switch self {
         case .overview: return String(localized: "Overview")
         case .folder: return String(localized: "Folder")
-        case .changes: return String(localized: "Changes")
+        case .changes: return String(localized: "Uncommitted files")
         case .agents: return String(localized: "Sub-Agents")
         case .background:
             return String(localized: "inspector.tab.background", defaultValue: "Background", comment: "Name of the inspector slot that lists the shell's background tasks")

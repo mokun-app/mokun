@@ -22,11 +22,16 @@ final class ChangeCommentDraft {
     var text = ""
 }
 
-/// The review of a turn's changes beside the chat, one per chat, and the comments on its lines, which
-/// go out with that chat's next message.
+/// The changes column beside the chat, one per chat: a turn's changes or everything uncommitted, and the
+/// comments on their lines, which go out with that chat's next message.
 @MainActor
 @Observable
 final class ChangesReviewStore {
+    enum Scope: Hashable {
+        case answer
+        case uncommitted
+    }
+
     struct Review {
         let id = UUID()
         /// The turn that made the changes: its checkpoint run, else its answer.
@@ -44,6 +49,9 @@ final class ChangesReviewStore {
         /// The open review showed the newest changes, so it moves on with them.
         var follows = false
         var isOpen = false
+        var scope = Scope.answer
+        /// The uncommitted file the user asked for.
+        var uncommittedFile: String?
         var comments: [ChangeComment] = []
         var drafts: [ChangeLine: ChangeCommentDraft] = [:]
     }
@@ -60,12 +68,32 @@ final class ChangesReviewStore {
     func open(_ review: Review, in chat: String?) {
         self[chat].review = review
         self[chat].follows = review.turn == self[chat].latest?.turn
+        self[chat].scope = .answer
         self[chat].isOpen = true
     }
 
-    /// The last review again, from the composer's comments.
+    func openUncommitted(at path: String?, in chat: String?) {
+        self[chat].uncommittedFile = path
+        self[chat].scope = .uncommitted
+        self[chat].isOpen = true
+    }
+
+    func scope(for chat: String?) -> Scope { self[chat].scope }
+
+    func show(_ scope: Scope, in chat: String?) {
+        if scope == .answer, self[chat].review == nil { showLatest(in: chat) }
+        self[chat].scope = scope
+    }
+
+    /// The uncommitted file the open column stands at.
+    func shownUncommittedFile(in chat: String?) -> String? {
+        let chat = self[chat]
+        return chat.isOpen && chat.scope == .uncommitted ? chat.uncommittedFile : nil
+    }
+
+    /// The column as it was, from the composer's comments.
     func reopen(in chat: String?) {
-        if self[chat].review != nil { self[chat].isOpen = true }
+        if self[chat].review != nil || self[chat].scope == .uncommitted { self[chat].isOpen = true }
     }
 
     func close(in chat: String?) {

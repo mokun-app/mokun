@@ -1303,8 +1303,7 @@ describe("design-token hygiene", () => {
     "features/chat/mermaid/DiagramCanvas.tsx": {
       count: 1,
       reason: "diagram with its own drag-pan and edge fades"
-    },
-    "features/inspector/ChangesFileDetail.tsx": { count: 1, reason: "diff lines" }
+    }
   };
 
   it("scrolls chip, tab and card rows through HorizontalStrip", () => {

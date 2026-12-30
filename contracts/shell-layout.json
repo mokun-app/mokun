@@ -1163,6 +1163,43 @@
       }
     },
     {
+      "name": "code: changes keep the inspector as their file list",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "changes",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 878,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 498,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
       "name": "default window editor: split",
       "input": {
         "windowWidth": 1200,

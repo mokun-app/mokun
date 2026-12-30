@@ -15,7 +15,7 @@ Mokun has three surfaces: **Code**, **Chat** and **Design**. The **Code / Chat /
 | **Workspace**        | Required — open a repo folder                                                                            | Optional — chats live in chat projects; a working folder can be attached per chat    |
 | **Best for**         | Fixes, refactors, shipping code                                                                          | Thinking, writing, research, artifacts, Office files                                 |
 | **Terminal**         | Bottom terminal drawer (tabbed PTY) + inspector **Run log**                                              | No PTY. **Run log** tab when a working folder is set or the chat ran `shell_*` tools |
-| **Inspector**        | Files / Changes (git repos) / Run log                                                                    | Overview / Run log. HTML Canvas is a column beside chat, not a tab                   |
+| **Inspector**        | Files / Uncommitted files (git repos) / Run log                                                          | Overview / Run log. HTML Canvas is a column beside chat, not a tab                   |
 | **Editor**           | Code editor beside the chat, **Go to File** (⌘P)                                                         | —                                                                                    |
 | **Checkpoints**      | **Restore checkpoint** on user messages; per-file **Undo** / **Redo** in the turn's Files Changed review | Hidden                                                                               |
 | **Regenerate**       | —                                                                                                        | Last assistant turn; earlier turns **Fork from here**                                |
@@ -188,7 +188,7 @@ In Chat mode, the last assistant answer offers **Regenerate** (message actions o
 
 Every message you send starts a checkpoint — files are snapshotted before the agent's first write, and shell commands are covered by ghost snapshots. Hover one of your messages and click **Restore checkpoint** to rewind both the workspace files _and_ the conversation to just before that message (a confirmation explains that later checkpoints are undone too).
 
-To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. When a later answer changes files, the open review moves on to them, unless a comment is waiting; a review of an earlier answer says so and offers **Show the latest**. There are no `/rewind` or `/checkpoints` commands.
+To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. When a later answer changes files, the open review moves on to them, unless a comment is waiting; a review of an earlier answer says so and offers **Show the latest**. In Code mode the column switches between **Last answer** and **Uncommitted**, which shows everything not committed yet and can discard a file or a single hunk. There are no `/rewind` or `/checkpoints` commands.
 
 **Commit** on the strip above the composer opens a card with the changed files and a message Mokun has already written. Untick files that should wait, change the message, then commit; the chat goes on as before.
 
@@ -660,7 +660,7 @@ The dot in the Design tab's sidebar header shows the connection to the runtime:
 
 Click the inspector button or press **⌥⌘I** to open the right inspector column (320 pt by default, resizable).
 
-**Code mode:** **Files** (explorer: new file/folder, rename, duplicate, delete with Undo, Reveal in Finder, Mention in Chat), **Changes** (when the folder is a git repo) and **Run log**. The bottom **Terminal** drawer is the interactive PTY (tabbed). Its tabs, each named after its project folder, and their shells stay open across project and mode switches, and a project is not put to sleep while you use a terminal in it. The inspector Run log lists agent `shell_*` output from the transcript.
+**Code mode:** **Files** (explorer: new file/folder, rename, duplicate, delete with Undo, Reveal in Finder, Mention in Chat), **Uncommitted files** (when the folder is a git repo; a click shows the file in the **Changes** column beside the chat) and **Run log**. The bottom **Terminal** drawer is the interactive PTY (tabbed). Its tabs, each named after its project folder, and their shells stay open across project and mode switches, and a project is not put to sleep while you use a terminal in it. The inspector Run log lists agent `shell_*` output from the transcript.
 
 **Chat mode:**
 

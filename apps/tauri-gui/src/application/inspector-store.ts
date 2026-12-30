@@ -42,7 +42,6 @@ export interface InspectorState {
   gitRevision: string | null;
   /** Last `loadWorkspaceGitChanges` failure; null when the list is fresh. */
   gitError: string | null;
-  selectedGitFileId: string | null;
   /** Agent drilled into in the Agents tab; null shows the list. */
   selectedSubAgentId: string | null;
   /** Last git load succeeded (the folder is a repo). */
@@ -63,7 +62,6 @@ export const INITIAL_INSPECTOR: InspectorState = {
   gitFiles: [],
   gitRevision: null,
   gitError: null,
-  selectedGitFileId: null,
   selectedSubAgentId: null,
   gitAvailable: false,
   gitRepo: null,
@@ -156,6 +154,21 @@ function readGitDiffFile(value: unknown): GitDiffFile | null {
   };
 }
 
+/** The workspace's uncommitted files, loaded once for every place that shows them. */
+export interface WorkspaceChanges {
+  files: GitDiffFile[];
+  error: string | null;
+  /** The runtime answered that the folder is no git repository. */
+  notRepo: boolean;
+  /** A load the user waits for, or no answer yet. */
+  loading: boolean;
+  /** Keeps the list current while the caller shows it; returns the release. */
+  follow: () => () => void;
+  reload: () => void;
+  discardFile: (path: string, isUntracked: boolean) => void;
+  discardHunk: (path: string, patchBody: string) => void;
+}
+
 /** Params of `loadWorkspaceGitChanges`: the last revision lets the runtime answer `unchanged`. */
 export function gitChangesParams(revision: string | null): { ifRevisionNot?: string } {
   return revision === null ? {} : { ifRevisionNot: revision };
@@ -168,8 +181,7 @@ export function gitCleared(state: InspectorState): InspectorState {
     state.gitRepo === null &&
     state.gitFiles.length === 0 &&
     state.gitRevision === null &&
-    state.gitError === null &&
-    state.selectedGitFileId === null
+    state.gitError === null
   ) {
     return state;
   }
@@ -178,7 +190,6 @@ export function gitCleared(state: InspectorState): InspectorState {
     gitFiles: [],
     gitRevision: null,
     gitError: null,
-    selectedGitFileId: null,
     gitAvailable: false,
     gitRepo: null
   };
@@ -189,8 +200,7 @@ function sameGitFields(a: InspectorState, b: InspectorState): boolean {
     a.gitAvailable === b.gitAvailable &&
     a.gitFiles === b.gitFiles &&
     a.gitRevision === b.gitRevision &&
-    a.gitError === b.gitError &&
-    a.selectedGitFileId === b.selectedGitFileId
+    a.gitError === b.gitError
   );
 }
 
@@ -202,8 +212,8 @@ export function gitUnanswered(state: InspectorState): boolean {
 /**
  * Adopt a `loadWorkspaceGitChanges` result. `{unchanged:true}` keeps the
  * state as is (same reference, so subscribers are not notified). Failures
- * keep the previous list and record the error; a fresh list clears both the
- * error and stale file selection; `repo: false` is no repository, not an
+ * keep the previous list and record the error; a fresh list clears the error;
+ * `repo: false` is no repository, not an
  * error. Malformed payloads are ignored (same reference).
  */
 export function gitChangesListed(state: InspectorState, result: unknown): InspectorState {
@@ -232,29 +242,15 @@ export function gitChangesListed(state: InspectorState, result: unknown): Inspec
     if (!parsed) return state;
     files.push(parsed);
   }
-  const selectedGitFileId =
-    state.selectedGitFileId !== null && files.some((file) => file.id === state.selectedGitFileId)
-      ? state.selectedGitFileId
-      : null;
   const gitRevision = typeof result.revision === "string" ? result.revision : null;
   return {
     ...state,
     gitFiles: files,
     gitRevision,
     gitError: null,
-    selectedGitFileId,
     gitAvailable: true,
     gitRepo: true
   };
-}
-
-export function gitFileSelected(state: InspectorState, id: string | null): InspectorState {
-  if (id === null) {
-    return state.selectedGitFileId === null ? state : { ...state, selectedGitFileId: null };
-  }
-  if (state.selectedGitFileId === id) return state;
-  if (!state.gitFiles.some((file) => file.id === id)) return state;
-  return { ...state, selectedGitFileId: id };
 }
 
 /**

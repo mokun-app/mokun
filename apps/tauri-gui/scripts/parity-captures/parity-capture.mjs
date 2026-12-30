@@ -144,7 +144,7 @@ for (const [pane, file] of [
 // promise that creating a session also navigates back to the chat surface.
 // `recents=1` seeds the native recent-space fixture for the switcher popover.
 await boot({ state: "empty", recents: "1" });
-// Files is the Explorer (Swift 04); git review lives in the Changes tab,
+// Files is the Explorer (Swift 04); git review starts in the Uncommitted files slot,
 // which only appears for git workspaces (captured below with `git=1`).
 await clickTab("Files");
 await shot("inspector-files");
@@ -193,9 +193,9 @@ await page.mouse.move(900, 500);
 await wait(200);
 await shot("code-no-inspector");
 
-// Git workspace: Changes tab with a selected file diff (no Swift frame).
+// Git workspace: an uncommitted file opened from the inspector list in the changes column.
 await boot({ state: "empty", git: "1" });
-await clickTab("Changes");
+await clickTab("Uncommitted files");
 await page
   .getByRole("button", { name: "Show changes in src/renderer.swift" })
   .click()

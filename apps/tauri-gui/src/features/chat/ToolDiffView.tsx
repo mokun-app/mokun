@@ -37,6 +37,7 @@ import {
 } from "./ChangeLineComments.js";
 import { DiffLayoutToggle, usePreferSideBySide } from "./DiffLayoutToggle.js";
 import { useElementWidth } from "./use-element-width.js";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 
 /**
  * Two columns need this much width (`ToolDiffMetrics.sideBySideMinWidth`).
@@ -123,11 +124,22 @@ function Cell({
 }
 
 /** Two columns while side by side, a list otherwise (`rectangle.split.2x1` / `list.bullet`). */
-function HeaderBand({ mode, text }: { mode: ThemeMode; text: string }): JSX.Element {
+function HeaderBand({
+  mode,
+  text,
+  discard
+}: {
+  mode: ThemeMode;
+  text: string;
+  discard?: HunkDiscard | undefined;
+}): JSX.Element {
   const palette = paletteFor(mode);
   return (
     <div
       style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
         padding: "6px 8px",
         background: withAlpha(palette.panelMuted, opacity.dimmed),
         color: withAlpha(palette.accent, opacity.nearSolid),
@@ -135,9 +147,23 @@ function HeaderBand({ mode, text }: { mode: ThemeMode; text: string }): JSX.Elem
         overflowWrap: "anywhere"
       }}
     >
-      {text}
+      <span style={{ flex: 1, minWidth: 0 }}>{text}</span>
+      {discard ? (
+        <ToolbarButton
+          mode={mode}
+          label={discard.label}
+          glyph="arrow-u-up-left"
+          onClick={discard.run}
+        />
+      ) : null}
     </div>
   );
+}
+
+/** A hunk's own way back, drawn in its header. */
+export interface HunkDiscard {
+  label: string;
+  run: () => void;
 }
 
 interface HunkProps {
@@ -146,9 +172,10 @@ interface HunkProps {
   mode: ThemeMode;
   tones: Tones;
   commenting: LineCommenting | undefined;
+  discard: HunkDiscard | undefined;
 }
 
-function SideBySideHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX.Element {
+function SideBySideHunk({ hunk, rows, mode, tones, commenting, discard }: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
   const title = (text: string): JSX.Element => (
     <div
@@ -166,7 +193,7 @@ function SideBySideHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
       <div style={{ gridColumn: "1 / -1" }}>
-        <HeaderBand mode={mode} text={hunk.header} />
+        <HeaderBand mode={mode} text={hunk.header} discard={discard} />
       </div>
       {title(uiText("chat.tool.before"))}
       {title(uiText("chat.tool.after"))}
@@ -187,11 +214,11 @@ function SideBySideHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX
   );
 }
 
-function UnifiedHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX.Element {
+function UnifiedHunk({ hunk, rows, mode, tones, commenting, discard }: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
   return (
     <div>
-      <HeaderBand mode={mode} text={hunk.header} />
+      <HeaderBand mode={mode} text={hunk.header} discard={discard} />
       {hunk.unified.slice(0, rows).map((line, index) => (
         <div key={index}>
           <div
@@ -243,15 +270,43 @@ function UnifiedHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX.El
   );
 }
 
+function ShowMore({
+  mode,
+  count,
+  onClick
+}: {
+  mode: ThemeMode;
+  count: number;
+  onClick: () => void;
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        alignSelf: "flex-start",
+        paddingInlineStart: 8,
+        fontFamily: fontStacks.chrome,
+        color: paletteFor(mode).inkMuted
+      }}
+    >
+      {uiText("chat.tool.showMore", { count })}
+    </button>
+  );
+}
+
 export function ToolDiffView({
   mode,
   diff,
-  commenting
+  commenting,
+  hunkDiscard
 }: {
   mode: ThemeMode;
   diff: string;
   /** Present: a click on a line comments it. */
   commenting?: LineCommenting | undefined;
+  /** Present: each hunk can be discarded, named by its place in the diff. */
+  hunkDiscard?: ((index: number) => HunkDiscard) | undefined;
 }): JSX.Element | null {
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
@@ -271,7 +326,8 @@ export function ToolDiffView({
     rows: counts[index] ?? 0,
     mode,
     tones,
-    commenting
+    commenting,
+    discard: hunkDiscard?.(index)
   });
   return (
     <div
@@ -321,18 +377,11 @@ export function ToolDiffView({
         )}
       </div>
       {remaining > 0 ? (
-        <button
-          type="button"
+        <ShowMore
+          mode={mode}
+          count={remaining}
           onClick={() => setLimit(limit + DIFF_WINDOW_ROWS)}
-          style={{
-            alignSelf: "flex-start",
-            paddingInlineStart: 8,
-            fontFamily: fontStacks.chrome,
-            color: palette.inkMuted
-          }}
-        >
-          {uiText("chat.tool.showMore", { count: remaining })}
-        </button>
+        />
       ) : null}
     </div>
   );

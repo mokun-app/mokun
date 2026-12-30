@@ -348,18 +348,27 @@ describe("App", () => {
     expect(await screen.findAllByRole("button", { name: "Retry" })).toHaveLength(2);
   });
 
-  it("loads git changes in the Changes tab and discards hunks with reload", async () => {
+  it("lists uncommitted files, opens one in the column beside the chat and discards a hunk", async () => {
     wideViewport();
     const transport = fakeTransport();
     render(<AppRoot transport={transport} workspaceRoot="/tmp/mokun-ws" workspaceName="demo" />);
     await waitFor(() => expect(transport.methodsCalled("listSessions")).toHaveLength(1));
     openChat(transport);
-    // Swift `visibleTabs(gitAvailable:)`: the Changes tab appears after Files
-    // once the git probe succeeds.
-    fireEvent.click(await screen.findByRole("tab", { name: "Changes" }));
-    expect(await screen.findByLabelText("Show changes in src/a.ts")).toBeDefined();
+    // The slot is offered once the git probe succeeds.
+    fireEvent.click(await screen.findByRole("tab", { name: "Uncommitted files" }));
+    const row = await screen.findByLabelText("Show changes in src/a.ts");
+    expect(screen.queryByRole("radio", { name: "Uncommitted" })).toBeNull();
     const loadsBeforeDiscard = transport.methodsCalled("loadWorkspaceGitChanges").length;
-    fireEvent.click(screen.getByLabelText("Show changes in src/a.ts"));
+    fireEvent.click(row);
+    // The column opens at the file; the list stays beside it and marks the row.
+    const scope = await screen.findByRole("radio", { name: "Uncommitted" });
+    expect(scope.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("region", { name: "a.ts" }).textContent).toContain("new");
+    expect(row.getAttribute("aria-current")).toBe("true");
+    fireEvent.click(screen.getByRole("radio", { name: "Last answer" }));
+    expect(screen.getByText("No changes in this chat yet")).toBeDefined();
+    expect(row.getAttribute("aria-current")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Uncommitted" }));
     fireEvent.click(screen.getByLabelText("Discard hunk in src/a.ts"));
     fireEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", { name: "Discard" })
@@ -394,7 +403,7 @@ describe("App", () => {
       transport.emit("state", { ...emptySessionSnapshot("s1"), workingFolder: "/tmp/work" });
     });
     expect(await screen.findByRole("tab", { name: "Folder" })).toBeDefined();
-    expect(screen.queryByRole("tab", { name: "Changes" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Uncommitted files" })).toBeNull();
     expect(codeLoads()).toBe(before);
   });
 
@@ -1019,7 +1028,7 @@ describe("App", () => {
     render(<AppRoot transport={transport} workspaceRoot="/tmp/mokun-ws" workspaceName="demo" />);
     await waitFor(() => expect(transport.methodsCalled("listSessions")).toHaveLength(1));
     openChat(transport);
-    fireEvent.click(await screen.findByRole("tab", { name: "Changes" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Uncommitted files" }));
     fireEvent.click(await screen.findByLabelText("Show changes in src/a.ts"));
     fireEvent.click(await screen.findByLabelText("Open src/a.ts"));
     // The editor has no private tree: it opens the requested file in a tab.

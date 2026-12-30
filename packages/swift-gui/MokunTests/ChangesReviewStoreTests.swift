@@ -133,4 +133,33 @@ final class ChangesReviewStoreTests: XCTestCase {
         XCTAssertEqual(review.revertedPaths, ["a.txt"])
         XCTAssertTrue(other.revertedPaths.isEmpty)
     }
+
+    func testTheColumnStandsAtTheAskedForUncommittedFileUntilTheAnswerIsShown() {
+        let store = ChangesReviewStore()
+        store.openUncommitted(at: "src/tint.ts", in: "a")
+        XCTAssertTrue(store.isOpen(for: "a"))
+        XCTAssertEqual(store.scope(for: "a"), .uncommitted)
+        XCTAssertEqual(store.shownUncommittedFile(in: "a"), "src/tint.ts")
+        store.show(.answer, in: "a")
+        XCTAssertNil(store.shownUncommittedFile(in: "a"))
+        XCTAssertNil(store.shownUncommittedFile(in: "b"))
+    }
+
+    func testTheAnswerSideStartsAtTheNewestChanges() {
+        let store = ChangesReviewStore()
+        store.noteLatest(turn: "t1", summary: TurnFilesChangedSummary(files: []), in: "a") { DiffApplyViewModel() }
+        store.openUncommitted(at: nil, in: "a")
+        XCTAssertNil(store.review(for: "a"))
+        store.show(.answer, in: "a")
+        XCTAssertEqual(store.review(for: "a")?.turn, "t1")
+    }
+
+    func testACommentsChipOpensTheUncommittedSideAgain() {
+        let store = ChangesReviewStore()
+        store.openUncommitted(at: "src/tint.ts", in: "a")
+        store.close(in: "a")
+        store.reopen(in: "a")
+        XCTAssertTrue(store.isOpen(for: "a"))
+        XCTAssertEqual(store.scope(for: "a"), .uncommitted)
+    }
 }

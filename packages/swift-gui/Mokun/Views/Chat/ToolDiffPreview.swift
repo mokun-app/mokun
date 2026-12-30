@@ -145,13 +145,7 @@ private struct ToolDiffUnifiedHunkView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(hunk.header)
-                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
-                .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+            ToolDiffHunkHeader(hunk: hunk)
 
             ForEach(hunk.unifiedLines.prefix(rowCount)) { entry in
                 HStack(alignment: .top, spacing: 6) {
@@ -212,13 +206,7 @@ private struct ToolDiffHunkView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(hunk.header)
-                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
-                .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+            ToolDiffHunkHeader(hunk: hunk)
 
             HStack(spacing: 0) {
                 columnTitle(String(localized: "Before"))
@@ -346,5 +334,49 @@ final class PermissionDiffMemo {
         let files = PermissionCardContent.parse(diff)
         last = (diff, files)
         return files
+    }
+}
+
+/// Takes one hunk of a diff back. Set around a diff whose hunks can be discarded.
+struct DiffHunkDiscard {
+    let discard: @MainActor @Sendable (ToolDiffHunk) -> Void
+}
+
+private struct DiffHunkDiscardKey: EnvironmentKey {
+    static let defaultValue: DiffHunkDiscard? = nil
+}
+
+extension EnvironmentValues {
+    var diffHunkDiscard: DiffHunkDiscard? {
+        get { self[DiffHunkDiscardKey.self] }
+        set { self[DiffHunkDiscardKey.self] = newValue }
+    }
+}
+
+private struct ToolDiffHunkHeader: View {
+    let hunk: ToolDiffHunk
+    @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.diffHunkDiscard) private var discard
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(hunk.header)
+                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
+                .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let discard {
+                Button { discard.discard(hunk) } label: {
+                    MokunSymbolImage(name: "arrow.uturn.backward", pointSize: MokunIconSize.inline, weight: .semibold)
+                        .foregroundStyle(MokunTheme.danger.opacity(MokunOpacity.nearSolid))
+                }
+                .buttonStyle(MokunIconButtonStyle(size: 22, cornerRadius: MokunRadius.segment))
+                .focusable(false)
+                .help("Discard this hunk")
+                .accessibilityLabel("Discard this hunk")
+            }
+        }
+        .padding(.horizontal, 8)
+        .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
     }
 }

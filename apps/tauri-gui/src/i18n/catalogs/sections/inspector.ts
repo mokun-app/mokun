@@ -6,7 +6,7 @@ const en = {
   panelNew: "{{label}} (new)",
   panels: {
     overview: "Overview",
-    changes: "Changes",
+    changes: "Uncommitted files",
     agents: "Sub-Agents",
     runlog: "Background",
     folder: "Folder"
@@ -138,9 +138,6 @@ const en = {
     discardHunk: "Discard hunk in {{path}}",
     discardFile: "Discard file",
     discardFileNamed: "Discard {{path}}",
-    back: "Changes",
-    backTooltip: "Back to all changes",
-    noHunks: "No hunk preview",
     noHunksDetail: "Binary or untracked file without textual diff.",
     discardConfirmTitle: "Discard Changes?",
     discardFileMessage: "This will discard local changes in {{path}}.",
@@ -245,7 +242,7 @@ export const inspector: SectionCatalogs<typeof en> = {
     panelNew: "{{label}} (neu)",
     panels: {
       overview: "Übersicht",
-      changes: "Änderungen",
+      changes: "Nicht committete Dateien",
       agents: "Sub-Agenten",
       runlog: "Hintergrund",
       folder: "Ordner"
@@ -379,9 +376,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       discardHunk: "Abschnitt in {{path}} verwerfen",
       discardFile: "Datei verwerfen",
       discardFileNamed: "{{path}} verwerfen",
-      back: "Änderungen",
-      backTooltip: "Zurück zu allen Änderungen",
-      noHunks: "Keine Abschnittsvorschau",
       noHunksDetail: "Binäre oder nicht verfolgte Datei ohne Text-Diff.",
       discardConfirmTitle: "Änderungen verwerfen?",
       discardFileMessage: "Dadurch werden lokale Änderungen in {{path}} verworfen.",
@@ -484,7 +478,7 @@ export const inspector: SectionCatalogs<typeof en> = {
     panelNew: "{{label}} (nuevo)",
     panels: {
       overview: "Resumen",
-      changes: "Cambios",
+      changes: "Archivos sin commit",
       agents: "Subagentes",
       runlog: "Segundo plano",
       folder: "Carpeta"
@@ -621,9 +615,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       discardHunk: "Descartar fragmento de {{path}}",
       discardFile: "Descartar archivo",
       discardFileNamed: "Descartar {{path}}",
-      back: "Cambios",
-      backTooltip: "Volver a todos los cambios",
-      noHunks: "Sin vista previa de fragmentos",
       noHunksDetail: "Archivo binario o sin seguimiento, sin diff de texto.",
       discardConfirmTitle: "¿Descartar los cambios?",
       discardFileMessage: "Esto descartará los cambios locales en {{path}}.",
@@ -726,7 +717,7 @@ export const inspector: SectionCatalogs<typeof en> = {
     panelNew: "{{label}} (nouveau)",
     panels: {
       overview: "Vue d’ensemble",
-      changes: "Modifications",
+      changes: "Fichiers non commités",
       agents: "Sous-agents",
       runlog: "Arrière-plan",
       folder: "Dossier"
@@ -863,9 +854,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       discardHunk: "Abandonner le bloc dans {{path}}",
       discardFile: "Abandonner le fichier",
       discardFileNamed: "Abandonner {{path}}",
-      back: "Modifications",
-      backTooltip: "Revenir à toutes les modifications",
-      noHunks: "Aucun aperçu des blocs",
       noHunksDetail: "Fichier binaire ou non suivi sans diff textuel.",
       discardConfirmTitle: "Abandonner les modifications ?",
       discardFileMessage: "Les modifications locales dans {{path}} seront abandonnées.",
@@ -968,7 +956,7 @@ export const inspector: SectionCatalogs<typeof en> = {
     panelNew: "{{label}}（新）",
     panels: {
       overview: "概览",
-      changes: "更改",
+      changes: "未提交的文件",
       agents: "子智能体",
       runlog: "后台",
       folder: "文件夹"
@@ -1096,9 +1084,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       discardHunk: "放弃 {{path}} 中的此变更块",
       discardFile: "放弃文件更改",
       discardFileNamed: "放弃 {{path}}",
-      back: "更改",
-      backTooltip: "返回所有更改",
-      noHunks: "无变更块预览",
       noHunksDetail: "二进制文件或未跟踪的文件，没有文本差异。",
       discardConfirmTitle: "放弃更改？",
       discardFileMessage: "这将放弃 {{path}} 中的本地更改。",
@@ -1200,7 +1185,7 @@ export const inspector: SectionCatalogs<typeof en> = {
     panelNew: "{{label}}（新規）",
     panels: {
       overview: "概要",
-      changes: "変更",
+      changes: "未コミットのファイル",
       agents: "サブエージェント",
       runlog: "バックグラウンド",
       folder: "フォルダ"
@@ -1330,9 +1315,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       discardHunk: "{{path}} のハンクを破棄",
       discardFile: "ファイルを破棄",
       discardFileNamed: "{{path}} を破棄",
-      back: "変更",
-      backTooltip: "すべての変更に戻る",
-      noHunks: "ハンクのプレビューなし",
       noHunksDetail: "テキストの差分がないバイナリファイルまたは未追跡のファイルです。",
       discardConfirmTitle: "変更を破棄しますか？",
       discardFileMessage: "{{path}} のローカルの変更が破棄されます。",

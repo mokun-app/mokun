@@ -381,8 +381,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Chat/ChatCanvasChrome.swift": { count: 1, reason: "2D canvas page" },
       "Views/Design/DesignPreviewPane.swift": { count: 1, reason: "2D design preview" },
       "Views/Inspector/ArtifactPreviewViews.swift": { count: 1, reason: "2D artifact preview" },
-      "Views/Inspector/InspectorArtifactsPanel.swift": { count: 1, reason: "2D artifact preview" },
-      "Views/Inspector/WorkspaceChangesPanel.swift": { count: 1, reason: "diff lines" }
+      "Views/Inspector/InspectorArtifactsPanel.swift": { count: 1, reason: "2D artifact preview" }
     };
     const SCROLL_VIEW = /\bScrollView\(\s*\[?\s*\.horizontal\b/g;
     const OWNER = "App/MokunHorizontalStrip.swift";

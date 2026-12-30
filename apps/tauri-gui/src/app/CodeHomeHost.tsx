@@ -53,6 +53,7 @@ import { useInstructionFile, type InstructionFile } from "./use-instruction-file
 import { useKeptWorktrees } from "./use-kept-worktrees.js";
 import type { KeptWorktreesView } from "../features/project-home/KeptWorktrees.js";
 import { trimTrailing } from "../domain/char-trim.js";
+import type { WorkspaceChanges } from "../application/inspector-store.js";
 
 export interface CodeHomeHostInput {
   theme: ThemeMode;
@@ -63,6 +64,8 @@ export interface CodeHomeHostInput {
   chatStore: ChatStore;
   view: ShellChatView;
   commands: AppCommands;
+  /** The uncommitted files of the runtime in front. */
+  uncommitted: WorkspaceChanges;
   support: CodeHomeSupport;
   /** The folder the window's runtime serves. */
   workspaceRoot: string;
@@ -201,12 +204,7 @@ function codeHomeContent(c: HomeContentInput): ReactNode {
   }
   if (input.tab === "changes") {
     return c.connected ? (
-      <CodeChangesTab
-        mode={input.theme}
-        chatStore={input.chatStore}
-        view={input.view}
-        onOpenFile={c.openFile}
-      />
+      <CodeChangesTab mode={input.theme} changes={input.uncommitted} onOpenFile={c.openFile} />
     ) : (
       c.notice
     );

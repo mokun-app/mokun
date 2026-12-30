@@ -1,7 +1,7 @@
 /**
  * Changes-tab file row — Swift `DiffFileRow` in `WorkspaceChangesPanel.swift`:
  * one line: kind chip on the git tint, middle-truncated file name over its folder, +/− counters,
- * status badge and a drill-in chevron on an 8 pt padded, radius-8 row.
+ * status badge on an 8 pt padded, radius-8 row.
  */
 
 import type { JSX } from "react";
@@ -85,15 +85,12 @@ export function DiffFileRow({
       </span>
       <LineCounts mode={mode} file={file} />
       <RowBadgeCapsule mode={mode} badge={gitBadge(file.status)} />
-      <span aria-hidden="true" style={{ color: palette.inkMuted, display: "inline-flex" }}>
-        <PhosphorGlyph id="caret-right" size={iconSizes.chevron} />
-      </span>
     </button>
   );
 }
 
 /** The file's kind glyph on its git tint. */
-export function FileChip({ file, mode }: { file: GitDiffFile; mode: ThemeMode }): JSX.Element {
+function FileChip({ file, mode }: { file: GitDiffFile; mode: ThemeMode }): JSX.Element {
   const tone = statusColor(file, mode);
   return (
     <span
@@ -116,7 +113,7 @@ export function FileChip({ file, mode }: { file: GitDiffFile; mode: ThemeMode })
 }
 
 /** `+n −n` of one file. */
-export function LineCounts({ file, mode }: { file: GitDiffFile; mode: ThemeMode }): JSX.Element {
+function LineCounts({ file, mode }: { file: GitDiffFile; mode: ThemeMode }): JSX.Element {
   const palette = paletteFor(mode);
   return (
     <span
@@ -135,7 +132,7 @@ export function LineCounts({ file, mode }: { file: GitDiffFile; mode: ThemeMode 
 }
 
 /** Last path segment (Swift `DiffFile.fileName`). */
-export function fileNameSpanName(path: string): string {
+function fileNameSpanName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
 }
 

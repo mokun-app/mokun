@@ -21,6 +21,7 @@ import type { DesignSurface } from "./use-design-surface.js";
 import type { useInspectorCommands } from "./use-inspector-commands.js";
 import type { ShellLayoutWiring } from "./use-shell-layout.js";
 import { useShellNodes } from "./use-shell-nodes.js";
+import { useShownUncommittedFile } from "./use-changes-slot.js";
 import { useWindowChrome } from "./use-window-chrome.js";
 import { useAppUpdate, withUpdateCommands } from "./use-app-update.js";
 
@@ -59,6 +60,7 @@ export function useAppChrome(input: AppChromeInput) {
   const { native, capabilities, dialogs, destinations } = surfaces;
   const update = useAppUpdate(capabilities.autoUpdate.available);
   const { layout, panels, companion } = shellLayout;
+  const shownFile = useShownUncommittedFile(view.focusedSessionId, companion === "changes");
 
   const { sidebarNode, inspectorNode, inspectorRailNode, codeHome } = useShellNodes({
     theme: shell.theme,
@@ -81,6 +83,7 @@ export function useAppChrome(input: AppChromeInput) {
     onOpenArchive: destinations.showArchive,
     chatDestination: destinations.commands,
     openEditorFile: workbench.workspaceFiles.openEditorFile,
+    uncommitted: { shownFile, open: ui.changes.openUncommitted },
     workspaceFiles: workbench.workspaceFiles,
     openCanvas: workbench.openCanvasArtifact,
     canvasPath: companion === "canvas" ? shell.canvasPath : null,
@@ -107,15 +110,11 @@ export function useAppChrome(input: AppChromeInput) {
       void openManagedPath(path, true).catch(() => {});
     },
     recentSpaces: native.recentSpaces,
-    onOpenRecent: (space) => {
-      void native.openRecentWorkspaceSpace(space);
-    },
+    onOpenRecent: (space) => void native.openRecentWorkspaceSpace(space),
     onRemoveRecent: (space) =>
       void removeRecentWorkspace(space.id).finally(() => void native.refreshRecentSpaces()),
     onCopyWorkspacePath: native.copyWorkspacePath,
-    onRevealWorkspace: () => {
-      void native.revealWorkspace();
-    },
+    onRevealWorkspace: () => void native.revealWorkspace(),
     onStopRuntime: () => {
       void native.stopRuntime();
     },

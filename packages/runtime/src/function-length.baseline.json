@@ -284,7 +284,6 @@
   "apps/tauri-gui/src/features/inspector/ExplorerRows.tsx#ExplorerRow": 139,
   "apps/tauri-gui/src/features/inspector/ExplorerSearchResults.tsx#ExplorerSearchResults": 101,
   "apps/tauri-gui/src/features/inspector/ExplorerTreeView.tsx#ExplorerTreeView": 244,
-  "apps/tauri-gui/src/features/inspector/FilesPanel.tsx#FilesPanel": 137,
   "apps/tauri-gui/src/features/inspector/InspectorSlotButton.tsx#InspectorSlotButton": 81,
   "apps/tauri-gui/src/features/inspector/TerminalPanel.tsx#TerminalPanel": 95,
   "apps/tauri-gui/src/features/inspector/use-explorer-ops.ts#useExplorerOps": 238,

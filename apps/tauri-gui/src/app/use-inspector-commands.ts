@@ -1,7 +1,7 @@
 /**
  * Inspector container orchestration: catalog/selection state (the chat
  * session listing `listChatFiles` + transcript references), project-library
- * promote/remove, the git state of the Changes slot (`use-git-changes.ts`), the terminal / background-task shell lane,
+ * promote/remove, the uncommitted files (`use-git-changes.ts`), the terminal / background-task shell lane,
  * and the workspace file IO port
  * (`workspace-file-io.ts`). Layout stays in `App.tsx`; pure transitions stay
  * in `inspector-store.ts` / `artifact-catalog.ts`.
@@ -19,12 +19,12 @@ import {
   artifactSelected,
   artifactsCataloged,
   artifactsSeen,
-  gitFileSelected,
   panelSelected,
   persistInspectorPanel,
   readPersistedInspectorPanel,
   subAgentSelected,
-  type InspectorState
+  type InspectorState,
+  type WorkspaceChanges
 } from "../application/inspector-store.js";
 import type { InspectorPanel } from "../application/inspector-slots.js";
 import {
@@ -65,8 +65,7 @@ function panelCommands(
 
 export interface InspectorCommands {
   inspector: InspectorState;
-  /** Non-silent Changes load in flight (Swift `isLoading` — not set by the 4s poll). */
-  gitLoading: boolean;
+  workspaceChanges: WorkspaceChanges;
   selectPanel: (panel: InspectorPanel) => void;
   /** Drills the Agents tab into an agent (null: back to the list). */
   selectSubAgent: (agentId: string | null) => void;
@@ -85,10 +84,6 @@ export interface InspectorCommands {
   readTablePreview: (path: string) => Promise<TablePreviewView>;
   fileChangePreview: (path: string) => Promise<FileChangeView>;
   readMediaTranscript: (path: string) => Promise<MediaTranscriptView>;
-  selectGitFile: (id: string | null) => void;
-  loadGitChanges: (options?: { silent?: boolean }) => Promise<void>;
-  discardFile: (path: string, isUntracked: boolean) => Promise<void>;
-  discardHunk: (path: string, patchBody: string) => Promise<void>;
   /** The background-task panel's list / kill of the runtime in front. */
   shellTaskApi: {
     /** Every shell task of this workspace (running + settled), newest first; null when the call failed. */
@@ -199,13 +194,7 @@ export function useInspectorCommands(
     [runLibraryAction]
   );
 
-  const { gitLoading, loadGitChanges, discardFile, discardHunk } = useGitChanges(
-    chatStore,
-    view,
-    surface,
-    inspector,
-    setInspector
-  );
+  const workspaceChanges = useGitChanges(chatStore, view, surface, inspector, setInspector);
 
   const shellTaskApi = useMemo<InspectorCommands["shellTaskApi"]>(
     () => ({
@@ -294,7 +283,7 @@ export function useInspectorCommands(
 
   return {
     inspector,
-    gitLoading,
+    workspaceChanges,
     ...panelCommands(setInspector),
     selectArtifact: (path) => setInspector((prev) => artifactSelected(prev, path)),
     markArtifactsSeen,
@@ -304,10 +293,6 @@ export function useInspectorCommands(
     readTablePreview,
     fileChangePreview,
     readMediaTranscript,
-    selectGitFile: (id) => setInspector((prev) => gitFileSelected(prev, id)),
-    loadGitChanges,
-    discardFile,
-    discardHunk,
     shellTaskApi,
     terminalTabs: terminalTabsFor(chatStore),
     editorFileIO,

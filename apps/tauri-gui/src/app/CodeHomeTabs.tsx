@@ -1,8 +1,7 @@
 /** The tabs and the menu of a code workspace's home (`CodeHomeHost`): each reads the runtime in front or says why not. */
 
 import { useState, type JSX, type ReactNode } from "react";
-import type { ChatStore, ShellChatView } from "../application/chat-store.js";
-import { gitUnanswered, INITIAL_INSPECTOR } from "../application/inspector-store.js";
+import type { WorkspaceChanges } from "../application/inspector-store.js";
 import type { ProjectHomeSection, ProjectHomeTab } from "../application/project-home.js";
 import type { SessionSummary } from "../application/session-store.js";
 import { platformCopy, type DesktopPlatform } from "../domain/capabilities.js";
@@ -15,7 +14,14 @@ import {
   type KeptWorktreesView
 } from "../features/project-home/KeptWorktrees.js";
 import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
-import { FilesPanel } from "../features/inspector/FilesPanel.js";
+import {
+  UncommittedFilesHeader,
+  WorkspaceChangesContent,
+  useFollowChanges
+} from "../features/inspector/WorkspaceChangesStates.js";
+import { ChangedFileList } from "../features/chat/ChangedFileCard.js";
+import { UncommittedFileCards } from "../features/chat/UncommittedFileCards.js";
+import { toggleExpandedPath } from "../features/chat/files-review-expansion.js";
 import { HomeCard } from "../features/project-home/ProjectHomeParts.js";
 import { ProjectHomeChatsTab } from "../features/project-home/ProjectHomeChatsTab.js";
 import { ProjectHomeSectionPage } from "../features/project-home/ProjectHomeSectionPage.js";
@@ -32,35 +38,32 @@ import {
   type CodeSectionEnv
 } from "./code-home-sections.js";
 import type { CodeHomeSupport } from "./use-code-tree-config.js";
-import { useGitChanges } from "./use-git-changes.js";
 import type { ProjectChatRows } from "./use-project-chat-rows.js";
 
-/** The Changes tab of the runtime in front: the inspector's own list over the repository. */
+/** The Changes tab of the runtime in front: the uncommitted files, each unfolding in place. */
 export function CodeChangesTab(props: {
   mode: ThemeMode;
-  chatStore: ChatStore;
-  view: ShellChatView;
+  changes: WorkspaceChanges;
   onOpenFile: (path: string) => void;
 }): JSX.Element {
-  const [state, setState] = useState(INITIAL_INSPECTOR);
-  const git = useGitChanges(props.chatStore, props.view, "code", state, setState);
-  const [selected, setSelected] = useState<string | null>(null);
+  const { mode, changes } = props;
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  useFollowChanges(changes);
   return (
-    <HomeCard mode={props.mode}>
+    <HomeCard mode={mode}>
       <div style={{ minHeight: 320, display: "flex", flexDirection: "column" }}>
-        <FilesPanel
-          mode={props.mode}
-          files={state.gitFiles}
-          error={state.gitError}
-          notRepo={state.gitRepo === false}
-          loading={git.gitLoading || gitUnanswered(state)}
-          selectedFileId={selected}
-          onSelectFile={setSelected}
-          onOpenFile={props.onOpenFile}
-          onDiscardFile={(path, untracked) => void git.discardFile(path, untracked)}
-          onDiscardHunk={(path, body) => void git.discardHunk(path, body)}
-          onReload={() => void git.loadGitChanges()}
-        />
+        <UncommittedFilesHeader mode={mode} changes={changes} />
+        <WorkspaceChangesContent mode={mode} changes={changes}>
+          <ChangedFileList focus={null}>
+            <UncommittedFileCards
+              mode={mode}
+              changes={changes}
+              isOpen={(path) => open.has(path)}
+              onToggle={(path) => setOpen((prev) => toggleExpandedPath(prev, path))}
+              onOpenFile={props.onOpenFile}
+            />
+          </ChangedFileList>
+        </WorkspaceChangesContent>
       </div>
     </HomeCard>
   );

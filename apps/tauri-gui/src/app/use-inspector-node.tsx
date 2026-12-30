@@ -23,12 +23,7 @@ import {
   useBackgroundTasks,
   type BackgroundTasks
 } from "../features/inspector/use-background-tasks.js";
-import type { ThemeMode } from "../ui/theme/tokens.js";
-import {
-  gitUnanswered,
-  hasUnseenArtifacts,
-  type InspectorState
-} from "../application/inspector-store.js";
+import { hasUnseenArtifacts, type InspectorState } from "../application/inspector-store.js";
 import {
   enabledInspectorPanels,
   resolveInspectorPanel,
@@ -53,12 +48,7 @@ function useInspectorActions(input: ShellNodesInput) {
     renderDocumentPages: inspectorCommands.renderDocumentPages,
     promoteArtifact: (path: string) => void inspectorCommands.promoteArtifact(path),
     removeLibraryEntry: (path: string) => void inspectorCommands.removeLibraryEntry(path),
-    selectGitFile: inspectorCommands.selectGitFile,
-    discardFile: (path: string, isUntracked: boolean) =>
-      void inspectorCommands.discardFile(path, isUntracked),
-    discardHunk: (path: string, patchBody: string) =>
-      void inspectorCommands.discardHunk(path, patchBody),
-    reloadGit: () => void inspectorCommands.loadGitChanges(),
+    showUncommittedFile: input.uncommitted.open,
     focusCanvas: input.focusCanvas,
     openCanvas: input.openCanvas,
     openUpload: input.openUpload,
@@ -73,25 +63,14 @@ function useInspectorActions(input: ShellNodesInput) {
 
 type InspectorActions = ReturnType<typeof useInspectorActions>;
 
-/** The Changes tab: the workspace's git diff list. */
-function changesPanel(
-  mode: ThemeMode,
-  inspector: InspectorState,
-  loading: boolean,
-  actions: InspectorActions
-): JSX.Element {
+/** The Uncommitted-files slot: the list whose rows open in the changes column. */
+function changesPanel(input: ShellNodesInput, actions: InspectorActions): JSX.Element {
   return (
     <FilesPanel
-      mode={mode}
-      files={inspector.gitFiles}
-      error={inspector.gitError}
-      loading={loading || gitUnanswered(inspector)}
-      selectedFileId={inspector.selectedGitFileId}
-      onSelectFile={actions.selectGitFile}
-      onOpenFile={actions.openEditorFile}
-      onDiscardFile={actions.discardFile}
-      onDiscardHunk={actions.discardHunk}
-      onReload={actions.reloadGit}
+      mode={input.theme}
+      changes={input.inspectorCommands.workspaceChanges}
+      shownPath={input.uncommitted.shownFile}
+      onShowFile={actions.showUncommittedFile}
     />
   );
 }
@@ -190,7 +169,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
     homeDir,
     revealInFileManagerLabel
   } = input;
-  const { inspector, shellTaskApi, editorFileIO, gitLoading } = inspectorCommands;
+  const { inspector, shellTaskApi, editorFileIO } = inspectorCommands;
   const isChat = surface === "chat";
   const { sources, workingFolder, subAgentRuns } = chatOverview;
   const { workspaceRoot, todos, workspaceFilesRevision, messages } = view.stream;
@@ -202,7 +181,6 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
 
   const actions = useInspectorActions(input);
   const folderPanel = useFolderPanel(input, actions);
-
   const gitStatusByPath = useGitStatusByPath(inspector.gitFiles);
 
   // Only a visible inspector surface that can offer the slot polls: Code always, Chat once the
@@ -267,7 +245,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
               onOpenInDesign={openWorkspaceInDesign}
             />
           ),
-          changes: changesPanel(theme, inspector, gitLoading, actions),
+          changes: changesPanel(input, actions),
           agents: (
             <AgentsPanel
               mode={theme}
@@ -307,7 +285,8 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
       activeEditorPath,
       revealRequest,
       gitStatusByPath,
-      gitLoading,
+      input.inspectorCommands.workspaceChanges.loading,
+      input.uncommitted.shownFile,
       messages,
       background
     ]

@@ -1,6 +1,6 @@
 /**
- * The review of a turn's changes beside the chat, one per chat, the comments on
- * its lines, which go out with that chat's next message, and the files undone
+ * The changes column of each chat: a turn's review or the uncommitted files, the comments on
+ * their lines, which go out with that chat's next message, and the files undone
  * per run (Swift `ChangesReviewStore`, `UndoneFiles`). In memory only.
  */
 
@@ -33,7 +33,18 @@ export interface ChangesReview {
   answerId?: string;
 }
 
+/** What the column shows: the last answer's changes, or everything not committed yet. */
+export type ChangesScope = "answer" | "uncommitted";
+
+/** The uncommitted file the user asked for; the nonce brings it into view again. */
+export interface UncommittedFocus {
+  path: string;
+  nonce: number;
+}
+
 interface ChatChanges {
+  scope: ChangesScope;
+  focus: UncommittedFocus | null;
   review: ChangesReview | null;
   /** The review last seen showing the newest changes: it follows the chat. */
   followed: number | null;
@@ -42,6 +53,8 @@ interface ChatChanges {
 }
 
 const EMPTY: ChatChanges = {
+  scope: "answer",
+  focus: null,
   review: null,
   followed: null,
   comments: [],
@@ -75,6 +88,23 @@ function update(chat: string | null, next: Partial<ChatChanges>): void {
  */
 export function changeLineKey(place: ChangeLine): string {
   return JSON.stringify([place.path, place.line, place.kind, place.code]);
+}
+
+export function useChangesScope(chat: string | null): ChangesScope {
+  return useSyncExternalStore(subscribe, () => chatChanges(chat).scope);
+}
+
+export function useUncommittedFocus(chat: string | null): UncommittedFocus | null {
+  return useSyncExternalStore(subscribe, () => chatChanges(chat).focus);
+}
+
+export function showChangesScope(chat: string | null, scope: ChangesScope): void {
+  if (chatChanges(chat).scope !== scope) update(chat, { scope });
+}
+
+/** Turns the column to the uncommitted files, at `path`. */
+export function showUncommittedFile(chat: string | null, path: string): void {
+  update(chat, { scope: "uncommitted", focus: { path, nonce: nextId++ } });
 }
 
 /** The review `chat` has open or had last. */

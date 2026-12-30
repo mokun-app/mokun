@@ -145,8 +145,8 @@ export function companionMinWidth(companion: ShellCompanion): number {
 
 /**
  * Canvas, browser and changes replace an auto inspector (it would only repeat
- * what they show) and, in the chat surface, a forced one too; the editor keeps it
- * as its file navigator.
+ * what they show) and, in the chat surface, a forced one too; the editor and the
+ * changes of a code project keep it as their file list.
  */
 export function companionRetiresInspector(
   companion: ShellCompanion,
@@ -154,6 +154,7 @@ export function companionRetiresInspector(
   surface: ShellSurface
 ): boolean {
   if (companion === "none" || companion === "editor") return false;
+  if (companion === "changes" && surface === "code") return false;
   return inspectorMode === "auto" || surface === "chat";
 }
 
