@@ -1,30 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { activeStepTodo } from "./live-step-fields.js";
 import { LiveTurnTracker } from "./live-turn-tracker.js";
+import { planProgress, type PlanProgress } from "./plan-stamps.js";
 import type { TurnStepTodo } from "../../contracts/turn-group-types.js";
 
-describe("activeStepTodo", () => {
+describe("planProgress", () => {
   it("picks the first item in progress and nothing else", () => {
-    expect(activeStepTodo([], null)).toBeUndefined();
+    expect(planProgress([], null)).toEqual({ active: undefined, done: 0 });
     expect(
-      activeStepTodo(
+      planProgress(
         [
           { id: "a", content: "Sketch the layout", status: "completed" },
           { id: "b", content: "Wire the form", status: "pending" }
         ],
         null
-      )
+      ).active
     ).toBeUndefined();
     expect(
-      activeStepTodo(
+      planProgress(
         [
           { id: "a", content: "Sketch the layout", status: "completed" },
           { id: "b", content: "Wire the form", status: "in_progress" },
           { id: "c", content: "Polish", status: "in_progress" }
         ],
         null
-      )
+      ).active
     ).toEqual({ id: "b", content: "Wire the form" });
   });
 
@@ -37,15 +37,15 @@ describe("activeStepTodo", () => {
         obligationEpochId: "e1"
       }
     ];
-    expect(activeStepTodo(earlier, "e2")).toBeUndefined();
-    expect(activeStepTodo(earlier, "e1")).toEqual({ id: "a", content: "Sketch the layout" });
+    expect(planProgress(earlier, "e2").active).toBeUndefined();
+    expect(planProgress(earlier, "e1").active).toEqual({ id: "a", content: "Sketch the layout" });
   });
 });
 
 describe("LiveTurnTracker plan stamp", () => {
   it("stamps each new tool and thinking step with the plan item in progress at its start", () => {
     let active: TurnStepTodo | undefined;
-    const tracker = new LiveTurnTracker(undefined, () => active);
+    const tracker = new LiveTurnTracker(undefined, () => ({ active, done: 0 }));
 
     tracker.upsertTool({ toolCallId: "c1", toolName: "workspace_read", args: { path: "a.txt" } });
     tracker.completeTool("c1");
@@ -72,7 +72,7 @@ describe("LiveTurnTracker plan stamp", () => {
 
   it("re-stamps the plan update and the steps its model call streamed after it", () => {
     let active: TurnStepTodo | undefined = { id: "t1", content: "Sketch the layout" };
-    const tracker = new LiveTurnTracker(undefined, () => active);
+    const tracker = new LiveTurnTracker(undefined, () => ({ active, done: 0 }));
 
     tracker.beginModelTurn();
     tracker.upsertTool({ toolCallId: "r0", toolName: "workspace_read", args: { path: "a.txt" } });
@@ -93,11 +93,51 @@ describe("LiveTurnTracker plan stamp", () => {
 
   it("leaves the stamps alone when the plan update failed", () => {
     let active: TurnStepTodo | undefined = { id: "t1", content: "Sketch the layout" };
-    const tracker = new LiveTurnTracker(undefined, () => active);
+    const tracker = new LiveTurnTracker(undefined, () => ({ active, done: 0 }));
     tracker.beginModelTurn();
     tracker.upsertTool({ toolCallId: "u1", toolName: "update_todo_list", args: {} });
     active = { id: "t2", content: "Wire the form" };
     tracker.completeTool("u1", "failed");
     expect(tracker.getPresentation()!.steps[0]!.todo?.id).toBe("t1");
+  });
+
+  it("takes the item's name off work that turns out to have ended several items", () => {
+    const first = { id: "t1", content: "Name the berths" };
+    let plan: PlanProgress = { active: undefined, done: 0 };
+    const tracker = new LiveTurnTracker(undefined, () => plan);
+    const update = (id: string, next: PlanProgress) => {
+      tracker.beginModelTurn();
+      tracker.upsertTool({ toolCallId: id, toolName: "update_todo_list", args: {} });
+      plan = next;
+      tracker.completeTool(id);
+    };
+    const write = (id: string, path: string) => {
+      tracker.beginModelTurn();
+      const args = { path, content: "quay" };
+      tracker.upsertTool({ toolCallId: id, toolName: "workspace_create", args });
+      tracker.completeTool(id);
+    };
+    const headlines = () =>
+      tracker.getPresentation()!.groups!.map((group) => group.headlineText ?? null);
+
+    update("u1", { active: first, done: 0 });
+    write("w1", "src/berths.ts");
+    write("w2", "src/tides.ts");
+    expect(headlines()).toEqual(["Name the berths"]);
+    update("u2", { active: undefined, done: 3 });
+    expect(headlines()).toEqual([null]);
+  });
+
+  it("keeps the item's name on work that ended it alone", () => {
+    let plan: PlanProgress = { active: { id: "t1", content: "Name the berths" }, done: 1 };
+    const tracker = new LiveTurnTracker(undefined, () => plan);
+    tracker.upsertTool({ toolCallId: "r1", toolName: "workspace_read", args: { path: "a.txt" } });
+    tracker.completeTool("r1");
+    tracker.beginModelTurn();
+    tracker.upsertTool({ toolCallId: "u1", toolName: "update_todo_list", args: {} });
+    plan = { active: { id: "t2", content: "Draw the tides" }, done: 2 };
+    tracker.completeTool("u1");
+    const steps = tracker.getPresentation()!.steps;
+    expect(steps.map((step) => step.todo?.id)).toEqual(["t1", "t2"]);
   });
 });

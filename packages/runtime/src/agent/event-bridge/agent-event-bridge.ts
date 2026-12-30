@@ -25,7 +25,7 @@ import { failInFlightToolsOnLiveRail } from "./event-bridge-turn-lifecycle.js";
 import { providerFailureRowPhrase } from "../../provider/provider-errors.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { LiveTurnTracker, type LiveTurnPresentation } from "../presentation/index.js";
-import { activeStepTodo } from "../presentation/live-step-fields.js";
+import { planProgress } from "../presentation/plan-stamps.js";
 import type { AttachmentCitationSource } from "../presentation/formatters/attachment-citations.js";
 import { childDraftCallId, type DesignPageDraft } from "../design-page-draft.js";
 import type { DesignStageLatch } from "../design-stage.js";
@@ -71,7 +71,7 @@ export class AgentEventBridge {
     () => openTurnTranscriptSeed(this.store),
     () => {
       const { todos, activeTodoObligationEpochId } = this.store.getState();
-      return activeStepTodo(todos, activeTodoObligationEpochId);
+      return planProgress(todos, activeTodoObligationEpochId);
     },
     (steps) => {
       const designStage = this.designStage?.current(steps);

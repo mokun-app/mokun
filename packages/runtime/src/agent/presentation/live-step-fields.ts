@@ -1,7 +1,5 @@
 /** Pure edits of a live rail step's fields, shared by the tracker's transitions. */
 
-import { filterTodosForActiveEpoch } from "./todo-obligation-scope.js";
-import type { TodoItem } from "../../tools/todo.js";
 import type { StepTarget } from "./resolve-step-target.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { sanitizeTerminalOutput } from "../../utils/text-utils.js";
@@ -10,7 +8,6 @@ import type {
   StepPhrases,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
-import type { TurnStepTodo } from "../../contracts/turn-group-types.js";
 
 /**
  * One rail line — long enough for a query, short enough for a collapsed row.
@@ -85,37 +82,6 @@ export function stepPhrasesOf(phrases: StepPhrases | undefined): { phrases?: Ste
   if (!phrases) return {};
   const { body: _body, ...step } = phrases;
   return Object.keys(step).length > 0 ? { phrases: step } : {};
-}
-
-/**
- * A plan update re-stamps itself and the tool steps its model call streamed after it: they were
- * stamped when they arrived, before the update named the item they run under.
- */
-export function restampFrom(
-  steps: readonly TurnStepSnapshot[],
-  from: number,
-  sameCall: ReadonlySet<string>,
-  todo: TurnStepTodo | undefined
-): TurnStepSnapshot[] {
-  return steps.map((step, index) => {
-    if (index < from || !sameCall.has(step.id)) return step;
-    const { todo: _prior, ...rest } = step;
-    return todo ? { ...rest, todo } : rest;
-  });
-}
-
-/**
- * The plan item a step that starts now runs under: the first one of the active
- * submit in progress, none otherwise — an earlier submit's plan is history.
- */
-export function activeStepTodo(
-  todos: readonly TodoItem[],
-  activeEpochId: string | null
-): TurnStepTodo | undefined {
-  const active = filterTodosForActiveEpoch(todos, activeEpochId).find(
-    (todo) => todo.status === "in_progress"
-  );
-  return active ? { id: active.id, content: active.content } : undefined;
 }
 
 /** The step with the file its running call resolved to, or without one. */

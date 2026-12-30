@@ -14,11 +14,12 @@ import type {
   TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
-import type { TurnGroup, TurnStepTodo } from "../../contracts/turn-group-types.js";
+import type { TurnGroup } from "../../contracts/turn-group-types.js";
 import type { ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
 import { answerStep, seededRail } from "./live-step-builders.js";
 import { ThoughtEpisodes } from "./thought-episodes.js";
-import { withResolvedTarget, withoutArgumentStream, restampFrom } from "./live-step-fields.js";
+import { withResolvedTarget, withoutArgumentStream } from "./live-step-fields.js";
+import { PlanStamps, type PlanProgress } from "./plan-stamps.js";
 import { toolCallWritesTodoList } from "../../tools/tool-effects.js";
 import {
   argumentStreamActivity,
@@ -59,6 +60,7 @@ export class LiveTurnTracker {
   /** `liveTurnDelta` diffs `filesChanged` by reference — keep equal summaries identical. */
   private lastFilesChanged: TurnFilesChangedSummary | undefined;
   private lastGroups: TurnGroup[] | undefined;
+  private readonly plan: PlanStamps;
 
   /**
    * @param transcriptSeed the open user turn as transcript items. A tracker
@@ -66,18 +68,15 @@ export class LiveTurnTracker {
    * an answer the run then continued past, a discard, a recreated bridge)
    * rebuilds from them, so the rail never restarts empty and prose keeps its
    * place between the tools.
-   * @param activeTodo the plan item in progress right now; every step that
-   * starts is stamped with it (`TurnStepSnapshot.todo`).
+   * @param plan the plan right now; a step that starts is stamped with its
+   * item in progress (`PlanStamps`).
    */
   constructor(
     private readonly transcriptSeed?: () => readonly LiveTurnSeedEntry[],
-    private readonly activeTodo?: () => TurnStepTodo | undefined,
+    plan?: () => PlanProgress,
     private readonly designStage?: DesignStageSource
-  ) {}
-
-  private todoStamp(): { todo: TurnStepTodo } | Record<string, never> {
-    const todo = this.activeTodo?.();
-    return todo ? { todo } : {};
+  ) {
+    this.plan = new PlanStamps(plan);
   }
 
   /** Start (and seed) the rail on its first write of a user turn. */
@@ -103,6 +102,7 @@ export class LiveTurnTracker {
     this.steps = [];
     this.lastFilesChanged = undefined;
     this.lastGroups = undefined;
+    this.plan.begin();
     this.thinkingStepId = null;
     this.thoughts.clear();
     this.toolStepIds.clear();
@@ -195,7 +195,7 @@ export class LiveTurnTracker {
     }
     const id = `step_think_${randomUUID().slice(0, 8)}`;
     this.thinkingStepId = id;
-    this.steps.push({ ...openedThinkingStep(id, reasoning, presentation), ...this.todoStamp() });
+    this.steps.push({ ...openedThinkingStep(id, reasoning, presentation), ...this.plan.now() });
     return this.getPresentation();
   }
 
@@ -238,7 +238,7 @@ export class LiveTurnTracker {
     const id = `step_tool_${randomUUID().slice(0, 8)}`;
     this.toolStepIds.set(input.toolCallId, id);
     this.modelTurnToolStepIds.add(id);
-    this.steps.push(openedToolStep(id, facts, this.todoStamp()));
+    this.steps.push(openedToolStep(id, facts, this.plan.now()));
     if (streamActivity || input.designDraft) this.argumentStreamSteps.add(id);
     return this.getPresentation();
   }
@@ -343,7 +343,7 @@ export class LiveTurnTracker {
     if (!current || current.phase === "cancelled") return;
     this.steps[index] = settledToolStep(current, outcome, stats, presentation);
     if (outcome === "completed" && current.toolName && toolCallWritesTodoList(current.toolName)) {
-      this.steps = restampFrom(this.steps, index, this.modelTurnToolStepIds, this.activeTodo?.());
+      this.steps = this.plan.afterUpdate(this.steps, index, this.modelTurnToolStepIds);
     }
   }
 

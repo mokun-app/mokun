@@ -92,7 +92,7 @@ export function restreamedToolStep(
 export function openedToolStep(
   id: string,
   facts: LiveToolFacts,
-  todo: Pick<TurnStepSnapshot, "todo"> | Record<string, never>
+  todo: Pick<TurnStepSnapshot, "todo">
 ): TurnStepSnapshot {
   const { input, presentation, browser, streamActivity } = facts;
   return {
