@@ -35,7 +35,8 @@ struct ComposerMenuRow: View {
                         Text(subtitle)
                             .font(MokunTheme.chromeFont(MokunType.caption))
                             .foregroundStyle(MokunTheme.inkMuted)
-                            .lineLimit(1)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(2)
                     }
                 }
                 Spacer(minLength: 6)

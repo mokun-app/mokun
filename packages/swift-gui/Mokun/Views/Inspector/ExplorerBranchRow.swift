@@ -28,9 +28,9 @@ struct ExplorerBranchRow: View {
                         .accessibilityLabel("Branch \(branch)")
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: MokunControlSize.miniIcon, alignment: .leading)
             .padding(.horizontal, 12)
-            .padding(.top, 8)
+            .padding(.vertical, 6)
         }
     }
 
@@ -50,7 +50,6 @@ struct ExplorerBranchRow: View {
                     .foregroundStyle(MokunTheme.inkMuted)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: MokunControlSize.miniIcon)
             .contentShape(Rectangle())
         }
         .buttonStyle(.mokunFocusablePlain(cornerRadius: MokunRadius.control))

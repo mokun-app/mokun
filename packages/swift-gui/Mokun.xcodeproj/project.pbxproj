@@ -1016,6 +1016,7 @@
 		SUBAGSUP001 /* SubAgentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGSUP011 /* SubAgentSupport.swift */; };
 		SUBAGRAIL01 /* SubAgentRailRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGRAIL11 /* SubAgentRailRun.swift */; };
 		SWTDTS01 /* SessionWorktreeDiscardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDTS02 /* SessionWorktreeDiscardTests.swift */; };
+		B9BAA39EB5824C366B9790B1 /* MokunAlertReturnKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9BAA39EB5824C366B9790B1 /* MokunAlertReturnKeyTests.swift */; };
 		B9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift */; };
 		SWTDVM01 /* SessionWorktreeDiscard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDVM02 /* SessionWorktreeDiscard.swift */; };
 		B996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift */; };
@@ -2342,6 +2343,7 @@
 		SUBAGSUP011 /* SubAgentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentSupport.swift; sourceTree = "<group>"; };
 		SUBAGRAIL11 /* SubAgentRailRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentRailRun.swift; sourceTree = "<group>"; };
 		SWTDTS02 /* SessionWorktreeDiscardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscardTests.swift; sourceTree = "<group>"; };
+		F9BAA39EB5824C366B9790B1 /* MokunAlertReturnKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunAlertReturnKeyTests.swift; sourceTree = "<group>"; };
 		F9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeMergeTests.swift; sourceTree = "<group>"; };
 		SWTDVM02 /* SessionWorktreeDiscard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscard.swift; sourceTree = "<group>"; };
 		F996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeMerge.swift; sourceTree = "<group>"; };
@@ -3788,6 +3790,7 @@
 				TESTSESSREC2 /* SessionSummaryRecencyTests.swift */,
 				TESTSESSLST2 /* SessionsListDecodeTests.swift */,
 				SWTDTS02 /* SessionWorktreeDiscardTests.swift */,
+				F9BAA39EB5824C366B9790B1 /* MokunAlertReturnKeyTests.swift */,
 				F9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift */,
 				KPTWT004F /* KeptWorktreesTests.swift */,
 				RSTGR004F /* RestoredFolderGrantsTests.swift */,
@@ -5435,6 +5438,7 @@
 				TESTSESSREC1 /* SessionSummaryRecencyTests.swift in Sources */,
 				TESTSESSLST1 /* SessionsListDecodeTests.swift in Sources */,
 				SWTDTS01 /* SessionWorktreeDiscardTests.swift in Sources */,
+				B9BAA39EB5824C366B9790B1 /* MokunAlertReturnKeyTests.swift in Sources */,
 				B9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift in Sources */,
 				KPTWT004B /* KeptWorktreesTests.swift in Sources */,
 				RSTGR004B /* RestoredFolderGrantsTests.swift in Sources */,

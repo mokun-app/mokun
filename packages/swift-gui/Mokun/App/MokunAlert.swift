@@ -142,6 +142,11 @@ struct MokunAlertCard<Actions: View, Message: View>: View {
         .padding(24)
         .frame(width: 420, alignment: .leading)
         .background(MokunTheme.panelBackground)
+        .backgroundPreferenceValue(MokunAlertDefaultAction.self) { run in
+            if let run {
+                Button("", action: run).keyboardShortcut(.defaultAction).mokunShortcutCarrier()
+            }
+        }
         .onExitCommand(perform: dismiss)
         .modifier(DestructiveActionIdentifier(action: action))
     }
@@ -177,14 +182,13 @@ private struct MokunAlertButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let isCancel = configuration.role == .cancel
         let isDestructive = configuration.role == .destructive
-        return Button {
-            MokunAlertAction.perform(configuration.trigger, then: dismiss)
-        } label: {
+        let run: @MainActor @Sendable () -> Void = { MokunAlertAction.perform(configuration.trigger, then: dismiss) }
+        return Button(action: run) {
             configuration.label
                 .lineLimit(1)
         }
         .modifier(MokunAlertButtonLook(isCancel: isCancel, isDestructive: isDestructive))
-        .modifier(MokunAlertShortcut(isCancel: isCancel, isDestructive: isDestructive))
+        .modifier(MokunAlertReturnKey(isDefault: !isCancel && !isDestructive, run: run))
         .layoutValue(key: MokunAlertButtonRank.self, value: isCancel ? 1 : 2)
     }
 }
@@ -198,19 +202,23 @@ enum MokunAlertAction {
     }
 }
 
-private struct MokunAlertShortcut: ViewModifier {
-    let isCancel: Bool
-    let isDestructive: Bool
+/// The action Return runs, reported by its button to the card: a keyboard shortcut set inside a
+/// `PrimitiveButtonStyle` is never registered, so the card holds it.
+private struct MokunAlertDefaultAction: PreferenceKey {
+    static let defaultValue: (@MainActor @Sendable () -> Void)? = nil
 
-    @ViewBuilder
+    static func reduce(value: inout Value, nextValue: () -> Value) {
+        value = value ?? nextValue()
+    }
+}
+
+private struct MokunAlertReturnKey: ViewModifier {
+    let isDefault: Bool
+    let run: @MainActor @Sendable () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
     func body(content: Content) -> some View {
-        if isCancel {
-            content.keyboardShortcut(.cancelAction)
-        } else if isDestructive {
-            content
-        } else {
-            content.keyboardShortcut(.defaultAction)
-        }
+        content.preference(key: MokunAlertDefaultAction.self, value: isDefault && isEnabled ? run : nil)
     }
 }
 
