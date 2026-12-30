@@ -86,8 +86,12 @@ export interface IpcGenerationMethods {
       commandHint?: unknown;
       keepOriginalAttachments?: boolean;
       goal?: boolean;
+      /** Also restore the files to before the edited message, as `rewindTo` does. */
+      restoreFiles?: boolean;
+      onChanged?: "overwrite" | "keep";
     };
-    result: { success: boolean; reason?: string };
+    /** `changedFiles` as in `rewindTo`; nothing was restored or sent. */
+    result: { success: boolean; reason?: string; changedFiles?: string[] };
   };
   /** `workspaceRoot`: rebuild only that chat project's summary (else every project this runtime serves). */
   refreshWorkspaceSummary: {

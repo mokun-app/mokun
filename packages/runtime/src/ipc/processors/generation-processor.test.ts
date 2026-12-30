@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resentOrigin } from "./generation-processor.js";
+import { resentOrigin } from "./edit-user-message.js";
 
 describe("resentOrigin", () => {
   it("carries the sender and the declared outside content of the original row", () => {

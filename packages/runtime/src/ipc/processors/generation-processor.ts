@@ -2,22 +2,20 @@ import { APPROVAL_MODES, parseApprovalMode } from "../../permissions/approval-mo
 import { setSessionApprovalMode } from "../../agent/session/session-approval-mode.js";
 import { resolvePlanApprovalAction } from "./plan-approval-processor.js";
 import { resolveGenerationResumePolicy } from "../../agent/generation-resume-policy.js";
-import type { ComposerCommandHint } from "../../agent/commands.js";
-import type { StoreMessage } from "../../contracts/store-message.js";
-import type { SendComposerOptions } from "../../agent/composer/send-composer.js";
 import {
   assertLatestAssistantExchange,
   reattachUserMessageMedia,
   truncateToUserMessage
 } from "../../agent/user-message-resubmit.js";
-import type { ReadmitFailure } from "../../attachments/attachment-types.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_GENERATION_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import {
-  collectComposerAttachmentIds,
-  releaseAfterRun,
-  resolveAttachmentsForSend
-} from "./generation-attachments.js";
+  editUserMessage,
+  reportFailedResend,
+  resentOrigin,
+  type EditUserMessageParams
+} from "./edit-user-message.js";
+import { releaseAfterRun } from "./generation-attachments.js";
 import {
   revertCheckpointFile,
   rewindTo,
@@ -32,24 +30,12 @@ import {
 import { rejectUnavailableModel } from "./generation-model-preflight.js";
 import { rejectRunElsewhere } from "./generation-run-claim.js";
 import { admitSendOnce, type SendMessageParams } from "./generation-send.js";
-import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export interface GenerationProcessorContext {
   deps: IpcServerDeps;
   broadcastState(): void;
   /** Fires when the caller gave up (disconnect / server deadline) — `ipc-action-deadline.ts`. */
   signal?: AbortSignal;
-}
-
-interface EditUserMessageParams {
-  messageId: string;
-  text: string;
-  attachments?: string[];
-  chatMcpServers?: string[];
-  commandHint?: ComposerCommandHint;
-  goal?: boolean;
-  /** When true, keep original message attachments if the edit has none of its own. */
-  keepOriginalAttachments?: boolean;
 }
 
 export async function handleGenerationAction(
@@ -166,36 +152,6 @@ async function resumeGeneration(
   return { success: true };
 }
 
-/** A resend runs on its own; a failure to start ends the run and says why. */
-function reportFailedResend(
-  deps: Pick<IpcServerDeps, "store">,
-  sendPromise: Promise<unknown>,
-  action: "regenerateResponse" | "editUserMessage"
-): void {
-  void sendPromise.catch((error) => {
-    console.error(`[ipc-server] ${action} failed:`, error);
-    deps.store.setState((prev) => ({
-      ...prev,
-      generating: false,
-      isLoading: false
-    }));
-    deps.store.applyNotice("start_failed", {
-      source: "stream",
-      detail: unknownErrorMessage(error)
-    });
-  });
-}
-
-/** What made the original row not purely the user's: a re-send keeps its sender and declared outside content. */
-export function resentOrigin(
-  row: Pick<StoreMessage, "fromSession" | "untrustedInput">
-): Pick<SendComposerOptions, "fromSession" | "untrustedInput"> {
-  return {
-    ...(row.fromSession ? { fromSession: row.fromSession } : {}),
-    ...(row.untrustedInput ? { untrustedInput: row.untrustedInput } : {})
-  };
-}
-
 async function regenerateResponse(
   deps: Pick<
     IpcServerDeps,
@@ -254,86 +210,5 @@ async function regenerateResponse(
   });
   reportFailedResend(deps, sendPromise, "regenerateResponse");
   releaseAfterRun(deps.attachments, readmitted.ids, sendPromise);
-  return { success: true };
-}
-
-async function editUserMessage(
-  deps: Pick<
-    IpcServerDeps,
-    | "agentController"
-    | "attachments"
-    | "claimForRun"
-    | "gatewayForProvider"
-    | "getSettings"
-    | "store"
-  >,
-  params: EditUserMessageParams
-): Promise<unknown> {
-  if (deps.store.getState().generating) {
-    return { success: false, reason: "generation in progress — stop it first" };
-  }
-  const elsewhere = rejectRunElsewhere(deps);
-  if (elsewhere) return elsewhere;
-  const state = deps.store.getState();
-
-  const text = (params.text ?? "").trim();
-  const explicitIds = collectComposerAttachmentIds(params);
-  if (!text && explicitIds.length === 0) {
-    return { success: false, reason: "empty message" };
-  }
-  const unavailable = await rejectUnavailableModel(deps);
-  if (unavailable) return unavailable;
-
-  const resolved = await resolveAttachmentsForSend(deps.attachments, explicitIds);
-  if (!resolved.ok) return resolved.result;
-
-  const { userMessage } = truncateToUserMessage(
-    {
-      store: deps.store,
-      truncateConversationHistory: (messages, previous) =>
-        deps.agentController.truncateConversationHistory(messages, previous)
-    },
-    params.messageId
-  );
-  deps.attachments?.markSent(explicitIds);
-
-  let imageAttachments = resolved.images;
-  let documentAttachments = resolved.documents;
-  let attachmentFailures: ReadmitFailure[] = [];
-  let runIds: string[] = [...explicitIds];
-
-  const keepOriginal = params.keepOriginalAttachments !== false;
-  if (
-    keepOriginal &&
-    explicitIds.length === 0 &&
-    ((userMessage.attachmentPaths?.length ?? 0) > 0 ||
-      (userMessage.documentAttachments?.length ?? 0) > 0)
-  ) {
-    const readmitted = await reattachUserMessageMedia(
-      deps.attachments,
-      userMessage,
-      state.sessionId
-    );
-    imageAttachments = readmitted.images;
-    documentAttachments = readmitted.documents;
-    attachmentFailures = readmitted.failures;
-    runIds = readmitted.ids;
-  }
-
-  if (!text && imageAttachments.length === 0 && documentAttachments.length === 0) {
-    return { success: false, reason: "empty message after truncate" };
-  }
-
-  const sendPromise = deps.agentController.sendComposer(text || userMessage.text, {
-    ...resentOrigin(userMessage),
-    imageAttachments,
-    documentAttachments,
-    ...(attachmentFailures.length > 0 ? { attachmentFailures } : {}),
-    ...(params.commandHint?.id ? { commandHint: params.commandHint } : {}),
-    ...(Array.isArray(params.chatMcpServers) ? { chatMcpServers: params.chatMcpServers } : {}),
-    ...(params.goal ? { goal: true } : {})
-  });
-  reportFailedResend(deps, sendPromise, "editUserMessage");
-  releaseAfterRun(deps.attachments, runIds, sendPromise);
   return { success: true };
 }

@@ -24,7 +24,9 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
     "chatMcpServers?": "array",
     "commandHint?": "any",
     "keepOriginalAttachments?": "boolean",
-    "goal?": "boolean"
+    "goal?": "boolean",
+    "restoreFiles?": "boolean",
+    "onChanged?": "string"
   },
   refreshWorkspaceSummary: { "workspaceRoot?": "string" },
   cancel: null,

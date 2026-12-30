@@ -13,7 +13,7 @@ export type RevertFileParams = IpcGenerationMethods["revertCheckpointFile"]["par
 /** The refusal of a client that has not asked the user yet; one that never will shows `reason`. */
 function changedRefusal(changedFiles: string[]) {
   return {
-    success: false,
+    success: false as const,
     reason: `Changed since this chat last wrote them: ${changedFiles.join(", ")}. Restore in Mokun on your computer to overwrite or keep them.`,
     changedFiles
   };
@@ -50,6 +50,55 @@ export function revertCheckpointFile(
   };
 }
 
+type CheckpointManagerPort = NonNullable<IpcServerDeps["checkpointManager"]>;
+
+export interface RestoredFiles {
+  success: true;
+  filesChanged: number;
+  runsUndone: number;
+  shellRan: boolean;
+  errors: string[];
+  kept: string[];
+}
+
+/** Puts the files back to before `runId`, or refuses while `onChanged` still has to be answered. */
+export function restoreCheckpointFiles(
+  manager: CheckpointManagerPort,
+  runId: string,
+  onChanged: RewindParams["onChanged"]
+): RestoredFiles | ReturnType<typeof changedRefusal> {
+  const changed = onChanged === "overwrite" ? [] : manager.changedSince(runId);
+  if (changed.length > 0 && onChanged !== "keep") return changedRefusal(changed);
+
+  const results = manager.rewindTo(runId, changed);
+  return {
+    success: true,
+    filesChanged: results.reduce((sum, run) => sum + run.restored.length + run.deleted.length, 0),
+    runsUndone: results.length,
+    shellRan: results.some((run) => run.shellRan),
+    errors: results.flatMap((run) => run.errors),
+    kept: results.flatMap((run) => run.kept)
+  };
+}
+
+/** Tells the chat what a restore did and what it left alone. */
+export function noticeRestoredFiles(
+  store: IpcServerDeps["store"],
+  restored: RestoredFiles,
+  conversationRewound: boolean
+): void {
+  const { errors, kept } = restored;
+  store.applyNotice("checkpoint_restored", {
+    filesChanged: restored.filesChanged,
+    runs: restored.runsUndone,
+    conversationRewound,
+    notRestored: errors.length,
+    ...(errors.length > 0 ? { notRestoredFiles: errors.join("; ") } : {}),
+    shellRan: restored.shellRan
+  });
+  if (kept.length > 0) store.applyNotice("checkpoint_kept", { keptFiles: kept.join("; ") });
+}
+
 export function rewindTo(
   deps: Pick<IpcServerDeps, "agentController" | "checkpointManager" | "persistSession" | "store">,
   params: RewindParams
@@ -67,17 +116,8 @@ export function rewindTo(
     return { success: false, reason: "generation in progress — stop it first" };
   }
 
-  const changed = onChanged === "overwrite" ? [] : manager.changedSince(runId);
-  if (changed.length > 0 && onChanged !== "keep") return changedRefusal(changed);
-
-  const results = manager.rewindTo(runId, changed);
-  const filesChanged = results.reduce(
-    (sum, run) => sum + run.restored.length + run.deleted.length,
-    0
-  );
-  const fileErrors = results.flatMap((run) => run.errors);
-  const keptFiles = results.flatMap((run) => run.kept);
-  const shellRan = results.some((run) => run.shellRan);
+  const restored = restoreCheckpointFiles(manager, runId, onChanged);
+  if (!restored.success) return restored;
 
   const messageIndex = state.messages.findIndex(
     (message) => message.role === "user" && message.checkpointRunId === runId
@@ -100,27 +140,9 @@ export function rewindTo(
     conversationRewound = true;
   }
 
-  deps.store.applyNotice("checkpoint_restored", {
-    filesChanged,
-    runs: results.length,
-    conversationRewound,
-    notRestored: fileErrors.length,
-    ...(fileErrors.length > 0 ? { notRestoredFiles: fileErrors.join("; ") } : {}),
-    shellRan
-  });
-  if (keptFiles.length > 0) {
-    deps.store.applyNotice("checkpoint_kept", { keptFiles: keptFiles.join("; ") });
-  }
+  noticeRestoredFiles(deps.store, restored, conversationRewound);
   // The files are restored already; a chat that came back whole would describe changes long undone.
   if (conversationRewound) deps.persistSession?.();
 
-  return {
-    success: true,
-    filesChanged,
-    runsUndone: results.length,
-    conversationRewound,
-    shellRan,
-    errors: fileErrors,
-    kept: keptFiles
-  };
+  return { ...restored, conversationRewound };
 }

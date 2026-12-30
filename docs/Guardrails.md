@@ -68,6 +68,8 @@ Every user message begins a **checkpoint run**: the first write to each file sna
 
 **Files something else changed since.** When a file holds content no run of this chat left there (another editor, another chat, a generator), restoring would lose it. Both actions then touch nothing and answer `{ success: false, reason, changedFiles }`; the app names the files and asks. `onChanged: "overwrite"` restores them anyway, `onChanged: "keep"` (only `rewindTo`) leaves them as they are and lists them under `kept`. A file you saved in Mokun's own editor stays on `rewindTo` without a question; `revertCheckpointFile` would write over it, so it asks. Nothing is asked for a file that is gone or already holds what the restore would write.
 
+**Editing an earlier message** (`editUserMessage`) leaves the files as they are unless it carries `restoreFiles: true`: then they are restored to before that message as by `rewindTo`, with the same `onChanged` answer and `changedFiles` refusal, before the new text is sent. A refused edit restores nothing; a message sent into a running run has no checkpoint and is refused. The terminal client asks when the turns from that message on changed files.
+
 **Properties:**
 
 - Modified files restore byte-exact; files the run _created_ are deleted; restore order is reverse-touch

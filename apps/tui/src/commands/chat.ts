@@ -80,18 +80,47 @@ function pickTurn(
   app.list({ title, items, empty: "No message offers this now" });
 }
 
+/** Asks what happens to the changed files; rejects where the person goes back. */
+function askRestore(app: App, files: string[]): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    const answer = (restore: boolean) => () => {
+      close();
+      resolve(restore);
+    };
+    const { close } = app.list(
+      {
+        title: "Files changed since this message",
+        lead: fileRows(files),
+        filter: false,
+        escape: "back",
+        items: [
+          { label: "Restore the files, then send", run: answer(true) },
+          { label: "Keep the files and send", run: answer(false) }
+        ]
+      },
+      () => reject(new Error("Not sent"))
+    );
+  });
+}
+
 function edit(app: App): void {
-  pickTurn(app, "Edit which message?", offeredTurns(app, "edit"), ({ message }) =>
-    app.compose("Editing an earlier message", original(message).text, async (text) => {
+  pickTurn(app, "Edit which message?", offeredTurns(app, "edit"), ({ message }) => {
+    const restorable = Boolean(message.checkpointRunId);
+    const stays = !restorable && changedFrom(messages(app), message.id).length > 0;
+    const label = `Editing an earlier message${stays ? " · file changes stay" : ""}`;
+    app.compose(label, original(message).text, async (text) => {
+      const files = restorable ? changedFrom(messages(app), message.id) : [];
+      const restoreFiles = files.length > 0 && (await askRestore(app, files));
       await app.call("editUserMessage", {
         messageId: message.id,
         text,
         attachments: app.draft.ids(),
-        keepOriginalAttachments: true
+        keepOriginalAttachments: true,
+        ...(restoreFiles ? { restoreFiles } : {})
       });
       app.draft.files = [];
-    })
-  );
+    });
+  });
 }
 
 function fork(app: App): void {
@@ -115,8 +144,28 @@ function rawText(app: App, id: string): string {
   return editableText(shown ? (readChatMessage(original(shown))?.text ?? "") : "");
 }
 
-/** Files named in a rewind's confirmation; the rest is counted. @provenance design */
-const REWIND_FILES = 8;
+/** Files named where a restore is offered; the rest is counted. @provenance design */
+const NAMED_FILES = 8;
+
+/** The files the turns from `from` on changed, as far as the runtime's turns name them. */
+function changedFrom(all: readonly ChatMessage[], from: string): string[] {
+  const later = all.slice(all.findIndex((message) => message.id === from));
+  return [
+    ...new Set(
+      later.flatMap((message) =>
+        (message.turnPresentation?.filesChanged?.files ?? []).map((file) => file.path)
+      )
+    )
+  ];
+}
+
+function fileRows(files: string[]): string[] {
+  const more = files.length - NAMED_FILES;
+  return [
+    ...files.slice(0, NAMED_FILES).map((file) => `  ${file}`),
+    ...(more > 0 ? [`  +${more} more`] : [])
+  ];
+}
 
 /** What goes with a rewind to before `from`, as far as the runtime's turns name it. */
 export function rewindLead(all: readonly ChatMessage[], from: string): string[] {
@@ -127,21 +176,13 @@ export function rewindLead(all: readonly ChatMessage[], from: string): string[] 
       message.audience !== "control" &&
       message.text.trim()
   ).length;
-  const files = [
-    ...new Set(
-      later.flatMap((message) =>
-        (message.turnPresentation?.filesChanged?.files ?? []).map((file) => file.path)
-      )
-    )
-  ];
+  const files = changedFrom(all, from);
   const removed = `Removes ${count} message${count === 1 ? "" : "s"}.`;
   if (!files.length) return [removed, "Restores the files as they were before this message."];
-  const more = files.length - REWIND_FILES;
   return [
     removed,
     `Restores ${files.length} file${files.length === 1 ? "" : "s"}:`,
-    ...files.slice(0, REWIND_FILES).map((file) => `  ${file}`),
-    ...(more > 0 ? [`  +${more} more`] : [])
+    ...fileRows(files)
   ];
 }
 

@@ -92,6 +92,79 @@ describe("/rewind", () => {
   });
 });
 
+describe("/edit", () => {
+  const turns = (extra: object) => [
+    row(1, "user", ["edit"], { text: "Add the tide table", ...extra }),
+    row(2, "assistant", [], changed(["tides.ts", "quay.ts"]))
+  ];
+  const start = async (messages: unknown[], answers: Record<string, unknown> = {}) => {
+    const host = testHost(answers, { stream: { messages, scalars: {} } });
+    host.app.prompt = testPrompt(host.app);
+    await command("edit").run(host.app, "");
+    await host.pick("Add the tide table");
+    const sent = send(newSession(host.app), "Add the moon phases");
+    sent.catch(() => {});
+    await settle();
+    return { host, sent };
+  };
+  const params = (extra: object = {}) => ({
+    messageId: "m1",
+    text: "Add the moon phases",
+    attachments: [],
+    keepOriginalAttachments: true,
+    ...extra
+  });
+
+  it.each<[string, object]>([
+    ["Restore the files, then send", { restoreFiles: true }],
+    ["Keep the files and send", {}]
+  ])("names the changed files and takes %s", async (choice, extra) => {
+    const { host, sent } = await start(turns({ checkpointRunId: "run-1" }));
+    expect(host.top().options.lead).toEqual(["  tides.ts", "  quay.ts"]);
+    expect(host.calls).toEqual([]);
+    await host.pick(choice);
+    await sent;
+    expect(host.calls).toEqual([["editUserMessage", params(extra)]]);
+    expect(host.app.draft.editing).toBeNull();
+  });
+
+  it("sends nothing and stays in the edit on escape", async () => {
+    const { host, sent } = await start(turns({ checkpointRunId: "run-1" }));
+    host.top().handleInput("\x1b");
+    await expect(sent).rejects.toThrow("Not sent");
+    expect(host.boxes).toEqual([]);
+    expect(host.calls).toEqual([]);
+    expect(host.app.draft.editing).not.toBeNull();
+  });
+
+  it("stays in the edit when the restore is refused", async () => {
+    const answers = { editUserMessage: { success: false, reason: "Changed since: tides.ts" } };
+    const { host, sent } = await start(turns({ checkpointRunId: "run-1" }), answers);
+    await host.pick("Restore the files, then send");
+    await expect(sent).rejects.toThrow("Changed since: tides.ts");
+    expect(host.app.draft.editing).not.toBeNull();
+  });
+
+  it("does not ask where nothing was changed", async () => {
+    const [asked] = turns({ checkpointRunId: "run-1" });
+    const { host, sent } = await start([asked, row(2, "assistant", [])]);
+    await sent;
+    expect(host.boxes).toEqual([]);
+    expect(host.calls).toEqual([["editUserMessage", params()]]);
+  });
+
+  it("says that the changes stay where the message has no checkpoint", async () => {
+    const host = testHost({}, { stream: { messages: turns({}), scalars: {} } });
+    host.app.prompt = testPrompt(host.app);
+    await command("edit").run(host.app, "");
+    await host.pick("Add the tide table");
+    expect(host.app.draft.editing?.label).toBe("Editing an earlier message · file changes stay");
+    await send(newSession(host.app), "Add the moon phases");
+    expect(host.boxes).toEqual([]);
+    expect(host.calls).toEqual([["editUserMessage", params()]]);
+  });
+});
+
 describe("/copy", () => {
   it("puts the last answer in the clipboard, as it was written", async () => {
     const messages = [

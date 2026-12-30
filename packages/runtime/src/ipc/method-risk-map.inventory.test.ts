@@ -127,6 +127,8 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "editUserMessage.commandHint": "a composer command id",
   "editUserMessage.keepOriginalAttachments": FLAG,
   "editUserMessage.goal": FLAG,
+  "editUserMessage.restoreFiles": FLAG,
+  "editUserMessage.onChanged": "a choice between two fixed answers",
   "resolvePermission.allowed": "the answer to the parked ask",
   "resolvePermission.rememberPathPrefix":
     "the label the phone read; companion-remember.ts maps it to the ask's own folder, anything else is dropped",

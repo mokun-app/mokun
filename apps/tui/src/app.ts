@@ -143,9 +143,16 @@ export class App {
     this.boxes.closeAll();
   }
 
-  list(options: Omit<ListOptions, "onCancel">): { panel: ListPanel; close: () => void } {
+  list(
+    options: Omit<ListOptions, "onCancel">,
+    onCancel: () => void = () => {}
+  ): { panel: ListPanel; close: () => void } {
     let close = () => {};
-    const panel = new ListPanel({ ...options, onCancel: () => close() }, () => this.rows());
+    const cancel = () => {
+      close();
+      onCancel();
+    };
+    const panel = new ListPanel({ ...options, onCancel: cancel }, () => this.rows());
     close = this.open(panel, options.docked);
     return { panel, close };
   }

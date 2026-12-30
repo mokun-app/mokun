@@ -44,6 +44,8 @@ const REVIEWED_EXCEPTIONS: ReadonlySet<string> = new Set([
   "promoteChatArtifact.path",
   "removeChatLibraryEntry.path",
   "revertCheckpointFile.path",
+  // A flag, not a location: the runtime restores what its own checkpoint recorded.
+  "editUserMessage.restoreFiles",
   "listWorkspaceFiles.path",
   "readWorkspaceFile.path",
   "writeWorkspaceFile.path",
