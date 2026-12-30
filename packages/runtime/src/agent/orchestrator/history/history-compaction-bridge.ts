@@ -87,6 +87,28 @@ export type BridgeSummary = {
   kvFallbackReason?: string;
 };
 
+/** The mechanical bridge in place of a model-written one, and why. */
+function mechanical(summary: string, reason: string): BridgeSummary {
+  return {
+    summary,
+    bridgeSource: "deterministic",
+    kvFallbackReason: ` (deterministic; ${reason})`
+  };
+}
+
+/** The bridge a finished reply makes: its own text where it is one, else the mechanical one. */
+function bridgeFromReply(
+  reply: string,
+  seed: StructuredBridgeSeed,
+  structuredBridge: string
+): BridgeSummary {
+  if (!reply) return mechanical(structuredBridge, "reply cut or empty");
+  const { accepted, mergedSummary } = verifyContextBridgeFidelity(reply, seed);
+  return accepted
+    ? { summary: mergedSummary, bridgeSource: "append-turn" }
+    : mechanical(mergedSummary, "reply is no bridge");
+}
+
 /**
  * The model-written bridge as an append-turn on the live conversation, with the
  * deterministic seed as the fallback. Null when the run was cancelled meanwhile:
@@ -135,11 +157,7 @@ export async function requestBridgeSummary(
       if (host.lastModelBridgeTurnClock === null) {
         host.lastModelBridgeTurnClock = host.semanticTurnClock;
       }
-      return {
-        summary: structuredBridge,
-        bridgeSource: "deterministic",
-        kvFallbackReason: " (deterministic; warm surface unavailable)"
-      };
+      return mechanical(structuredBridge, "warm surface unavailable");
     }
     const stream = gatewayFor(host, role).streamChatCompletion(
       bridgeRequest,
@@ -151,31 +169,13 @@ export async function requestBridgeSummary(
     // Spend the epoch only after a completed stream. A socket failure
     // must not defer the next polish by a full MODEL_BRIDGE_EPOCH.
     host.lastModelBridgeTurnClock = host.semanticTurnClock;
-    const modelSummary = whole ? compactionAcc.content.trim() : "";
-    if (!modelSummary) {
-      return {
-        summary: structuredBridge,
-        bridgeSource: "deterministic",
-        kvFallbackReason: " (deterministic; reply cut or empty)"
-      };
-    }
-    const { accepted, mergedSummary } = verifyContextBridgeFidelity(modelSummary, seed);
-    if (accepted) return { summary: mergedSummary, bridgeSource: "append-turn" };
-    return {
-      summary: mergedSummary,
-      bridgeSource: "deterministic",
-      kvFallbackReason: " (deterministic; reply is no bridge)"
-    };
+    return bridgeFromReply(whole ? compactionAcc.content.trim() : "", seed, structuredBridge);
   } catch (error) {
     if (live.abortSignal?.aborted) return null;
     // Append-turn rejected or transport failed. Never retry as an isolated
     // `bridge-side` family: it evicts the single-slot cache.
     // Do not update lastModelBridgeTurnClock so a later turn can retry.
     noteSuppressedError("history-compaction-bridge.append-turn-bridge", error, "best-effort");
-    return {
-      summary: structuredBridge,
-      bridgeSource: "deterministic",
-      kvFallbackReason: " (deterministic; append-turn rejected)"
-    };
+    return mechanical(structuredBridge, "append-turn rejected");
   }
 }
