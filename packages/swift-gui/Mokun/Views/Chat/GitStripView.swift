@@ -66,6 +66,7 @@ struct GitStripBar: View {
                 pullRequestChip(pr)
             }
             splitButton
+                .fixedSize()
         }
         .padding(.leading, 12)
         .padding(.trailing, 6)

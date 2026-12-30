@@ -133,10 +133,14 @@ final class GitCommitModel {
         switch outcome {
         case .committed: return true
         case .identityMissing:
-            notice = String(localized: "Git does not know who you are yet. Set user.name and user.email in git, then commit again.")
+            notice = Self.identityMissingText
         case .failed(let reason): notice = reason
         }
         return false
+    }
+
+    static var identityMissingText: String {
+        String(localized: "Git does not know who you are yet. Set user.name and user.email in git, then commit again.")
     }
 
     func start(_ action: @escaping @MainActor (GitCommitModel) async -> Void) {

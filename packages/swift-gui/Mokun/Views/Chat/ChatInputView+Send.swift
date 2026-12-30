@@ -138,6 +138,7 @@ extension ChatInputView {
             ? Array(viewModel.chatMcpServers).sorted()
             : nil
         viewModel.rememberComposerMcpPins(for: apiService.displayedSessionId)
+        let worktreeBranch = pickedWorktreeBranch
         let comments = isDirect || changeComments.isEmpty ? [] : changes?.takeComments(in: sessionId) ?? []
 
         if !isDirect {
@@ -160,6 +161,9 @@ extension ChatInputView {
 
         Task {
             do {
+                if let worktreeBranch, let sessionId {
+                    try await apiService.startSessionWorktree(sessionId: sessionId, branch: worktreeBranch)
+                }
                 let result: MokunAPIService.SendMessageResult
                 if let editingId {
                     result = try await apiService.editUserMessage(

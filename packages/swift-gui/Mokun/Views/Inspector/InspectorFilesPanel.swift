@@ -45,6 +45,7 @@ struct InspectorFilesPanel: View {
                 )
             } else {
                 toolbar
+                ExplorerBranchRow()
             }
             searchField
             ExplorerSearchScopePicker(scope: $searchScope)
@@ -105,12 +106,15 @@ struct InspectorFilesPanel: View {
         }
     }
 
+    /// The project the tree belongs to: a chat's own copy lies in a folder only the runtime names.
+    private var namedRoot: String? { profile == .workingCopy ? apiService.scope?.workspaceRoot : workspaceRoot }
+
     // MARK: - Chrome
 
     private var toolbar: some View {
         MokunPaneHeader {
             MokunSymbolImage(name: "folder", pointSize: MokunIconSize.inline, weight: .semibold)
-            Text(workspaceRoot.map { URL(fileURLWithPath: $0).lastPathComponent } ?? String(localized: "No folder"))
+            Text(namedRoot.map { URL(fileURLWithPath: $0).lastPathComponent } ?? String(localized: "No folder"))
                 .foregroundStyle(MokunTheme.inkSecondary)
                 .help(workspaceRoot ?? String(localized: "No folder"))
         } actions: {

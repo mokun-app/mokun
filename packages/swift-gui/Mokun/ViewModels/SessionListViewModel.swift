@@ -14,8 +14,6 @@ final class SessionListViewModel {
     var renameText = ""
     var deleteCandidate: SessionSummary?
     var showDeleteAlert = false
-    var showWorktreePrompt = false
-    var worktreeBranchDraft = ""
     /// "Discard worktree" on a sidebar row (confirms + the runtime request).
     let worktreeDiscard = SessionWorktreeDiscardModel()
     /// The sidebar's rows in the runtime's order.
@@ -164,7 +162,7 @@ final class SessionListViewModel {
 
     // MARK: - Actions
 
-    /// `worktreeBranch` non-nil starts the chat in its own git worktree (code mode). `project` (chat tab) starts it
+    /// `project` (chat tab) starts it
     /// in that chat project, the shared space included; without it the chat starts where the open one is.
     /// Where a new chat starts: the project whose own entry asked for it, else — in the Chat tab — the shared
     /// space, whichever project's chat or home is open. Code starts in the open workspace (nil).
@@ -175,14 +173,12 @@ final class SessionListViewModel {
     func createSession(
         apiService: MokunAPIService,
         appState: MokunAppState,
-        worktreeBranch: String? = nil,
         project: ChatProject? = nil,
         firstMessage: String? = nil
     ) {
         Task {
             await startSession(
-                apiService: apiService, appState: appState, worktreeBranch: worktreeBranch, project: project,
-                firstMessage: firstMessage
+                apiService: apiService, appState: appState, project: project, firstMessage: firstMessage
             )
         }
     }
@@ -193,29 +189,29 @@ final class SessionListViewModel {
     func startSession(
         apiService: MokunAPIService,
         appState: MokunAppState,
-        worktreeBranch: String? = nil,
         project: ChatProject? = nil,
         firstMessage: String? = nil,
         request: ComposerStartRequest? = nil
     ) async -> Bool {
         do {
             let result = try await apiService.createSession(
-                worktreeBranch: worktreeBranch,
+                worktreeBranch: request?.worktreeBranch,
                 chatProjectId: Self.newChatProjectId(project: project, mode: appState.surfaceMode)
             )
             insertProvisionalSession(
                 id: result.sessionId,
                 workspaceRoot: project?.rootPath ?? (appState.surfaceMode == .chat ? nil : apiService.scope?.workspaceRoot)
             )
-            if let error = result.worktreeError {
-                appState.showToast(String(localized: "Chat created without a worktree — \(error)"), isError: true)
-            } else if let branch = result.gitBranch, worktreeBranch != nil {
-                appState.showToast(String(localized: "Working on branch \(branch) in its own worktree"), isError: false)
-            }
             let text = (request?.text ?? firstMessage)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if let request { await Self.applyPicks(request, to: result.sessionId, apiService: apiService, appState: appState) }
             let uploaded = await Self.upload(request?.attachments ?? [], into: result.sessionId, apiService: apiService, appState: appState)
-            if !text.isEmpty || !uploaded.isEmpty {
+            if let reason = result.worktreeError {
+                // The first message must not work in the project folder instead: it waits in the chat's composer.
+                appState.showToast(SessionWorktreeStartFailure(reason: reason).localizedDescription, isError: true)
+                ComposerUnsentInbox.shared.leave(
+                    for: result.sessionId, text: text, uploaded: uploaded, worktreeBranch: request?.worktreeBranch
+                )
+            } else if !text.isEmpty || !uploaded.isEmpty {
                 let outcome: Result<MokunAPIService.SendMessageResult, Error>
                 do {
                     outcome = .success(try await apiService.sendMessage(

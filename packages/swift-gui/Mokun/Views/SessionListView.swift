@@ -56,19 +56,6 @@ struct SessionListView: View {
                 .padding(.vertical, 4)
         }
         .modifier(SessionDeleteAlertHost(viewModel: viewModel))
-        .mokunAlert("New chat in a worktree", isPresented: $viewModel.showWorktreePrompt) {
-            TextField("Branch name (optional)", text: $viewModel.worktreeBranchDraft)
-            Button("Create") {
-                viewModel.createSession(
-                    apiService: apiService,
-                    appState: appState,
-                    worktreeBranch: viewModel.worktreeBranchDraft
-                )
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The chat works in a separate git worktree on a new branch, so its edits stay out of your checkout.")
-        }
         .modifier(SessionWorktreeDiscardDialogs(model: viewModel.worktreeDiscard) {
             viewModel.scheduleLoadSessions(apiService: apiService, force: true)
         })
@@ -93,7 +80,7 @@ struct SessionListView: View {
 
     // MARK: Nav rows
 
-    /// New chat (Code: with its worktree button), Search, then the destination pages.
+    /// New chat, Search, then the destination pages.
     private var navRows: some View {
         VStack(spacing: 2) {
             HStack(spacing: 6) {
@@ -104,10 +91,6 @@ struct SessionListView: View {
                 .accessibilityLabel("New chat")
                 .overlay(alignment: .trailing) {
                     if showsIncognito { NewIncognitoChatButton().padding(.trailing, 6) }
-                }
-
-                if appState.surfaceMode.capabilities.showsCodeTools, !hasNoCodeWorkspace {
-                    worktreeButton
                 }
             }
             .padding(.bottom, SidebarMetrics.primaryActionGap)
@@ -130,23 +113,6 @@ struct SessionListView: View {
         }
         .padding(.horizontal, SidebarMetrics.navInset)
         .padding(.top, 12)
-    }
-
-    private var worktreeButton: some View {
-        Button {
-            viewModel.worktreeBranchDraft = ""
-            viewModel.showWorktreePrompt = true
-        } label: {
-            Image(systemName: "arrow.triangle.branch")
-                .accessibilityHidden(true)
-                .font(MokunType.glyph(MokunIconSize.inline, weight: .semibold))
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .frame(width: SidebarMetrics.navRowHeight, height: SidebarMetrics.navRowHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(MokunIconButtonStyle())
-        .help("New chat in its own git worktree")
-        .accessibilityLabel("New chat in worktree")
     }
 
     /// Runs waiting for the user plus unread results (Agents row).

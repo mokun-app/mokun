@@ -183,6 +183,7 @@
 		APIPANEL0001 /* Services/MokunAPIService+PanelCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIPANEL0011 /* Services/MokunAPIService+PanelCache.swift */; };
 		SHSECAPI0001 /* Services/MokunAPIService+ShellSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECAPI0002 /* Services/MokunAPIService+ShellSecurity.swift */; };
 		APISESSION001 /* Services/MokunAPIService+Sessions.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISESSION011 /* Services/MokunAPIService+Sessions.swift */; };
+		B9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift */; };
 		APISETTING001 /* Services/MokunAPIService+Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISETTING011 /* Services/MokunAPIService+Settings.swift */; };
 		MCPBNDAPI01 /* Services/MokunAPIService+McpBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */; };
 		PRVR64B8C390 /* Services/MokunAPIService+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVR0FF44BDC /* Services/MokunAPIService+Providers.swift */; };
@@ -359,6 +360,8 @@
 		CMPXBLD00007 /* ComposerChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00007 /* ComposerChip.swift */; };
 		CMPXBLD00008 /* ComposerPickerPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00008 /* ComposerPickerPanels.swift */; };
 		CMPXBLD00009 /* ComposerFolderChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00009 /* ComposerFolderChip.swift */; };
+		B9DB28A427BC7DEAC4007EA5 /* ComposerWorkplaceMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9DB28A427BC7DEAC4007EA5 /* ComposerWorkplaceMenu.swift */; };
+		B96774F31333705144073E4E /* ComposerMenuRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F96774F31333705144073E4E /* ComposerMenuRow.swift */; };
 		180634D72BFD9278C25336A2 /* ComposerFolderMenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07802328882A7D3C54670F2D /* ComposerFolderMenuPanel.swift */; };
 		1560EF887EE9EDD3E76976B5 /* ComposerProjectTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35CF85FC8184C032AF38C17E /* ComposerProjectTag.swift */; };
 		E57A9E0000000000000000B1 /* EmptyStagePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57A9E0000000000000000A1 /* EmptyStagePlan.swift */; };
@@ -651,6 +654,7 @@
 		INSP000000005 /* InspectorArtifactsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000015 /* InspectorArtifactsPanel.swift */; };
 		INSP000000006 /* WorkspaceFileTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000016 /* WorkspaceFileTree.swift */; };
 		INSP000000007 /* InspectorFilesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000017 /* InspectorFilesPanel.swift */; };
+		B948B0EE909D732DF5B958DF /* ExplorerBranchRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F948B0EE909D732DF5B958DF /* ExplorerBranchRow.swift */; };
 		B430509DE9816F796B08EFAE /* ExplorerTextResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = F430509DE9816F796B08EFAE /* ExplorerTextResults.swift */; };
 		INSP000000008 /* InspectorBackgroundPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000018 /* InspectorBackgroundPanel.swift */; };
 		INSP000000009 /* WorkspaceGitStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSP000000019 /* WorkspaceGitStatus.swift */; };
@@ -1012,8 +1016,11 @@
 		SUBAGSUP001 /* SubAgentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGSUP011 /* SubAgentSupport.swift */; };
 		SUBAGRAIL01 /* SubAgentRailRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGRAIL11 /* SubAgentRailRun.swift */; };
 		SWTDTS01 /* SessionWorktreeDiscardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDTS02 /* SessionWorktreeDiscardTests.swift */; };
+		B9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift */; };
 		SWTDVM01 /* SessionWorktreeDiscard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDVM02 /* SessionWorktreeDiscard.swift */; };
+		B996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift */; };
 		SWTDVW01 /* SessionWorktreeDiscardDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDVW02 /* SessionWorktreeDiscardDialogs.swift */; };
+		B974E8A8ACD30D3F1BFA6016 /* SessionWorktreeMergeDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F974E8A8ACD30D3F1BFA6016 /* SessionWorktreeMergeDialog.swift */; };
 		KPTWT001B /* KeptWorktreesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT001F /* KeptWorktreesViews.swift */; };
 		KPTWT002B /* KeptWorktreesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT002F /* KeptWorktreesModel.swift */; };
 		KPTWT003B /* Services/MokunAPIService+KeptWorktrees.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT003F /* Services/MokunAPIService+KeptWorktrees.swift */; };
@@ -1505,6 +1512,7 @@
 		APIPANEL0011 /* Services/MokunAPIService+PanelCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+PanelCache.swift"; sourceTree = "<group>"; };
 		SHSECAPI0002 /* Services/MokunAPIService+ShellSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ShellSecurity.swift"; sourceTree = "<group>"; };
 		APISESSION011 /* Services/MokunAPIService+Sessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Sessions.swift"; sourceTree = "<group>"; };
+		F9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+SessionWorktree.swift"; sourceTree = "<group>"; };
 		APISETTING011 /* Services/MokunAPIService+Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Settings.swift"; sourceTree = "<group>"; };
 		MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+McpBundle.swift"; sourceTree = "<group>"; };
 		PRVR0FF44BDC /* Services/MokunAPIService+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Providers.swift"; sourceTree = "<group>"; };
@@ -1679,6 +1687,8 @@
 		CMPXREF00007 /* ComposerChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerChip.swift; sourceTree = "<group>"; };
 		CMPXREF00008 /* ComposerPickerPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerPickerPanels.swift; sourceTree = "<group>"; };
 		CMPXREF00009 /* ComposerFolderChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerFolderChip.swift; sourceTree = "<group>"; };
+		F9DB28A427BC7DEAC4007EA5 /* ComposerWorkplaceMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerWorkplaceMenu.swift; sourceTree = "<group>"; };
+		F96774F31333705144073E4E /* ComposerMenuRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerMenuRow.swift; sourceTree = "<group>"; };
 		07802328882A7D3C54670F2D /* ComposerFolderMenuPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerFolderMenuPanel.swift; sourceTree = "<group>"; };
 		35CF85FC8184C032AF38C17E /* ComposerProjectTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerProjectTag.swift; sourceTree = "<group>"; };
 		E57A9E0000000000000000A1 /* EmptyStagePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStagePlan.swift; sourceTree = "<group>"; };
@@ -1970,6 +1980,7 @@
 		INSP000000015 /* InspectorArtifactsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorArtifactsPanel.swift; sourceTree = "<group>"; };
 		INSP000000016 /* WorkspaceFileTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceFileTree.swift; sourceTree = "<group>"; };
 		INSP000000017 /* InspectorFilesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorFilesPanel.swift; sourceTree = "<group>"; };
+		F948B0EE909D732DF5B958DF /* ExplorerBranchRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerBranchRow.swift; sourceTree = "<group>"; };
 		F430509DE9816F796B08EFAE /* ExplorerTextResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerTextResults.swift; sourceTree = "<group>"; };
 		INSP000000018 /* InspectorBackgroundPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorBackgroundPanel.swift; sourceTree = "<group>"; };
 		INSP000000019 /* WorkspaceGitStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceGitStatus.swift; sourceTree = "<group>"; };
@@ -2331,8 +2342,11 @@
 		SUBAGSUP011 /* SubAgentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentSupport.swift; sourceTree = "<group>"; };
 		SUBAGRAIL11 /* SubAgentRailRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentRailRun.swift; sourceTree = "<group>"; };
 		SWTDTS02 /* SessionWorktreeDiscardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscardTests.swift; sourceTree = "<group>"; };
+		F9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeMergeTests.swift; sourceTree = "<group>"; };
 		SWTDVM02 /* SessionWorktreeDiscard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscard.swift; sourceTree = "<group>"; };
+		F996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeMerge.swift; sourceTree = "<group>"; };
 		SWTDVW02 /* SessionWorktreeDiscardDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscardDialogs.swift; sourceTree = "<group>"; };
+		F974E8A8ACD30D3F1BFA6016 /* SessionWorktreeMergeDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeMergeDialog.swift; sourceTree = "<group>"; };
 		KPTWT001F /* KeptWorktreesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptWorktreesViews.swift; sourceTree = "<group>"; };
 		KPTWT002F /* KeptWorktreesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptWorktreesModel.swift; sourceTree = "<group>"; };
 		KPTWT003F /* Services/MokunAPIService+KeptWorktrees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+KeptWorktrees.swift"; sourceTree = "<group>"; };
@@ -2855,6 +2869,7 @@
 				APICLIENT0011 /* Services/MokunAPIClient.swift */,
 				APIMEMORY0011 /* Services/MokunAPIService+Memory.swift */,
 				APISESSION011 /* Services/MokunAPIService+Sessions.swift */,
+				F9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift */,
 				APISETTING011 /* Services/MokunAPIService+Settings.swift */,
 				LMODSRVF0001 /* Services/MokunAPIService+LocalModels.swift */,
 				MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */,
@@ -2999,6 +3014,7 @@
 				63B672046B02AC8270FEB969 /* ChatAutomationFoldRow.swift */,
 				SESSLIST011 /* SessionListSupport.swift */,
 				SWTDVW02 /* SessionWorktreeDiscardDialogs.swift */,
+				F974E8A8ACD30D3F1BFA6016 /* SessionWorktreeMergeDialog.swift */,
 				KPTWT001F /* KeptWorktreesViews.swift */,
 				SESSCATALOG2 /* SessionListCatalog.swift */,
 				SSBNAVROWS2 /* SidebarNavRows.swift */,
@@ -3175,6 +3191,8 @@
 				CMPXREF00011 /* ComposerModelThinkingPicker.swift */,
 				CMPXREF00010 /* ComposerContextStrip.swift */,
 				CMPXREF00009 /* ComposerFolderChip.swift */,
+				F9DB28A427BC7DEAC4007EA5 /* ComposerWorkplaceMenu.swift */,
+				F96774F31333705144073E4E /* ComposerMenuRow.swift */,
 				07802328882A7D3C54670F2D /* ComposerFolderMenuPanel.swift */,
 				35CF85FC8184C032AF38C17E /* ComposerProjectTag.swift */,
 				E57A9E0000000000000000A1 /* EmptyStagePlan.swift */,
@@ -3503,6 +3521,7 @@
 				KEEP4F4E282228ED2C543DF4 /* LibraryCatalog.swift */,
 				INSP000000016 /* WorkspaceFileTree.swift */,
 				INSP000000017 /* InspectorFilesPanel.swift */,
+				F948B0EE909D732DF5B958DF /* ExplorerBranchRow.swift */,
 				F430509DE9816F796B08EFAE /* ExplorerTextResults.swift */,
 				EXPLED000214 /* ExplorerActions.swift */,
 				WFOLD00009F /* InspectorFilesPanel+WorkingFolder.swift */,
@@ -3769,6 +3788,7 @@
 				TESTSESSREC2 /* SessionSummaryRecencyTests.swift */,
 				TESTSESSLST2 /* SessionsListDecodeTests.swift */,
 				SWTDTS02 /* SessionWorktreeDiscardTests.swift */,
+				F9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift */,
 				KPTWT004F /* KeptWorktreesTests.swift */,
 				RSTGR004F /* RestoredFolderGrantsTests.swift */,
 				TESTSESSCAT2 /* SessionListCatalogTests.swift */,
@@ -4055,6 +4075,7 @@
 				4428C832F7E8048C9E5DFD30 /* ChatListFold.swift */,
 				SSBARCHVM2 /* ArchiveViewModel.swift */,
 				SWTDVM02 /* SessionWorktreeDiscard.swift */,
+				F996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift */,
 				VMSKILLS002 /* SkillsViewModel.swift */,
 				AGNTEDVM0002 /* AgentEditorModel.swift */,
 				AGNTVM0002 /* AgentsViewModel.swift */,
@@ -4612,6 +4633,7 @@
 				APICLIENT0001 /* Services/MokunAPIClient.swift in Sources */,
 				APIMEMORY0001 /* Services/MokunAPIService+Memory.swift in Sources */,
 				APISESSION001 /* Services/MokunAPIService+Sessions.swift in Sources */,
+				B9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift in Sources */,
 				APISETTING001 /* Services/MokunAPIService+Settings.swift in Sources */,
 				MCPBNDAPI01 /* Services/MokunAPIService+McpBundle.swift in Sources */,
 				PRVR64B8C390 /* Services/MokunAPIService+Providers.swift in Sources */,
@@ -4685,6 +4707,7 @@
 				08C1EE2F01BE7C1246A737A4 /* ChatListFold.swift in Sources */,
 				SSBARCHVM1 /* ArchiveViewModel.swift in Sources */,
 				SWTDVM01 /* SessionWorktreeDiscard.swift in Sources */,
+				B996A659759568F9BCDEB9A7 /* SessionWorktreeMerge.swift in Sources */,
 				VMSKILLS001 /* SkillsViewModel.swift in Sources */,
 				VMSKILLDETAIL1 /* SkillDetailViewModel.swift in Sources */,
 				VMMCP000001 /* MCPViewModel.swift in Sources */,
@@ -4796,6 +4819,7 @@
 				BD844287A2A68D42E3097043 /* ProjectWorkingFolderModel.swift in Sources */,
 				SESSLIST001 /* SessionListSupport.swift in Sources */,
 				SWTDVW01 /* SessionWorktreeDiscardDialogs.swift in Sources */,
+				B974E8A8ACD30D3F1BFA6016 /* SessionWorktreeMergeDialog.swift in Sources */,
 				KPTWT001B /* KeptWorktreesViews.swift in Sources */,
 				KPTWT002B /* KeptWorktreesModel.swift in Sources */,
 				KPTWT003B /* Services/MokunAPIService+KeptWorktrees.swift in Sources */,
@@ -4901,6 +4925,8 @@
 				CMPXBLD00011 /* ComposerModelThinkingPicker.swift in Sources */,
 				CMPXBLD00010 /* ComposerContextStrip.swift in Sources */,
 				CMPXBLD00009 /* ComposerFolderChip.swift in Sources */,
+				B9DB28A427BC7DEAC4007EA5 /* ComposerWorkplaceMenu.swift in Sources */,
+				B96774F31333705144073E4E /* ComposerMenuRow.swift in Sources */,
 				180634D72BFD9278C25336A2 /* ComposerFolderMenuPanel.swift in Sources */,
 				1560EF887EE9EDD3E76976B5 /* ComposerProjectTag.swift in Sources */,
 				E57A9E0000000000000000B1 /* EmptyStagePlan.swift in Sources */,
@@ -5045,6 +5071,7 @@
 				KEEB4F4E282228ED2C543DF4 /* LibraryCatalog.swift in Sources */,
 				INSP000000006 /* WorkspaceFileTree.swift in Sources */,
 				INSP000000007 /* InspectorFilesPanel.swift in Sources */,
+				B948B0EE909D732DF5B958DF /* ExplorerBranchRow.swift in Sources */,
 				B430509DE9816F796B08EFAE /* ExplorerTextResults.swift in Sources */,
 				INSP000000008 /* InspectorBackgroundPanel.swift in Sources */,
 				INSPCANVAS01 /* ChatCanvasPane.swift in Sources */,
@@ -5408,6 +5435,7 @@
 				TESTSESSREC1 /* SessionSummaryRecencyTests.swift in Sources */,
 				TESTSESSLST1 /* SessionsListDecodeTests.swift in Sources */,
 				SWTDTS01 /* SessionWorktreeDiscardTests.swift in Sources */,
+				B9D258B759CEA5690BDD3CAF /* SessionWorktreeMergeTests.swift in Sources */,
 				KPTWT004B /* KeptWorktreesTests.swift in Sources */,
 				RSTGR004B /* RestoredFolderGrantsTests.swift in Sources */,
 				TESTSESSCAT1 /* SessionListCatalogTests.swift in Sources */,

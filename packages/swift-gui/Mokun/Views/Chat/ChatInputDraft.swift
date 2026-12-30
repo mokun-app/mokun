@@ -105,10 +105,9 @@ final class ComposerDraftState {
     /// Takes over the unsent first message of the chat this composer holds, if one waits.
     func takeUnsent() {
         guard let sessionId, let message = unsent.take(for: sessionId) else { return }
+        model.workplaces[sessionId] = message.worktreeBranch
         let typedBefore = model.inputText
-        giveBack(
-            to: sessionId, text: message.text, attachments: message.attachments, editingMessageId: nil, error: nil
-        )
+        giveBack(to: sessionId, text: message.text, attachments: message.attachments, editingMessageId: nil, error: nil)
         guard message.mayHaveArrived else { return }
         unconfirmed[sessionId] = Unconfirmed(
             field: model.inputText, typedBefore: typedBefore,

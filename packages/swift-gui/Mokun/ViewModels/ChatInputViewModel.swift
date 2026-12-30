@@ -36,6 +36,7 @@ final class ChatInputViewModel {
     /// A start page's picks (`ComposerStartTarget`): held here, applied to the chat when it is created.
     var draftModel: ComposerStartModelChoice?
     var draftThinking: String?
+    var workplaces = ComposerWorkplacePicks()
     var availableComposerCommands: [ComposerSlashCommand] = ComposerSlashCommand.forSurface(.code)
     /// Agents a leading `@handle` can call, and the popup that completes the handle.
     var mentionableAgents: [AgentMentionOption] = []

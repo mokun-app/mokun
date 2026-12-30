@@ -42,7 +42,8 @@ extension ChatInputView {
             thinkingMode: viewModel.draftThinking,
             commandHint: ChatInputDraftBuilder.build(
                 inputText: text, attachments: [], commands: viewModel.availableComposerCommands
-            ).commandHint
+            ).commandHint,
+            worktreeBranch: pickedWorktreeBranch
         )
         viewModel.inputText = ""
         viewModel.attachError = nil

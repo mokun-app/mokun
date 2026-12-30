@@ -60,8 +60,6 @@ struct SessionListRow: View {
     var status: SessionRowStatus = .idle
     /// The run completed in the background and the chat was not opened since (runtime `unseenCompletions`): a blue dot.
     var isDone = false
-    /// Code tab: the chat's git branch, trailing and muted.
-    var showsBranch = false
     /// A project home's chat list: how long ago the chat was last active, before the status mark.
     var ageText: String? = nil
     /// Set: the project home's two-line row (title over a muted line, file count and date on the right).
@@ -194,12 +192,12 @@ struct SessionListRow: View {
                     .layoutPriority(2)
             }
             Spacer(minLength: 8)
-            if showsBranch, let branch = session.gitBranch?.nilIfEmpty {
-                Text(branch)
-                    .font(MokunType.chrome(MokunType.caption, weight: .medium))
+            if SessionWorktreeDiscardPolicy.isOffered(for: session) {
+                Image(systemName: "arrow.triangle.branch")
+                    .font(MokunType.glyph(MokunIconSize.chevron, weight: .semibold))
                     .foregroundStyle(MokunTheme.inkMuted)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .help(session.gitBranch.map { String(localized: "Branch \($0)") } ?? "")
+                    .accessibilityLabel("Works in its own worktree")
             }
             if let ageText {
                 Text(ageText)

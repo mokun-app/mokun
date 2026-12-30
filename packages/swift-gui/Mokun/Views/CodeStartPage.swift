@@ -54,6 +54,7 @@ struct CodeStartPage: View {
             accessory: AnyView(
                 CodeStartFolderMenu(folder: model.folder, items: model.chipItems, onChoose: model.choose, onBrowse: browse)
             ),
+            offersWorktree: model.folder != nil,
             chooseFolder: browse,
             start: { await start($0) }
         )

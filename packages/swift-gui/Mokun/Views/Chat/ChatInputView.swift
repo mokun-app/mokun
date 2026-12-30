@@ -303,7 +303,7 @@ struct ChatInputView: View {
         let folder = composerStart != nil ? nil : apiService.scope?.workingFolder.flatMap { $0.isEmpty ? nil : $0 }
         return ComposerContextStrip(
             tier: tier,
-            accessory: composerStart?.accessory,
+            accessory: leadingContext,
             project: composerStart != nil ? nil : ComposerProjectContext.project(
                 mode: appState.surfaceMode,
                 isDesignComposer: composerProfile == .design,
