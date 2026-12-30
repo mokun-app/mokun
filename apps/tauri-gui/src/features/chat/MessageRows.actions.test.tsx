@@ -157,7 +157,7 @@ describe("MessageRows actions", () => {
     expect(within(row("a2")).getByLabelText("Copy response")).toBeTruthy();
   });
 
-  it("paints rewind exactly on the rows whose actions list it", () => {
+  it("paints rewind exactly on the rows whose actions list it", async () => {
     const code = [
       {
         ...base,
@@ -177,18 +177,46 @@ describe("MessageRows actions", () => {
         actions: ["edit", "fork"]
       }
     ];
-    const actions = handlers();
+    const previewRewind = vi.fn(async () => ({ files: ["src/plan.ts"], undoable: true }));
+    const actions = handlers({ previewRewind });
     render(<MessageRows mode="light" messages={code} actions={actions} />);
     fireEvent.click(within(row("u1")).getByLabelText("Restore checkpoint"));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(previewRewind).toHaveBeenCalledWith("run-1");
+    expect(dialog.textContent).toContain("src/plan.ts");
+    expect(dialog.textContent).toContain("You can undo this until you send the next message.");
     expect(actions.onRewind).not.toHaveBeenCalled();
     fireEvent.click(
-      within(screen.getByRole("alertdialog")).getByRole("button", {
+      within(dialog).getByRole("button", {
         name: "Restore files & conversation"
       })
     );
     expect(actions.onRewind).toHaveBeenCalledWith("run-1");
     // u2's message does not list rewind.
     expect(within(row("u2")).queryByLabelText("Restore checkpoint")).toBeNull();
+  });
+
+  it("offers Undo on the notice the runtime marks, not on others or while a run is on", () => {
+    const notice = {
+      ...base,
+      id: "n1",
+      order: 1,
+      role: "system",
+      text: "Checkpoint restored",
+      noticeKind: "checkpoint_restored"
+    };
+    const actions = handlers({ onUndoRewind: vi.fn(async () => undefined) });
+    const draw = (messages: unknown[], generating = false) => (
+      <MessageRows mode="light" messages={messages} actions={{ ...actions, generating }} />
+    );
+    const marked = [{ ...notice, actions: ["undoRewind"] }];
+    const { rerender } = render(draw([notice]));
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    rerender(draw(marked, true));
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    rerender(draw(marked));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(actions.onUndoRewind).toHaveBeenCalledOnce();
   });
 
   it("forks a user message and offers no retry on a failed tool call", () => {

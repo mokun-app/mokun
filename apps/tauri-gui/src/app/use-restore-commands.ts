@@ -1,12 +1,20 @@
 /** Going back: the files as they were before a message, or one file of a turn. */
 
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { ChatStore } from "../application/chat-store.js";
 import { commandOutcomeOf, type CommandOutcome } from "../application/command-outcome.js";
 import { isRecord } from "../domain/is-record.js";
+import type { MessageActionHandlers } from "../features/chat/message-row-chrome.js";
+import type { RewindPreview } from "../features/chat/rewind-question.js";
 import { toastReason } from "./command-toast.js";
 import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
+
+export interface RewindActions extends Required<
+  Pick<MessageActionHandlers, "previewRewind" | "onUndoRewind">
+> {
+  onRewind: (runId: string) => Promise<void>;
+}
 
 /** The files a refused restore asks about; none for any other answer. */
 function changedFilesOf(outcome: ExecuteOutcome): string[] {
@@ -16,30 +24,16 @@ function changedFilesOf(outcome: ExecuteOutcome): string[] {
   return changedFiles.filter((file): file is string => typeof file === "string");
 }
 
-export function useRestoreCommands(
-  chatStore: ChatStore,
-  askAboutChangedFiles: AskAboutChangedFiles
-) {
+type Restoring = (
+  offerKeep: boolean,
+  run: (onChanged: { onChanged?: "overwrite" | "keep" }) => Promise<ExecuteOutcome>
+) => Promise<CommandOutcome | null>;
+
+/** The chat rows' handlers for a restore and its way back. */
+function useRewindActions(chatStore: ChatStore, restoring: Restoring): RewindActions {
   // One restore at a time: a second click while the first is in flight would
   // restart a restore the runtime is already performing.
   const rewindBusy = useRef(false);
-  /**
-   * Runs a restore; one the runtime refuses over files something else changed
-   * runs again with the user's answer. Null: the user cancelled.
-   */
-  const restoring = useCallback(
-    async (
-      offerKeep: boolean,
-      run: (onChanged: { onChanged?: "overwrite" | "keep" }) => Promise<ExecuteOutcome>
-    ): Promise<CommandOutcome | null> => {
-      const first = await run({});
-      const files = changedFilesOf(first);
-      if (files.length === 0) return commandOutcomeOf(first);
-      const answer = await askAboutChangedFiles(files, offerKeep);
-      return answer ? commandOutcomeOf(await run({ onChanged: answer })) : null;
-    },
-    [askAboutChangedFiles]
-  );
   const rewindTo = useCallback(
     async (runId: string): Promise<void> => {
       if (rewindBusy.current) return;
@@ -55,6 +49,57 @@ export function useRestoreCommands(
     },
     [chatStore, restoring]
   );
+
+  const previewRewind = useCallback(
+    async (runId: string): Promise<RewindPreview | null> => {
+      const outcome = await chatStore.executeRaw("previewRewind", { runId });
+      if (outcome.kind !== "ok" || !isRecord(outcome.result)) return null;
+      const { files, undoable } = outcome.result;
+      if (!Array.isArray(files)) return null;
+      return {
+        files: files.filter((file): file is string => typeof file === "string"),
+        undoable: undoable === true
+      };
+    },
+    [chatStore]
+  );
+
+  const undoRewind = useCallback(async (): Promise<void> => {
+    const outcome = await restoring(false, (onChanged) =>
+      chatStore.executeRaw("undoRewind", onChanged)
+    );
+    if (outcome?.kind === "refused") toastReason(outcome);
+  }, [chatStore, restoring]);
+
+  return useMemo(
+    () => ({
+      onRewind: rewindTo,
+      previewRewind,
+      onUndoRewind: undoRewind
+    }),
+    [rewindTo, previewRewind, undoRewind]
+  );
+}
+
+export function useRestoreCommands(
+  chatStore: ChatStore,
+  askAboutChangedFiles: AskAboutChangedFiles
+) {
+  /**
+   * Runs a restore; one the runtime refuses over files something else changed
+   * runs again with the user's answer. Null: the user cancelled.
+   */
+  const restoring = useCallback<Restoring>(
+    async (offerKeep, run) => {
+      const first = await run({});
+      const files = changedFilesOf(first);
+      if (files.length === 0) return commandOutcomeOf(first);
+      const answer = await askAboutChangedFiles(files, offerKeep);
+      return answer ? commandOutcomeOf(await run({ onChanged: answer })) : null;
+    },
+    [askAboutChangedFiles]
+  );
+  const rewindActions = useRewindActions(chatStore, restoring);
 
   const revertCheckpointFile = useCallback(
     async (runId: string, path: string, redo = false): Promise<boolean | null> => {
@@ -83,5 +128,5 @@ export function useRestoreCommands(
     [chatStore]
   );
 
-  return { rewindTo, revertCheckpointFile, undoneCheckpointFiles };
+  return { rewindActions, revertCheckpointFile, undoneCheckpointFiles };
 }

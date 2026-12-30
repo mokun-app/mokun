@@ -25,6 +25,7 @@ import { AgentStartedRow } from "./AgentStartedCard.js";
 import { RunTriggerRow } from "./RunTriggerRow.js";
 import { SessionMessageCard } from "./SessionMessageCard.js";
 import { UserRow } from "./UserMessageRow.js";
+import { UndoRestoreButton } from "./UndoRestoreButton.js";
 import { DeferredNote, RowActions, type MessageActionHandlers } from "./message-row-chrome.js";
 import { groupSubAgentMessages, findSubAgent, type SubAgentView } from "../../domain/sub-agents.js";
 import { isRunAnchoredInRail } from "../../domain/sub-agent-runs.js";
@@ -230,7 +231,10 @@ function SystemRow({
           ) : null}
         </>
       ) : (
-        message.text
+        <>
+          {message.text}
+          <UndoRestoreButton mode={mode} message={message} actions={actions} />
+        </>
       )}
     </div>
   );

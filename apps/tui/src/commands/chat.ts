@@ -1,16 +1,15 @@
 /** The running conversation: stop, continue, edit, rewind, queue, plan. */
 
-import { availableActionsFor } from "../../../tauri-gui/src/application/message-actions.js";
+import {
+  availableActionsFor,
+  type MessageActionKind
+} from "../../../tauri-gui/src/application/message-actions.js";
 import {
   APPROVAL_MODES,
   approvalModeChrome,
   type ApprovalMode
 } from "../../../tauri-gui/src/domain/approval-mode.js";
-import {
-  readChatMessage,
-  type ChatMessage,
-  type MessageRuntimeAction as MessageActionKind
-} from "../../../tauri-gui/src/domain/presentation.js";
+import { readChatMessage, type ChatMessage } from "../../../tauri-gui/src/domain/presentation.js";
 
 import type { App, Command } from "../app.js";
 import { showAttachments } from "../attach.js";
@@ -75,7 +74,8 @@ function pickTurn(
   app: App,
   title: string,
   turns: OfferedTurn[],
-  pick: (turn: OfferedTurn) => void
+  pick: (turn: OfferedTurn) => void,
+  first: Array<{ label: string; run: () => void }> = []
 ): void {
   const items = turns.map((turn) => ({
     label: turn.message.text.split("\n")[0] ?? "",
@@ -84,7 +84,7 @@ function pickTurn(
       pick(turn);
     }
   }));
-  app.list({ title, items, empty: "No message offers this now" });
+  app.list({ title, items: [...first, ...items], empty: "No message offers this now" });
 }
 
 /** Asks what happens to the changed files; rejects where the person goes back. */
@@ -193,8 +193,22 @@ export function rewindLead(all: readonly ChatMessage[], from: string): string[] 
   ];
 }
 
+/** The way back from the last rewind, while the runtime still offers it. */
+function undoRewindItems(app: App): Array<{ label: string; run: () => void }> {
+  if (!messages(app).some((message) => message.actions?.includes("undoRewind"))) return [];
+  return [
+    {
+      label: "Undo the last rewind",
+      run: () => {
+        app.closeAll();
+        app.attempt(() => app.call("undoRewind", {}), "Files and messages are back");
+      }
+    }
+  ];
+}
+
 function rewind(app: App): void {
-  pickTurn(app, "Rewind to before", offeredTurns(app, "rewind"), ({ message }) => {
+  const ask = ({ message }: OfferedTurn): void => {
     const text = rawText(app, message.id);
     app.confirm("Rewind", rewindLead(messages(app), message.id), () =>
       app.attempt(async () => {
@@ -202,7 +216,8 @@ function rewind(app: App): void {
         if (!app.prompt?.getExpandedText()) app.prompt?.setText(text);
       }, "Rewound")
     );
-  });
+  };
+  pickTurn(app, "Rewind to before", offeredTurns(app, "rewind"), ask, undoRewindItems(app));
 }
 
 function copy(app: App): void {

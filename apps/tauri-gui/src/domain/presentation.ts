@@ -166,9 +166,9 @@ export interface ChatDocumentAttachment {
   reference?: AttachmentReferenceView;
 }
 
-export type MessageRuntimeAction = "regenerate" | "edit" | "fork" | "rewind";
+const MESSAGE_RUNTIME_ACTIONS = ["regenerate", "edit", "fork", "rewind", "undoRewind"] as const;
 
-const MESSAGE_RUNTIME_ACTIONS: readonly string[] = ["regenerate", "edit", "fork", "rewind"];
+export type MessageRuntimeAction = (typeof MESSAGE_RUNTIME_ACTIONS)[number];
 
 export interface ChatMessage {
   id: string;

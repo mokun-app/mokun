@@ -6,14 +6,16 @@
  * in `use-app-commands.ts` over the IPC method map.
  */
 
-import type { ChatMessage } from "../domain/presentation.js";
+import type { ChatMessage, MessageRuntimeAction } from "../domain/presentation.js";
 
-export type MessageActionKind = "copy" | "regenerate" | "edit" | "rewind" | "fork";
+/** `undoRewind` belongs to a notice row, which paints its own button. */
+export type MessageActionKind = "copy" | Exclude<MessageRuntimeAction, "undoRewind">;
 
 export function availableActionsFor(
   message: ChatMessage,
   { generating = false }: { generating?: boolean } = {}
 ): MessageActionKind[] {
   if (message.role !== "user" && message.role !== "assistant") return [];
-  return ["copy", ...(generating ? [] : (message.actions ?? []))];
+  const offered = (message.actions ?? []).filter((action) => action !== "undoRewind");
+  return ["copy", ...(generating ? [] : offered)];
 }

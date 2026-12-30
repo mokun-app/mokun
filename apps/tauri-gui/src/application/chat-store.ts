@@ -82,12 +82,10 @@ export type DetailFetcher = (
   options?: { signal?: AbortSignal }
 ) => Promise<DetailFetchResult>;
 
-/**
- * Transcript-mutating actions. On success they invalidate the session's detail
- * cache and drop the archived older-window (history was rewritten).
- */
+/** These rewrite the history: success drops the session's detail cache and its archived older window. */
 const TRANSCRIPT_MUTATING_METHODS: ReadonlySet<string> = new Set([
   "rewindTo",
+  "undoRewind",
   "editUserMessage",
   "regenerateResponse",
   "clearMessages",

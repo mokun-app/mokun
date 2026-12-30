@@ -226,6 +226,16 @@ describe("SessionList", () => {
     fireEvent.contextMenu(row, { clientX: 40, clientY: 60 });
   }
 
+  it("shows the row's actions button on hover, and it opens the same menu", () => {
+    render(<SessionList {...props({ sessions: [{ id: "a", title: "Alpha", updatedAt: 2 }] })} />);
+    const row = screen.getByRole("button", { name: /^Alpha,/ });
+    expect(screen.queryByRole("button", { name: "Chat actions" })).toBeNull();
+    fireEvent.mouseEnter(row.parentElement!);
+    fireEvent.click(screen.getByRole("button", { name: "Chat actions" }));
+    const menu = screen.getByRole("menu", { name: "Chat actions" });
+    expect(within(menu).getByRole("menuitem", { name: /Rename/ })).toBeTruthy();
+  });
+
   it("keeps archived chats off the list and offers Undo after archiving one", async () => {
     const onArchive = vi.fn(async () => true);
     const onPin = vi.fn();
@@ -265,7 +275,7 @@ describe("SessionList", () => {
     render(<SessionList {...props({ onMakeAgentSession: onMakeAgent })} />);
     openMenu("Beta");
     expect(screen.queryByRole("menuitem", { name: /Make an automation/ })).toBeNull();
-    fireEvent.keyDown(screen.getByRole("menu", { name: "Session actions" }), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("menu", { name: "Chat actions" }), { key: "Escape" });
     openMenu("Alpha");
     fireEvent.click(screen.getByRole("menuitem", { name: /Make an automation from this chat/ }));
     expect(onMakeAgent).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
@@ -436,12 +446,12 @@ describe("SessionList", () => {
       key: "F10",
       shiftKey: true
     });
-    const menu = screen.getByRole("menu", { name: "Session actions" });
+    const menu = screen.getByRole("menu", { name: "Chat actions" });
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent?.replace(/[^\x20-\x7e]/g, ""))
     ).toEqual(["Rename", "Delete"]);
     fireEvent.keyDown(menu, { key: "Escape" });
-    expect(screen.queryByRole("menu", { name: "Session actions" })).toBeNull();
+    expect(screen.queryByRole("menu", { name: "Chat actions" })).toBeNull();
   });
 
   describe("worktree chats", () => {

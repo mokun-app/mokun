@@ -489,7 +489,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
             if (reason !== null) showToast(reason, { isError: true });
           }),
         onEdit: (messageId, text) => commands.editUserMessage(messageId, text),
-        onRewind: (runId) => void commands.rewindTo(runId),
+        ...commands.rewindActions,
         onFork: (userMessageId) => void commands.forkSession(userMessageId),
         onReviewChanges: input.changes.review,
         openFileLink: input.openFileLink,

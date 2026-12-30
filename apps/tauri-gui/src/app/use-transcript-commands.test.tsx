@@ -105,8 +105,8 @@ describe("useTranscriptCommands", () => {
     const { result } = setup(undefined, {
       executeRaw: () => new Promise<ExecuteOutcome>((resolve) => (release = resolve))
     });
-    const first = result.current.rewindTo("run-1");
-    const second = result.current.rewindTo("run-1");
+    const first = result.current.rewindActions.onRewind("run-1");
+    const second = result.current.rewindActions.onRewind("run-1");
     release(answered({ success: false, reason: "generation in progress - stop it first" }));
     await Promise.all([first, second]);
     await waitFor(() => expect(showToast).toHaveBeenCalledTimes(1));
@@ -129,7 +129,7 @@ describe("useTranscriptCommands", () => {
 
     it("runs again with the user's answer", async () => {
       const { result, executeRaw, ask } = restoring("keep");
-      await result.current.rewindTo("run-1");
+      await result.current.rewindActions.onRewind("run-1");
       expect(ask).toHaveBeenCalledWith(["plan.txt"], true);
       expect(executeRaw).toHaveBeenLastCalledWith("rewindTo", {
         runId: "run-1",
@@ -139,7 +139,7 @@ describe("useTranscriptCommands", () => {
 
     it("does nothing more after Cancel and shows no failure", async () => {
       const { result, executeRaw } = restoring(null);
-      await result.current.rewindTo("run-1");
+      await result.current.rewindActions.onRewind("run-1");
       expect(await result.current.revertCheckpointFile("run-1", "plan.txt")).toBeNull();
       expect(executeRaw).toHaveBeenCalledTimes(2);
       expect(currentToast()).toBeNull();

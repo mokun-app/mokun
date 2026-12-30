@@ -79,7 +79,7 @@ const en = {
   },
   sessionList: {
     clearSearch: "Clear search",
-    actions: "Session actions",
+    actions: "Chat actions",
     deleteTitle: "Delete conversation?",
     deleteMessage: "“{{title}}” will be permanently deleted.",
     cancel: "Cancel",
@@ -261,7 +261,7 @@ export const nav: SectionCatalogs<typeof en> = {
     },
     sessionList: {
       clearSearch: "Suche löschen",
-      actions: "Sitzungsaktionen",
+      actions: "Chat-Aktionen",
       deleteTitle: "Chat löschen?",
       deleteMessage: "„{{title}}“ wird endgültig gelöscht.",
       cancel: "Abbrechen",
@@ -977,7 +977,7 @@ export const nav: SectionCatalogs<typeof en> = {
     },
     sessionList: {
       clearSearch: "検索をクリア",
-      actions: "セッションの操作",
+      actions: "チャットの操作",
       deleteTitle: "会話を削除しますか？",
       deleteMessage: "「{{title}}」は完全に削除されます。",
       cancel: "キャンセル",

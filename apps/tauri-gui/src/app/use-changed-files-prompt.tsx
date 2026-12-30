@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { filesMessage } from "../features/chat/rewind-question.js";
 import { uiText } from "../i18n/ui-text.js";
 import { AlertDialog, destructiveAction, type AlertAction } from "../ui/primitives/AlertDialog.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
@@ -18,20 +19,8 @@ export type AskAboutChangedFiles = (
   offerKeep: boolean
 ) => Promise<ChangedFilesAnswer>;
 
-/**
- * Names a dialog lists before it counts the rest.
- * @provenance design
- */
-const LISTED_FILES = 6;
-
 export function changedFilesMessage(files: readonly string[]): string {
-  const rest = files.length - LISTED_FILES;
-  return [
-    uiText("chat.actions.changedFilesMessage"),
-    "",
-    ...files.slice(0, LISTED_FILES),
-    ...(rest > 0 ? [uiText("chat.actions.changedFilesMore", { count: rest })] : [])
-  ].join("\n");
+  return filesMessage(uiText("chat.actions.changedFilesMessage"), files);
 }
 
 export function useChangedFilesPrompt(mode: ThemeMode): {

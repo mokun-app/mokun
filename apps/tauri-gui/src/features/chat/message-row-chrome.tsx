@@ -14,6 +14,7 @@ import { CrossFade } from "./CrossFade.js";
 import { useTransientFlag } from "../../ui/primitives/use-transient-flag.js";
 import type { ChangesReview } from "../../application/changes-review.js";
 import type { ChatMessage, TurnPresentationView } from "../../domain/presentation.js";
+import { askToRewind, type RewindPreview } from "./rewind-question.js";
 import type { RowScope } from "./row-scope.js";
 import { availableActionsFor, type MessageActionKind } from "../../application/message-actions.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -35,7 +36,7 @@ import { getSpeakingMessageId, subscribeSpeakingMessageId } from "./read-aloud.j
 import { runMessageAction, toggleMessageReadAloud } from "./message-action-run.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
-import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
+import { useConfirmAlert } from "../../ui/primitives/AlertDialog.js";
 import type { FullMessageText } from "./full-message-text.js";
 
 export interface MessageActionHandlers {
@@ -56,6 +57,10 @@ export interface MessageActionHandlers {
   /** Opens the composer on this message's whole text (the next send resubmits from it). */
   onBeginEdit?: (messageId: string, text: string) => void;
   onRewind: (runId: string) => void;
+  /** What a restore would put back, asked before its question; null when the runtime did not say. */
+  previewRewind?: (runId: string) => Promise<RewindPreview | null>;
+  /** Takes the last restore back, files and conversation. */
+  onUndoRewind?: () => Promise<void>;
   onFork: (userMessageId: string) => void;
   /** Shows a turn's changes beside the chat. */
   onReviewChanges?: (review: Omit<ChangesReview, "id">) => void;
@@ -300,16 +305,6 @@ export function ReadAloudButton({
   );
 }
 
-function rewindRequest(onConfirm: () => void): ConfirmRequest {
-  return {
-    actionId: "message.restore",
-    title: uiText("chat.actions.rewindConfirmTitle"),
-    message: uiText("chat.actions.rewindConfirmMessage"),
-    confirmLabel: uiText("chat.actions.rewindConfirmButton"),
-    onConfirm
-  };
-}
-
 export function RowActions({
   mode,
   message,
@@ -345,12 +340,10 @@ export function RowActions({
 
   const run = (kind: MessageActionKind): void =>
     kind === "rewind"
-      ? confirm.ask(rewindRequest(() => runMessageAction("rewind", message, scope, actions)))
-      : runMessageAction(kind, message, scope, actions, {
-          onCopied: () => {
-            flashCopied();
-          }
-        });
+      ? void askToRewind(message.checkpointRunId ?? "", actions.previewRewind, confirm.ask, () =>
+          runMessageAction("rewind", message, scope, actions)
+        )
+      : runMessageAction(kind, message, scope, actions, { onCopied: () => flashCopied() });
 
   const labeledStyle: CSSProperties = {
     display: "inline-flex",

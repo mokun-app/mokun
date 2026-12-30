@@ -90,6 +90,14 @@ describe("/rewind", () => {
     expect(host.calls).toEqual([["rewindTo", { runId: "run-1" }]]);
     expect(host.app.prompt.getExpandedText()).toBe("Add\tthe tide table");
   });
+
+  it("takes the last rewind back while the runtime offers it", async () => {
+    const notice = row(5, "system", ["undoRewind"], { text: "Checkpoint restored" });
+    const host = testHost({}, { stream: { messages: [...turns, notice], scalars: {} } });
+    await command("rewind").run(host.app, "");
+    await host.pick("Undo the last rewind");
+    expect(host.calls).toEqual([["undoRewind", {}]]);
+  });
 });
 
 describe("/edit", () => {

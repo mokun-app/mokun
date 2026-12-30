@@ -5,12 +5,13 @@
  * status badge from the runtime's `sessionActivity` (spinner while running,
  * needs approval, needs input, failed — any live chat, focused or in the
  * background). Selected = filled surface without a border, hover a lighter
- * fill. Right-click / Shift+F10 / the Menu key open the context menu; F2
+ * fill. Right-click, Shift+F10, the Menu key and the "…" shown on hover or
+ * focus open the context menu; F2
  * renames and Delete asks for confirmation (Windows/Linux list conventions).
  */
 
 import { chatDisplayTitle } from "../../application/session-title.js";
-import { memo, type JSX, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { memo, useState, type JSX, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { SessionSummary } from "../../application/session-store.js";
 import { usePhaseLockedAnimation } from "../../ui/primitives/use-phase-locked-animation.js";
 import type { SessionRowStatus } from "../../application/session-activity.js";
@@ -18,6 +19,7 @@ import {
   paletteFor,
   sidebarDerivedColors,
   type ThemeMode,
+  controlSizes,
   motion,
   radii,
   iconSizes,
@@ -29,6 +31,7 @@ import {
   selectedRowCardStyle
 } from "../../ui/theme/tokens.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import { runRowStatus } from "../../domain/agent-run-chat.js";
 import { sessionDateLabel, sessionRowTooltip } from "./session-date-label.js";
 import { CHAT_ROW_INSET, NAV_ROW } from "./SidebarNavRow.js";
@@ -218,69 +221,75 @@ function StatusPulseDot({ pulsing, calm }: { pulsing: boolean; calm: boolean }):
   );
 }
 
+function RenameField(props: SessionListRowProps): JSX.Element {
+  const { mode, session } = props;
+  const palette = paletteFor(mode);
+  const derived = sidebarDerivedColors(palette);
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: `0 ${NAV_ROW.insetX}px 0 ${CHAT_ROW_INSET}`,
+        height: sidebarMetrics.rowHeight
+      }}
+    >
+      <input
+        aria-label={uiText("sessions.row.titleLabel")}
+        placeholder={uiText("sessions.row.renamePlaceholder")}
+        value={props.renameValue}
+        autoFocus
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => props.onRenameValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") props.onCommitRename(session.id);
+          if (event.key === "Escape") props.onCancelRename();
+        }}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          height: 32,
+          borderRadius: radii.toolbarButton,
+          border: `1px solid ${derived.renameStroke}`,
+          background: derived.renameFill,
+          color: palette.ink,
+          padding: "0 10px",
+          ...sizeStyle("label", "medium"),
+          fontFamily: "inherit"
+        }}
+      />
+      <button
+        type="button"
+        aria-label={uiText("sessions.row.saveTitle")}
+        className="cx-chrome-btn"
+        onClick={() => props.onCommitRename(session.id)}
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: radii.toolbarButton,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: palette.inkMuted,
+          flexShrink: 0
+        }}
+      >
+        <PhosphorGlyph id="check" size={iconSizes.inline} />
+      </button>
+    </div>
+  );
+}
+
 function SessionListRowView(props: SessionListRowProps): JSX.Element {
   const { mode, session, selected, status, done, menuOpen, renaming } = props;
   const badge: SessionBadge | null = status ?? (done && !selected ? "done" : null);
   const palette = paletteFor(mode);
   const derived = sidebarDerivedColors(palette);
   const title = chatDisplayTitle(session.title);
+  const [revealed, setRevealed] = useState(false);
 
-  if (renaming) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          padding: `0 ${NAV_ROW.insetX}px 0 ${CHAT_ROW_INSET}`,
-          height: sidebarMetrics.rowHeight
-        }}
-      >
-        <input
-          aria-label={uiText("sessions.row.titleLabel")}
-          placeholder={uiText("sessions.row.renamePlaceholder")}
-          value={props.renameValue}
-          autoFocus
-          onFocus={(event) => event.currentTarget.select()}
-          onChange={(event) => props.onRenameValue(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") props.onCommitRename(session.id);
-            if (event.key === "Escape") props.onCancelRename();
-          }}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            height: 32,
-            borderRadius: radii.toolbarButton,
-            border: `1px solid ${derived.renameStroke}`,
-            background: derived.renameFill,
-            color: palette.ink,
-            padding: "0 10px",
-            ...sizeStyle("label", "medium"),
-            fontFamily: "inherit"
-          }}
-        />
-        <button
-          type="button"
-          aria-label={uiText("sessions.row.saveTitle")}
-          className="cx-chrome-btn"
-          onClick={() => props.onCommitRename(session.id)}
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: radii.toolbarButton,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: palette.inkMuted,
-            flexShrink: 0
-          }}
-        >
-          <PhosphorGlyph id="check" size={iconSizes.inline} />
-        </button>
-      </div>
-    );
-  }
+  if (renaming) return <RenameField {...props} />;
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
     if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
@@ -296,56 +305,88 @@ function SessionListRowView(props: SessionListRowProps): JSX.Element {
   const ring = menuOpen ? `inset 0 0 0 2px ${palette.accentFill}` : undefined;
 
   return (
-    <button
-      type="button"
-      aria-current={selected ? "true" : undefined}
-      aria-label={uiText("sessions.row.label", {
-        title,
-        date: sessionDateLabel(session.updatedAt)
-      })}
-      aria-haspopup="menu"
-      aria-keyshortcuts="Shift+F10 F2 Delete"
-      title={sessionRowTooltip(title, session.updatedAt)}
-      className={selected ? undefined : "cx-hover-row"}
-      onClick={() => props.onSelect(session.id)}
-      onKeyDown={onKeyDown}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        props.onOpenMenu(session.id, event.clientX, event.clientY);
-      }}
-      style={{
-        width: "100%",
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        height: sidebarMetrics.rowHeight,
-        padding: `0 ${NAV_ROW.insetX}px 0 ${CHAT_ROW_INSET}`,
-        borderRadius: NAV_ROW.radius,
-        textAlign: "start",
-        ...selectedRowCardStyle(derived, selected, ring),
-        transition: `background ${motion.quick}, box-shadow ${motion.quick}`
+    <div
+      style={{ position: "relative" }}
+      onMouseEnter={() => setRevealed(true)}
+      onMouseLeave={() => setRevealed(false)}
+      onFocus={() => setRevealed(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setRevealed(false);
       }}
     >
-      <span
-        className="cx-chat-title"
+      <button
+        type="button"
+        aria-current={selected ? "true" : undefined}
+        aria-label={uiText("sessions.row.label", {
+          title,
+          date: sessionDateLabel(session.updatedAt)
+        })}
+        aria-haspopup="menu"
+        aria-keyshortcuts="Shift+F10 F2 Delete"
+        title={sessionRowTooltip(title, session.updatedAt)}
+        className={selected ? undefined : "cx-hover-row"}
+        onClick={() => props.onSelect(session.id)}
+        onKeyDown={onKeyDown}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          props.onOpenMenu(session.id, event.clientX, event.clientY);
+        }}
         style={{
-          flex: session.origin ? "0 1 auto" : 1,
-          minWidth: 0,
-          ...roleStyle("body", "inherit"),
-          fontWeight: selected ? weights.semibold : weights.regular,
-          color: selected ? palette.ink : undefined,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis"
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          height: sidebarMetrics.rowHeight,
+          padding: `0 ${NAV_ROW.insetX}px 0 ${CHAT_ROW_INSET}`,
+          borderRadius: NAV_ROW.radius,
+          textAlign: "start",
+          ...selectedRowCardStyle(derived, selected, ring),
+          transition: `background ${motion.quick}, box-shadow ${motion.quick}`
         }}
       >
-        <TitleMarks mode={mode} session={session} />
-        {title}
-      </span>
-      <RunNote mode={mode} session={session} status={status} />
-      {session.origin ? <span style={{ flex: 1 }} /> : null}
-      <RowEndMarks mode={mode} session={session} badge={badge} />
-    </button>
+        <span
+          className="cx-chat-title"
+          style={{
+            flex: session.origin ? "0 1 auto" : 1,
+            minWidth: 0,
+            ...roleStyle("body", "inherit"),
+            fontWeight: selected ? weights.semibold : weights.regular,
+            color: selected ? palette.ink : undefined,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis"
+          }}
+        >
+          <TitleMarks mode={mode} session={session} />
+          {title}
+        </span>
+        <RunNote mode={mode} session={session} status={status} />
+        {session.origin ? <span style={{ flex: 1 }} /> : null}
+        {revealed ? (
+          <span style={{ width: controlSizes.miniIcon, flexShrink: 0 }} aria-hidden="true" />
+        ) : (
+          <RowEndMarks mode={mode} session={session} badge={badge} />
+        )}
+      </button>
+      {revealed ? (
+        <ToolbarButton
+          mode={mode}
+          label={uiText("nav.sessionList.actions")}
+          glyph="dots-three"
+          size={controlSizes.miniIcon}
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            props.onOpenMenu(session.id, box.left, box.bottom + 4);
+          }}
+          style={{
+            position: "absolute",
+            top: "50%",
+            insetInlineEnd: NAV_ROW.insetX - 2,
+            transform: "translateY(-50%)"
+          }}
+        />
+      ) : null}
+    </div>
   );
 }
 

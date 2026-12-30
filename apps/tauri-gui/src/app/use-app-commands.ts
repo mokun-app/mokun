@@ -169,7 +169,7 @@ export interface AppCommands extends SettingsExtrasCommands, SessionWorktreeComm
   /** Resolves to the refusal reason, null when the runtime took it. */
   regenerateResponse: (userMessageId: string, assistantMessageId: string) => Promise<string | null>;
   editUserMessage: (messageId: string, text: string) => Promise<string | null>;
-  rewindTo: (runId: string) => Promise<void>;
+  rewindActions: import("./use-restore-commands.js").RewindActions;
   /** Null: the user kept the file after all. */
   revertCheckpointFile: (runId: string, path: string, redo?: boolean) => Promise<boolean | null>;
   undoneCheckpointFiles: (runId: string) => Promise<string[]>;
