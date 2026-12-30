@@ -208,7 +208,7 @@ describe("GUI permission controller: a removal of what this chat created", () =>
 });
 
 describe("GUI permission controller: the dialog shows the plane's own offer", () => {
-  it("offers the widening a denial named, and a plain yes keeps it for the project", async () => {
+  it("offers the widening a denial named, and only the remembered yes keeps it for the project", async () => {
     const workspace = makeTempDirSync("mokun-widen-");
     const envFile = `${workspace}/.env`;
     const store = new AgentStore();
@@ -242,19 +242,30 @@ describe("GUI permission controller: the dialog shows the plane's own offer", ()
       seen.push(call.function.arguments);
       return "ran";
     })!;
-    const result = middleware({
-      id: "call-check",
-      type: "function",
-      function: {
-        name: "shell_exec",
-        arguments: JSON.stringify({ command: "venv/bin/python manage.py check", escalate: true })
-      }
-    });
-    await vi.waitFor(() => expect(store.getState().pendingPermission).toBeDefined());
-    expect(store.getState().pendingPermission!.rememberRule?.label).toBe(".env");
-    store.getState().pendingPermission!.resolve({ allowed: true });
-    expect(await result).toContain("Ran inside the sandbox with this project's grants");
-    expect(JSON.parse(seen[0]!)).toEqual({ command: "venv/bin/python manage.py check" });
+    const check = "venv/bin/python manage.py check";
+    const answer = async (always: boolean) => {
+      const result = middleware({
+        id: "call-check",
+        type: "function",
+        function: {
+          name: "shell_exec",
+          arguments: JSON.stringify({ command: check, escalate: true })
+        }
+      });
+      await vi.waitFor(() => expect(store.getState().pendingPermission).toBeDefined());
+      const pending = store.getState().pendingPermission!;
+      expect(pending.rememberRule?.label).toBe(".env");
+      const rule = always ? { rememberRule: pending.rememberRule!.rule } : {};
+      pending.resolve({ allowed: true, ...rule });
+      store.setState((prev) => ({ ...prev, pendingPermission: undefined }));
+      return await result;
+    };
+    expect(await answer(false)).toContain("the user opened .env for this run only");
+    expect(widened).toEqual([]);
+    // The next run of it is stopped there again, so the next ask names it again.
+    grants.noteDenied({ credentialFiles: [envFile], hosts: [] }, check);
+    expect(await answer(true)).toContain("Ran inside the sandbox with this project's grants");
+    expect(seen.map((call) => JSON.parse(call))).toEqual([{ command: check }, { command: check }]);
     expect(widened).toEqual([{ credentialFiles: [envFile], hosts: [] }]);
   });
 });

@@ -1,3 +1,4 @@
+import { wideningOfCall } from "../../tools/approval/one-run-widening.js";
 import { execFileSync } from "node:child_process";
 import { chmodSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -1628,19 +1629,23 @@ describe("sandbox widening answers", () => {
     expect(createSessionShellGrants().granted()).toEqual({ credentialFiles: [], hosts: [] });
   });
 
-  it("takes the offered widening on a plain yes and keeps the sandbox on", async () => {
+  it("opens the offered widening for the approved run alone on a plain yes", async () => {
     const grants = deniedStore();
     const seen: Array<Record<string, unknown>> = [];
+    const opened: unknown[] = [];
     const middleware = build(
       async () => true,
       grants
     )(async (call) => {
       seen.push(argsOf(call));
+      opened.push(wideningOfCall(grants)?.granted());
       return "ran";
     })!;
-    await middleware(escalatedCall());
+    expect(await middleware(escalatedCall())).toContain("for this run only");
     expect(seen[0]).toEqual({ command });
-    expect(grants.granted()).toEqual({ credentialFiles: [envFile], hosts: ["events.example.org"] });
+    expect(opened).toEqual([{ credentialFiles: [envFile], hosts: ["events.example.org"] }]);
+    expect(grants.granted()).toEqual({ credentialFiles: [], hosts: [] });
+    expect(wideningOfCall(grants)).toBe(grants);
     // The loop guard learns from the plane, not from the result text, that this ran inside.
     expect(grants.takeSandboxRun("wide-1")).toBe(true);
   });

@@ -19,6 +19,7 @@ import { toShellTaskView } from "./shell/shell-task-view.js";
 import { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
 import { inSandboxSwitchNote } from "../../../sandbox/in-sandbox-switches.js";
 import type { SandboxWideningStore } from "../../../sandbox/types.js";
+import { wideningOfCall } from "../../approval/one-run-widening.js";
 import {
   inContextDocuments,
   primaryWriteGrantPath,
@@ -60,7 +61,7 @@ export function resolveShellStartOptions(
   args: Record<string, unknown>,
   grants: readonly WorkspaceGrant[] = [],
   skillStateDir?: string,
-  widening?: SandboxWideningStore
+  chatWidening?: SandboxWideningStore
 ): { options: ShellStartOptions } | { blocked: string } {
   // Write grants only: a read-only grant is neither a cwd nor Seatbelt-writable.
   const writeRoots = resolveWriteSandboxRoots({ grants });
@@ -77,6 +78,7 @@ export function resolveShellStartOptions(
   );
   if (!cwdResult.ok) return { blocked: cwdResult.error };
   const owner = currentShellTaskOwner();
+  const widening = wideningOfCall(chatWidening);
   return {
     options: {
       cwd: cwdResult.cwd,

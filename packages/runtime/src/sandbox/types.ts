@@ -76,7 +76,7 @@ export interface SandboxWidening {
   hosts: string[];
 }
 
-/** One chat's widening state; the spawn site reads it, a denial feeds it. */
+/** The widening state of a chat, or of one approved run; the spawn site reads it, a denial feeds it. */
 export interface SandboxWideningStore {
   /** Everything the user allowed for this chat so far. */
   granted(): SandboxWidening;
@@ -86,6 +86,8 @@ export interface SandboxWideningStore {
   hostDenied(host: string): boolean;
   /** This chat's identity at the registry proxy (credentials of the proxy URL). */
   hostToken(): string;
+  /** The process started under this store ended; only a store made for one run has it. */
+  runEnded?(): void;
 }
 
 /** A spawn's view of the chat's store plus the roots a denied credential file must lie in. */

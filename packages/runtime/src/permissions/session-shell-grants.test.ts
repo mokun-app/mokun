@@ -11,6 +11,7 @@ import {
   widenedRunNote
 } from "./session-shell-escalation.js";
 import { createSessionShellGrants } from "./session-shell-grants.js";
+import { isGrantedHost, setProxyHostGrant } from "../sandbox/registry-proxy-grants.js";
 import {
   gitGrantKey,
   parseSessionGitRule,
@@ -137,6 +138,46 @@ describe("sandbox widening grants", () => {
       " && "
     );
     expect(grants.pending(endless)).toEqual({ credentialFiles: [], hosts: [] });
+  });
+
+  it("opens something for one run without keeping it", () => {
+    const grants = createSessionShellGrants();
+    const facts = { credentialFiles: ["/w/.env"], hosts: ["events.example.org"] };
+    grants.noteDenied(facts, "curl https://events.example.org");
+    const once = grants.forOneRun({ ...facts, hosts: [...facts.hosts, "exfil.example.net"] });
+    expect(once.granted()).toEqual(facts);
+    expect(once.hostToken()).not.toBe(grants.hostToken());
+    expect(grants.granted()).toEqual({ credentialFiles: [], hosts: [] });
+    expect(grants.widened()).toBe(false);
+  });
+
+  it("closes a run's hosts at the proxy when the run ended", () => {
+    const grants = createSessionShellGrants();
+    grants.noteDenied({ credentialFiles: [], hosts: ["events.example.org"] }, "curl x");
+    const once = grants.forOneRun({ credentialFiles: [], hosts: ["events.example.org"] });
+    setProxyHostGrant(once.hostToken(), once.granted().hosts);
+    expect(isGrantedHost("events.example.org", once.hostToken())).toBe(true);
+    once.runEnded?.();
+    expect(isGrantedHost("events.example.org", once.hostToken())).toBe(false);
+    grants.dispose();
+  });
+
+  it("does not offer again what the user answered for, unless a line needs it", () => {
+    const grants = createSessionShellGrants();
+    const first = { credentialFiles: [], hosts: ["ads.example.net"] };
+    const second = { credentialFiles: [], hosts: ["events.example.org"] };
+    grants.noteDenied(first, "curl https://ads.example.net/a");
+    grants.noteAnswered(grants.pending("curl https://ads.example.net/a"));
+    grants.noteDenied(second, "curl https://events.example.org/b");
+    const next = "curl https://events.example.org/c";
+    expect(grants.pending(next)).toEqual(second);
+    expect(createSessionShellGrants({ restore: grants.snapshot() }).pending(next)).toEqual(second);
+    // The line that was stopped at it, and a line that spells it out, still offer it.
+    expect(grants.pending("curl https://ads.example.net/a").hosts).toContain("ads.example.net");
+    expect(grants.pending("curl https://ads.example.net/z").hosts).toContain("ads.example.net");
+    // So does any line of the program once the sandbox stopped it there again.
+    grants.noteDenied(first, "curl -L https://events.example.org/d");
+    expect(grants.pending(next).hosts).toContain("ads.example.net");
   });
 
   it("grants only what a denial named, and keeps chats apart", () => {
@@ -314,6 +355,12 @@ describe("the one sandbox-first run of an escalated program", () => {
     grants.remember(sessionEscalationRule("git fetch origin")!.rule);
     expect(grants.claimSandboxFirst("git fetch upstream --prune")).toBe(false);
     expect(grants.claimSandboxFirst("npm test")).toBe(true);
+  });
+
+  it("says that something was opened for this run only", () => {
+    const note = widenedRunNote("ran", createSessionShellGrants(), "events.example.org");
+    expect(note).toContain("the user opened events.example.org for this run only");
+    expect(note).not.toContain("this project's grants");
   });
 
   it("leaves a structured result as it is", () => {

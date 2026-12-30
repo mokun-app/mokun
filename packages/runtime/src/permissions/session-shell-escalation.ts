@@ -161,12 +161,20 @@ export function chatShellSandboxFacts(
 
 /**
  * The result with the line that tells the model its escalated command ran
- * inside the sandbox: under the chat's widening, so it stops escalating, or as
+ * inside the sandbox: under the chat's widening, so it stops escalating; with
+ * something opened for this run alone, so it does not count on it later; or as
  * the one first run there, so it knows what a retry with `escalate` means.
  */
-export function widenedRunNote(result: string, grants: SessionShellGrants): string {
+export function widenedRunNote(
+  result: string,
+  grants: SessionShellGrants,
+  openedOnce?: string
+): string {
   // A structured result (a command still running in the background) stays parseable.
   if (result.trimStart().startsWith("{")) return result;
+  if (openedOnce !== undefined) {
+    return `${result}\nRan inside the sandbox; the user opened ${openedOnce} for this run only. Another command that needs it: send it with escalate=true and the user is asked again.`;
+  }
   if (!grants.widened()) {
     return `${result}\nRan inside the sandbox first: it had not stopped this program in this chat. If this result shows a denial or is missing what only the host has (credentials, sign-ins, other folders, the network), send the command again with escalate=true; the user is asked then.`;
   }

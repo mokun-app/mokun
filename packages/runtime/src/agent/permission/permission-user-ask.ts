@@ -2,7 +2,6 @@
 // settings allow rule cannot skip.
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import {
-  type PermissionRememberRule,
   type PermissionAskHostContext,
   resolvePermissionAskPreflight
 } from "./permission-ask-policy.js";
@@ -31,6 +30,7 @@ import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
+import type { SandboxWideningStore } from "../../sandbox/types.js";
 
 /** Moves the turn to awaiting_permission while a dialog is open, and back when it closes. */
 export function suspensionLifecycle(
@@ -58,14 +58,10 @@ export type PermissionDecisionSink = (event: {
   reason: string;
 }) => void;
 
-/**
- * The sandbox widening an escalate ask offered. A plain yes takes it: it opens
- * only what an earlier denial named and keeps the sandbox on, which is narrower
- * than leaving the sandbox, and the user answers once per project instead of
- * per command.
- */
-function offeredWidening(offer: PermissionRememberRule | undefined): string | undefined {
-  return offer && parseWideningRule(offer.rule) ? offer.rule : undefined;
+/** What an approved escalate ask opened inside the sandbox, instead of leaving it. */
+export interface OpenedSandbox {
+  /** Set for a plain yes: the store the approved call alone runs under. */
+  once?: { store: SandboxWideningStore; label: string };
 }
 
 /** The rejection the model reads after the user declined the dialog. */
@@ -91,7 +87,11 @@ function declinedRejection(
   return formatPermissionRejection(code);
 }
 
-/** Keeps what an approving answer asked to remember; true when it widens this run's sandbox. */
+/**
+ * Keeps what an approving answer asked to remember. An ask that offered a
+ * widening keeps the sandbox on for either yes: the remembered one opens it for
+ * the project, a plain one for this call.
+ */
 function rememberApprovedAnswer(
   decision: Extract<PermissionResolution, { allowed: true }>,
   prompt: PermissionAskPrompt,
@@ -103,7 +103,7 @@ function rememberApprovedAnswer(
       ((event: { pathPrefix: string; tool: string; access: "read" | "write" }) => void) | undefined;
     onRememberRule: ((event: { rule: string; tool: string }) => void) | undefined;
   }
-): boolean {
+): OpenedSandbox | undefined {
   const { tool, access, sessionGrants, onRememberPath, onRememberRule } = remember;
   if (decision.rememberPathPrefix) {
     onRememberPath?.({
@@ -112,13 +112,30 @@ function rememberApprovedAnswer(
       access
     });
   }
-  const rememberRule = decision.rememberRule ?? offeredWidening(prompt.rememberRule);
+  const { rememberRule } = decision;
   if (rememberRule && !sessionGrants.remember(rememberRule)) {
     onRememberRule?.({ rule: rememberRule, tool });
   }
-  const widened = !!rememberRule && parseWideningRule(rememberRule) !== undefined;
   for (const rule of prompt.chatSiteRules ?? []) sessionGrants.browserSites.add(rule);
-  return widened;
+  if (rememberRule) return parseWideningRule(rememberRule) ? {} : undefined;
+  const offer = prompt.rememberRule;
+  const widening = offer && parseWideningRule(offer.rule);
+  return widening
+    ? { once: { store: sessionGrants.forOneRun(widening), label: offer.label } }
+    : undefined;
+}
+
+/** The change the dialog shows; a flagged call shows no content. */
+function shownDiff(
+  prompt: PermissionAskPrompt,
+  calls: ProviderToolCall[],
+  deps: AssessmentDeps,
+  workspaceRoot: string | undefined
+): ReturnType<typeof askDiff> | undefined {
+  const name = calls[0]?.function.name ?? "";
+  return !prompt.safetyWarning && hasChangePreview(name)
+    ? askDiff(calls, deps, workspaceRoot)
+    : undefined;
 }
 
 /**
@@ -135,7 +152,7 @@ export async function askUserBeforeRun(input: {
   onRememberPath:
     ((event: { pathPrefix: string; tool: string; access: "read" | "write" }) => void) | undefined;
   onRememberRule: ((event: { rule: string; tool: string }) => void) | undefined;
-}): Promise<{ rejection?: string; widened?: boolean }> {
+}): Promise<{ rejection?: string; opened?: OpenedSandbox | undefined }> {
   const { a, deps, controller, plan, onDecision, onSuspension, onRememberPath, onRememberRule } =
     input;
   const { toolCall, boundary, owedAsk, subjectAccess } = a;
@@ -143,7 +160,7 @@ export async function askUserBeforeRun(input: {
   const toolName = toolCall.function.name;
   const prepared = prepareAsk(deps, a);
   const { reasonPhrase, reason, rememberablePathPrefix, forcedDialog, preflight } = prepared;
-  let widened = false;
+  let opened: OpenedSandbox | undefined;
   if (preflight.kind === "allow") {
     onDecision?.({ toolCall, decision: "allow", reason: "permission-preflight-allow" });
   } else if (preflight.kind === "deny") {
@@ -156,11 +173,9 @@ export async function askUserBeforeRun(input: {
     const ask = async (group?: readonly ModeAskMember[]) => {
       const grouped = group && groupedAsk(preflight.prompt, group);
       const calls = grouped?.batch && group ? group.map((member) => member.call) : [toolCall];
-      // A flagged call shows no content; other tools keep the ask synchronous.
-      const diff =
-        !preflight.prompt.safetyWarning && hasChangePreview(toolName)
-          ? await askDiff(calls, deps, a.workspaceRoot)
-          : undefined;
+      // Awaited only where there is one: other tools keep the ask synchronous.
+      const shown = shownDiff(preflight.prompt, calls, deps, a.workspaceRoot);
+      const diff = shown && (await shown);
       return controller.ask(toolCall, reason, lifecycle, {
         ...(rememberablePathPrefix ? { rememberablePathPrefix } : {}),
         ...(rememberablePathPrefix && subjectAccess === "read"
@@ -190,11 +205,13 @@ export async function askUserBeforeRun(input: {
     } finally {
       lifecycle.resume();
     }
+    const widening = parseWideningRule(preflight.prompt.rememberRule?.rule ?? "");
+    if (widening) sessionGrants.noteAnswered(widening);
     if (!decision.allowed) {
       onDecision?.({ toolCall, decision: "deny", reason: decision.code });
       return { rejection: declinedRejection(decision.code, preflight, boundary, owedAsk) };
     }
-    widened = rememberApprovedAnswer(decision, preflight.prompt, {
+    opened = rememberApprovedAnswer(decision, preflight.prompt, {
       tool: toolName,
       access: subjectAccess,
       sessionGrants,
@@ -203,7 +220,7 @@ export async function askUserBeforeRun(input: {
     });
     onDecision?.({ toolCall, decision: "allow", reason: "user-approved" });
   }
-  return { widened };
+  return { opened };
 }
 
 /**

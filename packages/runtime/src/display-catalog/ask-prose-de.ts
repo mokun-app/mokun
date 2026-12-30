@@ -57,8 +57,6 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.permission.private_network":
     "auf ein Gerät in deinem lokalen Netzwerk zugreifen ({hosts}): {detail}",
   "ask.permission.leave_sandbox": "OS-Sandbox verlassen: {detail}",
-  "ask.permission.sandbox_widening_grant":
-    "Ein früherer Lauf dieses Programms ist gescheitert, weil die Sandbox {what} blockiert. Mit „Erlauben“ wird nur {what} für dieses Projekt geöffnet – auch in späteren Chats; die Sandbox bleibt aktiv.",
   "ask.permission.shell_file_access":
     "Dateizugriff per Shell – üblicherweise übernehmen das workspace_read / workspace_search: {detail}",
   "ask.permission.untrusted_destination":
@@ -342,6 +340,8 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.always_path": "Alles in {folder}",
   "ask.card.always_chat": "{label}: nur in diesem Chat",
   "ask.card.always_on": "Immer auf {label}",
+  "ask.card.always_widening": "Immer in diesem Projekt: {label}",
+  "ask.card.always_widening_general": "Immer in allgemeinen Chats: {label}",
   "ask.card.always_prefix": "Befehle, die mit {first} beginnen",
   "ask.card.always_prefix_more": "Befehle, die mit {first} beginnen, und {count} weitere",
   "ask.card.always_program": "Alle Befehle mit {programs}",
@@ -352,6 +352,9 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.help_chat":
     "{label} nur in diesem Chat erlauben. Die Freigabe wird nicht gespeichert und endet mit diesem Chat.",
   "ask.card.help_on": "Auf {label} immer erlauben",
+  "ask.card.help_widening":
+    "Weitere Befehle erreichen {label} ohne Nachfrage, auch in späteren Chats. Lässt sich unter Einstellungen › Shell & Sicherheit wieder entfernen.",
+  "ask.card.widening_why": "Öffnet nur {what}; die Sandbox bleibt an",
   "ask.card.help_browser":
     "Solche Browser-Aktionen auf {label} immer erlauben. Lässt sich unter Einstellungen › Shell & Sicherheit wieder entfernen.",
   "ask.card.help_browser_control":

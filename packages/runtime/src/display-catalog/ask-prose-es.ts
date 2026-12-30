@@ -56,8 +56,6 @@ export const ASK_PROSE_ES: AskProseTable = {
     "«Permitir» se aplica a {hosts} durante el resto de este chat.",
   "ask.permission.private_network": "acceder a un dispositivo de tu red local ({hosts}): {detail}",
   "ask.permission.leave_sandbox": "salir de la sandbox del sistema: {detail}",
-  "ask.permission.sandbox_widening_grant":
-    "Una ejecución anterior de este programa falló porque la sandbox mantiene bloqueado {what}. Permitirlo solo abre {what} para este proyecto, incluso en chats posteriores, mientras la sandbox sigue activa.",
   "ask.permission.shell_file_access":
     "acceso a archivos por shell (workspace_read y workspace_search son las herramientas habituales): {detail}",
   "ask.permission.untrusted_destination":
@@ -338,6 +336,8 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.always_path": "Todo lo que esté dentro de {folder}",
   "ask.card.always_chat": "{label}: solo en este chat",
   "ask.card.always_on": "Siempre en {label}",
+  "ask.card.always_widening": "Siempre en este proyecto: {label}",
+  "ask.card.always_widening_general": "Siempre en los chats generales: {label}",
   "ask.card.always_prefix": "Comandos que empiezan con {first}",
   "ask.card.always_prefix_more": "Comandos que empiezan con {first} y {count} más",
   "ask.card.always_program": "Todos los comandos con {programs}",
@@ -348,6 +348,9 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.help_chat":
     "Permitir {label} solo en este chat. No se guarda nada; termina con el chat.",
   "ask.card.help_on": "Permitir siempre en {label}",
+  "ask.card.help_widening":
+    "Los próximos comandos acceden a {label} sin preguntar, también en chats posteriores. Puedes quitar esta regla en Ajustes › Shell y seguridad.",
+  "ask.card.widening_why": "Solo abre {what}; la sandbox sigue activa",
   "ask.card.help_browser":
     "Permitir siempre acciones del navegador como esta en {label}. Puedes quitar esta regla en Ajustes › Shell y seguridad.",
   "ask.card.help_browser_control":

@@ -60,8 +60,6 @@ export const ASK_PROSE_EN = {
   "ask.permission.browser_chat_grant": "“Allow” covers {hosts} for the rest of this chat.",
   "ask.permission.private_network": "reach a device on your local network ({hosts}): {detail}",
   "ask.permission.leave_sandbox": "leave OS sandbox: {detail}",
-  "ask.permission.sandbox_widening_grant":
-    "An earlier run of this program failed because the sandbox keeps {what} closed. Allowing it opens only {what} for this project, in later chats too, and keeps the sandbox on.",
   "ask.permission.shell_file_access":
     "shell file access — workspace_read / workspace_search are the usual tools: {detail}",
   "ask.permission.untrusted_destination":
@@ -326,6 +324,8 @@ export const ASK_PROSE_EN = {
   "ask.card.always_path": "Anything inside {folder}",
   "ask.card.always_chat": "{label}: for this chat only",
   "ask.card.always_on": "Always on {label}",
+  "ask.card.always_widening": "Always in this project: {label}",
+  "ask.card.always_widening_general": "Always in general chats: {label}",
   "ask.card.always_prefix": "Commands starting with {first}",
   "ask.card.always_prefix_more": "Commands starting with {first} and {count} more",
   "ask.card.always_program": "All commands with {programs}",
@@ -336,6 +336,9 @@ export const ASK_PROSE_EN = {
   "ask.card.help_chat":
     "Allow {label} for this chat only. Nothing is saved; it ends with the chat.",
   "ask.card.help_on": "Always allow this on {label}",
+  "ask.card.help_widening":
+    "Later commands reach {label} without a question, in later chats too. Remove it in Settings › Shell & security.",
+  "ask.card.widening_why": "Opens only {what}; the sandbox stays on",
   "ask.card.help_browser":
     "Always allow browser actions like this on {label}. Remove it in Settings › Shell & security.",
   "ask.card.help_browser_control":

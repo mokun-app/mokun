@@ -544,17 +544,14 @@ describe("resolvePermissionAskPreflight", () => {
       if (widened.kind === "ask") {
         expect(widened.prompt.rememberRule?.label).toBe(".env");
         expect(widened.prompt.rememberRule?.rule.startsWith("project-sandbox:")).toBe(true);
-        // The dialog says what each answer opens: the file for the project, or the sandbox once.
-        expect(widened.prompt.displayReason).toContain("leave OS sandbox");
-        expect(widened.prompt.displayReason).toContain(
-          "Allowing it opens only .env for this project"
-        );
+        // Neither answer leaves the sandbox, so the dialog does not say so.
+        expect(widened.prompt.displayReason).not.toContain("leave OS sandbox");
       }
       const other = escalate("git push origin main", { pendingSandboxWidening: pending });
       expect(other.kind).toBe("ask");
       if (other.kind === "ask") {
         expect(other.prompt.rememberRule?.label).not.toBe(".env");
-        expect(other.prompt.displayReason).not.toContain("keeps the sandbox on");
+        expect(other.prompt.displayReason).toContain("leave OS sandbox");
       }
     });
 

@@ -57,8 +57,6 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.private_network":
     "accéder à un appareil de votre réseau local ({hosts})\u00a0: {detail}",
   "ask.permission.leave_sandbox": "quitter le bac à sable du système\u00a0: {detail}",
-  "ask.permission.sandbox_widening_grant":
-    "Une exécution précédente de ce programme a échoué, car le bac à sable maintient l’accès à {what} fermé. L’autoriser ouvre uniquement {what} pour ce projet, y compris dans les chats suivants, tout en laissant le bac à sable actif.",
   "ask.permission.shell_file_access":
     "accès aux fichiers via le shell (workspace_read et workspace_search sont les outils habituels)\u00a0: {detail}",
   "ask.permission.untrusted_destination":
@@ -353,6 +351,8 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.card.always_path": "Tout ce qui se trouve dans {folder}",
   "ask.card.always_chat": "{label}\u00a0: dans ce chat uniquement",
   "ask.card.always_on": "Toujours sur {label}",
+  "ask.card.always_widening": "Toujours dans ce projet\u00a0: {label}",
+  "ask.card.always_widening_general": "Toujours dans les chats généraux\u00a0: {label}",
   "ask.card.always_prefix": "Commandes commençant par {first}",
   "ask.card.always_prefix_more": "Commandes commençant par {first} et {count} autres",
   "ask.card.always_program": "Toutes les commandes avec {programs}",
@@ -363,6 +363,9 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.card.help_chat":
     "Autoriser {label} dans ce chat uniquement. Rien n’est enregistré\u202f; cela prend fin avec le chat.",
   "ask.card.help_on": "Toujours autoriser sur {label}",
+  "ask.card.help_widening":
+    "Les prochaines commandes accèdent à {label} sans demander, y compris dans les chats suivants. Pour la retirer\u00a0: Réglages › Shell et sécurité.",
+  "ask.card.widening_why": "Ouvre uniquement {what}\u00a0; le bac à sable reste actif",
   "ask.card.help_browser":
     "Toujours autoriser ce type d’action du navigateur sur {label}. Pour la retirer\u00a0: Réglages › Shell et sécurité.",
   "ask.card.help_browser_control":

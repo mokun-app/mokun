@@ -57,8 +57,6 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.private_network":
     "ローカルネットワーク上のデバイス（{hosts}）にアクセス：{detail}",
   "ask.permission.leave_sandbox": "OS サンドボックスの外で実行：{detail}",
-  "ask.permission.sandbox_widening_grant":
-    "前回の実行は、サンドボックスで {what} へのアクセスが制限されていたため失敗しました。許可すると、このプロジェクト（以降のチャットを含む）で {what} のみが開放され、サンドボックス自体は有効なまま維持されます。",
   "ask.permission.shell_file_access":
     "シェル経由のファイルアクセス（通常は workspace_read / workspace_search を使います）：{detail}",
   "ask.permission.untrusted_destination":
@@ -333,6 +331,8 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.always_path": "{folder} 内のすべて",
   "ask.card.always_chat": "{label}：このチャットのみ",
   "ask.card.always_on": "{label} で常に許可",
+  "ask.card.always_widening": "このプロジェクトで常に許可：{label}",
+  "ask.card.always_widening_general": "一般チャットで常に許可：{label}",
   "ask.card.always_prefix": "{first} で始まるコマンド",
   "ask.card.always_prefix_more": "{first} で始まるコマンドとその他 {count} 件",
   "ask.card.always_program": "{programs} を使うすべてのコマンド",
@@ -343,6 +343,9 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.help_chat":
     "このチャットでのみ {label} を許可します。設定は保存されず、チャット終了とともに無効になります。",
   "ask.card.help_on": "{label} で常に許可",
+  "ask.card.help_widening":
+    "以降のコマンドは、今後のチャットも含めて、確認なしで {label} にアクセスできます。「設定 › シェルとセキュリティ」から削除できます。",
+  "ask.card.widening_why": "{what} だけを開放（サンドボックスは有効のまま）",
   "ask.card.help_browser":
     "{label} での同種のブラウザ操作を常に許可します。「設定 › シェルとセキュリティ」から削除できます。",
   "ask.card.help_browser_control":

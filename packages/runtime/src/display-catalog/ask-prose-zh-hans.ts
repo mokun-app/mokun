@@ -51,8 +51,6 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.permission.browser_chat_grant": "选择“允许”后，本次聊天内不再就 {hosts} 重复询问。",
   "ask.permission.private_network": "访问本地网络中的设备（{hosts}）：{detail}",
   "ask.permission.leave_sandbox": "脱离系统沙盒运行：{detail}",
-  "ask.permission.sandbox_widening_grant":
-    "该程序此前因沙盒限制访问 {what} 而运行失败。允许后，仅会为此项目开放 {what}（后续聊天同样适用），沙盒仍保持开启。",
   "ask.permission.shell_file_access":
     "通过 Shell 访问文件（通常建议使用 workspace_read / workspace_search）：{detail}",
   "ask.permission.untrusted_destination":
@@ -308,6 +306,8 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.always_path": "{folder} 中的所有内容",
   "ask.card.always_chat": "{label}：仅限此次聊天",
   "ask.card.always_on": "在 {label} 上始终允许",
+  "ask.card.always_widening": "在此项目中始终允许：{label}",
+  "ask.card.always_widening_general": "在通用聊天中始终允许：{label}",
   "ask.card.always_prefix": "以 {first} 开头的命令",
   "ask.card.always_prefix_more": "以 {first} 开头的命令及另外 {count} 项",
   "ask.card.always_program": "所有使用 {programs} 的命令",
@@ -317,6 +317,9 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.help_path_read": "始终允许在 {folder} 中读取",
   "ask.card.help_chat": "仅在本次聊天中允许 {label}，不保存规则，聊天结束即失效。",
   "ask.card.help_on": "在 {label} 上始终允许",
+  "ask.card.help_widening":
+    "之后的命令可直接访问 {label}，不再询问，后续聊天同样适用。可在“设置 › Shell 与安全”中移除。",
+  "ask.card.widening_why": "仅开放 {what}，沙盒保持开启",
   "ask.card.help_browser":
     "始终允许在 {label} 上执行此类浏览器操作。可在“设置 › Shell 与安全”中移除。",
   "ask.card.help_browser_control":

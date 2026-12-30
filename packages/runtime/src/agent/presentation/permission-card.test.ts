@@ -4,7 +4,7 @@ import type { AgentState } from "../../contracts/agent-state.js";
 import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
 import { permissionCardPhrases, renderPermissionCard } from "./permission-card.js";
 import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
-import { sessionMcpRule } from "../../permissions/session-shell-rules.js";
+import { sessionMcpRule, wideningRule } from "../../permissions/session-shell-rules.js";
 
 type Ask = NonNullable<AgentState["pendingPermission"]>;
 
@@ -15,6 +15,23 @@ function ask(overrides: Partial<Ask>): Ask {
 function card(overrides: Partial<Ask>, locale?: "de" | "ja") {
   return renderPermissionCard(permissionCardPhrases(ask(overrides)), locale);
 }
+
+describe("a command the sandbox was opened for", () => {
+  const rememberRule = wideningRule({ credentialFiles: [], hosts: ["events.example.org"] })!;
+  const command = "curl https://events.example.org";
+
+  it("says what either yes opens, and how far the remembered one reaches", () => {
+    const view = card({ command, reason: command, rememberRule });
+    expect(view.subtitle).toBe("Opens only events.example.org; the sandbox stays on");
+    expect(view.alwaysLabel).toBe("Always in this project: events.example.org");
+    expect(view.alwaysOptions).toMatchObject([{ kind: "rule", label: view.alwaysLabel }]);
+  });
+
+  it("names the general chats where the chat has no project", () => {
+    const view = card({ command, reason: command, rememberRule, generalChats: true });
+    expect(view.alwaysLabel).toBe("Always in general chats: events.example.org");
+  });
+});
 
 describe("permission card title, tool label and preview", () => {
   it("reads a shell command and offers its prefixes for this project, then for all", () => {

@@ -20,6 +20,7 @@ import type {
   PermissionField,
   PermissionPresentation
 } from "../../contracts/permission-presentation.js";
+import { parseWideningRule } from "../../permissions/session-shell-rules.js";
 
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
 
@@ -70,13 +71,18 @@ function titlePhrase(ask: PendingAsk): DisplayPhrase {
  * What the tool is about to do, from the rail's running title (a done form
  * would claim success before the answer) — only where the preview shows a
  * command. Without one the preview is the tool's own description of the
- * action, and a second line would say it again.
+ * action, and a second line would say it again. A command that may open the
+ * sandbox says what either yes opens.
  */
 function toolLabelPhrase(ask: PendingAsk): DisplayPhrase | undefined {
   if (isMcpTool(ask.toolName)) return textPhrase(resolveMcpRailTitle(ask.toolName));
   if (ask.rememberPathPrefix) return textPhrase(ask.rememberPathPrefix);
   if (isShellTaskInput(ask.toolName)) return phrase("ask.card.shell_stdin");
   if (ask.toolName === "browser") return phrase("ask.card.browser");
+  const { rememberRule } = ask;
+  if (rememberRule && parseWideningRule(rememberRule.rule)) {
+    return phrase("ask.card.widening_why", { what: rememberRule.label });
+  }
   if (isCommandTool(ask.toolName) || !ask.command?.trim()) return undefined;
   const running = TOOL_RAIL_TITLES[ask.toolName.toLowerCase()]?.running;
   return running ? { key: running } : undefined;
@@ -108,6 +114,15 @@ function ruleOption(ask: PendingAsk, rule: { rule: string; label: string }) {
     return {
       label: phrase("ask.card.always_chat", { label }),
       help: phrase("ask.card.help_chat", { label })
+    };
+  }
+  if (parseWideningRule(rule.rule)) {
+    const general = ask.generalChats === true;
+    return {
+      label: phrase(general ? "ask.card.always_widening_general" : "ask.card.always_widening", {
+        label
+      }),
+      help: phrase("ask.card.help_widening", { label })
     };
   }
   const help =

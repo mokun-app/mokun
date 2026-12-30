@@ -199,22 +199,3 @@ export function nonCommandPermissionReasonPhrase(
   }
   return toolCallSubjectPhrase(toolName, args);
 }
-
-/**
- * The lead of an escalate ask. When its chat-scoped answer is a sandbox
- * widening, the dialog says what that answer opens and that the other one
- * leaves the sandbox: the same button would otherwise read as "leave it for
- * the whole chat".
- */
-export function escalationAskPhrase(
-  reason: DisplayPhrase,
-  widening: { label: string } | undefined
-): DisplayPhrase {
-  const lead = phrase("ask.permission.leave_sandbox", { detail: reason });
-  return widening
-    ? joinedPhrase("ask.layout.paragraphs", [
-        lead,
-        phrase("ask.permission.sandbox_widening_grant", { what: widening.label })
-      ])
-    : lead;
-}

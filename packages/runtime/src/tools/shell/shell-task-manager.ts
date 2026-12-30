@@ -82,6 +82,7 @@ export class ShellTaskManager {
     notifyShellOutput(task);
     if (this.settledNotified.has(task.id)) return;
     this.settledNotified.add(task.id);
+    task.widening?.store.runEnded?.();
     observeShellRun(task, this.launchHost.workspaceRoot);
     for (const waiter of this.settleWaiters.get(task.id) ?? []) {
       try {

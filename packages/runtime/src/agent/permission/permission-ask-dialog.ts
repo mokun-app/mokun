@@ -42,7 +42,7 @@ import type { PermissionFieldPhrases } from "../../contracts/permission-presenta
 import { mcpArgumentFields } from "../presentation/mcp-argument-fields.js";
 import { fillMcpToolSentences, type ToolSentences } from "../presentation/mcp-tool-sentences.js";
 import { chatProjectInstructionsLength } from "../../tools/chat-project-instructions.js";
-import { escalationAskPhrase, nonCommandPermissionReasonPhrase } from "./permission-ask-subject.js";
+import { nonCommandPermissionReasonPhrase } from "./permission-ask-subject.js";
 import { isPermanentlyAllowable } from "../../tools/shell/shell-safety-policy.js";
 import type {
   shellSafetyWarningPhrase,
@@ -95,8 +95,10 @@ function askDisplayPhrase(
   }
 ): DisplayPhrase {
   if (ask.escalate) {
-    const widens = ask.rememberRule && parseWideningRule(ask.rememberRule.rule);
-    return escalationAskPhrase(reason, widens ? ask.rememberRule : undefined);
+    // Either yes to a widening keeps the sandbox on; the card says what it opens.
+    return ask.rememberRule && parseWideningRule(ask.rememberRule.rule)
+      ? reason
+      : phrase("ask.permission.leave_sandbox", { detail: reason });
   }
   if (ask.workspaceFileAccess) {
     return phrase("ask.permission.shell_file_access", { detail: reason });
@@ -110,10 +112,7 @@ function askReasonPhraseOf(input: PermissionAskPreflightInput): DisplayPhrase {
   return known && renderBasePhrase(known) === input.askReason ? known : textPhrase(input.askReason);
 }
 
-type AllowOffer = Pick<
-  PermissionAskPrompt,
-  "suggestedPrefixes" | "programPrefixes" | "generalChats"
->;
+type AllowOffer = Pick<PermissionAskPrompt, "suggestedPrefixes" | "programPrefixes">;
 
 const NO_ALLOW_OFFER: AllowOffer = { suggestedPrefixes: [], programPrefixes: [] };
 
@@ -151,8 +150,7 @@ function offeredAllowPrefixes(input: PermissionAskPreflightInput, facts: AskFact
   const widens = programs.some((program) => !suggestedPrefixes.includes(program));
   return {
     suggestedPrefixes,
-    programPrefixes: widens ? programs : [],
-    ...(input.generalChats ? { generalChats: true as const } : {})
+    programPrefixes: widens ? programs : []
   };
 }
 
@@ -282,6 +280,7 @@ export function buildAskVerdict(
       displayReasonPhrase,
       ...(sites?.rules.length ? { chatSiteRules: sites.rules } : {}),
       ...offeredAllowPrefixes(input, facts),
+      ...(input.generalChats ? { generalChats: true as const } : {}),
       safety,
       safetyWarning,
       safetyWarningPhrase,

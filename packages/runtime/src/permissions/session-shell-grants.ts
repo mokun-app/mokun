@@ -11,19 +11,16 @@
  * - a widening: the sandbox stays on and opens by exactly what a denial of
  *   this chat named (a credential file read, a host through the proxy). It can
  *   never name more than a denial did, so a rule cannot widen on its own say.
+ *   A plain yes opens it for the approved run alone (`forOneRun`).
  *   It travels under its own scheme because the host keeps it for the project
  *   (`project-sandbox-grants.ts`) and later chats there start with it.
  */
 
 import { randomBytes } from "node:crypto";
-import { releaseProxyIdentity } from "../sandbox/registry-proxy-grants.js";
+import { releaseProxyIdentity, setProxyHostGrant } from "../sandbox/registry-proxy-grants.js";
 import type { SandboxWidening, SandboxWideningStore } from "../sandbox/types.js";
-import { segmentCommandWord } from "../sandbox/shell/shell-command-segments.js";
-import { parseShell } from "../sandbox/shell/shell-parse.js";
-import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { programsOf, SandboxDenials, type SandboxDenialsState } from "./session-sandbox-denials.js";
 import {
-  isEmptyWidening,
   parseSessionGitRule,
   parseSessionMcpRule,
   parseSessionShellRule,
@@ -31,35 +28,8 @@ import {
   WIDENING_MAX_ENTRIES
 } from "./session-shell-rules.js";
 
-/** Denied commands remembered, newest last. @provenance cap */
-const DENIED_COMMANDS_MAX = 8;
 /** Commands whose last denial epoch is remembered (facts or not). @provenance cap */
 const DENIAL_EPOCHS_MAX = 64;
-
-/**
- * The programs a command line runs: the command word of every command on it,
- * without the tools that only look, move or wait. A model that escalates
- * rarely repeats the denied line word for word (`python manage.py check`
- * becomes `cd … && python manage.py check && python manage.py test …`); what
- * stays the same is the program the sandbox stopped.
- */
-function programsOf(command: string): Set<string> {
-  const programs = new Set<string>();
-  try {
-    for (const unit of parseShell(command).units) {
-      if (unit.kind !== "command") continue;
-      const word = segmentCommandWord(unit.text);
-      if (word && word !== "cd" && word !== "sleep" && !isBlanketSafeCommandBase(word)) {
-        programs.add(word);
-      }
-    }
-  } catch (error) {
-    // The parser gives up on a line of thousands of chained commands: nothing is offered for it.
-    noteSuppressedError("session-shell-grants.programsOf", error, "probe");
-    programs.clear();
-  }
-  return programs;
-}
 
 export interface SessionShellGrants extends SandboxWideningStore {
   /** Keeps the rule's grant when it is a session rule; false for a settings rule. */
@@ -78,6 +48,13 @@ export interface SessionShellGrants extends SandboxWideningStore {
    * the next escalate ask of the command may offer.
    */
   pending(command: string): SandboxWidening;
+  /** The user answered an ask that named these; the next one is not about them. */
+  noteAnswered(widening: SandboxWidening): void;
+  /**
+   * The chat's store with `widening` open on top, for one process: its own
+   * identity at the registry proxy, closed again when that process ends.
+   */
+  forOneRun(widening: SandboxWidening): SandboxWideningStore;
   /** The chat holds at least one sandbox widening. */
   widened(): boolean;
   /**
@@ -113,12 +90,11 @@ export interface SessionShellGrants extends SandboxWideningStore {
  * git answers, the denials its sandbox runs showed, and which programs had
  * their one sandbox-first run. The widening itself lives with the project.
  */
-export interface SessionShellGrantsState {
+export interface SessionShellGrantsState extends SandboxDenialsState {
   granted: string[];
   gitGranted: string[];
   mcpGranted?: string[];
   browserSites?: string[];
-  denied: Array<[string, SandboxWidening]>;
   deniedEpoch: Array<[string, number]>;
   triedFirst: string[];
   widenedRuns: Array<[string, number]>;
@@ -167,7 +143,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   readonly browserSites: Set<string>;
   private readonly wideningFiles: Set<string>;
   private readonly wideningHosts: Set<string>;
-  private readonly denied: Map<string, SandboxWidening>;
+  private readonly denials: SandboxDenials;
   private readonly deniedEpoch: Map<string, number>;
   /** Programs that had their one sandbox-first run in this chat. */
   private readonly triedFirst: Set<string>;
@@ -177,6 +153,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   /** Calls the permission plane ran inside the sandbox instead, until the loop guard read them. */
   private readonly sandboxRuns = new Set<string>();
   private token: string | undefined;
+  private readonly oneRunTokens = new Set<string>();
 
   constructor(private readonly options: SessionShellGrantsOptions) {
     const saved = options.restore;
@@ -190,15 +167,11 @@ class SessionShellGrantsStore implements SessionShellGrants {
     this.wideningHosts = new Set<string>(
       (options.projectWidening?.hosts ?? []).slice(0, WIDENING_MAX_ENTRIES)
     );
-    this.denied = new Map<string, SandboxWidening>(saved?.denied);
+    this.denials = new SandboxDenials(saved);
     this.deniedEpoch = new Map<string, number>(saved?.deniedEpoch);
     this.triedFirst = new Set<string>(saved?.triedFirst);
     this.widenedRuns = new Map<string, number>(saved?.widenedRuns);
     this.epoch = saved?.epoch ?? 0;
-  }
-
-  private namedByDenial(kind: keyof SandboxWidening, entry: string): boolean {
-    return [...this.denied.values()].some((facts) => facts[kind].includes(entry));
   }
 
   private static unionInto(target: Set<string>, entries: readonly string[]): void {
@@ -210,11 +183,11 @@ class SessionShellGrantsStore implements SessionShellGrants {
     // Only what a denial of this chat named; anything else in the rule is ignored.
     SessionShellGrantsStore.unionInto(
       this.wideningFiles,
-      widening.credentialFiles.filter((file) => this.namedByDenial("credentialFiles", file))
+      widening.credentialFiles.filter((file) => this.denials.names("credentialFiles", file))
     );
     SessionShellGrantsStore.unionInto(
       this.wideningHosts,
-      widening.hosts.filter((host) => this.namedByDenial("hosts", host))
+      widening.hosts.filter((host) => this.denials.names("hosts", host))
     );
     if (this.wideningFiles.size + this.wideningHosts.size > before) {
       this.epoch += 1;
@@ -269,31 +242,34 @@ class SessionShellGrantsStore implements SessionShellGrants {
     this.deniedEpoch.set(key, this.epoch);
     while (this.deniedEpoch.size > DENIAL_EPOCHS_MAX)
       this.deniedEpoch.delete(this.deniedEpoch.keys().next().value!);
-    if (isEmptyWidening(facts)) return;
-    const before = this.denied.get(key);
-    this.denied.delete(key);
-    this.denied.set(key, {
-      credentialFiles: [...new Set([...(before?.credentialFiles ?? []), ...facts.credentialFiles])],
-      hosts: [...new Set([...(before?.hosts ?? []), ...facts.hosts])]
-    });
-    while (this.denied.size > DENIED_COMMANDS_MAX)
-      this.denied.delete(this.denied.keys().next().value!);
+    this.denials.note(facts, key);
   };
 
-  hostDenied = (host: string): boolean => this.namedByDenial("hosts", host);
+  hostDenied = (host: string): boolean => this.denials.names("hosts", host);
 
-  pending = (command: string): SandboxWidening => {
-    const asked = command.trim();
-    const programs = programsOf(asked);
-    const named = [...this.denied].filter(
-      ([line]) => line === asked || [...programsOf(line)].some((word) => programs.has(word))
+  pending = (command: string): SandboxWidening => this.denials.pending(command, this.granted());
+  noteAnswered = (widening: SandboxWidening): void => this.denials.noteAnswered(widening);
+
+  forOneRun = (widening: SandboxWidening): SandboxWideningStore => {
+    const token = randomBytes(16).toString("hex");
+    this.oneRunTokens.add(token);
+    const files = widening.credentialFiles.filter((file) =>
+      this.denials.names("credentialFiles", file)
     );
-    const open = (kind: keyof SandboxWidening, allowed: Set<string>): string[] => [
-      ...new Set(named.flatMap(([, facts]) => facts[kind]).filter((entry) => !allowed.has(entry)))
-    ];
+    const hosts = widening.hosts.filter((host) => this.denials.names("hosts", host));
     return {
-      credentialFiles: open("credentialFiles", this.wideningFiles),
-      hosts: open("hosts", this.wideningHosts)
+      granted: () => {
+        const kept = this.granted();
+        return {
+          credentialFiles: [...new Set([...kept.credentialFiles, ...files])],
+          hosts: [...new Set([...kept.hosts, ...hosts])]
+        };
+      },
+      noteDenied: this.noteDenied,
+      hostDenied: this.hostDenied,
+      hostToken: () => token,
+      // The refusals of the run are still read after it ended; only its hosts close.
+      runEnded: () => setProxyHostGrant(token, [])
     };
   };
 
@@ -305,7 +281,8 @@ class SessionShellGrantsStore implements SessionShellGrants {
       return false;
     }
     const widening = { files: this.wideningFiles, hosts: this.wideningHosts };
-    if (deniedBeyondWidening(key, this.deniedEpoch.keys(), this.denied, widening)) return false;
+    if (deniedBeyondWidening(key, this.deniedEpoch.keys(), this.denials.byLine, widening))
+      return false;
     this.widenedRuns.delete(key);
     this.widenedRuns.set(key, this.epoch);
     while (this.widenedRuns.size > DENIAL_EPOCHS_MAX)
@@ -331,7 +308,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
     gitGranted: [...this.gitGranted],
     mcpGranted: [...this.mcpGranted],
     browserSites: [...this.browserSites],
-    denied: [...this.denied].map(([line, facts]) => [line, structuredClone(facts)]),
+    ...this.denials.snapshot(),
     deniedEpoch: [...this.deniedEpoch],
     triedFirst: [...this.triedFirst],
     widenedRuns: [...this.widenedRuns],
@@ -350,6 +327,8 @@ class SessionShellGrantsStore implements SessionShellGrants {
   dispose = (): void => {
     if (this.token) releaseProxyIdentity(this.token);
     this.token = undefined;
+    for (const token of this.oneRunTokens) releaseProxyIdentity(token);
+    this.oneRunTokens.clear();
   };
 }
 

@@ -3,8 +3,7 @@ import {
   createSessionShellGrants,
   type SessionShellGrants
 } from "../../permissions/session-shell-grants.js";
-import { withoutEscalate } from "../../permissions/session-shell-escalation.js";
-import { widenedRunNote } from "../../permissions/session-shell-escalation.js";
+import { widenedRunNote, withoutEscalate } from "../../permissions/session-shell-escalation.js";
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
 import { assessCall, assessedAsks, type AssessmentDeps } from "./permission-call-assessment.js";
 import { currentToolBatch, modeAskMemberOf, type BatchAskPlan } from "./permission-batch-ask.js";
@@ -32,7 +31,12 @@ import { formatPermissionRejection } from "../../permissions/permission-resoluti
 import type { PermissionAskHostContext } from "./permission-ask-policy.js";
 import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
 import type { PermissionController } from "./permission-ask-types.js";
-import { askUserBeforeRun, gateSettingsAllowedShell } from "./permission-user-ask.js";
+import {
+  askUserBeforeRun,
+  gateSettingsAllowedShell,
+  type OpenedSandbox
+} from "./permission-user-ask.js";
+import { withOneRunWidening } from "../../tools/approval/one-run-widening.js";
 
 /**
  * Past the plane, a navigation to a device on the user's network is approved (a
@@ -138,7 +142,7 @@ async function runGatedCall(
   }
   const a = assessment.assessed;
   const { toolCall, evaluation, workspaceRoot, hostContext } = a;
-  let widened = false;
+  let opened: OpenedSandbox | undefined;
   if (assessedAsks(a)) {
     const answer = await askUserBeforeRun({
       a,
@@ -151,7 +155,7 @@ async function runGatedCall(
       onRememberRule
     });
     if (answer.rejection !== undefined) return answer.rejection;
-    widened = answer.widened === true;
+    opened = answer.opened;
   } else if (evaluation.fromSettingsRule && SHELL_WRITE_TOOLS.has(toolCall.function.name)) {
     const rejection = await gateSettingsAllowedShell({
       toolCall,
@@ -170,12 +174,14 @@ async function runGatedCall(
 
   // Proceed to execution.
   const run = admittedRunner(engine, toolCall, a.risk, workspaceRoot, evaluation, next);
-  const sent = widened ? withoutEscalate(madeCall) : a.downgraded;
+  const sent = opened ? withoutEscalate(madeCall) : a.downgraded;
   const judged = sent ?? madeCall;
-  const ran = runPastThePlane(judged, toolCall, hostContext, run, a.owedAsk, workspaceRoot);
+  const ran = withOneRunWidening(opened?.once?.store, () =>
+    runPastThePlane(judged, toolCall, hostContext, run, a.owedAsk, workspaceRoot)
+  );
   if (!sent) return await ran;
   sessionGrants.noteSandboxRun(madeCall.id);
-  return widenedRunNote(await ran, sessionGrants);
+  return widenedRunNote(await ran, sessionGrants, opened?.once?.label);
 }
 
 export function createPermissionMiddleware(

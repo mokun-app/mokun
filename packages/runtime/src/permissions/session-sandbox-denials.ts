@@ -1,0 +1,114 @@
+/**
+ * What the sandbox stopped this chat's commands at, and which of it the user
+ * was already asked about. An escalate ask offers to open exactly that.
+ */
+
+import type { SandboxWidening } from "../sandbox/types.js";
+import { segmentCommandWord } from "../sandbox/shell/shell-command-segments.js";
+import { parseShell } from "../sandbox/shell/shell-parse.js";
+import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { isEmptyWidening } from "./session-shell-rules.js";
+
+/** Denied commands remembered, newest last. @provenance cap */
+const DENIED_COMMANDS_MAX = 8;
+
+/**
+ * The programs a command line runs: the command word of every command on it,
+ * without the tools that only look, move or wait. A model that escalates
+ * rarely repeats the denied line word for word (`python manage.py check`
+ * becomes `cd … && python manage.py check && python manage.py test …`); what
+ * stays the same is the program the sandbox stopped.
+ */
+export function programsOf(command: string): Set<string> {
+  const programs = new Set<string>();
+  try {
+    for (const unit of parseShell(command).units) {
+      if (unit.kind !== "command") continue;
+      const word = segmentCommandWord(unit.text);
+      if (word && word !== "cd" && word !== "sleep" && !isBlanketSafeCommandBase(word)) {
+        programs.add(word);
+      }
+    }
+  } catch (error) {
+    // The parser gives up on a line of thousands of chained commands: nothing is offered for it.
+    noteSuppressedError("session-sandbox-denials.programsOf", error, "probe");
+    programs.clear();
+  }
+  return programs;
+}
+
+export interface SandboxDenialsState {
+  denied: Array<[string, SandboxWidening]>;
+  answered?: string[];
+}
+
+const entriesOf = (widening: SandboxWidening): string[] => [
+  ...widening.credentialFiles,
+  ...widening.hosts
+];
+
+export class SandboxDenials {
+  /** What each stopped line was stopped at. */
+  readonly byLine: Map<string, SandboxWidening>;
+  /** Files and hosts the user answered for and no later denial named again. */
+  private readonly answered: Set<string>;
+
+  constructor(saved?: SandboxDenialsState) {
+    this.byLine = new Map(saved?.denied);
+    this.answered = new Set(saved?.answered);
+  }
+
+  note(facts: SandboxWidening, line: string): void {
+    if (isEmptyWidening(facts)) return;
+    for (const entry of entriesOf(facts)) this.answered.delete(entry);
+    const before = this.byLine.get(line);
+    this.byLine.delete(line);
+    this.byLine.set(line, {
+      credentialFiles: [...new Set([...(before?.credentialFiles ?? []), ...facts.credentialFiles])],
+      hosts: [...new Set([...(before?.hosts ?? []), ...facts.hosts])]
+    });
+    while (this.byLine.size > DENIED_COMMANDS_MAX) {
+      this.byLine.delete(this.byLine.keys().next().value!);
+    }
+  }
+
+  /** The user said yes or no to these: an ask about something else names them no more. */
+  noteAnswered(widening: SandboxWidening): void {
+    for (const entry of entriesOf(widening)) this.answered.add(entry);
+  }
+
+  names(kind: keyof SandboxWidening, entry: string): boolean {
+    return [...this.byLine.values()].some((facts) => facts[kind].includes(entry));
+  }
+
+  /**
+   * What the denials of this line, or of another line with one of its programs,
+   * named and `allowed` does not hold yet. Something the user already answered
+   * for stays out unless this very line was stopped at it or spells it out.
+   */
+  pending(command: string, allowed: SandboxWidening): SandboxWidening {
+    const asked = command.trim();
+    const programs = programsOf(asked);
+    const own = this.byLine.get(asked);
+    const related = [...this.byLine].filter(
+      ([line]) => line === asked || [...programsOf(line)].some((word) => programs.has(word))
+    );
+    const open = (kind: keyof SandboxWidening): string[] => {
+      const wanted = (entry: string): boolean =>
+        !allowed[kind].includes(entry) &&
+        (!this.answered.has(entry) ||
+          own?.[kind].includes(entry) === true ||
+          asked.includes(entry));
+      return [...new Set(related.flatMap(([, facts]) => facts[kind]).filter(wanted))];
+    };
+    return { credentialFiles: open("credentialFiles"), hosts: open("hosts") };
+  }
+
+  snapshot(): SandboxDenialsState {
+    return {
+      denied: [...this.byLine].map(([line, facts]) => [line, structuredClone(facts)]),
+      answered: [...this.answered]
+    };
+  }
+}
