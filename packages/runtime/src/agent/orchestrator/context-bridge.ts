@@ -222,7 +222,9 @@ function assembleBridgeSeed(
     if (line.trim()) criticalFacts.push(line.trim().slice(0, 180));
   }
 
-  for (const err of scan.errors) criticalFacts.push(err);
+  // Newest first: an early error is the likeliest to be fixed by now.
+  const errors = [...scan.errors].reverse();
+  criticalFacts.push(...errors);
 
   for (const words of scan.userWords.reverse()) constraints.add(words);
   // Earlier bridges come after this region's own facts: newer state wins the caps.
@@ -246,7 +248,7 @@ function assembleBridgeSeed(
     nextSteps: uniqueCap(nextSteps, 10),
     criticalFacts: uniqueCap(criticalFacts, 16),
     files: uniqueCap([...scan.files], 40),
-    errors: uniqueCap([...scan.errors], 12),
+    errors: uniqueCap(errors, 12),
     toolReceipts: uniqueCap(scan.toolReceipts, 30),
     envConfigNames
   };

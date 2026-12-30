@@ -401,7 +401,11 @@ describe("HistoryManager compaction", () => {
           requests.push(request);
           yield {
             choices: [
-              { index: 0, delta: { content: "## Goal\n- keep going" }, finish_reason: null }
+              {
+                index: 0,
+                delta: { content: "## Goal\n- keep going\n## Next Steps\n- go on" },
+                finish_reason: null
+              }
             ]
           };
           yield { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };

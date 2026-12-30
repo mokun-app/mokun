@@ -1,3 +1,4 @@
+import { COMPOSER_COMMAND_SENTINEL } from "../commands.js";
 import { OUTSIDE_TASK_STUB } from "../provenance/user-authored-text.js";
 import { describe, expect, it } from "vitest";
 
@@ -21,7 +22,8 @@ describe("context-bridge fidelity", () => {
       {
         role: "tool",
         name: "workspace_read",
-        content: 'Error: ENOENT: no such file or directory, open "packages/runtime/src/foo.ts"'
+        content:
+          'Failed: Error: ENOENT: no such file or directory, open "packages/runtime/src/foo.ts"'
       }
     ]);
     expect(seed.files.some((f) => f.includes("foo.ts"))).toBe(true);
@@ -36,14 +38,15 @@ describe("context-bridge fidelity", () => {
       {
         role: "tool",
         name: "shell_exec",
-        content: "SyntaxError: Unexpected token ']' at index.html:12"
+        content:
+          "Error: command exited with code 1\nSyntaxError: Unexpected token ']' at index.html:12"
       }
     ]);
     expect(seed.errors.some((e) => e.includes("SyntaxError"))).toBe(true);
     expect(formatStructuredContextBridge(seed)).toContain("SyntaxError");
   });
 
-  it("rejects model summaries that drop critical identifiers", () => {
+  it("puts back the identifiers a model summary dropped", () => {
     const seed = extractStructuredBridgeSeed([
       {
         role: "user",
@@ -52,8 +55,103 @@ describe("context-bridge fidelity", () => {
     ]);
     const bad = `## Goal\n- work\n## Constraints & Preferences\n- (none)\n## Progress\n### Done\n- everything\n### In Progress\n- (none)\n### Blocked\n- (none)\n## Key Decisions\n- (none)\n## Next Steps\n- (none)\n## Critical Context\n- (none)\n## Relevant Files\n- (none)`;
     const result = verifyContextBridgeFidelity(bad, seed);
-    expect(result.accepted).toBe(false);
-    expect(result.mergedSummary).toContain("gui-server.ts");
+    expect(result.accepted).toBe(true);
+    expect(result.mergedSummary).toContain("- everything");
+    expect(result.mergedSummary).toContain("packages/host/src/gui-server.ts");
+  });
+
+  it("keeps what only the reply knows, however few files it names", () => {
+    const seed = extractStructuredBridgeSeed(
+      [
+        { role: "user", content: "Plan the retry queue, then build it." },
+        ...Array.from({ length: 24 }, (_, index) => ({
+          role: "assistant" as const,
+          content: "",
+          tool_calls: [
+            {
+              id: `r${index}`,
+              type: "function" as const,
+              function: {
+                name: "workspace_read",
+                arguments: JSON.stringify({ path: `src/module-${index}.ts` })
+              }
+            }
+          ]
+        }))
+      ],
+      { workplanSteps: [{ id: "a", title: "Bound the queue", status: "done" }] }
+    );
+    const reply = [
+      "## Goal",
+      "- Build the retry queue",
+      "## Progress",
+      "### Done",
+      "- (none)",
+      "## Key Decisions",
+      "- The user turned down an unbounded queue: at most 500 entries."
+    ].join("\n");
+    const { accepted, mergedSummary } = verifyContextBridgeFidelity(reply, seed);
+    expect(accepted).toBe(true);
+    expect(mergedSummary).toContain("turned down an unbounded queue: at most 500 entries");
+    expect(mergedSummary).toContain("### Done\n- `a` Bound the queue\n");
+    expect(mergedSummary).not.toContain("- (none)");
+    expect(mergedSummary).toContain("- src/module-0.ts");
+  });
+
+  it("refuses a reply that finishes work the seed knows to be open", () => {
+    const seed = extractStructuredBridgeSeed([{ role: "user", content: "Ship the parser." }], {
+      workplanSteps: [{ id: "a", title: "Write the parser", status: "active" }]
+    });
+    const reply =
+      "## Goal\n- Ship the parser\n### Done\n- Parser written\n### In Progress\n- (none)\n";
+    const { accepted, mergedSummary } = verifyContextBridgeFidelity(reply, seed);
+    expect(accepted).toBe(false);
+    expect(mergedSummary).toContain("### In Progress\n- `a` Write the parser");
+  });
+
+  it("takes files from calls and the user's text, errors from failed results only", () => {
+    const call = (id: string, name: string, args: unknown) => ({
+      role: "assistant" as const,
+      content: "Sent over HTTP/1.1, see a/src/queue.ts; error handling, retries and limits stay.",
+      tool_calls: [
+        { id, type: "function" as const, function: { name, arguments: JSON.stringify(args) } }
+      ]
+    });
+    const seed = extractStructuredBridgeSeed([
+      { role: "user", content: "Look at docs/queue.md first." },
+      call("c1", "workspace_read", { path: "src/queue.ts" }),
+      {
+        role: "tool",
+        tool_call_id: "c1",
+        content: 'import assert from "node:assert/strict";\nthrow new Error("queue is full now");'
+      },
+      call("c2", "shell_exec", { command: "npm test" }),
+      {
+        role: "tool",
+        tool_call_id: "c2",
+        content: "Error: command exited with code 1\nTypeError: size is not a function"
+      }
+    ]);
+    expect(seed.files).toEqual(["docs/queue.md", "src/queue.ts"]);
+    expect(seed.errors.join("\n")).toContain("TypeError: size is not a function");
+    expect(seed.errors.join("\n")).not.toMatch(/handling|assert|queue is full/);
+  });
+
+  it("carries the file list of an earlier bridge and leaves command blocks out of the user's words", () => {
+    const seed = extractStructuredBridgeSeed([
+      {
+        role: "system",
+        content:
+          "## INTERMEDIATE CONTEXT BRIDGE\n## Goal\n- ship\n## Relevant Files\n- src/old/queue.ts: read earlier"
+      },
+      {
+        role: "user",
+        content: `${COMPOSER_COMMAND_SENTINEL}\nCommand: /commit (Commit)\n[/MOKUN COMPOSER COMMAND]`
+      },
+      { role: "user", content: "Commit only the parser." }
+    ]);
+    expect(seed.files).toContain("src/old/queue.ts");
+    expect(seed.constraints).toEqual(["Commit only the parser."]);
   });
 });
 
@@ -479,7 +577,7 @@ describe("context-bridge config key names (compaction env-facts)", () => {
       "- (none)"
     ].join("\n");
     const verdict = verifyContextBridgeFidelity(shaped, seed);
-    expect(verdict.accepted).toBe(false);
+    expect(verdict.accepted).toBe(true);
     expect(verdict.mergedSummary).toContain("Config keys in play:");
   });
 

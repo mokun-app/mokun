@@ -16,49 +16,81 @@ import {
   BRIDGE_SECTION_HEADINGS,
   BRIDGE_UNKNOWN_MARKER,
   FIDELITY_ANCHORS_SECTION,
+  RELEVANT_FILES_SECTION,
+  TOOL_RECEIPTS_SECTION,
   USER_WORDS_SECTION
 } from "../../contracts/context-bridge-sections.js";
 
+interface SeedSection {
+  title: string;
+  level: "##" | "###";
+  items: string[];
+}
+
+/** The seed under the headings of the bridge document, in its order. */
+function seedSections(seed: StructuredBridgeSeed): SeedSection[] {
+  const keys = seed.envConfigNames.length > 0 ? [renderConfigKeysBullet(seed.envConfigNames)] : [];
+  return [
+    { level: "##", title: "Goal", items: seed.goals },
+    { level: "##", title: "Constraints & Preferences", items: seed.constraints },
+    { level: "##", title: "Progress", items: [] },
+    { level: "###", title: "Done", items: seed.done },
+    { level: "###", title: "In Progress", items: seed.inProgress },
+    { level: "###", title: "Blocked", items: seed.blocked },
+    { level: "##", title: "Key Decisions", items: seed.decisions },
+    { level: "##", title: "Next Steps", items: seed.nextSteps },
+    { level: "##", title: "Critical Context", items: [...seed.criticalFacts, ...keys] },
+    {
+      level: "##",
+      title: RELEVANT_FILES_SECTION,
+      items: seed.files.map((file) => `${file}: referenced in compacted region`)
+    },
+    { level: "##", title: TOOL_RECEIPTS_SECTION, items: seed.toolReceipts }
+  ];
+}
+
 /** Markdown bridge built without an LLM — used as the fidelity baseline. */
 export function formatStructuredContextBridge(seed: StructuredBridgeSeed): string {
-  const bullets = (items: string[], empty = BRIDGE_EMPTY_MARKER) =>
-    items.length > 0 ? items.map((i) => `- ${i}`).join("\n") : `- ${empty}`;
+  const blocks = seedSections(seed).map(({ level, title, items }) => {
+    const head = `${level} ${title}`;
+    if (title === "Progress") return head;
+    const empty = title === "Goal" ? BRIDGE_UNKNOWN_MARKER : BRIDGE_EMPTY_MARKER;
+    const lines = (items.length > 0 ? items : [empty]).map((item) => `- ${item}`);
+    return `${[head, ...lines].join("\n")}\n`;
+  });
+  return blocks.join("\n").trimEnd();
+}
 
-  return [
-    "## Goal",
-    bullets(seed.goals, BRIDGE_UNKNOWN_MARKER),
-    "",
-    "## Constraints & Preferences",
-    bullets(seed.constraints),
-    "",
-    "## Progress",
-    "### Done",
-    bullets(seed.done),
-    "",
-    "### In Progress",
-    bullets(seed.inProgress),
-    "",
-    "### Blocked",
-    bullets(seed.blocked),
-    "",
-    "## Key Decisions",
-    bullets(seed.decisions),
-    "",
-    "## Next Steps",
-    bullets(seed.nextSteps),
-    "",
-    "## Critical Context",
-    bullets([
-      ...seed.criticalFacts,
-      ...(seed.envConfigNames.length > 0 ? [renderConfigKeysBullet(seed.envConfigNames)] : [])
-    ]),
-    "",
-    "## Relevant Files",
-    bullets(seed.files.map((f) => `${f}: referenced in compacted region`)),
-    "",
-    "## Tool Receipts",
-    bullets(seed.toolReceipts)
-  ].join("\n");
+/** Sections a merge restores in another form: the user's words and the identifiers a reply dropped. */
+const RESTORED_ELSEWHERE: ReadonlySet<string> = new Set([
+  "Constraints & Preferences",
+  RELEVANT_FILES_SECTION,
+  TOOL_RECEIPTS_SECTION
+]);
+
+const EMPTY_LINES: ReadonlySet<string> = new Set([
+  "",
+  `- ${BRIDGE_EMPTY_MARKER}`,
+  `- ${BRIDGE_UNKNOWN_MARKER}`
+]);
+
+/** The reply with the seed's items under every heading it left out or empty. */
+function fillEmptySections(reply: string, seed: StructuredBridgeSeed): string {
+  const lines = reply.trim().split("\n");
+  for (const { level, title, items } of seedSections(seed)) {
+    if (items.length === 0 || RESTORED_ELSEWHERE.has(title)) continue;
+    const bullets = items.map((item) => `- ${item}`);
+    const at = lines.findIndex((line) => new RegExp(`^#{2,3}\\s*${title}\\s*$`, "i").test(line));
+    if (at < 0) {
+      lines.push("", `${level} ${title}`, ...bullets);
+      continue;
+    }
+    const next = lines.findIndex((line, index) => index > at && line.startsWith("#"));
+    const end = next < 0 ? lines.length : next;
+    if (lines.slice(at + 1, end).some((line) => !EMPTY_LINES.has(line.trim()))) continue;
+    lines.splice(at + 1, end - at - 1, ...bullets, ...(next < 0 ? [] : [""]));
+  }
+  return lines.join("\n");
 }
 
 export interface BridgeFidelityResult {
@@ -68,9 +100,11 @@ export interface BridgeFidelityResult {
 }
 
 /**
- * Verify that a model-generated summary preserves critical identifiers from the
- * structured seed. Missing paths/errors cause those seed bullets to be
- * re-injected; if too many are missing, reject the model summary entirely.
+ * Merge a model-written summary with the structured seed. Only a reply that is
+ * no bridge, or claims work the seed knows to be open, is refused. What a
+ * bridge left out — sections, paths, errors, config keys, the user's words —
+ * is put back from the seed: a reply that names few files still holds what no
+ * seed can know, such as why the user turned something down.
  */
 export function verifyContextBridgeFidelity(
   modelSummary: string,
@@ -100,42 +134,33 @@ export function verifyContextBridgeFidelity(
     };
   }
 
-  // The user's words are appended verbatim below, so the model summary is
-  // judged on paths, errors and config key names only.
+  // Never let the model invent "Done" that empties structured in-progress/blocked.
+  if (
+    seed.inProgress.length + seed.blocked.length > 0 &&
+    /### Done\n(?:- .+\n)+### In Progress\n- \(none\)/i.test(modelSummary) &&
+    seed.done.length === 0
+  ) {
+    return {
+      accepted: false,
+      mergedSummary: formatStructuredContextBridge(seed),
+      missingIdentifiers: []
+    };
+  }
+
+  let merged = fillEmptySections(modelSummary, seed);
   const required = [
     ...seed.files.slice(0, 20),
     ...seed.errors.slice(0, 8),
     ...seed.envConfigNames.slice(0, 12)
   ].filter((id): id is string => typeof id === "string" && id.length >= 4);
 
-  const missing = required.filter((id) => !includesIdentifier(modelSummary, id));
-  const missRatio = required.length === 0 ? 0 : missing.length / required.length;
-
-  if (missRatio > 0.35 || missing.length > 8) {
-    return {
-      accepted: false,
-      mergedSummary: formatStructuredContextBridge(seed),
-      missingIdentifiers: missing
-    };
-  }
-
-  let merged = modelSummary.trim();
+  const missing = required.filter((id) => !includesIdentifier(merged, id));
   if (missing.length > 0) {
     merged += `\n\n## ${FIDELITY_ANCHORS_SECTION}\n` + missing.map((id) => `- ${id}`).join("\n");
   }
   if (seed.constraints.length > 0) {
     merged +=
       `\n\n## ${USER_WORDS_SECTION}\n` + seed.constraints.map((words) => `- ${words}`).join("\n");
-  }
-
-  // Never let the model invent "Done" that empties structured in-progress/blocked.
-  if (
-    seed.inProgress.length + seed.blocked.length > 0 &&
-    /### Done\n(?:- .+\n)+### In Progress\n- \(none\)/i.test(merged) &&
-    seed.done.length === 0
-  ) {
-    merged = formatStructuredContextBridge(seed);
-    return { accepted: false, mergedSummary: merged, missingIdentifiers: missing };
   }
 
   return { accepted: true, mergedSummary: merged, missingIdentifiers: missing };
@@ -165,10 +190,10 @@ else. Treat the deterministic seed as ground truth.
   return `${preamble}${`
 You are compressing conversation history into a Context Bridge.
 A deterministic seed is provided below — treat it as ground truth for paths,
-errors, constraints, config keys, progress, and tool receipts. You may only add
-terse narrative polish; do not mark work done unless the seed lists it under
-Done; do not drop or rewrite exact paths, error strings, config key names, or
-constraints.
+errors, constraints, config keys, progress, and tool receipts. Add from the
+conversation what the seed cannot know; do not mark work done unless the seed
+lists it under Done; do not drop or rewrite exact paths, error strings, config
+key names, or constraints.
 
 Output exactly this Markdown structure and keep every section:
 
@@ -187,6 +212,8 @@ Rules:
 - Reply in under 650 words.
 - Use terse bullets, not prose paragraphs.
 - Preserve exact file paths, commands, error strings, and identifiers from the seed.
+- Under Key Decisions, record what was settled and why: above all what the user
+  asked to change, objected to or turned down, with the limits they gave.
 - Distinguish completed work from planned work; never mark unverified work as done.
 - Do not mention that you are summarizing or that context was compacted.
 

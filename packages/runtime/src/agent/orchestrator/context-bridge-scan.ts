@@ -11,6 +11,8 @@ import {
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
+import { extractCallTargetPaths } from "../../tools/tool-effects-read-targets.js";
+import { COMPOSER_COMMAND_SENTINEL } from "../commands.js";
 import { isConfigKeysBullet } from "./context-bridge-config-keys.js";
 import {
   bridgeMessageText,
@@ -34,6 +36,7 @@ interface CarriedBridgeSections {
   decisions: string[];
   nextSteps: string[];
   criticalFacts: string[];
+  files: string[];
 }
 
 const CARRIED_SECTION_KEYS: ReadonlyArray<[RegExp, keyof CarriedBridgeSections]> = [
@@ -44,7 +47,9 @@ const CARRIED_SECTION_KEYS: ReadonlyArray<[RegExp, keyof CarriedBridgeSections]>
   [/^blocked$/i, "blocked"],
   [/^key decisions$/i, "decisions"],
   [/^next steps$/i, "nextSteps"],
-  [/^critical context$/i, "criticalFacts"]
+  [/^critical context$/i, "criticalFacts"],
+  [/^relevant files$/i, "files"],
+  [/^fidelity anchors \(deterministic\)$/i, "files"]
 ];
 
 /**
@@ -60,7 +65,8 @@ export function extractCarriedBridgeSections(text: string): CarriedBridgeSection
     blocked: [],
     decisions: [],
     nextSteps: [],
-    criticalFacts: []
+    criticalFacts: [],
+    files: []
   };
   let current: keyof CarriedBridgeSections | null = null;
   for (const line of text.split("\n")) {
@@ -101,19 +107,27 @@ function noteCarriedBridge(scan: RegionScan, message: ProviderMessage): void {
   if (message.role !== "system") return;
   const bridgeText = messageContentText(message.content);
   if (bridgeText.includes("## INTERMEDIATE CONTEXT BRIDGE")) {
-    scan.carried.push(extractCarriedBridgeSections(bridgeText));
+    const carried = extractCarriedBridgeSections(bridgeText);
+    scan.carried.push(carried);
+    for (const file of pathsIn(carried.files.join("\n"))) scan.files.add(file);
   }
 }
 
-/** Remember the shell command of each call so a failed result can name it. */
-function noteShellCommands(shellCommands: Map<string, string>, message: ProviderMessage): void {
+/** The files a call names, and the command of a shell call so that a failed result can name it. */
+function noteCalls(
+  scan: RegionScan,
+  shellCommands: Map<string, string>,
+  message: ProviderMessage
+): void {
   if (message.role !== "assistant") return;
   for (const call of message.tool_calls ?? []) {
     const callName = call.function?.name;
-    if (callName !== "shell_exec" && callName !== "shell_start") continue;
-    if (!call.id) continue;
+    if (!callName) continue;
     // Tolerant parser (stringified/garbled args → {}); unparseable shell args stay unlabeled.
     const args = parseNormalizedToolArguments(call.function?.arguments || "{}");
+    for (const file of extractCallTargetPaths(callName, args)) scan.files.add(file);
+    if (callName !== "shell_exec" && callName !== "shell_start") continue;
+    if (!call.id) continue;
     if (typeof args.command === "string" && args.command.trim()) {
       shellCommands.set(call.id, args.command.replace(/\s+/g, " ").trim());
     }
@@ -157,6 +171,9 @@ function scanToolResult(
 ): void {
   const name = toolNameFor(message, region) ?? "tool";
   const failed = toolResultFailed(name, text);
+  if (failed) {
+    for (const match of text.matchAll(ERROR_RE)) scan.errors.add(match[0].trim().slice(0, 180));
+  }
   if ((name === "shell_exec" || name === "shell_start") && failed) {
     const command = message.tool_call_id ? shellCommands.get(message.tool_call_id) : undefined;
     const commandBit = command ? `: ${command.slice(0, 120)}` : "";
@@ -171,6 +188,16 @@ function scanToolResult(
   }
 }
 
+/**
+ * Paths a text names. Read from the user's text and a bridge's own list only:
+ * in output and code, `HTTP/1.1` and a diff's `a/file.ts` look the same.
+ */
+function pathsIn(text: string): string[] {
+  return [...text.matchAll(PATH_RE)]
+    .map((match) => match[1]?.trim() ?? "")
+    .filter((found) => found !== "" && found.length < 200);
+}
+
 function scanTrustedMessage(
   scan: RegionScan,
   shellCommands: ReadonlyMap<string, string>,
@@ -178,15 +205,10 @@ function scanTrustedMessage(
   text: string,
   region: readonly ProviderMessage[]
 ): void {
-  for (const match of text.matchAll(PATH_RE)) {
-    const p = match[1]?.trim();
-    if (p && p.length < 200) scan.files.add(p);
-  }
-  for (const match of text.matchAll(ERROR_RE)) {
-    const e = match[0]?.trim();
-    if (e) scan.errors.add(e.slice(0, 180));
-  }
   if (message.role === "user") {
+    // The block a slash command puts before the user's message is Mokun's text.
+    if (text.trimStart().startsWith(COMPOSER_COMMAND_SENTINEL)) return;
+    for (const file of pathsIn(text)) scan.files.add(file);
     const flat = text.replace(/\s+/g, " ").trim();
     const words = flat.slice(0, latinEquivalentCutIndex(flat, 160));
     if (words) scan.userWords.push(words);
@@ -209,7 +231,7 @@ export function scanBridgeRegion(
   const shellCommands = new Map<string, string>();
   for (const message of messages) {
     noteCarriedBridge(scan, message);
-    noteShellCommands(shellCommands, message);
+    noteCalls(scan, shellCommands, message);
     const text = messageContentText(message.content);
     if (!text) continue;
     if (isUntrustedBridgeSource(message, text, messages)) {

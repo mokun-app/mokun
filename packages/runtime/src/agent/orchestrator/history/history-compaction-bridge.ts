@@ -152,10 +152,19 @@ export async function requestBridgeSummary(
     // must not defer the next polish by a full MODEL_BRIDGE_EPOCH.
     host.lastModelBridgeTurnClock = host.semanticTurnClock;
     const modelSummary = whole ? compactionAcc.content.trim() : "";
-    if (!modelSummary) return { summary: structuredBridge, bridgeSource: "deterministic" };
+    if (!modelSummary) {
+      return {
+        summary: structuredBridge,
+        bridgeSource: "deterministic",
+        kvFallbackReason: " (deterministic; reply cut or empty)"
+      };
+    }
+    const { accepted, mergedSummary } = verifyContextBridgeFidelity(modelSummary, seed);
+    if (accepted) return { summary: mergedSummary, bridgeSource: "append-turn" };
     return {
-      summary: verifyContextBridgeFidelity(modelSummary, seed).mergedSummary,
-      bridgeSource: "append-turn"
+      summary: mergedSummary,
+      bridgeSource: "deterministic",
+      kvFallbackReason: " (deterministic; reply is no bridge)"
     };
   } catch (error) {
     if (live.abortSignal?.aborted) return null;
