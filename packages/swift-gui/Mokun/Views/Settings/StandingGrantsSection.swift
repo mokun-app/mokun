@@ -131,7 +131,7 @@ private struct StandingGrantAddRow: View {
                 .buttonStyle(MokunSecondaryButtonStyle())
                 .disabled(!model.canAdd)
         }
-        .onAppear { isFocused = true }
+        .mokunFocusOnAppear { isFocused = true }
     }
 }
 

@@ -107,7 +107,7 @@ struct ComposerContextStrip: View {
                     ReferenceChip(reference: designReference, onRemove: onRemoveDesignReference, height: MokunControlSize.compactIcon)
                 }
                 if !comments.isEmpty {
-                    ChangeCommentsChip(comments: comments, onShow: onShowComments, onRemove: onRemoveComments)
+                    ComposerChangeComments(comments: comments, onShow: onShowComments, onRemove: onRemoveComments)
                 }
                 if let command {
                     ComposerCommandChip(command: command) { onRemoveCommand(command) }

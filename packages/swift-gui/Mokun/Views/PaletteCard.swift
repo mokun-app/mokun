@@ -46,11 +46,7 @@ struct PaletteSearchField: View {
         .padding(.horizontal, 16)
         .frame(height: MokunControlSize.textField)
         .padding(.vertical, 10)
-        // The field joins the window's responder chain after this view appears; one hop later it can take focus.
-        .task {
-            await Task.yield()
-            focused = true
-        }
+        .mokunFocusOnAppear { focused = true }
     }
 }
 

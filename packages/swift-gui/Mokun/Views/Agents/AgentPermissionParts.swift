@@ -279,7 +279,7 @@ struct AgentInlineEntry<Accessory: View>: View {
             accessory()
         }
         .agentDashedChipChrome(invalid: rejected)
-        .onAppear { focused = true }
+        .mokunFocusOnAppear { focused = true }
     }
 
     private func add() {

@@ -143,7 +143,7 @@ struct SettingsSearchField<Trailing: View>: View {
         .frame(height: isNavigation ? MokunControlSize.row : SettingsControlMetrics.height)
         .background { if isNavigation { shape.fill(MokunTheme.chromeFill) } else { Color.clear.settingsFieldBackground(shape) } }
         .focusEffectDisabled()
-        .onAppear { if focusesOnAppear { focused = true } }
+        .mokunFocusOnAppear(focusesOnAppear) { focused = true }
     }
 }
 

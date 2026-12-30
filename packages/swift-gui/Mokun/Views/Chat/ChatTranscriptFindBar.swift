@@ -25,7 +25,7 @@ struct ChatTranscriptFindBar: View {
                 .onChange(of: timeline.findQuery) { _, _ in
                     onQueryChange()
                 }
-                .onAppear { fieldFocused = true }
+                .mokunFocusOnAppear { fieldFocused = true }
             Text(matchLabel)
                 .font(MokunType.chrome(MokunType.caption, weight: .medium))
                 .foregroundStyle(MokunTheme.inkMuted)

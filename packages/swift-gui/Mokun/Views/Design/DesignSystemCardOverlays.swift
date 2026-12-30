@@ -124,7 +124,7 @@ private struct DesignSystemRenameField: View {
             .mokunActionRow()
             .padding(.top, 4)
         }
-        .onAppear { isFocused = true }
+        .mokunFocusOnAppear { isFocused = true }
     }
 
     @ViewBuilder

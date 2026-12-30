@@ -43,7 +43,7 @@ struct BrowserFindBar: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
-        .onAppear { focused = true }
+        .mokunFocusOnAppear { focused = true }
         .onChange(of: tools.findFocusRevision) { focused = true }
     }
 

@@ -123,19 +123,23 @@ struct ChangesReviewPanel: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
+        let standing = applyModel.visibleFiles(in: summary)
+        return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Changes")
                     .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                     .foregroundStyle(MokunTheme.ink)
                 HStack(spacing: 8) {
                     Text(DiffApplyPlane.headerTitle(
-                        visibleCount: applyModel.visibleFiles(in: summary).count,
+                        visibleCount: standing.count,
                         revertedCount: applyModel.revertedPaths.count
                     ))
                     .font(MokunType.chatCaption(fontSize))
                     .foregroundStyle(MokunTheme.inkMuted)
-                    DiffStatBadges(additions: summary.totalAdditions, deletions: summary.totalDeletions)
+                    DiffStatBadges(
+                        additions: standing.reduce(0) { $0 + $1.additions },
+                        deletions: standing.reduce(0) { $0 + $1.deletions }
+                    )
                 }
             }
             Spacer(minLength: 8)

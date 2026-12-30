@@ -149,6 +149,7 @@ struct ProviderKeyRow: View {
             SecureField(placeholder, text: $draft)
                 .mokunTextFieldChrome(monospaced: true)
                 .focused($focused)
+                .mokunFocusOnAppear(isReplacing) { focused = true }
                 .onSubmit(commit)
                 .onExitCommand(perform: cancel)
                 .accessibilityLabel(label)
@@ -177,7 +178,6 @@ struct ProviderKeyRow: View {
             Spacer(minLength: 8)
             Button(credential == .rejected ? String(localized: "Replace key…") : String(localized: "Replace…")) {
                 isReplacing = true
-                focused = true
             }
             .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
         }

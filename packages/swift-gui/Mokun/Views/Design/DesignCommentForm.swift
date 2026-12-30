@@ -88,7 +88,7 @@ struct DesignCommentForm: View {
                 quietButton("Ask in chat", help: "Reference this element in your next message instead", action: onAskInChat)
             }
         }
-        .onAppear { commentFocused = true }
+        .mokunFocusOnAppear { commentFocused = true }
     }
 
     @ViewBuilder

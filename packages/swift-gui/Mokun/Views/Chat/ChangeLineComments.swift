@@ -71,6 +71,7 @@ private struct ChangeCommentTarget: ViewModifier {
                 }
                 .contentShape(Rectangle())
                 .onHover { isHovered = $0 }
+                .accessibilityElement(children: .combine)
                 .mokunTapAction(takesFocus: false) { comment(on: line, commenting) }
                 // The menu's catcher is a view of its own: only the line under the pointer has one.
                 .mokunContextMenu(isEnabled: isHovered) {
@@ -188,7 +189,7 @@ private struct ChangeCommentField: View {
         }
         .padding(10)
         .changeCommentBox()
-        .onAppear { isFocused = true }
+        .mokunFocusOnAppear { isFocused = true }
     }
 }
 
@@ -203,7 +204,7 @@ private extension View {
 }
 
 /// The comments that go out with the next message, as one chip in the composer; a click shows them.
-struct ChangeCommentsChip: View {
+struct ComposerChangeComments: View {
     let comments: [ChangeComment]
     let onShow: () -> Void
     let onRemove: () -> Void

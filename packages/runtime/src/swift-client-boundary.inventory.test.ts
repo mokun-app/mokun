@@ -343,7 +343,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Inspector/ArtifactTile.swift": 1,
       "Views/Inspector/ExplorerActions+WorkingFolder.swift": 2,
       "Views/Inspector/ExplorerActions.swift": 3,
-      "Views/Inspector/InspectorFilesPanel.swift": 1,
+      "Views/Inspector/InspectorFilesPanel+WorkingFolder.swift": 1,
       "Views/Licenses/OpenSourceLicensesView.swift": 1,
       "Views/ChatDestination.swift": 1,
       "Views/SessionListSupport.swift": 1
@@ -434,11 +434,11 @@ describe("Swift client boundary inventory (Phase 2)", () => {
     const PAPER_SURFACES: Record<string, number> = {
       "Views/Chat/BrowserPageStatusViews.swift": 2,
       "Views/Chat/BrowserPane.swift": 1,
+      "Views/Chat/ChangesReviewPanel.swift": 1,
       "Views/Chat/ChatCanvasPageView.swift": 1,
       "Views/Chat/ChatCanvasPane.swift": 1,
       "Views/Chat/MarkdownTableBlock.swift": 1,
       "Views/Chat/MarkdownWebPreview.swift": 1,
-      "Views/Chat/TurnFilesChangedCard.swift": 1,
       "Views/Chat/WhiteboardCanvasBody.swift": 1,
       "Views/Design/DeckNotesPane.swift": 1,
       "Views/Design/DeckPresenterViews.swift": 1,
@@ -881,6 +881,18 @@ describe("Swift client boundary inventory (Phase 2)", () => {
         }
       }
     }
+    expect(hits).toEqual([]);
+  });
+
+  it("hands the keyboard to a new Mac field through mokunFocusOnAppear only", () => {
+    // Focus set in `onAppear` misses a field that is not in the responder chain yet
+    // and lands on the window's first button.
+    const FOCUS_IN_APPEAR = /\.onAppear\s*\{[^{}]*(?<!let )\b\w*[fF]ocus(?:ed)?\s*=/;
+    const hits = ["Views", "App"].flatMap((dir) =>
+      [...walkSwift(path.join(MAC_APP_ROOT, dir))]
+        .filter((abs) => FOCUS_IN_APPEAR.test(readFileSync(abs, "utf8")))
+        .map((abs) => path.relative(MAC_APP_ROOT, abs))
+    );
     expect(hits).toEqual([]);
   });
 

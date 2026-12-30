@@ -75,6 +75,6 @@ struct DesignQuickEditField: View {
                     .disabled(isSending)
             }
         }
-        .onAppear { focused = focusesOnAppear }
+        .mokunFocusOnAppear(focusesOnAppear) { focused = true }
     }
 }

@@ -73,6 +73,17 @@ extension View {
         modifier(MokunTapActionModifier(isEnabled: isEnabled, takesFocus: takesFocus, drawsFocusRing: drawsFocusRing, perform: perform))
     }
 
+    /// Hands the keyboard to a field as it appears; `take` sets the field's focus state. A new field joins
+    /// the window's responder chain after `onAppear`: focus set there goes to the window's first button
+    /// instead, and the next key presses it. One hop later the field can take it.
+    func mokunFocusOnAppear(_ isWanted: Bool = true, take: @escaping @MainActor () -> Void) -> some View {
+        task {
+            guard isWanted else { return }
+            await Task.yield()
+            take()
+        }
+    }
+
     /// A backdrop that closes its layer on a click. VoiceOver and the keyboard
     /// close it through Esc / the layer's own Close button, so the backdrop
     /// itself is not an element.

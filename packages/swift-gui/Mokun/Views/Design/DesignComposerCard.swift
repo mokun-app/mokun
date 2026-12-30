@@ -157,10 +157,8 @@ struct DesignComposerCard: View {
             return !dropped.files.isEmpty
         } isTargeted: { isDropTargeted = $0 }
         .onChange(of: store.composerFocusRequest) { _, _ in briefFocused = true }
-        .onAppear {
-            briefFocused = true
-            adoptOnboardingBrief()
-        }
+        .mokunFocusOnAppear { briefFocused = true }
+        .onAppear { adoptOnboardingBrief() }
         .onChange(of: appState.pendingDesignBrief) { _, _ in adoptOnboardingBrief() }
     }
 

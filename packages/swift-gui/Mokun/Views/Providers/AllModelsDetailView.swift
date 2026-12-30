@@ -121,6 +121,7 @@ private struct AllModelsRow: View {
                 .textFieldStyle(.plain)
                 .mokunTextFieldChrome()
                 .focused($renameFocused)
+                .mokunFocusOnAppear { renameFocused = true }
                 .onSubmit(commit)
                 .onExitCommand { isRenaming = false }
                 .onChange(of: renameFocused) { _, focused in if !focused { commit() } }
@@ -147,7 +148,6 @@ private struct AllModelsRow: View {
             MokunToolbarButton(systemImage: "pencil", help: "Rename") {
                 draft = entry.shownName
                 isRenaming = true
-                renameFocused = true
             }
             .focused($actionFocus, equals: .rename)
             MokunToolbarButton(systemImage: "minus.circle", help: "Remove from the chat menu", action: onRemove)

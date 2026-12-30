@@ -57,7 +57,7 @@ struct DesignSystemSetupView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .onAppear { nameFocused = true }
+        .mokunFocusOnAppear { nameFocused = true }
         .onExitCommand { store.closeDesignSystemSetup() }
     }
 

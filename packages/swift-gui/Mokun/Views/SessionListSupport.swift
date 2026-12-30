@@ -239,7 +239,7 @@ struct SessionListRow: View {
             MokunToolbarButton(systemImage: "checkmark", help: "Save name", isActive: true, action: onRenameCommit)
         }
         .padding(.horizontal, 8)
-        .onAppear { renameFocused = true }
+        .mokunFocusOnAppear { renameFocused = true }
     }
 
     @ViewBuilder

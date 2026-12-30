@@ -31,7 +31,7 @@ struct CanvasCompareView: View {
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .onAppear { addressFocused = true }
+        .mokunFocusOnAppear { addressFocused = true }
     }
 
     private var isRunning: Bool { model.status == .running }

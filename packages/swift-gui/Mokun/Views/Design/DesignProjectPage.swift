@@ -319,7 +319,7 @@ struct DesignGitHubSourcePopover: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .onAppear { focused = true }
+        .mokunFocusOnAppear { focused = true }
     }
 
     private func add() {

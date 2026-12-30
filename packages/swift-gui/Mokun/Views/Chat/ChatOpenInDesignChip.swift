@@ -136,7 +136,7 @@ private struct OpenInDesignFolderList: View {
                 .onSubmit(create)
                 .onExitCommand(perform: cancel)
                 .accessibilityLabel("Name")
-                .onAppear { nameFocused = true }
+                .mokunFocusOnAppear { nameFocused = true }
             HStack(spacing: 6) {
                 Button("Cancel", role: .cancel, action: cancel)
                     .buttonStyle(MokunSecondaryButtonStyle())

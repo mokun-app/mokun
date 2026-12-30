@@ -50,7 +50,7 @@ struct DesignHandoffPickerSheet: View {
         }
         .interactiveDismissDisabled(isBusy)
         .onExitCommand { store.closeHandoffPicker() }
-        .onAppear { listFocused = true }
+        .mokunFocusOnAppear { listFocused = true }
     }
 
     @ViewBuilder

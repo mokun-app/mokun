@@ -190,7 +190,7 @@ private struct EmailDraftBody: View {
                 .focused($focused)
                 .accessibilityLabel(String(localized: "Message"))
         }
-        .onAppear { if editing { focused = true } }
+        .mokunFocusOnAppear(editing) { focused = true }
         .onChange(of: focused) { _, isFocused in if isFocused { editing = true } }
     }
 }

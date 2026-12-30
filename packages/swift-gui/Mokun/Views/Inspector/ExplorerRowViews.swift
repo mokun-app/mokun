@@ -224,7 +224,7 @@ struct ExplorerInlineEditRow: View {
         }
         .padding(.trailing, 8)
         .padding(.vertical, 2)
-        .onAppear {
+        .mokunFocusOnAppear {
             focused = true
             let range = ExplorerTreeModel.renameSelection(for: initialName)
             if range.length > 0, let swiftRange = Range(range, in: initialName) {

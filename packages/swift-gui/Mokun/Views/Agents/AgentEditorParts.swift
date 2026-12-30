@@ -69,7 +69,8 @@ struct AgentInstructionEditor: View {
             )
             .focused($isFocused)
             .focusEffectDisabled()
-            .onChange(of: focusRequest, initial: true) { _, wanted in if wanted { isFocused = true } }
+            .onChange(of: focusRequest) { _, wanted in if wanted { isFocused = true } }
+            .mokunFocusOnAppear(focusRequest) { isFocused = true }
     }
 }
 

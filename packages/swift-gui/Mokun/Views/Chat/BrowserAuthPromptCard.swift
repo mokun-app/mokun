@@ -52,7 +52,7 @@ struct BrowserAuthPromptCard: View {
         .background(shape.fill(MokunTheme.panelBackground))
         .overlay(shape.stroke(MokunTheme.borderSoft, lineWidth: 1))
         .mokunElevation(.overlay)
-        .onAppear { focus = .username }
+        .mokunFocusOnAppear { focus = .username }
         .onDisappear(perform: clear)
     }
 

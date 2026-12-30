@@ -89,7 +89,7 @@ struct BrowserPanePromptOverlay: View {
                     .font(MokunType.chrome(MokunType.body))
                     .focused($textFocused)
                     .onSubmit { onAnswer(true, text, nil, nil) }
-                    .onAppear { textFocused = true }
+                    .mokunFocusOnAppear { textFocused = true }
                     .padding(.horizontal, 10)
                     .frame(height: 32)
                     .background(
