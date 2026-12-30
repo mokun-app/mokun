@@ -20,6 +20,10 @@ export const OUTCOME_PROSE_FR: OutcomeProseTable = {
   "outcome.pages": (a) => (one(a.count) ? `${a.count} page` : `${a.count} pages`),
   "outcome.checks_passed": "{passed} sur {total} réussies",
   "outcome.checks_all_passed": "toutes réussies ({total})",
+  "outcome.test_files_broken": (a) =>
+    a.count === 1
+      ? "1 fichier de test n’a pas pu s’exécuter"
+      : `${a.count} fichiers de test n’ont pas pu s’exécuter`,
   "outcome.tests_failed": (a) => (a.count === 1 ? "1 test en échec" : `${a.count} tests en échec`),
   "outcome.tests_failed_of": (a) => `Tests en échec : ${a.count} sur ${a.total}`,
   "outcome.tests_passed_of": (a) => `Tests réussis : ${a.count} sur ${a.total}`,

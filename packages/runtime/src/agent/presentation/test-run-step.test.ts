@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NODE_REPORT } from "../../tools/shell/test-report.fixtures.js";
+import { NODE_REPORT, VITEST_UNLOADED_REPORT } from "../../tools/shell/test-report.fixtures.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { deriveStepDetail } from "./display-detail.js";
 
@@ -43,6 +43,23 @@ describe("a shell step that ran tests", () => {
     expect(
       deriveStepDetail({ toolName: "shell_exec", output, args, failed: true })?.failure
     ).toContain("Missing script");
+  });
+
+  it("shows a test file that could not load as the run's result", () => {
+    const output = `Error: command exited with code 1\n${VITEST_UNLOADED_REPORT}`;
+    const call = { command: "npx vitest run test/tint.test.ts" };
+    expect(
+      buildToolPresentation({
+        toolName: "shell_exec",
+        args: call,
+        phase: "failed",
+        isError: true,
+        rawOutput: output
+      })
+    ).toMatchObject({ phase: "completed", tone: "warning", title: "1 test file could not run" });
+    expect(
+      deriveStepDetail({ toolName: "shell_exec", output, args: call, failed: true })?.checks
+    ).toEqual([expect.objectContaining({ label: "test/tint.test.ts", passed: false })]);
   });
 
   it("lists the failed tests and keeps the whole output behind a control", () => {

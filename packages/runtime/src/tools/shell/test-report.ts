@@ -20,6 +20,8 @@ export interface TestFailure {
 
 export interface TestReport {
   failed: number;
+  /** Test files the runner could not load, so none of their tests ran. */
+  broken?: number;
   /** Failed and passed tests; absent when the runner prints no total. */
   total?: number;
   failures: TestFailure[];
@@ -106,13 +108,40 @@ function readCounts(lines: readonly string[]): Counts | undefined {
   return undefined;
 }
 
+/**
+ * How a runner counts the files it could not load. vitest and jest count files that hold a
+ * failed test the same way, so without a line of their own those files are broken only when
+ * no test failed.
+ */
+const BROKEN_FILES: ReadonlyArray<{ line: RegExp; alsoFailedTests?: true }> = [
+  { line: /^\s*⎯+ Failed Suites (\d+) ⎯+$/ }, // vitest
+  { line: /^\s*(?:Test Files|Test Suites:)\s+(\d+) failed\b/, alsoFailedTests: true }, // vitest, jest
+  { line: /^=*\s*(?:.*, )?(\d+) errors? in [\d.]+s\b/ } // pytest
+];
+
+/** Test binaries that did not build, named one per line: go, cargo. */
+const UNBUILT_RE =
+  /^(?:FAIL\t\S+ \[(?:build|setup) failed\]$|error: could not compile `[^`]+` \((?:(?:lib|bin "[^"]+") test|test "[^"]+")\))/;
+
+/** A pytest test whose fixture raised: it counts as an error in the summary, and it is a failed test. */
+const FIXTURE_ERROR_RE = /^_+ ERROR at (?:setup|teardown) of .+ _+$/;
+
+function readBroken(lines: readonly string[], failedTests: number): number {
+  for (const { line: re, alsoFailedTests } of BROKEN_FILES) {
+    if (alsoFailedTests && failedTests > 0) continue;
+    const found = lines.reduce((all, line) => all + count(line, re), 0);
+    if (found > 0) return found;
+  }
+  return lines.filter((line) => UNBUILT_RE.test(line)).length;
+}
+
 /** The headings of failed tests, one format per runner; the text up to the next one belongs to it. */
 const HEADINGS: readonly RegExp[] = [
-  /^\s*FAIL\s+(\S+ > .+)$/, // vitest
+  /^\s*FAIL\s+(\S+ > .+|\S+(?= \[ \S+ \]$))/, // vitest, a test or a whole file
   /^\s*●\s+(.+ › .+|[^›]+)$/, // jest
   /^\s*✖\s+(.+?)(?:\s+\([\d.]+m?s\))?$/, // node, spec
   /^\s*not ok \d+ - (.+)$/, // node, tap
-  /^_{3,} (.+?) _{3,}$/, // pytest
+  /^_{3,} (?:ERROR (?:collecting|at setup of|at teardown of) )?(.+?) _{3,}$/, // pytest
   /^---- (.+) stdout ----$/, // cargo
   /^\s*--- FAIL: (\S+)/, // go
   /^\s+\d+\) (.+)$/ // mocha
@@ -196,7 +225,21 @@ function readFailures(output: string): TestFailure[] {
 export function readTestReport(command: string, output: string): TestReport | undefined {
   if (!command || !isTestCommand(command)) return undefined;
   const text = output.replace(/\r\n/g, "\n");
-  const counts = readCounts(text.split("\n"));
+  const lines = text.split("\n");
+  const fixtureErrors = lines.filter((line) => FIXTURE_ERROR_RE.test(line)).length;
+  const read = readCounts(lines);
+  const counts = fixtureErrors
+    ? { passed: read?.passed ?? 0, failed: (read?.failed ?? 0) + fixtureErrors }
+    : read;
+  const broken = readBroken(lines, counts?.failed ?? 0) - fixtureErrors;
+  if (broken > 0) {
+    return {
+      failed: counts?.failed ?? 0,
+      broken,
+      ...(counts ? { total: counts.failed + counts.passed } : {}),
+      failures: readFailures(text).slice(0, MAX_FAILURES)
+    };
+  }
   if (counts && counts.failed + counts.passed === 0) return undefined;
   if (counts?.failed === 0) return { failed: 0, total: counts.passed, failures: [] };
   const failures = readFailures(text);

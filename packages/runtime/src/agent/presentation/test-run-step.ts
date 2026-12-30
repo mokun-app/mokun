@@ -32,7 +32,13 @@ export function testRunOf(input: RunInput, output: string | undefined): TestRepo
   return result ? testRunReport(input, result) : undefined;
 }
 
-export function testRunTitle({ failed, total }: TestReport): DisplayPhrase {
+/** Whether the run has something to look at: a failed test or a file that did not load. */
+export function testRunNeedsLook({ failed, broken }: TestReport): boolean {
+  return failed > 0 || broken !== undefined;
+}
+
+export function testRunTitle({ failed, broken, total }: TestReport): DisplayPhrase {
+  if (failed === 0 && broken) return phrase("outcome.test_files_broken", { count: broken });
   if (total === undefined) return phrase("outcome.tests_failed", { count: failed });
   return failed > 0
     ? phrase("outcome.tests_failed_of", { count: failed, total })

@@ -21,6 +21,8 @@ export const OUTCOME_PROSE_EN = {
   "outcome.pages": (a) => (a.count === 1 ? "1 page" : `${a.count} pages`),
   "outcome.checks_passed": "{passed} of {total} passed",
   "outcome.checks_all_passed": "all {total} passed",
+  "outcome.test_files_broken": (a) =>
+    a.count === 1 ? "1 test file could not run" : `${a.count} test files could not run`,
   "outcome.tests_failed": (a) => (a.count === 1 ? "1 test failed" : `${a.count} tests failed`),
   "outcome.tests_failed_of": (a) =>
     `${a.count} of ${a.total} ${a.total === 1 ? "test" : "tests"} failed`,
@@ -45,6 +47,7 @@ export const OUTCOME_PROSE_REQUIRED_ARGS: Partial<Record<OutcomeProseKey, readon
   "outcome.findings": ["count"],
   "outcome.records": ["count"],
   "outcome.pages": ["count"],
+  "outcome.test_files_broken": ["count"],
   "outcome.tests_failed": ["count"],
   "outcome.tests_failed_of": ["count", "total"],
   "outcome.tests_passed_of": ["count", "total"]

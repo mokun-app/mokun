@@ -211,3 +211,56 @@ not ok 2 - reads a legend
 # todo 0
 # duration_ms 112.428666
 `;
+
+/** The same suite before its code exists: the runner cannot load the test file. */
+export const VITEST_UNLOADED_REPORT = ` ❯ test/tint.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tint.test.ts [ test/tint.test.ts ]
+Error: Cannot find module '../src/tint' imported from /work/tint/test/tint.test.ts
+ ❯ test/tint.test.ts:1:1
+      1| import { mix } from "../src/tint";
+       | ^
+      2| import { expect, it } from "vitest";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:12:03
+   Duration  136ms (worker 97%, environment 3%)
+`;
+
+export const PYTEST_UNLOADED_REPORT = `collected 1 item / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting test_tint.py _________________________
+ImportError while importing test module '/work/tint/test_tint.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+test_tint.py:1: in <module>
+    from tint import mix
+E   ModuleNotFoundError: No module named 'tint'
+=========================== short test summary info ============================
+ERROR test_tint.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.08s ===============================
+`;
+
+export const PYTEST_FIXTURE_REPORT = `test_tint.py E.                                                          [100%]
+
+==================================== ERRORS ====================================
+__________________________ ERROR at setup of test_mix __________________________
+
+    @pytest.fixture
+    def palette():
+>       raise RuntimeError("no palette")
+E       RuntimeError: no palette
+
+test_tint.py:5: RuntimeError
+=========================== short test summary info ============================
+ERROR test_tint.py::test_mix - RuntimeError: no palette
+========================== 1 passed, 1 error in 0.04s ==========================
+`;

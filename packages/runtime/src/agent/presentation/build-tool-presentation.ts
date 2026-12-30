@@ -28,7 +28,7 @@ import {
   resolveStepSubtitlePhrase,
   resolveStepSummaryPhrase
 } from "./step-row-text.js";
-import { testRunOf, testRunTitle } from "./test-run-step.js";
+import { testRunNeedsLook, testRunOf, testRunTitle } from "./test-run-step.js";
 import type { TestReport } from "../../tools/shell/test-report.js";
 import { BUILTIN_TOOL_ICONS } from "../../tools/builtin-tool-icons.js";
 import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
@@ -361,7 +361,7 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
     title,
     summary,
     ...(stepOutcome ? { outcome: stepOutcome.text } : {}),
-    ...(input.tests?.failed ? { tone: "warning" as const } : {}),
+    ...(input.tests && testRunNeedsLook(input.tests) ? { tone: "warning" as const } : {}),
     ...(phrases ? { phrases } : {}),
     icon,
     ...(subtitle ? { subtitle } : {}),

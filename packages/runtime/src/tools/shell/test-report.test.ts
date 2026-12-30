@@ -5,9 +5,12 @@ import {
   CARGO_REPORT,
   GO_REPORT,
   NODE_REPORT,
+  PYTEST_FIXTURE_REPORT,
   PYTEST_REPORT,
+  PYTEST_UNLOADED_REPORT,
   TAP_REPORT,
-  VITEST_REPORT
+  VITEST_REPORT,
+  VITEST_UNLOADED_REPORT
 } from "./test-report.fixtures.js";
 
 describe("readTestReport", () => {
@@ -119,6 +122,78 @@ describe("readTestReport", () => {
       failed: 0,
       total: 2,
       failures: []
+    });
+  });
+
+  it("reports a test file the runner could not load", () => {
+    expect(readTestReport("npx vitest run", VITEST_UNLOADED_REPORT)).toEqual({
+      failed: 0,
+      broken: 1,
+      failures: [
+        {
+          name: "test/tint.test.ts",
+          reason:
+            "Error: Cannot find module '../src/tint' imported from /work/tint/test/tint.test.ts",
+          file: "test/tint.test.ts",
+          line: 1
+        }
+      ]
+    });
+    expect(readTestReport("pytest", PYTEST_UNLOADED_REPORT)).toEqual({
+      failed: 0,
+      broken: 1,
+      failures: [
+        {
+          name: "test_tint.py",
+          reason: "ModuleNotFoundError: No module named 'tint'",
+          file: "test_tint.py",
+          line: 1
+        }
+      ]
+    });
+  });
+
+  it("knows a file that did not load from the last lines alone", () => {
+    const tail = VITEST_UNLOADED_REPORT.split("\n").slice(-6).join("\n");
+    expect(readTestReport("npx vitest run | tail -6", tail)).toMatchObject({
+      failed: 0,
+      broken: 1
+    });
+    expect(
+      readTestReport("npx jest", "Test Suites: 1 failed, 1 total\nTests:       0 total\n")
+    ).toMatchObject({ failed: 0, broken: 1 });
+  });
+
+  it("reads a test build that failed in go and cargo", () => {
+    const go =
+      "# tint [tint.test]\n./tint_test.go:6:5: undefined: Mix\nFAIL\ttint [build failed]\nFAIL\n";
+    expect(readTestReport("go test ./...", go)).toMatchObject({ failed: 0, broken: 1 });
+    const cargo =
+      "error[E0425]: cannot find function `mix` in module `super`\nerror: could not compile `tint` (lib test) due to 1 previous error\n";
+    expect(readTestReport("cargo test", cargo)).toMatchObject({ failed: 0, broken: 1 });
+    const library = "error: could not compile `tint` (lib) due to 1 previous error\n";
+    expect(readTestReport("cargo test", library)).toBeUndefined();
+  });
+
+  it("never calls a run green in which a file did not load", () => {
+    const vitest = " Test Files  1 failed | 1 passed (2)\n      Tests  5 passed (5)\n";
+    expect(readTestReport("npx vitest run", vitest)).toMatchObject({
+      failed: 0,
+      broken: 1,
+      total: 5
+    });
+    const pytest =
+      "========================== 1 passed, 1 error in 0.04s ==========================\n";
+    expect(readTestReport("pytest", pytest)).toMatchObject({ failed: 0, broken: 1, total: 1 });
+  });
+
+  it("counts a test whose fixture raised as failed", () => {
+    expect(readTestReport("pytest", PYTEST_FIXTURE_REPORT)).toEqual({
+      failed: 1,
+      total: 2,
+      failures: [
+        { name: "test_mix", reason: "RuntimeError: no palette", file: "test_tint.py", line: 5 }
+      ]
     });
   });
 
