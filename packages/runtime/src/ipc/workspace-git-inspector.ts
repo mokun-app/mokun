@@ -311,15 +311,6 @@ async function refuseUntrackedDirectory(
   return tracked ? `Directory contains tracked files: ${target.rel}` : null;
 }
 
-type DiscardResult = { success: boolean; error?: string };
-
-/** The inspector's git actions as the IPC server's deps carry them (`ifRevisionNot`: the caller's last `revision`). */
-export interface WorkspaceGitInspectorDeps {
-  loadWorkspaceGitChanges?: (ifRevisionNot?: string) => Promise<WorkspaceGitChanges>;
-  discardWorkspaceGitFile?: (filePath: string, isUntracked: boolean) => Promise<DiscardResult>;
-  discardWorkspaceGitHunk?: (filePath: string, patchBody: string) => Promise<DiscardResult>;
-}
-
 export async function discardWorkspaceGitFile(
   workspaceRoot: string,
   filePath: string,

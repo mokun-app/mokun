@@ -283,9 +283,8 @@ extension MokunAPIService {
 
     /// `ifRevisionNot` is the `revision` of the last full answer; the runtime
     /// then answers `unchanged` without the per-file patches when nothing moved.
-    func loadWorkspaceGitChanges(ifRevisionNot: String? = nil) async throws -> WorkspaceGitChangesPoll {
-        var params: [String: Any] = [:]
-        if let ifRevisionNot { params["ifRevisionNot"] = ifRevisionNot }
+    func loadWorkspaceGitChanges(ifRevisionNot: String? = nil, chat: String? = nil) async throws -> WorkspaceGitChangesPoll {
+        let params = ["ifRevisionNot": ifRevisionNot, "sessionId": chat].compactMapValues { $0 }
         let data = try await performActionData(method: "loadWorkspaceGitChanges", params: params)
         return try await decodeWorkspaceGitChangesResult(data)
     }
@@ -303,17 +302,17 @@ extension MokunAPIService {
         return .changed(files: payload.files ?? [], revision: payload.revision, repo: payload.repo)
     }
 
-    func discardWorkspaceGitFile(path: String, isUntracked: Bool) async throws -> Bool {
+    func discardWorkspaceGitFile(path: String, isUntracked: Bool, chat: String?) async throws -> Bool {
         try await performActionResult(
             method: "discardWorkspaceGitFile",
-            params: ["path": path, "isUntracked": isUntracked]
+            params: ["path": path, "isUntracked": isUntracked].merging(chat.map { ["sessionId": $0] } ?? [:]) { $1 }
         )
     }
 
-    func discardWorkspaceGitHunk(path: String, patchBody: String) async throws -> Bool {
+    func discardWorkspaceGitHunk(path: String, patchBody: String, chat: String?) async throws -> Bool {
         try await performActionResult(
             method: "discardWorkspaceGitHunk",
-            params: ["path": path, "patchBody": patchBody]
+            params: ["path": path, "patchBody": patchBody].merging(chat.map { ["sessionId": $0] } ?? [:]) { $1 }
         )
     }
 

@@ -15,9 +15,12 @@ import { paletteFor, sizeStyle, tileSizes, type ThemeMode } from "../../ui/theme
 import { DiffStatBadges } from "../chat/TurnFilesChangedParts.js";
 
 /** Keeps the shared list current while the caller shows it. */
-export function useFollowChanges(changes: WorkspaceChanges): void {
+export function useFollowChanges(
+  changes: WorkspaceChanges,
+  scope: "chat" | "project" = "chat"
+): void {
   const { follow } = changes;
-  useEffect(() => follow(), [follow]);
+  useEffect(() => follow(scope), [follow, scope]);
 }
 
 /** Summed added and removed lines. */

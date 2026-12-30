@@ -21,6 +21,7 @@ import {
   gitChangesParams,
   gitCleared,
   gitUnanswered,
+  gitWorkingCopySwapped,
   type InspectorState,
   type WorkspaceChanges
 } from "../application/inspector-store.js";
@@ -46,26 +47,37 @@ function useStripReload(
 }
 
 /** Who shows the list right now, besides the inspector's slots. */
-function useFollowers(): { followed: boolean; follow: WorkspaceChanges["follow"] } {
-  const [followers, setFollowers] = useState(0);
-  const follow = useCallback(() => {
-    setFollowers((count) => count + 1);
-    return () => setFollowers((count) => count - 1);
+function useFollowers(): {
+  followed: boolean;
+  ofProject: boolean;
+  follow: WorkspaceChanges["follow"];
+} {
+  const [followers, setFollowers] = useState({ chat: 0, project: 0 });
+  const follow = useCallback<WorkspaceChanges["follow"]>((scope = "chat") => {
+    const add = (step: number) =>
+      setFollowers((prev) => ({ ...prev, [scope]: prev[scope] + step }));
+    add(1);
+    return () => add(-1);
   }, []);
-  return { followed: followers > 0, follow };
+  const ofProject = followers.project > 0;
+  return { followed: ofProject || followers.chat > 0, ofProject, follow };
 }
 
 function useDiscards(
   chatStore: ChatStore,
+  chat: string | null,
   reload: () => Promise<void>
 ): Pick<WorkspaceChanges, "discardFile" | "discardHunk"> {
   const run = useCallback(
     async (method: string, params: Record<string, unknown>): Promise<void> => {
-      const outcome = await chatStore.command(method, params);
+      const outcome = await chatStore.command(method, {
+        ...params,
+        ...(chat === null ? {} : { sessionId: chat })
+      });
       if (outcome.kind === "refused") toastReason(outcome);
       else await reload();
     },
-    [chatStore, reload]
+    [chatStore, chat, reload]
   );
   return {
     discardFile: (path, isUntracked) => void run("discardWorkspaceGitFile", { path, isUntracked }),
@@ -83,6 +95,11 @@ export function useGitChanges(
   const [gitLoading, setGitLoading] = useState(false);
   const ready = view.connection === "ready";
   const isCode = surface === "code";
+  const { followed, ofProject, follow } = useFollowers();
+  // The chat whose working copy the list shows: a worktree chat has its own.
+  const chat = ofProject ? null : view.focusedSessionId;
+  const shownChat = useRef(chat);
+  shownChat.current = chat;
   const gitRevision = useRef(inspector.gitRevision);
   gitRevision.current = inspector.gitRevision;
   const loadGitChanges = useCallback(
@@ -91,9 +108,9 @@ export function useGitChanges(
       const silent = options?.silent === true;
       if (!silent) setGitLoading(true);
       try {
-        const params = gitChangesParams(gitRevision.current);
+        const params = gitChangesParams(gitRevision.current, chat);
         const outcome = await chatStore.executeRaw("loadWorkspaceGitChanges", params);
-        if (outcome.kind !== "ok") return;
+        if (outcome.kind !== "ok" || shownChat.current !== chat) return;
         setInspector((prev) => gitChangesListed(prev, outcome.result));
       } catch (error) {
         // A surface switch tears the connection down while a silent probe is in flight.
@@ -102,15 +119,17 @@ export function useGitChanges(
         if (!silent) setGitLoading(false);
       }
     },
-    [chatStore, isCode, setInspector]
+    [chatStore, chat, isCode, setInspector]
   );
 
-  const { followed, follow } = useFollowers();
-
-  // Probe once per workspace; a swapped one drops the previous list first.
+  // Probe once per working copy; a swapped one drops the previous list first.
   const folderKey = view.stream.workspaceRoot;
+  const probedFolder = useRef(folderKey);
   useEffect(() => {
-    setInspector(gitCleared);
+    const sameFolder = probedFolder.current === folderKey;
+    probedFolder.current = folderKey;
+    gitRevision.current = null;
+    setInspector(sameFolder && ready ? gitWorkingCopySwapped : gitCleared);
     if (!ready) return;
     void loadGitChanges({ silent: true });
   }, [ready, folderKey, loadGitChanges, setInspector]);
@@ -130,7 +149,7 @@ export function useGitChanges(
 
   useStripReload(view, gitPanelShown && ready, loadGitChanges);
 
-  const discards = useDiscards(chatStore, loadGitChanges);
+  const discards = useDiscards(chatStore, chat, loadGitChanges);
   return {
     files: inspector.gitFiles,
     error: inspector.gitError,

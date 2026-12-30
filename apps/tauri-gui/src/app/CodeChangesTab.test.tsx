@@ -18,7 +18,7 @@ function confirmDiscard(): void {
 describe("the home's Changes tab", () => {
   it("unfolds a file in place, without comments", () => {
     const { changes } = show();
-    expect(changes.follow).toHaveBeenCalled();
+    expect(changes.follow).toHaveBeenCalledWith("project");
     expect(screen.queryByText("new")).toBeNull();
     fireEvent.click(screen.getByTitle("src/a.ts"));
     expect(screen.getByRole("region", { name: "a.ts" }).textContent).toContain("new");

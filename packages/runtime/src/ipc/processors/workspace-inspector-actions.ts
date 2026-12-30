@@ -25,6 +25,12 @@ function gitChangesRevision(params: unknown): string | undefined {
   return typeof ifRevisionNot === "string" ? ifRevisionNot : undefined;
 }
 
+/** The chat whose working copy a git action is about, when it named one. */
+function gitChatOf(params: unknown): string | undefined {
+  const { sessionId } = (params ?? {}) as { sessionId?: unknown };
+  return typeof sessionId === "string" && sessionId.trim() ? sessionId.trim() : undefined;
+}
+
 const GIT_UNAVAILABLE = { success: false, error: "Workspace git inspector not available" };
 const PATH_REQUIRED = { success: false, error: "path is required" };
 
@@ -97,7 +103,7 @@ export async function loadGitChanges(
   params: unknown
 ) {
   return deps.loadWorkspaceGitChanges
-    ? await deps.loadWorkspaceGitChanges(gitChangesRevision(params))
+    ? await deps.loadWorkspaceGitChanges(gitChangesRevision(params), gitChatOf(params))
     : GIT_UNAVAILABLE;
 }
 
@@ -108,7 +114,11 @@ export async function discardGitFile(
   const { path: filePath, isUntracked } = params as { path?: string; isUntracked?: boolean };
   if (!filePath?.trim()) return PATH_REQUIRED;
   if (!deps.discardWorkspaceGitFile) return GIT_UNAVAILABLE;
-  return await deps.discardWorkspaceGitFile(filePath.trim(), isUntracked === true);
+  return await deps.discardWorkspaceGitFile(
+    filePath.trim(),
+    isUntracked === true,
+    gitChatOf(params)
+  );
 }
 
 export async function discardGitHunk(
@@ -120,7 +130,7 @@ export async function discardGitHunk(
     return { success: false, error: "path and patchBody are required" };
   }
   if (!deps.discardWorkspaceGitHunk) return GIT_UNAVAILABLE;
-  return await deps.discardWorkspaceGitHunk(filePath.trim(), patchBody);
+  return await deps.discardWorkspaceGitHunk(filePath.trim(), patchBody, gitChatOf(params));
 }
 
 export async function documentPreview(

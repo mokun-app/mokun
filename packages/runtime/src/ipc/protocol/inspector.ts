@@ -87,12 +87,15 @@ export interface IpcInspectorMethods {
    * The result carries `repo`: false when the workspace is not inside a git
    * work tree (then `files` is empty and `revision` is ""), so clients need
    * not probe `.git` themselves.
+   *
+   * `sessionId` names the chat whose working copy is meant (a worktree chat has
+   * its own); without it the project folder is. The discards take it alike.
    */
   loadWorkspaceGitChanges: {
-    params: { ifRevisionNot?: string } | undefined;
+    params: { ifRevisionNot?: string; sessionId?: string } | undefined;
     result: unknown;
   };
-  /** What a commit can hold: every uncommitted file below the project folder (`ipc/workspace-git-commit.ts`). */
+  /** What a commit can hold: every uncommitted file below the folder the chat works in (`ipc/workspace-git-commit.ts`). */
   loadGitCommitFiles: { params: undefined; result: GitCommitFiles };
   /**
    * A commit message for these files, drafted by the chat's model. Commits
@@ -344,11 +347,11 @@ export interface IpcInspectorMethods {
     result: import("../working-folder-status.js").WorkingFolderStatusResult;
   };
   discardWorkspaceGitFile: {
-    params: { path?: string; isUntracked?: boolean };
+    params: { path?: string; isUntracked?: boolean; sessionId?: string };
     result: unknown;
   };
   discardWorkspaceGitHunk: {
-    params: { path?: string; patchBody?: string };
+    params: { path?: string; patchBody?: string; sessionId?: string };
     result: unknown;
   };
   /**

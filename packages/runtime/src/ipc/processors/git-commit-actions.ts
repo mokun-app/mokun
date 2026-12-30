@@ -13,7 +13,8 @@ import {
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { asRecordOrEmpty } from "../../utils/unknown-record.js";
 
-type CommitDeps = Pick<IpcServerDeps, "workspaceRoot" | "agentController" | "store"> &
+// The controller's root is the folder the chat works in: its worktree, when it has one.
+type CommitDeps = Pick<IpcServerDeps, "agentController" | "store"> &
   Partial<Pick<IpcServerDeps, "refreshGitStrip">>;
 
 function namedPaths(params: unknown): string[] {
@@ -23,8 +24,8 @@ function namedPaths(params: unknown): string[] {
     : [];
 }
 
-export function gitCommitFiles(deps: Pick<IpcServerDeps, "workspaceRoot">) {
-  return loadGitCommitFiles(deps.workspaceRoot);
+export function gitCommitFiles(deps: Pick<IpcServerDeps, "agentController">) {
+  return loadGitCommitFiles(deps.agentController.workspaceRoot);
 }
 
 /** `reason` only says why there is no draft; the user can always write the message. */
@@ -35,7 +36,11 @@ export async function draftCommitMessage(
 ): Promise<IpcMethodMap["draftGitCommitMessage"]["result"]> {
   try {
     const window = deps.store.getState().maxContextTokens;
-    const brief = await gitCommitMessageBrief(deps.workspaceRoot, namedPaths(params), window);
+    const brief = await gitCommitMessageBrief(
+      deps.agentController.workspaceRoot,
+      namedPaths(params),
+      window
+    );
     if (!brief) return { success: false, reason: "nothing_changed" };
     const answer = await deps.agentController
       .warmSideCallLane()
@@ -58,7 +63,7 @@ export async function commitFilesForUser(
   if (!text || paths.length === 0) {
     return { success: false, error: "A commit needs a message and at least one file." };
   }
-  const result = await commitGitFiles(deps.workspaceRoot, text, paths);
+  const result = await commitGitFiles(deps.agentController.workspaceRoot, text, paths);
   deps.refreshGitStrip?.();
   // A running turn reads git itself; a notice would land between its tool calls.
   if (result.success && !deps.store.getState().generating) {

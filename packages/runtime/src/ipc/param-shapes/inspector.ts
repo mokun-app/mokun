@@ -8,7 +8,7 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
   writeInspectorShellTask: { "taskId?": "string", "input?": "string" },
   killInspectorShellTask: { "taskId?": "string" },
   resizeInspectorShellTask: { "taskId?": "string", "cols?": "number", "rows?": "number" },
-  loadWorkspaceGitChanges: { "ifRevisionNot?": "string" },
+  loadWorkspaceGitChanges: { "ifRevisionNot?": "string", "sessionId?": "string" },
   loadGitCommitFiles: {},
   draftGitCommitMessage: { paths: "array" },
   commitGitFiles: { paths: "array", message: "string" },
@@ -55,8 +55,8 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
     "root?": ["workspace", "working-folder"]
   },
   workingFolderStatus: null,
-  discardWorkspaceGitFile: { "path?": "string", "isUntracked?": "boolean" },
-  discardWorkspaceGitHunk: { "path?": "string", "patchBody?": "string" },
+  discardWorkspaceGitFile: { "path?": "string", "isUntracked?": "boolean", "sessionId?": "string" },
+  discardWorkspaceGitHunk: { "path?": "string", "patchBody?": "string", "sessionId?": "string" },
   writeWorkspaceFile: {
     "path?": "string",
     "content?": "string",

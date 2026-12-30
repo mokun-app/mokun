@@ -162,16 +162,25 @@ export interface WorkspaceChanges {
   notRepo: boolean;
   /** A load the user waits for, or no answer yet. */
   loading: boolean;
-  /** Keeps the list current while the caller shows it; returns the release. */
-  follow: () => () => void;
+  /**
+   * Keeps the list current while the caller shows it; returns the release. `"project"` shows the
+   * project folder's files, whatever working copy the chat behind has.
+   */
+  follow: (scope?: "chat" | "project") => () => void;
   reload: () => void;
   discardFile: (path: string, isUntracked: boolean) => void;
   discardHunk: (path: string, patchBody: string) => void;
 }
 
 /** Params of `loadWorkspaceGitChanges`: the last revision lets the runtime answer `unchanged`. */
-export function gitChangesParams(revision: string | null): { ifRevisionNot?: string } {
-  return revision === null ? {} : { ifRevisionNot: revision };
+export function gitChangesParams(
+  revision: string | null,
+  chat: string | null
+): { ifRevisionNot?: string; sessionId?: string } {
+  return {
+    ...(revision === null ? {} : { ifRevisionNot: revision }),
+    ...(chat === null ? {} : { sessionId: chat })
+  };
 }
 
 /** No repository to show (the folder is gone or was swapped): the git fields back to their start. */
@@ -193,6 +202,14 @@ export function gitCleared(state: InspectorState): InspectorState {
     gitAvailable: false,
     gitRepo: null
   };
+}
+
+/** Another working copy of the same repository: its files are unknown, the slot that shows them stays. */
+export function gitWorkingCopySwapped(state: InspectorState): InspectorState {
+  const cleared = gitCleared(state);
+  return cleared === state || !state.gitAvailable
+    ? cleared
+    : { ...cleared, gitAvailable: true, gitRepo: state.gitRepo };
 }
 
 function sameGitFields(a: InspectorState, b: InspectorState): boolean {

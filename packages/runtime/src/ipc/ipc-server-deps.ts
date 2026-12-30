@@ -8,7 +8,7 @@ import type { FolderIndexPlan } from "../project-knowledge/project-knowledge-pla
 import type { FolderIndexProgress } from "../project-knowledge/project-knowledge-progress-types.js";
 import type { KnowledgeIndexStatusReader } from "../project-knowledge/project-knowledge-index-types.js";
 
-import type { WorkspaceGitInspectorDeps } from "./workspace-git-inspector.js";
+import type { WorkspaceGitInspectorDeps } from "./workspace-git-deps.js";
 import type { GitStripSnapshot } from "./workspace-git-strip.js";
 import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
 import type { FolderTranscriptionPlan } from "../tools/document/media-transcription.js";

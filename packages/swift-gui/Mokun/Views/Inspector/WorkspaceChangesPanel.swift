@@ -134,15 +134,21 @@ private struct WorkspaceChangesFollower: ViewModifier {
     let root: String?
     @Environment(MokunAPIService.self) private var apiService
     @Environment(WorkspaceChangesModel.self) private var model
+    @Environment(MokunAppState.self) private var appState
     @Environment(\.scenePhase) private var scenePhase
     private let timer = Timer.publish(every: WorkspaceGitStatusLoader.pollInterval, on: .main, in: .common).autoconnect()
 
     func body(content: Content) -> some View {
         content
-            .task(id: root ?? "") { model.attach(root, apiService: apiService) }
+            .task(id: [root, chat]) { model.attach(root, chat: chat, apiService: apiService) }
             .onReceive(timer) { _ in reread() }
             .onChange(of: apiService.workspace.gitStrip) { model.refresh(silent: true, apiService: apiService) }
             .onChange(of: scenePhase) { reread() }
+    }
+
+    /// The project home speaks for the project folder, whatever chat is open behind it.
+    private var chat: String? {
+        appState.visibleProjectHomeId(designTab: false) == nil ? apiService.displayedSessionId : nil
     }
 
     private func reread() {

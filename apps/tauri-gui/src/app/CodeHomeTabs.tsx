@@ -48,7 +48,7 @@ export function CodeChangesTab(props: {
 }): JSX.Element {
   const { mode, changes } = props;
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
-  useFollowChanges(changes);
+  useFollowChanges(changes, "project");
   return (
     <HomeCard mode={mode}>
       <div style={{ minHeight: 320, display: "flex", flexDirection: "column" }}>

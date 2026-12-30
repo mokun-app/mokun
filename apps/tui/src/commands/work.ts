@@ -20,7 +20,10 @@ import { openAgentChat } from "./agent-chat.js";
 import { isRecord, records, str } from "./values.js";
 
 async function diff(app: App): Promise<void> {
-  const files = records(await app.call("loadWorkspaceGitChanges"), "files");
+  // A chat in a worktree has its own files.
+  const chat = app.view().focusedSessionId;
+  const ofChat = chat ? { sessionId: chat } : {};
+  const files = records(await app.call("loadWorkspaceGitChanges", ofChat), "files");
   app.list({
     title: "Changes",
     empty: "No uncommitted changes",
@@ -47,7 +50,8 @@ async function diff(app: App): Promise<void> {
               () =>
                 app.call("discardWorkspaceGitFile", {
                   path: file.path,
-                  isUntracked: file.isUntracked
+                  isUntracked: file.isUntracked,
+                  ...ofChat
                 }),
               "Discarded"
             )

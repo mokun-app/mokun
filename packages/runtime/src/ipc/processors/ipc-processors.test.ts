@@ -1179,7 +1179,7 @@ describe("IPC processors", () => {
       handled: true,
       result: { success: false, error: "path is required" }
     });
-    expect(discardWorkspaceGitFile).toHaveBeenCalledWith("src/app.ts", true);
+    expect(discardWorkspaceGitFile).toHaveBeenCalledWith("src/app.ts", true, undefined);
     expect(delegated).toEqual({ handled: true, result: { success: true } });
   });
 
@@ -1195,8 +1195,8 @@ describe("IPC processors", () => {
       ifRevisionNot: "r1"
     });
 
-    expect(loadWorkspaceGitChanges).toHaveBeenNthCalledWith(1, undefined);
-    expect(loadWorkspaceGitChanges).toHaveBeenNthCalledWith(2, "r1");
+    expect(loadWorkspaceGitChanges).toHaveBeenNthCalledWith(1, undefined, undefined);
+    expect(loadWorkspaceGitChanges).toHaveBeenNthCalledWith(2, "r1", undefined);
   });
 
   it("ignores a folder param from an older client and loads the workspace", async () => {
@@ -1205,7 +1205,7 @@ describe("IPC processors", () => {
     await handleWorkspaceInspectorAction({ deps }, "loadWorkspaceGitChanges", {
       folder: "workingFolder"
     });
-    expect(loadWorkspaceGitChanges).toHaveBeenCalledWith(undefined);
+    expect(loadWorkspaceGitChanges).toHaveBeenCalledWith(undefined, undefined);
   });
 
   it("lists and reads workspace files through the inspector processor", async () => {

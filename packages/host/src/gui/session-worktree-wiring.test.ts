@@ -5,6 +5,7 @@ import { CheckpointManager, IpcServer } from "@mokun/runtime";
 
 import { buildIpcServerDeps, type BuildIpcServerDepsExtras } from "./build-ipc-server-deps.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { workingCopyRootOf } from "./ipc-deps-inspector.js";
 import type { SessionScope } from "./session-scope.js";
 import {
   applySessionWorktreeBinding,
@@ -160,6 +161,18 @@ describe("a tool call runs in the conversation its executor belongs to", () => {
     const sessions = path.join(f.repoRoot, ".mokun", "sessions");
     expect(existsSync(path.join(sessions, background.sessionId, "workplan.json"))).toBe(true);
     expect(existsSync(path.join(sessions, f.ctx.sessionId, "workplan.json"))).toBe(false);
+  });
+});
+
+describe("the working copy the git views show", () => {
+  it("is the chat's worktree, and the project folder without one", () => {
+    const { ctx, repoRoot, worktreePath, bindWorktree } = fixture();
+    const chat = ctx.sessionHost.focused.sessionId;
+    expect(workingCopyRootOf(ctx, chat)).toBe(repoRoot);
+    bindWorktree();
+    expect(workingCopyRootOf(ctx, chat)).toBe(worktreePath);
+    expect(workingCopyRootOf(ctx)).toBe(repoRoot);
+    expect(workingCopyRootOf(ctx, "a-chat-nobody-knows")).toBe(repoRoot);
   });
 });
 

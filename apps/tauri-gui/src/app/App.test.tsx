@@ -376,7 +376,11 @@ describe("App", () => {
     await waitFor(() => expect(transport.methodsCalled("discardWorkspaceGitHunk")).toHaveLength(1));
     expect(transport.methodsCalled("discardWorkspaceGitHunk")[0]?.params).toEqual({
       path: "src/a.ts",
-      patchBody: "@@ -1,1 +1,1 @@\n-old\n+new"
+      patchBody: "@@ -1,1 +1,1 @@\n-old\n+new",
+      sessionId: "s1"
+    });
+    expect(transport.methodsCalled("loadWorkspaceGitChanges").at(-1)?.params).toMatchObject({
+      sessionId: "s1"
     });
     await waitFor(() =>
       expect(transport.methodsCalled("loadWorkspaceGitChanges").length).toBeGreaterThan(

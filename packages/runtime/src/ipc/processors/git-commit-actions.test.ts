@@ -41,9 +41,9 @@ function depsFor(root: string, answer: unknown = { ok: true, text: "tint: warm i
   const refreshGitStrip = vi.fn();
   const state = { generating: false, maxContextTokens: undefined as number | undefined };
   const deps = {
-    workspaceRoot: root,
+    workspaceRoot: "/the/project/folder",
     store: { getState: () => state },
-    agentController: { warmSideCallLane: () => ({ run, noteHistoryFact }) },
+    agentController: { workspaceRoot: root, warmSideCallLane: () => ({ run, noteHistoryFact }) },
     refreshGitStrip
   } as unknown as IpcServerDeps;
   return { deps, run, noteHistoryFact, refreshGitStrip, state };

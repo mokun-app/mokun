@@ -70,6 +70,8 @@ final class WorkspaceChangesModel {
     /// A failed discard, until the next action.
     private(set) var actionError: String?
     private(set) var workspaceRoot: String?
+    /// The chat whose working copy the files are of (a worktree chat has its own); nil: the project folder's.
+    private(set) var chat: String?
     var pendingDiscard: DiffDiscardRequest?
     /// Newest refresh wins: an older one finishing late never writes its list.
     @ObservationIgnored private var refreshSlot = LatestTaskSlot()
@@ -77,10 +79,12 @@ final class WorkspaceChangesModel {
     var insertions: Int { files.reduce(0) { $0 + $1.insertions } }
     var deletions: Int { files.reduce(0) { $0 + $1.deletions } }
 
-    /// Another project's files never stand in for this one's.
-    func attach(_ root: String?, apiService: MokunAPIService) {
-        if root != workspaceRoot {
+    /// Another working copy's files never stand in for this one's.
+    func attach(_ root: String?, chat: String?, apiService: MokunAPIService) {
+        if root != workspaceRoot || chat != self.chat {
             workspaceRoot = root
+            self.chat = chat
+            refreshSlot.cancel()
             files = []
             revision = nil
             errorMessage = nil
@@ -103,11 +107,12 @@ final class WorkspaceChangesModel {
         if silent && refreshSlot.isRunning { return }
 
         isLoading = true
+        let chat = chat
         refreshSlot.start({ [weak self] isCurrent in
             guard let self else { return }
             do {
-                let answer = try await apiService.loadWorkspaceGitChanges(ifRevisionNot: revision)
-                guard isCurrent(), root == workspaceRoot else { return }
+                let answer = try await apiService.loadWorkspaceGitChanges(ifRevisionNot: revision, chat: chat)
+                guard isCurrent(), root == workspaceRoot, chat == self.chat else { return }
                 errorMessage = nil
                 // `unchanged`: the list on screen is current.
                 guard case .changed(let loaded, let revision, let repo) = answer else { return }
@@ -134,10 +139,10 @@ final class WorkspaceChangesModel {
         let done: Bool?
         switch request {
         case .file(let file):
-            done = try? await apiService.discardWorkspaceGitFile(path: file.path, isUntracked: file.isUntracked)
+            done = try? await apiService.discardWorkspaceGitFile(path: file.path, isUntracked: file.isUntracked, chat: chat)
         case .hunk(let file, let index):
             guard file.hunkPatches.indices.contains(index) else { return }
-            done = try? await apiService.discardWorkspaceGitHunk(path: file.path, patchBody: file.hunkPatches[index])
+            done = try? await apiService.discardWorkspaceGitHunk(path: file.path, patchBody: file.hunkPatches[index], chat: chat)
         }
         if done == true {
             refresh(apiService: apiService)

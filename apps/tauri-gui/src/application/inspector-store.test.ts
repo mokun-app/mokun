@@ -12,6 +12,7 @@ import {
   gitChangesListed,
   gitChangesParams,
   gitCleared,
+  gitWorkingCopySwapped,
   gitUnanswered,
   hunkPatchBody,
   panelSelected
@@ -136,8 +137,8 @@ describe("gitChangesListed", () => {
   });
 
   it("asks with the remembered revision only, never a folder", () => {
-    expect(gitChangesParams(null)).toEqual({});
-    expect(gitChangesParams("r1")).toEqual({ ifRevisionNot: "r1" });
+    expect(gitChangesParams(null, null)).toEqual({});
+    expect(gitChangesParams("r1", "chat-1")).toEqual({ ifRevisionNot: "r1", sessionId: "chat-1" });
   });
 
   it("treats repo:false as no repository, not as an error, and drops the previous list", () => {
@@ -167,6 +168,13 @@ describe("gitChangesListed", () => {
     expect(cleared.gitRevision).toBeNull();
     expect(gitCleared(cleared)).toBe(cleared);
     expect(gitCleared(INITIAL_INSPECTOR)).toBe(INITIAL_INSPECTOR);
+  });
+
+  it("drops the files of another working copy but keeps the slot", () => {
+    const loaded = gitChangesListed(INITIAL_INSPECTOR, { ...gitResult, revision: "r1" });
+    const swapped = gitWorkingCopySwapped(loaded);
+    expect(swapped).toMatchObject({ gitFiles: [], gitRevision: null, gitAvailable: true });
+    expect(gitWorkingCopySwapped(INITIAL_INSPECTOR)).toBe(INITIAL_INSPECTOR);
   });
 
   it("forgets the revision on failure so the next poll asks for the full list", () => {
