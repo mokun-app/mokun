@@ -30,6 +30,32 @@ describe("discardWorkspaceGitHunk", () => {
     expect(validateHunkBody("@@ -1 +1 @@\n-old\n+new")).toBeNull();
     expect(validateHunkBody("@@ -1,3 +1,3 @@\n-old\n+new")).toContain("ends inside");
   });
+
+  it.each([
+    ["with its line break", "\n"],
+    ["without one", ""]
+  ])("takes back each listed hunk, sent %s", async (_name, end) => {
+    const root = await makeTempDir("mokun-git-");
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: root });
+    git("init", "-q");
+    git("config", "user.email", "dev@example.invalid");
+    git("config", "user.name", "Dev");
+    const lines = Array.from({ length: 30 }, (_, index) => `line ${index + 1}`);
+    const write = (list: string[]) => writeFile(path.join(root, "a.txt"), `${list.join("\n")}\n`);
+    await write(lines);
+    git("add", ".");
+    git("-c", "commit.gpgsign=false", "commit", "-q", "-m", "add a");
+    await write(["first", ...lines.slice(1), "last"]);
+
+    for (const left of [2, 1]) {
+      const changes = await loadWorkspaceGitChanges(root);
+      const hunks = changes.success && "files" in changes ? changes.files[0]!.hunks : [];
+      expect(hunks).toHaveLength(left);
+      const body = [hunks[0]!.header, ...hunks[0]!.lines.map((line) => line.raw)].join("\n") + end;
+      expect(await discardWorkspaceGitHunk(root, "a.txt", body)).toEqual({ success: true });
+    }
+    expect(await readFile(path.join(root, "a.txt"), "utf8")).toBe(`${lines.join("\n")}\n`);
+  });
 });
 
 describe("discardWorkspaceGitFile", () => {

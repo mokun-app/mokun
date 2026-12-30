@@ -365,7 +365,7 @@ export async function discardWorkspaceGitHunk(
     }
     const invalid = validateHunkBody(patchBody);
     if (invalid) return { success: false, error: invalid };
-    const patch = `diff --git a/${resolved.rel} b/${resolved.rel}\n--- a/${resolved.rel}\n+++ b/${resolved.rel}\n${patchBody}`;
+    const patch = `diff --git a/${resolved.rel} b/${resolved.rel}\n--- a/${resolved.rel}\n+++ b/${resolved.rel}\n${patchBody.replace(/\n?$/, "\n")}`;
     await new Promise<void>((resolve, reject) => {
       const child = spawnHostGit(["apply", "-R", "--recount", "--whitespace=nowarn"], {
         cwd: workspaceRoot

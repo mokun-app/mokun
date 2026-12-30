@@ -40,7 +40,10 @@ export function parsePatch(patch: string): {
     currentLines = [];
   };
 
-  for (const raw of patch.split("\n")) {
+  const lines = patch.split("\n");
+  // The line break that ends the patch starts no line of its own: as a context line git would look for it.
+  if (lines.at(-1) === "") lines.pop();
+  for (const raw of lines) {
     if (raw.startsWith("@@")) {
       flush();
       currentHeader = raw;
