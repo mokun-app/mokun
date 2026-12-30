@@ -1,7 +1,11 @@
 /** The running conversation: stop, continue, edit, rewind, queue, plan. */
 
 import { availableActionsFor } from "../../../tauri-gui/src/application/message-actions.js";
-import { APPROVAL_MODES, approvalModeChrome } from "../../../tauri-gui/src/domain/approval-mode.js";
+import {
+  APPROVAL_MODES,
+  approvalModeChrome,
+  type ApprovalMode
+} from "../../../tauri-gui/src/domain/approval-mode.js";
 import {
   readChatMessage,
   type ChatMessage,
@@ -33,9 +37,12 @@ function messages(app: App): ChatMessage[] {
     .filter((message): message is ChatMessage => message !== null);
 }
 
+/** From the default on, the mode that asks for nothing comes last: one key too many never lands there. */
+const MODE_CYCLE: readonly ApprovalMode[] = ["accept-edits", "plan", "ask", "full-auto"];
+
 export function cycleMode(app: App): void {
-  const at = APPROVAL_MODES.indexOf(app.view().approvalMode);
-  const next = APPROVAL_MODES[(at + 1) % APPROVAL_MODES.length]!;
+  const at = MODE_CYCLE.indexOf(app.view().approvalMode);
+  const next = MODE_CYCLE[(at + 1) % MODE_CYCLE.length]!;
   app.attempt(() => app.call("setApprovalMode", { mode: next }));
 }
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { settle, testHost, testPrompt } from "../test-support/host.js";
 import { send, newSession } from "../session.js";
-import { chatCommands, offeredTurns } from "./chat.js";
+import { chatCommands, cycleMode, offeredTurns } from "./chat.js";
 
 const row = (order: number, role: string, actions: string[], extra: object = {}) => ({
   id: `m${order}`,
@@ -215,5 +215,16 @@ describe("/plan", () => {
       ]
     ]);
     expect(host.app.notice).toBe("Changes requested");
+  });
+});
+
+describe("shift+tab", () => {
+  it("reaches the mode that asks for nothing last", () => {
+    const order = ["accept-edits", "plan", "ask", "full-auto", "accept-edits"];
+    order.slice(0, -1).forEach((approvalMode, at) => {
+      const host = testHost({}, { approvalMode });
+      cycleMode(host.app);
+      expect(host.calls).toEqual([["setApprovalMode", { mode: order[at + 1] }]]);
+    });
   });
 });
