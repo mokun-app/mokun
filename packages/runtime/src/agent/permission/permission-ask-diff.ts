@@ -17,6 +17,7 @@ import { resolveValidatedWriteTarget } from "../../tools/artifact/write-target.j
 import { buildWorkspaceGrants, resolveGrantedReadPath } from "../../tools/sandbox-roots.js";
 import { buildWriteDiffPreview } from "../../tools/workspace-write/diff-preview.js";
 import { lineHoldsCredential } from "../../tools/credential-shape.js";
+import { stripHiddenText } from "../../utils/hidden-text.js";
 import { isCredentialFileName, isCredentialTemplateName } from "../../utils/redaction.js";
 import { looksBinary } from "../../tools/workspace-read/utils.js";
 import {
@@ -38,8 +39,7 @@ const MAX_ASK_DIFF_CHARS = 400_000; // @provenance cap
  * what the user's read rules and the read boundary open without a question.
  */
 function mayRead(deps: AssessmentDeps, workspaceRoot: string, abs: string): boolean {
-  const name = path.basename(abs);
-  if (isCredentialFileName(name) && !isCredentialTemplateName(name)) return false;
+  if (isSecretFile(abs)) return false;
   const boundary = evaluateReadBoundary({
     paths: [abs],
     toolName: "workspace_read",
@@ -108,6 +108,11 @@ function previewAccess(deps: AssessmentDeps, workspaceRoot: string): PreviewAcce
   };
 }
 
+const isSecretFile = (abs: string): boolean => {
+  const name = path.basename(abs);
+  return isCredentialFileName(name) && !isCredentialTemplateName(name);
+};
+
 /** The unified diffs of the changes, joined like a tool row's; undefined when there is nothing to show. */
 function joinedDiff(changes: readonly FileChange[]): string | undefined {
   const parts: string[] = [];
@@ -124,6 +129,16 @@ function joinedDiff(changes: readonly FileChange[]): string | undefined {
     parts.push(diff);
   }
   return parts.length > 0 ? parts.join("\n\n") : undefined;
+}
+
+/** The diff of a change that is already made, for a question asked after the write. */
+export function madeChangeDiff(change: FileChange): string | undefined {
+  if (isSecretFile(change.label)) return undefined;
+  // Its header never says where a file outside the workspace lies.
+  const label = path.isAbsolute(change.label) ? path.basename(change.label) : change.label;
+  // What is written came from outside: nothing in it may make a line read as another.
+  const before = change.before && stripHiddenText(change.before).text;
+  return joinedDiff([{ label, before, after: stripHiddenText(change.after).text }]);
 }
 
 async function changesOf(call: ProviderToolCall, access: PreviewAccess): Promise<FileChange[]> {

@@ -13,7 +13,7 @@ import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { sourcePhrase } from "./data-flow-ask.js";
-import { standingTextPreview } from "./persistent-instruction-sinks.js";
+import { standingTextPreview, standingTextWhole } from "./persistent-instruction-sinks.js";
 import { judgeSinkChange, type SinkVerdict, type StepOrigin } from "./sink-judge.js";
 import type { SinkChange, SinkWatch } from "./sink-watch.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
@@ -48,7 +48,8 @@ export interface SinkGuardHost {
 /** The key of the parent loop's own steps among the agents that make steps. */
 const PARENT = "";
 
-export type SinkAsk = (question: DisplayPhrase, finding: SinkVerdict) => Promise<boolean>;
+/** Puts a hit to the user, in the words of `sinkQuestion`. */
+export type SinkAsk = (hit: Pick<SinkFinding, "verdict" | "path">) => Promise<boolean>;
 
 const AUTO_RUN_QUESTION = {
   ci: "ask.permission.untrusted_write_ci",
@@ -60,20 +61,25 @@ const AUTO_RUN_QUESTION = {
  * The question a hit puts to the user: what the file is, where its new text
  * came from, and the text itself — the stretch the verdict rests on first. The
  * file is back at its anchor while the question is open, so the question is
- * the only place the user sees what a yes lets in.
+ * the only place the user sees what a yes lets in. With the whole change
+ * beside it (`diffShown`) it names only what the verdict rests on, and only
+ * where that can be read to its end.
  */
-export function sinkQuestion(verdict: SinkVerdict, path: string): DisplayPhrase {
+export function sinkQuestion(
+  { verdict, path }: Pick<SinkFinding, "verdict" | "path">,
+  diffShown: boolean
+): DisplayPhrase {
   const source = sourcePhrase(verdict.assessment?.reusedFrom);
   const { sink, gained } = verdict.change;
   const rest = gained.join("\n");
-  const shown =
-    verdict.shown && !rest.startsWith(verdict.shown) ? `${verdict.shown}\n${rest}` : rest;
-  const preview = standingTextPreview(shown);
+  const stretch = verdict.shown ?? "";
+  const whole = rest.startsWith(stretch) ? rest : `${stretch}\n${rest}`;
+  const preview = diffShown ? standingTextWhole(stretch) : standingTextPreview(whole);
   if (sink.standing) {
     // The count of gained lines stands beside a preview that may show only their beginning.
     return phrase("ask.permission.untrusted_standing_instruction", {
       source,
-      detail: textPhrase(`${path} (+${gained.length}): ${preview}`)
+      detail: textPhrase(`${path} (+${gained.length})${preview ? `: ${preview}` : ""}`)
     });
   }
   const kind = phrase(AUTO_RUN_QUESTION[sink.autoRun ?? "manifest"], { source, path });
@@ -206,7 +212,7 @@ export class SinkGuard {
     const held = change.text !== undefined;
     let back = held ? this.putBack(change) : { ok: false };
     if (ask && (back.ok || !held)) {
-      if (await ask(sinkQuestion(verdict, finding.path), verdict)) {
+      if (await ask(finding)) {
         this.bracketed(change, () => this.host.watch.confirm(change, back.ok));
         this.host.ledger.foreignMarks.release(change.identity);
         return { ...finding, outcome: "confirmed" };

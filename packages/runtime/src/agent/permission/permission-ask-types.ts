@@ -205,6 +205,8 @@ export interface PermissionController {
       modeOnly?: true;
       /** One question for these calls (the first is `toolCall`); `prompt` already lists them. */
       batch?: { toolCallIds: string[] };
+      /** Unified diff of what the call changes, shown beside the question. */
+      diff?: string;
     }
   ): Promise<boolean | PermissionResolution>;
 }

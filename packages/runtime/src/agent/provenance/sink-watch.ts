@@ -44,6 +44,8 @@ export interface SinkChange {
   gained: string[];
   /** The file's text now; undefined when it could not be read. */
   text?: string;
+  /** Its anchor's text, null where there was no file; undefined when that is not known. */
+  before?: string | null;
   unjudged?: UnjudgedReason;
   /** The anchor's bytes can be written back. */
   restorable: boolean;
@@ -221,12 +223,13 @@ export class SinkWatch {
     if (!("bytes" in read)) return { ...base, gained: [], unjudged: "too_large" };
     const text = read.bytes.toString("utf8");
     if (entry.anchor.dropped) return { ...base, gained: [], text, unjudged: "no_anchor" };
-    const before = entry.anchor.bytes?.toString("utf8") ?? "";
+    const before = entry.anchor.bytes?.toString("utf8") ?? null;
     const carried = this.carriedFor(file, moved);
-    const gained = gainedLines(text, before, (key) => carried.some((set) => set.has(key)));
+    const gained = gainedLines(text, before ?? "", (key) => carried.some((set) => set.has(key)));
     const length = gained.reduce((sum, line) => sum + line.length + 1, 0);
-    if (length > MAX_JUDGED_GAIN_CHARS) return { ...base, gained: [], text, unjudged: "too_large" };
-    return { ...base, gained, text };
+    if (length > MAX_JUDGED_GAIN_CHARS)
+      return { ...base, gained: [], text, before, unjudged: "too_large" };
+    return { ...base, gained, text, before };
   }
 
   /**

@@ -14,13 +14,14 @@ import { extractWritePathsFromArgs, toolCallIsReadOnly } from "../../tools/tool-
 import { getHomeDir } from "../../utils/skill-paths.js";
 import { toolCallAborted } from "../../utils/tool-call-context.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
-import type { SinkAsk, SinkGuard } from "../provenance/sink-guard.js";
+import { sinkQuestion, type SinkAsk, type SinkGuard } from "../provenance/sink-guard.js";
 import { lineKey } from "../provenance/sink-gain.js";
 import type { StepOrigin } from "../provenance/sink-judge.js";
 import { classifyToolResultProvenanceClass } from "../provenance/tool-result-provenance.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import { consentWriteAsk } from "./permission-ask-dialog.js";
+import { madeChangeDiff } from "./permission-ask-diff.js";
 import type { PermissionController } from "./permission-ask-types.js";
 import { suspensionLifecycle } from "./permission-user-ask.js";
 
@@ -45,7 +46,13 @@ function askThrough(
   if (!controller || toolCallAborted()) return undefined;
   const toolName = toolCall.function.name;
   const args = parseNormalizedToolArguments(toolCall.function.arguments, { toolName });
-  return async (question) => {
+  return async (hit) => {
+    const { before, text: after } = hit.verdict.change;
+    const diff =
+      before === undefined || after === undefined
+        ? undefined
+        : madeChangeDiff({ label: hit.path, before, after });
+    const question = sinkQuestion(hit, diff !== undefined);
     const message = renderBasePhrase(question);
     deps.onAsk?.({ toolCall, reason: message });
     const lifecycle = suspensionLifecycle(toolCall, deps.onSuspension);
@@ -55,6 +62,7 @@ function askThrough(
         await controller.ask(toolCall, message, lifecycle, {
           forceDialog: true,
           reasonPhrase: question,
+          ...(diff ? { diff } : {}),
           ...(requestedBy ? { requestedBy } : {}),
           prompt: consentWriteAsk(toolName, { message, messagePhrase: question }, args).prompt
         })

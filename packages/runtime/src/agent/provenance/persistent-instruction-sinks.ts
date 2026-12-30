@@ -80,6 +80,12 @@ export function standingTextPreview(text: string): string {
   return toApprovalLine(text, 480);
 }
 
+/** The same line where nothing of the text is cut off, else "". */
+export function standingTextWhole(text: string): string {
+  const line = standingTextPreview(text);
+  return line === toApprovalLine(text, text.length) ? line : "";
+}
+
 function segmentsOf(filePath: string): string[] {
   return filePath
     .replace(/\\/g, "/")
