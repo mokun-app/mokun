@@ -1,3 +1,4 @@
+import { WORKSPACE_FILE_ROOTS } from "../explorer-root.js";
 import type { IpcInspectorMethods } from "../protocol/inspector.js";
 import type { ParamShapes } from "./types.js";
 
@@ -21,13 +22,13 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
     "path?": "string",
     "depth?": "int",
     "includeHidden?": "boolean",
-    "root?": ["workspace", "working-folder"]
+    "root?": WORKSPACE_FILE_ROOTS
   },
   readWorkspaceFile: {
     path: "id",
     "maxBytes?": "int",
     "encoding?": ["utf8", "base64"],
-    "root?": ["workspace", "working-folder"]
+    "root?": WORKSPACE_FILE_ROOTS
   },
   renderDocumentPreview: { path: "id", "sessionId?": "string", "images?": "array" },
   readTablePreview: { path: "id", "sessionId?": "string" },
@@ -40,19 +41,19 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
   searchWorkspaceFiles: {
     query: "string",
     "limit?": "int",
-    "root?": ["workspace", "working-folder"]
+    "root?": WORKSPACE_FILE_ROOTS
   },
   searchWorkspaceText: {
     query: "string",
     "limit?": "int",
-    "root?": ["workspace", "working-folder"]
+    "root?": WORKSPACE_FILE_ROOTS
   },
   workspaceFileOperation: {
     op: "string",
     path: "id",
     "newPath?": "string",
     "content?": "string",
-    "root?": ["workspace", "working-folder"]
+    "root?": WORKSPACE_FILE_ROOTS
   },
   workingFolderStatus: null,
   discardWorkspaceGitFile: { "path?": "string", "isUntracked?": "boolean", "sessionId?": "string" },
@@ -62,6 +63,7 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
     "content?": "string",
     "expectedModifiedAtMs?": "number",
     "expectedContent?": "string",
-    "force?": "boolean"
+    "force?": "boolean",
+    "root?": WORKSPACE_FILE_ROOTS
   }
 };

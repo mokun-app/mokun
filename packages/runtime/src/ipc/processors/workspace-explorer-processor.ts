@@ -146,13 +146,14 @@ async function fileOperationAction(
 
 /**
  * The file explorer's calls: listing, reading, searching and file operations
- * over the project workspace or — `root: "working-folder"` — the chat's
- * working folder, plus that folder's status.
+ * over the folder `root` names (`explorer-root.ts`), plus the working folder's
+ * status.
  */
 export async function handleWorkspaceExplorerAction(
   deps: Pick<
     IpcServerDeps,
     | "checkpointManager"
+    | "getWorkingCopyRoot"
     | "getWorkingFolder"
     | "getWorkingFolderOrigin"
     | "getWorkspaceFilesRevision"

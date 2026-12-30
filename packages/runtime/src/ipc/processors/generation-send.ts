@@ -62,6 +62,7 @@ export async function admitSendOnce(
     | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
+    | "getWorkingCopyRoot"
     | "store"
     | "workspaceRoot"
   >,
@@ -91,6 +92,7 @@ async function sendMessage(
     | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
+    | "getWorkingCopyRoot"
     | "store"
     | "workspaceRoot"
   >,
@@ -108,7 +110,7 @@ async function sendMessage(
     const references = await admitComposerReferences({
       attachments: deps.attachments,
       sessionId: deps.store.getState().sessionId,
-      workspaceRoot: deps.workspaceRoot,
+      workspaceRoot: deps.getWorkingCopyRoot?.() ?? deps.workspaceRoot,
       text
     });
     text = references.text;

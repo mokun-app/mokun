@@ -1039,6 +1039,7 @@ function createSnapshot(overrides: Partial<StateSnapshot>): StateSnapshot {
     modelChoices: [],
     workspaceSummary: "summary",
     workspaceRoot: "/workspace",
+    workingCopyRoot: null,
     workspaceFilesRevision: 0,
     folderIndexProgress: null,
     designSystemImportProgress: null,

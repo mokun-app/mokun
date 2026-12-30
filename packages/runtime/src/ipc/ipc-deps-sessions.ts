@@ -94,6 +94,8 @@ export interface IpcSessionDeps {
     input: IpcMethodMap["moveSessionToProject"]["params"]
   ) => IpcMethodMap["moveSessionToProject"]["result"];
   switchSession?: (id: string) => void;
+  /** The folder a code chat works in when it is not the project folder (its git worktree); null otherwise. */
+  getWorkingCopyRoot?: () => string | null;
   /**
    * Live chat working folder (Cowork): the chat's own, else its project's.
    * Null when neither exists.

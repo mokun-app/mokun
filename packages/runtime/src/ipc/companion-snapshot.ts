@@ -75,6 +75,7 @@ function companionUserInput(
 /** Snapshot fields the companion projection shapes by hand; the rest only pass the scrubber. */
 const COMPANION_SHAPED_FIELDS: ReadonlySet<string> = new Set([
   "workspaceRoot",
+  "workingCopyRoot",
   "workingFolder",
   "workspaceSummary",
   "gitStrip",
@@ -107,6 +108,10 @@ export function projectSnapshotForCompanion(
   return {
     ...out,
     workspaceRoot: companionPathLabel(snapshot.workspaceRoot, scope),
+    workingCopyRoot:
+      snapshot.workingCopyRoot === null
+        ? null
+        : companionPathLabel(snapshot.workingCopyRoot, scope),
     workingFolder:
       snapshot.workingFolder === null ? null : companionPathLabel(snapshot.workingFolder, scope),
     workspaceSummary: scrubCompanionValue(snapshot.workspaceSummary, scope),

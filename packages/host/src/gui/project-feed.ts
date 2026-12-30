@@ -1,5 +1,5 @@
-// Focused-chat feeds: the settled file changes of the project and working
-// folder a client's explorers show, and the write notifications that move them.
+// Focused-chat feeds: the settled file changes of the project, working copy and
+// working folder a client's explorers show, and the write notifications that move them.
 import path from "node:path";
 import { workspaceChangeFeed, type WorkspaceChangeBatch } from "@mokun/runtime";
 
@@ -7,6 +7,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { isInsideRoot, projectReadOnlyRoots } from "./knowledge-roots.js";
 import { focusedProjectOf, type FocusCell } from "./focus-cell.js";
 import { effectiveWorkingFolder, focusedProject } from "@mokun/runtime";
+import { scopeWorkingCopyRoot } from "./session-worktree-wiring.js";
 
 /** Read-only roots of every project this runtime served (the freshness watchers). */
 export function knownProjectReadOnlyRoots(ctx: Pick<GuiRuntimeContext, "projects">): string[] {
@@ -51,18 +52,21 @@ export function followKnownReadOnlyRoots(
   };
 }
 
-/** The roots whose feeds the explorers of the chat `focus` shows read: its project, then its working folder. */
+/** The roots whose feeds the explorers of the chat `focus` shows read: its project, then the folders of its own. */
 function focusedFeedRoots(
   ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects">,
   focus: FocusCell
 ): string[] {
   const roots = [focusedProjectOf(ctx, focus).root];
-  const folder = focus.hasFocus() ? effectiveWorkingFolder(ctx, focus.focused()) : null;
+  if (!focus.hasFocus()) return roots;
+  const workingCopy = scopeWorkingCopyRoot(ctx, focus.focused());
+  if (workingCopy) roots.push(workingCopy);
+  const folder = effectiveWorkingFolder(ctx, focus.focused());
   if (folder) roots.push(path.resolve(folder.path));
   return roots;
 }
 
-/** Positional fold: the project's counter moves in the high part, the folder's in the low part. */
+/** Positional fold: the project's counter moves in the high part, the chat's own folders' in the low part. */
 const FEED_REVISION_STRIDE = 2 ** 20; // @provenance design
 
 /** One counter for the focused chat's feeds (`workspaceFilesRevision`): any settled change moves it. */
@@ -70,16 +74,16 @@ export function focusedFilesRevision(
   ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects">,
   focus: FocusCell
 ): number {
-  const [project, folder] = focusedFeedRoots(ctx, focus).map(
+  const [project = 0, ...own] = focusedFeedRoots(ctx, focus).map(
     (root) => workspaceChangeFeed(root).revision
   );
-  return (project ?? 0) * FEED_REVISION_STRIDE + (folder ?? 0);
+  return project * FEED_REVISION_STRIDE + own.reduce((sum, revision) => sum + revision, 0);
 }
 
 /**
- * File-change settles of the focused chat's explorers — its project and its
- * working folder: the subscription moves with focus and with the chat's
- * folder (a rebind also fires once, so clients re-read at once).
+ * File-change settles of the focused chat's explorers — its project and the
+ * folders of its own: the subscription moves with focus and with the chat's
+ * folders (a rebind also fires once, so clients re-read at once).
  */
 export function followFocusedProjectFeed(
   ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects" | "sessionHost">,
@@ -112,7 +116,7 @@ export function followFocusedProjectFeed(
 }
 
 /**
- * A write landed: the feeds of the projects and live working folders its
+ * A write landed: the feeds of the projects and the live chats' own folders its
  * paths live in (else the shown project's) settle.
  */
 export function notifyProjectFilesChanged(
@@ -126,7 +130,8 @@ export function notifyProjectFilesChanged(
       .flatMap((project) => (project.workingFolder ? [project.workingFolder] : [])),
     ...ctx.sessionHost
       .liveScopes()
-      .flatMap((scope) => (scope.workingFolder ? [scope.workingFolder] : []))
+      .flatMap((scope) => [scope.workingFolder, scopeWorkingCopyRoot(ctx, scope)])
+      .filter((root): root is string => Boolean(root))
   ];
   const roots = [...new Set(candidates)].filter((root) =>
     paths.some((candidate) => isInsideRoot(candidate, root))

@@ -105,6 +105,7 @@ export type StateSnapshotDeps = Pick<
   | "getSessionChatPins"
   | "getSettings"
   | "getUnavailableModels"
+  | "getWorkingCopyRoot"
   | "getWorkingFolder"
   | "getWorkspaceFilesRevision"
   | "isDesignChat"
@@ -225,6 +226,7 @@ function surfaceFields(deps: StateSnapshotDeps, wire: SnapshotWireCaches, state:
   return {
     workspaceSummary: deps.getWorkspaceSummary(),
     workspaceRoot: deps.workspaceRoot,
+    workingCopyRoot: deps.getWorkingCopyRoot?.() ?? null,
     workspaceFilesRevision: deps.getWorkspaceFilesRevision?.() ?? 0,
     folderIndexProgress: deps.getFolderIndexProgress?.() ?? null,
     designSystemImportProgress: deps.getDesignSystemImportProgress?.() ?? null,

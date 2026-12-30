@@ -131,7 +131,7 @@ function managerHoldingShellTask(
 /** Start the user's login shell (one terminal tab) in `workspaceRoot`. */
 export function startInspectorShellTask(
   workspaceRoot: string,
-  size?: { cols?: number; rows?: number }
+  options?: { cols?: number; rows?: number; cwd?: string }
 ): InspectorShellTaskStartResult {
   try {
     // `inspector` origin: the user's terminal is never listed to the model,
@@ -139,8 +139,9 @@ export function startInspectorShellTask(
     const task = getShellManager(workspaceRoot).start("", 0, {
       origin: "inspector",
       interactive: true,
-      ...(typeof size?.cols === "number" ? { cols: size.cols } : {}),
-      ...(typeof size?.rows === "number" ? { rows: size.rows } : {})
+      ...(options?.cwd ? { cwd: options.cwd } : {}),
+      ...(typeof options?.cols === "number" ? { cols: options.cols } : {}),
+      ...(typeof options?.rows === "number" ? { rows: options.rows } : {})
     });
     return {
       success: true,

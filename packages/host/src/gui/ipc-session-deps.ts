@@ -18,7 +18,7 @@ import { isScopeBusy, type SessionScope } from "./session-scope.js";
 import { claimScopeForRun } from "./session-peer-sync.js";
 import { applyChatWorkingFolder, saveSessionScope } from "./session-persist.js";
 import { patchLiveSessionPins } from "./session-pins-wiring.js";
-import { chatProjectRootFor } from "./session-worktree-wiring.js";
+import { chatProjectRootFor, scopeWorkingCopyRoot } from "./session-worktree-wiring.js";
 
 type SessionBoundDeps = Required<SessionScopedIpcDeps>;
 
@@ -31,6 +31,7 @@ export function sessionScopedIpcDeps(
     agentController: scope.controller,
     checkpointManager: scope.checkpointManager,
     workspaceRoot: projectRootOf(ctx, scope),
+    getWorkingCopyRoot: () => scopeWorkingCopyRoot(ctx, scope),
     getWorkingFolder: () => effectiveWorkingFolder(ctx, scope)?.path ?? null,
     getWorkingFolderOrigin: () => effectiveWorkingFolder(ctx, scope)?.origin ?? null,
     setChatWorkingFolder: (raw: string | null) => {
@@ -85,10 +86,11 @@ export function focusedSessionIpcDeps(
     get checkpointManager() {
       return cell.checkpointManager();
     },
-    // The project on screen: file reads, writes and listings resolve here.
+    // The project on screen; a file call may name the chat's own folder instead (`root`).
     get workspaceRoot() {
       return focusedProjectOf(ctx, cell).root;
     },
+    getWorkingCopyRoot: () => focused().getWorkingCopyRoot(),
     getWorkingFolder: () => focused().getWorkingFolder(),
     getWorkingFolderOrigin: () => focused().getWorkingFolderOrigin(),
     setChatWorkingFolder: (raw) => focused().setChatWorkingFolder(raw),

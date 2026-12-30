@@ -26,7 +26,11 @@ function boot() {
     isChatMode: false,
     settings: { ...defaultSettings } as AppSettings
   };
-  const scope = { workingFolder: null as string | null, workspaceOverride: undefined };
+  const scope = {
+    workingFolder: null as string | null,
+    workspaceOverride: undefined,
+    controller: { workspaceRoot: project }
+  };
   const focusListeners = new Set<() => void>();
   const folderListeners = new Set<() => void>();
   const sessionHost = {
@@ -54,7 +58,11 @@ function boot() {
     scope.workingFolder = folder;
     for (const listener of folderListeners) listener();
   };
-  return { ctx, project, folderA, folderB, attach, folderListeners };
+  const workIn = (root: string) => {
+    scope.controller.workspaceRoot = root;
+    for (const listener of folderListeners) listener();
+  };
+  return { ctx, project, folderA, folderB, attach, workIn, folderListeners };
 }
 
 async function settle(): Promise<void> {
@@ -137,14 +145,35 @@ describe("focused explorer feeds", () => {
     stop();
   });
 
+  it("follows the working copy a code chat was moved to, and leaves it again", async () => {
+    const { ctx, project, folderA, workIn } = boot();
+    const listener = vi.fn();
+    const stop = followFocusedProjectFeed(ctx, hostFocusCell(ctx), listener);
+    workIn(folderA);
+    expect(listener).toHaveBeenCalledOnce();
+    const before = focusedFilesRevision(ctx, hostFocusCell(ctx));
+
+    notifyProjectFilesChanged(ctx, [path.join(folderA, "src", "a.ts")]);
+    await settle();
+    expect(focusedFilesRevision(ctx, hostFocusCell(ctx))).not.toBe(before);
+
+    workIn(project);
+    expect(workspaceChangeFeed(folderA).subscriberCount).toBe(0);
+    stop();
+  });
+
   it("follows the chat a view shows, not the window's focus", async () => {
-    const { ctx, folderA, folderB, attach } = boot();
+    const { ctx, project, folderA, folderB, attach } = boot();
     attach(folderA);
     const cellShowing = (workingFolder: string | null) =>
       ({
         audience: "phone",
         hasFocus: () => true,
-        focused: () => ({ workingFolder, workspaceOverride: undefined }),
+        focused: () => ({
+          workingFolder,
+          workspaceOverride: undefined,
+          controller: { workspaceRoot: project }
+        }),
         onChange: () => () => {}
       }) as unknown as FocusCell;
     const phone = cellShowing(folderB);

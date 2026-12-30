@@ -119,6 +119,7 @@ function baseSnapshot(overrides: Record<string, unknown>): StateSnapshot {
     sessionId: "s1",
     messages: [],
     workspaceRoot: REPO,
+    workingCopyRoot: TREE,
     workingFolder: "/Volumes/other/granted-folder",
     workspaceSummary: `Project at ${REPO}; tree ${TREE}`,
     gitStrip: { root: REPO, repoName: "acme-shop", branch: "main", additions: 1, deletions: 2 },
@@ -146,6 +147,7 @@ describe("projectSnapshotForCompanion", () => {
     const out = projectSnapshotForCompanion(wire, scope);
     expect(out.workspaceRoot).toBe("acme-shop");
     expect(out.workingFolder).toBe("granted-folder");
+    expect(out.workingCopyRoot).toBe("acme-shop-tree");
     expect(out.gitStrip?.root).toBe("acme-shop");
     const json = JSON.stringify(out);
     for (const root of [REPO, TREE, CHAT, HOME, "/Volumes/other"]) {

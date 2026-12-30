@@ -14,6 +14,7 @@ import {
 } from "@mokun/runtime";
 import type { FocusAudience } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { scopeWorkingCopyRoot } from "./session-worktree-wiring.js";
 
 /** A phone on the chat runtime sees every project's conversations; the Mac window one project's. */
 function listsEveryProject(ctx: GuiRuntimeContext, audience: FocusAudience): boolean {
@@ -74,7 +75,10 @@ export function setupSessionSearch(ctx: GuiRuntimeContext): void {
     servedWorkspaceRoot: () => (ctx.isChatMode ? null : ctx.workspaceRoot),
     listWorkspaceFiles: async () => {
       if (ctx.isChatMode) return null;
-      const root = ctx.workspaceRoot;
+      // The shown chat's own copy: a hit opens in the editor beside that chat.
+      const root = ctx.sessionHost.hasFocus()
+        ? (scopeWorkingCopyRoot(ctx, ctx.sessionHost.focused) ?? ctx.workspaceRoot)
+        : ctx.workspaceRoot;
       const listed = await workspaceSearchCandidates(root, workspaceChangeFeed(root).revision);
       return { root, files: listed.files, truncated: listed.truncated };
     }

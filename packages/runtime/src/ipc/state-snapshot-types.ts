@@ -104,6 +104,8 @@ export interface StateSnapshot extends CatalogSnapshotFields {
   availableModels: string[];
   workspaceSummary: string;
   workspaceRoot: string;
+  /** Folder a code chat works in instead of {@link workspaceRoot} (its git worktree); null when it is the project folder. */
+  workingCopyRoot: string | null;
   /** Settled disk-change revision of the workspace; bumps once per burst. */
   workspaceFilesRevision: number;
   /** Folder index progress (stages, counts, measured ETA, reason, errors); null before the first pass. */

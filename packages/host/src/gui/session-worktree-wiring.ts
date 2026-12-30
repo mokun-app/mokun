@@ -9,6 +9,7 @@ import {
   discardSessionWorktree,
   loadSession,
   noteSuppressedError,
+  projectRootOf,
   registerActiveSessionWriteScope,
   resolveSessionEffectiveWorkspace,
   resolveSessionRepoRoot,
@@ -61,6 +62,16 @@ export function getEffectiveWorkspaceRoot(ctx: GuiRuntimeContext, scope: ScopeId
   const effective = resolveSessionEffectiveWorkspace(session ?? undefined);
   if (effective) return effective;
   return scope.workspaceOverride ?? ctx.workspaceRoot;
+}
+
+/** The folder a live code chat works in when it is not its project's; null otherwise. */
+export function scopeWorkingCopyRoot(
+  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot">,
+  scope: Pick<SessionScope, "controller" | "workspaceOverride">
+): string | null {
+  if (ctx.isChatMode) return null;
+  const root = path.resolve(scope.controller.workspaceRoot);
+  return root === path.resolve(projectRootOf(ctx, scope)) ? null : root;
 }
 
 export function getSessionRepoRoot(ctx: GuiRuntimeContext, scope: ScopeIdentity): string {
@@ -135,6 +146,7 @@ export async function provisionSessionWorktree(
       worktreePath: result.worktreePath,
       gitBranch: result.gitBranch
     });
+    ctx.sessionHost.notifyFoldersChanged();
   }
 
   return { worktreePath: result.worktreePath, gitBranch: result.gitBranch };
@@ -211,7 +223,10 @@ export async function discardBoundSessionWorktree(
       "The worktree was removed but the chat could not be updated; discard again to finish."
     );
   }
-  if (scope) applySessionWorktreeBinding(ctx, scope, loadSession(sessionId));
+  if (scope) {
+    applySessionWorktreeBinding(ctx, scope, loadSession(sessionId));
+    ctx.sessionHost.notifyFoldersChanged();
+  }
   return {
     success: true,
     worktreeRemoved: outcome.worktreeRemoved,

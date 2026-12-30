@@ -13,6 +13,7 @@ import {
   type WorkspaceUserWriteResult
 } from "../../tools/workspace/workspace-user-write.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { resolveExplorerRoot, type WorkspaceFileRoot } from "../explorer-root.js";
 import { renderDocumentPreview } from "../document-preview.js";
 import { fileChangePreview } from "../file-change-preview.js";
 import { readMediaTranscript } from "../media-transcript.js";
@@ -34,9 +35,15 @@ function gitChatOf(params: unknown): string | undefined {
 const GIT_UNAVAILABLE = { success: false, error: "Workspace git inspector not available" };
 const PATH_REQUIRED = { success: false, error: "path is required" };
 
-export function startShellTask(deps: Pick<IpcServerDeps, "workspaceRoot">, params: unknown) {
+/** The user's terminal belongs to the project and opens in the folder the chat works in. */
+export function startShellTask(
+  deps: Pick<IpcServerDeps, "getWorkingCopyRoot" | "workspaceRoot">,
+  params: unknown
+) {
   const { cols, rows } = params as { cols?: number; rows?: number };
+  const cwd = deps.getWorkingCopyRoot?.();
   return startInspectorShellTask(deps.workspaceRoot, {
+    ...(cwd ? { cwd } : {}),
     ...(typeof cols === "number" ? { cols } : {}),
     ...(typeof rows === "number" ? { rows } : {})
   });
@@ -195,7 +202,10 @@ export async function mediaTranscript(
 }
 
 export async function writeWorkspaceFileAction(
-  deps: Pick<IpcServerDeps, "checkpointManager" | "store" | "workspaceRoot">,
+  deps: Pick<
+    IpcServerDeps,
+    "checkpointManager" | "getWorkingCopyRoot" | "getWorkingFolder" | "store" | "workspaceRoot"
+  >,
   params: unknown
 ): Promise<WorkspaceUserWriteResult> {
   const {
@@ -203,19 +213,24 @@ export async function writeWorkspaceFileAction(
     content,
     expectedModifiedAtMs,
     expectedContent,
-    force
+    force,
+    root
   } = params as {
     path?: string;
     content?: string;
     expectedModifiedAtMs?: number;
     expectedContent?: string;
     force?: boolean;
+    root?: WorkspaceFileRoot;
   };
   if (!filePath?.trim() || typeof content !== "string") {
     return { success: false, error: "path and content are required" };
   }
+  const target = resolveExplorerRoot(deps, root);
+  if ("error" in target) return { success: false, error: target.error };
+  if (!target.writable) return { success: false, error: "The folder is read-only." };
   return writeWorkspaceFileForUser({
-    workspaceRoot: deps.workspaceRoot,
+    workspaceRoot: target.root,
     relativePath: filePath.trim(),
     content,
     ...(typeof expectedModifiedAtMs === "number" ? { expectedModifiedAtMs } : {}),
@@ -223,13 +238,16 @@ export async function writeWorkspaceFileAction(
     ...(force === true ? { force: true } : {}),
     ...(deps.checkpointManager
       ? {
-          userChange: deps.checkpointManager.userChange({
-            label: "Save in the editor",
-            change: "edit",
-            // Saves between two runs share one, so they take one retention slot.
-            coalesceKey: "editor",
-            duringRun: deps.store.getState().generating
-          })
+          userChange: deps.checkpointManager.userChange(
+            {
+              label: "Save in the editor",
+              change: "edit",
+              // Saves between two runs share one, so they take one retention slot.
+              coalesceKey: "editor",
+              duringRun: deps.store.getState().generating
+            },
+            target.extra ? { writeRoots: [target.root] } : {}
+          )
         }
       : {})
   });

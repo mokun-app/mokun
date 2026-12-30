@@ -154,9 +154,10 @@ export interface IpcInspectorMethods {
    *
    * `root` (here and on `readWorkspaceFile`, `searchWorkspaceFiles`,
    * `workspaceFileOperation`) picks the folder the paths are relative to:
-   * `"workspace"` (default) or `"working-folder"`, the chat's attached folder
-   * (see `workingFolderStatus`). It is an enum, never a path; without a
-   * working folder the call fails. Send the displayed chat's envelope
+   * `"workspace"` (default), `"working-copy"`, the folder a code chat works in
+   * instead of it (snapshot `workingCopyRoot`), or `"working-folder"`, the
+   * chat's attached folder (see `workingFolderStatus`). It is an enum, never a
+   * path; a folder the chat does not have fails the call. Send the displayed chat's envelope
    * `sessionId`.
    */
   listWorkspaceFiles: {
@@ -315,8 +316,9 @@ export interface IpcInspectorMethods {
    * Explorer file operations on the user's behalf. Like `writeWorkspaceFile`,
    * each is sandbox-checked and recorded in the checkpoint plane first, so it
    * is undoable (`revertCheckpointFile` with the returned `runId` + `path`).
-   * In the working folder `path` is folder-relative, so the undo path is
-   * `undoPath` instead; a read-only working folder refuses every operation.
+   * Outside the folder the chat works in `path` is relative to that root, so
+   * the undo path is `undoPath` instead; a read-only working folder refuses
+   * every operation.
    */
   workspaceFileOperation: {
     params: {
@@ -331,7 +333,7 @@ export interface IpcInspectorMethods {
       error?: string;
       path?: string;
       runId?: string;
-      /** `root: "working-folder"` only: the `revertCheckpointFile` path of the result. */
+      /** The `revertCheckpointFile` path of the result, when it is not `path`. */
       undoPath?: string;
     };
   };
@@ -371,6 +373,7 @@ export interface IpcInspectorMethods {
       /** The file text the editor last read; a different text on disk is a conflict even within the mtime tolerance. */
       expectedContent?: string;
       force?: boolean;
+      root?: WorkspaceFileRoot;
     };
     result: {
       success: boolean;

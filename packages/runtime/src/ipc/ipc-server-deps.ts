@@ -48,6 +48,7 @@ export type SessionScopedIpcDeps = Pick<
   | "agentController"
   | "checkpointManager"
   | "workspaceRoot"
+  | "getWorkingCopyRoot"
   | "getWorkingFolder"
   | "getWorkingFolderOrigin"
   | "setChatWorkingFolder"

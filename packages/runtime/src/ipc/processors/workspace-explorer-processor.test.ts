@@ -10,6 +10,7 @@ import { explorerRootForGrant, resolveExplorerRoot } from "../explorer-root.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { clearWorkspaceSearchCache } from "../workspace-file-search.js";
 import { handleWorkspaceExplorerAction } from "./workspace-explorer-processor.js";
+import { writeWorkspaceFileAction } from "./workspace-inspector-actions.js";
 
 let workspace = "";
 let folder = "";
@@ -254,5 +255,67 @@ describe("search cache key", () => {
       query: "late"
     });
     expect(fresh.results.map((hit: { path: string }) => hit.path)).toEqual(["late.txt"]);
+  });
+});
+
+describe("file calls of a chat that works in its own copy of the project", () => {
+  let copy = "";
+  const copyDeps = (): IpcServerDeps =>
+    ({ ...depsFor(null), getWorkingCopyRoot: () => copy }) as IpcServerDeps;
+
+  beforeEach(() => {
+    copy = makeTempDirSync("mokun-explorer-copy-");
+    writeFileSync(path.join(workspace, "a.txt"), "project");
+    writeFileSync(path.join(copy, "a.txt"), "copy");
+    manager = new CheckpointManager(copy, "chat-1");
+  });
+
+  it("reads and saves the copy, and leaves the project's file alone", async () => {
+    const deps = copyDeps();
+    const read = await call(deps, "readWorkspaceFile", { root: "working-copy", path: "a.txt" });
+    expect(read.content).toBe("copy");
+    const saved = await writeWorkspaceFileAction(deps, {
+      root: "working-copy",
+      path: "a.txt",
+      content: "edited"
+    });
+    expect(saved.success).toBe(true);
+    expect(readFileSync(path.join(copy, "a.txt"), "utf8")).toBe("edited");
+    expect(readFileSync(path.join(workspace, "a.txt"), "utf8")).toBe("project");
+  });
+
+  it("tells the explorers of the copy and undoes by the plain path there", async () => {
+    const created = await call(copyDeps(), "workspaceFileOperation", {
+      root: "working-copy",
+      op: "createFile",
+      path: "new.txt"
+    });
+    expect(created).toMatchObject({ success: true, path: "new.txt" });
+    expect(created.undoPath).toBeUndefined();
+    expect(notified.at(-1)).toContain(path.join(copy, "new.txt"));
+    await manager.revertFile(created.runId, "new.txt");
+    expect(existsSync(path.join(copy, "new.txt"))).toBe(false);
+  });
+
+  it("still changes the project folder when a call names it, with an undo path of its own", async () => {
+    const removed = await call(copyDeps(), "workspaceFileOperation", {
+      root: "workspace",
+      op: "delete",
+      path: "a.txt"
+    });
+    expect(removed.success).toBe(true);
+    expect(existsSync(path.join(workspace, "a.txt"))).toBe(false);
+    await manager.revertFile(removed.runId, removed.undoPath);
+    expect(readFileSync(path.join(workspace, "a.txt"), "utf8")).toBe("project");
+    expect(readFileSync(path.join(copy, "a.txt"), "utf8")).toBe("copy");
+  });
+
+  it("refuses the copy for a chat that works in the project folder", async () => {
+    const refused = { success: false, error: "This chat works in the project folder." };
+    const deps = depsFor(null);
+    expect(await call(deps, "listWorkspaceFiles", { root: "working-copy" })).toEqual(refused);
+    expect(
+      await writeWorkspaceFileAction(deps, { root: "working-copy", path: "a.txt", content: "x" })
+    ).toEqual(refused);
   });
 });
