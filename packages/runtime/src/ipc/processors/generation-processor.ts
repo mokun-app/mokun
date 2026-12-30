@@ -18,6 +18,7 @@ import {
 import { releaseAfterRun } from "./generation-attachments.js";
 import {
   revertCheckpointFile,
+  undoneCheckpointFiles,
   rewindTo,
   type RevertFileParams,
   type RewindParams
@@ -75,6 +76,8 @@ export async function handleGenerationAction(
         handled: true,
         result: revertCheckpointFile(deps, params as RevertFileParams)
       };
+    case "undoneCheckpointFiles":
+      return { handled: true, result: undoneCheckpointFiles(deps, params as { runId: string }) };
 
     case "regenerateResponse":
       return {

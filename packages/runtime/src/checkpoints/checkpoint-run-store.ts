@@ -40,6 +40,11 @@ export function runHasContent(manifest: CheckpointManifest): boolean {
   return manifest.files.length > 0 || manifest.shellRan === true;
 }
 
+/** A run stays stored while it has content or an undone file a redo can put back. */
+export function runIsKept(manifest: CheckpointManifest): boolean {
+  return runHasContent(manifest) || (manifest.undone?.length ?? 0) > 0;
+}
+
 export class CheckpointRunStore {
   private nameSeq = 0;
 
@@ -135,11 +140,15 @@ export class CheckpointRunStore {
 
   /** Runs with content, newest first. */
   list(): CheckpointRunInfo[] {
+    return this.runs(runHasContent);
+  }
+
+  private runs(wanted: (manifest: CheckpointManifest) => boolean): CheckpointRunInfo[] {
     const names = this.runNames();
     const runs: CheckpointRunInfo[] = [];
     for (const name of names) {
       const manifest = this.read(name);
-      if (manifest && runHasContent(manifest)) {
+      if (manifest && wanted(manifest)) {
         runs.push({
           runId: manifest.runId,
           label: manifest.label,
@@ -171,7 +180,7 @@ export class CheckpointRunStore {
     const now = Date.now();
     const keptPerSession = new Map<string, number>();
     let keptTotal = 0;
-    for (const run of this.list()) {
+    for (const run of this.runs(runIsKept)) {
       const key = `${run.sessionId ?? ""}:${run.user ? "user" : "agent"}`;
       const kept = keptPerSession.get(key) ?? 0;
       const inUse =
@@ -190,7 +199,7 @@ export class CheckpointRunStore {
     for (const name of this.runNames()) {
       if (!name.startsWith(RUN_DIR_PREFIX) || protectedRunIds.has(name)) continue;
       const manifest = this.read(name);
-      if (manifest && runHasContent(manifest)) continue;
+      if (manifest && runIsKept(manifest)) continue;
       if (this.idleMs(name, now) >= RUN_PRUNE_GRACE_MS) this.remove(name);
     }
   }

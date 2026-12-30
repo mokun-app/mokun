@@ -1,6 +1,6 @@
 /**
- * The user's "Restore checkpoint" and the per-file Undo. Both overwrite project
- * files, so both first name what something other than this chat wrote since and
+ * The user's "Restore checkpoint" and the per-file Undo and Redo. All overwrite
+ * project files, so all first name what something other than this chat wrote since and
  * wait for the user's answer (`onChanged`).
  */
 
@@ -35,19 +35,31 @@ export function revertCheckpointFile(
   }
 
   if (params.onChanged !== "overwrite") {
-    const changed = manager.changedSince(runId, relPath);
+    const changed = params.redo
+      ? manager.changedSinceUndo(runId, relPath)
+      : manager.changedSince(runId, relPath);
     if (changed.length > 0) return changedRefusal(changed);
   }
 
-  const result = manager.revertFile(runId, relPath);
+  const result = params.redo
+    ? manager.redoFile(runId, relPath)
+    : manager.revertFile(runId, relPath);
   if ("error" in result) return { success: false, reason: result.error };
   return {
     success: true,
     outcome: result.outcome,
     path: result.relPath,
     ...(result.paths ? { paths: result.paths } : {}),
-    remainingFiles: result.remainingFiles
+    remainingFiles: result.remainingFiles,
+    redoable: result.redoable
   };
+}
+
+export function undoneCheckpointFiles(
+  deps: Pick<IpcServerDeps, "checkpointManager">,
+  params: { runId: string }
+): { paths: string[] } {
+  return { paths: deps.checkpointManager?.undoneFiles(params.runId) ?? [] };
 }
 
 type CheckpointManagerPort = NonNullable<IpcServerDeps["checkpointManager"]>;

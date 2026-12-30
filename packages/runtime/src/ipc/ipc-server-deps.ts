@@ -162,8 +162,18 @@ export interface IpcServerDeps
           /** Every path the undo touched (a move / tree is undone as a unit). */
           paths?: string[];
           remainingFiles: number;
+          redoable: boolean;
         }
       | { error: string };
+    /** Puts back what `revertFile` undid, addressed by the same path. */
+    redoFile(
+      runId: string,
+      relPath: string
+    ): import("../checkpoints/checkpoint-types.js").RevertFileResult | { error: string };
+    /** What `redoFile` would overwrite although something wrote it after the undo. */
+    changedSinceUndo(runId: string, relPath: string): string[];
+    /** The undone files of a run that `redoFile` can put back. */
+    undoneFiles(runId: string): string[];
   } | null;
   permissionPolicy?: PermissionPolicyEngine | null;
   workspaceRoot: string;
@@ -198,6 +208,8 @@ export interface IpcServerDeps
   getGitStrip?: () => GitStripSnapshot | null;
   /** Re-read the focused strip's pull request now (after a strip action, a push or a PR create). */
   refreshGitStripPullRequest?: () => void;
+  /** Re-reads the strip's local half: a commit changes no file. */
+  refreshGitStrip?: () => void;
   /** Host-side state changed (git strip, a browser pane, the agents status). Returns unsubscribe. */
   subscribeWorkbenchState?: (listener: () => void) => () => void;
   /** Agents + triggers: definitions, runs, grants and the pushed `agentsStatus`. */

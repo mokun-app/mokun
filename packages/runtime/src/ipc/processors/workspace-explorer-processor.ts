@@ -12,6 +12,7 @@ import {
 import { resolveFileInRoots } from "../document-preview.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcActionResult } from "../protocol.js";
+import { findTextMatches } from "../../tools/ripgrep-text-matches.js";
 import { searchWorkspaceFiles } from "../workspace-file-search.js";
 import { listWorkspaceFiles, readWorkspaceFile } from "../workspace-files.js";
 import { workingFolderStatus } from "../working-folder-status.js";
@@ -84,6 +85,21 @@ async function searchFilesAction(
       revision: explorerRevision(deps, target)
     })
   };
+}
+
+/** Lines a text search lists before it asks for a narrower query. @provenance design */
+const TEXT_MATCH_LIMIT = 500;
+
+async function searchTextAction(
+  target: ExplorerTarget,
+  input: Record<string, unknown>
+): Promise<IpcActionResult> {
+  const { query, limit } = input as { query?: string; limit?: number };
+  const matches = await findTextMatches(target.root, query ?? "", {
+    limit: Math.max(1, Math.min(limit ?? TEXT_MATCH_LIMIT, TEXT_MATCH_LIMIT)),
+    ignoreProfile: target.kind === "working-folder" ? "folder" : "code"
+  });
+  return { handled: true, result: { success: true, ...matches } };
 }
 
 async function fileOperationAction(
@@ -162,6 +178,8 @@ export async function handleWorkspaceExplorerAction(
       return readFileAction(target, input, options.denyHidden);
     case "searchWorkspaceFiles":
       return searchFilesAction(deps, target, input);
+    case "searchWorkspaceText":
+      return searchTextAction(target, input);
     case "workspaceFileOperation":
       return fileOperationAction(deps, target, input);
   }

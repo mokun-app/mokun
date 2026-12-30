@@ -86,7 +86,9 @@ export async function makeCommitSeries(
     if (!outcome.success) {
       return {
         ...outcome,
-        error: `Commit ${index + 1} of ${commits.length} was not made and the series ended there: ${outcome.error ?? ""}`,
+        ...(commits.length > 1 && {
+          error: `Commit ${index + 1} of ${commits.length} was not made and the series ended there: ${outcome.error ?? ""}`
+        }),
         commits: made,
         notCommitted: commits.slice(index).map((commit) => commit.message)
       };

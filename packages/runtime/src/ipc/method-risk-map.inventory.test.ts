@@ -117,6 +117,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "rewindTo.onChanged": "a choice between two fixed answers",
   "revertCheckpointFile.runId": OWN_ID,
   "revertCheckpointFile.onChanged": "one fixed answer",
+  "revertCheckpointFile.redo": "a flag: put the same recorded change back",
   "revertCheckpointFile.path":
     "a file the run's checkpoint recorded, resolved by the checkpoint manager inside its workspace",
   "regenerateResponse.userMessageId": OWN_ID,

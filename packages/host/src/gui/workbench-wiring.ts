@@ -99,7 +99,11 @@ export function workbenchIpcDeps(
 ): Required<
   Pick<
     IpcServerDeps,
-    "getGitStrip" | "refreshGitStripPullRequest" | "subscribeWorkbenchState" | "startSideTask"
+    | "getGitStrip"
+    | "refreshGitStripPullRequest"
+    | "refreshGitStrip"
+    | "subscribeWorkbenchState"
+    | "startSideTask"
   >
 > {
   const hub = workbenchHub(ctx);
@@ -111,6 +115,7 @@ export function workbenchIpcDeps(
   return {
     getGitStrip: () => strip().current(),
     refreshGitStripPullRequest: () => strip().refreshPullRequest(),
+    refreshGitStrip: () => strip().refresh(),
     subscribeWorkbenchState: (listener) => {
       strip();
       hub.listeners.add(listener);

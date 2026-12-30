@@ -16,6 +16,8 @@ export interface CheckpointManifest {
    */
   sessionId?: string;
   files: CheckpointFileEntry[];
+  /** Files undone one by one that a redo can put back (`checkpoint-file-redo.ts`). */
+  undone?: UndoneFile[];
   /** True when the run also executed shell commands / other uncheckpointed mutations. */
   shellRan?: boolean;
   /** Extra write roots (absolute) that absolute entry paths may live under. */
@@ -24,6 +26,16 @@ export interface CheckpointManifest {
   user?: true;
   /** What a user change was (absent on runs written before it was stamped). */
   change?: UserChangeKind;
+}
+
+/** One undone file of a run and what its redo needs. */
+export interface UndoneFile {
+  /** The path the undo was asked for. */
+  path: string;
+  /** The entries the undo consumed; a redo returns them to the run. */
+  entries: CheckpointFileEntry[];
+  /** The state the undo replaced; `postWrite` is what the undo left instead. */
+  replaced: CheckpointFileEntry[];
 }
 
 /**
@@ -86,6 +98,8 @@ export interface RevertFileResult {
   paths: string[];
   /** Files from the same run still holding agent changes. */
   remainingFiles: number;
+  /** The undone change is stored and can be put back. */
+  redoable: boolean;
 }
 
 export interface RevertTransactionResult {

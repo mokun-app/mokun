@@ -103,7 +103,7 @@ function parseGitStatus(text: string, prefix: string): { status: string; path: s
 }
 
 /** `git diff --numstat -z`: `ins\tdel\tpath`, or `ins\tdel\t` then the old and new path as two more tokens. */
-function parseNumstat(
+export function parseNumstat(
   text: string,
   prefix: string
 ): Record<string, { insertions: number; deletions: number }> {
@@ -126,7 +126,7 @@ function parseNumstat(
 }
 
 /** What changes are compared with: the last commit, or the empty tree before there is one. */
-async function diffBase(workspaceRoot: string): Promise<string> {
+export async function diffBase(workspaceRoot: string): Promise<string> {
   try {
     await git(workspaceRoot, ["rev-parse", "--verify", "--quiet", "HEAD"]);
     return "HEAD";
@@ -135,7 +135,7 @@ async function diffBase(workspaceRoot: string): Promise<string> {
   }
 }
 
-async function patchFor(
+export async function patchFor(
   status: { status: string; path: string },
   workspaceRoot: string,
   base: string
@@ -151,7 +151,7 @@ async function patchFor(
 const PATCH_CONCURRENCY = 6;
 
 /** `fn` over `items` with at most `limit` in flight; results keep the order of `items`. */
-async function mapBounded<T, R>(
+export async function mapBounded<T, R>(
   items: readonly T[],
   limit: number,
   fn: (item: T) => Promise<R>
@@ -224,7 +224,7 @@ export type WorkspaceGitChanges =
   | { success: false; error: string };
 
 /** False only for git's "not a git repository"; any other failure propagates as an error. */
-async function isInsideWorkTree(folder: string): Promise<boolean> {
+export async function isInsideWorkTree(folder: string): Promise<boolean> {
   try {
     return (await git(folder, ["rev-parse", "--is-inside-work-tree"])).trim() === "true";
   } catch (error) {

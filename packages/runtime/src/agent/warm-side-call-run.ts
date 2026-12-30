@@ -12,24 +12,34 @@ export type WarmSideCallOutcome =
   { ok: true; text: string } | { ok: false; reason: WarmSideCallFailure; detail?: string };
 
 /**
- * Run one side call that is worth sending ONLY as an append-turn on the live
- * prefix (a caller with no cheap cold form): without a live surface nothing is
- * sent. The reply is plain text — an in-band tool call, a reply cut by the token
+ * Run one side call as an append-turn on the live prefix. Without a live surface
+ * nothing is sent, unless the brief stands on its own (`coldModelId`: the model
+ * that then gets it alone). The reply is plain text — an in-band tool call, a reply cut by the token
  * limit and an empty reply are failures, never answers (the tool call's text is
  * the failure's `detail`). Never throws.
  */
 export async function runWarmSideCall(
   gateway: Pick<ProviderGateway, "streamChatCompletion">,
-  input: { brief: string; replyTokens: number; surface: WarmTurnSurface | undefined },
+  input: {
+    brief: string;
+    replyTokens: number;
+    surface: WarmTurnSurface | undefined;
+    coldModelId?: string;
+  },
   signal?: AbortSignal
 ): Promise<WarmSideCallOutcome> {
   const { surface } = input;
-  if (!surface) return { ok: false, reason: "cold" };
+  const modelId = surface?.modelId ?? input.coldModelId;
+  if (!modelId) return { ok: false, reason: "cold" };
   const { request } = buildWarmSideCall({
     brief: input.brief,
     replyTokens: input.replyTokens,
     surface,
-    isolated: { modelId: surface.modelId, messages: [], enableThinking: surface.enableThinking }
+    isolated: {
+      modelId,
+      messages: [{ role: "user", content: input.brief }],
+      enableThinking: surface?.enableThinking ?? false
+    }
   });
   const acc = new StreamAccumulator();
   let whole: boolean;

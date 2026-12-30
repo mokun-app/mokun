@@ -29,9 +29,12 @@ export function warmSideCallRefusal(
 }
 
 export interface WarmSideCallLane {
-  /** One warm side call on the live prefix; a refusal when a turn holds the slot. */
+  /**
+   * One side call on the live prefix; a refusal when a turn holds the slot. `coldToo`: the brief
+   * stands on its own, so a chat without a live prefix sends it alone to its model.
+   */
   run(
-    input: { brief: string; replyTokens: number },
+    input: { brief: string; replyTokens: number; coldToo?: boolean },
     signal?: AbortSignal
   ): Promise<ControllerWarmSideCallOutcome>;
   /** Append one durable fact to the conversation's history; false when it is already the newest notice. */
@@ -48,7 +51,13 @@ export function warmSideCallLane(
       const refusal = warmSideCallRefusal(deps, store);
       if (refusal) return { ok: false, reason: refusal };
       const surface = session.currentOrchestrator?.getWarmTurnSurface();
-      return runWarmSideCall(deps.gateway, { ...input, surface }, signal);
+      const { coldToo, ...call } = input;
+      const coldModelId = coldToo ? store.getState().activeModel : undefined;
+      return runWarmSideCall(
+        deps.gateway,
+        { ...call, surface, ...(coldModelId ? { coldModelId } : {}) },
+        signal
+      );
     },
     noteHistoryFact: (content) =>
       session.activeOrchestrator()?.history.addSystemNoticeOnce(content, { latestOnly: true }) ===

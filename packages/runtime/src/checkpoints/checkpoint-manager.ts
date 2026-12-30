@@ -124,6 +124,21 @@ export class CheckpointManager {
     return this.review.revertFile(runId, relPath);
   }
 
+  /** Put a change `revertFile` took back again (`CheckpointRunReview.redoFile`). */
+  redoFile(runId: string, relPath: string): RevertFileResult | { error: string } {
+    return this.review.redoFile(runId, relPath);
+  }
+
+  /** What `redoFile` would overwrite although something wrote it after the undo. */
+  changedSinceUndo(runId: string, relPath: string): string[] {
+    return this.review.changedSinceUndo(runId, relPath);
+  }
+
+  /** The undone files of a run a redo can put back. */
+  undoneFiles(runId: string): string[] {
+    return this.review.undoneFiles(runId);
+  }
+
   /** The file before this conversation's newest run that changed it (read only). */
   previousVersion = (filePath: string) => this.review.previousVersion(filePath);
 

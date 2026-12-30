@@ -110,7 +110,7 @@ export function rebaseGlobsToScope(
  * (`utils/redaction.ts` owns the names). A file named as the search scope
  * itself is not walked, so a search the user approved for it still works.
  */
-const CREDENTIAL_CONTENT_GLOBS: readonly string[] = [
+export const CREDENTIAL_CONTENT_GLOBS: readonly string[] = [
   `${CREDENTIAL_DOTENV_NAME}*`,
   ...CREDENTIAL_FILE_NAMES,
   ...CREDENTIAL_EXTENSIONS.map((extension) => `*${extension}`)

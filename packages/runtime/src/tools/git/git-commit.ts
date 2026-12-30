@@ -19,7 +19,7 @@ const commitDeadline = () => gitHookDeadline("commit", GIT_LOCAL_CEILING_MS);
  * What a commit needs from git itself: `git var` fails exactly when no author
  * identity can be derived, so the check runs before anything is staged.
  */
-const IDENTITY_MISSING =
+export const IDENTITY_MISSING =
   "git has no author identity here (user.name / user.email). Ask the user for the name and " +
   "e-mail address to commit as, then commit again with authorName and authorEmail — never " +
   "invent one. It is used for that commit only; no git config is written.";
@@ -176,16 +176,21 @@ async function commitCall(
   );
 }
 
+/** {@link commitCall}, with a failure of git itself as its outcome. Never throws. */
+export async function runCommitCall(
+  workspaceRoot: string,
+  args: Record<string, unknown>
+): Promise<CommitOutcome> {
+  try {
+    return await commitCall(workspaceRoot, args);
+  } catch (error) {
+    return { success: false, error: `Git commit failed: ${gitErrorDetail(error)}` };
+  }
+}
+
 export async function gitCommit(
   workspaceRoot: string,
   args: Record<string, unknown>
 ): Promise<string> {
-  try {
-    return JSON.stringify(await commitCall(workspaceRoot, args));
-  } catch (error) {
-    return JSON.stringify({
-      success: false,
-      error: `Git commit failed: ${gitErrorDetail(error)}`
-    });
-  }
+  return JSON.stringify(await runCommitCall(workspaceRoot, args));
 }

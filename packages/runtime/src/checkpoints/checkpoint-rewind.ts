@@ -20,7 +20,8 @@ import {
   type RestoreOutcome,
   type RestoreSpace
 } from "./checkpoint-restore.js";
-import { runHasContent, type CheckpointRunStore } from "./checkpoint-run-store.js";
+import { captureBeforeUndo, keepUndone, type RedoPlace } from "./checkpoint-file-redo.js";
+import { runIsKept, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import type {
   CheckpointManifest,
   CheckpointRunInfo,
@@ -166,23 +167,29 @@ function selectFileUndo(
 
 /**
  * Undo ONE path of a run, leaving the rest of the run untouched; consumed
- * entries leave the review list and an emptied run leaves the store.
+ * entries leave the review list, and an emptied run with nothing to redo leaves
+ * the store.
  */
 export function undoRunFile(
-  store: CheckpointRunStore,
-  space: RestoreSpace,
+  place: RedoPlace,
   manifest: CheckpointManifest,
   relPath: string
 ): RevertFileResult | { error: string } {
+  const { store, space } = place;
   const undo = selectFileUndo(manifest, relPath, space);
   if ("error" in undo) return undo;
   const { selected } = undo;
-  const { outcomes, failures } = restoreEntriesInOrder(space, selected);
+  const replaced = captureBeforeUndo(place, manifest, selected);
+  const { outcomes, failures } = restoreEntriesInOrder(space, selected, {
+    preserveSnapshots: replaced !== null
+  });
   const consumed = selected.filter((entry) => outcomes.has(entry));
   manifest.files = manifest.files.filter((entry) => !consumed.includes(entry));
-  store.removeSnapshots(manifest.runId, consumed);
+  const redoable = replaced !== null && failures.length === 0;
+  if (redoable) keepUndone(manifest, space, { path: relPath, entries: selected, replaced });
+  else store.removeSnapshots(manifest.runId, [...consumed, ...(replaced ?? [])]);
   try {
-    if (!runHasContent(manifest)) store.remove(manifest.runId);
+    if (!runIsKept(manifest)) store.remove(manifest.runId);
     else store.write(manifest);
   } catch (error) {
     console.warn("[checkpoint] revertFile manifest update failed:", error);
@@ -190,9 +197,10 @@ export function undoRunFile(
   if (failures.length > 0) {
     return { error: failures.map((f) => `${f.entry.relPath}: ${f.message}`).join("; ") };
   }
-  return describeFileUndo(manifest, relPath, selected, outcomes, (entryPath) =>
+  const report = describeFileUndo(manifest, relPath, selected, outcomes, (entryPath) =>
     space.keyOf(entryPath)
   );
+  return { ...report, redoable };
 }
 
 /** The undo report for `selected`, read after the consumed entries left `manifest`. */
@@ -202,7 +210,7 @@ function describeFileUndo(
   selected: readonly CheckpointFileEntry[],
   outcomes: ReadonlyMap<CheckpointFileEntry, RestoreOutcome>,
   keyOf: (entryPath: string) => string
-): RevertFileResult {
+): Omit<RevertFileResult, "redoable"> {
   const key = keyOf(relPath);
   const primary = selected.find((entry) => keyOf(entry.relPath) === key) ?? selected[0]!;
   return {

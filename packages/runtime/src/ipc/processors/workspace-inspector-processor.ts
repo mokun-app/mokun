@@ -1,5 +1,6 @@
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcClientAuthTier } from "../method-risk-map.js";
+import { commitFilesForUser, draftCommitMessage, gitCommitFiles } from "./git-commit-actions.js";
 import { handleWorkspaceExplorerAction } from "./workspace-explorer-processor.js";
 import {
   changePreview,
@@ -41,6 +42,9 @@ const INSPECTOR_ACTIONS: Record<string, InspectorAction> = {
   loadWorkspaceGitChanges: loadGitChanges,
   discardWorkspaceGitFile: discardGitFile,
   discardWorkspaceGitHunk: discardGitHunk,
+  loadGitCommitFiles: gitCommitFiles,
+  draftGitCommitMessage: draftCommitMessage,
+  commitGitFiles: commitFilesForUser,
   renderDocumentPreview: documentPreview,
   readTablePreview: tablePreview,
   fileChangePreview: changePreview,
@@ -61,6 +65,7 @@ export async function handleWorkspaceInspectorAction(
     case "listWorkspaceFiles":
     case "readWorkspaceFile":
     case "searchWorkspaceFiles":
+    case "searchWorkspaceText":
     case "workspaceFileOperation":
     case "workingFolderStatus":
       return handleWorkspaceExplorerAction(deps, method, params, {

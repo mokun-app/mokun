@@ -176,6 +176,9 @@ export const IPC_WORKSPACE_INSPECTOR_METHODS = new Set<IpcMethod>([
   "loadWorkspaceGitChanges",
   "discardWorkspaceGitFile",
   "discardWorkspaceGitHunk",
+  "loadGitCommitFiles",
+  "draftGitCommitMessage",
+  "commitGitFiles",
   "writeWorkspaceFile",
   "listWorkspaceFiles",
   "readWorkspaceFile",
@@ -184,6 +187,7 @@ export const IPC_WORKSPACE_INSPECTOR_METHODS = new Set<IpcMethod>([
   "fileChangePreview",
   "readMediaTranscript",
   "searchWorkspaceFiles",
+  "searchWorkspaceText",
   "workspaceFileOperation",
   "workingFolderStatus"
 ]);
@@ -228,6 +232,7 @@ export const IPC_GENERATION_METHODS = new Set<IpcMethod>([
   "resolvePlanApproval",
   "rewindTo",
   "revertCheckpointFile",
+  "undoneCheckpointFiles",
   "regenerateResponse",
   "editUserMessage",
   "refreshWorkspaceSummary",

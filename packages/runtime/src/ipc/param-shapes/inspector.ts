@@ -9,6 +9,9 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
   killInspectorShellTask: { "taskId?": "string" },
   resizeInspectorShellTask: { "taskId?": "string", "cols?": "number", "rows?": "number" },
   loadWorkspaceGitChanges: { "ifRevisionNot?": "string" },
+  loadGitCommitFiles: {},
+  draftGitCommitMessage: { paths: "array" },
+  commitGitFiles: { paths: "array", message: "string" },
   runGitStripAction: { action: "string" },
   startSideTask: { messageId: "string" },
   dismissSideTask: { messageId: "string" },
@@ -35,6 +38,11 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
   installOfficeRenderingPack: null,
   removeOfficeRenderingPack: null,
   searchWorkspaceFiles: {
+    query: "string",
+    "limit?": "int",
+    "root?": ["workspace", "working-folder"]
+  },
+  searchWorkspaceText: {
     query: "string",
     "limit?": "int",
     "root?": ["workspace", "working-folder"]

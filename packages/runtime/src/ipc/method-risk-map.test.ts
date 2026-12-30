@@ -238,6 +238,9 @@ describe("assertIpcMethodAuthorized", () => {
       "installLspServer",
       "discardWorkspaceGitFile",
       "discardWorkspaceGitHunk",
+      "loadGitCommitFiles",
+      "draftGitCommitMessage",
+      "commitGitFiles",
       "runGitStripAction",
       "clearMemories",
       "deleteMemory",
@@ -631,6 +634,7 @@ describe("companionMethodsFor", () => {
     for (const method of [
       "listWorkspaceFiles",
       "searchWorkspaceFiles",
+      "searchWorkspaceText",
       "writeWorkspaceFile",
       "workspaceFileOperation"
     ]) {

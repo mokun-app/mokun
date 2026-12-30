@@ -3,7 +3,7 @@
  * closing it.
  */
 import { existsSync } from "node:fs";
-import { runHasContent, type CheckpointRunStore } from "./checkpoint-run-store.js";
+import { runIsKept, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import type { CheckpointManifest } from "./checkpoint-types.js";
 
 /** Runs kept per conversation. @provenance cap */
@@ -21,7 +21,7 @@ export class CheckpointActiveRun {
     const previous = this.current;
     this.flush();
     let dropped: string | undefined;
-    if (previous && !runHasContent(previous)) {
+    if (previous && !runIsKept(previous)) {
       this.store.remove(previous.runId);
       dropped = previous.runId;
     }
@@ -68,7 +68,7 @@ export class CheckpointActiveRun {
     const manifest = this.current;
     if (!manifest) return;
     try {
-      if (runHasContent(manifest)) this.store.write(manifest);
+      if (runIsKept(manifest)) this.store.write(manifest);
       else if (existsSync(this.runDir(manifest))) this.store.remove(manifest.runId);
     } catch (error) {
       console.warn("[checkpoint] manifest flush failed:", error);

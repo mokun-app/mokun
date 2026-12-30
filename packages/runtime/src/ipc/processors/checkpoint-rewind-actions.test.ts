@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AgentStore } from "../../agent/store/agent-store.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import { revertCheckpointFile, rewindTo, type RewindParams } from "./checkpoint-rewind-actions.js";
+import {
+  revertCheckpointFile,
+  rewindTo,
+  undoneCheckpointFiles,
+  type RewindParams
+} from "./checkpoint-rewind-actions.js";
 import { writeWorkspaceFileAction } from "./workspace-inspector-actions.js";
 
 let root = "";
@@ -187,5 +192,89 @@ describe("undoing one file something else wrote since", () => {
     agentWrite("plan.txt", "by agent again");
 
     expect(revertCheckpointFile(deps, { runId: run, path: "plan.txt" }).success).toBe(true);
+  });
+});
+
+describe("redoing one undone file", () => {
+  const undo = (runId: string, rel: string) =>
+    revertCheckpointFile(deps, { runId, path: rel, onChanged: "overwrite" });
+  const redo = (runId: string, rel: string, onChanged?: "overwrite") =>
+    revertCheckpointFile(deps, { runId, path: rel, redo: true, ...(onChanged && { onChanged }) });
+
+  it("puts the change back, and undo and redo can follow each other", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+
+    for (let round = 0; round < 2; round += 1) {
+      expect(undo(run, "plan.txt")).toMatchObject({ success: true, redoable: true });
+      expect(read("plan.txt")).toBe("original");
+      expect(undoneCheckpointFiles(deps, { runId: run }).paths).toEqual(["plan.txt"]);
+      expect(redo(run, "plan.txt")).toMatchObject({ success: true, path: "plan.txt" });
+      expect(read("plan.txt")).toBe("by agent");
+      expect(undoneCheckpointFiles(deps, { runId: run }).paths).toEqual([]);
+    }
+  });
+
+  it("brings a created file back and removes a deleted one again", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("fresh.txt", "new");
+    manager.removeSubject(at("notes.txt"));
+
+    expect(undo(run, "fresh.txt")).toMatchObject({ outcome: "deleted", redoable: true });
+    expect(undo(run, "notes.txt")).toMatchObject({ outcome: "restored", redoable: true });
+    expect(redo(run, "fresh.txt").success).toBe(true);
+    expect(redo(run, "notes.txt").success).toBe(true);
+    expect(read("fresh.txt")).toBe("new");
+    expect(existsSync(at("notes.txt"))).toBe(false);
+
+    expect(undo(run, "notes.txt").success).toBe(true);
+    expect(read("notes.txt")).toBe("original notes");
+  });
+
+  it("redoes a move as a unit", () => {
+    const run = manager.beginRun("agent");
+    manager.moveSubject(at("plan.txt"), at("renamed.txt"));
+
+    expect(undo(run, "renamed.txt")).toMatchObject({ success: true, redoable: true });
+    expect(read("plan.txt")).toBe("original");
+    expect(redo(run, "renamed.txt").success).toBe(true);
+    expect(existsSync(at("plan.txt"))).toBe(false);
+    expect(read("renamed.txt")).toBe("original");
+    expect(undo(run, "renamed.txt").success).toBe(true);
+    expect(read("plan.txt")).toBe("original");
+  });
+
+  it("asks before it overwrites what was written after the undo", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+    undo(run, "plan.txt");
+    foreignWrite("plan.txt", "typed in another editor");
+
+    expect(redo(run, "plan.txt")).toMatchObject({ success: false, changedFiles: ["plan.txt"] });
+    expect(read("plan.txt")).toBe("typed in another editor");
+    expect(redo(run, "plan.txt", "overwrite").success).toBe(true);
+    expect(read("plan.txt")).toBe("by agent");
+  });
+
+  it("survives a restart although the run holds nothing else", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+    undo(run, "plan.txt");
+    expect(manager.listRuns()).toEqual([]);
+
+    manager = new CheckpointManager(root, "chat-1");
+    deps = { ...deps, checkpointManager: manager } as IpcServerDeps;
+    manager.beginRun("the next message");
+    expect(undoneCheckpointFiles(deps, { runId: run }).paths).toEqual(["plan.txt"]);
+    expect(redo(run, "plan.txt").success).toBe(true);
+    expect(read("plan.txt")).toBe("by agent");
+    expect(manager.listRuns().map((r) => r.runId)).toContain(run);
+  });
+
+  it("refuses what no undo stored", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+    expect(redo(run, "plan.txt")).toMatchObject({ success: false });
+    expect(read("plan.txt")).toBe("by agent");
   });
 });

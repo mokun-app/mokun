@@ -6,6 +6,12 @@ import { summarizeRunFiles, type RunFileRow } from "./checkpoint-entry.js";
 import type { CheckpointActiveRun } from "./checkpoint-active-run.js";
 import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
 import { readFileHistory } from "./checkpoint-file-history.js";
+import {
+  changedSinceUndo,
+  findUndone,
+  redoRunFile,
+  type RedoPlace
+} from "./checkpoint-file-redo.js";
 import type { CheckpointPathSpace } from "./checkpoint-paths.js";
 import {
   readFileVersions,
@@ -121,11 +127,43 @@ export class CheckpointRunReview {
     this.run.flush();
     const manifest = this.readOwnRun(runId);
     if (!manifest) return { error: `unknown checkpoint run: ${runId}` };
-    const result = undoRunFile(this.store, this.restoreSpace(manifest), manifest, relPath);
-    if (this.run.current?.runId === manifest.runId) {
-      this.run.current = runHasContent(manifest) ? manifest : null;
-    }
+    const result = undoRunFile(this.place(manifest), manifest, relPath);
+    this.adopt(manifest);
     return result;
+  }
+
+  /** Put a change `revertFile` took back into the file and the run again. */
+  redoFile(runId: string, relPath: string): RevertFileResult | { error: string } {
+    this.run.flush();
+    const manifest = this.readOwnRun(runId);
+    if (!manifest) return { error: `unknown checkpoint run: ${runId}` };
+    const result = redoRunFile(this.place(manifest), manifest, relPath);
+    this.adopt(manifest);
+    return result;
+  }
+
+  /** What `redoFile` would overwrite although something wrote it after the undo. */
+  changedSinceUndo(runId: string, relPath: string): string[] {
+    const manifest = this.readOwnRun(runId);
+    if (!manifest) return [];
+    const space = this.restoreSpace(manifest);
+    const file = findUndone(manifest, relPath, space);
+    return file ? changedSinceUndo(space, file) : [];
+  }
+
+  /** The files of a run that are undone and can be put back, as their undo named them. */
+  undoneFiles(runId: string): string[] {
+    return this.readOwnRun(runId)?.undone?.map((file) => file.path) ?? [];
+  }
+
+  private place(manifest: CheckpointManifest): RedoPlace {
+    return { store: this.store, space: this.restoreSpace(manifest), paths: this.paths };
+  }
+
+  /** The active run reads as `manifest` after one of its files changed hands. */
+  private adopt(manifest: CheckpointManifest): void {
+    if (this.run.current?.runId !== manifest.runId) return;
+    this.run.current = runHasContent(manifest) ? manifest : null;
   }
 
   /** The file before this conversation's newest run that changed it (read only). */

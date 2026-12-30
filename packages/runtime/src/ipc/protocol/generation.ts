@@ -59,8 +59,9 @@ export interface IpcGenerationMethods {
    * else wrote after this chat, until `onChanged` says what happens to them.
    */
   rewindTo: { params: { runId?: string; onChanged?: "overwrite" | "keep" }; result: unknown };
+  /** Undoes one file of a run; `redo` puts an undone one back, addressed by the same path. */
   revertCheckpointFile: {
-    params: { runId?: string; path?: string; onChanged?: "overwrite" };
+    params: { runId?: string; path?: string; onChanged?: "overwrite"; redo?: boolean };
     result: {
       success: boolean;
       reason?: string;
@@ -71,8 +72,12 @@ export interface IpcGenerationMethods {
       /** Every path the undo touched — a move or a directory row is undone as a unit. */
       paths?: string[];
       remainingFiles?: number;
+      /** The change just undone can be put back with `redo`. */
+      redoable?: boolean;
     };
   };
+  /** The files of a run that are undone and can be put back, as their undo named them. */
+  undoneCheckpointFiles: { params: { runId: string }; result: { paths: string[] } };
   regenerateResponse: {
     params: { userMessageId: string; assistantMessageId: string };
     result: { success: boolean; reason?: string };

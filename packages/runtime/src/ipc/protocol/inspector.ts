@@ -1,3 +1,5 @@
+import type { GitCommitFiles, GitCommitResult } from "../workspace-git-commit.js";
+import type { TextMatches } from "../../tools/ripgrep-text-matches.js";
 import type { WorkspaceFileRoot } from "../explorer-root.js";
 
 export interface IpcInspectorMethods {
@@ -90,6 +92,18 @@ export interface IpcInspectorMethods {
     params: { ifRevisionNot?: string } | undefined;
     result: unknown;
   };
+  /** What a commit can hold: every uncommitted file below the project folder (`ipc/workspace-git-commit.ts`). */
+  loadGitCommitFiles: { params: undefined; result: GitCommitFiles };
+  /**
+   * A commit message for these files, drafted by the chat's model. Commits
+   * nothing. `reason` says why there is no draft (a turn is running, no model).
+   */
+  draftGitCommitMessage: {
+    params: { paths: string[] };
+    result: { success: true; message: string } | { success: false; reason: string };
+  };
+  /** Commits exactly these files under this message. `identityMissing`: git knows no author. */
+  commitGitFiles: { params: { paths: string[]; message: string }; result: GitCommitResult };
   /**
    * Git strip actions (commit / push / PR / fix CI): the runtime words the
    * request and submits it to the chat like a typed message
@@ -285,6 +299,14 @@ export interface IpcInspectorMethods {
       truncated?: boolean;
       error?: string;
     };
+  };
+  /**
+   * The lines of the folder's text files that hold `query` as typed, grouped by
+   * file; `ranges` index the matched characters of `text` as `[start, end)`.
+   */
+  searchWorkspaceText: {
+    params: { query: string; limit?: number; root?: WorkspaceFileRoot };
+    result: { success: true } & TextMatches;
   };
   /**
    * Explorer file operations on the user's behalf. Like `writeWorkspaceFile`,

@@ -56,6 +56,7 @@ const REVIEWED_EXCEPTIONS: ReadonlySet<string> = new Set([
   "listWorkspaceFiles.root",
   "readWorkspaceFile.root",
   "searchWorkspaceFiles.root",
+  "searchWorkspaceText.root",
   "workspaceFileOperation.root",
   // An enum (`workspace` | `workingFolder`), never a location: the runtime resolves the repository
   // from the chat's own scope.
@@ -64,6 +65,8 @@ const REVIEWED_EXCEPTIONS: ReadonlySet<string> = new Set([
   "discardWorkspaceGitHunk.folder",
   "discardWorkspaceGitFile.path",
   "discardWorkspaceGitHunk.path",
+  "draftGitCommitMessage.paths",
+  "commitGitFiles.paths",
   "renderDocumentPreview.path",
   "readTablePreview.path",
   "fileChangePreview.path",
