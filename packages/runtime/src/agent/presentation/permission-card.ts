@@ -88,6 +88,7 @@ function toolLabelPhrase(ask: PendingAsk): DisplayPhrase | undefined {
   if (rememberRule && parseWideningRule(rememberRule.rule)) {
     return phrase("ask.card.widening_why", { what: rememberRule.label });
   }
+  if (ask.asksEachTime) return phrase("ask.card.asks_each_time");
   if (isCommandTool(ask.toolName) || !ask.command?.trim()) return undefined;
   const running = TOOL_RAIL_TITLES[ask.toolName.toLowerCase()]?.running;
   return running ? { key: running } : undefined;

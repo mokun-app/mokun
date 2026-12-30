@@ -32,6 +32,8 @@ export type PermissionAskPrompt = {
   suggestedPrefixes: string[];
   /** The wide choice: every command of these programs. Empty when it would be the narrow one again. */
   programPrefixes: string[];
+  /** No command rule can cover this line (it writes a file or holds another command), so nothing is offered. */
+  asksEachTime?: true;
   /** The chat belongs to no project of the user. */
   generalChats?: true;
   safety: ShellSafetyVerdict;

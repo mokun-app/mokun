@@ -165,3 +165,18 @@ describe("a command no stored prefix can answer", () => {
     }
   );
 });
+
+describe("a line no rule can cover", () => {
+  it.each(["echo tide > note.txt && cat note.txt", "make deploy-$(date +%s)"])(
+    "is marked as asked each time: `%s`",
+    (command) => {
+      const prompt = promptOf(command);
+      expect(prompt.suggestedPrefixes).toEqual([]);
+      expect(prompt.asksEachTime).toBe(true);
+    }
+  );
+
+  it("is not said of a line that can be remembered", () => {
+    expect(promptOf("npm run build && npm test").asksEachTime).toBeUndefined();
+  });
+});

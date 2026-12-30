@@ -318,6 +318,8 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.title_approval": "Se necesita aprobación",
   "ask.card.title_batch": "¿Aplicar {count} cambios?",
   "ask.card.mode_why": "Modo de aprobación: Preguntar antes de editar",
+  "ask.card.asks_each_time":
+    "Se pregunta cada vez: esta línea escribe un archivo o ejecuta un comando dentro de otro",
   "ask.card.title_browser": "¿Permitir esta acción del navegador?",
   "ask.card.title_stdin": "¿Aprobar la entrada de la tarea de shell?",
   "ask.card.title_command": "¿Ejecutar este comando?",

@@ -307,6 +307,8 @@ export const ASK_PROSE_EN = {
   "ask.card.title_approval": "Approval needed",
   "ask.card.title_batch": "Apply {count} changes?",
   "ask.card.mode_why": "Approval mode: Ask before edits",
+  "ask.card.asks_each_time":
+    "Asked every time: this line writes a file or runs a command inside another one",
   "ask.card.title_browser": "Allow this browser action?",
   "ask.card.title_stdin": "Approve shell task input?",
   "ask.card.title_command": "Run this command?",

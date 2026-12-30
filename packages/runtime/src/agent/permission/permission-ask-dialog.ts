@@ -31,6 +31,7 @@ import {
   splitShellCommandDisplaySteps,
   splitShellCommandSegments
 } from "../../sandbox/shell/shell-command-segments.js";
+import { shellAllowSegments } from "../../permissions/shell-rule-match.js";
 import { grantedReach, standingConsentAllows } from "./permission-ask-standing-consent.js";
 import { readToolCallPurpose } from "../../tools/definitions/tool-call-purpose.js";
 import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
@@ -116,7 +117,10 @@ function askReasonPhraseOf(input: PermissionAskPreflightInput): DisplayPhrase {
   return known && renderBasePhrase(known) === input.askReason ? known : textPhrase(input.askReason);
 }
 
-type AllowOffer = Pick<PermissionAskPrompt, "suggestedPrefixes" | "programPrefixes">;
+type AllowOffer = Pick<
+  PermissionAskPrompt,
+  "suggestedPrefixes" | "programPrefixes" | "asksEachTime"
+>;
 
 const NO_ALLOW_OFFER: AllowOffer = { suggestedPrefixes: [], programPrefixes: [] };
 
@@ -176,9 +180,11 @@ function offeredAllowPrefixes(
   const suggestedPrefixes = answering(suggestShellCommandAllowPrefixes(command, unanswered));
   const programs = answering(suggestProgramAllowPrefixes(unanswered));
   const widens = programs.some((program) => !suggestedPrefixes.includes(program));
+  const uncoverable = !suggestedPrefixes.length && shellAllowSegments(command) === undefined;
   return {
     suggestedPrefixes,
-    programPrefixes: widens ? programs : []
+    programPrefixes: widens ? programs : [],
+    ...(uncoverable ? { asksEachTime: true as const } : {})
   };
 }
 

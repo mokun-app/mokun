@@ -120,6 +120,12 @@ describe("permission card title, tool label and preview", () => {
     });
   });
 
+  it("says why a line that no rule can cover offers nothing to remember", () => {
+    const view = card({ command: "echo tide > note.txt", asksEachTime: true });
+    expect(view.subtitle).toMatch(/^Asked every time: this line writes a file/);
+    expect(view.alwaysOptions).toEqual([]);
+  });
+
   it("joins a compound command's parts when no command text came", () => {
     expect(card({ commandSegments: ["git status", "ls"] }).preview).toBe("git status\nls");
   });
