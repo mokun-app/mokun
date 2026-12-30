@@ -19,8 +19,12 @@ import {
   type GitCommitPort
 } from "./use-git-commit.js";
 
+// @provenance design
 const FILE_ROW_HEIGHT = 26;
-/** The half row at the end says that the list goes on. */
+/**
+ * The half row at the end says that the list goes on.
+ * @provenance design
+ */
 const FILE_LIST_HEIGHT = 6.5 * FILE_ROW_HEIGHT;
 
 export function GitCommitCard({

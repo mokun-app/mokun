@@ -167,6 +167,47 @@ function closeThenOf(close: () => void): (action?: () => void) => (() => void) |
       : undefined;
 }
 
+/** The skills the turn is using, with the picker behind them. */
+function SkillsStripItem(props: ComposerContextStripProps): JSX.Element {
+  const { mode, pickers, activeSkillNames: liveSkills } = props;
+  const closeThen = closeThenOf(pickers.close);
+  return (
+    <li style={{ display: "inline-flex", listStyle: "none" }}>
+      <ComposerPopoverAnchor
+        mode={mode}
+        open={pickers.open === "skills"}
+        onClose={pickers.close}
+        align="start"
+        label={uiText("chat.pickers.skills")}
+        title={PICKER_TITLES.skills}
+        footer={
+          props.onOpenSkills
+            ? {
+                label: uiText("chat.pickers.manageSkills"),
+                onClick: closeThen(props.onOpenSkills) ?? props.onOpenSkills
+              }
+            : undefined
+        }
+        trigger={
+          <PickerChip
+            mode={mode}
+            label={uiText("chat.pickers.skills")}
+            help={uiText("chat.pickers.skillsActiveHelp", { names: liveSkills.join(", ") })}
+            open={pickers.open === "skills"}
+            onToggle={() => pickers.toggle("skills")}
+          >
+            <PhosphorGlyph id="book" size={iconSizes.control} />
+            <span className="cx-chip-label">{liveSkills.join(", ")}</span>
+            <span className="cx-chip-short">{liveSkills.length}</span>
+          </PickerChip>
+        }
+      >
+        <SkillsPickerContent mode={mode} skills={pickers.skills} onInvoke={pickers.invokeSkill} />
+      </ComposerPopoverAnchor>
+    </li>
+  );
+}
+
 export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Element | null {
   const { mode, pickers } = props;
   const pinned = pickers.pinnedMcpServers.size;
@@ -198,45 +239,7 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
       {props.editing ? <EditingChip mode={mode} editing={props.editing} /> : null}
       {props.projectTag ? <ComposerProjectTag {...props.projectTag} /> : null}
       {props.folder ? <ComposerFolderChip {...props.folder} /> : null}
-      {showSkills ? (
-        <li style={{ display: "inline-flex", listStyle: "none" }}>
-          <ComposerPopoverAnchor
-            mode={mode}
-            open={pickers.open === "skills"}
-            onClose={pickers.close}
-            align="start"
-            label={uiText("chat.pickers.skills")}
-            title={PICKER_TITLES.skills}
-            footer={
-              props.onOpenSkills
-                ? {
-                    label: uiText("chat.pickers.manageSkills"),
-                    onClick: closeThen(props.onOpenSkills) ?? props.onOpenSkills
-                  }
-                : undefined
-            }
-            trigger={
-              <PickerChip
-                mode={mode}
-                label={uiText("chat.pickers.skills")}
-                help={uiText("chat.pickers.skillsActiveHelp", { names: liveSkills.join(", ") })}
-                open={pickers.open === "skills"}
-                onToggle={() => pickers.toggle("skills")}
-              >
-                <PhosphorGlyph id="book" size={iconSizes.control} />
-                <span className="cx-chip-label">{liveSkills.join(", ")}</span>
-                <span className="cx-chip-short">{liveSkills.length}</span>
-              </PickerChip>
-            }
-          >
-            <SkillsPickerContent
-              mode={mode}
-              skills={pickers.skills}
-              onInvoke={pickers.invokeSkill}
-            />
-          </ComposerPopoverAnchor>
-        </li>
-      ) : null}
+      {showSkills ? <SkillsStripItem {...props} /> : null}
       {showMcp ? (
         <li style={{ display: "inline-flex", listStyle: "none" }}>
           <ComposerPopoverAnchor

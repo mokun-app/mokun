@@ -51,6 +51,24 @@ export interface WorkingFolderPanelProps {
 
 const NO_GIT: Readonly<Record<string, string>> = {};
 
+function NoFolderYet({ mode, scanning }: { mode: ThemeMode; scanning: boolean }): JSX.Element {
+  return scanning ? (
+    <EmptyState
+      mode={mode}
+      glyph="circle-notch"
+      title={uiText("inspector.explorer.scanning")}
+      text={uiText("inspector.explorer.scanningHint")}
+    />
+  ) : (
+    <EmptyState
+      mode={mode}
+      glyph="folder"
+      title={uiText("inspector.folder.none")}
+      text={uiText("inspector.folder.noneHint")}
+    />
+  );
+}
+
 export function WorkingFolderPanel({
   mode,
   io,
@@ -104,26 +122,7 @@ export function WorkingFolderPanel({
     [root, onOpenCanvas, onOpenExternal]
   );
 
-  if (status === undefined) {
-    return (
-      <EmptyState
-        mode={mode}
-        glyph="circle-notch"
-        title={uiText("inspector.explorer.scanning")}
-        text={uiText("inspector.explorer.scanningHint")}
-      />
-    );
-  }
-  if (status === null) {
-    return (
-      <EmptyState
-        mode={mode}
-        glyph="folder"
-        title={uiText("inspector.folder.none")}
-        text={uiText("inspector.folder.noneHint")}
-      />
-    );
-  }
+  if (!status) return <NoFolderYet mode={mode} scanning={status === undefined} />;
   return (
     <ExplorerPanel
       mode={mode}

@@ -20,7 +20,12 @@ function setup(
 ) {
   const sendMessage = vi.fn(async () => ({ ok: true as const, queued: false }));
   const { executeRaw, ask = async () => null } = restore;
-  const store = { sendMessage, command: vi.fn(command), executeRaw } as unknown as ChatStore;
+  const store = {
+    sendMessage,
+    command: vi.fn(command),
+    executeRaw,
+    getSnapshot: () => ({ focusedSessionId: "s1" })
+  } as unknown as ChatStore;
   const prepareSend = vi.fn(async () => ({ ok: true as const, ids: ["staged-1"] }));
   const settleSend = vi.fn();
   const { result } = renderHook(() =>

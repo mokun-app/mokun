@@ -59,12 +59,12 @@ struct GitCommitCard: View {
     private var messageField: some View {
         let box = RoundedRectangle(cornerRadius: MokunRadius.textField, style: .continuous)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(model.isDrafted ? "Message, written by Mokun" : "Message")
+            Text(model.isDrafted ? String(localized: "Message, written by Mokun") : String(localized: "Message"))
                 .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                 .foregroundStyle(MokunTheme.inkMuted)
             HStack(alignment: .top, spacing: 8) {
                 TextField(
-                    model.isWriting ? "Mokun is writing the message…" : "What this commit changes",
+                    model.isWriting ? String(localized: "Mokun is writing the message…") : String(localized: "What this commit changes"),
                     text: $model.message, axis: .vertical
                 )
                 .textFieldStyle(.plain)

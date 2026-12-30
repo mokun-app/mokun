@@ -1,9 +1,12 @@
-/** The commit card's calls to the runtime; every one is about the displayed chat's workspace. */
+/** The git strip's and its commit card's calls to the runtime; every one is about the displayed chat's workspace. */
 
 import type { ChatStore } from "../application/chat-store.js";
+import type { GitStripAction } from "../domain/git-strip.js";
 import { isRecord } from "../domain/is-record.js";
 import type { GitCommitFile, GitCommitPort } from "../features/chat/use-git-commit.js";
+import type { GitStripPort } from "../features/chat/GitStrip.js";
 import { uiText } from "../i18n/ui-text.js";
+import { call, openWebUrl } from "./workbench-actions.js";
 
 function readFile(raw: unknown): GitCommitFile[] {
   if (!isRecord(raw) || typeof raw.path !== "string") return [];
@@ -48,5 +51,14 @@ export function createGitCommitPort(chatStore: Pick<ChatStore, "executeRaw">): G
         identityMissing: result.identityMissing === true
       };
     }
+  };
+}
+
+export function createGitStripPort(chatStore: Pick<ChatStore, "executeRaw">): GitStripPort {
+  return {
+    run: (action: GitStripAction) =>
+      call(chatStore, "runGitStripAction", { action }, uiText("app.errors.actionNotStarted")),
+    openUrl: openWebUrl,
+    commit: createGitCommitPort(chatStore)
   };
 }

@@ -118,6 +118,20 @@ function readFailure(
   };
 }
 
+function readSearchHit(hit: unknown): WorkspaceSearchHit[] {
+  if (!isRecord(hit) || typeof hit.path !== "string") return [];
+  const { path, score, positions } = hit;
+  return [
+    {
+      path,
+      score: typeof score === "number" ? score : 0,
+      positions: Array.isArray(positions)
+        ? positions.filter((value): value is number => typeof value === "number")
+        : []
+    }
+  ];
+}
+
 async function fetchWorkingFolderStatus(store: Executor): Promise<WorkingFolderStatus | null> {
   const outcome = await store.executeRaw("workingFolderStatus", {});
   const result = outcome.kind === "ok" ? outcome.result : null;
@@ -233,19 +247,7 @@ export function createWorkspaceFileIO(
       if (!isRecord(result) || result.success !== true || !Array.isArray(result.results)) {
         throw new Error(failure(outcome, result, uiText("app.errors.search")));
       }
-      return result.results.flatMap((hit) =>
-        isRecord(hit) && typeof hit.path === "string"
-          ? [
-              {
-                path: hit.path,
-                score: typeof hit.score === "number" ? hit.score : 0,
-                positions: Array.isArray(hit.positions)
-                  ? hit.positions.filter((value): value is number => typeof value === "number")
-                  : []
-              }
-            ]
-          : []
-      );
+      return result.results.flatMap(readSearchHit);
     },
 
     async searchText(query) {

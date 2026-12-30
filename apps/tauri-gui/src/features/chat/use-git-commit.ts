@@ -23,22 +23,42 @@ export interface GitCommitPort {
   commit: (paths: readonly string[], message: string) => Promise<GitCommitOutcome>;
 }
 
-export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
-  const [files, setFiles] = useState<readonly GitCommitFile[] | null>(null);
-  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+/** The message field: Mokun's draft until the user changes it. */
+function useCommitMessage() {
   const [message, setMessage] = useState("");
   const [draft, setDraft] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"writing" | "committing" | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const written = useRef("");
-  const closed = useRef(false);
-  // The files in the order the card lists them.
-  const chosen = (files ?? []).map((file) => file.path).filter((path) => !excluded.has(path));
-
   const edit = (text: string): void => {
     written.current = text;
     setMessage(text);
   };
+  const adopt = (text: string): void => {
+    setDraft(text);
+    edit(text);
+  };
+  return { message, drafted: draft !== null && message === draft, written, edit, adopt };
+}
+
+function toggled(paths: ReadonlySet<string>, path: string): ReadonlySet<string> {
+  const next = new Set(paths);
+  if (!next.delete(path)) next.add(path);
+  return next;
+}
+
+function refusalText({ reason, identityMissing }: { reason: string; identityMissing?: boolean }) {
+  if (identityMissing) return uiText("changesReview.identityMissing");
+  return reason || uiText("changesReview.commitFailed");
+}
+
+export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
+  const [files, setFiles] = useState<readonly GitCommitFile[] | null>(null);
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const { message, drafted, written, edit, adopt } = useCommitMessage();
+  const [busy, setBusy] = useState<"writing" | "committing" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const closed = useRef(false);
+  // The files in the order the card lists them.
+  const chosen = (files ?? []).map((file) => file.path).filter((path) => !excluded.has(path));
 
   /** Asks for a message for `paths`. What the user types meanwhile stays. */
   const write = async (paths: readonly string[] = chosen): Promise<void> => {
@@ -51,10 +71,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     setBusy(null);
     if (written.current !== before) return;
     if (text === null) setNotice(uiText("changesReview.writeFailed"));
-    else {
-      setDraft(text);
-      edit(text);
-    }
+    else adopt(text);
   };
 
   useEffect(() => {
@@ -80,11 +97,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     // The card is one look at the changes; opening it again reads them anew.
   }, []);
 
-  const toggle = (path: string): void => {
-    const next = new Set(excluded);
-    if (!next.delete(path)) next.add(path);
-    setExcluded(next);
-  };
+  const toggle = (path: string): void => setExcluded(toggled(excluded, path));
 
   const canCommit = chosen.length > 0 && busy === null && message.trim() !== "";
   const commit = async (): Promise<void> => {
@@ -97,8 +110,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     if (closed.current) return;
     setBusy(null);
     if (outcome.ok) onCommitted();
-    else if (outcome.identityMissing) setNotice(uiText("changesReview.identityMissing"));
-    else setNotice(outcome.reason || uiText("changesReview.commitFailed"));
+    else setNotice(refusalText(outcome));
   };
 
   return {
@@ -106,7 +118,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     chosen,
     message,
     /** The message in the field is Mokun's, untouched. */
-    drafted: draft !== null && message === draft,
+    drafted,
     busy,
     notice,
     canCommit,

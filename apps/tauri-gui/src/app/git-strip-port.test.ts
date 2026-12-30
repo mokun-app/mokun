@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
-import { createGitCommitPort } from "./git-commit-port.js";
+import { createGitCommitPort } from "./git-strip-port.js";
 
 const port = (result: unknown) =>
   createGitCommitPort({

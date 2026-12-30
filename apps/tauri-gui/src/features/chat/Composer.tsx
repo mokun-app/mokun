@@ -30,7 +30,7 @@ import { typeScale } from "../../ui/theme/tokens.js";
 import { windowAxisColumnStyle } from "../../ui/primitives/window-axis.js";
 import { clipboardAttachmentFiles } from "./attachment-input.js";
 import { ComposerBar } from "./ComposerBar.js";
-import { ComposerContextStrip } from "./ComposerContextStrip.js";
+import { ComposerContextStrip, type ComposerContextStripProps } from "./ComposerContextStrip.js";
 import type { ComposerFolderChipProps } from "./ComposerFolderChip.js";
 import { ComposerFloatingMenu } from "./ComposerFloatingMenu.js";
 import { ComposerDock, type DockSections } from "./ComposerDock.js";
@@ -182,6 +182,26 @@ function attachmentStripOf(props: ComposerProps) {
   };
 }
 
+/** The comments on changed lines the next message takes along; an edited message takes none. */
+function useComposerComments(props: ComposerProps): ComposerContextStripProps["comments"] {
+  const chat = props.sessionId ?? null;
+  const waiting = useWaitingComments(chat);
+  return {
+    list: props.editing ? NO_COMMENTS : waiting,
+    onShow: () => props.onShowChanges?.(),
+    onRemove: () => takeComments(chat)
+  };
+}
+
+function fieldPlaceholder(
+  props: ComposerProps,
+  comments: ComposerContextStripProps["comments"],
+  usual: string
+): string {
+  if (!props.ready && !props.asleep) return uiText("chat.composer.connecting");
+  return comments.list.length > 0 ? uiText("changesReview.composer") : (props.placeholder ?? usual);
+}
+
 export function Composer(props: ComposerProps): JSX.Element {
   const {
     mode,
@@ -203,9 +223,7 @@ export function Composer(props: ComposerProps): JSX.Element {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const planDock = usePlanDock(props);
   const model = useComposerModelRequest(props, ready);
-  const chat = props.sessionId ?? null;
-  const waiting = useWaitingComments(chat);
-  const comments = props.editing ? NO_COMMENTS : waiting;
+  const comments = useComposerComments(props);
   const field = useComposerDraft({
     ...model.draft,
     ready,
@@ -216,7 +234,7 @@ export function Composer(props: ComposerProps): JSX.Element {
     mcpServers: controls.skillsAndMcp ? sessionChatMcpServers : [],
     attachmentsPending,
     attachmentsReady,
-    hasComments: comments.length > 0,
+    hasComments: comments.list.length > 0,
     submitTopic: props.submitTopic ?? null,
     seedDraft: props.seedDraft,
     sessionId: props.sessionId ?? null,
@@ -251,7 +269,7 @@ export function Composer(props: ComposerProps): JSX.Element {
   const { stopping, stop } = useStopRequest(generating, onCancel);
   const pickFolder = useSingleFlight(props.onPickWorkingFolder);
 
-  const { slash, mention } = field;
+  const placeholder = fieldPlaceholder(props, comments, profile.placeholder ?? field.placeholder);
 
   return (
     <div data-composer-stage style={{ padding: "8px 24px 12px" }}>
@@ -273,7 +291,7 @@ export function Composer(props: ComposerProps): JSX.Element {
               actions={props.queueActions}
             />
           ) : null}
-          <ComposerFloatingMenu mode={mode} slash={slash} mention={mention} />
+          <ComposerFloatingMenu mode={mode} slash={field.slash} mention={field.mention} />
           <ComposerContextStrip
             mode={mode}
             pickers={pickers}
@@ -287,24 +305,14 @@ export function Composer(props: ComposerProps): JSX.Element {
             onOpenMcp={props.onOpenMcp}
             attachments={attachmentStripOf(props)}
             command={field.command}
-            comments={{
-              list: comments,
-              onShow: () => props.onShowChanges?.(),
-              onRemove: () => takeComments(chat)
-            }}
+            comments={comments}
             editing={props.editing ?? null}
           />
           <ComposerTextArea
             ref={inputRef}
             mode={mode}
             value={field.draft}
-            placeholder={
-              ready || props.asleep
-                ? comments.length > 0
-                  ? uiText("changesReview.composer")
-                  : (props.placeholder ?? profile.placeholder ?? field.placeholder)
-                : uiText("chat.composer.connecting")
-            }
+            placeholder={placeholder}
             fontSize={chatFontSize}
             face={proseFaceFor(surface)}
             disabled={!ready}

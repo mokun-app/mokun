@@ -156,17 +156,7 @@ function chatColumnNode(
                     openProjectHome: destinations.commands.openProjectHome,
                     presentSettings: dialogs.presentSettings,
                     presentCustomize: dialogs.presentCustomize,
-                    subAgentInspector: {
-                      shown: shellLayout.layout.showsRightInspector,
-                      open: (agentId) => {
-                        inspectorCommands.openSubAgent(agentId);
-                        shellLayout.panels.revealInspector();
-                      }
-                    },
-                    showWorkingFolder: () => {
-                      inspectorCommands.selectPanel("folder");
-                      shellLayout.panels.revealInspector();
-                    }
+                    ...inspectorReveals(model)
                   })
                 )}
               </PromptSurface>
@@ -178,6 +168,23 @@ function chatColumnNode(
       </SurfaceTransition>
     </ProviderWarningProvider>
   );
+}
+
+/** What the chat opens in the inspector beside it. */
+function inspectorReveals({ inspectorCommands, shellLayout }: AppModel) {
+  return {
+    subAgentInspector: {
+      shown: shellLayout.layout.showsRightInspector,
+      open: (agentId: string): void => {
+        inspectorCommands.openSubAgent(agentId);
+        shellLayout.panels.revealInspector();
+      }
+    },
+    showWorkingFolder: (): void => {
+      inspectorCommands.selectPanel("folder");
+      shellLayout.panels.revealInspector();
+    }
+  };
 }
 
 /** "Open provider" on the pill's warning: Settings › Providers with the unreachable provider selected. */

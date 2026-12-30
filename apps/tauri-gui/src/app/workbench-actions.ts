@@ -7,7 +7,6 @@
 
 import type { ChatStore } from "../application/chat-store.js";
 import { isRecord } from "../domain/is-record.js";
-import type { GitStripAction } from "../domain/git-strip.js";
 import type { BrowserPaneUserInput } from "../domain/browser-pane.js";
 import { readSaveFlowAnswer, readWorkflowSummaries } from "../domain/browser-pane.js";
 import { readIsDevOrigin, readRestartTaskAnswer } from "../domain/browser-dev-task.js";
@@ -22,7 +21,6 @@ import {
   type RecentPagesAnswer
 } from "../domain/browser-launchpad.js";
 import type { BrowserPanePort } from "../features/browser/browser-pane-port.js";
-import type { GitStripPort, WorkbenchReply } from "../features/chat/GitStrip.js";
 import type { SideTaskActions } from "../features/chat/OutlineRows.js";
 import type { EmailDraftActions } from "../features/chat/use-email-draft.js";
 import type { FollowUpsActions } from "../features/chat/FollowUpChips.js";
@@ -35,13 +33,13 @@ import {
   openManagedPath,
   readBrowserPaneFrame
 } from "../infrastructure/tauri/desktop-bridge.js";
+import type { WorkbenchReply } from "../features/chat/GitStrip.js";
 import { uiText } from "../i18n/ui-text.js";
-import { createGitCommitPort } from "./git-commit-port.js";
 
 type RawExecutor = Pick<ChatStore, "executeRaw">;
 type FrameSource = Pick<ChatStore, "executeRaw" | "getSnapshot" | "cancelGeneration">;
 
-async function call(
+export async function call(
   chatStore: RawExecutor,
   method: string,
   params: unknown,
@@ -85,15 +83,6 @@ export function openWebUrl(url: string): void {
   void openExternalUrl(url).catch(() => {
     window.open(url, "_blank", "noopener,noreferrer");
   });
-}
-
-export function createGitStripPort(chatStore: RawExecutor): GitStripPort {
-  return {
-    run: (action: GitStripAction) =>
-      call(chatStore, "runGitStripAction", { action }, uiText("app.errors.actionNotStarted")),
-    openUrl: openWebUrl,
-    commit: createGitCommitPort(chatStore)
-  };
 }
 
 export function createSideTaskActions(

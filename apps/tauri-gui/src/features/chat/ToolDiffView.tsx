@@ -35,6 +35,7 @@ import {
   commentLines,
   type LineCommenting
 } from "./ChangeLineComments.js";
+import { DiffLayoutToggle, usePreferSideBySide } from "./DiffLayoutToggle.js";
 import { useElementWidth } from "./use-element-width.js";
 
 /**
@@ -42,23 +43,6 @@ import { useElementWidth } from "./use-element-width.js";
  * @provenance design
  */
 const SIDE_BY_SIDE_MIN_WIDTH = 520;
-const PREFERENCE_KEY = "mokun.chat.diffSideBySide";
-
-function readPreference(): boolean {
-  try {
-    return localStorage.getItem(PREFERENCE_KEY) !== "0";
-  } catch {
-    return true;
-  }
-}
-
-function writePreference(sideBySide: boolean): void {
-  try {
-    localStorage.setItem(PREFERENCE_KEY, sideBySide ? "1" : "0");
-  } catch {
-    // The choice then lasts for this view only.
-  }
-}
 
 interface Tones {
   tint: (line: DiffLine | null) => string;
@@ -139,34 +123,6 @@ function Cell({
 }
 
 /** Two columns while side by side, a list otherwise (`rectangle.split.2x1` / `list.bullet`). */
-function LayoutGlyph({ sideBySide }: { sideBySide: boolean }): JSX.Element {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none">
-      {sideBySide ? (
-        <>
-          <rect
-            x="1.5"
-            y="2.5"
-            width="11"
-            height="9"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.3"
-          />
-          <path d="M7 2.8v8.4" stroke="currentColor" strokeWidth="1.3" />
-        </>
-      ) : (
-        <path
-          d="M2 3.5h10M2 7h10M2 10.5h10"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      )}
-    </svg>
-  );
-}
-
 function HeaderBand({ mode, text }: { mode: ThemeMode; text: string }): JSX.Element {
   const palette = paletteFor(mode);
   return (
@@ -300,7 +256,7 @@ export function ToolDiffView({
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
   const hunks = useMemo(() => parseUnifiedDiff(diff), [diff]);
-  const [preferSideBySide, setPreferSideBySide] = useState(readPreference);
+  const [preferSideBySide, setPreferSideBySide] = usePreferSideBySide();
   const [limit, setLimit] = useState(DIFF_WINDOW_ROWS);
   const [ref, width] = useElementWidth<HTMLDivElement>();
   if (!hunks) return null;
@@ -317,9 +273,6 @@ export function ToolDiffView({
     tones,
     commenting
   });
-  const toggleLabel = uiText(
-    preferSideBySide ? "chat.tool.inlineDiff" : "chat.tool.sideBySideDiff"
-  );
   return (
     <div
       ref={ref}
@@ -327,18 +280,11 @@ export function ToolDiffView({
       style={{ display: "flex", flexDirection: "column", gap: 6 }}
     >
       {fits ? (
-        <button
-          type="button"
-          title={toggleLabel}
-          aria-label={toggleLabel}
-          onClick={() => {
-            writePreference(!preferSideBySide);
-            setPreferSideBySide(!preferSideBySide);
-          }}
-          style={{ alignSelf: "flex-end", display: "inline-flex", color: palette.inkMuted }}
-        >
-          <LayoutGlyph sideBySide={preferSideBySide} />
-        </button>
+        <DiffLayoutToggle
+          mode={mode}
+          sideBySide={preferSideBySide}
+          onChange={setPreferSideBySide}
+        />
       ) : null}
       <div
         data-selectable=""

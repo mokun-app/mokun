@@ -105,6 +105,71 @@ export interface ExplorerPanelProps {
   revealRequest?: { path: string; nonce: number } | null;
 }
 
+/** What the filter field finds: file names, or lines inside the files. */
+function useExplorerFind(
+  filter: string,
+  io: Pick<ExplorerPanelProps, "searchFiles" | "searchText"> & { filesRevision: number }
+) {
+  const [scope, setScope] = useState<ExplorerSearchScope>("names");
+  const inContents = scope === "contents";
+  const query = filter.trim();
+  const search = useExplorerSearch(inContents ? "" : query, io.searchFiles, io.filesRevision);
+  const text = useWorkspaceTextSearch(inContents ? query : "", io.searchText, io.filesRevision);
+  return {
+    scope,
+    setScope: io.searchText ? setScope : null,
+    inContents,
+    query,
+    search,
+    text
+  };
+}
+
+function ExplorerFilterBar({
+  mode,
+  id,
+  filter,
+  onFilter,
+  find,
+  onEnterResults,
+  onOpenFile
+}: Pick<ExplorerPanelProps, "mode" | "onOpenFile"> & {
+  id: string;
+  filter: string;
+  onFilter: (text: string) => void;
+  find: ReturnType<typeof useExplorerFind>;
+  onEnterResults: () => void;
+}): JSX.Element {
+  const first = find.search.results?.[0];
+  return (
+    <>
+      <ExplorerFilterField
+        mode={mode}
+        id={id}
+        prompt={uiText(find.inContents ? "textSearch.prompt" : "inspector.files.filter")}
+        value={filter}
+        onChange={onFilter}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && first) {
+            event.preventDefault();
+            onEnterResults();
+          } else if (event.key === "Enter" && first) {
+            event.preventDefault();
+            onOpenFile?.(first.path, { pinned: true });
+          } else if (event.key === "Escape" && filter.length > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            onFilter("");
+          }
+        }}
+      />
+      {find.setScope ? (
+        <ExplorerSearchScopePicker mode={mode} scope={find.scope} onChange={find.setScope} />
+      ) : null}
+    </>
+  );
+}
+
 export function ExplorerPanel({
   mode,
   workspaceRoot,
@@ -144,11 +209,8 @@ export function ExplorerPanel({
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [treeFocus, setTreeFocus] = useState(0);
   const [resultsFocus, setResultsFocus] = useState(0);
-  const [scope, setScope] = useState<ExplorerSearchScope>("names");
-  const inContents = scope === "contents";
-  const query = filter.trim();
-  const search = useExplorerSearch(inContents ? "" : query, searchFiles, filesRevision);
-  const text = useWorkspaceTextSearch(inContents ? query : "", searchText, filesRevision);
+  const find = useExplorerFind(filter, { searchFiles, searchText, filesRevision });
+  const { query, inContents, search, text } = find;
   const filterInputId = "explorer-filter";
 
   const clearFilter = useCallback(() => setFilter(""), []);
@@ -209,29 +271,15 @@ export function ExplorerPanel({
         onRefreshTree={tree.refresh}
         onCollapseAll={tree.collapseAll}
       />
-      <ExplorerFilterField
+      <ExplorerFilterBar
         mode={mode}
         id={filterInputId}
-        prompt={uiText(inContents ? "textSearch.prompt" : "inspector.files.filter")}
-        value={filter}
-        onChange={setFilter}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && (search.results?.length ?? 0) > 0) {
-            event.preventDefault();
-            setResultsFocus((value) => value + 1);
-          } else if (event.key === "Enter" && search.results?.[0]) {
-            event.preventDefault();
-            onOpenFile?.(search.results[0].path, { pinned: true });
-          } else if (event.key === "Escape" && filter.length > 0) {
-            event.preventDefault();
-            event.stopPropagation();
-            setFilter("");
-          }
-        }}
+        filter={filter}
+        onFilter={setFilter}
+        find={find}
+        onEnterResults={() => setResultsFocus((value) => value + 1)}
+        onOpenFile={onOpenFile}
       />
-      {searchText ? (
-        <ExplorerSearchScopePicker mode={mode} scope={scope} onChange={setScope} />
-      ) : null}
       <Divider mode={mode} strength="section" />
       {ops.error ? (
         <ExplorerNotice mode={mode} tone="danger" onDismiss={ops.dismissError}>

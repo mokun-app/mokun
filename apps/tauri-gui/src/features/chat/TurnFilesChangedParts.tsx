@@ -13,6 +13,7 @@ import {
   sizeStyle,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
+import { splitChangedPath } from "./files-review-expansion.js";
 
 /** Green +N / red −N line counts (also the git strip's diff pill); locale-grouped digits. */
 export function DiffStatBadges({
@@ -116,5 +117,45 @@ export function ReviewDiff({
         );
       })}
     </pre>
+  );
+}
+
+/** A changed file's name, its folder muted beside it. */
+export function ChangedPath({
+  mode,
+  path,
+  muted
+}: {
+  mode: ThemeMode;
+  path: string;
+  muted: boolean;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const { name, directory } = splitChangedPath(path);
+  return (
+    <>
+      <span
+        style={{
+          ...sizeStyle("caption", "semibold"),
+          color: muted ? palette.inkMuted : palette.ink,
+          whiteSpace: "nowrap"
+        }}
+      >
+        {name}
+      </span>
+      {directory ? (
+        <span
+          style={{
+            ...sizeStyle("caption"),
+            color: palette.inkMuted,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap"
+          }}
+        >
+          {directory}
+        </span>
+      ) : null}
+    </>
   );
 }

@@ -242,13 +242,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
         unread={unread}
         badges={badges}
         panels={{
-          overview: overviewPanel({
-            input,
-            actions,
-            inspector,
-            todos,
-            sources
-          }),
+          overview: overviewPanel({ input, actions, inspector, todos, sources }),
           folder: isChat ? (
             folderPanel
           ) : (

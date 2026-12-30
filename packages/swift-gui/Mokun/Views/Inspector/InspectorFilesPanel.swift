@@ -124,7 +124,7 @@ struct InspectorFilesPanel: View {
     private var searchField: some View {
         ExplorerSearchField(
             filter: $filter,
-            prompt: searchScope == .names ? "Go to file" : "Search in files",
+            prompt: searchScope == .names ? LocalizedStringKey("Go to file") : LocalizedStringKey("Search in files"),
             isSearching: explorer.isSearching || textSearch.isSearching,
             focus: $filterFocused,
             onSubmit: openFirstSearchResult,

@@ -29,7 +29,12 @@ import {
   toggleExpandedPath
 } from "./files-review-expansion.js";
 import { ToolDiffView } from "./ToolDiffView.js";
-import { DiffStatBadges, FileKindGlyph, linkButtonStyle } from "./TurnFilesChangedParts.js";
+import {
+  ChangedPath,
+  DiffStatBadges,
+  FileKindGlyph,
+  linkButtonStyle
+} from "./TurnFilesChangedParts.js";
 import {
   useChangesReview,
   type ChangesReviewActions,
@@ -267,7 +272,6 @@ function RowToggle({
   onToggle: () => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const { name, directory } = splitChangedPath(file.path);
   return (
     <button
       type="button"
@@ -309,28 +313,7 @@ function RowToggle({
           textDecoration: disabled ? "line-through" : "none"
         }}
       >
-        <span
-          style={{
-            ...sizeStyle("caption", "semibold"),
-            color: disabled ? palette.inkMuted : palette.ink,
-            whiteSpace: "nowrap"
-          }}
-        >
-          {name}
-        </span>
-        {directory ? (
-          <span
-            style={{
-              ...sizeStyle("caption"),
-              color: palette.inkMuted,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
-            }}
-          >
-            {directory}
-          </span>
-        ) : null}
+        <ChangedPath mode={mode} path={file.path} muted={disabled} />
       </span>
     </button>
   );

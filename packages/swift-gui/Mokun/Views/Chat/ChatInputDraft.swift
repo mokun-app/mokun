@@ -462,8 +462,7 @@ enum ChatInputDraftBuilder {
         isConnected: Bool
     ) -> Bool {
         guard isConnected else { return false }
-        let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hasText = !trimmed.isEmpty
+        let hasText = !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasAttachments = !attachments.isEmpty
         guard hasText || hasAttachments || hasComments else { return false }
         if hasAttachments {
