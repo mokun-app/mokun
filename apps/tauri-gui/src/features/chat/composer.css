@@ -249,3 +249,15 @@
     height: 34px;
   }
 }
+
+.cx-diff-line-number {
+  padding: 0;
+  background: none;
+}
+.cx-diff-line-number:hover {
+  text-decoration: underline;
+}
+/* A reviewed line is shown whole: its comment names all of it. */
+.cx-changes-review {
+  --cx-diff-line-clamp: none;
+}

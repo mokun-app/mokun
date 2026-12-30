@@ -223,7 +223,7 @@ export function servesRoot(
  * keeps its own (`designPreview`, Swift `designPreviewWidth`), so dragging the
  * chat's browser never resizes the Design preview and back.
  */
-export function companionWidthColumn<C extends "canvas" | "editor" | "browser">(
+export function companionWidthColumn<C extends "canvas" | "editor" | "browser" | "changes">(
   state: Pick<AppShellState, "designTab" | "designProjectId">,
   companion: C
 ): C | "designPreview" {

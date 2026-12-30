@@ -57,9 +57,14 @@ export function useRestoreCommands(
   );
 
   const revertCheckpointFile = useCallback(
-    async (runId: string, path: string): Promise<boolean | null> => {
+    async (runId: string, path: string, redo = false): Promise<boolean | null> => {
       const outcome = await restoring(false, (onChanged) =>
-        chatStore.executeRaw("revertCheckpointFile", { runId, path, ...onChanged })
+        chatStore.executeRaw("revertCheckpointFile", {
+          runId,
+          path,
+          ...(redo ? { redo } : {}),
+          ...onChanged
+        })
       );
       if (!outcome) return null;
       return outcome.kind === "done" && isRecord(outcome.result) && outcome.result.success === true;
@@ -67,5 +72,16 @@ export function useRestoreCommands(
     [chatStore, restoring]
   );
 
-  return { rewindTo, revertCheckpointFile };
+  /** The files of a run the runtime still knows as undone. */
+  const undoneCheckpointFiles = useCallback(
+    async (runId: string): Promise<string[]> => {
+      const outcome = await chatStore.executeRaw("undoneCheckpointFiles", { runId });
+      if (outcome.kind !== "ok" || !isRecord(outcome.result)) return [];
+      const { paths } = outcome.result;
+      return Array.isArray(paths) ? paths.filter((path) => typeof path === "string") : [];
+    },
+    [chatStore]
+  );
+
+  return { rewindTo, revertCheckpointFile, undoneCheckpointFiles };
 }

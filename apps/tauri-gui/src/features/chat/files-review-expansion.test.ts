@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   allExpanded,
-  defaultExpandedPaths,
   splitChangedPath,
   toggleAllExpanded,
   toggleExpandedPath
 } from "./files-review-expansion.js";
 
 describe("files review expansion", () => {
-  it("expands a lone file and collapses several by default", () => {
-    expect([...defaultExpandedPaths(["src/a.ts"])]).toEqual(["src/a.ts"]);
-    expect(defaultExpandedPaths(["a", "b"]).size).toBe(0);
-    expect(defaultExpandedPaths([]).size).toBe(0);
-  });
-
   it("toggles one path without mutating the input", () => {
     const start = new Set(["a"]);
     const opened = toggleExpandedPath(start, "b");

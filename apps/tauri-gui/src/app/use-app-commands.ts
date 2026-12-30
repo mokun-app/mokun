@@ -176,7 +176,8 @@ export interface AppCommands extends SettingsExtrasCommands {
   editUserMessage: (messageId: string, text: string) => Promise<string | null>;
   rewindTo: (runId: string) => Promise<void>;
   /** Null: the user kept the file after all. */
-  revertCheckpointFile: (runId: string, path: string) => Promise<boolean | null>;
+  revertCheckpointFile: (runId: string, path: string, redo?: boolean) => Promise<boolean | null>;
+  undoneCheckpointFiles: (runId: string) => Promise<string[]>;
   fetchMessageDetailsBody: (messageId: string) => Promise<{
     text?: string | null;
     diff?: string | null;

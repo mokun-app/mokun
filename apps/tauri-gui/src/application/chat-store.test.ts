@@ -838,6 +838,21 @@ describe("ChatStore sendMessage attachments", () => {
     expect(sent[2]).toEqual({ text: "hi", clientMessageId: expect.any(String) });
   });
 
+  it("sends comments on changed lines without any text", async () => {
+    const { store, sent } = recordingStore();
+    await store.connect("/tmp/ws", "code");
+    const comment = {
+      path: "src/a.ts",
+      line: 4,
+      kind: "added" as const,
+      code: "x",
+      text: "Shorter"
+    };
+    expect(await store.sendMessage("", { codeComments: [comment] })).toMatchObject({ ok: true });
+    expect(sent[0]).toMatchObject({ text: "", codeComments: [comment] });
+    expect(await store.sendMessage("", { codeComments: [] })).toMatchObject({ reason: "empty" });
+  });
+
   it("names every send and reuses a caller's clientMessageId for a retry", async () => {
     const { store, sent } = recordingStore();
     await store.connect("/tmp/ws", "code");

@@ -110,6 +110,8 @@ export interface ComposerProps {
   attachmentsPending?: boolean;
   /** Admitted attachments; any makes an empty-text (attachment-only) send valid. */
   attachmentsReady?: number;
+  /** Opens the changes the waiting comments are on. */
+  onShowChanges?: (() => void) | undefined;
   /** Send is off for a reason the page already shows; the button stays disabled and nothing repeats it. */
   sendBlocked?: boolean;
   sessionChatMcpServers?: ReadonlyArray<string>;
@@ -179,3 +181,23 @@ export interface ComposerProps {
   attachments?: AttachmentDraft[];
   attachmentActions?: Pick<ChatAttachmentActions, "retry" | "remove">;
 }
+
+/** What the host wires into the composer past the chat view's own props. */
+export type ComposerExtras = Pick<
+  ComposerProps,
+  | "capabilities"
+  | "onOpenSkills"
+  | "onOpenMcp"
+  | "onSearchFiles"
+  | "onShowChanges"
+  | "asleep"
+  | "prompts"
+  | "modeSlot"
+  | "suggestions"
+  | "onShowWorkingFolder"
+  | "projectTag"
+  | "workingFolderOrigin"
+  | "onOpenProjectSettings"
+  | "agents"
+  | "agentCard"
+>;

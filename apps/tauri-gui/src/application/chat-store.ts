@@ -48,13 +48,13 @@ import {
   type ChatStoreView,
   type StoreConnectionStatus
 } from "./chat-store-view.js";
-import { readProviderRemedy, type ProviderRemedy } from "../domain/failure-notice.js";
+import type { CodeCommentParam } from "./changes-review.js";
+import { readSendResult, type SendMessageResult } from "./send-message-result.js";
 import { isRecord } from "../domain/is-record.js";
 import { nestedSettingsParams } from "../domain/provider-settings-wire.js";
 import type { ComposerQueueActions } from "./composer-queue.js";
 import type { SessionPinsPatch } from "../domain/composer-tool-surface.js";
 import type { ApprovalMode, ApprovalModeResult } from "../domain/approval-mode.js";
-import { uiText } from "../i18n/ui-text.js";
 import { UnknownSends } from "./unknown-sends.js";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { commandOutcomeOf, type CommandOutcome } from "./command-outcome.js";
@@ -96,19 +96,7 @@ const TRANSCRIPT_MUTATING_METHODS: ReadonlySet<string> = new Set([
   "loadSession"
 ]);
 
-export interface SendMessageResult {
-  ok: boolean;
-  queued: boolean;
-  reason?: string;
-  /** Runtime refusal code (e.g. `attachment_missing`, `attachment_message_limit`). */
-  code?: string;
-  /** Attachment ids the runtime no longer knows (`attachment_missing`). */
-  missing?: string[];
-  /** Where the refusal is fixed (`provider_unselected`: Providers). */
-  remedy?: ProviderRemedy;
-  /** No answer came (timeout, dropped connection): the runtime may hold the message. */
-  unknown?: true;
-}
+export type { SendMessageResult };
 
 export class ChatStore {
   private readonly client: RuntimeClient;
@@ -315,17 +303,21 @@ export class ChatStore {
       commandHint?: unknown;
       chatMcpServers?: string[];
       clientMessageId?: string;
+      /** Comments on changed lines; the runtime writes them below `text`. */
+      codeComments?: readonly CodeCommentParam[];
       /** Address another chat than the displayed one (envelope `sessionId`). */
       sessionId?: string;
     }
   ): Promise<SendMessageResult> {
     const attachments = options?.attachments ?? [];
-    if (text.trim().length === 0 && attachments.length === 0) {
+    const codeComments = options?.codeComments ?? [];
+    if (text.trim().length === 0 && attachments.length === 0 && codeComments.length === 0) {
       return { ok: false, queued: false, reason: "empty" };
     }
     const params: Record<string, unknown> = { text };
     const sendSession = options?.sessionId ?? this.view.focusedSessionId ?? "";
-    const pendingSend = this.unknownSends.pending(sendSession, text, {
+    const written = [text, ...codeComments.map((comment) => comment.text)].join("\n");
+    const pendingSend = this.unknownSends.pending(sendSession, written, {
       focusedSessionId: this.view.focusedSessionId,
       messages: this.view.stream.messages
     });
@@ -334,6 +326,7 @@ export class ChatStore {
       options?.clientMessageId ?? (pendingSend ? pendingSend.id : defaultRequestId());
     params.clientMessageId = clientMessageId;
     if (attachments.length > 0) params.attachments = attachments;
+    if (codeComments.length > 0) params.codeComments = codeComments;
     if (options?.commandHint !== undefined) {
       params.commandHint = options.commandHint;
     }
@@ -345,33 +338,14 @@ export class ChatStore {
       sessionId: options?.sessionId ?? this.view.focusedSessionId
     });
     if (outcome.kind === "transportError") {
-      this.unknownSends.record(sendSession, clientMessageId, text, this.view.stream.messages);
+      this.unknownSends.record(sendSession, clientMessageId, written, this.view.stream.messages);
       return { ok: false, queued: false, reason: outcome.message, unknown: true };
     }
     this.unknownSends.clear(sendSession);
     if (outcome.kind === "envelopeError") {
       return { ok: false, queued: false, reason: outcome.message };
     }
-    const result = outcome.result;
-    if (!isRecord(result) || result.success !== true) {
-      const reason =
-        isRecord(result) && typeof result.reason === "string"
-          ? result.reason
-          : uiText("app.domain.chat.sendRejected");
-      const rejected: SendMessageResult = { ok: false, queued: false, reason };
-      if (isRecord(result) && typeof result.code === "string") rejected.code = result.code;
-      const remedy = isRecord(result) ? readProviderRemedy(result.remedy) : null;
-      if (remedy) rejected.remedy = remedy;
-      if (isRecord(result) && Array.isArray(result.missing)) {
-        rejected.missing = result.missing.filter((id): id is string => typeof id === "string");
-      }
-      return rejected;
-    }
-    return {
-      ok: true,
-      queued: result.queued === true,
-      ...(typeof result.reason === "string" ? { reason: result.reason } : {})
-    };
+    return readSendResult(outcome.result);
   }
 
   async cancelGeneration(): Promise<boolean> {

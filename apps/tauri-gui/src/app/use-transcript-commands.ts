@@ -6,6 +6,11 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import {
+  codeCommentParams,
+  giveBackComments,
+  takeComments
+} from "../application/changes-review.js";
 import type { CommandOutcome } from "../application/command-outcome.js";
 import {
   confirmArrival,
@@ -101,12 +106,16 @@ async function sendWithAttachments(
   const prepared = await prepareSend();
   if (!prepared.ok) return { ok: false, queued: false, reason: prepared.reason };
   const ids = prepared.ids;
+  const chat = sessionId ?? chatStore.getSnapshot().focusedSessionId;
+  const comments = takeComments(chat);
   const result = await chatStore.sendMessage(text, {
     ...sendExtras(options),
+    ...(comments.length > 0 ? { codeComments: codeCommentParams(comments) } : {}),
     ...(ids.length > 0 ? { attachments: ids } : {}),
     ...(sessionId ? { sessionId } : {})
   });
   settleSend(ids, result);
+  if (!result.ok) giveBackComments(chat, comments);
   return result;
 }
 
@@ -177,7 +186,7 @@ export function useTranscriptCommands(
     [chatStore]
   );
 
-  const { rewindTo, revertCheckpointFile } = useRestoreCommands(chatStore, askAboutChangedFiles);
+  const restore = useRestoreCommands(chatStore, askAboutChangedFiles);
 
   /** Heavy message body for Files Changed Review (Swift `fetchMessageDetails`). */
   const fetchMessageDetailsBody = useCallback(
@@ -235,8 +244,7 @@ export function useTranscriptCommands(
     exportSession,
     regenerateResponse,
     editUserMessage,
-    rewindTo,
-    revertCheckpointFile,
+    ...restore,
     fetchMessageDetailsBody,
     fetchTurnDetails,
     copyText,

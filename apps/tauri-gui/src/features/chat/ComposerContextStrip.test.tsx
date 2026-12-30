@@ -25,6 +25,7 @@ function strip(overrides: Partial<ComposerContextStripProps> = {}): ComposerCont
     activeSkillNames: [],
     attachments: { drafts: [], onRetry: () => {}, onRemove: () => {} },
     command: null,
+    comments: { list: [], onShow: () => {}, onRemove: () => {} },
     ...overrides
   };
 }
@@ -33,6 +34,27 @@ describe("ComposerContextStrip", () => {
   it("renders nothing when nothing goes with the message", () => {
     const { container } = render(<ComposerContextStrip {...strip()} />);
     expect(container.firstChild).toBeNull();
+  });
+
+  it("holds the comments on changed lines in one chip", () => {
+    const onShow = vi.fn();
+    const onRemove = vi.fn();
+    const comment = (id: number, path: string) => ({
+      id,
+      place: { path, line: id, kind: "added" as const, code: "x" },
+      text: "Shorter"
+    });
+    const list = [comment(1, "src/color.ts"), comment(2, "src/color.ts")];
+    const { rerender } = render(
+      <ComposerContextStrip {...strip({ comments: { list, onShow, onRemove } })} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "2 comments on color.ts" }));
+    expect(onShow).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Remove comments" }));
+    expect(onRemove).toHaveBeenCalled();
+    const spread = [...list, comment(3, "src/map.ts")];
+    rerender(<ComposerContextStrip {...strip({ comments: { list: spread, onShow, onRemove } })} />);
+    expect(screen.getByText("3 comments")).toBeDefined();
   });
 
   it("lists the chips in a fixed order and removes an attachment", () => {

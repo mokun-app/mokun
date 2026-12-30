@@ -14,9 +14,14 @@
  */
 
 import type { ClipboardEvent, JSX } from "react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { useComposerModelRequest } from "./use-composer-model-request.js";
 import { EMPTY_COMPOSER_QUEUE } from "../../application/composer-queue.js";
+import {
+  takeComments,
+  useWaitingComments,
+  type ChangeComment
+} from "../../application/changes-review.js";
 import type { AgentView } from "../../domain/agents.js";
 import type { TodoItemView } from "../../domain/todo.js";
 import { signatureToRetire, visibleTodoPlan } from "../../domain/todo-plan.js";
@@ -46,19 +51,13 @@ import {
 } from "./composer-profile.js";
 import type { ComposerProps } from "./composer-types.js";
 import { useChatAppearancePrefs } from "./use-chat-appearance-prefs.js";
-import { useDictationComposer, useDictationFailure } from "./use-dictation-composer.js";
-import { useTalkFailure } from "./use-talk-composer.js";
+import { useDictationComposer } from "./use-dictation-composer.js";
+import { useDockErrors, useMayHaveArrived } from "./use-composer-dock-errors.js";
 import { useSingleFlight, useStopRequest } from "./use-composer-controls.js";
 import { useComposerDraft } from "./use-composer-draft.js";
 import { useComposerPickers } from "./use-composer-pickers.js";
 import { useComposerReferenceDrop } from "./use-composer-reference-drop.js";
 import { uiText } from "../../i18n/ui-text.js";
-import {
-  dismissUnconfirmed,
-  subscribeUnconfirmed,
-  unconfirmedDraft,
-  unconfirmedSnapshot
-} from "../../application/composer-drafts.js";
 import "./composer.css";
 
 export type {
@@ -70,79 +69,8 @@ export type {
 
 const NO_AGENTS: ReadonlyArray<AgentView> = [];
 const NO_SKILLS: readonly string[] = [];
+const NO_COMMENTS: readonly ChangeComment[] = [];
 const NO_TODOS: ReadonlyArray<TodoItemView> = [];
-
-/**
- * Said while the field holds, unchanged, a returned message the runtime may have already: its
- * text and files as they came back.
- */
-function useMayHaveArrived(props: ComposerProps, draft: string): ComposerDockError | null {
-  useSyncExternalStore(subscribeUnconfirmed, unconfirmedSnapshot);
-  const sessionId = props.sessionId ?? null;
-  const entry = unconfirmedDraft(sessionId);
-  if (!entry || entry.dismissed || props.editing || draft !== entry.field) return null;
-  const chips = (props.attachments ?? []).flatMap((chip) => (chip.ipcId ? [chip.ipcId] : []));
-  if (chips.length !== entry.attachmentIds.length) return null;
-  if (!entry.attachmentIds.every((id) => chips.includes(id))) return null;
-  return {
-    id: "arrived",
-    source: { glyph: "question", label: uiText("composer.errorSend") },
-    message: uiText("chat.composer.mayHaveArrived"),
-    onDismiss: () => dismissUnconfirmed(sessionId)
-  };
-}
-
-/** The dock's notice errors: the draft's send failure and the host's outcome note. */
-function useDockErrors(
-  props: ComposerProps,
-  sendError: string | null,
-  clearSendError: () => void
-): ComposerDockError[] {
-  const talkFailure = useTalkFailure();
-  const dictationFailure = useDictationFailure();
-  const notice = props.notice ?? null;
-  const [dismissedNotice, setDismissedNotice] = useState<string | null>(null);
-  useEffect(() => {
-    if (notice === null) setDismissedNotice(null);
-  }, [notice]);
-  const errors: ComposerDockError[] = [];
-  if (sendError) {
-    errors.push({
-      id: "send",
-      source: { glyph: "arrow-up", label: uiText("composer.errorSend") },
-      message: uiText("chat.composer.draftKept", { error: sendError }),
-      onDismiss: clearSendError
-    });
-  }
-  if (talkFailure) {
-    errors.push({
-      id: "talk",
-      source: { glyph: "waveform", label: uiText("talk.button.label") },
-      message: talkFailure.message,
-      onDismiss: talkFailure.dismiss
-    });
-  }
-  if (dictationFailure) {
-    errors.push({
-      id: "dictation",
-      source: { glyph: "microphone", label: uiText("speech.dictation.title") },
-      message: dictationFailure.message,
-      onDismiss: dictationFailure.dismiss
-    });
-  }
-  if (notice && notice !== dismissedNotice) {
-    errors.push({
-      id: "notice",
-      source: { glyph: "git-branch", label: uiText("composer.errorGit") },
-      message: notice,
-      onDismiss: () => {
-        setDismissedNotice(notice);
-        props.onDismissNotice?.();
-      }
-    });
-  }
-  return errors;
-}
 
 /** What waits above the card, keyed by `composer-dock.ts` kind. */
 function dockSections(
@@ -275,6 +203,9 @@ export function Composer(props: ComposerProps): JSX.Element {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const planDock = usePlanDock(props);
   const model = useComposerModelRequest(props, ready);
+  const chat = props.sessionId ?? null;
+  const waiting = useWaitingComments(chat);
+  const comments = props.editing ? NO_COMMENTS : waiting;
   const field = useComposerDraft({
     ...model.draft,
     ready,
@@ -285,6 +216,7 @@ export function Composer(props: ComposerProps): JSX.Element {
     mcpServers: controls.skillsAndMcp ? sessionChatMcpServers : [],
     attachmentsPending,
     attachmentsReady,
+    hasComments: comments.length > 0,
     submitTopic: props.submitTopic ?? null,
     seedDraft: props.seedDraft,
     sessionId: props.sessionId ?? null,
@@ -355,6 +287,11 @@ export function Composer(props: ComposerProps): JSX.Element {
             onOpenMcp={props.onOpenMcp}
             attachments={attachmentStripOf(props)}
             command={field.command}
+            comments={{
+              list: comments,
+              onShow: () => props.onShowChanges?.(),
+              onRemove: () => takeComments(chat)
+            }}
             editing={props.editing ?? null}
           />
           <ComposerTextArea
@@ -363,7 +300,9 @@ export function Composer(props: ComposerProps): JSX.Element {
             value={field.draft}
             placeholder={
               ready || props.asleep
-                ? (props.placeholder ?? profile.placeholder ?? field.placeholder)
+                ? comments.length > 0
+                  ? uiText("changesReview.composer")
+                  : (props.placeholder ?? profile.placeholder ?? field.placeholder)
                 : uiText("chat.composer.connecting")
             }
             fontSize={chatFontSize}

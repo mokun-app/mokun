@@ -1,9 +1,4 @@
-/** Which file rows of the review sheet are expanded: pure state helpers. */
-
-/** One changed file expands on open; several start collapsed. */
-export function defaultExpandedPaths(paths: readonly string[]): Set<string> {
-  return paths.length === 1 ? new Set(paths) : new Set();
-}
+/** Which file rows of the review are expanded: pure state helpers. */
 
 export function toggleExpandedPath(expanded: ReadonlySet<string>, path: string): Set<string> {
   const next = new Set(expanded);

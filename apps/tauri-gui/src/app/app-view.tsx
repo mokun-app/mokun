@@ -10,7 +10,7 @@ import { shellDesignPreviewOpen } from "../application/design-shell.js";
 import { settingsProjectName } from "../application/settings-destination.js";
 import { AgentLinkDialog } from "../features/agents/AgentLinkDialog.js";
 import { CompanionSplit } from "../features/shell/CompanionSplit.js";
-import { BACK_CARD_PADDING, MainShell, shellCardStyle } from "../features/shell/MainShell.js";
+import { MainShell } from "../features/shell/MainShell.js";
 import { PromptSurface } from "../features/interactions/inline-prompt-chrome.js";
 import { ProviderWarningProvider } from "../features/chat/provider-warning.js";
 import { openProviderPane } from "../features/providers/provider-pane-intent.js";
@@ -33,7 +33,8 @@ import { TakeOverDialog } from "../features/design/TakeOverDialog.js";
 import { ProvenanceProvider } from "./provenance-context.js";
 import { ProjectDialogs } from "./ProjectDialogs.js";
 import { CodeHomeHost } from "./CodeHomeHost.js";
-import { EditorHost } from "./EditorHost.js";
+import { ChangesCard } from "./ChangesCard.js";
+import { editorCardNode } from "./editor-card-node.js";
 import { LazyBrowserPane, LazyDesignPreviewPane } from "./lazy-panes.js";
 import type { AppModel, AppWorkspaceProps } from "./use-app-model.js";
 
@@ -141,6 +142,7 @@ function chatColumnNode(
                     openFileLink: workbench.openFileLink,
                     previewLoader: model.previewLoader,
                     browser: { port: ui.browserPort, reveal: ui.revealBrowser },
+                    changes: ui.changes,
                     openCanvas: workbench.openCanvasArtifact,
                     revealLabel: capabilities.revealInFileManagerLabel,
                     openInDesign: designSurface.openInDesign,
@@ -227,47 +229,6 @@ function browserSlotNode(model: AppModel): JSX.Element | null {
   );
 }
 
-/** The editor companion: a paper shell card. */
-function editorCardNode(model: AppModel): JSX.Element {
-  const { view, ui, inspectorCommands, workbench, shellLayout, surfaces } = model;
-  const { shell } = ui;
-  return (
-    <div
-      style={
-        shellLayout.companion === "editor"
-          ? {
-              flex: 1,
-              minHeight: 0,
-              minWidth: 0,
-              display: "flex",
-              padding: BACK_CARD_PADDING
-            }
-          : { display: "none" }
-      }
-    >
-      <div data-editor-card="" style={shellCardStyle(shell.theme, "paper")}>
-        <EditorHost
-          root={view.stream.workspaceRoot}
-          leaveGuard={ui.leaveGuard.guard}
-          projects={model.commands.projects}
-          parked={{
-            mode: shell.theme,
-            fileIO: inspectorCommands.editorFileIO,
-            platform: surfaces.capabilities.platform
-          }}
-          shown={{
-            active: shellLayout.companion === "editor",
-            mode: shell.theme,
-            fileIO: inspectorCommands.editorFileIO,
-            platform: surfaces.capabilities.platform,
-            ...workbench.workspaceFiles.editorProps
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
 /** The chat column with the companion (Canvas / browser / editor) beside it. */
 function companionSplitNode(
   model: AppModel,
@@ -290,7 +251,7 @@ function companionSplitNode(
   return (
     <CompanionSplit
       companion={layout.companion}
-      resizeLabel={`Resize ${companion === "editor" ? "editor" : companion === "browser" ? "browser" : "canvas"}`}
+      resizeLabel={`Resize ${companion}`}
       resize={shellLayout.companionResize}
       chat={chatColumnNode(model, workspaceName, workspaceRoot)}
     >
@@ -319,6 +280,16 @@ function companionSplitNode(
       })}
       {browserSlotNode(model)}
       {editorCardNode(model)}
+      {companion === "changes" ? (
+        <ChangesCard
+          mode={shell.theme}
+          chat={view.focusedSessionId}
+          workspaceRoot={view.stream.workspaceRoot}
+          commands={commands}
+          openEditorFile={workbench.workspaceFiles.openEditorFile}
+          onClose={ui.changes.close}
+        />
+      ) : null}
     </CompanionSplit>
   );
 }

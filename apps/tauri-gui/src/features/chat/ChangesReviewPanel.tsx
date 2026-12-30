@@ -1,17 +1,16 @@
 /**
- * The "Changes" review sheet opened from the files-changed card (Swift
- * `TurnFilesChangedReviewSheet`): a header with the one-line summary, an
- * expand-all toggle and the close button, then one collapsible row per file.
- * Diffs mount only for files that were expanded; the shared `ModalSurface`
- * owns Escape, focus containment and focus return to the opener.
+ * A turn's changes beside the chat (Swift `ChangesReviewPanel`): the summary,
+ * an expand-all toggle and the close button, then one collapsible row per file
+ * with Undo, Redo and Open, and its diff, whose lines take comments.
  */
 
-import { useId, useState, type JSX } from "react";
+import { useEffect, useId, useRef, useState, type JSX } from "react";
+import type { ChangesReview } from "../../application/changes-review.js";
 import type { TurnFilesChangedFileView } from "../../domain/presentation.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { Divider } from "../../ui/primitives/Divider.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
-import { ModalDivider, ModalSurface } from "../../ui/primitives/Dialog.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import {
   iconSizes,
@@ -25,99 +24,99 @@ import {
 } from "../../ui/theme/tokens.js";
 import {
   allExpanded,
-  defaultExpandedPaths,
   splitChangedPath,
   toggleAllExpanded,
   toggleExpandedPath
 } from "./files-review-expansion.js";
+import { ToolDiffView } from "./ToolDiffView.js";
+import { DiffStatBadges, FileKindGlyph, linkButtonStyle } from "./TurnFilesChangedParts.js";
 import {
-  DiffStatBadges,
-  FileKindGlyph,
-  ReviewDiff,
-  linkButtonStyle
-} from "./TurnFilesChangedParts.js";
+  useChangesReview,
+  type ChangesReviewActions,
+  type ChangesReviewModel
+} from "./use-changes-review.js";
 
-export interface TurnFilesReviewSheetProps {
+interface PanelProps {
   mode: ThemeMode;
-  files: readonly TurnFilesChangedFileView[];
-  revertedPaths: ReadonlySet<string>;
-  pendingPath: string | null;
-  failure: string | null;
-  hydratedDiffs: Readonly<Record<string, string>>;
-  hydrating: boolean;
-  canOpen: boolean;
-  canUndo: boolean;
-  onOpen: (file: TurnFilesChangedFileView) => void;
-  onUndo: (file: TurnFilesChangedFileView) => void;
+  chat: string | null;
+  review: ChangesReview;
+  actions: ChangesReviewActions;
   onClose: () => void;
 }
 
-export function TurnFilesReviewSheet(props: TurnFilesReviewSheetProps): JSX.Element {
-  const { mode, files, revertedPaths, failure, hydrating, onClose } = props;
+export function ChangesReviewPanel({
+  mode,
+  chat,
+  review,
+  actions,
+  onClose
+}: PanelProps): JSX.Element {
+  const { files, focus } = review;
+  const model = useChangesReview(review, actions);
+  const { undone, failure, hydrating } = model;
   const baseId = useId();
-  const [expanded, setExpanded] = useState(() => defaultExpandedPaths(files.map((f) => f.path)));
-  const [mounted, setMounted] = useState(() => new Set(expanded));
-  const live = files.filter((file) => !revertedPaths.has(file.path));
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [expanded, setExpanded] = useState(() => new Set(files.map((file) => file.path)));
+  const live = files.filter((file) => !undone.has(file.path));
   const livePaths = live.map((file) => file.path);
-  const everythingOpen = allExpanded(livePaths, expanded);
 
-  const commit = (next: Set<string>): void => {
-    setExpanded(next);
-    setMounted((prev) => new Set([...prev, ...next]));
-  };
+  useEffect(() => {
+    const index = files.findIndex((file) => file.path === focus);
+    if (index > 0) listRef.current?.children[index]?.scrollIntoView({ block: "start" });
+  }, [files, focus]);
 
   return (
-    <ModalSurface
-      mode={mode}
-      label={uiText("chat.filesChanged.changes")}
-      onDismiss={onClose}
-      panelStyle={{
-        width: "min(760px, calc(100vw - 48px))",
-        maxHeight: "calc(100vh - 96px)",
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden"
-      }}
+    <section
+      aria-label={uiText("chat.filesChanged.changes")}
+      data-changes-review=""
+      style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column" }}
     >
-      <SheetHeader
+      <PanelHeader
         mode={mode}
         live={live}
-        undoneCount={revertedPaths.size}
+        undoneCount={files.length - live.length}
         hydrating={hydrating}
-        allOpen={everythingOpen}
-        onToggleAll={() => commit(toggleAllExpanded(livePaths, expanded))}
+        allOpen={allExpanded(livePaths, expanded)}
+        onToggleAll={() => setExpanded(toggleAllExpanded(livePaths, expanded))}
         onClose={onClose}
       />
-      <ModalDivider mode={mode} />
+      <Divider mode={mode} />
+      {failure ? (
+        <div style={{ padding: "12px 12px 0" }}>
+          <InlineError mode={mode}>{failure}</InlineError>
+        </div>
+      ) : null}
       <div
+        ref={listRef}
+        className="cx-changes-review"
         style={{
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
-          padding: 16,
+          padding: 12,
           display: "flex",
           flexDirection: "column",
           gap: 8
         }}
       >
-        {failure ? <InlineError mode={mode}>{failure}</InlineError> : null}
         {files.map((file, index) => (
           <FileRow
             key={file.path}
-            {...props}
+            mode={mode}
+            chat={chat}
+            model={model}
             file={file}
             panelId={`${baseId}-diff-${index}`}
-            open={expanded.has(file.path)}
-            rendered={mounted.has(file.path) || expanded.has(file.path)}
-            onToggle={() => commit(toggleExpandedPath(expanded, file.path))}
+            open={expanded.has(file.path) && !undone.has(file.path)}
+            onToggle={() => setExpanded(toggleExpandedPath(expanded, file.path))}
           />
         ))}
       </div>
-    </ModalSurface>
+    </section>
   );
 }
 
-function SheetHeader({
+function PanelHeader({
   mode,
   live,
   undoneCount,
@@ -155,7 +154,7 @@ function SheetHeader({
           onClick={onToggleAll}
         />
       ) : null}
-      <ToolbarButton mode={mode} glyph="x" label={uiText("app.ui.closeDialog")} onClick={onClose} />
+      <ToolbarButton mode={mode} glyph="x" label={uiText("shell.modal.close")} onClick={onClose} />
     </div>
   );
 }
@@ -198,24 +197,24 @@ function SummaryLine({
   );
 }
 
-interface FileRowProps extends TurnFilesReviewSheetProps {
+interface FileRowProps {
+  mode: ThemeMode;
+  chat: string | null;
+  model: ChangesReviewModel;
   file: TurnFilesChangedFileView;
   panelId: string;
   open: boolean;
-  rendered: boolean;
   onToggle: () => void;
 }
 
 function FileRow(props: FileRowProps): JSX.Element {
-  const { mode, file, panelId, open, rendered, onToggle, hydrating } = props;
+  const { mode, chat, model, file, panelId, open, onToggle } = props;
   const palette = paletteFor(mode);
-  const reverted = props.revertedPaths.has(file.path);
-  const pending = props.pendingPath === file.path;
-  const { name } = splitChangedPath(file.path);
-  const diff = props.hydratedDiffs[file.path];
+  const diff = model.diffs[file.path];
   return (
     <section
       style={{
+        flexShrink: 0,
         borderRadius: radii.panel,
         border: `1px solid ${withAlpha(palette.borderSoft, 0.8)}`,
         background: palette.panelBackground,
@@ -227,44 +226,26 @@ function FileRow(props: FileRowProps): JSX.Element {
           mode={mode}
           file={file}
           panelId={panelId}
-          expanded={open && !reverted}
-          disabled={reverted}
+          expanded={open}
+          disabled={model.undone.has(file.path)}
           onToggle={onToggle}
         />
-        <RowActions {...props} reverted={reverted} pending={pending} />
+        <RowActions mode={mode} model={model} file={file} />
       </div>
-      <div
-        id={panelId}
-        role="region"
-        aria-label={name}
-        style={{
-          display: "grid",
-          gridTemplateRows: open && !reverted ? "1fr" : "0fr",
-          transition: `grid-template-rows ${motion.standard}`
-        }}
-      >
-        <div
-          style={{
-            minHeight: 0,
-            overflow: "hidden",
-            visibility: open && !reverted ? "visible" : "hidden",
-            transition: `visibility ${motion.standard}`
-          }}
-        >
-          {rendered && !reverted ? (
-            <div style={{ padding: "0 12px 12px" }}>
-              {diff ? (
-                <ReviewDiff mode={mode} diff={diff} maxHeight={null} />
-              ) : (
-                <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
-                  {uiText(
-                    hydrating ? "chat.filesChanged.loadingDiffs" : "chat.canvas.noChangesToShow"
-                  )}
-                </span>
-              )}
-            </div>
-          ) : null}
-        </div>
+      <div id={panelId} role="region" aria-label={splitChangedPath(file.path).name} hidden={!open}>
+        {open ? (
+          <div style={{ padding: "0 12px 12px" }}>
+            {diff ? (
+              <ToolDiffView mode={mode} diff={diff} commenting={{ chat, path: file.path }} />
+            ) : (
+              <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
+                {uiText(
+                  model.hydrating ? "chat.filesChanged.loadingDiffs" : "chat.canvas.noChangesToShow"
+                )}
+              </span>
+            )}
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -355,38 +336,45 @@ function RowToggle({
   );
 }
 
-function RowActions(props: FileRowProps & { reverted: boolean; pending: boolean }): JSX.Element {
-  const { mode, file, reverted, pending, canOpen, canUndo, onOpen, onUndo } = props;
+function RowActions({
+  mode,
+  model,
+  file
+}: Pick<FileRowProps, "mode" | "model" | "file">): JSX.Element {
   const palette = paletteFor(mode);
-  if (reverted) {
-    return (
-      <span style={{ ...sizeStyle("caption", "semibold"), color: palette.inkMuted }}>
-        {uiText("chat.filesChanged.undone")}
-      </span>
-    );
-  }
+  const undone = model.undone.has(file.path);
+  const pending = model.pendingPath === file.path;
+  const moveLabel = undone
+    ? uiText(pending ? "changesReview.redoing" : "changesReview.redo")
+    : uiText(pending ? "chat.filesChanged.undoing" : "chat.filesChanged.undo");
   return (
     <>
-      <DiffStatBadges mode={mode} additions={file.additions} deletions={file.deletions} />
-      {canOpen ? (
+      {undone ? (
+        <span style={{ ...sizeStyle("caption", "semibold"), color: palette.inkMuted }}>
+          {uiText("chat.filesChanged.undone")}
+        </span>
+      ) : (
+        <>
+          <DiffStatBadges mode={mode} additions={file.additions} deletions={file.deletions} />
+          <button
+            type="button"
+            className="cx-chrome-btn"
+            onClick={() => model.open(file)}
+            style={linkButtonStyle(palette.accent)}
+          >
+            {uiText("chat.common.open")}
+          </button>
+        </>
+      )}
+      {model.canMove ? (
         <button
           type="button"
           className="cx-chrome-btn"
-          onClick={() => onOpen(file)}
-          style={linkButtonStyle(palette.accent)}
+          disabled={model.pendingPath !== null}
+          onClick={() => void model.move(file, undone)}
+          style={linkButtonStyle(undone ? palette.accent : palette.danger, pending)}
         >
-          {uiText("chat.common.open")}
-        </button>
-      ) : null}
-      {canUndo ? (
-        <button
-          type="button"
-          className="cx-chrome-btn"
-          disabled={pending}
-          onClick={() => onUndo(file)}
-          style={linkButtonStyle(palette.danger, pending)}
-        >
-          {pending ? uiText("chat.filesChanged.undoing") : uiText("chat.filesChanged.undo")}
+          {moveLabel}
         </button>
       ) : null}
     </>

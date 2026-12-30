@@ -16,6 +16,8 @@ import {
   shellPanelModes
 } from "./design-shell.js";
 import { designSidebarMode } from "./design-page-panel.js";
+import { shellChangesOpen } from "./shell-changes.js";
+import { readPersistedWidths, type ShellColumn } from "./shell-widths.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { ShellModal } from "./shell-modal.js";
 import type { ProjectHomeSections } from "./project-home.js";
@@ -34,11 +36,6 @@ export type ShellInspectorMode = "auto" | "shown" | "hidden";
 
 /** Appearance preference. Mirrors Swift `MokunAppearanceMode`. */
 export type ThemePreference = "system" | "light" | "dark";
-
-/** Resizable shell columns (sidebar, inspector) and the companion kinds. */
-/** Draggable widths; `designPreview` is the browser while it shows a design project (Swift `designPreviewWidth`). */
-export type ShellColumn =
-  "sidebar" | "inspector" | "canvas" | "editor" | "browser" | "designPreview";
 
 /** Resolve a preference to a concrete palette mode. */
 export function resolveThemeMode(preference: ThemePreference, prefersDark: boolean): ThemeMode {
@@ -137,6 +134,8 @@ export interface AppShellState {
    * open. Session-scoped, never persisted.
    */
   inspectorKeptBeside: ShellCompanion | null;
+  /** The chat whose changes stand open beside it (`shell-changes.ts`). */
+  changesChat: string | null;
   /** User-dragged widths; null = the SHELL_METRICS default. */
   widths: Record<ShellColumn, number | null>;
   /**
@@ -172,13 +171,15 @@ export const INITIAL_APP_SHELL: AppShellState = {
   browserExpanded: false,
   companionFocus: "companion",
   inspectorKeptBeside: null,
+  changesChat: null,
   widths: {
     sidebar: null,
     inspector: null,
     canvas: null,
     editor: null,
     browser: null,
-    designPreview: null
+    designPreview: null,
+    changes: null
   },
   composerSeed: null
 };
@@ -293,8 +294,7 @@ export function shellCanvasOpened(
   if (sessionId === null) return scoped;
   const canvasPath = path === undefined ? scoped.canvasPath : path;
   if (
-    scoped.canvasOpen &&
-    !scoped.browserOpen &&
+    shellCompanion(scoped) === "canvas" &&
     scoped.companionFocus === "companion" &&
     scoped.canvasPath === canvasPath
   ) {
@@ -306,6 +306,7 @@ export function shellCanvasOpened(
     canvasPath,
     canvasWantsFocus: true,
     companionFocus: "companion",
+    changesChat: null,
     // One companion at a time: an opened canvas takes the slot back from the
     // browser (in the Design tab it stands in front of the preview).
     browserOpen: false,
@@ -345,6 +346,7 @@ export function shellEditorSet(state: AppShellState, editorOpen: boolean): AppSh
       state.editorOpen &&
       !state.browserOpen &&
       !state.canvasOpen &&
+      state.changesChat === null &&
       state.modal === null &&
       state.companionFocus === "companion"
     ) {
@@ -358,6 +360,7 @@ export function shellEditorSet(state: AppShellState, editorOpen: boolean): AppSh
       canvasOpen: false,
       canvasExpanded: false,
       modal: null,
+      changesChat: null,
       companionFocus: "companion"
     };
   }
@@ -372,8 +375,8 @@ export function shellEditorSet(state: AppShellState, editorOpen: boolean): AppSh
 export function shellBrowserSet(state: AppShellState, browserOpen: boolean): AppShellState {
   if (state.designTab) return state;
   if (browserOpen) {
-    if (state.browserOpen && state.companionFocus === "companion") return state;
-    return { ...state, browserOpen: true, companionFocus: "companion" };
+    if (shellCompanion(state) === "browser" && state.companionFocus === "companion") return state;
+    return { ...state, browserOpen: true, changesChat: null, companionFocus: "companion" };
   }
   if (!state.browserOpen) return state;
   return { ...state, browserOpen: false, browserExpanded: false };
@@ -422,6 +425,7 @@ export function shellCompanion(state: AppShellState): ShellCompanion {
     if (state.canvasOpen) return "canvas";
     return shellDesignPreviewOpen(state) ? "browser" : "none";
   }
+  if (shellChangesOpen(state)) return "changes";
   if (state.browserOpen) return "browser";
   if (state.canvasOpen) return "canvas";
   if (state.surface === "code" && state.editorOpen) return "editor";
@@ -485,16 +489,6 @@ const DESIGN_PROJECT_KEY = "mokun.designProject";
  * shell clears it once mounted, so a relaunch never returns to a stale pick.
  */
 const CHAT_PROJECT_LAUNCH_KEY = "mokun.chatProjectLaunch";
-
-/** Swift-parity storage keys for the user-dragged widths. */
-export const SHELL_WIDTH_KEYS: Readonly<Record<ShellColumn, string>> = {
-  sidebar: "mokun.sidebarWidth",
-  inspector: "mokun.inspectorWidth",
-  canvas: "mokun.canvasSplitWidth",
-  editor: "mokun.editorSplitWidth",
-  browser: "mokun.browserSplitWidth",
-  designPreview: "mokun.designPreviewWidth"
-};
 
 /** Persisted appearance preference; unknown/malformed values fall back to system. */
 export function readPersistedTheme(
@@ -588,34 +582,6 @@ export function persistSurface(
   storage: StorageLike | null = defaultStorage()
 ): void {
   writeJson(storage, SURFACE_KEY, surface);
-}
-
-/** Persisted widths; anything but a positive finite number means "default". */
-export function readPersistedWidths(
-  storage: StorageLike | null = defaultStorage()
-): Record<ShellColumn, number | null> {
-  const read = (column: ShellColumn): number | null => {
-    const value = readJson<unknown>(storage, SHELL_WIDTH_KEYS[column]);
-    return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
-  };
-  return {
-    sidebar: read("sidebar"),
-    inspector: read("inspector"),
-    canvas: read("canvas"),
-    editor: read("editor"),
-    browser: read("browser"),
-    designPreview: read("designPreview")
-  };
-}
-
-/** Written on drag end only; null (double-click reset) forgets the width. */
-export function persistShellWidth(
-  column: ShellColumn,
-  width: number | null,
-  storage: StorageLike | null = defaultStorage()
-): void {
-  if (width === null) removeKey(storage, SHELL_WIDTH_KEYS[column]);
-  else writeJson(storage, SHELL_WIDTH_KEYS[column], Math.round(width));
 }
 
 /** Shell snapshot seeded from persisted preferences (survive relaunch). */

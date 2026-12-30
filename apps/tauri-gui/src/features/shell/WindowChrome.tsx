@@ -1,10 +1,9 @@
 /**
  * Window-level titlebar chrome over the shared band above the shell cards (Swift
  * `ContentView` overlays): leading window controls / app menu / sidebar toggle, the mode
- * switch centered on the window and, trailing, the companion switch (only while the chat
- * companion is exclusive) left of one "view" group capsule — browser (dot while the agent has
- * a page open and the pane is closed — never an auto-open), terminal (code surface),
- * inspector — plus the compact popovers.
+ * switch centered on the window and, trailing, the companion switch (only while the companion
+ * is exclusive) left of one "view" group capsule — browser (dot while the agent has a page open
+ * and the pane is closed), terminal (code surface), inspector — plus the compact popovers.
  * The overlay itself is click-through so the columns' drag regions
  * (`data-tauri-drag-region`) keep moving the window.
  *
@@ -45,7 +44,7 @@ import { useRadioRoving } from "../design/use-radio-roving.js";
 
 /** The exclusive companion switch (shown only when chat + companion cannot split). */
 export interface ChromeCompanionSwitch {
-  kind: "canvas" | "editor" | "browser";
+  kind: "canvas" | "editor" | "browser" | "changes";
   focus: ShellCompanionFocus;
   onFocus: (focus: ShellCompanionFocus) => void;
 }
@@ -131,7 +130,8 @@ function ChromeIconButton({
 const COMPANION_COPY = {
   editor: { label: () => uiText("shell.chrome.editor"), glyph: "code" },
   browser: { label: () => uiText("shell.chrome.browser"), glyph: "globe" },
-  canvas: { label: () => uiText("shell.chrome.canvas"), glyph: "palette" }
+  canvas: { label: () => uiText("shell.chrome.canvas"), glyph: "palette" },
+  changes: { label: () => uiText("chat.filesChanged.changes"), glyph: "file-text" }
 } as const;
 
 function CompanionSwitch({

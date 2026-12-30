@@ -13,6 +13,8 @@ import type { ToolDiagnosticsView } from "../../domain/composer-tool-surface.js"
 import { Icon } from "../../ui/icons/Icon.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { fontStacks, paletteFor, type ThemeMode, radii, iconSizes } from "../../ui/theme/tokens.js";
+import type { ChangeComment } from "../../application/changes-review.js";
+import { ChangeCommentsChip } from "./ChangeLineComments.js";
 import { Attachments } from "./Attachments.js";
 import { chipStyle } from "../../ui/primitives/Chip.js";
 import { ComposerFolderChip, type ComposerFolderChipProps } from "./ComposerFolderChip.js";
@@ -57,6 +59,8 @@ export interface ComposerContextStripProps {
     onRemove: (clientId: string) => void;
   };
   command: ComposerCommandChip | null;
+  /** Comments on changed lines the next message takes along. */
+  comments: { list: readonly ChangeComment[]; onShow: () => void; onRemove: () => void };
   /** A sent message the draft rewrites: its cancel chip leads the strip. */
   editing?: ComposerEditing | null | undefined;
 }
@@ -178,6 +182,7 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
     !showMcp &&
     drafts.length === 0 &&
     !props.command &&
+    props.comments.list.length === 0 &&
     !props.editing
   ) {
     return null;
@@ -278,6 +283,14 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
         </li>
       ) : null}
       {props.command ? <CommandChip mode={mode} chip={props.command} /> : null}
+      {props.comments.list.length > 0 ? (
+        <ChangeCommentsChip
+          mode={mode}
+          comments={props.comments.list}
+          onShow={props.comments.onShow}
+          onRemove={props.comments.onRemove}
+        />
+      ) : null}
       <Attachments mode={mode} {...props.attachments} />
     </ul>
   );

@@ -12,6 +12,7 @@ import type { CSSProperties, JSX } from "react";
 import { useSyncExternalStore } from "react";
 import { CrossFade } from "./CrossFade.js";
 import { useTransientFlag } from "../../ui/primitives/use-transient-flag.js";
+import type { ChangesReview } from "../../application/changes-review.js";
 import type { ChatMessage, TurnPresentationView } from "../../domain/presentation.js";
 import type { RowScope } from "./row-scope.js";
 import { availableActionsFor, type MessageActionKind } from "../../application/message-actions.js";
@@ -56,10 +57,8 @@ export interface MessageActionHandlers {
   onBeginEdit?: (messageId: string, text: string) => void;
   onRewind: (runId: string) => void;
   onFork: (userMessageId: string) => void;
-  /** Per-file checkpoint undo (Files Changed Review). */
-  revertCheckpointFile?: (runId: string, path: string) => Promise<boolean | null>;
-  openEditorFile?: (relativePath: string) => void;
-  workspaceRoot?: string | null;
+  /** Shows a turn's changes beside the chat. */
+  onReviewChanges?: (review: Omit<ChangesReview, "id">) => void;
   /** Answer file links (`file://…#L42`): routed to the editor, Canvas or native opener. */
   openFileLink?: (href: string) => void;
   /** Deferred tool/assistant bodies for Review hunks. */

@@ -32,6 +32,7 @@ import { useChatFileDrop } from "./use-chat-file-drop.js";
 import { useMessageEdit } from "./use-message-edit.js";
 import { useFailureRemedy } from "./use-failure-remedy.js";
 import { Composer, type ComposerProps, type ComposerSendResult } from "./Composer.js";
+import type { ComposerExtras } from "./composer-types.js";
 import type { ProviderModelOption } from "../providers/model-catalog.js";
 import type { ComposerQueueActions } from "../../application/composer-queue.js";
 import { type ApprovalMode, type ApprovalModeResult } from "../../domain/approval-mode.js";
@@ -157,23 +158,7 @@ export interface ChatViewProps {
   /** Code: the project whose runtime a pending connect opens ("Opening <name>…"). */
   openingProject?: string | undefined;
   /** Composer-only wiring (capability gating, picker footers). */
-  composerExtras?: Pick<
-    ComposerProps,
-    | "capabilities"
-    | "onOpenSkills"
-    | "onOpenMcp"
-    | "onSearchFiles"
-    | "asleep"
-    | "prompts"
-    | "modeSlot"
-    | "suggestions"
-    | "onShowWorkingFolder"
-    | "projectTag"
-    | "workingFolderOrigin"
-    | "onOpenProjectSettings"
-    | "agents"
-    | "agentCard"
-  >;
+  composerExtras?: ComposerExtras;
 }
 
 function thinkingPickerOf(

@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
+import { chatChanges, giveBackComments } from "../application/changes-review.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { CommandOutcome } from "../application/command-outcome.js";
 import { currentToast, dismissToast } from "../application/toast-store.js";
@@ -50,6 +51,21 @@ describe("useTranscriptCommands", () => {
     await result.current.sendMessage("with files");
     expect(sendMessage).toHaveBeenCalledWith("with files", { attachments: ["staged-1"] });
     expect(settleSend).toHaveBeenCalled();
+  });
+
+  it("takes the chat's comments along and gives them back when the message was refused", async () => {
+    const place = { path: "src/a.ts", line: 4, kind: "added" as const, code: "x" };
+    const { result, sendMessage } = setup();
+    giveBackComments("s1", [{ id: 1, place, text: "Shorter" }]);
+    sendMessage.mockResolvedValueOnce({ ok: false, queued: false } as never);
+    await result.current.sendMessage("");
+    expect(sendMessage).toHaveBeenLastCalledWith(
+      "",
+      expect.objectContaining({ codeComments: [{ ...place, text: "Shorter" }] })
+    );
+    expect(chatChanges("s1").comments).toHaveLength(1);
+    await result.current.sendMessage("please");
+    expect(chatChanges("s1").comments).toHaveLength(0);
   });
 
   it("resolves an edit the runtime refused to its reason, and a taken one to null", async () => {

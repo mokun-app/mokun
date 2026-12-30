@@ -17,7 +17,6 @@ import {
 } from "react";
 import {
   persistInspectorMode,
-  persistShellWidth,
   persistSidebarMode,
   shellColumnWidthSet,
   shellCompanion,
@@ -27,9 +26,9 @@ import {
   shellLayoutInput,
   shellSidebarModeSet,
   type AppShellState,
-  type ShellColumn,
   type ShellInspectorMode
 } from "../application/app-shell-store.js";
+import { persistShellWidth, type ShellColumn } from "../application/shell-widths.js";
 import {
   inspectorOpensAsPeek,
   inspectorPeekSettled,

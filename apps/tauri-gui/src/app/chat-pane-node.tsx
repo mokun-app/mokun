@@ -64,6 +64,7 @@ import { createInlineWidgetActions } from "./inline-widget-actions.js";
 import { createMcpAppHostActions } from "./mcp-app-host-actions.js";
 import { createChatCardActions, createGitStripPort } from "./workbench-actions.js";
 import { pickChatWorkingFolder } from "./chat-working-folder.js";
+import type { ChangesSlot } from "./use-changes-slot.js";
 import type { AppCommands } from "./use-app-commands.js";
 import type { ComposerAppState } from "./use-composer-app-state.js";
 import type { InspectorCommands } from "./use-inspector-commands.js";
@@ -98,6 +99,7 @@ export interface ChatPaneInput {
   previewLoader: ArtifactPreviewLoader | null;
   /** The browser pane for step cards ("Show in the pane") and dev-server links. */
   browser: { port: BrowserPanePort; reveal: () => void };
+  changes: ChangesSlot;
   /** Pins a chat HTML file in the Canvas (created-file cards' Open). */
   openCanvas: (ref: string) => void;
   /** Capability-plane reveal verb (Show in Finder / Explorer / Files). */
@@ -429,6 +431,7 @@ function composerExtrasOf(
     onOpenMcp: () => input.presentCustomize("mcp"),
     asleep: input.view.asleep === true,
     onSearchFiles: input.workspaceFiles.searchMentions,
+    onShowChanges: input.changes.show,
     // The folder control shows the attached folder's files in the inspector (chat only).
     onShowWorkingFolder: input.surface === "chat" ? input.showWorkingFolder : undefined,
     projectTag: composerProjectTag(input),
@@ -528,10 +531,8 @@ function renderChatView(input: ChatPaneInput): ReactNode {
         onEdit: (messageId, text) => commands.editUserMessage(messageId, text),
         onRewind: (runId) => void commands.rewindTo(runId),
         onFork: (userMessageId) => void commands.forkSession(userMessageId),
-        revertCheckpointFile: (runId, path) => commands.revertCheckpointFile(runId, path),
-        openEditorFile: input.workspaceFiles.openEditorFile,
+        onReviewChanges: input.changes.review,
         openFileLink: input.openFileLink,
-        workspaceRoot: view.stream.workspaceRoot,
         fetchMessageDetails: (messageId) => commands.fetchMessageDetailsBody(messageId),
         fetchTurnDetails: (turnId) => commands.fetchTurnDetails(turnId),
         mcpApp: createMcpAppHostActions(chatStore),
@@ -577,9 +578,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
             error instanceof Error && error.message
               ? error.message
               : uiText("chat.composer.thinkingFailed"),
-            {
-              isError: true
-            }
+            { isError: true }
           );
         });
       }}

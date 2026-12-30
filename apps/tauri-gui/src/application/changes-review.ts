@@ -1,0 +1,158 @@
+/**
+ * The review of a turn's changes beside the chat, one per chat, the comments on
+ * its lines, which go out with that chat's next message, and the files undone
+ * per run (Swift `ChangesReviewStore`, `UndoneFiles`). In memory only.
+ */
+
+import { useSyncExternalStore } from "react";
+import type { TurnFilesChangedFileView } from "../domain/presentation.js";
+import type { DiffHydrationSource } from "./diff-apply-plane.js";
+
+/** One line of a change, as a comment names it. */
+export interface ChangeLine {
+  path: string;
+  line: number;
+  kind: "added" | "removed" | "context";
+  code: string;
+}
+
+export interface ChangeComment {
+  id: number;
+  place: ChangeLine;
+  text: string;
+}
+
+export interface ChangesReview {
+  id: number;
+  files: readonly TurnFilesChangedFileView[];
+  checkpointRunId: string | null;
+  hydrationSources: readonly DiffHydrationSource[];
+  /** The file the user asked for, when it was one. */
+  focus: string | null;
+}
+
+interface ChatChanges {
+  review: ChangesReview | null;
+  comments: readonly ChangeComment[];
+  drafts: ReadonlyMap<string, string>;
+}
+
+const EMPTY: ChatChanges = { review: null, comments: [], drafts: new Map() };
+const NO_PATHS: ReadonlySet<string> = new Set();
+
+const chats = new Map<string, ChatChanges>();
+const undone = new Map<string, ReadonlySet<string>>();
+const listeners = new Set<() => void>();
+let nextId = 1;
+
+function changed(): void {
+  for (const listener of [...listeners]) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function update(chat: string | null, next: Partial<ChatChanges>): void {
+  const key = chat ?? "";
+  chats.set(key, { ...(chats.get(key) ?? EMPTY), ...next });
+  changed();
+}
+
+/**
+ * The text is part of a line's identity: two edits of one file in the same turn
+ * count their lines on their own.
+ */
+export function changeLineKey(place: ChangeLine): string {
+  return JSON.stringify([place.path, place.line, place.kind, place.code]);
+}
+
+/** The review `chat` has open or had last. */
+export function useChatReview(chat: string | null): ChangesReview | null {
+  return useSyncExternalStore(subscribe, () => chatChanges(chat).review);
+}
+
+/** The comments waiting for `chat`'s next message. */
+export function useWaitingComments(chat: string | null): readonly ChangeComment[] {
+  return useSyncExternalStore(subscribe, () => chatChanges(chat).comments);
+}
+
+/** The text of the open field at `place`, undefined without one. */
+export function useCommentDraft(chat: string | null, place: ChangeLine): string | undefined {
+  const key = changeLineKey(place);
+  return useSyncExternalStore(subscribe, () => chatChanges(chat).drafts.get(key));
+}
+
+export function chatChanges(chat: string | null): ChatChanges {
+  return chats.get(chat ?? "") ?? EMPTY;
+}
+
+export function reviewChanges(chat: string | null, review: Omit<ChangesReview, "id">): void {
+  update(chat, { review: { ...review, id: nextId++ } });
+}
+
+/** Opens the field of a line; one that is open keeps its text. */
+export function beginComment(chat: string | null, place: ChangeLine): void {
+  if (!chatChanges(chat).drafts.has(changeLineKey(place))) setCommentDraft(chat, place, "");
+}
+
+export function setCommentDraft(chat: string | null, place: ChangeLine, text: string | null): void {
+  const drafts = new Map(chatChanges(chat).drafts);
+  if (text === null) drafts.delete(changeLineKey(place));
+  else drafts.set(changeLineKey(place), text);
+  update(chat, { drafts });
+}
+
+/** Keeps the written comment; an empty one stays open. */
+export function addComment(chat: string | null, place: ChangeLine): void {
+  const { comments, drafts } = chatChanges(chat);
+  const text = drafts.get(changeLineKey(place))?.trim() ?? "";
+  if (text === "") return;
+  update(chat, { comments: [...comments, { id: nextId++, place, text }] });
+  setCommentDraft(chat, place, null);
+}
+
+export function removeComment(chat: string | null, id: number): void {
+  update(chat, { comments: chatChanges(chat).comments.filter((comment) => comment.id !== id) });
+}
+
+/** Takes every comment: for a message that is about to go, or because the user dropped them. */
+export function takeComments(chat: string | null): readonly ChangeComment[] {
+  const { comments } = chatChanges(chat);
+  if (comments.length > 0) update(chat, { comments: [] });
+  return comments;
+}
+
+/** The message did not go: its comments wait again, ahead of any written since. */
+export function giveBackComments(chat: string | null, comments: readonly ChangeComment[]): void {
+  if (comments.length === 0) return;
+  update(chat, { comments: [...comments, ...chatChanges(chat).comments] });
+}
+
+/** One entry of `sendMessage`'s `codeComments`. */
+export type CodeCommentParam = ChangeLine & { text: string };
+
+export function codeCommentParams(comments: readonly ChangeComment[]): CodeCommentParam[] {
+  return comments.map(({ place, text }) => ({ ...place, text }));
+}
+
+/** The files of a run whose change is undone, for every view of that run. */
+export function useUndoneFiles(runId: string | null): ReadonlySet<string> {
+  return useSyncExternalStore(subscribe, () => undone.get(runId ?? "") ?? NO_PATHS);
+}
+
+export function fileUndone(runId: string, path: string, isUndone: boolean): void {
+  const next = new Set(undone.get(runId));
+  if (isUndone) next.add(path);
+  else next.delete(path);
+  undone.set(runId, next);
+  changed();
+}
+
+/** What the runtime still knows as undone, so a review opened after a restart offers Redo again. */
+export function undoneFilesLoaded(runId: string, paths: readonly string[]): void {
+  if (paths.length === 0) return;
+  undone.set(runId, new Set([...(undone.get(runId) ?? []), ...paths]));
+  changed();
+}

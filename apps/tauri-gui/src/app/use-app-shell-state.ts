@@ -30,6 +30,7 @@ import {
   useShellThemeSync,
   useWindowWidth
 } from "./app-chrome.js";
+import { useChangesSlot } from "./use-changes-slot.js";
 import { useBrowserReveal } from "./use-browser-reveal.js";
 import { useGuardedShell } from "./use-guarded-shell.js";
 import { useSessionCanvas } from "./use-session-canvas.js";
@@ -75,6 +76,7 @@ export function useAppShellState(chatStore: ChatStore, view: ShellChatView) {
     () => setShell((prev) => shellBrowserExpandedSet(prev, !prev.browserExpanded)),
     []
   );
+  const changes = useChangesSlot(setShell, view.focusedSessionId);
   const browserPort = useMemo(() => createBrowserPanePort(chatStore), [chatStore]);
   useBrowserReveal(view.stream.scalars.browserPane, view.focusedSessionId, () =>
     setShell((prev) => shellBrowserSet(prev, true))
@@ -97,6 +99,7 @@ export function useAppShellState(chatStore: ChatStore, view: ShellChatView) {
     toggleBrowser,
     toggleBrowserExpanded,
     revealBrowser,
+    changes,
     browserPort
   };
 }

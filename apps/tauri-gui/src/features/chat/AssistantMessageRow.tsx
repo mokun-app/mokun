@@ -30,7 +30,7 @@ import { TurnSteps } from "./TurnSteps.js";
 import { InlineWidgetCard } from "./InlineWidget.js";
 import { PlanApprovalCard } from "./PlanApprovalCard.js";
 import type { RowScope } from "./row-scope.js";
-import { TurnFilesChangedCard, type TurnFilesChangedActions } from "./TurnFilesChangedCard.js";
+import { TurnFilesChangedCard } from "./TurnFilesChangedCard.js";
 import { useChatSurface } from "./chat-surface.js";
 import { chatGutter, thinkingPreviewText } from "./chat-gutter.js";
 import { footerIconSize, markdownLayout } from "./markdown-prose-metrics.js";
@@ -269,18 +269,7 @@ function AssistantFilesChanged({
       mode={mode}
       summary={filesChanged}
       checkpointRunId={scope.precedingUser?.checkpointRunId || null}
-      {...(actions?.revertCheckpointFile && actions.openEditorFile
-        ? {
-            actions: {
-              revertFile: actions.revertCheckpointFile,
-              openInEditor: actions.openEditorFile,
-              workspaceRoot: actions.workspaceRoot ?? null,
-              ...(actions.fetchMessageDetails
-                ? { fetchMessageDetails: actions.fetchMessageDetails }
-                : {})
-            } satisfies TurnFilesChangedActions
-          }
-        : {})}
+      onReview={(review) => actions?.onReviewChanges?.(review)}
       {...(hydrationSources && hydrationSources.length > 0 ? { hydrationSources } : {})}
     />
   );

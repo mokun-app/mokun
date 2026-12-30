@@ -28,6 +28,13 @@ import {
   type DiffHunk,
   type DiffLine
 } from "./tool-diff-rows.js";
+import {
+  LineComments,
+  LineNumber,
+  commentClick,
+  commentLines,
+  type LineCommenting
+} from "./ChangeLineComments.js";
 import { useElementWidth } from "./use-element-width.js";
 
 /**
@@ -78,11 +85,16 @@ function tonesFor(mode: ThemeMode): Tones {
 
 function Cell({
   line,
+  target,
+  commenting,
   tones,
   mode,
   divider
 }: {
   line: DiffLine | null;
+  /** The line a comment made here lands on. */
+  target: DiffLine | null;
+  commenting: LineCommenting | undefined;
   tones: Tones;
   mode: ThemeMode;
   divider: boolean;
@@ -90,6 +102,7 @@ function Cell({
   const palette = paletteFor(mode);
   return (
     <div
+      onClick={commentClick(commenting, target)}
       style={{
         display: "flex",
         alignItems: "baseline",
@@ -100,16 +113,12 @@ function Cell({
         borderInlineEnd: divider ? `1px solid ${withAlpha(palette.borderSoft, opacity.dimmed)}` : 0
       }}
     >
-      <span
-        style={{
-          width: 34,
-          flexShrink: 0,
-          textAlign: "end",
-          color: palette.inkMuted
-        }}
-      >
-        {line?.number ?? ""}
-      </span>
+      <LineNumber
+        line={line}
+        target={target}
+        commenting={commenting}
+        style={{ width: 34, flexShrink: 0, textAlign: "end", color: palette.inkMuted }}
+      />
       <span
         style={{
           flex: 1,
@@ -175,17 +184,15 @@ function HeaderBand({ mode, text }: { mode: ThemeMode; text: string }): JSX.Elem
   );
 }
 
-function SideBySideHunk({
-  hunk,
-  rows,
-  mode,
-  tones
-}: {
+interface HunkProps {
   hunk: DiffHunk;
   rows: number;
   mode: ThemeMode;
   tones: Tones;
-}): JSX.Element {
+  commenting: LineCommenting | undefined;
+}
+
+function SideBySideHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
   const title = (text: string): JSX.Element => (
     <div
@@ -207,73 +214,73 @@ function SideBySideHunk({
       </div>
       {title(uiText("chat.tool.before"))}
       {title(uiText("chat.tool.after"))}
-      {hunk.rows.slice(0, rows).map((row, index) => (
-        <div key={index} style={{ display: "contents" }}>
-          <Cell line={row.before} tones={tones} mode={mode} divider={true} />
-          <Cell line={row.after} tones={tones} mode={mode} divider={false} />
-        </div>
-      ))}
+      {hunk.rows.slice(0, rows).map((row, index) => {
+        const cell = { commenting, tones, mode };
+        const context = row.before?.kind === "context" ? (row.after ?? row.before) : null;
+        return (
+          <div key={index} style={{ display: "contents" }}>
+            <Cell line={row.before} target={context ?? row.before} divider={true} {...cell} />
+            <Cell line={row.after} target={row.after} divider={false} {...cell} />
+            <div style={{ gridColumn: "1 / -1" }}>
+              <LineComments mode={mode} commenting={commenting} lines={commentLines(row)} />
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-function UnifiedHunk({
-  hunk,
-  rows,
-  mode,
-  tones
-}: {
-  hunk: DiffHunk;
-  rows: number;
-  mode: ThemeMode;
-  tones: Tones;
-}): JSX.Element {
+function UnifiedHunk({ hunk, rows, mode, tones, commenting }: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
   return (
     <div>
       <HeaderBand mode={mode} text={hunk.header} />
       {hunk.unified.slice(0, rows).map((line, index) => (
-        <div
-          key={index}
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 6,
-            padding: "2px 8px",
-            background: tones.tint(line)
-          }}
-        >
-          <span
+        <div key={index}>
+          <div
+            onClick={commentClick(commenting, line)}
             style={{
-              width: 34,
-              flexShrink: 0,
-              textAlign: "end",
-              color: withAlpha(palette.inkMuted, opacity.dimmed)
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 6,
+              padding: "2px 8px",
+              background: tones.tint(line)
             }}
           >
-            {line.number}
-          </span>
-          <span
-            style={{
-              width: 8,
-              flexShrink: 0,
-              color: tones.ink(line),
-              fontWeight: weights.semibold
-            }}
-          >
-            {line.kind === "added" ? "+" : line.kind === "removed" ? "−" : ""}
-          </span>
-          <span
-            style={{
-              flex: 1,
-              minWidth: 0,
-              color: tones.ink(line),
-              whiteSpace: "pre-wrap",
-              overflowWrap: "anywhere"
-            }}
-          >
-            {line.text}
-          </span>
+            <LineNumber
+              line={line}
+              commenting={commenting}
+              style={{
+                width: 34,
+                flexShrink: 0,
+                textAlign: "end",
+                color: withAlpha(palette.inkMuted, opacity.dimmed)
+              }}
+            />
+            <span
+              style={{
+                width: 8,
+                flexShrink: 0,
+                color: tones.ink(line),
+                fontWeight: weights.semibold
+              }}
+            >
+              {line.kind === "added" ? "+" : line.kind === "removed" ? "−" : ""}
+            </span>
+            <span
+              style={{
+                flex: 1,
+                minWidth: 0,
+                color: tones.ink(line),
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere"
+              }}
+            >
+              {line.text}
+            </span>
+          </div>
+          <LineComments mode={mode} commenting={commenting} lines={[line]} />
         </div>
       ))}
     </div>
@@ -282,10 +289,13 @@ function UnifiedHunk({
 
 export function ToolDiffView({
   mode,
-  diff
+  diff,
+  commenting
 }: {
   mode: ThemeMode;
   diff: string;
+  /** Present: a click on a line comments it. */
+  commenting?: LineCommenting | undefined;
 }): JSX.Element | null {
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
@@ -300,6 +310,13 @@ export function ToolDiffView({
   const total = hunks.reduce((sum, hunk) => sum + layoutLength(hunk, sideBySide), 0);
   const remaining = Math.max(0, total - limit);
   const tones = tonesFor(mode);
+  const hunkProps = (hunk: DiffHunk, index: number): HunkProps => ({
+    hunk,
+    rows: counts[index] ?? 0,
+    mode,
+    tones,
+    commenting
+  });
   const toggleLabel = uiText(
     preferSideBySide ? "chat.tool.inlineDiff" : "chat.tool.sideBySideDiff"
   );
@@ -349,9 +366,9 @@ export function ToolDiffView({
               }}
             >
               {sideBySide ? (
-                <SideBySideHunk hunk={hunk} rows={counts[index] ?? 0} mode={mode} tones={tones} />
+                <SideBySideHunk {...hunkProps(hunk, index)} />
               ) : (
-                <UnifiedHunk hunk={hunk} rows={counts[index] ?? 0} mode={mode} tones={tones} />
+                <UnifiedHunk {...hunkProps(hunk, index)} />
               )}
             </div>
           ) : null

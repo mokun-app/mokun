@@ -50,6 +50,8 @@ export interface ComposerDraftInput {
   mcpServers: readonly string[];
   attachmentsPending: boolean;
   attachmentsReady: number;
+  /** Comments on changed lines go along: they are a message without any text. */
+  hasComments: boolean;
   submitTopic: SubmitTopic | null;
   seedDraft: { text: string; nonce: number } | null | undefined;
   /** The focused chat; a draft stays with the chat it was typed in. */
@@ -162,7 +164,7 @@ function useSessionDrafts(
 function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: string) => void) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hasContent = draft.trim().length > 0 || input.attachmentsReady > 0;
+  const hasContent = draft.trim().length > 0 || input.attachmentsReady > 0 || input.hasComments;
   const canSubmit = input.ready && !input.sendBlocked && !sending && hasContent;
 
   const send = async (): Promise<void> => {

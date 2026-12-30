@@ -8,10 +8,8 @@ import {
   readPersistedInspectorMode,
   readPersistedSurface,
   readPersistedTheme,
-  persistShellWidth,
   persistSidebarMode,
   readPersistedSidebarMode,
-  readPersistedWidths,
   shellCanvasClosed,
   shellCanvasExpandedSet,
   shellCanvasFocusTaken,
@@ -30,6 +28,7 @@ import {
   shellSurfaceSelected,
   shellThemeSet
 } from "./app-shell-store.js";
+import { persistShellWidth, readPersistedWidths } from "./shell-widths.js";
 import {
   shellProjectPresented,
   shellSettingsLanded,
@@ -109,7 +108,8 @@ describe("app-shell-store", () => {
       canvas: null,
       editor: null,
       browser: null,
-      designPreview: null
+      designPreview: null,
+      changes: null
     });
     persistShellWidth("sidebar", 301.4, storage);
     persistShellWidth("canvas", 640, storage);

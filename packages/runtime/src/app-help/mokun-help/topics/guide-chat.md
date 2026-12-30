@@ -83,6 +83,6 @@ In Chat mode, the last assistant answer offers **Regenerate** (message actions o
 
 Every message you send starts a checkpoint — files are snapshotted before the agent's first write, and shell commands are covered by ghost snapshots. Hover one of your messages and click **Restore checkpoint** to rewind both the workspace files _and_ the conversation to just before that message (a confirmation explains that later checkpoints are undone too).
 
-To undo a single file instead, open the turn's **Files Changed** card: each file has **Undo** (→ "Undone") and **Open in Editor**; the conversation stays as it is. There are no `/rewind` or `/checkpoints` commands.
+To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. There are no `/rewind` or `/checkpoints` commands.
 
 See Guardrails for details.
