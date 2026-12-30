@@ -34,7 +34,7 @@ export function useProjectHomePage(args: {
     setShell: input.setShell,
     selectSession: commands.selectSession,
     openChatProject,
-    openCanvas: input.openCanvas,
+    openCanvas: input.workbench.openCanvasArtifact,
     openPath: (path) => args.openPath(path),
     revealPath: (path) => args.openPath(path, true),
     revealLabel: input.revealLabel,

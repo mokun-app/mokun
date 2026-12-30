@@ -230,7 +230,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
     platform: capabilities.platform,
     grants: projectGrants,
     openChatProject: designSurface.openChatProject,
-    openCanvas: workbench.openCanvasArtifact,
+    workbench,
     loader: previewLoader,
     openInDesign: designSurface.openInDesign,
     revealLabel: capabilities.revealInFileManagerLabel,

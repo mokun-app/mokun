@@ -42,7 +42,8 @@ export interface GlobalSearchHit {
   chatCount?: number;
   /** Artifacts: the `listProjectArtifacts` entry fields clients open it with. */
   path?: string;
-  area?: "session" | "library";
+  /** `workspace`: a file of the served code workspace, `path` is relative to it (only with `workspaceFiles`). */
+  area?: "session" | "library" | "workspace";
   absolutePath?: string;
   specKind?: "dashboard" | "whiteboard";
   sessionTitle?: string;
@@ -83,6 +84,14 @@ export interface GlobalSearchProject {
   design?: unknown;
 }
 
+/** The files of the served code workspace, relative to `root`; the same array until one comes or goes. */
+export interface WorkspaceFileList {
+  root: string;
+  files: readonly string[];
+  /** The list stopped at its cap. */
+  truncated: boolean;
+}
+
 export interface GlobalSearchDeps {
   listProjects: () => GlobalSearchProject[];
   /** Every saved chat (metadata only). */
@@ -97,6 +106,8 @@ export interface GlobalSearchDeps {
   previewChat?: (session: SessionLike) => string;
   /** The code workspace this runtime serves: its chats are searched too. null: chat projects only. */
   servedWorkspaceRoot?: () => string | null;
+  /** The files of that workspace; without it only delivered files are searched. */
+  listWorkspaceFiles?: () => Promise<WorkspaceFileList | null>;
   /** Test seam — production lists the project artifacts folder. */
   listArtifacts?: (sources: readonly ProjectArtifactsSource[]) => ProjectArtifactsListing;
   /** Test seam — production uses the realpath. Comparison key for workspace roots (default: realpath, as the session store scopes). */
@@ -113,4 +124,6 @@ export interface GlobalSearchParams {
   scope?: GlobalSearchScope;
   /** Which groups are searched (default: all three); a group not listed comes back empty. */
   kinds?: GlobalSearchKind[];
+  /** Also search the served code workspace's files, for a client that opens them in its editor. */
+  workspaceFiles?: boolean;
 }

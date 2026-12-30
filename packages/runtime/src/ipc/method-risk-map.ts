@@ -201,6 +201,8 @@ const COMPANION_FORBIDDEN_PARAMS: Readonly<Record<string, readonly string[]>> = 
   listSessions: ["scope", "includeDesigns", "includeArchivedProjects"],
   // The page over every project is the desktop's; a phone lists its own project's automations.
   listAgents: ["allProjects"],
+  // The file list of the code workspace is the desktop's, as `listWorkspaceFiles` is.
+  searchEverything: ["workspaceFiles"],
   // `readOnlyPaths` / `documents` grant the chat read access to Mac paths (the
   // grants `attachChatProjectReadOnlyPath` / `attachChatProjectDocument` gate);
   // `memoryLinks` makes the project's chats read the memories of any Mac folder;

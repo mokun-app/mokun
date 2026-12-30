@@ -12,7 +12,8 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
     "limit?": "int",
     "fresh?": "boolean",
     "scope?": ["all", "workspace", "archived"],
-    "kinds?": "array"
+    "kinds?": "array",
+    "workspaceFiles?": "boolean"
   },
   createSession: {
     "workspaceRoot?": "string",

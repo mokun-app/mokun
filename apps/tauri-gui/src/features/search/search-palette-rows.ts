@@ -279,6 +279,13 @@ function hitDetail(hit: SearchHit, scope: SearchScope): RowDetail {
           ? { text: uiText("nav.search.chats", { count: hit.chatCount }) }
           : {};
     case "artifact":
+      if (hit.area === "workspace") {
+        return {
+          ...(hit.projectName ? { lead: hit.projectName } : {}),
+          ...(hit.subtitle ? { text: hit.subtitle } : {}),
+          ...(hit.subtitleRanges ? { ranges: hit.subtitleRanges } : {})
+        };
+      }
       return {
         ...(hit.projectName ? { lead: hit.projectName } : {}),
         ...(hit.sessionTitle ? { text: hit.sessionTitle } : {}),

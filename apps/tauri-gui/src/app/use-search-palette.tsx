@@ -13,7 +13,7 @@
 
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { shellCanvasOpened, type AppShellState } from "../application/app-shell-store.js";
+import type { AppShellState } from "../application/app-shell-store.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { AgentView } from "../domain/agents.js";
@@ -23,7 +23,6 @@ import { matchingAutomations, matchingSettings } from "../features/search/search
 import {
   availableScopes,
   matchingCommands,
-  paletteOpenPlan,
   type PaletteCommandId,
   type SearchHit,
   type SearchKind,
@@ -46,11 +45,11 @@ import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { usePaletteAutomations, usePaletteSearch } from "./use-palette-search.js";
 import { shellNewProjectSet } from "../application/shell-project-dialogs.js";
 import { requestOnboarding } from "../application/onboarding-store.js";
-import { openDeliverable } from "../infrastructure/tauri/desktop-bridge.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { AppCommands } from "./use-app-commands.js";
 import type { ChatDestinationCommands } from "./use-chat-destination.js";
-import { focusChat, openChatHit, showProject, type OpenChatContext } from "./open-chat-hit.js";
+import { openChatHit, type OpenChatContext } from "./open-chat-hit.js";
+import { openOtherHit } from "./open-palette-hit.js";
 import { uiText } from "../i18n/ui-text.js";
 
 export interface SearchPaletteInput {
@@ -68,8 +67,11 @@ export interface SearchPaletteInput {
   /** The name the "workspace" scope chip carries; null when no workspace is served. */
   workspaceLabel: string | null;
   openChatProject: (root: string, name: string) => void;
-  /** The Canvas beside the displayed chat. */
-  openCanvas: (path: string) => void;
+  /** The Canvas beside the displayed chat, and the workspace editor for a project file. */
+  workbench: {
+    openCanvasArtifact: (path: string) => void;
+    workspaceFiles: { openEditorFile: (path: string) => void };
+  };
   destinations: ChatDestinationCommands;
   /** Switches to the Chat tab (Code / Design only) and opens the Archive page. */
   openArchive: () => void;
@@ -162,35 +164,6 @@ export function openChatContext(input: {
     leave: input.destinations.leave,
     toChatTab: input.toChatTab
   };
-}
-
-/** Choosing a project or artifact row (chat rows go through `openChatHit`). */
-function openOtherHit(context: OpenChatContext, input: SearchPaletteInput, hit: SearchHit): void {
-  const plan = paletteOpenPlan(hit, {
-    activeProjectId: context.inChatTab ? input.activeProjectId : null,
-    displayedSessionId: context.displayedSessionId
-  });
-  if (plan.kind === "project") {
-    const project = input.commands.projects.find((entry) => entry.id === plan.projectId);
-    // A chat project opens as its home; a design (and any other project) is shown as it was.
-    if (project && !project.design && !project.isSharedChatSpace) {
-      context.toChatTab();
-      input.destinations.openProjectHome(plan.projectId);
-    } else showProject(context, plan.projectId);
-  } else if (plan.kind === "artifact") {
-    const { entry } = plan;
-    if (plan.plan.kind === "canvas") {
-      input.destinations.leave();
-      input.openCanvas(entry.path);
-    } else if (plan.plan.kind === "chat") {
-      const { sessionId, projectId } = plan.plan;
-      // Pin the Canvas on that chat first: it shows once the chat is focused.
-      input.setShell((prev) => shellCanvasOpened(prev, sessionId, entry.path));
-      focusChat(context, sessionId, projectId);
-    } else {
-      void openDeliverable(entry.absolutePath).catch(() => {});
-    }
-  }
 }
 
 interface RowsInput {

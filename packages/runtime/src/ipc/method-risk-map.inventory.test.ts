@@ -46,6 +46,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "searchEverything.fresh": FLAG,
   "searchEverything.scope": FLAG,
   "searchEverything.kinds": FLAG,
+  "searchEverything.workspaceFiles": FORBIDDEN,
   "switchSession.id": OWN_ID,
   "renameSession.id": OWN_ID,
   "renameSession.title": TEXT,

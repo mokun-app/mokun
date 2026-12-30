@@ -43,7 +43,8 @@ export interface SearchHit {
   icon?: string;
   chatCount?: number;
   path?: string;
-  area?: "session" | "library";
+  /** `workspace`: a file of the served code workspace, `path` is relative to it. */
+  area?: "session" | "library" | "workspace";
   absolutePath?: string;
   specKind?: "dashboard" | "whiteboard";
   sessionTitle?: string;
@@ -132,11 +133,14 @@ function readHit(value: unknown, kind: SearchHit["kind"]): SearchHit | null {
   if (subtitleRanges) hit.subtitleRanges = subtitleRanges;
   if (value.design === true) hit.design = true;
   if (typeof value.chatCount === "number") hit.chatCount = value.chatCount;
-  if (value.area === "session" || value.area === "library") hit.area = value.area;
+  if (value.area === "session" || value.area === "library" || value.area === "workspace") {
+    hit.area = value.area;
+  }
   if (value.specKind === "dashboard" || value.specKind === "whiteboard") {
     hit.specKind = value.specKind;
   }
-  if (kind === "artifact" && (!hit.path || !hit.absolutePath || !hit.projectId)) return null;
+  if (kind === "artifact" && (!hit.path || !hit.absolutePath)) return null;
+  if (kind === "artifact" && hit.area !== "workspace" && !hit.projectId) return null;
   return hit;
 }
 
@@ -201,6 +205,7 @@ export function searchParams(request: SearchRequest): Record<string, unknown> {
   return {
     query: request.query,
     scope: request.scope,
+    workspaceFiles: true,
     ...(request.kind === "all" ? {} : { kinds: [request.kind], limit: KIND_TAB_LIMIT }),
     ...(request.fresh ? { fresh: true } : {})
   };
@@ -329,6 +334,7 @@ export function archiveShortcutLabel(platform: DesktopPlatform): string {
 /** The Library page's entry for an artifact hit (open plan, Canvas ref). */
 export function artifactEntry(hit: SearchHit): LibraryEntry | null {
   if (hit.kind !== "artifact" || !hit.path || !hit.absolutePath || !hit.projectId) return null;
+  if (hit.area === "workspace") return null;
   return {
     path: hit.path,
     area: hit.area ?? (hit.path.startsWith("library/") ? "library" : "session"),
@@ -356,6 +362,8 @@ export type PaletteOpenPlan =
   | { kind: "project"; projectId: string }
   /** Artifacts open exactly as on the Library page (`libraryOpenPlan`). */
   | { kind: "artifact"; entry: LibraryEntry; plan: LibraryOpenPlan }
+  /** A project file opens in the workspace editor. */
+  | { kind: "file"; path: string }
   | { kind: "none" };
 
 export function paletteOpenPlan(hit: SearchHit, context: PaletteContext): PaletteOpenPlan {
@@ -369,6 +377,7 @@ export function paletteOpenPlan(hit: SearchHit, context: PaletteContext): Palett
     case "project":
       return { kind: "project", projectId: hit.projectId ?? hit.id };
     case "artifact": {
+      if (hit.area === "workspace" && hit.path) return { kind: "file", path: hit.path };
       const entry = artifactEntry(hit);
       if (!entry) return { kind: "none" };
       return { kind: "artifact", entry, plan: libraryOpenPlan(entry, [entry], context) };

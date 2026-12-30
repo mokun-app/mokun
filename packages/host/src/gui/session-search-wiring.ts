@@ -8,7 +8,9 @@ import {
   SessionSearchService,
   listChatProjects,
   classifyChatSession,
-  focusedProject
+  focusedProject,
+  workspaceChangeFeed,
+  workspaceSearchCandidates
 } from "@mokun/runtime";
 import type { FocusAudience } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -69,6 +71,12 @@ export function setupSessionSearch(ctx: GuiRuntimeContext): void {
     searchSessions: (query, limit, sessions) =>
       ctx.sessionSearchService.search(query, limit, { sessions }),
     previewChat: (session) => ctx.sessionSearchService.previewOf(session),
-    servedWorkspaceRoot: () => (ctx.isChatMode ? null : ctx.workspaceRoot)
+    servedWorkspaceRoot: () => (ctx.isChatMode ? null : ctx.workspaceRoot),
+    listWorkspaceFiles: async () => {
+      if (ctx.isChatMode) return null;
+      const root = ctx.workspaceRoot;
+      const listed = await workspaceSearchCandidates(root, workspaceChangeFeed(root).revision);
+      return { root, files: listed.files, truncated: listed.truncated };
+    }
   });
 }

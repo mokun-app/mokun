@@ -119,6 +119,69 @@ function service(overrides: Partial<GlobalSearchDeps> = {}, withListing = true) 
   return { deps, search: new GlobalSearchService(deps) };
 }
 
+describe("files of the served code workspace", () => {
+  const files = [
+    "README.md",
+    "src/expression/types/color.ts",
+    "src/expression/types/color_spaces.ts",
+    "src/validate/validate_color.ts",
+    "docs/Übersicht.md"
+  ];
+  const list = vi.fn(async () => ({ root: "/code/repo", files, truncated: false }));
+  const code = () => service({ servedWorkspaceRoot: () => "/code/repo", listWorkspaceFiles: list });
+
+  it("finds them by name first, then by path, with the folder and the matched spans", async () => {
+    const { search } = code();
+    const named = await search.search({ query: "color.ts", workspaceFiles: true });
+    expect(named.artifacts.map((hit) => hit.path)).toEqual([
+      "src/expression/types/color.ts",
+      "src/validate/validate_color.ts"
+    ]);
+    expect(named.artifacts[0]).toMatchObject({
+      area: "workspace",
+      absolutePath: "/code/repo/src/expression/types/color.ts",
+      title: "color.ts",
+      subtitle: "src/expression/types",
+      projectName: "repo",
+      titleRanges: [[0, 8]]
+    });
+    expect(named.totals?.artifact).toBe(2);
+
+    const byFolder = await search.search({ query: "expression", workspaceFiles: true });
+    expect(byFolder.artifacts.map((hit) => hit.title)).toEqual(["color.ts", "color_spaces.ts"]);
+    const folded = await search.search({ query: "docs ubersicht", workspaceFiles: true });
+    expect(folded.artifacts.map((hit) => hit.path)).toEqual(["docs/Übersicht.md"]);
+  });
+
+  it("lists them without a query in the files tab only, and offers that tab", async () => {
+    const { search } = code();
+    const all = await search.search({ workspaceFiles: true, scope: "workspace" });
+    expect(all.artifacts).toEqual([]);
+    expect(all.inventory?.kinds).toContain("artifact");
+    const tab = await search.search({
+      workspaceFiles: true,
+      scope: "workspace",
+      kinds: ["artifact"]
+    });
+    expect(tab.artifacts.map((hit) => hit.path)).toEqual([...files].sort());
+    expect(tab.artifacts[0]?.projectName).toBeUndefined();
+  });
+
+  it("answers a client that cannot open them, and the archive, without them", async () => {
+    const { search } = code();
+    list.mockClear();
+    expect((await search.search({ query: "color" })).artifacts).toEqual([]);
+    const archived = await search.search({
+      query: "color",
+      workspaceFiles: true,
+      scope: "archived"
+    });
+    expect(archived.artifacts).toEqual([]);
+    expect(list).not.toHaveBeenCalled();
+    expect(readGlobalSearchParams({ workspaceFiles: true }).workspaceFiles).toBe(true);
+  });
+});
+
 describe("globalMatchScore", () => {
   it("ranks whole, prefix, word prefix, substring and per-word matches", () => {
     expect(globalMatchScore("garden planner", "Garden Planner")).toBe(1);

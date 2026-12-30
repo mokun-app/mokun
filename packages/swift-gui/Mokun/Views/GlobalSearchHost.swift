@@ -26,6 +26,7 @@ struct GlobalSearchHost: View {
     @Environment(RecentProjectsStore.self) private var recentProjects
     @Environment(ChatProjectStore.self) private var chatProjects
     @Environment(ChatCanvasStore.self) private var canvasStore
+    @Environment(WorkspaceEditorStore.self) private var editorStore
     @Environment(DesignTabStore.self) private var designStore: DesignTabStore?
     @Environment(AgentsBackgroundModel.self) private var background: AgentsBackgroundModel?
 
@@ -181,9 +182,18 @@ struct GlobalSearchHost: View {
         }
     }
 
-    /// The Library page's open: Canvas files beside the displayed chat, others in their app.
+    /// A project file opens in the editor, as from Go to File. A delivered one as on the Library page:
+    /// Canvas files beside the displayed chat, others in their app.
     private func openArtifact(_ hit: GlobalSearchHit) {
         guard let path = hit.absolutePath else { return }
+        if hit.area == .workspace, let relative = hit.path, let root = apiService.scope?.workspaceRoot {
+            appState.navigationGuard.run {
+                appState.dismissModal()
+                appState.showChat()
+                editorStore.openFile(workspaceRoot: root, relativePath: relative)
+            }
+            return
+        }
         if router.inChatTab, CanvasRenderer.canOpen(path: path), let sessionId = apiService.displayedSessionId {
             appState.navigationGuard.run {
                 appState.dismissModal()

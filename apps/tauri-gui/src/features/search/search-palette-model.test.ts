@@ -200,11 +200,13 @@ describe("search palette model", () => {
   it("writes the searchEverything params for a scope, a kind and the opening request", () => {
     expect(searchParams({ query: "tom", scope: "all", kind: "all" })).toEqual({
       query: "tom",
-      scope: "all"
+      scope: "all",
+      workspaceFiles: true
     });
     expect(searchParams({ query: "", scope: "archived", kind: "chat", fresh: true })).toEqual({
       query: "",
       scope: "archived",
+      workspaceFiles: true,
       kinds: ["chat"],
       limit: 50,
       fresh: true
@@ -212,9 +214,30 @@ describe("search palette model", () => {
     expect(searchParams({ query: "x", scope: "workspace", kind: "artifact" })).toEqual({
       query: "x",
       scope: "workspace",
+      workspaceFiles: true,
       kinds: ["artifact"],
       limit: 50
     });
+  });
+
+  it("reads a project file without a chat project and opens it in the editor", () => {
+    const wire = {
+      kind: "artifact",
+      id: "/code/repo/src/color.ts",
+      title: "color.ts",
+      subtitle: "src",
+      path: "src/color.ts",
+      area: "workspace",
+      absolutePath: "/code/repo/src/color.ts"
+    };
+    const read = readSearchResult({ query: "color", chats: [], projects: [], artifacts: [wire] });
+    const [hit] = read?.artifacts ?? [];
+    expect(hit).toMatchObject({ area: "workspace", path: "src/color.ts" });
+    const context = { activeProjectId: null, displayedSessionId: null };
+    expect(hit && paletteOpenPlan(hit, context)).toEqual({ kind: "file", path: "src/color.ts" });
+    const { area: _area, ...delivered } = wire;
+    const other = { query: "color", chats: [], projects: [], artifacts: [delivered] };
+    expect(readSearchResult(other)?.artifacts).toEqual([]);
   });
 
   it("cycles the scope over the chips on offer, skipping the workspace chip without one", () => {

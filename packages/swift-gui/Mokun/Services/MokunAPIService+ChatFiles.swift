@@ -9,10 +9,10 @@ import SwiftUI
 /// One file of a chat session or of the project library.
 struct ChatFileEntry: Hashable, Sendable {
     enum Area: String, Sendable {
-        case session
-        case library
+        case session, library
         /// An older copy under the project's `documents/`: no chat-file ref, open it by `absolutePath`.
         case document
+        case workspace // a search hit in the served code workspace, `path` relative to it
     }
 
     /// Runtime ref: `artifacts/…`, `skill_output/…`, `uploads/…` or `library/…`.
@@ -526,7 +526,7 @@ extension MokunAPIService {
         kinds: [GlobalSearchHit.Kind]? = nil,
         limit: Int? = nil
     ) async throws -> GlobalSearchResult {
-        var params: [String: Any] = ["query": query, "scope": scope.rawValue]
+        var params: [String: Any] = ["query": query, "scope": scope.rawValue, "workspaceFiles": true]
         if fresh { params["fresh"] = true }
         if let kinds { params["kinds"] = kinds.map(\.rawValue) }
         if let limit { params["limit"] = limit }

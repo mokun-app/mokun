@@ -79,6 +79,7 @@ export {
   discardWorkspaceGitHunk,
   type WorkspaceDiffFile
 } from "./ipc/workspace-git-inspector.js";
+export { workspaceSearchCandidates } from "./ipc/workspace-file-search.js";
 export {
   GitStripMonitor,
   readGitStripLocal,

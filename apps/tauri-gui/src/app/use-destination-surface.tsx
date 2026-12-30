@@ -48,7 +48,11 @@ import { useArchiveSurface } from "./use-archive-surface.js";
 import { useLibraryCommands } from "./use-library-commands.js";
 import type { StartComposerPort } from "../features/chat/StartComposer.js";
 import { useProjectHomePage } from "./use-project-home-page.js";
-import { useSearchPalette, type SearchPaletteSurface } from "./use-search-palette.js";
+import {
+  useSearchPalette,
+  type SearchPaletteInput,
+  type SearchPaletteSurface
+} from "./use-search-palette.js";
 
 export interface DestinationSurfaceInput {
   theme: ThemeMode;
@@ -69,8 +73,8 @@ export interface DestinationSurfaceInput {
   grants: ProjectGrantActions;
   /** Serve a chat project in the Chat tab (the sidebar switcher's path). */
   openChatProject: (root: string, name: string) => void;
-  /** The Canvas beside the displayed chat. */
-  openCanvas: (path: string) => void;
+  /** The Canvas and the workspace editor beside the displayed chat. */
+  workbench: SearchPaletteInput["workbench"];
   loader: ArtifactPreviewLoader | null;
   /** Open in Design for the Library's pages. */
   openInDesign: OpenInDesignPort;
@@ -137,7 +141,7 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     setShell: input.setShell,
     selectSession: commands.selectSession,
     openChatProject,
-    openCanvas: input.openCanvas,
+    openCanvas: input.workbench.openCanvasArtifact,
     openPath: (path) => openPath(path),
     revealPath: (path) => openPath(path, true),
     revealLabel: input.revealLabel,
@@ -247,7 +251,7 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     activeProjectId,
     workspaceLabel: input.workspaceLabel,
     openChatProject,
-    openCanvas: input.openCanvas,
+    workbench: input.workbench,
     destinations,
     openArchive: showArchive,
     toChatTab,

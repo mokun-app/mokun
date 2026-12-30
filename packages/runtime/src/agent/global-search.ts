@@ -38,7 +38,8 @@ import type {
   GlobalSearchHit,
   GlobalSearchParams,
   GlobalSearchProject,
-  GlobalSearchResult
+  GlobalSearchResult,
+  WorkspaceFileList
 } from "./global-search-types.js";
 import { globalMatchScore } from "./global-search-match.js";
 import {
@@ -63,6 +64,7 @@ import {
   projectHit,
   artifactHit
 } from "./global-search-hits.js";
+import { workspaceFileHits } from "./global-search-files.js";
 
 export { globalMatchScore };
 export type {
@@ -87,7 +89,8 @@ export function readGlobalSearchParams(raw: unknown): GlobalSearchParams {
     ...(typeof record.limit === "number" ? { limit: record.limit } : {}),
     ...(record.fresh === true ? { fresh: true } : {}),
     ...(scope !== "all" ? { scope } : {}),
-    ...(kinds.length > 0 ? { kinds } : {})
+    ...(kinds.length > 0 ? { kinds } : {}),
+    ...(record.workspaceFiles === true ? { workspaceFiles: true } : {})
   };
 }
 
@@ -145,19 +148,23 @@ export class GlobalSearchService {
             entry.area !== "document"
         )
       : [];
-    if (walked && kinds.has("artifact")) {
-      const listing = this.artifactsOf(snapshot, walked);
-      const matched = listed
+    const files = await this.workspaceFiles(params, scope);
+    if (kinds.has("artifact")) {
+      const delivered = listed
         .map((entry) => artifactHit(entry, snapshot, query))
-        .filter((hit) => !query || hit.score > 0)
-        .sort(byScoreThenRecency);
-      totals.artifact = matched.length;
-      result.artifacts = matched.slice(0, limit);
-      if (listing.truncated) {
+        .filter((hit) => !query || hit.score > 0);
+      // Without a query the project's files fill the files tab alone: beside the recent chats they say nothing.
+      const own =
+        files && (query || kinds.size === 1)
+          ? workspaceFileHits(files, query, { limit, namesProject: scope !== "workspace" })
+          : { hits: [], total: 0 };
+      totals.artifact = delivered.length + own.total;
+      result.artifacts = [...delivered, ...own.hits].sort(byScoreThenRecency).slice(0, limit);
+      if ((walked && this.artifactsOf(snapshot, walked).truncated) || files?.truncated) {
         result.artifactsTruncated = true;
         atLeast.push("artifact");
       }
-    } else if (kinds.has("artifact")) totals.artifact = 0;
+    }
     result.totals = totals;
     result.inventory = searchInventory(
       {
@@ -165,12 +172,20 @@ export class GlobalSearchService {
         projects: snapshot.projects,
         servedProjectId: snapshot.servedProject?.id ?? null,
         hasServedWorkspace: snapshot.hasServedWorkspace,
-        hasArtifacts: listed.length > 0
+        hasArtifacts: listed.length > 0 || (files?.files.length ?? 0) > 0
       },
       scope
     );
     if (atLeast.length > 0) result.totalsAtLeast = atLeast;
     return result;
+  }
+
+  private async workspaceFiles(
+    params: GlobalSearchParams,
+    scope: GlobalSearchScope
+  ): Promise<WorkspaceFileList | null> {
+    if (params.workspaceFiles !== true || scope === "archived") return null;
+    return (await this.deps.listWorkspaceFiles?.()) ?? null;
   }
 
   /** The projects whose artifacts the scope may list; null: none. */

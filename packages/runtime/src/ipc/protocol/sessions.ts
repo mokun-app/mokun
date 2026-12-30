@@ -86,6 +86,8 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
    * to the served workspace's or to the archive; `kinds` (`chat` | `project` |
    * `artifact`, default all) picks the groups, an unrequested group is empty
    * and costs no work. Chat hits of archived chats carry `archivedAt` (ms).
+   * `workspaceFiles: true` adds the served code workspace's own files to the
+   * artifacts (`area: "workspace"`, `path` relative to it), for a client with an editor.
    */
   searchEverything: {
     params: import("../../agent/global-search.js").GlobalSearchParams | undefined;
