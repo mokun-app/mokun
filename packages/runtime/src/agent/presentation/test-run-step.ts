@@ -62,7 +62,7 @@ export function testRunDetail(
     ...(command ? { command } : {}),
     ...(exitCode !== undefined ? { exitCode: Number(exitCode) } : {})
   });
-  const rawLabelPhrase = phrase("detail.show_full_output");
+  const rawLabelPhrase = phrase("detail.show_output");
   return {
     ...(checks.length > 0 ? { checks } : {}),
     ...(output

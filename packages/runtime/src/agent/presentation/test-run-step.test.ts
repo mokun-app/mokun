@@ -62,7 +62,7 @@ describe("a shell step that ran tests", () => {
       expect.objectContaining({ label: "reads a legend", place: "/work/tint/test/tint.test.js:3" })
     ]);
     expect(detail?.output).toMatchObject({
-      rawLabel: "Show full output",
+      rawLabel: "Show output",
       exitCode: 1,
       command: "npm test"
     });

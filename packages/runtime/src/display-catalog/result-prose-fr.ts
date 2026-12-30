@@ -216,5 +216,5 @@ export const RESULT_PROSE_FR: ResultProseTable = {
   "detail.failed_no_reason": "Aucune raison indiquée",
   "detail.not_found": "Introuvable",
   "detail.show_raw": "Afficher la sortie brute",
-  "detail.show_full_output": "Afficher toute la sortie"
+  "detail.show_output": "Afficher la sortie"
 };

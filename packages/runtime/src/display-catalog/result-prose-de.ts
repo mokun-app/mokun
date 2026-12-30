@@ -219,5 +219,5 @@ export const RESULT_PROSE_DE: ResultProseTable = {
   "detail.failed_no_reason": "Kein Grund angegeben",
   "detail.not_found": "Nicht gefunden",
   "detail.show_raw": "Rohausgabe anzeigen",
-  "detail.show_full_output": "Ganze Ausgabe anzeigen"
+  "detail.show_output": "Ausgabe anzeigen"
 };

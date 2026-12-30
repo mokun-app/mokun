@@ -221,5 +221,5 @@ export const RESULT_PROSE_ES: ResultProseTable = {
   "detail.failed_no_reason": "No se indicó ningún motivo",
   "detail.not_found": "No se encontró",
   "detail.show_raw": "Mostrar salida sin procesar",
-  "detail.show_full_output": "Mostrar toda la salida"
+  "detail.show_output": "Mostrar la salida"
 };

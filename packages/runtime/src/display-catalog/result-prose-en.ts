@@ -219,7 +219,7 @@ export const RESULT_PROSE_EN = {
   "detail.failed_no_reason": "No reason given",
   "detail.not_found": "Not found",
   "detail.show_raw": "Show raw output",
-  "detail.show_full_output": "Show full output"
+  "detail.show_output": "Show output"
 } satisfies Record<string, PhraseTemplate>;
 
 export type ResultProseKey = keyof typeof RESULT_PROSE_EN;
