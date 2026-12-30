@@ -22,6 +22,7 @@ export interface CompanionPathScope {
 const PATH_VALUED_KEYS: ReadonlySet<string> = new Set([
   "resolvedPath",
   "targetPath",
+  "targetPaths",
   "absolutePath",
   "writtenPaths",
   "storedPath",

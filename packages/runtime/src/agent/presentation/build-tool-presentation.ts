@@ -353,6 +353,7 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
     icon,
     ...(subtitle ? { subtitle } : {}),
     ...(targetPath ? { targetPath } : {}),
+    ...(target?.paths ? { targetPaths: target.paths } : {}),
     ...(mcpServer ? { mcpServer } : {}),
     ...(command ? { command } : {}),
     ...(program ? { program } : {}),

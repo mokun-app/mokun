@@ -61,6 +61,7 @@ export function restreamedToolStep(
   const {
     subtitle: _priorSubtitle,
     targetPath: _priorPath,
+    targetPaths: _priorPaths,
     resolvedPath: _priorResolved,
     resolvedAccess: _priorAccess,
     command: _priorCommand,
@@ -79,6 +80,7 @@ export function restreamedToolStep(
     ...browser,
     ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
     ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),
+    ...(presentation.targetPaths ? { targetPaths: presentation.targetPaths } : {}),
     ...(presentation.command ? { command: presentation.command } : {}),
     ...(presentation.program ? { program: presentation.program } : {}),
     ...(input.argsPreview ? { argsPreview: input.argsPreview } : {}),
@@ -110,6 +112,7 @@ export function openedToolStep(
     ...(presentation.mcpServer ? { mcpServer: presentation.mcpServer } : {}),
     ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
     ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),
+    ...(presentation.targetPaths ? { targetPaths: presentation.targetPaths } : {}),
     ...(presentation.command ? { command: presentation.command } : {}),
     ...(presentation.program ? { program: presentation.program } : {}),
     ...(input.argsPreview ? { argsPreview: input.argsPreview } : {}),

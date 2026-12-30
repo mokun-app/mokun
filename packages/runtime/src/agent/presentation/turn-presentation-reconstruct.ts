@@ -178,6 +178,7 @@ export function reconstructToolStep(message: StoreMessage): TurnStepSnapshot | n
     ...outlineStamp(mp),
     ...(mp.argsPreview ? { argsPreview: mp.argsPreview } : {}),
     ...(mp.targetPath ? { targetPath: mp.targetPath } : {}),
+    ...(mp.targetPaths ? { targetPaths: mp.targetPaths } : {}),
     ...(mp.mcpServer ? { mcpServer: mp.mcpServer } : {}),
     ...(mp.command ? { command: mp.command } : {}),
     ...(mp.program ? { program: mp.program } : {}),

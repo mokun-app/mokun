@@ -21,6 +21,7 @@ export function seededToolStep(
   const id = `step_tool_${randomUUID().slice(0, 8)}`;
   const subtitle = tool.presentation?.subtitle ?? built.subtitle;
   const targetPath = tool.presentation?.targetPath ?? built.targetPath;
+  const targetPaths = tool.presentation?.targetPaths ?? built.targetPaths;
   const command = tool.presentation?.command ?? built.command;
   const program = tool.presentation?.program ?? built.program;
   const outcome = tool.presentation?.outcome ?? built.outcome;
@@ -40,6 +41,7 @@ export function seededToolStep(
     ...(built.mcpServer ? { mcpServer: built.mcpServer } : {}),
     ...(subtitle ? { subtitle } : {}),
     ...(targetPath ? { targetPath } : {}),
+    ...(targetPaths ? { targetPaths } : {}),
     ...(command ? { command } : {}),
     ...(program ? { program } : {}),
     ...(outcome ? { outcome } : {}),

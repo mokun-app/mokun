@@ -138,11 +138,11 @@ function isFileKind(kind: ActivityKind): boolean {
   return kind === "read" || kind === "write" || kind === "artifact";
 }
 
-/** The files a step touched: each one of a multi-file write, else its target. */
+/** The files a step touched: each one of a multi-file write, else those its call names. */
 function stepFiles(step: TurnStepSnapshot): string[] {
   const paths = step.fileChanges?.length
     ? step.fileChanges.map((change) => change.path)
-    : [step.targetPath ?? ""];
+    : (step.targetPaths ?? [step.targetPath ?? ""]);
   return [
     ...new Set(
       paths

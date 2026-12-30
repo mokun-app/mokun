@@ -19,6 +19,7 @@ export function isPreview(item: { phrases?: StepPhrases | undefined } | undefine
  * action as real: a preview keeps none, so no client lists or cards it.
  */
 export function withoutRunningClaims(step: TurnStepSnapshot): TurnStepSnapshot {
-  const { targetPath: _targetPath, browser: _browser, outline: _outline, ...rest } = step;
+  const { targetPath: _path, targetPaths: _paths, browser: _browser, ...claimless } = step;
+  const { outline: _outline, ...rest } = claimless;
   return rest;
 }

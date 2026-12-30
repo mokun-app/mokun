@@ -100,6 +100,8 @@ export interface MessagePresentation {
   /** Partial or final serialized tool arguments (for streaming + expand). */
   argsPreview?: string;
   targetPath?: string;
+  /** Every file of a call that names several, `targetPath` first; absent for one target. */
+  targetPaths?: string[];
   /** MCP tools: the display name of the server that owns the call. */
   mcpServer?: string;
   command?: string;
@@ -255,14 +257,14 @@ export interface TurnStepSnapshot {
   argsPreview?: string;
   /** Workspace path for write/read tools — used by the Files Changed card. */
   targetPath?: string;
+  targetPaths?: string[];
   /** MCP tools: the display name of the server that owns the call. */
   mcpServer?: string;
   /**
-   * Absolute path of the one file this running step reads or writes, resolved
-   * through the grant plane like the tool does (`resolve-step-target.ts`).
-   * Live-only: set once the call's arguments are complete, absent for steps
-   * that name no or several files, a path outside every root, and once the
-   * step settles. Clients highlight it; they never resolve `targetPath`.
+   * Absolute path of the one file this running step reads or writes, resolved through the grant
+   * plane like the tool does (`resolve-step-target.ts`). Live-only: set once the call's arguments
+   * are complete, absent for steps that name no or several files, a path outside every root, and
+   * once the step settles. Clients highlight it; they never resolve `targetPath`.
    */
   resolvedPath?: string;
   /** Whether the step writes `resolvedPath` (the write registry names it) or only reads it; set with it. */
@@ -276,14 +278,12 @@ export interface TurnStepSnapshot {
   /** The plan item in progress when the step started, as it read then; groups split where it changes. */
   todo?: TurnStepTodo;
   /**
-   * What a running tool does right now (`display-catalog/tool-progress.ts`), e.g.
-   * "Round 2 · searching …". Live-only: absent once the step leaves `running`.
+   * What a running tool does right now, e.g. "Round 2 · searching …". Live-only, like `liveOutput`.
    */
   activity?: string;
   /**
-   * The last lines a running tool printed so far (`display-catalog/tool-progress.ts`),
-   * terminal escapes removed. Live-only: absent once the step leaves `running`,
-   * where the tool message's `detail.output` takes over.
+   * The last lines a running tool printed so far (`display-catalog/tool-progress.ts`), terminal
+   * escapes removed. Live-only: afterwards the tool message's `detail.output` takes over.
    */
   liveOutput?: string;
   /** The pages a running tool has read so far. Live-only, like `liveOutput`. */

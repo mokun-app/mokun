@@ -327,6 +327,19 @@ describe("buildTurnGroups headline", () => {
     expect(buildTurnGroups(steps)[0]!.chips.map((entry) => entry.text)).toEqual(["Edited 3 files"]);
   });
 
+  it("counts every file of a call that reads several, each once", () => {
+    const steps = [
+      tool("a", "workspace_read", {
+        targetPath: "src/tides.ts",
+        targetPaths: ["src/tides.ts", "src/berths.ts", "docs/tides.md"]
+      }),
+      tool("b", "workspace_read", { targetPath: "src/berths.ts" })
+    ];
+    expect(buildTurnGroups(steps)[0]!.chips.map((entry) => entry.text)).toEqual([
+      "Explored 3 files"
+    ]);
+  });
+
   it("lets no single call name several finished ones: the activity does", () => {
     const steps = [
       tool("a", "workspace_replace", { phrases: catalogTitle, targetPath: "src/tides.ts" }),

@@ -62,6 +62,32 @@ describe("live rail continuity", () => {
     expect(steps[0]?.icon).toBeTruthy();
   });
 
+  it("runs a reply's first call as it streams, up to the files its arguments name", () => {
+    const { store, orchestrator } = harness();
+    const paths = ["notes/garden.md", "notes/tides.md"];
+    const call = {
+      orchestratorId: "main",
+      toolName: "workspace_read",
+      toolCallId: "call-first",
+      arguments: JSON.stringify({ paths })
+    };
+    orchestrator.emit({
+      type: "content",
+      orchestratorId: "main",
+      content: "",
+      toolCalls: [
+        { id: "call-first", type: "function", function: { name: "workspace_read", arguments: "" } }
+      ]
+    } as never);
+    expect(toolSteps(store)).toMatchObject([{ phase: "running" }]);
+    orchestrator.emit({ type: "tool_call", ...call });
+    expect(toolSteps(store)).toMatchObject([{ phase: "running", targetPaths: paths }]);
+    orchestrator.emit({ type: "tool_result", ...call, output: "=== notes/garden.md ===" });
+    expect(toolSteps(store)).toMatchObject([{ phase: "completed", targetPaths: paths }]);
+    const groups = store.getState().liveTurnPresentation?.groups;
+    expect(groups?.[0]?.chips.map((chip) => chip.text)).toEqual(["Explored 2 files"]);
+  });
+
   it("completes that step when the unannounced call succeeded", () => {
     const { store, orchestrator } = harness();
     orchestrator.emit({

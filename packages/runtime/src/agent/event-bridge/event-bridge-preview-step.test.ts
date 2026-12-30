@@ -142,7 +142,14 @@ describe("previewed step", () => {
     for (const row of rows) {
       expect(row.isError).toBe(false);
       expect(row.text).toBe("");
-      for (const field of ["writtenFiles", "targetPath", "diff", "fileChanges", "detail"]) {
+      for (const field of [
+        "writtenFiles",
+        "targetPath",
+        "targetPaths",
+        "diff",
+        "fileChanges",
+        "detail"
+      ]) {
         expect(row.presentation).not.toHaveProperty(field);
       }
     }

@@ -8,6 +8,8 @@ final class PresentationWireContractTests: XCTestCase {
     private static let notRead: [String: String] = [
         "message.fileChanges": "the Files Changed card reads the turn's finished summary",
         "step.fileChanges": "the Files Changed card reads the turn's finished summary",
+        "message.targetPaths": "the runtime's turn groups count the files",
+        "step.targetPaths": "the runtime's turn groups count the files",
         "message.outline": "outline rows are told apart by their `chapter` / `sideTask` card",
         "step.outline": "the runtime's turn groups already leave outline rows out",
         "step.todo": "the runtime's turn groups carry the plan item they split on",

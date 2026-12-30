@@ -23,6 +23,7 @@ export type LiveTurnSeedEntry =
         phrases?: StepPhrases;
         icon?: TurnStepSnapshot["icon"];
         targetPath?: string;
+        targetPaths?: string[];
         command?: string;
         program?: string;
         outcome?: string;

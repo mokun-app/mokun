@@ -194,6 +194,8 @@ export function openTurnTranscriptSeed(store: AgentStore): LiveTurnSeedEntry[] {
     const toolName = message.toolName?.trim();
     if (!toolCallId || !toolName) continue;
     const mp = message.presentation;
+    // A call still under way is no history: its own events open its step.
+    if (mp?.phase === "running" || mp?.phase === "pending") continue;
     entries.push({
       kind: "tool",
       toolCallId,
@@ -209,6 +211,7 @@ export function openTurnTranscriptSeed(store: AgentStore): LiveTurnSeedEntry[] {
               ...stepPhrasesOf(mp.phrases),
               ...(mp.icon ? { icon: mp.icon } : {}),
               ...(mp.targetPath ? { targetPath: mp.targetPath } : {}),
+              ...(mp.targetPaths ? { targetPaths: mp.targetPaths } : {}),
               ...(mp.command ? { command: mp.command } : {}),
               ...(mp.program ? { program: mp.program } : {}),
               ...(mp.outcome ? { outcome: mp.outcome } : {}),

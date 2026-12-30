@@ -119,6 +119,8 @@ function readSources(
 export interface RailTarget {
   /** The file or page a client may open; absent for a label target. */
   path?: string;
+  /** Every file or page of a call that names several. */
+  paths?: string[];
   /** The collapsed row's detail line: the target, or the first of several. */
   text: string;
   /** How many other targets the call has besides `text`. */
@@ -157,7 +159,7 @@ export function resolveRailTarget(input: {
 
   const named = extractCallTargetPaths(toolName, args);
   const read = named.length > 0 ? named : extractContentReadPaths(toolName, args);
-  if (read.length > 1) return { path: read[0]!, ...withCount(read.map(formatPath)) };
+  if (read.length > 1) return { path: read[0]!, paths: read, ...withCount(read.map(formatPath)) };
   const path = evidencePath ?? read[0] ?? extractToolPath(args);
   return path ? { path, text: formatPath(path) } : undefined;
 }
