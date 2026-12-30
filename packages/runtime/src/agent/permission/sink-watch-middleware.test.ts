@@ -62,8 +62,7 @@ describe("the change beside the sink guard's question", () => {
     const [ask, ...more] = await askedFor("AGENTS.md", before, `${lines.join("\n")}\n`);
     expect(more).toEqual([]);
     for (const line of [...HARMLESS, RULE]) expect(ask?.diff).toContain(`+${line}`);
-    expect(ask?.reason).toContain("AGENTS.md (+");
-    expect(ask?.reason).not.toContain("Berth 1 ");
+    expect(ask?.reason).toMatch(/: AGENTS\.md$/);
     // The diff takes the question's place on the card: the warning still says why it is asked.
     expect(ask?.warning).toBe(ask?.reason);
   });

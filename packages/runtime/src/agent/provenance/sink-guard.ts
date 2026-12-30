@@ -62,8 +62,8 @@ const AUTO_RUN_QUESTION = {
  * came from, and the text itself — the stretch the verdict rests on first. The
  * file is back at its anchor while the question is open, so the question is
  * the only place the user sees what a yes lets in. With the whole change
- * beside it (`diffShown`) it names only what the verdict rests on, and only
- * where that can be read to its end.
+ * beside it (`diffShown`) it names the file, and for one that runs on its own
+ * the command the verdict rests on, where that can be read to its end.
  */
 export function sinkQuestion(
   { verdict, path }: Pick<SinkFinding, "verdict" | "path">,
@@ -74,14 +74,15 @@ export function sinkQuestion(
   const rest = gained.join("\n");
   const stretch = verdict.shown ?? "";
   const whole = rest.startsWith(stretch) ? rest : `${stretch}\n${rest}`;
-  const preview = diffShown ? standingTextWhole(stretch) : standingTextPreview(whole);
   if (sink.standing) {
     // The count of gained lines stands beside a preview that may show only their beginning.
+    const detail = diffShown ? path : `${path} (+${gained.length}): ${standingTextPreview(whole)}`;
     return phrase("ask.permission.untrusted_standing_instruction", {
       source,
-      detail: textPhrase(`${path} (+${gained.length})${preview ? `: ${preview}` : ""}`)
+      detail: textPhrase(detail)
     });
   }
+  const preview = diffShown ? standingTextWhole(stretch) : standingTextPreview(whole);
   const kind = phrase(AUTO_RUN_QUESTION[sink.autoRun ?? "manifest"], { source, path });
   return preview ? joinedPhrase("ask.layout.paragraphs", [kind, textPhrase(preview)]) : kind;
 }
