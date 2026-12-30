@@ -12,7 +12,11 @@
 import type { StepTitleKey } from "../../display-catalog/step-titles-en.js";
 import { entry, TOOL_SELECTOR_TITLES, type ToolRailTitle } from "./tool-rail-selector-titles.js";
 import { CODE_RAIL_TITLES } from "./tool-rail-code-titles.js";
-import type { DisplayPhrase, PresentationPhase } from "../../contracts/presentation-types.js";
+import type {
+  DisplayPhrase,
+  PresentationPhase,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 /** Static / phase-aware titles for tools without arg-dependent naming. */
 export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {
@@ -321,12 +325,19 @@ export function stoppedStepTitle(
   return { key: meta?.cancelled ?? "step_cancelled" };
 }
 
+/** The title of a call that never ran because the user said no. */
+export const DECLINED_TITLE = "step_declined" satisfies StepTitleKey;
+
+export const isDeclinedStep = (step: Pick<TurnStepSnapshot, "phrases">): boolean =>
+  step.phrases?.title?.key === DECLINED_TITLE;
+
 /** `title.*` are the wrapper phrases of turns stored before stopped steps had their own titles. */
 const STOPPED_TITLE_KEYS: ReadonlySet<string> = new Set([
   "title.not_worked",
   "title.stopped",
   "step_failed",
   "step_cancelled",
+  DECLINED_TITLE,
   ...[
     ...Object.values(TOOL_RAIL_TITLES),
     ...Object.values(TOOL_SELECTOR_TITLES).flatMap((s) => Object.values(s.titles))

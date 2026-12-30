@@ -156,5 +156,6 @@ export const STEP_TITLES_OUTCOME_DE: StepOutcomeTitleTable = {
   failed_run_goal: "Ziel des Laufs konnte nicht geändert werden",
   cancelled_run_goal: "Änderung am Ziel des Laufs abgebrochen",
   step_failed: "Schritt fehlgeschlagen",
-  step_cancelled: "Schritt abgebrochen"
+  step_cancelled: "Schritt abgebrochen",
+  step_declined: "Von dir abgelehnt"
 };

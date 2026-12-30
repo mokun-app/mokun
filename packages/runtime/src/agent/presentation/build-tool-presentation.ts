@@ -20,7 +20,7 @@ import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { sessionStepPhrases } from "./session-message-result.js";
 import { resolveStepDescription } from "./step-description.js";
-import { railOutcome } from "./tool-rail-titles.js";
+import { DECLINED_TITLE, railOutcome } from "./tool-rail-titles.js";
 import { deriveStepOutcome, type StepOutcome } from "./display-outcome.js";
 import { resolveToolTitle } from "./step-title.js";
 import {
@@ -155,6 +155,8 @@ interface ToolPresentationInput {
   argsPreview?: string;
   phase: PresentationPhase;
   isError?: boolean;
+  /** The user said no to the call, so it never ran. */
+  declined?: boolean;
   startedAt?: number;
   completedAt?: number;
   additions?: number;
@@ -314,6 +316,7 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
     session.title ??
     mcp.title ??
     facts.describedTitle ??
+    (input.declined ? DECLINED_TITLE : undefined) ??
     resolveToolTitle(
       input.toolName,
       facts.label,

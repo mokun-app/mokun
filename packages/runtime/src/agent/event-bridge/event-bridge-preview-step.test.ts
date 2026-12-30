@@ -1,3 +1,4 @@
+import { reconstructToolStep } from "../presentation/turn-presentation-reconstruct.js";
 import { describe, expect, it } from "vitest";
 
 import { AgentEventBridge } from "./agent-event-bridge.js";
@@ -212,10 +213,13 @@ describe("a call that did not preview", () => {
     expect(rows[0]!.isError).toBe(true);
   });
 
-  it("keeps a real refusal", async () => {
+  it("says that the user refused, which is no failure", async () => {
     const refuse: ToolMiddleware = () => async () => formatPermissionRejection("user_denied");
     const { steps, rows } = await run(create, [refuse]);
-    expect(steps[0]).toMatchObject({ phase: "failed", title: titleIn("en", "create") });
+    expect(steps[0]).toMatchObject({ phase: "cancelled", title: titleIn("en", "step_declined") });
+    expect(reconstructToolStep(rows[0]!)).toMatchObject({ phase: "cancelled" });
+    const chips = buildGroupChips(steps).map(({ text, failed }) => [text, failed]);
+    expect(chips).toContainEqual(["1 denied", undefined]);
     expect(rows[0]!.isError).toBe(true);
   });
 

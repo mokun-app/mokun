@@ -306,6 +306,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "collapse.more": "另有 {count} 项",
   "collapse.failed_count": "{count} 项失败",
   "collapse.cancelled_count": "{count} 项已取消",
+  "collapse.declined_count": "{count} 项已拒绝",
   "collapse.worked": "已运行 {duration}",
   "collapse.duration_seconds": "{seconds} 秒",
   "collapse.duration_minutes": "{minutes} 分 {seconds} 秒",

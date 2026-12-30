@@ -328,6 +328,7 @@ const STEP_LABEL_PROSE_EN = {
   "collapse.more": "+{count} more",
   "collapse.failed_count": "{count} failed",
   "collapse.cancelled_count": "{count} cancelled",
+  "collapse.declined_count": "{count} denied",
   "collapse.worked": "Worked {duration}",
   "collapse.duration_seconds": "{seconds}s",
   "collapse.duration_minutes": "{minutes}m {seconds}s",

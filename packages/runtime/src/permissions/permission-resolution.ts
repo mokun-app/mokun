@@ -6,6 +6,14 @@ import type { PermissionRejectCode, PermissionResolution } from "../contracts/pe
 export const REFUSED_NEXT_STEP =
   "Do not repeat this call: continue another way, or ask the user what to do instead.";
 
+const DENIED_BY_USER = "[permission denied by user]";
+
+/** The result of a call the user said no to; `next` tells the model what follows from it. */
+export const deniedByUser = (next: string): string => `${DENIED_BY_USER} ${next}`;
+
+/** Whether a call did not run because the user said no: a decision, not a failure of the call. */
+export const isDeniedByUser = (result: string): boolean => result.startsWith(DENIED_BY_USER);
+
 export function normalizePermissionResolution(
   value: boolean | PermissionResolution
 ): PermissionResolution {
@@ -49,7 +57,7 @@ export function formatPermissionRejection(code: PermissionRejectCode): string {
         `(${Object.keys(SHELL_TASK_ACTION_HANDLERS).join(", ")}).`
       );
     default:
-      return `[permission denied by user] ${REFUSED_NEXT_STEP}`;
+      return deniedByUser(REFUSED_NEXT_STEP);
   }
 }
 

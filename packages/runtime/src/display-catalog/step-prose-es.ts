@@ -317,6 +317,7 @@ const STEP_LABEL_PROSE_ES: StepLabelProseTable = {
   "collapse.more": "+{count} más",
   "collapse.failed_count": "{count} con error",
   "collapse.cancelled_count": "{count} sin terminar",
+  "collapse.declined_count": "{count} denegado(s)",
   "collapse.worked": "Trabajó {duration}",
   "collapse.duration_seconds": "{seconds} s",
   "collapse.duration_minutes": "{minutes} min {seconds} s",

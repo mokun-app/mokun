@@ -4,6 +4,7 @@
  * the largest block in the bridge's event loop. Sub-agent lifecycle notices
  * come from `child_added` / `child_finished` (`event-bridge-child-added.ts`).
  */
+import { isDeniedByUser } from "../../permissions/permission-resolution.js";
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import { extractWebCitations, withDeclaredSources } from "../presentation/formatters/citations.js";
 import type { ToolResultAgentEvent } from "../events.js";
@@ -82,7 +83,8 @@ function settledResultFacts(
     resultEvent.toolName === "create_inline_widget"
       ? extractInlineWidget(resultEvent.output)
       : extractArtifactQualityWidget(resultEvent.output, resultEvent.toolName, args);
-  const cancelled = declaresCancelledResult(resultEvent.output);
+  const declined = isDeniedByUser(resultEvent.output);
+  const cancelled = declined || declaresCancelledResult(resultEvent.output);
   const failed =
     !cancelled &&
     (isPresentedToolResultError(resultEvent.output, resultEvent.outcome) ||
@@ -120,6 +122,7 @@ function settledResultFacts(
   return {
     citations,
     inlineWidget,
+    declined,
     cancelled,
     failed,
     phase,
@@ -136,11 +139,12 @@ function settledPresentation(
   args: Record<string, unknown> | undefined,
   facts: ReturnType<typeof settledResultFacts>
 ) {
-  const { cancelled, failed, phase, visionAttach, fileChanges, diffStats } = facts;
+  const { declined, cancelled, failed, phase, visionAttach, fileChanges, diffStats } = facts;
   const presentation = buildToolPresentation({
     toolName: resultEvent.toolName,
     phase,
     isError: failed,
+    ...(declined ? { declined } : {}),
     completedAt: Date.now(),
     ...(args ? { args } : {}),
     ...(diffStats?.additions ? { additions: diffStats.additions } : {}),

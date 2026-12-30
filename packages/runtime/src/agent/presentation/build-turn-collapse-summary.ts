@@ -4,7 +4,7 @@ import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-
 import { buildTurnGroups, stepEditsFile } from "./build-turn-groups.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { withoutLiveFields } from "./live-step-fields.js";
-import { isStoppedTitle } from "./tool-rail-titles.js";
+import { isDeclinedStep, isStoppedTitle } from "./tool-rail-titles.js";
 import { thinkingDurationPhrase } from "./thinking-duration.js";
 import type {
   DisplayPhrase,
@@ -134,11 +134,15 @@ function countToolSteps(steps: TurnStepSnapshot[]) {
   let otherToolCount = 0;
   let failedCount = 0;
   let cancelledCount = 0;
+  let declinedCount = 0;
   const toolLabels: DisplayPhrase[] = [];
   for (const step of steps) {
     if (step.kind !== "tool") continue;
     if (step.phase === "failed") failedCount += 1;
-    if (step.phase === "cancelled") cancelledCount += 1;
+    if (step.phase === "cancelled") {
+      if (isDeclinedStep(step)) declinedCount += 1;
+      else cancelledCount += 1;
+    }
     const label = stepLabelPhrase(step);
     if (label) {
       toolLabels.push(
@@ -193,6 +197,7 @@ function countToolSteps(steps: TurnStepSnapshot[]) {
     otherToolCount,
     failedCount,
     cancelledCount,
+    declinedCount,
     toolLabels
   };
 }
@@ -213,6 +218,7 @@ export function buildTurnCollapsePhrases(steps: TurnStepSnapshot[]): DisplayPhra
     otherToolCount,
     failedCount,
     cancelledCount,
+    declinedCount,
     toolLabels
   } = countToolSteps(steps);
 
@@ -242,6 +248,7 @@ export function buildTurnCollapsePhrases(steps: TurnStepSnapshot[]): DisplayPhra
   if (cancelledCount > 0) {
     parts.push(phrase("collapse.cancelled_count", { count: cancelledCount }));
   }
+  if (declinedCount > 0) parts.push(phrase("collapse.declined_count", { count: declinedCount }));
   if (parts.length <= 3) return parts;
   return [...parts.slice(0, 2), phrase("collapse.more", { count: parts.length - 2 })];
 }

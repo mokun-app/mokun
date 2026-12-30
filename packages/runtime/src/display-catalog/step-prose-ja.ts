@@ -309,6 +309,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "collapse.more": "ほか {count} 件",
   "collapse.failed_count": "{count} 件失敗",
   "collapse.cancelled_count": "{count} 件キャンセル",
+  "collapse.declined_count": "{count} 件拒否",
   "collapse.worked": "{duration}間作業",
   "collapse.duration_seconds": "{seconds} 秒",
   "collapse.duration_minutes": "{minutes} 分 {seconds} 秒",

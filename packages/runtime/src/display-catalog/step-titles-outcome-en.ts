@@ -154,7 +154,8 @@ export const STEP_TITLES_OUTCOME_EN = {
   failed_run_goal: "Couldn’t switch the run goal",
   cancelled_run_goal: "Stopped switching the run goal",
   step_failed: "Step didn’t work",
-  step_cancelled: "Step stopped"
+  step_cancelled: "Step stopped",
+  step_declined: "Denied by you"
 } as const;
 
 /** One language's outcome titles, complete over every key. */

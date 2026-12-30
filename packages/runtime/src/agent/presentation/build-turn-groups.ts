@@ -1,3 +1,4 @@
+import { isDeclinedStep } from "./tool-rail-titles.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { isOutlineStep } from "./conversation-outline.js";
 import { isPreview } from "./preview-step.js";
@@ -69,6 +70,8 @@ interface ActivityCounts {
   /** Sub-agents the group started or addressed; one messaged twice counts once. */
   agents: Set<string>;
   failed: number;
+  /** Calls the user said no to. */
+  declined: number;
 }
 
 function countActivity(
@@ -89,12 +92,16 @@ function countActivity(
     },
     byServer: new Map(),
     agents: new Set(),
-    failed: 0
+    failed: 0,
+    declined: 0
   };
   const seenFiles = new Set<string>();
   for (const step of steps) {
     if (step.kind !== "tool") continue;
-    if (step.phase === "cancelled") continue;
+    if (step.phase === "cancelled") {
+      if (isDeclinedStep(step)) counts.declined += 1;
+      continue;
+    }
     // An agent at work is already one the group started; its call ends only with its report.
     if (step.subAgentId && step.phase !== "failed") {
       counts.agents.add(step.subAgentId);
@@ -215,6 +222,9 @@ export function buildGroupChips(
     ...(rounds ? [chip(rounds)] : []),
     ...(counts.failed > 0
       ? [chip(phrase("collapse.failed_count", { count: counts.failed }), true)]
+      : []),
+    ...(counts.declined > 0
+      ? [chip(phrase("collapse.declined_count", { count: counts.declined }))]
       : [])
   ];
   const slots = Math.max(1, MAX_ACTIVITY_CHIPS - outcomes.length);

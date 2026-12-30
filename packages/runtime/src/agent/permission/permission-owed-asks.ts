@@ -1,3 +1,4 @@
+import { deniedByUser } from "../../permissions/permission-resolution.js";
 import { egressAskOf, withEgressApproval } from "../../tools/approval/egress-approval.js";
 import { withExternalReadApproval } from "../../tools/approval/external-read-approval.js";
 import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
@@ -65,9 +66,10 @@ export interface McpOwedAskContext {
   chatGranted: boolean;
 }
 
-const PUBLISH_DECLINED =
-  "[permission denied by user] The user declined: nothing was published. " +
-  "Do not ask again or retry unless the user asks for it.";
+const PUBLISH_DECLINED = deniedByUser(
+  "The user declined: nothing was published. " +
+    "Do not ask again or retry unless the user asks for it."
+);
 
 /**
  * An MCP tool its server does not declare read-only reaches past what the
@@ -239,9 +241,10 @@ function projectDocumentOwedAsk(toolName: string, argumentsJson: string): OwedAs
       name: given || path.basename(file),
       file
     }),
-    declinedMessage:
-      "[permission denied by user] The user declined: the document was not saved to the project. " +
-      "Do not ask again or retry unless the user asks for it.",
+    declinedMessage: deniedByUser(
+      "The user declined: the document was not saved to the project. " +
+        "Do not ask again or retry unless the user asks for it."
+    ),
     run: (fn) => fn()
   };
 }

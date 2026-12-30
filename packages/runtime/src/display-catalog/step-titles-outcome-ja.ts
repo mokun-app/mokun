@@ -156,5 +156,6 @@ export const STEP_TITLES_OUTCOME_JA: StepOutcomeTitleTable = {
   failed_run_goal: "実行目標を切り替えられませんでした",
   cancelled_run_goal: "実行目標の切り替えを中止しました",
   step_failed: "ステップに失敗しました",
-  step_cancelled: "ステップを中止しました"
+  step_cancelled: "ステップを中止しました",
+  step_declined: "許可されませんでした"
 };
