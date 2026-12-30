@@ -8,7 +8,8 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
     "attachments?": "array",
     "chatMcpServers?": "array",
     "commandHint?": "any",
-    "goal?": "boolean"
+    "goal?": "boolean",
+    "codeComments?": "array"
   },
   clearComposerQueue: { "id?": "string" },
   updateComposerQueue: { text: "string", "id?": "string" },

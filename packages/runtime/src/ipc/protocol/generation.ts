@@ -16,6 +16,14 @@ export interface IpcGenerationMethods {
       chatMcpServers?: string[];
       commandHint?: unknown;
       goal?: boolean;
+      /** Comments on lines of a change (`ipc/processors/code-comments.ts`): written below `text`, which may be empty. */
+      codeComments?: Array<{
+        path: string;
+        line: number;
+        kind?: "added" | "removed" | "context";
+        code?: string;
+        text: string;
+      }>;
     };
     result: {
       success: boolean;

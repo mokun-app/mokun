@@ -19,6 +19,7 @@ import {
   resolveAttachmentsForSend,
   splitIdsByKind
 } from "./generation-attachments.js";
+import { parseCodeComments, withCodeComments } from "./code-comments.js";
 import { rejectUnavailableModel } from "./generation-model-preflight.js";
 import { rejectRunElsewhere } from "./generation-run-claim.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -31,6 +32,7 @@ export interface SendMessageParams {
   chatMcpServers?: string[];
   commandHint?: ComposerCommandHint;
   goal?: boolean;
+  codeComments?: unknown;
 }
 
 export interface SendMessageResult {
@@ -112,6 +114,7 @@ async function sendMessage(
     text = references.text;
     ids.push(...references.ids);
   }
+  text = withCodeComments(text, parseCodeComments(params.codeComments));
 
   // Point of no return: nothing is admitted for a caller that already gave up.
   throwIfIpcActionAborted(signal, "sendMessage");

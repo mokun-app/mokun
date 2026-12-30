@@ -105,6 +105,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "sendMessage.chatMcpServers": "names of servers already configured; the phone lists them",
   "sendMessage.commandHint": "a composer command id",
   "sendMessage.goal": FLAG,
+  "sendMessage.codeComments": "chat text: written into the message, no path is opened",
   "clearComposerQueue.id": OWN_ID,
   "updateComposerQueue.text": TEXT,
   "updateComposerQueue.id": OWN_ID,
