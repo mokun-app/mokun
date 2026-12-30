@@ -59,6 +59,9 @@ function alwaysLabel(always: string, choice: Always): string {
   return choice.label === always ? choice.label : `${always}: ${choice.label}`;
 }
 
+/** What escape means while a run works and no box is open. */
+export const stopRun = (app: App): void => app.attempt(() => app.call("cancel"), "Stopped");
+
 type OnType = (data: string) => void;
 
 function openPermission(app: App, ask: PendingPermissionView, onType: OnType): () => void {
@@ -112,6 +115,7 @@ function openPermission(app: App, ask: PendingPermissionView, onType: OnType): (
     items,
     filter: false,
     onType,
+    interrupt: () => stopRun(app),
     enter: "answer",
     escape: "later · /answer"
   });
@@ -197,6 +201,7 @@ function openQuestion(app: App, onType: OnType): () => void {
     keys,
     filter: false,
     onType,
+    interrupt: () => stopRun(app),
     enter: "answer",
     escape: "skip"
   });

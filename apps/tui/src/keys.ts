@@ -6,8 +6,9 @@ import type { App } from "./app.js";
 import { droppedFiles, pasteClipboard, takeDropped } from "./attach.js";
 import { cycleMode } from "./commands/chat.js";
 import { commands, namesOf, palette, paletteEntry, runCommand } from "./commands/index.js";
-import { queueActions, steerNext } from "./commands/queue.js";
+import { editLastQueued, queueActions, steerNext } from "./commands/queue.js";
 import { records, str } from "./commands/values.js";
+import { stopRun } from "./dialogs.js";
 import { editOutside, ownEditor } from "./external-editor.js";
 import { isEmptyChat, send, type Session } from "./session.js";
 import { createCompletion } from "./ui/complete.js";
@@ -96,7 +97,7 @@ function escapeKey(app: App, prompt: PromptBox): () => boolean {
       return true;
     }
     if (app.view().stream.scalars.generating === true) {
-      app.attempt(() => app.call("cancel"), "Stopped");
+      stopRun(app);
       return true;
     }
     if (prompt.getText()) return false;
@@ -134,6 +135,9 @@ function act(session: Session, prompt: PromptBox, data: string, escape: () => bo
   else if (matchesKey(data, Key.ctrl("b"))) command(app, "sidebar");
   else if (matchesKey(data, Key.ctrl("j"))) prompt.insertTextAtCursor("\n");
   else if (matchesKey(data, Key.escape)) return escape();
+  // What waits is changed where it stands: out of the history it would be sent a second time.
+  else if (matchesKey(data, Key.up) && !app.draft.editing && !prompt.getText())
+    return editLastQueued(app);
   else return false;
   return true;
 }

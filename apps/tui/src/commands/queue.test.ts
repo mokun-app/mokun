@@ -3,9 +3,9 @@ import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
 
 import type { ComposerQueueItemView } from "../../../tauri-gui/src/application/composer-queue.js";
-import { settle, testHost } from "../test-support/host.js";
+import { settle, testHost, testPrompt } from "../test-support/host.js";
 import { queueRows, type QueueActions } from "../ui/queue.js";
-import { queueActions, steerNext } from "./queue.js";
+import { editLastQueued, openQueue, queueActions, steerNext } from "./queue.js";
 
 const item = (id: string, extra: Partial<ComposerQueueItemView> = {}): ComposerQueueItemView => ({
   id,
@@ -64,6 +64,29 @@ describe("acting on the queue", () => {
     const fresh = testHost({}, { composerQueue: [item("a", { queuedAt: Date.now() })] });
     steerNext(fresh.app);
     expect(fresh.calls).toEqual([]);
+  });
+
+  it("keeps the list open after a key, so that escape closes it and not the run", async () => {
+    const host = testHost({}, { composerQueue: [item("a"), item("b")] });
+    openQueue(host.app);
+    host.top().render(80);
+    host.top().handleInput("\x04");
+    await settle();
+    expect(host.calls).toEqual([["clearComposerQueue", { id: "a" }]]);
+    expect(host.boxes).toHaveLength(1);
+  });
+
+  it("changes the message queued last where it stands", async () => {
+    const queue = [item("a"), item("b"), item("c", { steer: true })];
+    const host = testHost({}, { composerQueue: queue });
+    host.app.prompt = testPrompt(host.app);
+    expect(editLastQueued(host.app)).toBe(true);
+    expect(host.app.prompt.getExpandedText()).toBe("Follow-up b");
+    await host.app.draft.editing!.submit("Follow-up b, shorter");
+    expect(host.calls).toEqual([
+      ["updateComposerQueue", { id: "b", text: "Follow-up b, shorter" }]
+    ]);
+    expect(editLastQueued(testHost().app)).toBe(false);
   });
 
   it("gives the reason of a refusal in words", async () => {

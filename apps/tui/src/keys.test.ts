@@ -8,11 +8,16 @@ import type { PromptBox } from "./ui/prompt.js";
 
 const ESCAPE = "\x1b";
 
-function keyboard(typed: string, generating = false, listing = false) {
+function keyboard(
+  typed: string,
+  generating = false,
+  listing = false,
+  composerQueue: unknown[] = []
+) {
   const messages = [
     { id: "m1", order: 1, role: "user", text: "Tides", createdAt: 0, actions: ["rewind"] }
   ];
-  const host = testHost({}, { stream: { messages, scalars: { generating } } });
+  const host = testHost({}, { composerQueue, stream: { messages, scalars: { generating } } });
   let listen: (data: string) => unknown = () => {};
   (host.app.tui as unknown as { addInputListener: TUI["addInputListener"] }).addInputListener = (
     listener
@@ -29,6 +34,7 @@ function keyboard(typed: string, generating = false, listing = false) {
     addToHistory: (entry: string) => void history.push(entry),
     isShowingAutocomplete: () => listing
   } as unknown as PromptBox;
+  host.app.prompt = prompt;
   bindKeys(newSession(host.app), prompt, () => {});
   return { host, history, press: (data: string) => listen(data), text: () => text };
 }
@@ -74,5 +80,22 @@ describe("escape twice", () => {
     await settle();
     expect(running.host.boxes).toEqual([]);
     expect(running.host.calls.map(([method]) => method)).toEqual(["cancel", "cancel"]);
+  });
+});
+
+describe("arrow up", () => {
+  const queued = [{ id: "q1", text: "Then the tests", steer: false, attachmentCount: 0 }];
+
+  it("takes the queued message back into an empty prompt, before any history", () => {
+    const keys = keyboard("", true, false, queued);
+    expect(keys.press("\x1b[A")).toEqual({ consume: true });
+    expect(keys.text()).toBe("Then the tests");
+    // From here on the key is the prompt's own again.
+    expect(keys.press("\x1b[A")).toBeUndefined();
+  });
+
+  it("is the prompt's with a text typed or nothing queued", () => {
+    expect(keyboard("half", true, false, queued).press("\x1b[A")).toBeUndefined();
+    expect(keyboard("", true).press("\x1b[A")).toBeUndefined();
   });
 });

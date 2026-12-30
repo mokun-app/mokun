@@ -74,6 +74,8 @@ export interface ListOptions {
    * and an enter as it appears answers nothing.
    */
   onType?: (data: string) => void;
+  /** What escape meant before such a box appeared, and still means as it does. */
+  interrupt?: () => void;
   onCancel: () => void;
 }
 
@@ -140,7 +142,7 @@ export class ListPanel implements Component {
   handleInput(data: string): void {
     const items = this.visible();
     const current = items[this.index];
-    if (matchesKey(data, Key.escape)) return this.options.onCancel();
+    if (matchesKey(data, Key.escape)) return this.escape();
     if (matchesKey(data, Key.up)) this.move(-1);
     else if (matchesKey(data, Key.down)) this.move(1);
     else if (matchesKey(data, Key.pageUp)) this.page(-1);
@@ -165,8 +167,18 @@ export class ListPanel implements Component {
     }
   }
 
+  /** The box opened by itself a moment ago: a key pressed now was meant for what stood there before. */
+  private settling(): boolean {
+    return this.options.onType !== undefined && Date.now() - this.openedAt < SETTLE_MS;
+  }
+
+  private escape(): void {
+    if (this.settling() && this.options.interrupt) this.options.interrupt();
+    else this.options.onCancel();
+  }
+
   private take(item: ListItem | undefined): void {
-    if (this.options.onType && Date.now() - this.openedAt < SETTLE_MS) return;
+    if (this.settling()) return;
     item?.run?.();
   }
 

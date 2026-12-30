@@ -28,7 +28,7 @@ The client attaches to a runtime that is already running. A runtime that lists `
 chat is shared with the app.
 
 Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
-it back. _Deny with a reason_ denies and lets the text into the running turn. Text typed while a box
+it back. Pressed just as the box appears, it still means the run and stops it. _Deny with a reason_ denies and lets the text into the running turn. Text typed while a box
 opens by itself belongs to the input: the box steps aside and comes back once the input is empty
 again. A finished plan opens by itself in the same way; `/plan` brings it back.
 
@@ -51,7 +51,7 @@ A draft stays with its chat, ctrl+c keeps the cleared text in the prompt's histo
 twice on an empty prompt opens `/rewind`. Arrow up also reaches what was sent in the project's
 latest chats (`recallPrompts` in `src/session.ts`). `/clear`, `/resume` and `/cost` are second names of
 `/new`, `/sessions` and `/usage`. `/copy` puts the last answer in the clipboard, `/export [html or
-file]` writes the chat to a file, and leaving prints the command that opens this chat again.
+file]` writes the chat to the download folder or the named file, and leaving prints the command that opens this chat again.
 
 `!command` runs in the project folder; enter then adds its output to the message, escape drops it.
 Text typed while its box is open goes to the prompt: the box of a finished command closes, that of a
@@ -60,7 +60,10 @@ ctrl+shift+f, which many terminals cannot tell from ctrl+f.
 
 Messages sent while a run works wait above the input (`src/ui/queue.ts`), each with _Send now_,
 _Edit_ and _✕_. Enter with nothing typed sends the oldest one now: the agent reads it after its
-current step. `/queue` lists all of them.
+current step. Arrow up on an empty prompt takes the last one back to change it. `/queue` lists all of
+them and stays open while they are sent or removed.
+
+Shift+tab goes from Accept edits to Plan, Ask and only then to Full auto.
 
 A file joins a message with `/attach`, with ctrl+v from the clipboard, or by dropping it on the
 terminal; a dropped text file of the project is named in the message (`@path`) instead. An attached

@@ -45,6 +45,13 @@ export function steerNext(app: App): void {
   if (next && Date.now() - next.queuedAt >= SETTLE_MS) queueActions(app).steer(next);
 }
 
+/** Takes the message queued last back into the prompt; false when none can be changed. */
+export function editLastQueued(app: App): boolean {
+  const last = app.view().composerQueue.findLast((item) => item.id !== null && !item.steer);
+  if (last) queueActions(app).edit(last);
+  return last !== undefined;
+}
+
 /** The message just queued, as soon as the queue shows it; null when the run ended before. */
 function queuedMessage(
   app: App,
@@ -94,9 +101,9 @@ export function openQueue(app: App): void {
       run: () => actions.edit(item)
     }));
   };
+  // The list stays open: an escape right after would reach the run and stop it.
   const acts = (act: (item: ComposerQueueItemView) => void) => (_row: unknown, index: number) => {
     const item = shown[index];
-    app.closeAll();
     if (item) act(item);
   };
   app.list({

@@ -69,6 +69,7 @@ describe("escape on a waiting ask", () => {
     const host = testHost({}, { pendingPermission: permission });
     const sync = createDialogs(host.app);
     sync();
+    later();
     host.app.dismissTop();
     sync();
     await settle();
@@ -150,6 +151,27 @@ describe("a waiting permission", () => {
     const text = stripVTControlCharacters(host.top().render(80).join("\n"));
     expect(text).toContain("+ south");
     expect(host.top().options.lead).not.toContain("quay.ts");
+  });
+
+  it("lets an escape pressed as it appears stop the run, and a later one only close it", async () => {
+    const early = testHost({}, { pendingPermission: permission });
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      createDialogs(early.app)();
+      early.top().handleInput("\x1b");
+      await settle();
+      expect(early.calls).toEqual([["cancel", undefined]]);
+      const late = testHost({}, { pendingPermission: permission });
+      createDialogs(late.app)();
+      clock.mockReturnValue(now + SETTLE_MS);
+      late.top().handleInput("\x1b");
+      await settle();
+      expect(late.calls).toEqual([]);
+      expect(late.boxes).toEqual([]);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("does not open under the fingers of someone typing", () => {
