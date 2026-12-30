@@ -3,16 +3,20 @@
  *
  * A program that produced data files is kept beside them — it can be re-run
  * when the sources change, and the user can see how a table came about. A
- * long program that failed is kept as one draft, so the next call fixes the
- * failing line in the file and re-runs it (`script`) instead of re-sending
- * hundreds of lines with new mistakes. Scripts are work files: the chat file
- * catalog does not list them (`chat/chat-files.ts`); writes are checkpointed.
+ * long program that failed is kept as one draft in the chat's scratch folder,
+ * so the next call fixes the failing line in the file and re-runs it
+ * (`script`) instead of re-sending hundreds of lines with new mistakes: a call
+ * that names no output is declared read-only and leaves the project alone.
+ * Scripts are work files: the chat file catalog does not list them
+ * (`chat/chat-files.ts`); their writes are checkpointed.
  */
 
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
+import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { validateWriteTarget } from "../../workspace/guards.js";
 import {
@@ -30,6 +34,8 @@ const DRAFT_NAME = "draft.py";
 export interface ScriptIo {
   workspaceRoot: string;
   checkpointManager?: { recordBeforeWrite(filePath: string): void };
+  /** The scratch folder a failed program is kept in, below the workspace; absent: it is not kept. */
+  draftDir?: string;
 }
 
 const FILE_ARG_KEYS = ["file", "path", "filename", "source"] as const;
@@ -146,6 +152,21 @@ export async function resolveScriptArgument(
   return { code: await readFile(abs, "utf8"), script: rel, saved: false };
 }
 
+async function saveDraft(code: string, io: ScriptIo): Promise<string | null> {
+  if (!io.draftDir) return null;
+  try {
+    const dir = await openHarnessOwnedDir(io.workspaceRoot, io.draftDir);
+    await writeFileAtomicAsync(
+      path.join(dir, DRAFT_NAME),
+      code.endsWith("\n") ? code : `${code}\n`
+    );
+  } catch (error) {
+    noteSuppressedError("analysis-scripts.saveDraft", error, "best-effort");
+    return null;
+  }
+  return `${io.draftDir}/${DRAFT_NAME}`;
+}
+
 function slug(fileName: string): string {
   return unicodeSlug(path.basename(fileName, path.extname(fileName)), "analysis", 48);
 }
@@ -164,7 +185,7 @@ export async function keepInlineProgram(
     return saveScript(`${ANALYSIS_SCRIPTS_DIR}/${slug(outcome.dataFiles[0]!)}.py`, code, io);
   }
   if (!outcome.success && code.split("\n").length >= MIN_DRAFT_LINES) {
-    return saveScript(`${ANALYSIS_SCRIPTS_DIR}/${DRAFT_NAME}`, code, io);
+    return saveDraft(code, io);
   }
   return null;
 }

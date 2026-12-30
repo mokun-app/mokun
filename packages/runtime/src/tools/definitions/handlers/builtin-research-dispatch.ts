@@ -50,6 +50,7 @@ export async function dispatchAnalysisTool(
     | "debugSessions"
     | "getAttachmentDocumentPaths"
     | "getLatestAttachmentDocumentPath"
+    | "sessionId"
   >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
@@ -58,6 +59,7 @@ export async function dispatchAnalysisTool(
   return handleAnalysisTool(name, args, {
     workspaceRoot: scope.workspaceRoot,
     grants: scope.grants,
+    ...(deps.sessionId ? { sessionId: deps.sessionId } : {}),
     analysisKernels: deps.analysisKernels,
     ...deliverableCheckpointOf(deps, scope.writeContext),
     ...(deps.getAttachmentDocumentPaths

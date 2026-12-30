@@ -42,6 +42,8 @@ export function classifyAnalysisOperation(code: string): "inspect" | "compute" {
 
 export interface AnalysisToolDeps extends AnalysisKernelDeps {
   workspaceRoot: string;
+  /** The chat, whose scratch folder keeps a failed program. */
+  sessionId?: string;
   /** Inputs may come from any grant; outputs only land in write grants. */
   grants?: readonly WorkspaceGrant[];
   getLatestAttachmentDocumentPath?: () => string | null;

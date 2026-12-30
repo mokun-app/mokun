@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
@@ -52,6 +52,30 @@ describe("resolveScriptArgument through planted links", () => {
     );
     expect(result).toHaveProperty("error");
     expect(existsSync(path.join(outside, "calc.py"))).toBe(false);
+  });
+});
+
+describe("the draft of a failed program", () => {
+  const failed = { success: false, dataFiles: [] };
+  const program = "x = 1\n".repeat(12);
+
+  it("goes to the scratch folder and is not kept without one", async () => {
+    const { keepInlineProgram } = await import("./analysis-scripts.js");
+    const root = await makeTempDir("mokun-scripts-draft-");
+    expect(await keepInlineProgram(program, failed, { workspaceRoot: root })).toBeNull();
+    expect(readdirSync(root)).toEqual([]);
+    const io = { workspaceRoot: root, draftDir: ".mokun/tmp/harbor-7" };
+    expect(await keepInlineProgram(program, failed, io)).toBe(".mokun/tmp/harbor-7/draft.py");
+    expect(readdirSync(root)).toEqual([".mokun"]);
+  });
+
+  it("is not kept for a sub-agent", async () => {
+    const { scriptIo } = await import("../definitions/handlers/analysis-disclosure.js");
+    const { runAsSubAgentWorker } = await import("../shell/shell-task-owner.js");
+    const deps = { workspaceRoot: "/project", sessionId: "harbor-7" };
+    expect(scriptIo(deps).draftDir).toBe(".mokun/tmp/harbor-7");
+    const worker = { id: "sub-1", name: "Glyph" };
+    expect(runAsSubAgentWorker(worker, () => scriptIo(deps)).draftDir).toBeUndefined();
   });
 });
 

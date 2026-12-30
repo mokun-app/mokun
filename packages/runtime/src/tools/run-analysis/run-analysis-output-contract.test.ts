@@ -27,7 +27,7 @@ async function run(root: string, args: Record<string, unknown>) {
     (await handleAnalysisTool(
       "run_analysis",
       { file: "cafe.csv", ...args },
-      { workspaceRoot: root }
+      { workspaceRoot: root, sessionId: "harbor-7" }
     ))!
   ) as { success: boolean; error?: string; outputFile?: string; bytesWritten?: number };
 }
@@ -72,7 +72,7 @@ describe.skipIf(!hasPandas)("run_analysis output_file contract (bundled python)"
     expect(result.success).toBe(false);
     expect(result.error).toContain("output_file needs the table in `result`");
     expect(result.error).toContain("set no `result`");
-    expect(result.error).toContain("saved as artifacts/scripts/draft.py");
+    expect(result.error).toMatch(/saved as \.mokun\/tmp\/[^/]+\/draft\.py/);
     expect(result.error).not.toContain("failing line");
     expect(existsSync(path.join(root, "artifacts/data/summe.csv"))).toBe(false);
   });

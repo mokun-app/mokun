@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
+import { sessionScratchRel } from "../../sessions/session-scratch.js";
 import { ANALYSIS_TOOLS } from "../definitions/analysis-tools.js";
 import { MAX_ANALYSIS_INPUT_FILES } from "./analysis-inputs.js";
 import { handleAnalysisTool } from "../definitions/handlers/analysis-tool-handlers.js";
@@ -63,7 +64,10 @@ afterEach(() => {
 });
 
 async function run(args: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const output = await handleAnalysisTool("run_analysis", args, { workspaceRoot: root });
+  const output = await handleAnalysisTool("run_analysis", args, {
+    workspaceRoot: root,
+    sessionId: "harbor-7"
+  });
   return JSON.parse(output!) as Record<string, unknown>;
 }
 
@@ -372,11 +376,13 @@ describe.skipIf(!hasStagedPython)("programs as files (bundled Python)", () => {
       .join("\n");
     const failed = await run({ code: failing });
     expect(failed.success).toBe(false);
-    expect(failed.error).toContain('re-run with script: "artifacts/scripts/draft.py"');
+    const draft = `${sessionScratchRel("harbor-7")}/draft.py`;
+    expect(failed.error).toContain(`re-run with script: "${draft}"`);
+    expect(existsSync(path.join(root, "artifacts/scripts/draft.py"))).toBe(false);
     const { readFile } = await import("node:fs/promises");
-    expect(await readFile(path.join(root, "artifacts/scripts/draft.py"), "utf8")).toContain(
-      "result = undefined_name"
-    );
+    const kept = await readFile(path.join(root, draft), "utf8");
+    await writeFile(path.join(root, draft), kept.replace("undefined_name", "x11"));
+    expect(await run({ script: draft })).toMatchObject({ success: true, result: 11 });
 
     const outside = await run({ code: "result = 1", script: "../evil.py" });
     expect(outside).toMatchObject({

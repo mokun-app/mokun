@@ -9,7 +9,9 @@ import { asScalarString } from "../../../utils/unknown-record.js";
 import { loadSpecRefTable } from "../../chart/chart-source.js";
 import { checkRowSources, formatRowSourceCheck } from "../../document/row-source-check.js";
 import { attachWrittenPaths } from "../../write-result-contract.js";
-import { keepInlineProgram } from "../../run-analysis/analysis-scripts.js";
+import { sessionScratchRel } from "../../../sessions/session-scratch.js";
+import { keepInlineProgram, type ScriptIo } from "../../run-analysis/analysis-scripts.js";
+import { currentSubAgentWorker } from "../../shell/shell-task-owner.js";
 import type { AnalysisToolDeps } from "./analysis-tool-handlers.js";
 import type { GrantPathContext } from "../../sandbox-roots.js";
 
@@ -82,9 +84,13 @@ export async function withDataFileNotes(
   };
 }
 
-export function scriptIo(deps: AnalysisToolDeps) {
+export function scriptIo(deps: AnalysisToolDeps): ScriptIo {
+  // A sub-agent sends its program again: a read-only one cannot edit a draft, and several at work
+  // would share the one of the chat.
+  const drafts = deps.sessionId && !currentSubAgentWorker();
   return {
     workspaceRoot: deps.workspaceRoot,
+    ...(drafts ? { draftDir: sessionScratchRel(deps.sessionId!) } : {}),
     ...(deps.checkpointManager ? { checkpointManager: deps.checkpointManager } : {})
   };
 }
