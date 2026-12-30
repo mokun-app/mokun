@@ -41,6 +41,8 @@ final class ChangesReviewStore {
         var review: Review?
         /// The chat's newest changes, shown or not.
         var latest: Review?
+        /// The open review showed the newest changes, so it moves on with them.
+        var follows = false
         var isOpen = false
         var comments: [ChangeComment] = []
         var drafts: [ChangeLine: ChangeCommentDraft] = [:]
@@ -57,6 +59,7 @@ final class ChangesReviewStore {
 
     func open(_ review: Review, in chat: String?) {
         self[chat].review = review
+        self[chat].follows = review.turn == self[chat].latest?.turn
         self[chat].isOpen = true
     }
 
@@ -79,8 +82,7 @@ final class ChangesReviewStore {
         guard before.latest?.turn != turn || before.latest?.summary != summary else { return }
         let latest = Review(turn: turn, summary: summary, applyModel: makeModel())
         self[chat].latest = latest
-        let showedLatest = before.latest != nil && before.review?.turn == before.latest?.turn
-        if showedLatest, before.comments.isEmpty, before.drafts.isEmpty { self[chat].review = latest }
+        if before.follows, before.comments.isEmpty, before.drafts.isEmpty { self[chat].review = latest }
     }
 
     /// The shown changes are not the chat's newest.
@@ -90,7 +92,9 @@ final class ChangesReviewStore {
     }
 
     func showLatest(in chat: String?) {
-        if let latest = self[chat].latest { self[chat].review = latest }
+        guard let latest = self[chat].latest else { return }
+        self[chat].review = latest
+        self[chat].follows = true
     }
 
     // MARK: Comments

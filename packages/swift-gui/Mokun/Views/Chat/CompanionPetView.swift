@@ -9,9 +9,7 @@ import SwiftUI
 /// its own strip above it, so the transcript ends above the pet instead of
 /// running underneath. Reads the runtime mood and the Appearance toggle;
 /// collapses to zero height when off or while talk mode has the stage (it has
-/// its own speaking figure). Running sub-agents' cups stand left of
-/// the pet. Place it directly above the composer with a higher `zIndex` so the
-/// feet draw over the card border.
+/// its own speaking figure). Running sub-agents' cups stand left of the pet.
 struct CompanionPetPerch: View {
     /// Frame points below the cup's base (y 57.5 of 64 → 6pt at 56pt) — they
     /// overlap the card so the cup stands on its border.
@@ -22,7 +20,6 @@ struct CompanionPetPerch: View {
     @AppStorage(MokunDefaultsKey.companionPetEnabled) private var enabled = MokunDefaultsKey.Default.companionPetEnabled
     var talking = false
     let composer: ChatInputViewModel
-
     private var showsPet: Bool { enabled && !talking }
 
     var body: some View {
@@ -41,7 +38,7 @@ struct CompanionPetPerch: View {
         .padding(.trailing, Self.trailingInset)
         .frame(maxWidth: .infinity, alignment: .trailing)
         .animation(MokunMotion.pop, value: showsPet)
-        // In front of the composer's card, behind the list that opens above it.
+        // The feet stand on the card's border, behind the list that opens above it.
         .zIndex(composer.showsList ? 0 : 1)
     }
 }

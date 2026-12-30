@@ -3598,13 +3598,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commit créé : %@"
+            "value" : "Commit créé : %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コミットしました: %@"
+            "value" : "コミットしました：%@"
           }
         },
         "zh-Hans" : {

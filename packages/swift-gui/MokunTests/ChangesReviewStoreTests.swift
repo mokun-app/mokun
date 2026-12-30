@@ -117,6 +117,9 @@ final class ChangesReviewStoreTests: XCTestCase {
         note("run-2", in: store)
         XCTAssertEqual(store.review(for: "a")?.turn, "run-1")
         XCTAssertTrue(store.showsEarlier(in: "a"))
+        _ = store.takeComments(in: "a")
+        note("run-3", in: store)
+        XCTAssertEqual(store.review(for: "a")?.turn, "run-3")
     }
 
     func testUndoneFilesShowInEveryViewOfTheRun() {

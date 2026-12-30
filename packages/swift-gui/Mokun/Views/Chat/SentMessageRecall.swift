@@ -42,7 +42,7 @@ struct SentMessageRecall {
     /// Newest first; a message sent twice in a row counts once.
     static func sent(in messages: [StoreMessage]) -> [Sent] {
         var sent: [Sent] = []
-        for message in messages.reversed() where message.role == .user && message.audience != .control {
+        for message in messages.reversed() where message.role == .user && message.audience != .control && message.fromSession == nil {
             let text = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty, text != sent.last?.text else { continue }
             sent.append(Sent(id: message.id, text: text, isPreview: message.textDeferred == true))
