@@ -13,6 +13,7 @@ import { Keycap } from "../../ui/primitives/Keycap.js";
 import { IconTile } from "../../ui/primitives/ToolbarButton.js";
 import {
   controlSizes,
+  fontStacks,
   iconSizes,
   opacity,
   paletteFor,
@@ -195,7 +196,11 @@ export function SearchRow(props: SearchRowProps): JSX.Element {
           style={{
             ...sizeStyle(quietRow ? "bodySmall" : "body", quietRow ? undefined : "medium"),
             color: quietRow ? palette.inkSecondary : palette.ink,
-            ...ELLIPSIS
+            ...ELLIPSIS,
+            // A line of code keeps its own face and spacing.
+            ...(row.group === "lines"
+              ? { ...sizeStyle("monoCaption"), fontFamily: fontStacks.mono, whiteSpace: "pre" }
+              : {})
           }}
         >
           <Highlighted mode={mode} text={rowTitle(row)} ranges={rowTitleRanges(row)} />

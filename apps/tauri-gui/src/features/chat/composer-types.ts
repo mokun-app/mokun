@@ -4,6 +4,7 @@
  */
 
 import type { ReactNode } from "react";
+import type { RecallSource } from "./use-message-recall.js";
 import type { ComposerProjectTagProps } from "./ComposerProjectTag.js";
 import type { AttachmentDraft } from "../../application/attachment-store.js";
 import type {
@@ -52,6 +53,8 @@ export type McpServerEntry = { name: string; enabled: boolean };
 export type ComposerCapabilities = Pick<ClientCapabilities, "dictation">;
 
 export interface ComposerProps {
+  /** The open chat's transcript: ArrowUp in the empty field brings sent messages back. */
+  recall?: RecallSource | undefined;
   mode: ThemeMode;
   /** Pending permission / ask-user bodies; the dock hosts them above the card. */
   prompts?: ComposerPrompts;

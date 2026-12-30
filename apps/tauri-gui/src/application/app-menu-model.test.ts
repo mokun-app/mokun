@@ -86,7 +86,7 @@ describe("app menu model (Swift MokunMenuCommands)", () => {
       "Search…",
       "Focus composer",
       "Find in thread",
-      "Find in chats",
+      "Find in chats or files",
       "Stop generation"
     ]);
   });

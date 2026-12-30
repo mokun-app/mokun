@@ -38,6 +38,7 @@ import type { ComposerQueueActions } from "../../application/composer-queue.js";
 import { type ApprovalMode, type ApprovalModeResult } from "../../domain/approval-mode.js";
 import type { ComposerCommandView } from "../../domain/composer-commands.js";
 import { useTranscriptFind } from "./use-transcript-find.js";
+import { attachmentCounts, recallSource } from "./chat-view-composer.js";
 import { GenerationTelemetryBar } from "./GenerationTelemetryBar.js";
 import { useLiveRail } from "./use-live-rail.js";
 import { DropFilesOverlay } from "./DropFilesOverlay.js";
@@ -301,8 +302,6 @@ export function ChatView({
     onReject: attachmentActions.reject,
     onGrants: attachmentActions.native?.attachGrants
   });
-  const attachmentsPending = attachments.some((draft) => draft.status === "uploading");
-  const attachmentsReady = attachments.filter((draft) => draft.status === "ready").length;
   const find = useTranscriptFind({
     messages: view.stream.messages,
     sessionId: view.focusedSessionId,
@@ -437,8 +436,8 @@ export function ChatView({
           {...(onSelectModel ? { onSelectModel } : {})}
           onAttach={openAttachPicker}
           onPasteFiles={attachmentActions.attachFiles}
-          attachmentsPending={attachmentsPending}
-          attachmentsReady={attachmentsReady}
+          {...attachmentCounts(attachments)}
+          recall={recallSource(view, actions)}
           onSend={sends.around(firstSend.around(edit.wrapSend(onSend)))}
           editing={edit.editing}
           onCancel={onCancel}

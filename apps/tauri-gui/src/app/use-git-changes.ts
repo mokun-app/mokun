@@ -15,6 +15,7 @@ import {
 } from "react";
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import { readGitStrip } from "../domain/git-strip.js";
 import {
   gitChangesListed,
   gitChangesParams,
@@ -30,6 +31,24 @@ export interface GitChanges {
   loadGitChanges: (options?: { silent?: boolean }) => Promise<void>;
   discardFile: (path: string, isUntracked: boolean) => Promise<void>;
   discardHunk: (path: string, patchBody: string) => Promise<void>;
+}
+
+/** The strip's counts move with a commit: the list re-reads then, not at the next poll. */
+function useStripReload(
+  view: ShellChatView,
+  shown: boolean,
+  load: GitChanges["loadGitChanges"]
+): void {
+  const strip = readGitStrip(view.stream.scalars.gitStrip);
+  const counts = strip
+    ? `${strip.changedFiles} ${strip.additions} ${strip.deletions} ${strip.ahead}`
+    : "";
+  const seen = useRef(counts);
+  useEffect(() => {
+    if (seen.current === counts) return;
+    seen.current = counts;
+    if (shown) void load({ silent: true });
+  }, [counts, shown, load]);
 }
 
 export function useGitChanges(
@@ -83,6 +102,8 @@ export function useGitChanges(
     loadGitChanges().catch(() => {});
     return pollWhileVisible(() => void loadGitChanges({ silent: true }), 4_000);
   }, [gitPanelShown, ready, loadGitChanges]);
+
+  useStripReload(view, gitPanelShown && ready, loadGitChanges);
 
   const discardFile = useCallback(
     async (path: string, isUntracked: boolean): Promise<void> => {

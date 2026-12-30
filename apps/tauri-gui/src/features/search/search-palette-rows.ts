@@ -9,6 +9,7 @@
 
 import { artifactKindIcon, artifactKindOf, artifactKindTint } from "../../domain/artifact-kind.js";
 import type { AgentView } from "../../domain/agents.js";
+import type { WorkspaceTextMatches } from "../../domain/workspace-text-search.js";
 import { titleEchoLength } from "../../domain/plain-preview.js";
 import { formatLocale } from "../../domain/ui-locale.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -25,7 +26,7 @@ import type {
 
 /** The runtime's groups; the rest are the client's own. */
 export type SearchGroup =
-  "commands" | "chats" | "projects" | "artifacts" | "automations" | "settings" | "ask";
+  "commands" | "chats" | "projects" | "artifacts" | "automations" | "settings" | "ask" | "lines";
 
 type RuntimeGroup = "chats" | "projects" | "artifacts";
 
@@ -35,6 +36,15 @@ export type PaletteRow =
   | { key: string; group: "automations"; agent: AgentView }
   | { key: string; group: "settings"; setting: SettingRef }
   | { key: string; group: "ask"; query: string }
+  /** A line of a project file holding the query. */
+  | {
+      key: string;
+      group: "lines";
+      path: string;
+      line: number;
+      text: string;
+      ranges: HighlightRange[];
+    }
   /** "Show all N chats": switches to that kind's tab. */
   | { key: string; group: "more"; target: RuntimeGroup; total: number; atLeast: boolean };
 
@@ -108,6 +118,31 @@ export function paletteRows(input: LayoutInput): PaletteRow[] {
   ];
 }
 
+/** Neighbouring matched characters as one span. */
+function spans(positions: readonly number[]): HighlightRange[] {
+  const ranges: Array<[number, number]> = [];
+  for (const at of positions) {
+    const last = ranges[ranges.length - 1];
+    if (last && last[1] === at) last[1] = at + 1;
+    else ranges.push([at, at + 1]);
+  }
+  return ranges;
+}
+
+/** The "In files" tab: one row per matching line, in the runtime's order. */
+export function lineRows(found: WorkspaceTextMatches): PaletteRow[] {
+  return found.files.flatMap(({ path, matches }) =>
+    matches.map(({ line, text, positions }) => ({
+      key: `line:${path}:${line}`,
+      group: "lines" as const,
+      path,
+      line,
+      text,
+      ranges: spans(positions)
+    }))
+  );
+}
+
 /** The group a row sits under: a "Show all" row closes the group it belongs to. */
 export function rowGroup(row: PaletteRow): SearchGroup {
   return row.group === "more" ? row.target : row.group;
@@ -136,6 +171,7 @@ export function groupTitle(group: SearchGroup, emptyQuery: boolean): string | nu
     case "settings":
       return uiText("nav.search.groups.settings");
     case "ask":
+    case "lines":
       return null;
   }
 }
@@ -171,6 +207,10 @@ export function rowGlyph(row: PaletteRow): RowGlyph | null {
       return { glyph: "sparkle", tint: "accent", tile: false };
     case "more":
       return null;
+    case "lines": {
+      const kind = artifactKindOf(row.path);
+      return { glyph: artifactKindIcon(kind), tint: artifactKindTint(kind), tile: true };
+    }
     case "chats":
       return { glyph: "chat-circle", tint: "accent", tile: false };
     case "projects":
@@ -212,13 +252,15 @@ export function rowTitle(row: PaletteRow): string {
       return uiText("nav.search.ask", { query: row.query });
     case "more":
       return moreLabel(row);
+    case "lines":
+      return row.text;
     default:
       return row.hit.title;
   }
 }
 
 export function rowTitleRanges(row: PaletteRow): readonly HighlightRange[] | undefined {
-  return rowHit(row)?.titleRanges;
+  return row.group === "lines" ? row.ranges : rowHit(row)?.titleRanges;
 }
 
 const MORE_ALL_KEY = {
@@ -299,6 +341,7 @@ function hitDetail(hit: SearchHit, scope: SearchScope): RowDetail {
 /** Never the date or the scope: the time label and the scope control say those. */
 export function rowDetail(row: PaletteRow, scope: SearchScope): RowDetail | null {
   const hit = rowHit(row);
+  if (row.group === "lines") return { text: `${row.path}:${row.line}` };
   const detail: RowDetail =
     row.group === "automations"
       ? row.agent.description

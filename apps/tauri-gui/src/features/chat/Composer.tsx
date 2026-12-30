@@ -241,6 +241,7 @@ export function Composer(props: ComposerProps): JSX.Element {
     onSend: planDock.send,
     onSearchFiles: props.onSearchFiles,
     inputRef,
+    recall: props.prompts?.permission || props.prompts?.userInput ? undefined : props.recall,
     editing: props.editing
   });
   const dictation = useDictationComposer({
@@ -270,7 +271,6 @@ export function Composer(props: ComposerProps): JSX.Element {
   const pickFolder = useSingleFlight(props.onPickWorkingFolder);
 
   const placeholder = fieldPlaceholder(props, comments, profile.placeholder ?? field.placeholder);
-
   return (
     <div data-composer-stage style={{ padding: "8px 24px 12px" }}>
       <div className="cx-composer" style={windowAxisColumnStyle(typeScale.composerMaxWidth)}>

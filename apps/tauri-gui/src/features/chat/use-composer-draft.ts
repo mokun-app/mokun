@@ -37,6 +37,7 @@ import { pickWhimsicalPlaceholder } from "./composer-placeholders.js";
 import type { ProviderRemedy } from "../../domain/failure-notice.js";
 import type { ComposerSendResult } from "./composer-types.js";
 import { useFileMention, type FileMentionSearch } from "./use-file-mention.js";
+import { useMessageRecall, type RecallSource } from "./use-message-recall.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 export interface ComposerDraftInput {
@@ -66,6 +67,8 @@ export interface ComposerDraftInput {
   /** A refused send names its fix: open it, keep the draft, show no error. */
   onRemedy?: ((remedy: ProviderRemedy) => void) | undefined;
   inputRef: RefObject<HTMLTextAreaElement | null>;
+  /** The messages the arrows bring back; absent while the arrows have other work. */
+  recall?: RecallSource | undefined;
   /** While a sent message is rewritten: Esc (with no palette open) cancels it. */
   editing?: { messageId: string; onCancel: () => void } | null | undefined;
 }
@@ -119,6 +122,26 @@ function useSlashPalette(
     dismiss: () => setDismissed(true),
     move: (step: number) => setActiveIndex((value) => (value + step + items.length) % items.length)
   };
+}
+
+/** The open palette's keys; true when the key was taken. */
+function slashKey(
+  event: KeyboardEvent<HTMLTextAreaElement>,
+  slash: ReturnType<typeof useSlashPalette>,
+  select: (command: ComposerCommandView) => void
+): boolean {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    slash.move(event.key === "ArrowDown" ? 1 : -1);
+  } else if (event.key === "Enter" || event.key === "Tab") {
+    const command = slash.items[slash.active];
+    if (command) select(command);
+  } else if (event.key === "Escape") {
+    slash.dismiss();
+  } else {
+    return false;
+  }
+  event.preventDefault();
+  return true;
 }
 
 /**
@@ -260,28 +283,18 @@ export function useComposerDraft(input: ComposerDraftInput) {
   // The key handler outlives renders; it must call the latest send.
   const sendRef = useRef(sender.send);
   sendRef.current = sender.send;
+  const recallKey = useMessageRecall({
+    source: editingId === null ? input.recall : undefined,
+    sessionId: input.sessionId,
+    draft,
+    setDraft: update,
+    inputRef
+  });
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
     if (event.nativeEvent.isComposing) return;
     if (mention.onKeyDown(event)) return;
-    if (slash.open) {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        slash.move(event.key === "ArrowDown" ? 1 : -1);
-        return;
-      }
-      if (event.key === "Enter" || event.key === "Tab") {
-        event.preventDefault();
-        const command = slash.items[slash.active];
-        if (command) selectCommand(command);
-        return;
-      }
-      if (event.key === "Escape") {
-        event.preventDefault();
-        slash.dismiss();
-        return;
-      }
-    }
+    if (slash.open && slashKey(event, slash, selectCommand)) return;
     if (event.key === "Escape" && input.editing) {
       event.preventDefault();
       input.editing.onCancel();
@@ -290,7 +303,9 @@ export function useComposerDraft(input: ComposerDraftInput) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       void sendRef.current();
+      return;
     }
+    if (!slash.open) recallKey(event);
   };
 
   /** The "+" menu's typing triggers: `/` opens the palette (empty draft), `#` a file reference. */

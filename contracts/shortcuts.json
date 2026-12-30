@@ -158,8 +158,8 @@
     },
     {
       "id": "findInChats",
-      "title": "Find in chats",
-      "menuTitle": "Find in chats",
+      "title": "Find in chats or files",
+      "menuTitle": "Find in chats or files",
       "key": "mod+shift+f",
       "menu": "chat",
       "order": 4

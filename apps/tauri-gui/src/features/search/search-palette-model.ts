@@ -183,8 +183,8 @@ export function readSearchResult(result: unknown): SearchResult | null {
 /** Which chats the runtime searches: everything, the served workspace's chats, or the archive. */
 export type SearchScope = "all" | "workspace" | "archived";
 
-/** The kind tabs: every group, or one. */
-export type SearchKind = "all" | SearchHit["kind"];
+/** The kind tabs: every group, one, or the matching lines inside the project's files. */
+export type SearchKind = "all" | SearchHit["kind"] | "lines";
 
 export interface SearchRequest {
   query: string;

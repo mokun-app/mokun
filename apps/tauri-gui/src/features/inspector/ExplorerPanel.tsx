@@ -164,7 +164,14 @@ function ExplorerFilterBar({
         }}
       />
       {find.setScope ? (
-        <ExplorerSearchScopePicker mode={mode} scope={find.scope} onChange={find.setScope} />
+        <ExplorerSearchScopePicker
+          mode={mode}
+          scope={find.scope}
+          onChange={(scope) => {
+            find.setScope?.(scope);
+            document.getElementById(id)?.focus();
+          }}
+        />
       ) : null}
     </>
   );

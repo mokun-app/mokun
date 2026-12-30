@@ -269,7 +269,7 @@ function AssistantFilesChanged({
       mode={mode}
       summary={filesChanged}
       checkpointRunId={scope.precedingUser?.checkpointRunId || null}
-      onReview={(review) => actions?.onReviewChanges?.(review)}
+      onReview={(review) => actions?.onReviewChanges?.({ ...review, answerId: message.id })}
       {...(hydrationSources && hydrationSources.length > 0 ? { hydrationSources } : {})}
     />
   );

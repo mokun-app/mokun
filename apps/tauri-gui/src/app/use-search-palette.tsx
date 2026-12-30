@@ -17,14 +17,12 @@ import type { AppShellState } from "../application/app-shell-store.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { AgentView } from "../domain/agents.js";
-import type { ArchiveUndo } from "../features/sessions/ArchiveUndoLine.js";
 import { SearchPalette } from "../features/search/SearchPalette.js";
 import { matchingAutomations, matchingSettings } from "../features/search/search-palette-extras.js";
 import {
   availableScopes,
   matchingCommands,
   type PaletteCommandId,
-  type SearchHit,
   type SearchKind,
   type SearchResult,
   type SearchScope
@@ -43,6 +41,8 @@ import type { SettingsCategoryId } from "../features/settings/settings-categorie
 import { showToast } from "../application/toast-store.js";
 import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { usePaletteAutomations, usePaletteSearch } from "./use-palette-search.js";
+import { usePaletteArchive } from "./use-palette-archive.js";
+import { usePaletteLines } from "./use-palette-lines.js";
 import { shellNewProjectSet } from "../application/shell-project-dialogs.js";
 import { requestOnboarding } from "../application/onboarding-store.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
@@ -70,7 +70,7 @@ export interface SearchPaletteInput {
   /** The Canvas beside the displayed chat, and the workspace editor for a project file. */
   workbench: {
     openCanvasArtifact: (path: string) => void;
-    workspaceFiles: { openEditorFile: (path: string) => void };
+    workspaceFiles: { openEditorFile: (path: string, reveal?: { line: number }) => void };
   };
   destinations: ChatDestinationCommands;
   /** Switches to the Chat tab (Code / Design only) and opens the Archive page. */
@@ -91,9 +91,16 @@ export interface SearchPaletteInput {
 export interface SearchPaletteSurface {
   /** Opens on `scope`; an open palette switches to it instead of closing. */
   open: (scope?: SearchScope) => void;
+  /** Find in chats; with a code workspace in front, find in its files. */
+  openFind: () => void;
   /** ⌘K: opens everywhere, or closes the open palette. */
   toggle: () => void;
   node: ReactNode;
+}
+
+/** The "In files" tab searches the workspace of the Code tab. */
+function searchesFiles({ shell, view }: SearchPaletteInput): boolean {
+  return shell.surface === "code" && !shell.designTab && Boolean(view.stream?.workspaceRoot);
 }
 
 /** What choosing a palette command does — the sidebar's own actions. */
@@ -197,9 +204,11 @@ function usePaletteRows(input: RowsInput): PaletteRow[] {
   }, [result, query, scope, kind, automations, incognitoOffered, settingsCategories]);
 }
 
-/** Choosing an automation, a setting or "Ask Mokun" (the client's own groups). */
+/** Choosing a matching line, an automation, a setting or "Ask Mokun" (the client's own groups). */
 export function chooseOwnRow(row: PaletteRow, current: SearchPaletteInput): void {
-  if (row.group === "automations") {
+  if (row.group === "lines") {
+    current.workbench.workspaceFiles.openEditorFile(row.path, { line: row.line });
+  } else if (row.group === "automations") {
     // A page of the Chat and the Code tab; only the Design tab switches.
     if (current.shell.surface !== "code") current.toChatTab();
     current.destinations.openAgentEditor(row.agent.name);
@@ -227,7 +236,6 @@ export function useSearchPalette(input: SearchPaletteInput): SearchPaletteSurfac
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [kind, setKind] = useState<SearchKind>("all");
-  const [undo, setUndo] = useState<ArchiveUndo | null>(null);
   const openRef = useRef(false);
   openRef.current = isOpen;
   const latest = useRef(input);
@@ -235,17 +243,21 @@ export function useSearchPalette(input: SearchPaletteInput): SearchPaletteSurfac
   const ready = view.connection === "ready";
   const hasWorkspace = input.workspaceLabel !== null;
   const [inventory, setInventory] = useState<SearchInventory | null>(null);
+  const linesOffered = searchesFiles(input);
   const offers = useMemo(
-    () => paletteOffers(availableScopes(hasWorkspace), inventory, scope, kind),
-    [hasWorkspace, inventory, scope, kind]
+    () => paletteOffers(availableScopes(hasWorkspace), inventory, scope, kind, linesOffered),
+    [hasWorkspace, inventory, scope, kind, linesOffered]
   );
   const { scopes, kinds, shownScope, shownKind } = offers;
+  const inFiles = shownKind === "lines";
   const search = usePaletteSearch(chatStore, isOpen && ready, {
     query,
     scope: shownScope,
-    kind: shownKind
+    kind: inFiles ? "all" : shownKind
   });
+  const lines = usePaletteLines(chatStore, isOpen && ready && inFiles, query);
   const { refresh, reset, stop } = search;
+  const { undo, restore, archive, undoArchive, expireUndo } = usePaletteArchive(latest, refresh);
   useEffect(() => setInventory(search.inventory), [search.inventory]);
   const automations = usePaletteAutomations(
     chatStore,
@@ -254,16 +266,21 @@ export function useSearchPalette(input: SearchPaletteInput): SearchPaletteSurfac
   );
 
   const open = useCallback(
-    (next: SearchScope = "all") => {
+    (next: SearchScope = "all", tab?: SearchKind) => {
       setScope(next);
+      if (tab) setKind(tab);
       if (openRef.current) return;
       reset();
       setQuery("");
-      setKind("all");
-      setUndo(null);
+      setKind(tab ?? "all");
+      expireUndo();
       setOpen(true);
     },
-    [reset]
+    [reset, expireUndo]
+  );
+  const openFind = useCallback(
+    () => (searchesFiles(latest.current) ? open("all", "lines") : open("workspace")),
+    [open]
   );
   const close = useCallback(() => {
     stop();
@@ -309,45 +326,17 @@ export function useSearchPalette(input: SearchPaletteInput): SearchPaletteSurfac
     [close]
   );
 
-  // Archive / Restore change the listing the runtime snapshotted: ask again.
-  const setArchived = useCallback(
-    (id: string, archived: boolean, then: () => void): void => {
-      void latest.current.commands.setSessionArchived(id, archived).then((ok) => {
-        if (!ok) return;
-        then();
-        refresh();
-      });
-    },
-    [refresh]
-  );
-  const restore = useCallback(
-    (hit: SearchHit): void => setArchived(hit.sessionId ?? hit.id, false, () => {}),
-    [setArchived]
-  );
-  const archive = useCallback(
-    (hit: SearchHit): void => {
-      const id = hit.sessionId ?? hit.id;
-      setArchived(id, true, () => setUndo({ id, title: hit.title }));
-    },
-    [setArchived]
-  );
-  const undoArchive = useCallback((): void => {
-    if (!undo) return;
-    setArchived(undo.id, false, () => setUndo(null));
-  }, [undo, setArchived]);
-  const expireUndo = useCallback(() => setUndo(null), []);
-
   const node = isOpen ? (
     <SearchPalette
       mode={input.theme}
       query={query}
       onQueryChange={setQuery}
-      rows={rows}
-      searching={search.searching}
-      error={ready ? search.error : uiText("nav.search.notConnected")}
-      scopes={scopes}
+      rows={inFiles ? lines.rows : rows}
+      searching={inFiles ? lines.searching : search.searching}
+      error={ready ? (inFiles ? lines.error : search.error) : uiText("nav.search.notConnected")}
+      scopes={inFiles ? [] : scopes}
       kinds={kinds}
-      scope={shownScope}
+      scope={inFiles ? "all" : shownScope}
       workspaceLabel={input.workspaceLabel}
       onScopeChange={setScope}
       kind={shownKind}
@@ -357,7 +346,7 @@ export function useSearchPalette(input: SearchPaletteInput): SearchPaletteSurfac
       onRestore={restore}
       onArchive={archive}
       onRun={run}
-      onRetry={refresh}
+      onRetry={inFiles ? lines.refresh : refresh}
       undo={undo}
       onUndo={undoArchive}
       onUndoExpire={expireUndo}
@@ -366,5 +355,5 @@ export function useSearchPalette(input: SearchPaletteInput): SearchPaletteSurfac
     />
   ) : null;
   const toggle = useCallback(() => (isOpen ? close() : open()), [isOpen, close, open]);
-  return { open, toggle, node };
+  return { open, openFind, toggle, node };
 }

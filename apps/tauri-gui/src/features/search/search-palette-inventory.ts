@@ -70,7 +70,8 @@ export function paletteOffers(
   baseScopes: readonly SearchScope[],
   inventory: SearchInventory | null,
   scope: SearchScope,
-  kind: SearchKind
+  kind: SearchKind,
+  linesOffered = false
 ): {
   scopes: SearchScope[];
   kinds: readonly SearchKind[];
@@ -78,7 +79,11 @@ export function paletteOffers(
   shownKind: SearchKind;
 } {
   const scopes = offeredScopes(baseScopes, inventory);
-  const kinds = offeredKinds(inventory);
+  const listed = offeredKinds(inventory);
+  // The "In files" tab needs "All" beside it, even where the listing alone would have no tabs.
+  const kinds: readonly SearchKind[] = linesOffered
+    ? [...(listed.length > 0 ? listed : ["all" as const, ...(inventory?.kinds ?? [])]), "lines"]
+    : listed;
   const shownScope = shownScopeOf(scope, scopes);
   return {
     scopes,

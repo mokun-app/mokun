@@ -383,4 +383,12 @@ describe("search in file contents", () => {
     type("bzz");
     expect(await screen.findByText("the folder is gone")).toBeDefined();
   });
+
+  it("puts the keyboard into the filter field when the search scope is chosen", () => {
+    renderExplorer({ searchText: async () => ({ files: [], matchCount: 0, truncated: false }) });
+    for (const name of ["File contents", "File names"]) {
+      fireEvent.click(screen.getByRole("radio", { name }));
+      expect(document.activeElement?.id).toBe("explorer-filter");
+    }
+  });
 });

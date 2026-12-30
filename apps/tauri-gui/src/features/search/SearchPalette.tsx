@@ -132,6 +132,11 @@ function handleFieldKey(
   }
 }
 
+function fieldPlaceholder(kind: SearchKind, scope: SearchScope): string {
+  if (kind === "lines") return uiText("textSearch.prompt");
+  return uiText(scope === "archived" ? "nav.search.placeholderArchive" : "nav.search.placeholder");
+}
+
 export function SearchPalette(props: SearchPaletteProps): JSX.Element {
   const { mode, query, rows, searching, error, scope, scopes, platform } = props;
   const listId = useId();
@@ -182,9 +187,7 @@ export function SearchPalette(props: SearchPaletteProps): JSX.Element {
           aria-label={uiText("nav.search.label")}
           aria-controls={listId}
           aria-activedescendant={current ? rowId(selected) : undefined}
-          placeholder={uiText(
-            scope === "archived" ? "nav.search.placeholderArchive" : "nav.search.placeholder"
-          )}
+          placeholder={fieldPlaceholder(props.kind, scope)}
           value={query}
           onChange={(event) => props.onQueryChange(event.target.value)}
           onKeyDown={(event) => handleFieldKey(event, props, selected, setSelected)}
@@ -213,6 +216,7 @@ export function SearchPalette(props: SearchPaletteProps): JSX.Element {
           rows={rows}
           query={trimmed}
           scope={scope}
+          inFiles={props.kind === "lines"}
           workspaceLabel={props.workspaceLabel}
           platform={platform}
           error={error}

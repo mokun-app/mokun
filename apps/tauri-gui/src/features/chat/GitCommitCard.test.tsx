@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { currentToast } from "../../application/toast-store.js";
 import { GitCommitCard } from "./GitCommitCard.js";
 import type { GitCommitFile, GitCommitPort } from "./use-git-commit.js";
 
@@ -36,6 +37,7 @@ describe("GitCommitCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Commit 1 file" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(port.commit).toHaveBeenCalledWith(["src/color.ts"], "Blend colours");
+    expect(currentToast()).toMatchObject({ text: "Committed: Blend colours", isError: false });
   });
 
   it("keeps what the user types while the message is being written", async () => {

@@ -18,7 +18,8 @@ const KIND_LABEL: Readonly<Record<SearchKind, string>> = {
   all: uiText("nav.search.kindAll"),
   chat: uiText("nav.search.kindChats"),
   project: uiText("nav.search.kindProjects"),
-  artifact: uiText("nav.search.kindFiles")
+  artifact: uiText("nav.search.kindFiles"),
+  lines: uiText("nav.search.kindInFiles")
 };
 
 const SCOPE_GLYPH: Readonly<Record<SearchScope, string>> = {
@@ -62,7 +63,7 @@ function KindTabs(
       style={{ display: "flex", gap: 2, flexShrink: 0 }}
     >
       {props.kinds.map((kind) => {
-        const count = kind === "all" ? undefined : counts[kind];
+        const count = kind === "all" || kind === "lines" ? undefined : counts[kind];
         const selected = kind === props.kind;
         const empty = count?.count === 0;
         return (

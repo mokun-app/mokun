@@ -282,6 +282,7 @@ function companionSplitNode(
         <ChangesCard
           mode={shell.theme}
           chat={view.focusedSessionId}
+          messages={view.stream.sessionId === view.focusedSessionId ? view.stream.messages : []}
           workspaceRoot={view.stream.workspaceRoot}
           commands={commands}
           openEditorFile={workbench.workspaceFiles.openEditorFile}

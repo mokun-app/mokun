@@ -77,7 +77,7 @@ export interface WorkspaceFileIO {
   ): Promise<WorkspaceWriteOutcome>;
   searchFiles(query: string, limit?: number): Promise<WorkspaceSearchHit[]>;
   /** The lines of the files that hold `query`. */
-  searchText(query: string): Promise<WorkspaceTextMatches>;
+  searchText(query: string, limit?: number): Promise<WorkspaceTextMatches>;
   fileOperation(
     op: WorkspaceFileOp,
     path: string,
@@ -250,8 +250,8 @@ export function createWorkspaceFileIO(
       return result.results.flatMap(readSearchHit);
     },
 
-    async searchText(query) {
-      const outcome = await store.executeRaw("searchWorkspaceText", { query, ...rootParam });
+    async searchText(query, limit) {
+      const outcome = await store.executeRaw("searchWorkspaceText", { query, limit, ...rootParam });
       const result = outcome.kind === "ok" ? outcome.result : null;
       if (!isRecord(result) || result.success !== true) {
         throw new Error(failure(outcome, result, uiText("app.errors.search")));

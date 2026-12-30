@@ -1,6 +1,7 @@
 /** A commit the user looks over before it happens: its files, and its message written by Mokun first (Swift `GitCommitModel`). */
 
 import { useEffect, useRef, useState } from "react";
+import { showToast } from "../../application/toast-store.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 /** One file a commit can hold (runtime `ipc/workspace-git-commit.ts`). */
@@ -48,6 +49,11 @@ function toggled(paths: ReadonlySet<string>, path: string): ReadonlySet<string> 
 function refusalText({ reason, identityMissing }: { reason: string; identityMissing?: boolean }) {
   if (identityMissing) return uiText("changesReview.identityMissing");
   return reason || uiText("changesReview.commitFailed");
+}
+
+function sayCommitted(message: string): void {
+  const subject = message.trim().split("\n", 1)[0]?.trim() ?? "";
+  showToast(uiText("changesReview.committed", { subject }), { isError: false });
 }
 
 export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
@@ -107,6 +113,8 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     const outcome = await port
       .commit(chosen, message)
       .catch(() => ({ ok: false as const, reason: "", identityMissing: false }));
+    // Said even when the card is gone by now: the commit was made.
+    if (outcome.ok) sayCommitted(message);
     if (closed.current) return;
     setBusy(null);
     if (outcome.ok) onCommitted();

@@ -40,12 +40,15 @@ import {
   type ChangesReviewActions,
   type ChangesReviewModel
 } from "./use-changes-review.js";
+import { EarlierNotice } from "./ChangesEarlierNotice.js";
 
 interface PanelProps {
   mode: ThemeMode;
   chat: string | null;
   review: ChangesReview;
   actions: ChangesReviewActions;
+  /** Present when a newer answer has changed files since the one shown. */
+  onShowLatest?: (() => void) | undefined;
   onClose: () => void;
 }
 
@@ -54,6 +57,7 @@ export function ChangesReviewPanel({
   chat,
   review,
   actions,
+  onShowLatest,
   onClose
 }: PanelProps): JSX.Element {
   const { files, focus } = review;
@@ -85,6 +89,7 @@ export function ChangesReviewPanel({
         onToggleAll={() => setExpanded(toggleAllExpanded(livePaths, expanded))}
         onClose={onClose}
       />
+      {onShowLatest ? <EarlierNotice mode={mode} onShowLatest={onShowLatest} /> : null}
       <Divider mode={mode} />
       {failure ? (
         <div style={{ padding: "12px 12px 0" }}>

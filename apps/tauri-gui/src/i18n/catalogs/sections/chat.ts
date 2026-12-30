@@ -425,7 +425,7 @@ const en = {
   },
   find: {
     noMatches: "No matches",
-    position: "{{index}} of {{total}}",
+    position: "Message {{index}} of {{total}}",
     label: "Find in thread",
     previous: "Previous match",
     next: "Next match",
@@ -1034,7 +1034,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     find: {
       noMatches: "Keine Treffer",
-      position: "{{index}} von {{total}}",
+      position: "Nachricht {{index}} von {{total}}",
       label: "Im Verlauf suchen",
       previous: "Vorheriger Treffer",
       next: "Nächster Treffer",
@@ -1644,7 +1644,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     find: {
       noMatches: "Sin coincidencias",
-      position: "{{index}} de {{total}}",
+      position: "Mensaje {{index}} de {{total}}",
       label: "Buscar en la conversación",
       previous: "Coincidencia anterior",
       next: "Coincidencia siguiente",
@@ -2263,7 +2263,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     find: {
       noMatches: "Aucun résultat",
-      position: "{{index}} sur {{total}}",
+      position: "Message {{index}} sur {{total}}",
       label: "Rechercher dans la conversation",
       previous: "Résultat précédent",
       next: "Résultat suivant",
@@ -2866,7 +2866,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     find: {
       noMatches: "无匹配项",
-      position: "{{index}}/{{total}}",
+      position: "第 {{index}} 条消息，共 {{total}} 条",
       label: "在对话中查找",
       previous: "上一个匹配项",
       next: "下一个匹配项",
@@ -3457,7 +3457,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     find: {
       noMatches: "一致なし",
-      position: "{{index}}/{{total}}",
+      position: "メッセージ {{index}} / {{total}}",
       label: "会話内を検索",
       previous: "前の一致",
       next: "次の一致",

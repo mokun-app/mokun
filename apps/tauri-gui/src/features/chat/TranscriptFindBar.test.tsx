@@ -21,7 +21,7 @@ describe("TranscriptFindBar", () => {
   it("shows position, routes key input, and navigates", () => {
     const p = props();
     render(<TranscriptFindBar {...p} />);
-    expect(screen.getByText("2 of 3")).toBeDefined();
+    expect(screen.getByText("Message 2 of 3")).toBeDefined();
     fireEvent.change(screen.getByLabelText("Find in thread"), { target: { value: "dep" } });
     expect(p.onQueryChange).toHaveBeenCalledWith("dep");
     fireEvent.keyDown(screen.getByLabelText("Find in thread"), { key: "Enter" });

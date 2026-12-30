@@ -36,7 +36,10 @@ const en = {
   identityMissing:
     "Git does not know who you are yet. Set user.name and user.email in git, then commit again.",
   added: "New",
-  deleted: "Deleted"
+  deleted: "Deleted",
+  fromEarlier: "From an earlier answer",
+  showLatest: "Show the latest",
+  committed: "Committed: {{subject}}"
 } as const;
 
 export const changesReview: SectionCatalogs<typeof en> = {
@@ -76,7 +79,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     identityMissing:
       "Git weiß noch nicht, wer du bist. Setze user.name und user.email in Git und starte den Commit noch einmal.",
     added: "Neu",
-    deleted: "Gelöscht"
+    deleted: "Gelöscht",
+    fromEarlier: "Aus einer früheren Antwort",
+    showLatest: "Neueste anzeigen",
+    committed: "Committet: {{subject}}"
   },
   es: {
     line: "Línea {{line}}",
@@ -115,7 +121,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     identityMissing:
       "Git aún no sabe quién eres. Configura user.name y user.email en Git y vuelve a hacer el commit.",
     added: "Nuevo",
-    deleted: "Eliminado"
+    deleted: "Eliminado",
+    fromEarlier: "De una respuesta anterior",
+    showLatest: "Mostrar la más reciente",
+    committed: "Commit hecho: {{subject}}"
   },
   fr: {
     line: "Ligne {{line}}",
@@ -155,7 +164,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     identityMissing:
       "Git ne sait pas encore qui vous êtes. Définissez user.name et user.email dans Git, puis relancez le commit.",
     added: "Nouveau",
-    deleted: "Supprimé"
+    deleted: "Supprimé",
+    fromEarlier: "D’une réponse précédente",
+    showLatest: "Afficher la plus récente",
+    committed: "Commit créé : {{subject}}"
   },
   ja: {
     line: "{{line}} 行目",
@@ -188,7 +200,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     identityMissing:
       "Git に作成者が設定されていません。Git で user.name と user.email を設定してから、もう一度コミットしてください。",
     added: "新規",
-    deleted: "削除"
+    deleted: "削除",
+    fromEarlier: "以前の回答の変更",
+    showLatest: "最新を表示",
+    committed: "コミットしました：{{subject}}"
   },
   "zh-Hans": {
     line: "第 {{line}} 行",
@@ -221,6 +236,9 @@ export const changesReview: SectionCatalogs<typeof en> = {
     identityMissing:
       "Git 尚未配置你的身份。请在 Git 中设置 user.name 和 user.email，然后重新提交。",
     added: "新增",
-    deleted: "已删除"
+    deleted: "已删除",
+    fromEarlier: "来自较早的回答",
+    showLatest: "显示最新",
+    committed: "已提交：{{subject}}"
   }
 };

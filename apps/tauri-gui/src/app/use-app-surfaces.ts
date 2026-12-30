@@ -169,7 +169,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
     openQuickOpen: workbench.workspaceFiles.openQuickOpen,
     selectSurface: designSurface.selectSurface,
     openSearchPalette: () => destinations.searchPalette.toggle(),
-    openChatSearch: () => destinations.searchPalette.open("workspace"),
+    openChatSearch: () => destinations.searchPalette.openFind(),
     leaveDestination: () => destinations.commands.leave(),
     workspaceLeaseId,
     workspaceRoot,

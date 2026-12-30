@@ -29,15 +29,24 @@ export interface ChangesReview {
   hydrationSources: readonly DiffHydrationSource[];
   /** The file the user asked for, when it was one. */
   focus: string | null;
+  /** The answer that made these changes. */
+  answerId?: string;
 }
 
 interface ChatChanges {
   review: ChangesReview | null;
+  /** The review last seen showing the newest changes: it follows the chat. */
+  followed: number | null;
   comments: readonly ChangeComment[];
   drafts: ReadonlyMap<string, string>;
 }
 
-const EMPTY: ChatChanges = { review: null, comments: [], drafts: new Map() };
+const EMPTY: ChatChanges = {
+  review: null,
+  followed: null,
+  comments: [],
+  drafts: new Map()
+};
 const NO_PATHS: ReadonlySet<string> = new Set();
 
 const chats = new Map<string, ChatChanges>();
@@ -90,6 +99,24 @@ export function chatChanges(chat: string | null): ChatChanges {
 
 export function reviewChanges(chat: string | null, review: Omit<ChangesReview, "id">): void {
   update(chat, { review: { ...review, id: nextId++ } });
+}
+
+/**
+ * A review that showed the newest changes moves on to newer ones. It stays while
+ * a comment on it is waiting or being written, and an older answer the user
+ * opened stays as chosen.
+ */
+export function followLatestChanges(
+  chat: string | null,
+  latest: Omit<ChangesReview, "id"> & { answerId: string }
+): void {
+  const { review, followed, comments, drafts } = chatChanges(chat);
+  if (!review) return;
+  if (review.answerId === latest.answerId) {
+    if (followed !== review.id) update(chat, { followed: review.id });
+  } else if (followed === review.id && comments.length === 0 && drafts.size === 0) {
+    reviewChanges(chat, latest);
+  }
 }
 
 /** Opens the field of a line; one that is open keeps its text. */

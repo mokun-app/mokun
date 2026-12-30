@@ -28,6 +28,8 @@ export interface SearchResultsProps {
   rows: readonly PaletteRow[];
   query: string;
   scope: SearchScope;
+  /** The "In files" tab: it lists nothing before a query. */
+  inFiles?: boolean;
   workspaceLabel: string | null;
   platform: DesktopPlatform;
   /** The failure's text; null when the last search went through. */
@@ -42,6 +44,11 @@ export interface SearchResultsProps {
   onRetry: () => void;
   /** The way out of a narrowed scope; null when "everywhere" is not on offer. */
   onSearchEverywhere: (() => void) | null;
+}
+
+function emptyText(scope: SearchScope, inFiles: boolean): string {
+  if (inFiles) return uiText("nav.search.emptyInFiles");
+  return uiText(scope === "archived" ? "archive.emptyTitle" : "nav.search.empty");
 }
 
 export function SearchResults(props: SearchResultsProps): JSX.Element {
@@ -59,9 +66,7 @@ export function SearchResults(props: SearchResultsProps): JSX.Element {
   return (
     <>
       {settled && !matched && !query ? (
-        <PaletteMessage mode={mode}>
-          {uiText(scope === "archived" ? "archive.emptyTitle" : "nav.search.empty")}
-        </PaletteMessage>
+        <PaletteMessage mode={mode}>{emptyText(scope, props.inFiles === true)}</PaletteMessage>
       ) : null}
       {settled && !matched && query ? (
         <NoResults

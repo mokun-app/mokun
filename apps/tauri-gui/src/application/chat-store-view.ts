@@ -140,7 +140,9 @@ export const SHELL_SCALAR_KEYS = [
   // Agent runs waiting on the user and next runs (decoded by `domain/agents.ts`).
   "agentsStatus",
   // The sidebar's done dots (folded into the rows by `withUnseenCompletions`).
-  "unseenCompletions"
+  "unseenCompletions",
+  // The Changes list re-reads when the strip's counts move.
+  "gitStrip"
 ] as const satisfies readonly PatchableScalarKey[];
 
 export type ShellScalars = Partial<Record<(typeof SHELL_SCALAR_KEYS)[number], unknown>>;
