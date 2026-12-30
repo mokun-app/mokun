@@ -161,6 +161,22 @@ describe("ListPanel", () => {
     expect(taken).toEqual(["South"]);
   });
 
+  it("opens on the choice in use and says which one it is", () => {
+    const taken: string[] = [];
+    const items = ["North", "South", "East"].map((label) => ({
+      label,
+      hint: label === "East" ? "" : "quay",
+      current: label === "South",
+      run: () => taken.push(label)
+    }));
+    const panel = new ListPanel({ title: "Quay", items, onCancel() {} }, () => ROWS);
+    const text = stripVTControlCharacters(panel.render(COLUMNS).join("\n"));
+    expect(text).toMatch(/› South\s+quay · in use/);
+    expect(text.match(/in use/g)).toHaveLength(1);
+    panel.handleInput("\r");
+    expect(taken).toEqual(["South"]);
+  });
+
   it("scrolls a long lead with the wheel and leaves the choice alone", () => {
     const panel = permission(command);
     panel.render(COLUMNS);

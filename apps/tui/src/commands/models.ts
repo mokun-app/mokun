@@ -31,13 +31,8 @@ async function models(app: App): Promise<void> {
     empty: "No models · /connect",
     items: entries.map((entry) => ({
       label: entry.model,
-      hint: [
-        entry.providerLabel,
-        entry.model === current ? "in use" : "",
-        entry.paused ? "paused" : ""
-      ]
-        .filter(Boolean)
-        .join(" · "),
+      hint: [entry.providerLabel, entry.paused ? "paused" : ""].filter(Boolean).join(" · "),
+      current: entry.model === current,
       run: () => {
         if (entry.paused) return app.say("That provider needs its key or sign-in · /connect");
         app.closeAll();
@@ -76,7 +71,7 @@ async function effort(app: App): Promise<void> {
     empty: "This model has no thinking levels",
     items: (readModelThinking(result)?.levels ?? []).map((level) => ({
       label: level.label,
-      hint: level.id === inUse ? "in use" : "",
+      current: level.id === inUse,
       run: () => {
         app.closeAll();
         app.attempt(
@@ -220,7 +215,8 @@ async function connect(app: App): Promise<void> {
     title: "Providers",
     items: list.map((entry) => ({
       label: str(entry.name, str(entry.id)),
-      hint: entry.isActive ? "in use" : entry.isLocal ? "local" : "",
+      hint: entry.isLocal ? "local" : "",
+      current: entry.isActive === true,
       detail: str(entry.description),
       run: () => app.attempt(() => provider(app, entry))
     })),

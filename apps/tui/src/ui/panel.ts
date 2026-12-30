@@ -29,6 +29,8 @@ const CHOICES_MIN_ROWS = 3;
 export interface ListItem {
   label: string;
   hint?: string;
+  /** The choice in use: its row says so, and the list opens on it. */
+  current?: boolean;
   /** Lines under the list for the highlighted row. */
   detail?: string;
   /** Heading above the first row that names it, while nothing is filtered. */
@@ -79,7 +81,12 @@ export interface ListOptions {
 export const SETTLE_MS = 400;
 
 const isText = (data: string): boolean => /^[^\p{Cc}]+$/u.test(data);
-const isPaste = (data: string): boolean => data.startsWith("\x1b[200~");
+/** Text meant for the prompt: typed or pasted, but no space alone. */
+export const isTyping = (data: string): boolean =>
+  data.trim() !== "" && (isText(data) || data.startsWith("\x1b[200~"));
+
+const hintOf = (item: ListItem): string =>
+  [item.hint, item.current && "in use"].filter(Boolean).join(" · ");
 
 /** One drawn row of the choices, and the item it belongs to. */
 interface ChoiceRow {
@@ -106,11 +113,13 @@ export class ListPanel implements Component {
   constructor(
     public options: ListOptions,
     private readonly rows: () => number
-  ) {}
+  ) {
+    this.select(options.items.findIndex((item) => item.current));
+  }
 
   invalidate(): void {}
 
-  /** Highlights a row, such as the choice in use. */
+  /** Highlights a row. */
   select(index: number): void {
     this.index = Math.max(0, index);
   }
@@ -119,7 +128,7 @@ export class ListPanel implements Component {
     const needle = this.filter.toLowerCase();
     if (!needle) return this.options.items;
     return this.options.items.filter((item) =>
-      `${item.section ?? ""} ${item.label} ${item.hint ?? ""}`.toLowerCase().includes(needle)
+      `${item.section ?? ""} ${item.label} ${hintOf(item)}`.toLowerCase().includes(needle)
     );
   }
 
@@ -143,7 +152,7 @@ export class ListPanel implements Component {
         if (current) extra.run(current, this.options.items.indexOf(current));
         else if (extra.always) extra.run({ label: "" }, -1);
       } else if (this.options.onType) {
-        if (data.trim() && (isText(data) || isPaste(data))) this.options.onType(data);
+        if (isTyping(data)) this.options.onType(data);
       } else if (this.options.filter !== false && isText(data)) {
         this.filter += data;
         this.index = 0;
@@ -257,14 +266,14 @@ export class ListPanel implements Component {
 
   /** Columns the labels take, so that what explains them starts in one line. */
   private labelRoom(inner: number): number {
-    const widths = this.options.items.map((item) => (item.hint ? visibleWidth(item.label) : 0));
+    const widths = this.options.items.map((item) => (hintOf(item) ? visibleWidth(item.label) : 0));
     return Math.min(Math.max(0, ...widths), Math.floor(inner / 2));
   }
 
   private choiceRow(item: ListItem, active: boolean, inner: number): string {
     const mark = active ? paint.accent("›") : " ";
     const label = `${mark} ${active ? paint.bold(item.label) : item.label}`;
-    const row = item.hint ? this.withHint(item, label, active, inner) : fit(label, inner);
+    const row = hintOf(item) ? this.withHint(item, label, active, inner) : fit(label, inner);
     if (!active) return row;
     // A card already stands on the raised ground, where only the lower one is told apart.
     const ground = this.options.docked ? paint.side : paint.selected;
@@ -273,11 +282,11 @@ export class ListPanel implements Component {
 
   private withHint(item: ListItem, label: string, active: boolean, inner: number): string {
     if (!this.options.columns) {
-      return fit(`${padTo(label, this.labelRoom(inner) + 2)}  ${paint.muted(item.hint!)}`, inner);
+      return fit(`${padTo(label, this.labelRoom(inner) + 2)}  ${paint.muted(hintOf(item))}`, inner);
     }
     // The arrows' room is kept on every row, so that no value moves when they appear.
     const [before, after] = active && item.step ? ["‹ ", " ›"] : ["", this.steps() ? "  " : ""];
-    const hint = paint.muted(before + item.hint + after);
+    const hint = paint.muted(before + hintOf(item) + after);
     return spreadKeepingRight(label, fit(hint, Math.floor(inner / 2)), inner);
   }
 

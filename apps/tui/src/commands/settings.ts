@@ -259,19 +259,18 @@ class SettingsMenu {
     now: string,
     choose: (value: string) => void
   ) {
-    const { close, panel } = this.app.list({
+    const { close } = this.app.list({
       title: label,
       enter: "choose",
       items: options.map((option) => ({
         label: option.label,
-        hint: option.value === now ? "in use" : "",
+        current: option.value === now,
         run: () => {
           close();
           choose(option.value);
         }
       }))
     });
-    panel.select(options.findIndex((option) => option.value === now));
   }
 
   private derived(section: string, field: SettingsDerivedChoice): ListItem {

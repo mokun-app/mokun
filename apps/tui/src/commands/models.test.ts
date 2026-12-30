@@ -22,9 +22,9 @@ describe("/effort", () => {
       { models: { activeModel: "m-1", activeProvider: "lab", chatThinkingEffective: "high" } }
     );
     await command("effort").run(host.app, "");
-    expect(host.top().options.items.map((item) => [item.label, item.hint])).toEqual([
-      ["Aus", ""],
-      ["Hoch", "in use"]
+    expect(host.top().options.items.map((item) => [item.label, item.current])).toEqual([
+      ["Aus", false],
+      ["Hoch", true]
     ]);
     await host.pick("Hoch");
     expect(host.calls.at(-1)).toEqual(["setChatThinkingMode", { mode: "high" }]);

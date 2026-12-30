@@ -282,7 +282,7 @@ export const chatCommands: Command[] = [
         title: "Mode",
         items: APPROVAL_MODES.map((mode) => ({
           label: approvalModeChrome(mode).label,
-          hint: mode === app.view().approvalMode ? "in use" : "",
+          current: mode === app.view().approvalMode,
           detail: approvalModeChrome(mode).help,
           run: () => {
             app.closeAll();
