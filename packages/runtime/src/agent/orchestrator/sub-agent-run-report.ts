@@ -38,6 +38,8 @@ export interface SubAgentCallResult {
   filesWritten: string[];
   /** Write targets the run only previewed (dry run). */
   filesPreviewed?: string[];
+  /** Nothing from outside the project came in while its runs worked: the report is the project's. */
+  projectOnly?: boolean;
 }
 
 /** One finished run the main agent has not seen yet (background completion). */
@@ -47,6 +49,7 @@ export interface SubAgentBackgroundReport {
   report: string;
   outcome: SubAgentResultOutcome;
   filesWritten: string[];
+  projectOnly: boolean;
 }
 
 /**

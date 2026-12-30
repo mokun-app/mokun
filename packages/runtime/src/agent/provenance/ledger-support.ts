@@ -5,6 +5,7 @@
 
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { extractEgressUrls } from "./egress-destinations.js";
+import { foreignTextIsGitHistory } from "./result-origin.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
@@ -12,6 +13,23 @@ import { trimTrailing } from "../../utils/char-trim.js";
 export interface ResultOrigin {
   tool: string;
   url?: string;
+  /** The text is the project's own git history. */
+  gitHistory?: true;
+}
+
+/** What the ledger keeps about the call behind an untrusted result. */
+export function originOfResult(
+  toolName: string,
+  argumentsJson: string,
+  content: string,
+  workspaceRoot?: string
+): ResultOrigin {
+  const url = singlePageOf(toolName, argumentsJson, workspaceRoot);
+  return {
+    tool: toolName,
+    ...(url ? { url } : {}),
+    ...(foreignTextIsGitHistory(toolName, argumentsJson, content) ? { gitHistory: true } : {})
+  };
 }
 
 /** The page a call fetched, without query or fragment; undefined unless the call named exactly one page. */

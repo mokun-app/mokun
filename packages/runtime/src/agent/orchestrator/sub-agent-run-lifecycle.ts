@@ -36,6 +36,8 @@ export interface SubAgentEntry {
   pick?: SubAgentModelPick;
   /** Runs it waited for in its endpoint's lane before starting; unset = it started at once. */
   queuedBehind?: number;
+  /** A run of this agent may have read text from outside the project, which stays in its context. */
+  readOutside?: boolean;
   /** The abort signal of the parent run this run started under. */
   runSignal?: AbortSignal | undefined;
 }
@@ -89,6 +91,19 @@ export function announceRun(
   });
 }
 
+/**
+ * Called when the run ends: notes on the entry whether outside text came in
+ * meanwhile. The ledger is the whole chat's, so another agent's web page counts
+ * here too; without a ledger nobody knows, which counts as well.
+ */
+export function watchOutsideText(entry: SubAgentEntry): () => void {
+  const ledger = entry.session.config.parentBrief?.provenance?.ledger;
+  const before = ledger?.outsideNotes;
+  return () => {
+    if (!ledger || ledger.outsideNotes !== before) entry.readOutside = true;
+  };
+}
+
 /** An unseen earlier report handed over together with the new one. */
 function withCarried(carried: SubAgentCallResult, own: SubAgentCallResult): SubAgentCallResult {
   const outcome = worstOutcome([carried.outcome, own.outcome]);
@@ -97,7 +112,8 @@ function withCarried(carried: SubAgentCallResult, own: SubAgentCallResult): SubA
     isReport: true,
     outcome,
     filesWritten: [...new Set([...carried.filesWritten, ...own.filesWritten])],
-    filesPreviewed: [...(carried.filesPreviewed ?? []), ...(own.filesPreviewed ?? [])]
+    filesPreviewed: [...(carried.filesPreviewed ?? []), ...(own.filesPreviewed ?? [])],
+    projectOnly: carried.projectOnly === true && own.projectOnly === true
   };
 }
 
@@ -122,7 +138,8 @@ export function settleRun(
     isReport: true,
     outcome: formatted.outcome,
     filesWritten: [...written],
-    filesPreviewed: [...entry.session.previewedPaths]
+    filesPreviewed: [...entry.session.previewedPaths],
+    projectOnly: entry.readOutside !== true
   };
   const callResult = carried ? withCarried(carried, own) : own;
   // Settle the entry before any listener runs: a throwing listener must

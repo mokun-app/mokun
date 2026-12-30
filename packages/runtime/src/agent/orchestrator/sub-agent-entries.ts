@@ -78,7 +78,8 @@ export async function waitForFirstReports(targets: SubAgentEntry[]): Promise<Sub
     isReport: true,
     outcome,
     filesWritten: reports.flatMap((r) => r.filesWritten),
-    filesPreviewed: reports.flatMap((r) => r.filesPreviewed ?? [])
+    filesPreviewed: reports.flatMap((r) => r.filesPreviewed ?? []),
+    projectOnly: reports.every((r) => r.projectOnly === true)
   };
 }
 
@@ -107,7 +108,8 @@ export function takeBackgroundReports(entries: SubAgentEntries): SubAgentBackgro
       name: entry.session.state.name,
       report: entry.lastResult.output,
       outcome: worstOutcome([entry.lastResult.outcome]),
-      filesWritten: entry.lastResult.filesWritten
+      filesWritten: entry.lastResult.filesWritten,
+      projectOnly: entry.lastResult.projectOnly === true
     });
   }
   return reports;

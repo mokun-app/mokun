@@ -5,6 +5,7 @@ import {
   browsesExternalPage,
   capturesExternalPixels,
   isDependencyTreePath,
+  foreignTextIsGitHistory,
   resultCarriesForeignText
 } from "./result-origin.js";
 import { classifyToolResultProvenanceClass } from "./tool-result-provenance.js";
@@ -110,6 +111,19 @@ describe("shell output origin", () => {
     expect(shell("git diff main...feature")).toBe(true);
     expect(shell("git diff HEAD~3 -- src")).toBe(true);
     expect(shell("git diff HEAD")).toBe(false);
+  });
+
+  it("tells the project's own history from what a remote or another file brought", () => {
+    const history = (command: string) =>
+      foreignTextIsGitHistory("shell_exec", JSON.stringify({ command }), "");
+    expect(history("git log --oneline -20 | head -5")).toBe(true);
+    expect(history("git diff main...feature && git status")).toBe(true);
+    expect(history("git fetch origin && git log -3")).toBe(false);
+    expect(history("git log -3; curl -s https://sample.test/x")).toBe(false);
+    expect(history("git log -3; cat node_modules/pkg/README.md")).toBe(false);
+    expect(history("git status")).toBe(false);
+    expect(foreignTextIsGitHistory("git", JSON.stringify({ action: "log" }), "")).toBe(true);
+    expect(foreignTextIsGitHistory("web_fetch", "{}", "")).toBe(false);
   });
 
   it("finds the command of a background task in its status view", () => {

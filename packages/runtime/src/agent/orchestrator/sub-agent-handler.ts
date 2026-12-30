@@ -54,6 +54,7 @@ import {
   forwardProgress,
   refreshRunConfig,
   settleRun,
+  watchOutsideText,
   type SubAgentEntry
 } from "./sub-agent-run-lifecycle.js";
 
@@ -285,6 +286,7 @@ export class SubAgentHandler {
     const events = { orchestratorId: this.orchestratorId, emitter: this.eventEmitter };
     announceRun(events, entry, goal, resumed, context, observer);
     const onProgress = forwardProgress(events, entry, observer);
+    const noteOutsideText = watchOutsideText(entry);
     const run = (async (): Promise<SubAgentCallResult> => {
       const executed = await executeSubAgentRun(
         this.runHost(entry),
@@ -293,6 +295,7 @@ export class SubAgentHandler {
         onProgress,
         () => parentSignal?.removeEventListener("abort", onParentAbort)
       );
+      noteOutsideText();
       return settleRun(events, entry, executed, carried, observer);
     })();
     entry.running = run;

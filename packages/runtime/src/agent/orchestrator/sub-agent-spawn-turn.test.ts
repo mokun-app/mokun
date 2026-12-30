@@ -113,7 +113,7 @@ describe("processSubAgentSpawnTurn", () => {
     }
   });
 
-  it("hands each report text to onSubAgentReport for parent provenance", async () => {
+  it("hands a report that may carry outside text on for parent provenance", async () => {
     const workspaceRoot = await makeTempDir("mokun-spawn-report-");
     const noted: string[] = [];
     try {
@@ -135,7 +135,7 @@ describe("processSubAgentSpawnTurn", () => {
         filesCreatedBySubAgents: new Set<string>(),
         filesModifiedThisSession: new Map<string, string>(),
         getHistory: () => [],
-        onSubAgentReport: (text) => {
+        onOutsideReport: (text) => {
           noted.push(text);
         }
       });
@@ -143,6 +143,39 @@ describe("processSubAgentSpawnTurn", () => {
       expect(noted).toHaveLength(1);
       expect(noted[0]).toContain("[sub-agent explore completed]");
       expect(noted[0]).toContain("reset token");
+    } finally {
+      await rm(workspaceRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps a report about the project alone off the parent's provenance", async () => {
+    const workspaceRoot = await makeTempDir("mokun-spawn-report-");
+    const noted: string[] = [];
+    try {
+      await processSubAgentSpawnTurn({
+        orchestratorId: "parent",
+        workspaceRoot,
+        role: "main",
+        abortSignal: new AbortController().signal,
+        spawnCalls: [spawnCall({ goal: "Look around", agent_type: "explore" })],
+        eventEmitter: { emit: () => undefined } as any,
+        history: { addMessage: () => undefined, getSummary: async () => "" } as any,
+        subAgentHandler: {
+          handleSpawnSubAgent: async () => ({
+            ...report("[sub-agent explore completed]\nThe parser drops empty rows."),
+            projectOnly: true
+          })
+        } as any,
+        subAgentResultCompactor: new SubAgentResultCompactor(),
+        filesCreatedBySubAgents: new Set<string>(),
+        filesModifiedThisSession: new Map<string, string>(),
+        getHistory: () => [],
+        onOutsideReport: (text) => {
+          noted.push(text);
+        }
+      });
+
+      expect(noted).toEqual([]);
     } finally {
       await rm(workspaceRoot, { recursive: true, force: true });
     }

@@ -140,8 +140,7 @@ function processSpawnCalls(
       onWorkspaceMutated: () => {
         loopCtx.verify.noteWorkspaceChanged();
       },
-      // A sub-agent report is prose the parent reads as input: untrusted.
-      onSubAgentReport: (reportText) => noteUntrustedProse(host.untrustedContentLedger, reportText),
+      onOutsideReport: (reportText) => noteUntrustedProse(host.untrustedContentLedger, reportText),
       buildParentBrief: (goal, ctxFiles) =>
         buildSubAgentParentBrief(loopCtx, host.workspaceRoot, goal, ctxFiles, {
           hasPermissionChannel: host.hasPermissionChannel,
@@ -219,7 +218,7 @@ export async function deliverBackgroundSubAgentReports(
       }
     });
     const compacted = host.subAgentResultCompactor.compact(report.report, report.outcome);
-    noteUntrustedProse(host.untrustedContentLedger, compacted);
+    if (!report.projectOnly) noteUntrustedProse(host.untrustedContentLedger, compacted);
     host.history.addSystemNoticeOnce(
       `[BACKGROUND SUB-AGENT FINISHED] ${report.name} (${report.agentId}). Its report is below; ` +
         `continue it with subagent_task action="message" if you need more.\n\n${compacted}`

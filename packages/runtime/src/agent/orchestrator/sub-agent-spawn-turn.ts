@@ -66,11 +66,11 @@ export interface SubAgentSpawnTurnOptions {
    */
   onWorkspaceMutated?: () => void;
   /**
-   * Each report's compacted history text. The parent treats a sub-agent report
-   * as an input it did not author: noting it keeps an action derived from the
-   * report on the parent's provenance ledger (multi-agent boundary laundering).
+   * The compacted history text of each report that may carry outside text.
+   * Noting it keeps an action derived from the report on the parent's
+   * provenance ledger (multi-agent boundary laundering).
    */
-  onSubAgentReport?: (reportText: string) => Promise<void> | void;
+  onOutsideReport?: (reportText: string) => Promise<void> | void;
   buildParentBrief?: ParentBriefBuilder;
 }
 
@@ -118,11 +118,11 @@ function collectSubAgentOutcomes(
   outcomes: SubAgentOutcome[];
   reportCount: number;
   allReportsCompleted: boolean;
-  reportTexts: string[];
+  outsideReports: string[];
 } {
   let reportCount = 0;
   let allReportsCompleted = true;
-  const reportTexts: string[] = [];
+  const outsideReports: string[] = [];
   const outcomes = spawnCalls.map((spawnCall, i) => {
     const result = rawResults[i]!;
     if (!result.isReport) {
@@ -132,7 +132,7 @@ function collectSubAgentOutcomes(
     reportCount += 1;
     if (result.outcome !== "completed") allReportsCompleted = false;
     const compactResult = subAgentResultCompactor.compact(result.output, result.outcome);
-    reportTexts.push(compactResult);
+    if (!result.projectOnly) outsideReports.push(compactResult);
     return {
       spawnCall,
       compactResult,
@@ -141,7 +141,7 @@ function collectSubAgentOutcomes(
       previewed: result.filesPreviewed ?? []
     };
   });
-  return { outcomes, reportCount, allReportsCompleted, reportTexts };
+  return { outcomes, reportCount, allReportsCompleted, outsideReports };
 }
 
 function emitSpawnToolCalls(
@@ -263,7 +263,7 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     fileWriteGenerations = new Map<string, number>(),
     getHistory,
     onWorkspaceMutated,
-    onSubAgentReport,
+    onOutsideReport,
     buildParentBrief
   } = options;
 
@@ -299,14 +299,12 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
   const rawResults = settled.map(settledCallResult);
 
   const collected = collectSubAgentOutcomes(spawnCalls, rawResults, subAgentResultCompactor);
-  const { outcomes, reportCount, reportTexts } = collected;
+  const { outcomes, reportCount, outsideReports } = collected;
   let { allReportsCompleted } = collected;
 
-  // A sub-agent read untrusted content and now reports prose the parent will
-  // read as input: note it on the parent's provenance ledger so an action the
-  // parent derives from the report is caught (multi-agent boundary laundering).
-  if (onSubAgentReport && reportTexts.length > 0) {
-    await Promise.all(reportTexts.map((text) => Promise.resolve(onSubAgentReport(text))));
+  // Before the parent reads them as input.
+  if (onOutsideReport) {
+    await Promise.all(outsideReports.map((text) => Promise.resolve(onOutsideReport(text))));
   }
 
   const checked = outcomes.map((o) => separatePreviewedClaims(workspaceRoot, o));

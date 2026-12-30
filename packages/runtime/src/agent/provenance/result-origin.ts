@@ -327,6 +327,30 @@ export function resultCarriesForeignText(
 }
 
 /**
+ * True when all the foreign text a call returned is the repository's own
+ * history. A line that also reads files or a fetched ref's transfer is not.
+ */
+export function foreignTextIsGitHistory(
+  toolName: string,
+  argumentsJson: string,
+  content: string
+): boolean {
+  const args = parseNormalizedToolArguments(argumentsJson || "{}");
+  const call = resolveGitCall(toolName, args);
+  if (call) return call.domain === "log";
+  const command = shellCommandOfCall(toolName, args, content);
+  if (command === undefined || readSourcePaths(toolName, args, command).length > 0) return false;
+  const foreign = expandShellCommandSegments(command).filter(segmentCarriesForeignText);
+  return (
+    foreign.length > 0 &&
+    foreign.every((segment) => {
+      const git = gitSegment(segment);
+      return git !== undefined && !GIT_FETCH_SUBCOMMANDS.has(git.subcommand);
+    })
+  );
+}
+
+/**
  * Files a call read — the ledger's re-entry check runs on these. A shell
  * command also counts every path operand of every segment unless
  * `operandsMayEcho` is false (the output is too short to echo a file):

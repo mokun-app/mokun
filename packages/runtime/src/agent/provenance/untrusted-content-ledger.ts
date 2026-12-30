@@ -19,7 +19,7 @@ import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { cosineSimilarity } from "../../embeddings/contrastive-match.js";
 import {
   appendBounded,
-  singlePageOf,
+  originOfResult,
   type OfferedSources,
   type ResultOrigin
 } from "./ledger-support.js";
@@ -67,12 +67,15 @@ export class UntrustedContentLedger {
   private readonly reuse = new ReuseAllowances();
   private readonly shingles = new UntrustedShingleStore(this.reuse);
   private untrustedVisual = false;
+  /** How often something came in from outside the project; its own git history is left out. */
+  outsideNotes = 0;
 
   /** `sessionId`: the chat whose running servers answer as the project itself. */
   constructor(private readonly sessionId = "") {}
 
   noteToolResult(provenance: ToolResultProvenance, content: string, origin?: ResultOrigin): void {
     if (provenance.provenanceClass !== "untrusted_origin") return;
+    if (!origin?.gitHistory) this.outsideNotes += 1;
     this.shingles.note(provenance.shingleHashes);
     this.shingles.noteCommands(content);
     if (origin && provenance.shingleHashes.length > 0) {
@@ -114,6 +117,7 @@ export class UntrustedContentLedger {
 
   /** Pixels from an untrusted source entered the context (attachment / web screenshot). */
   noteUntrustedVisual(): void {
+    this.outsideNotes += 1;
     this.untrustedVisual = true;
   }
 
@@ -279,8 +283,8 @@ export class UntrustedContentLedger {
       workspaceRoot ? devServersOfSession(workspaceRoot, this.sessionId) : []
     );
     if (base.provenanceClass === "untrusted_origin") {
-      const url = singlePageOf(toolName, argumentsJson, workspaceRoot);
-      this.noteToolResult(base, content, { tool: toolName, ...(url ? { url } : {}) });
+      const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot);
+      this.noteToolResult(base, content, origin);
       return base;
     }
     const reads = readPathsOfCall(
