@@ -156,8 +156,7 @@ async function renderPromptCommand(
       if (!isWorkspaceCommand(command, host.deps.workspaceRoot)) {
         return { text: renderCommandFile(command, argumentText), outside: false };
       }
-      const { template, args } = splitCommandFile(command, argumentText);
-      return { text: template, outside: true, args };
+      return { ...splitCommandFile(command, argumentText), outside: true };
     }
     host.store.applyNotice("command_unavailable", { command: hint.id });
     return null;

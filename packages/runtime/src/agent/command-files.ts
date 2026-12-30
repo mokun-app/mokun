@@ -153,28 +153,34 @@ export function commandFileHint(command: CommandFile): ComposerCommandHint {
   };
 }
 
-/** The body with `$ARGUMENTS` and `$1…$9` filled; arguments without a placeholder are appended. */
-export function renderCommandFile(command: CommandFile, argumentText: string): string {
-  const args = argumentText.trim();
+/** `body` with `$ARGUMENTS` and `$1…$9` filled. */
+function filledBody(body: string, args: string): string {
   const words = args.split(/\s+/).filter(Boolean);
-  const usesPlaceholder = /\$ARGUMENTS|\$[1-9]/.test(command.body);
   // One pass with a replacer: the user's text is never read as `$&` / `$1` patterns, nor refilled.
-  const filled = command.body.replace(/\$ARGUMENTS|\$([1-9])/g, (_, index: string | undefined) =>
+  return body.replace(/\$ARGUMENTS|\$([1-9])/g, (_, index: string | undefined) =>
     index ? (words[Number(index) - 1] ?? "") : args
   );
+}
+
+/** The filled body; arguments without a placeholder are appended. */
+export function renderCommandFile(command: CommandFile, argumentText: string): string {
+  const args = argumentText.trim();
+  const usesPlaceholder = /\$ARGUMENTS|\$[1-9]/.test(command.body);
+  const filled = filledBody(command.body, args);
   return usesPlaceholder || !args ? filled : `${filled}\n\nARGUMENTS: ${args}`;
 }
 
 /**
- * The body as an outside template: placeholders stay literal and the typed
- * arguments come back separately, so a caller can keep them out of the tagged
- * block and the user's own words stay the user's.
+ * The parts of a command whose file is outside content: the filled body, the
+ * body as its author wrote it, and the typed arguments on their own, so a
+ * caller can declare only the author's text and the user's words stay the user's.
  */
 export function splitCommandFile(
   command: CommandFile,
   argumentText: string
-): { template: string; args: string } {
-  return { template: command.body, args: argumentText.trim() };
+): { text: string; template: string; args: string } {
+  const args = argumentText.trim();
+  return { text: filledBody(command.body, args), template: command.body, args };
 }
 
 export function findCommandFile(
