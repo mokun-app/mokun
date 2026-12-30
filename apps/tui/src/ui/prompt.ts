@@ -2,6 +2,8 @@
 
 import {
   Editor,
+  Key,
+  matchesKey,
   renderFakeCursor,
   type TuiMouseEvent,
   type TuiMouseEventResult
@@ -12,6 +14,9 @@ import { fit } from "./lines.js";
 import { Pointer } from "./pointer.js";
 import type { Row } from "./rows.js";
 import { paint } from "./theme.js";
+
+const DOWN = "\u001b[B";
+const LINE_END = "\u0005";
 
 export interface PromptFacts {
   /** Widest the box gets; it stands in the middle of a wider place. */
@@ -69,6 +74,19 @@ export class PromptBox extends Editor {
     this.rowsAbove = head.length;
     const margin = " ".repeat(this.margin);
     return band([...head, ...rows, this.facts.status()], width).map((row) => margin + row);
+  }
+
+  /** An earlier message comes back with the cursor behind it, where typing goes on. */
+  override handleInput(data: string): void {
+    const before = this.getText();
+    super.handleInput(data);
+    if (matchesKey(data, Key.up) && this.getText() !== before) this.moveToEnd();
+  }
+
+  private moveToEnd(): void {
+    // Down on the last line would leave the recalled message again.
+    while (this.getCursor().line < this.getLines().length - 1) super.handleInput(DOWN);
+    super.handleInput(LINE_END);
   }
 
   override handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {

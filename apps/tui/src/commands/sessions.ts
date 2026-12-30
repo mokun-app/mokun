@@ -186,6 +186,9 @@ const FORMAT_NAMES: ReadonlyMap<string, "html" | "markdown"> = new Map([
   ["md", "markdown"]
 ]);
 
+/** Long enough to read a path and copy it. @provenance design */
+const SAVED_NOTICE_MS = 15_000;
+
 /** The argument names a format or a file; a file's ending chooses its format. */
 async function exportChat(app: App, argument: string): Promise<void> {
   const named = argument.trim();
@@ -199,7 +202,7 @@ async function exportChat(app: App, argument: string): Promise<void> {
   const plain = own.replace(/[\s@-]+/g, "-").replace(/^-+/, "");
   const target = file ? path.resolve(app.folder, file) : path.join(app.folder, plain);
   writeFileSync(target, str(result.content), { flag: "wx" });
-  app.say(`Saved ${abbreviateHomePath(target, os.homedir())}`, null);
+  app.say(`Saved ${abbreviateHomePath(target, os.homedir())}`, SAVED_NOTICE_MS);
 }
 
 function create(extra: Record<string, unknown>) {

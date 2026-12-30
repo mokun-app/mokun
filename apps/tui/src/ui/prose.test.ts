@@ -40,6 +40,16 @@ describe("Prose", () => {
     expect(rows.at(-1)).toEqual(["", "- Then look"]);
   });
 
+  it("draws headings of every level without their marks", () => {
+    const rows = rowsOf("## Plan\n\n### Steps\n\n#### `###` stays code\n\nThe **###** too");
+    expect(rows.map(([, text]) => text).filter(Boolean)).toEqual([
+      "Plan",
+      "Steps",
+      "### stays code",
+      "The ### too"
+    ]);
+  });
+
   it("gives plain rows where the code has no ground of its own", () => {
     const rows = new Prose().rows("a", "```\nx\n```", 20);
     expect(flatRows(rows).map((row) => stripVTControlCharacters(row).trim())).toEqual(["x"]);

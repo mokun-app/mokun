@@ -9,8 +9,12 @@ import { markdownTheme, paint } from "./theme.js";
 // theme. A font code no text from the runtime can carry (`sanitize.ts`) marks them in its output.
 const FENCE = "\u001b[11m";
 
+// pi-tui writes the marks of a heading below the second level before its text, in a call of their own.
+const HEADING_MARKS = /^#{3,6} $/;
+
 const theme: MarkdownTheme = {
   ...markdownTheme,
+  bold: (text) => (HEADING_MARKS.test(text) ? "" : markdownTheme.bold(text)),
   codeBlockIndent: "",
   codeBlockBorder: () => FENCE
 };
