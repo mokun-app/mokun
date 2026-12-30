@@ -234,7 +234,7 @@ export function openPlan(
         if (!text.trim()) throw new Error("Say what should change");
         await resolve("request_changes", text);
       },
-      { done: "Changes requested", escape: "esc cancels" }
+      { done: "Changes requested", escape: "pgup scrolls to it · esc cancels" }
     );
   const prose = new Prose();
   const { close } = app.list({

@@ -202,6 +202,8 @@ describe("/plan", () => {
     const host = await open();
     await host.pick("Request changes…");
     expect(host.boxes).toEqual([]);
+    // The box is gone; the plan stands in the chat above the prompt.
+    expect(host.app.draft.editing?.escape).toContain("pgup");
     const session = newSession(host.app);
     await expect(send(session, "  ")).rejects.toThrow("Say what should change");
     await send(session, "First this.\nThen that.");
