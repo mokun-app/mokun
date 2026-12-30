@@ -248,6 +248,7 @@ final class MokunAPIService {
         guard let state = storedState else { return refreshHistoryIsolationFromCurrentState() }
         let unchanged = previous.map {
             $0.sessionId == state.sessionId && $0.workspaceRoot == state.workspaceRoot
+                && $0.workingCopyRoot == state.workingCopyRoot
                 && Self.sameRows($0.messages, state.messages)
         } == true
         refreshHistoryIsolationIfNeeded(sessionId: state.sessionId, messages: state.messages, force: !unchanged)

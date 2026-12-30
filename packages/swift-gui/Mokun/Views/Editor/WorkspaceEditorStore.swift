@@ -2,22 +2,6 @@ import Foundation
 import AppKit
 import SwiftUI
 
-/// The editor never writes files itself — it asks the runtime, which owns the
-/// sandbox check and the `/rewind` checkpoint. Injected so tests can drive the
-/// store without a live runtime.
-@MainActor
-protocol WorkspaceFileWriting {
-    func writeWorkspaceFile(
-        path: String,
-        content: String,
-        expectedModifiedAtMs: Double?,
-        expectedContent: String?,
-        force: Bool
-    ) async throws -> MokunAPIService.WorkspaceFileWriteResult
-}
-
-extension MokunAPIService: WorkspaceFileWriting {}
-
 @MainActor
 @Observable
 final class WorkspaceEditorStore {
@@ -69,6 +53,13 @@ final class WorkspaceEditorStore {
 
     /// File names of the dirty buffers, for the quit confirmation.
     var unsavedFileNames: [String] { tabs.filter(\.isDirty).map(\.fileName) }
+
+    /// The folders the displayed chat has, the one it works in first. A file opened from the
+    /// other one (the project home's) stays in front until the chat's folders change.
+    func serve(_ roots: [String]) {
+        guard activeWorkspaceRoot.map(roots.contains) != true else { return }
+        setActiveWorkspace(roots.first)
+    }
 
     /// Called when the runtime reports a different workspace. Clean buffers of
     /// other workspaces are forgotten; dirty ones stay, hidden, so a project
@@ -271,6 +262,7 @@ final class WorkspaceEditorStore {
         let diskContent = tab.lineEnding.encode(tab.content)
         let result = try await writer.writeWorkspaceFile(
             path: tab.relativePath,
+            in: tab.workspaceRoot,
             content: diskContent,
             expectedModifiedAtMs: tab.loadedModificationDate.map { $0.timeIntervalSince1970 * 1000 },
             expectedContent: tab.expectedDiskContent,

@@ -89,9 +89,10 @@ struct RightInspectorView: View {
                 case .folder where appState.surfaceMode == .chat:
                     InspectorFilesPanel(workspaceRoot: apiService.scope?.workingFolder, profile: .workingFolder)
                 case .folder:
-                    InspectorFilesPanel(workspaceRoot: apiService.scope?.workspaceRoot)
+                    let files = appState.shownFiles(of: apiService.scope)
+                    InspectorFilesPanel(workspaceRoot: files?.root, profile: files?.profile ?? .workspace)
                 case .changes:
-                    WorkspaceChangesPanel(workspaceRoot: apiService.scope?.workspaceRoot)
+                    WorkspaceChangesPanel(workspaceRoot: appState.shownFiles(of: apiService.scope)?.root)
                 case .agents:
                     InspectorAgentsPanel()
                 case .background:

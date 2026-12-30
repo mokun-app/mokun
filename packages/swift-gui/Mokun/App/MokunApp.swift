@@ -164,7 +164,7 @@ struct MokunApp: App {
                     // Answer file links (`file://…#L42`) open in the editor
                     // (code) or the Canvas (chat HTML, a code session's mockups) instead of another app.
                     ChatLinkOpenPolicy.rootsProvider = {
-                        [apiService.scope?.workspaceRoot, apiService.scope?.workingFolder]
+                        [apiService.scope?.filesRoot, apiService.scope?.workspaceRoot, apiService.scope?.workingFolder]
                             .compactMap { $0 }.filter { !$0.isEmpty }
                     }
                     // `mokun://settings/<pane>` in an answer opens that pane; an unknown pane opens Settings.
@@ -176,7 +176,7 @@ struct MokunApp: App {
                             file: url,
                             line: line,
                             surfaceMode: appState.surfaceMode,
-                            workspaceRoot: apiService.scope?.workspaceRoot
+                            workspaceRoot: apiService.scope?.filesRoot
                         ) {
                         case .editor(let root, let relativePath, let line):
                             editorStore.openFile(workspaceRoot: root, relativePath: relativePath, line: line)

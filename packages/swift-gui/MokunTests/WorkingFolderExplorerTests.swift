@@ -44,13 +44,14 @@ final class WorkingFolderExplorerTests: XCTestCase {
 
     // MARK: - Profile
 
-    func testUndoUsesTheCheckpointPathOnlyInAWorkingFolder() {
+    func testUndoTakesThePathTheCheckpointPlaneNames() {
         let result = WorkspaceFileOperationResult(
             success: true, error: nil, path: "src/a.ts", runId: "run-1", undoPath: "/folder/src/a.ts"
         )
-        XCTAssertEqual(ExplorerProfile.workspace.undoPath(of: result), "src/a.ts")
+        XCTAssertEqual(ExplorerProfile.workingCopy.undoPath(of: result), "/folder/src/a.ts")
         XCTAssertEqual(ExplorerProfile.workingFolder.undoPath(of: result), "/folder/src/a.ts")
         let noUndo = WorkspaceFileOperationResult(success: true, error: nil, path: "src/a.ts", runId: "run-1")
+        XCTAssertEqual(ExplorerProfile.workspace.undoPath(of: noUndo), "src/a.ts")
         XCTAssertNil(ExplorerProfile.workingFolder.undoPath(of: noUndo), "no undo point, no Undo offered")
     }
 
@@ -58,12 +59,38 @@ final class WorkingFolderExplorerTests: XCTestCase {
         XCTAssertEqual(ExplorerProfile.workspace.wireRoot.rawValue, "workspace")
         XCTAssertEqual(ExplorerProfile.workingFolder.wireRoot.rawValue, "working-folder")
         XCTAssertTrue(ExplorerProfile.workspace.usesGit && ExplorerProfile.workspace.usesEditor)
+        XCTAssertEqual(ExplorerProfile.workingCopy.wireRoot.rawValue, "working-copy")
+        XCTAssertTrue(ExplorerProfile.workingCopy.usesGit && ExplorerProfile.workingCopy.usesEditor)
         XCTAssertFalse(ExplorerProfile.workingFolder.usesGit || ExplorerProfile.workingFolder.usesEditor)
         XCTAssertEqual(ExplorerProfile.workspace.expansionKey(for: "/p"), "mokun.explorer.expanded./p")
         XCTAssertNotEqual(
             ExplorerProfile.workspace.expansionKey(for: "/p"),
             ExplorerProfile.workingFolder.expansionKey(for: "/p")
         )
+    }
+
+    // MARK: - A chat's own copy of the project
+
+    func testAChatInItsOwnCopyShowsItsFilesAndTheProjectHomeTheProjects() {
+        let savedMode = MokunAppState().surfaceMode
+        defer { MokunAppState().surfaceMode = savedMode }
+        var agent = AgentStatePatchContractTests.baseState()
+        let appState = MokunAppState()
+        appState.surfaceMode = .code
+        XCTAssertEqual(appState.shownFiles(of: SessionScope(agent))?.root, "/tmp/p")
+        XCTAssertEqual(appState.shownFiles(of: SessionScope(agent))?.profile, .workspace)
+
+        agent.workingCopyRoot = "/tmp/p/.mokun/worktrees/a"
+        let scope = SessionScope(agent)
+        XCTAssertEqual(appState.shownFiles(of: scope)?.root, "/tmp/p/.mokun/worktrees/a")
+        XCTAssertEqual(appState.shownFiles(of: scope)?.profile, .workingCopy)
+        XCTAssertEqual(scope.fileRoot(of: "/tmp/p/.mokun/worktrees/a"), .workingCopy)
+        XCTAssertEqual(scope.fileRoot(of: "/tmp/p"), .workspace)
+        XCTAssertNil(scope.fileRoot(of: "/tmp/other"), "another chat's folder is never written")
+
+        appState.presentProjectHome("/tmp/p", kind: .code)
+        XCTAssertEqual(appState.shownFiles(of: scope)?.root, "/tmp/p")
+        XCTAssertEqual(appState.shownFiles(of: scope)?.profile, .workspace)
     }
 
     // MARK: - Status

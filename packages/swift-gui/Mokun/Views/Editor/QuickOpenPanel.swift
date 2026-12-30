@@ -20,7 +20,7 @@ struct WorkspaceQuickOpenHost: View {
 
     private var workspaceRoot: String? {
         guard appState.surfaceMode == .code,
-              let root = apiService.scope?.workspaceRoot, !root.isEmpty else { return nil }
+              let root = apiService.scope?.filesRoot, !root.isEmpty else { return nil }
         return root
     }
 
@@ -171,7 +171,7 @@ private struct QuickOpenPalette: View {
         isSearching = true
         try? await Task.sleep(for: .milliseconds(60))
         guard !Task.isCancelled else { return }
-        let results = try? await apiService.searchWorkspaceFiles(query: text, limit: 50)
+        let results = try? await apiService.searchWorkspaceFiles(query: text, limit: 50, root: apiService.chatFileRoot)
         guard !Task.isCancelled else { return }
         searchFailed = results == nil
         hits = results ?? []

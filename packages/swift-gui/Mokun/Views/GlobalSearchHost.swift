@@ -195,7 +195,7 @@ struct GlobalSearchHost: View {
     }
 
     private func openLine(_ line: Int?, of path: String) {
-        guard let root = apiService.scope?.workspaceRoot else { return }
+        guard let root = apiService.scope?.filesRoot else { return }
         appState.navigationGuard.run {
             appState.dismissModal()
             appState.showChat()

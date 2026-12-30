@@ -10,8 +10,10 @@ extension InspectorFilesPanel {
     /// The runtime attaches the workspace it serves; the page is its workspace-relative path. The
     /// window's one Open in Design dialog asks where the design goes.
     var openPageInDesign: ((String) -> Void)? {
-        guard let designStore else { return nil }
-        return { page in
+        guard let designStore, let folder = workspaceRoot, let project = apiService.scope?.workspaceRoot else { return nil }
+        return { path in
+            let file = URL(fileURLWithPath: folder).appendingPathComponent(path).path
+            guard let page = CodeDesignSeed.page(forAbsolutePath: file, workspaceRoot: project) else { return }
             designStore.openInDesignRequest = OpenInDesignRequest(
                 name: (page as NSString).lastPathComponent, source: .workspace(seedPage: page))
         }
@@ -34,7 +36,7 @@ extension InspectorFilesPanel {
     }
 
     /// Nothing may change in a working folder until the runtime says it is writable.
-    var canMutate: Bool { profile == .workspace || folderStatus.status.isWritable }
+    var canMutate: Bool { profile.usesEditor || folderStatus.status.isWritable }
 
     var folderIndex: FolderIndexPresentation? {
         guard let root = workspaceRoot else { return nil }

@@ -153,7 +153,10 @@ struct WorkspaceProjection: Equatable {
 /// moves only with a full frame.
 struct SessionScope: Equatable {
     var sessionId: String
+    /// The project's folder: what the chat belongs to.
     var workspaceRoot: String
+    /// Its own copy of the project, when the chat works in one (`AgentState.workingCopyRoot`).
+    var workingCopyRoot: String?
     var workingFolder: String?
     var incognito: Bool
     var runtimeInstanceId: String?
@@ -161,9 +164,19 @@ struct SessionScope: Equatable {
     init(_ state: AgentState) {
         sessionId = state.sessionId
         workspaceRoot = state.workspaceRoot
+        workingCopyRoot = state.workingCopyRoot
         workingFolder = state.workingFolder
         incognito = state.incognito
         runtimeInstanceId = state.runtimeInstanceId
+    }
+
+    /// The folder whose files the chat reads and changes: every file surface beside the chat shows this one.
+    var filesRoot: String { workingCopyRoot ?? workspaceRoot }
+
+    /// How a file call names `folder`; nil for a folder that is not this chat's.
+    func fileRoot(of folder: String) -> WorkspaceFileRoot? {
+        if folder == workingCopyRoot { return .workingCopy }
+        return folder == workspaceRoot ? .workspace : nil
     }
 }
 

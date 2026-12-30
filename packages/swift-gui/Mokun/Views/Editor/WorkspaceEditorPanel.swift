@@ -16,8 +16,8 @@ struct WorkspaceEditorPanel: View {
     @State private var goToLinePresented = false
     @State private var goToLineText = ""
 
-    private var workspaceRoot: String? {
-        apiService.scope?.workspaceRoot
+    private var roots: [String] {
+        apiService.scope.map { [$0.filesRoot, $0.workspaceRoot] } ?? []
     }
 
     var body: some View {
@@ -31,11 +31,11 @@ struct WorkspaceEditorPanel: View {
         // The store owns which workspace its tabs belong to; keep it pointed at
         // whatever the runtime is actually serving.
         .onAppear {
-            editorStore.setActiveWorkspace(workspaceRoot)
+            editorStore.serve(roots)
             editorStore.refreshFromDisk()
         }
-        .onChange(of: workspaceRoot) { _, root in
-            editorStore.setActiveWorkspace(root)
+        .onChange(of: roots) { _, roots in
+            editorStore.setActiveWorkspace(roots.first)
         }
         .onChange(of: apiService.workspace.filesRevision) { _, _ in
             editorStore.refreshFromDisk()

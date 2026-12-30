@@ -8,6 +8,7 @@ private final class FakeFileWriter: WorkspaceFileWriting, @unchecked Sendable {
     let workspaceRoot: String
     private(set) var requests: [(path: String, content: String, force: Bool)] = []
     private(set) var expectedContents: [String?] = []
+    private(set) var folders: [String] = []
     /// Set to force a conflict response regardless of mtimes.
     var forcedConflict = false
 
@@ -17,12 +18,14 @@ private final class FakeFileWriter: WorkspaceFileWriting, @unchecked Sendable {
 
     func writeWorkspaceFile(
         path: String,
+        in folder: String,
         content: String,
         expectedModifiedAtMs: Double?,
         expectedContent: String?,
         force: Bool
     ) async throws -> MokunAPIService.WorkspaceFileWriteResult {
         requests.append((path, content, force))
+        folders.append(folder)
         expectedContents.append(expectedContent)
         let abs = (workspaceRoot as NSString).appendingPathComponent(path)
         if !force, let expectedContent,
@@ -69,6 +72,30 @@ final class WorkspaceEditorStoreTests: XCTestCase {
         }
         try "content of A\n".write(to: file(in: projectA), atomically: true, encoding: .utf8)
         try "content of B\n".write(to: file(in: projectB), atomically: true, encoding: .utf8)
+    }
+
+    /// The project home opens the project's file while the chat behind it works in its own copy.
+    func testAFileOfTheChatsOtherFolderStaysUntilTheFoldersChange() {
+        let store = WorkspaceEditorStore()
+        let roots = [projectB.path, projectA.path]
+        store.openFile(workspaceRoot: projectA.path, relativePath: "src/main.swift")
+        store.serve(roots)
+        XCTAssertEqual(store.activeWorkspaceRoot, projectA.path)
+
+        store.serve([projectB.path, projectB.path])
+        XCTAssertEqual(store.activeWorkspaceRoot, projectB.path)
+        XCTAssertTrue(store.visibleTabs.isEmpty)
+    }
+
+    func testASaveNamesTheFolderTheFileWasOpenedFrom() async throws {
+        let store = WorkspaceEditorStore()
+        let writer = FakeFileWriter(workspaceRoot: projectB.path)
+        store.fileWriter = writer
+        let name = file(in: projectB).path.dropFirst(projectB.path.count + 1)
+        store.openFile(workspaceRoot: projectB.path, relativePath: String(name))
+        for _ in 0..<200 where store.activeTab?.isLoading != false { try await Task.sleep(for: .milliseconds(10)) }
+        try await store.saveActiveFile(force: true)
+        XCTAssertEqual(writer.folders, [projectB.path])
     }
 
     override func tearDown() async throws {

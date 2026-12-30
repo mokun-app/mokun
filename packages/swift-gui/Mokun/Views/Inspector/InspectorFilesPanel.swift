@@ -312,8 +312,8 @@ struct InspectorFilesPanel: View {
             activate: { node, pinned in activate(node, pinned: pinned) },
             profile: profile,
             canMutate: canMutate,
-            openInDesign: profile == .workspace ? openPageInDesign : nil,
-            openInCanvas: profile == .workspace ? openPageInCanvas : nil
+            openInDesign: profile.usesEditor ? openPageInDesign : nil,
+            openInCanvas: profile.usesEditor ? openPageInCanvas : nil
         )
     }
 

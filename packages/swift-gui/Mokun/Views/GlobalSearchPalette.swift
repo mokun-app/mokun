@@ -279,7 +279,7 @@ struct GlobalSearchPalette: View {
         do {
             if key.kind == .text {
                 let found = key.query.isEmpty ? WorkspaceTextMatches() : try await apiService.searchWorkspaceText(
-                    query: key.query, root: .workspace, limit: GlobalSearchKindFilter.tabLimit
+                    query: key.query, root: apiService.chatFileRoot, limit: GlobalSearchKindFilter.tabLimit
                 )
                 guard !Task.isCancelled else { return }
                 needsFresh = false

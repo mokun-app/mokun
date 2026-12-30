@@ -1,22 +1,25 @@
 import SwiftUI
 
-/// Which folder an explorer shows and what surrounds it. One tree, two
-/// profiles: the project workspace of code mode (editor, git, project map) and
-/// the chat's working folder (runtime-scoped search / file operations, the
+/// Which folder an explorer shows and what surrounds it. One tree, three
+/// profiles: the project workspace of code mode (editor, git, project map), the
+/// chat's own copy of it (a git worktree, the same surroundings) and the chat's
+/// working folder (runtime-scoped search / file operations, the
 /// chat's own changes instead of git).
 enum ExplorerProfile: Equatable, Sendable {
     case workspace
+    case workingCopy
     case workingFolder
 
     var wireRoot: WorkspaceFileRoot {
         switch self {
         case .workspace: return .workspace
+        case .workingCopy: return .workingCopy
         case .workingFolder: return .workingFolder
         }
     }
 
-    var usesGit: Bool { self == .workspace }
-    var usesEditor: Bool { self == .workspace }
+    var usesGit: Bool { self != .workingFolder }
+    var usesEditor: Bool { self != .workingFolder }
 
     /// Per-root expansion key. A working folder that is also a project
     /// workspace keeps its own set, so the two trees never share state.
@@ -24,13 +27,10 @@ enum ExplorerProfile: Equatable, Sendable {
         MokunDefaultsKey.explorerExpanded(root: root, isWorkingFolder: self == .workingFolder)
     }
 
-    /// The path `revertCheckpointFile` takes for an operation's undo. The
-    /// working folder's `path` is folder-relative; the checkpoint plane spells it differently.
+    /// The path `revertCheckpointFile` takes for an operation's undo: the runtime names it when
+    /// the checkpoint plane spells it differently, and always does for a working folder.
     func undoPath(of result: WorkspaceFileOperationResult) -> String? {
-        switch self {
-        case .workspace: return result.path
-        case .workingFolder: return result.undoPath
-        }
+        result.undoPath ?? (self == .workingFolder ? nil : result.path)
     }
 }
 

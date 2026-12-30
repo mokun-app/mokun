@@ -25,9 +25,10 @@ enum WorkspaceFileOperationKind: String, Sendable {
 }
 
 /// Which folder an explorer call reads or writes. The wire carries this enum,
-/// never a path: the runtime resolves the working folder from the chat's grant.
+/// never a path: the runtime resolves the chat's own copy and its working folder itself.
 enum WorkspaceFileRoot: String, Sendable {
     case workspace
+    case workingCopy = "working-copy"
     case workingFolder = "working-folder"
 }
 
@@ -38,7 +39,7 @@ struct WorkspaceFileOperationResult: Equatable, Sendable {
     let path: String?
     /// Checkpoint run holding the undo entry (`revertCheckpointFile` + `path`).
     let runId: String?
-    /// Working folder only: the path `revertCheckpointFile` takes (`path` is folder-relative there).
+    /// The path `revertCheckpointFile` takes, when it is not `path`.
     var undoPath: String? = nil
 }
 
@@ -54,6 +55,11 @@ protocol WorkspaceFileOperating: AnyObject {
     ) async throws -> WorkspaceFileOperationResult
     func revertCheckpointFile(runId: String, path: String) async throws -> Bool
     func searchWorkspaceFiles(query: String, limit: Int, root: WorkspaceFileRoot) async throws -> [WorkspaceFileSearchHit]
+}
+
+extension MokunAPIService {
+    /// How a file call names the folder the displayed chat works in.
+    var chatFileRoot: WorkspaceFileRoot { scope.flatMap { $0.fileRoot(of: $0.filesRoot) } ?? .workspace }
 }
 
 extension MokunAPIService: WorkspaceFileOperating {
@@ -304,14 +310,20 @@ extension MokunAPIService {
     /// Deliberately not a direct `String.write(toFile:)` from the GUI: the runtime
     /// side runs the sandbox check and `checkpointManager.recordBeforeWrite`, which
     /// is what makes a manual edit undoable via /rewind (AGENTS.md anti-patterns).
+    /// `folder` is the one the file was opened from: a save never lands in another copy of it.
     func writeWorkspaceFile(
         path: String,
+        in folder: String,
         content: String,
         expectedModifiedAtMs: Double?,
         expectedContent: String?,
         force: Bool
     ) async throws -> WorkspaceFileWriteResult {
+        guard let root = scope?.fileRoot(of: folder) else {
+            throw APIError.serverError(String(localized: "Open the chat this file belongs to, then save it."))
+        }
         var params: [String: Any] = ["path": path, "content": content]
+        if root != .workspace { params["root"] = root.rawValue }
         if let expectedModifiedAtMs { params["expectedModifiedAtMs"] = expectedModifiedAtMs }
         if let expectedContent { params["expectedContent"] = expectedContent }
         if force { params["force"] = true }

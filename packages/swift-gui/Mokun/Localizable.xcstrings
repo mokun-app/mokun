@@ -108230,6 +108230,40 @@
         }
       }
     },
+    "Open the chat this file belongs to, then save it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne den Chat, zu dem diese Datei gehört, und speichere sie dann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el chat al que pertenece este archivo y luego guárdalo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez le chat auquel appartient ce fichier, puis enregistrez-le."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルが属するチャットを開いてから保存してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先打开此文件所属的聊天，然后再保存。"
+          }
+        }
+      }
+    },
     "Open · %lld" : {
       "localizations" : {
         "de" : {

@@ -179,7 +179,7 @@ struct AnswerFileCard: View {
         ChangedFileAction(title: String(localized: "Open")) {
             _ = applyModel.openInEditor(
                 filePath: file.path,
-                workspaceRoot: apiService.scope?.workspaceRoot,
+                workspaceRoot: apiService.scope?.filesRoot,
                 editorStore: editorStore
             )
         }
@@ -193,6 +193,7 @@ struct UncommittedChanges: View {
     let chat: String?
     let expanded: (String) -> Binding<Bool>
     @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
     @Environment(ChangesReviewStore.self) private var changes
 
     var body: some View {
@@ -210,7 +211,7 @@ struct UncommittedChanges: View {
                 }
             }
         }
-        .followsWorkspaceChanges(apiService.scope?.workspaceRoot)
+        .followsWorkspaceChanges(appState.shownFiles(of: apiService.scope)?.root)
         .discardsWorkspaceChanges()
     }
 }

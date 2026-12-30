@@ -337,7 +337,7 @@ final class ChatTimelineViewModel {
         recomputeTask?.cancel()
         let messages = display?.messages ?? []
         let mode = surfaceMode
-        let workspaceRoot = display?.workspaceRoot ?? ""
+        let workspaceRoot = display.map { $0.workingCopyRoot ?? $0.workspaceRoot } ?? ""
         let sessionIdForBuild = display?.sessionId ?? ""
         let expectedSessionId = displayedSessionId
         let targetMessageId = highlightMessageId

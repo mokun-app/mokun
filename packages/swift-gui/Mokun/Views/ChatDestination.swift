@@ -114,6 +114,16 @@ extension MokunAppState {
         visibleChatDestination(designTab: designTab) == .projectHome ? projectHomeId : nil
     }
 
+    /// The project folder or chat's own copy the Code tab's files and changes come from. The project
+    /// home speaks for the project folder, whatever chat is open behind it.
+    func shownFiles(of scope: SessionScope?) -> (root: String, profile: ExplorerProfile)? {
+        guard let scope else { return nil }
+        guard let copy = scope.workingCopyRoot, visibleProjectHomeId(designTab: false) == nil else {
+            return (scope.workspaceRoot, .workspace)
+        }
+        return (copy, .workingCopy)
+    }
+
     /// The sidebar rows under "Search": Library first in Chat, then Automations, Skills and Connectors in both.
     var chatDestinationRows: [ChatDestination] {
         (surfaceMode.capabilities.showsChatProjects ? [.library] : []) + [.agents, .skills, .connectors]

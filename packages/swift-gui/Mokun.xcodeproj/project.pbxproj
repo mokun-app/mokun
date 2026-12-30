@@ -588,6 +588,7 @@
 		EXPLED000104 /* EditorChromeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000204 /* EditorChromeViews.swift */; };
 		EXPLED000105 /* EditorPreviewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000205 /* EditorPreviewViews.swift */; };
 		EXPLED000106 /* QuickOpenPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000206 /* QuickOpenPanel.swift */; };
+		B9C2F2EF9419B99A3A0CD32A /* WorkspaceFileWriting.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9C2F2EF9419B99A3A0CD32A /* WorkspaceFileWriting.swift */; };
 		EXPLED000107 /* ExplorerTreeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000207 /* ExplorerTreeModel.swift */; };
 		EXPLED000108 /* ExplorerRowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000208 /* ExplorerRowViews.swift */; };
 		EXPLED000301 /* WorkspaceExplorerStore+Git.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000302 /* WorkspaceExplorerStore+Git.swift */; };
@@ -983,6 +984,7 @@
 		PSROWS001B /* ProjectScopeRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = PSROWS001F /* ProjectScopeRows.swift */; };
 		SRCLOSSYB /* Models/LossyDecoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCLOSSYF /* Models/LossyDecoding.swift */; };
 		SRCCTXBRKB /* Models/ContextBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCCTXBRKF /* Models/ContextBreakdown.swift */; };
+		B93633A27DA70382FC733653 /* Models/TalkState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93633A27DA70382FC733653 /* Models/TalkState.swift */; };
 		SRCCTXPRSB /* Models/ContextBreakdownPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */; };
 		SPRKLBF0001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = SPRKLPR0001 /* Sparkle */; };
 		UPDMD0001 /* ViewModels/AppUpdateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDMD0002 /* ViewModels/AppUpdateModel.swift */; };
@@ -1906,6 +1908,7 @@
 		EXPLED000204 /* EditorChromeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorChromeViews.swift; sourceTree = "<group>"; };
 		EXPLED000205 /* EditorPreviewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorPreviewViews.swift; sourceTree = "<group>"; };
 		EXPLED000206 /* QuickOpenPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenPanel.swift; sourceTree = "<group>"; };
+		F9C2F2EF9419B99A3A0CD32A /* WorkspaceFileWriting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceFileWriting.swift; sourceTree = "<group>"; };
 		EXPLED000207 /* ExplorerTreeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerTreeModel.swift; sourceTree = "<group>"; };
 		EXPLED000208 /* ExplorerRowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerRowViews.swift; sourceTree = "<group>"; };
 		EXPLED000302 /* WorkspaceExplorerStore+Git.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WorkspaceExplorerStore+Git.swift"; sourceTree = "<group>"; };
@@ -2305,6 +2308,7 @@
 		PSROWS001F /* ProjectScopeRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/ProjectScopeRows.swift"; sourceTree = "<group>"; };
 		SRCLOSSYF /* Models/LossyDecoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/LossyDecoding.swift; sourceTree = "<group>"; };
 		SRCCTXBRKF /* Models/ContextBreakdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdown.swift; sourceTree = "<group>"; };
+		F93633A27DA70382FC733653 /* Models/TalkState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TalkState.swift; sourceTree = "<group>"; };
 		SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdownPresentation.swift; sourceTree = "<group>"; };
 		STERMVIEW002 /* TerminalScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenView.swift; sourceTree = "<group>"; };
 		STREAMREV11 /* StreamingMarkdownReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingMarkdownReveal.swift; sourceTree = "<group>"; };
@@ -2888,6 +2892,7 @@
 				SHSECAPI0002 /* Services/MokunAPIService+ShellSecurity.swift */,
 				SRCLOSSYF /* Models/LossyDecoding.swift */,
 				SRCCTXBRKF /* Models/ContextBreakdown.swift */,
+				F93633A27DA70382FC733653 /* Models/TalkState.swift */,
 				SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */,
 				OPSWSVC0011 /* Services/MokunAPIService+OptimisticSwitch.swift */,
 				APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */,
@@ -3450,6 +3455,7 @@
 				EDITOR000014 /* WorkspaceEditorPanel.swift */,
 				EDITOR000091 /* EditorCompanionColumn.swift */,
 				EXPLED000206 /* QuickOpenPanel.swift */,
+				F9C2F2EF9419B99A3A0CD32A /* WorkspaceFileWriting.swift */,
 				EXPLED000205 /* EditorPreviewViews.swift */,
 				EXPLED000204 /* EditorChromeViews.swift */,
 				EXPLED000203 /* WorkspaceCodeTextView.swift */,
@@ -4622,6 +4628,7 @@
 				SHSECAPI0001 /* Services/MokunAPIService+ShellSecurity.swift in Sources */,
 				SRCLOSSYB /* Models/LossyDecoding.swift in Sources */,
 				SRCCTXBRKB /* Models/ContextBreakdown.swift in Sources */,
+				B93633A27DA70382FC733653 /* Models/TalkState.swift in Sources */,
 				SRCCTXPRSB /* Models/ContextBreakdownPresentation.swift in Sources */,
 				OPSWSVC0001 /* Services/MokunAPIService+OptimisticSwitch.swift in Sources */,
 				APISOUL000001 /* Services/MokunAPIService+ProjectKnowledge.swift in Sources */,
@@ -5178,6 +5185,7 @@
 				EXPLED000108 /* ExplorerRowViews.swift in Sources */,
 				EXPLED000107 /* ExplorerTreeModel.swift in Sources */,
 				EXPLED000106 /* QuickOpenPanel.swift in Sources */,
+				B9C2F2EF9419B99A3A0CD32A /* WorkspaceFileWriting.swift in Sources */,
 				EXPLED000105 /* EditorPreviewViews.swift in Sources */,
 				EXPLED000104 /* EditorChromeViews.swift in Sources */,
 				EXPLED000103 /* WorkspaceCodeTextView.swift in Sources */,

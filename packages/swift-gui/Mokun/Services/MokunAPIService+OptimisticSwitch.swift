@@ -92,9 +92,9 @@ extension MokunAPIService {
         painted.gitStrip = nil
         painted.browserPane = nil
         painted.conversationOutline = nil
-        if let root = cachedSessions?.first(where: { $0.id == id })?.workspaceRoot {
-            painted.workspaceRoot = root
-        }
+        let listed = cachedSessions?.first(where: { $0.id == id })
+        painted.workingCopyRoot = listed?.worktreePath
+        if let root = listed?.workspaceRoot { painted.workspaceRoot = root }
         currentState = painted
         refreshHistoryIsolationFromCurrentState(force: true)
         return true

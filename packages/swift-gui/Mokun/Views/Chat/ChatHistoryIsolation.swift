@@ -152,7 +152,7 @@ struct ChatSessionFacts: Equatable {
     /// the facts move when an answer starts or ends and not per token.
     init(state: AgentState?, streaming: StreamingEdges) {
         guard let state else { return }
-        workspaceRoot = state.workspaceRoot
+        workspaceRoot = state.workingCopyRoot ?? state.workspaceRoot
         let lastUser = state.messages.last(where: \.isUser)
         lastUserMessageId = lastUser?.id
         lastUserOrder = lastUser?.order
