@@ -2,7 +2,7 @@ import { PassThrough } from "node:stream";
 
 import { describe, expect, it } from "vitest";
 
-import { promptWithInput, readPipedInput } from "./headless-exec-stdin.js";
+import { readPipedInput } from "./headless-exec-stdin.js";
 
 const QUIET = 20;
 
@@ -52,13 +52,5 @@ describe("text piped into mokun exec", () => {
 
   it("does not touch a terminal", async () => {
     expect(await read("none").result).toBe("");
-  });
-
-  it("puts the text behind the task, or takes it as the task", () => {
-    expect(promptWithInput("count them", "three boats\n")).toBe(
-      "count them\n\n<stdin>\nthree boats\n</stdin>"
-    );
-    expect(promptWithInput("", "count the boats\n")).toBe("count the boats");
-    expect(promptWithInput("count them", " \n")).toBe("count them");
   });
 });

@@ -34,6 +34,7 @@ import {
 } from "../utils/text-segmentation.js";
 import { onSessionEnd } from "../utils/session-end.js";
 import { authoredAnswerText } from "../utils/authored-answer-text.js";
+import { withoutInputMarks } from "../utils/piped-input.js";
 import { previewOfAnswer } from "./session-preview.js";
 import { truncate } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -91,12 +92,15 @@ const SEMANTIC_WAIT_MS = 1_500;
  */
 export const SESSION_SEMANTIC_MIN_SCORE = 0.7;
 
+const searchedText = (message: SearchedMessage): string =>
+  withoutInputMarks(authoredAnswerText(message));
+
 /** Split conversational messages into embeddable chunks. */
 export function chunkMessages(messages: SearchedMessage[]): string[] {
   const chunks: string[] = [];
   for (const message of messages) {
     if (message.role !== "user" && message.role !== "assistant") continue;
-    const text = authoredAnswerText(message).trim();
+    const text = searchedText(message).trim();
     if (text.length === 0) continue;
     for (let i = 0; i < text.length; i += CHUNK_CHARS) {
       chunks.push(text.slice(i, i + CHUNK_CHARS));
@@ -303,7 +307,7 @@ export class SessionSearchService {
       messages: content.messages
         .filter((message) => message.text.length > 0)
         .map((message) => {
-          const raw = authoredAnswerText(message);
+          const raw = searchedText(message);
           return { role: message.role, raw, folded: foldForMatch(raw) };
         })
     };

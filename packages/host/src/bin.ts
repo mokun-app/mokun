@@ -3,10 +3,10 @@
 import os from "node:os";
 
 import { getGlobalConfigDirFromEnv } from "@mokun/core";
-import { unknownErrorMessage } from "@mokun/runtime";
+import { promptWithInput, unknownErrorMessage } from "@mokun/runtime";
 import { EXEC_USAGE, parseExecArgs } from "./headless-exec-args.js";
 import { drainStream, runExec } from "./headless-exec.js";
-import { inputSource, promptWithInput, readPipedInput } from "./headless-exec-stdin.js";
+import { inputSource, readPipedInput } from "./headless-exec-stdin.js";
 import { resolveCommand } from "./commands/command-table.js";
 import { runReplayCommand } from "./commands/replay.js";
 import { COMMAND_USAGE, openTerminalClient, terminalRequest } from "./commands/terminal-client.js";

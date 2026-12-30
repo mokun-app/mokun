@@ -68,10 +68,3 @@ export async function readPipedInput({
     stream.once("error", reject);
   });
 }
-
-/** The task with the piped text behind it, marked so that the model tells the two apart. */
-export function promptWithInput(prompt: string, piped: string): string {
-  const input = piped.trim();
-  if (!input || !prompt) return prompt || input;
-  return `${prompt}\n\n<stdin>\n${input}\n</stdin>`;
-}

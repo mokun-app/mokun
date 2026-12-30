@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { endSessionState } from "../utils/session-end.js";
 import { SessionSearchService } from "./session-search.js";
+import { promptWithInput } from "../utils/piped-input.js";
 
 describe("SessionSearchService", () => {
   it("does not surface semantic-only related hits for single keyword searches", async () => {
@@ -156,6 +157,21 @@ describe("SessionSearchService", () => {
     service.previewOf(kept);
 
     expect(loads).toEqual(["ended-chat", "kept-chat", "ended-chat"]);
+    service.dispose();
+  });
+
+  it("shows piped input without the marks the model reads it by", async () => {
+    const chat = { id: "boats", title: "Harbour", messageCount: 1 };
+    const service = new SessionSearchService({
+      listSessions: () => [chat],
+      loadSession: () => ({
+        messages: [{ role: "user", text: promptWithInput("Count the ferries", "one ferry") }]
+      }),
+      embed: async () => null
+    });
+    const [hit] = await service.search("ferries");
+    expect(hit?.snippet).toBe("Count the ferries\n\none ferry");
+    expect(service.previewOf(chat)).not.toContain("stdin");
     service.dispose();
   });
 });
