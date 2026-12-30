@@ -27,6 +27,7 @@ export type { SessionScopedIpcDeps } from "./ipc/ipc-server-deps.js";
 export type {
   DiscardSessionWorktreeCode,
   DiscardSessionWorktreeResult,
+  MergeSessionWorktreeResult,
   SessionListParams
 } from "./ipc/protocol/sessions.js";
 export {
@@ -73,6 +74,7 @@ export {
   WIRE_OLDER_MESSAGES_PAGE
 } from "./ipc/transcript-viewport.js";
 export { projectToolCallRecordsLight } from "./ipc/tool-call-records-wire.js";
+export { commitAllGitFiles, worktreeMergeNotice } from "./ipc/workspace-git-commit.js";
 export {
   loadWorkspaceGitChanges,
   discardWorkspaceGitFile,

@@ -78,7 +78,13 @@ function slotIdentity(folder: string): string {
   return path.join(canonicalizeSessionWorkspace(path.dirname(resolved)), path.basename(resolved));
 }
 
-async function git(cwd: string, args: string[], op: string, priorMs = 10_000): Promise<string> {
+/** Git on a session's worktree or its repository, hooks off. */
+export async function worktreeGit(
+  cwd: string,
+  args: string[],
+  op: string,
+  priorMs = 10_000
+): Promise<string> {
   const { stdout } = await hostGitLearned(args, { cwd }, gitDeadline(op, priorMs));
   return stdout;
 }
@@ -87,16 +93,18 @@ async function git(cwd: string, args: string[], op: string, priorMs = 10_000): P
 async function unmergedCommitCount(repoRoot: string, branch: string): Promise<number | null> {
   const ref = `refs/heads/${branch}`;
   try {
-    await git(repoRoot, ["rev-parse", "--verify", "--quiet", ref], "rev-parse", 5_000);
+    await worktreeGit(repoRoot, ["rev-parse", "--verify", "--quiet", ref], "rev-parse", 5_000);
   } catch (error) {
     noteSuppressedError("session-worktree-discard.unmergedCommitCount", error, "probe");
     return null;
   }
-  return Number((await git(repoRoot, ["rev-list", "--count", `HEAD..${ref}`], "rev-list")).trim());
+  return Number(
+    (await worktreeGit(repoRoot, ["rev-list", "--count", `HEAD..${ref}`], "rev-list")).trim()
+  );
 }
 
 async function dirtyFileCount(worktreePath: string): Promise<number> {
-  const out = await git(worktreePath, ["status", "--porcelain"], "status", 5_000);
+  const out = await worktreeGit(worktreePath, ["status", "--porcelain"], "status", 5_000);
   return out.split("\n").filter((line) => line.trim().length > 0).length;
 }
 
@@ -112,7 +120,7 @@ async function planDiscard(input: DiscardSessionWorktreeInput): Promise<DiscardP
   const { repoRoot, worktreePath, gitBranch } = input;
   const target = slotIdentity(worktreePath);
   const entries = parseWorktreeListPorcelain(
-    await git(repoRoot, ["worktree", "list", "--porcelain"], "worktree-list")
+    await worktreeGit(repoRoot, ["worktree", "list", "--porcelain"], "worktree-list")
   );
   const registered = entries.some((entry) => slotIdentity(entry.path) === target);
   const present = existsSync(worktreePath);
@@ -167,7 +175,12 @@ async function executeDiscard(
     const args = plan.removeCheckout
       ? ["worktree", "remove", ...(input.forceDirty === true ? ["--force"] : []), worktreePath]
       : ["worktree", "prune"];
-    await git(repoRoot, args, plan.removeCheckout ? "worktree-remove" : "worktree-prune", 30_000);
+    await worktreeGit(
+      repoRoot,
+      args,
+      plan.removeCheckout ? "worktree-remove" : "worktree-prune",
+      30_000
+    );
   } catch (error) {
     return refuse("git_failed", unknownErrorMessage(error), { stoppedBackgroundTasks });
   }
@@ -175,7 +188,7 @@ async function executeDiscard(
   let branchDeleteError: string | undefined;
   if (plan.removeBranch) {
     try {
-      await git(repoRoot, ["branch", "-D", "--", gitBranch], "branch-delete");
+      await worktreeGit(repoRoot, ["branch", "-D", "--", gitBranch], "branch-delete");
       branchDeleted = true;
     } catch (error) {
       branchDeleteError = unknownErrorMessage(error);

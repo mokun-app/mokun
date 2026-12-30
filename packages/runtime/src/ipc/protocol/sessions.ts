@@ -3,6 +3,10 @@ import type { IpcDesignFolderMethods } from "./design-folder-methods.js";
 import type { FolderTranscriptionPlan } from "../../tools/document/media-transcription.js";
 import type { FolderIndexPlan } from "../../project-knowledge/project-knowledge-plan.js";
 import type { DiscardSessionWorktreeFailureCode } from "../../sessions/session-worktree-discard.js";
+import type {
+  MergeSessionWorktreeFailureCode,
+  SessionWorktreeSummary
+} from "../../sessions/session-worktree-merge.js";
 import type { MoveSessionToProjectResult } from "../../agent/session/session-project-move.js";
 
 /** Why `discardSessionWorktree` did nothing (or stopped half-way, see `unbind_failed`). */
@@ -34,6 +38,34 @@ export type DiscardSessionWorktreeResult =
       /** `branch_unmerged`: commits only on the branch — ask, then resend with `forceUnmerged`. */
       unmergedCommits?: number;
       stoppedBackgroundTasks?: number;
+    };
+
+/** Why `mergeSessionWorktree` merged nothing. The project folder is unchanged in every case. */
+export type MergeSessionWorktreeCode =
+  | MergeSessionWorktreeFailureCode
+  | "session_not_found"
+  | "no_worktree"
+  | "session_running"
+  /** The worktree has uncommitted paths and no `message` came to commit them with. */
+  | "uncommitted"
+  | "commit_failed";
+
+export type MergeSessionWorktreeResult =
+  | {
+      success: true;
+      branch: string;
+      base: string;
+      commits: number;
+      files: number;
+      /** False when files stayed uncommitted (credentials): the chat keeps its worktree. */
+      worktreeRemoved: boolean;
+    }
+  | {
+      success: false;
+      code: MergeSessionWorktreeCode;
+      error: string;
+      /** `conflict`: files both sides changed. `project_changes`: the project's own files in the way. */
+      files?: string[];
     };
 
 /** The code projects a phone may open: names and ids, never paths. */
@@ -139,6 +171,31 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
       forceUnmerged?: boolean;
     };
     result: DiscardSessionWorktreeResult;
+  };
+  /**
+   * Give a new chat its own git worktree before its first message: the start
+   * picker's choice, made on the send. Refused once the chat has messages or a
+   * worktree. Local-only, acts on `sessionId` (not session-scoped).
+   */
+  startSessionWorktree: {
+    params: { sessionId: string; branchName?: string };
+    result: { success: true; branch: string } | { success: false; error: string };
+  };
+  /** What merging a chat's worktree would bring into the project's branch. Local-only, not session-scoped. */
+  loadSessionWorktree: {
+    params: { sessionId: string };
+    result: ({ success: true } & SessionWorktreeSummary) | { success: false; error: string };
+  };
+  /**
+   * Merge the branch of a chat's worktree into the branch the project folder has
+   * checked out, then remove the worktree and its merged branch; the chat goes on
+   * in the project folder. `message` commits what is still uncommitted first.
+   * A conflict, or the project's own changes in the way, is refused with the
+   * files and nothing merged. Local-only, not session-scoped.
+   */
+  mergeSessionWorktree: {
+    params: { sessionId: string; message?: string };
+    result: MergeSessionWorktreeResult;
   };
   /**
    * Move one chat to another chat project (`projectId`: a project id or the

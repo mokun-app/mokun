@@ -167,6 +167,21 @@ async function handleCreateSession(
   return finalResult;
 }
 
+/** The three calls about a chat's own worktree beside its discard; `changed` moved the chat to another folder. */
+async function handleSessionWorktree<
+  M extends "startSessionWorktree" | "loadSessionWorktree" | "mergeSessionWorktree"
+>(context: SessionProcessorContext, method: M, params: unknown): Promise<unknown> {
+  const call = context.deps[method] as
+    ((input: unknown) => Promise<{ success: boolean }>) | undefined;
+  if (!call) throw new Error(`${method} not available`);
+  const result = await call(params);
+  if (result.success && method !== "loadSessionWorktree") {
+    context.broadcastSessionListUpdated();
+    context.broadcastState?.();
+  }
+  return result;
+}
+
 async function handleDiscardSessionWorktree(
   context: SessionProcessorContext,
   params: unknown
@@ -323,6 +338,15 @@ const SESSION_HANDLERS: ReadonlyMap<string, SessionHandler> = new Map<string, Se
   ["attachDesignFolderReadOnlyPath", handleAttachDesignFolderReadOnlyPath],
   ["createSession", handleCreateSession],
   ["discardSessionWorktree", handleDiscardSessionWorktree],
+  [
+    "startSessionWorktree",
+    (context, p) => handleSessionWorktree(context, "startSessionWorktree", p)
+  ],
+  ["loadSessionWorktree", (context, p) => handleSessionWorktree(context, "loadSessionWorktree", p)],
+  [
+    "mergeSessionWorktree",
+    (context, p) => handleSessionWorktree(context, "mergeSessionWorktree", p)
+  ],
   ["moveSessionToProject", handleMoveSessionToProject],
   ["switchSession", handleSwitchSession],
   ["renameSession", handleRenameSession],

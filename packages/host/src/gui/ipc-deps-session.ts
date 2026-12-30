@@ -1,4 +1,9 @@
 import os from "node:os";
+import {
+  loadSessionWorktree,
+  mergeBoundSessionWorktree,
+  startSessionWorktree
+} from "./session-worktree-lifecycle.js";
 import path from "node:path";
 
 import {
@@ -259,6 +264,9 @@ export function sessionIpcDeps(
     | "forkSession"
     | "provisionSessionWorktree"
     | "discardSessionWorktree"
+    | "startSessionWorktree"
+    | "loadSessionWorktree"
+    | "mergeSessionWorktree"
     | "moveSessionToProject"
     | "switchSession"
     | "renameSession"
@@ -290,6 +298,9 @@ export function sessionIpcDeps(
     provisionSessionWorktree: (sessionId, options) =>
       ctx.provisionSessionWorktree(sessionId, options),
     discardSessionWorktree: (input) => discardBoundSessionWorktree(ctx, input),
+    startSessionWorktree: (input) => startSessionWorktree(ctx, input),
+    loadSessionWorktree: (input) => loadSessionWorktree(ctx, input),
+    mergeSessionWorktree: (input) => mergeBoundSessionWorktree(ctx, input),
     moveSessionToProject: (input) => moveSessionToProject(ctx, input, undefined, cell),
     switchSession: (id: string) => {
       cell.assertMayOpen(id);

@@ -227,6 +227,34 @@ export async function commitGitFiles(
     : { success: false, error };
 }
 
+/** Commits everything uncommitted but credential files, which only the user puts into a commit. */
+export async function commitAllGitFiles(
+  workspaceRoot: string,
+  message: string
+): Promise<GitCommitResult> {
+  const listed = await loadGitCommitFiles(workspaceRoot);
+  if (!listed.success) return listed;
+  const paths = listed.files.map((file) => file.path).filter((file) => !holdsCredentials(file));
+  if (paths.length === 0)
+    return { success: false, error: "Only credential files are uncommitted." };
+  return commitGitFiles(workspaceRoot, message, paths);
+}
+
+/** What the conversation learns when the user merged its worktree: it goes on in another folder. */
+export function worktreeMergeNotice(input: {
+  branch: string;
+  base: string;
+  head: string;
+  projectRoot: string;
+  worktreeRemoved: boolean;
+}): string {
+  const { branch, base, head, projectRoot, worktreeRemoved } = input;
+  const merged = `[USER COMMIT] The user merged ${branch} into ${base} from the app: ${head.slice(0, 10)}.`;
+  return worktreeRemoved
+    ? `${merged} The worktree is gone; this chat now works in the project folder ${projectRoot}.`
+    : `${merged} The worktree stays and this chat keeps working in it.`;
+}
+
 /** What the conversation learns of a commit the user made beside it. */
 export function gitCommitNotice(hash: string, message: string, paths: readonly string[]): string {
   const subject = truncate(message.split("\n", 1)[0] ?? "", 120);

@@ -88,6 +88,12 @@ export {
   type DiscardSessionWorktreeFailureCode,
   type DiscardSessionWorktreeOutcome
 } from "./sessions/session-worktree-discard.js";
+export {
+  mergeSessionWorktree,
+  summarizeSessionWorktree,
+  type MergeSessionWorktreeFailureCode,
+  type SessionWorktreeSummary
+} from "./sessions/session-worktree-merge.js";
 export { removeSessionScratch } from "./sessions/session-scratch.js";
 export {
   migrateTurnPresentations,

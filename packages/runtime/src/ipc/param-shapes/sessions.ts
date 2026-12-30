@@ -30,6 +30,9 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
     "forceDirty?": "boolean",
     "forceUnmerged?": "boolean"
   },
+  startSessionWorktree: { sessionId: "id", "branchName?": "string" },
+  loadSessionWorktree: { sessionId: "id" },
+  mergeSessionWorktree: { sessionId: "id", "message?": "string" },
   moveSessionToProject: { sessionId: "id", projectId: "id", "copyMemories?": "boolean" },
   switchSession: { id: "string" },
   openChatProject: { projectId: "string", "sessionId?": "string" },

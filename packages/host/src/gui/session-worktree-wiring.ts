@@ -155,7 +155,7 @@ export async function provisionSessionWorktree(
 type DiscardRefusal = Extract<DiscardSessionWorktreeResult, { success: false }>;
 
 /** The worktree a session is bound to: a pending bind (unsaved chat), else its saved record's. */
-function boundWorktreeOf(
+export function boundWorktreeOf(
   ctx: GuiRuntimeContext,
   sessionId: string
 ): { repoRoot: string; worktreePath: string; gitBranch: string } | "no_worktree" | "not_found" {

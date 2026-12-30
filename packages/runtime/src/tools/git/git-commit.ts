@@ -41,7 +41,7 @@ export function authorIdentityEnv(args: Record<string, unknown>): Record<string,
 }
 
 /** git's own wording when author or committer cannot be derived. */
-const IDENTITY_UNKNOWN_RE =
+export const IDENTITY_UNKNOWN_RE =
   /identity unknown|empty ident name|unable to auto-detect (?:email|name)/i;
 
 async function identityResolves(workspaceRoot: string, env: Record<string, string>) {

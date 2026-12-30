@@ -90,6 +90,15 @@ export interface IpcSessionDeps {
   discardSessionWorktree?: (
     input: IpcMethodMap["discardSessionWorktree"]["params"]
   ) => Promise<IpcMethodMap["discardSessionWorktree"]["result"]>;
+  startSessionWorktree?: (
+    input: IpcMethodMap["startSessionWorktree"]["params"]
+  ) => Promise<IpcMethodMap["startSessionWorktree"]["result"]>;
+  loadSessionWorktree?: (
+    input: IpcMethodMap["loadSessionWorktree"]["params"]
+  ) => Promise<IpcMethodMap["loadSessionWorktree"]["result"]>;
+  mergeSessionWorktree?: (
+    input: IpcMethodMap["mergeSessionWorktree"]["params"]
+  ) => Promise<IpcMethodMap["mergeSessionWorktree"]["result"]>;
   moveSessionToProject?: (
     input: IpcMethodMap["moveSessionToProject"]["params"]
   ) => IpcMethodMap["moveSessionToProject"]["result"];
