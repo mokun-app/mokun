@@ -27,8 +27,7 @@ struct WorkspaceChangesPanel: View {
     private let refreshTimer = Timer.publish(every: WorkspaceGitStatusLoader.pollInterval, on: .main, in: .common).autoconnect()
 
     private var selectedFile: DiffFile? {
-        guard let selectedFileId else { return nil }
-        return files.first { $0.id == selectedFileId }
+        files.first { $0.id == selectedFileId }
     }
 
     var body: some View {
@@ -55,6 +54,7 @@ struct WorkspaceChangesPanel: View {
             guard scenePhase == .active else { return }
             refresh(silent: true)
         }
+        .onChange(of: apiService.workspace.gitStrip) { refresh(silent: true) }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             refresh(silent: true)

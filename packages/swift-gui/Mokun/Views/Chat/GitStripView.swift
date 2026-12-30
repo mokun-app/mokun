@@ -15,8 +15,9 @@ struct ComposerGitStrip: View {
            let strip = apiService.workspace.gitStrip {
             VStack(spacing: 6) {
                 if let commit = store.commit {
-                    GitCommitCard(model: commit, branch: strip.branch) {
-                        withAnimation(MokunMotion.standard) { store.closeCommit() }
+                    GitCommitCard(model: commit, branch: strip.branch, onClose: closeCommit) { subject in
+                        closeCommit()
+                        appState.showToast(String(localized: "Committed: \(subject)"), isError: false)
                     }
                     .transition(.opacity.combined(with: .offset(y: 6)))
                 }
@@ -30,6 +31,10 @@ struct ComposerGitStrip: View {
             // The card holds files of the folder it was opened in.
             .onChange(of: apiService.scope?.workspaceRoot) { store.closeCommit() }
         }
+    }
+
+    private func closeCommit() {
+        withAnimation(MokunMotion.standard) { store.closeCommit() }
     }
 
     private func perform(_ command: GitStripCommand) {

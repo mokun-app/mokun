@@ -81,6 +81,11 @@ final class GitCommitModel {
     /// The message in the field is Mokun's, untouched.
     var isDrafted: Bool { draft != nil && message == draft }
 
+    /// The message's first line, as git lists the commit.
+    var subject: String {
+        message.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: .newlines).first ?? ""
+    }
+
     /// The chosen files in the order the card lists them.
     var chosen: [String] { files?.map(\.path).filter(selected.contains) ?? [] }
 

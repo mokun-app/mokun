@@ -6,6 +6,8 @@ struct GitCommitCard: View {
     @Bindable var model: GitCommitModel
     let branch: String?
     let onClose: () -> Void
+    /// The commit is made; its first line says which.
+    let onCommitted: (_ subject: String) -> Void
 
     /// Files the card shows before its list scrolls.
     private static let listHeight: CGFloat = 6.5 * GitCommitFileRow.height
@@ -112,7 +114,7 @@ struct GitCommitCard: View {
                 .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
                 .disabled(model.isCommitting)
             Button("Commit \(model.chosen.count) files") {
-                model.start { if await $0.commit() { onClose() } }
+                model.start { if await $0.commit() { onCommitted($0.subject) } }
             }
             .buttonStyle(MokunPrimaryButtonStyle(size: .compact))
             .disabled(!model.canCommit)
