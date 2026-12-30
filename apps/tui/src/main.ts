@@ -59,8 +59,8 @@ class WatchedTerminal extends ProcessTerminal {
 
 function createApp(terminal: ProcessTerminal, store: ChatStore, folder: string): App {
   const tui = new TuiAltScreen(terminal, false, undefined, {
-    searchMatchStyle: paint.inverse,
-    searchCurrentMatchStyle: paint.accentBold,
+    searchMatchStyle: paint.found,
+    searchCurrentMatchStyle: paint.foundHere,
     copySelection: async (text) => {
       copyText(terminal, selectedText(text));
       return true;

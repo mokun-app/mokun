@@ -80,6 +80,9 @@ export const paint = {
   italic: painter(() => ({ italic: true })),
   inverse: painter(() => ({ inverse: true })),
   underline: painter(() => ({ underline: true })),
+  /** What a search found, and the one of them it stands on. */
+  found: painter(() => ({ fg: scheme.accent, underline: true })),
+  foundHere: painter(() => ({ fg: scheme.accent, bold: true, inverse: true })),
   strike: painter(() => ({ strikethrough: true })),
   band: ground(() => scheme.band),
   /** Half-row shapes in the band's colour, which round a band off above and below. */
