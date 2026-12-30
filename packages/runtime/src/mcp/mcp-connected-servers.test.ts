@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isCodegraphServer } from "./codegraph-server-identity.js";
 import {
   connectedConfiguredMcpServerNames,
+  mcpCounters,
   defaultPinnedMcpToolNames
 } from "./mcp-connected-servers.js";
 
@@ -59,5 +60,16 @@ describe("isCodegraphServer", () => {
     expect(isCodegraphServer({ kind: "stdio", name: "my-codegraph-notes", command: "notes" })).toBe(
       false
     );
+  });
+});
+
+describe("mcpCounters", () => {
+  it("counts the user's servers and leaves the attached one out", () => {
+    const surface = () => ({
+      configured: ["tides", "charts", "buoys"],
+      connected: ["tides", "charts", "codegraph-workspace"]
+    });
+    expect(mcpCounters({ surface, total: 4 })).toEqual({ mcpConnected: 2, mcpTotal: 4 });
+    expect(mcpCounters(undefined)).toEqual({ mcpConnected: 0, mcpTotal: 0 });
   });
 });

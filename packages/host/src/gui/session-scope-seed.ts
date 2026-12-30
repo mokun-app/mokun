@@ -15,6 +15,7 @@ import {
   BrowserPaneHost,
   browserPaneDownloadFolder,
   createRecentPagesStore,
+  mcpCounters,
   parseApprovalMode,
   resolveBrowserSearchTemplate,
   sessionStoredRevision
@@ -38,8 +39,7 @@ function mcpCountersOf(
   ctx: GuiRuntimeContext,
   workspaceOverride: string | null
 ): { mcpConnected: number; mcpTotal: number } {
-  const stack = ctx.mcpStacks.peekFor({ workspaceOverride });
-  return { mcpConnected: stack?.connected.length ?? 0, mcpTotal: stack?.total ?? 0 };
+  return mcpCounters(ctx.mcpStacks.peekFor({ workspaceOverride }));
 }
 
 /** The new scope's store: app fields, the chat's pick and its restored transcript. */

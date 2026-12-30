@@ -38,7 +38,7 @@ import { projectDisabled, watchAppSwitches } from "@mokun/runtime";
 import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { rediscoverProjectSkills } from "@mokun/runtime";
-import { seedCodegraphAutoAttach } from "@mokun/runtime";
+import { mcpCounters, seedCodegraphAutoAttach } from "@mokun/runtime";
 import type { PendingUserInput } from "./wire-builtin-tool-executor.js";
 
 export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
@@ -286,8 +286,7 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
       seedCodegraphAutoAttach(this.ctx, surface.connected, scope.controller);
       scope.store.setState((prev) => ({
         ...prev,
-        mcpConnected: surface.connected.length,
-        mcpTotal: stack.total
+        ...mcpCounters(stack)
       }));
     }
   }

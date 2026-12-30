@@ -31,6 +31,16 @@ export function connectedConfiguredMcpServerNames(
   return [...new Set([...fromConfigured, ...autoAttached])];
 }
 
+/** The clients' "2 of 3 connected": of the servers the user configured, not of what Mokun attached itself. */
+export function mcpCounters(
+  stack: { surface(): { configured: string[]; connected: string[] }; total: number } | undefined
+): { mcpConnected: number; mcpTotal: number } {
+  if (!stack) return { mcpConnected: 0, mcpTotal: 0 };
+  const { configured, connected } = stack.surface();
+  const mcpConnected = configured.filter((name) => connected.includes(name)).length;
+  return { mcpConnected, mcpTotal: stack.total };
+}
+
 /** MCP tools always included in the model's tool inventory regardless of the
  *  usual tool-rerank/pruning pass (CodeGraph + core Playwright browser ops). */
 export function defaultPinnedMcpToolNames(
