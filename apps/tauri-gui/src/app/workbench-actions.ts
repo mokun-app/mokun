@@ -36,6 +36,7 @@ import {
   readBrowserPaneFrame
 } from "../infrastructure/tauri/desktop-bridge.js";
 import { uiText } from "../i18n/ui-text.js";
+import { createGitCommitPort } from "./git-commit-port.js";
 
 type RawExecutor = Pick<ChatStore, "executeRaw">;
 type FrameSource = Pick<ChatStore, "executeRaw" | "getSnapshot" | "cancelGeneration">;
@@ -90,7 +91,8 @@ export function createGitStripPort(chatStore: RawExecutor): GitStripPort {
   return {
     run: (action: GitStripAction) =>
       call(chatStore, "runGitStripAction", { action }, uiText("app.errors.actionNotStarted")),
-    openUrl: openWebUrl
+    openUrl: openWebUrl,
+    commit: createGitCommitPort(chatStore)
   };
 }
 

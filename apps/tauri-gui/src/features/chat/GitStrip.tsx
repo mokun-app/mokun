@@ -29,6 +29,8 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { GitCommitCard } from "./GitCommitCard.js";
+import type { GitCommitPort } from "./use-git-commit.js";
 import { paddingBox } from "../../ui/theme/logical-box.js";
 
 export type WorkbenchReply = { ok: true; sessionId?: string } | { ok: false; reason: string };
@@ -36,6 +38,7 @@ export type WorkbenchReply = { ok: true; sessionId?: string } | { ok: false; rea
 export interface GitStripPort {
   run: (action: GitStripAction) => Promise<WorkbenchReply>;
   openUrl: (url: string) => void;
+  commit: GitCommitPort;
 }
 
 const CONTROL_HEIGHT = 26;
@@ -236,7 +239,7 @@ export interface GitStripSlotProps {
   onNotice: (notice: string | null) => void;
 }
 
-/** Strip + its client-local in-flight action. */
+/** Strip, its client-local in-flight action, and the commit card over it. */
 export function GitStripSlot({
   mode,
   value,
@@ -244,9 +247,16 @@ export function GitStripSlot({
   onNotice
 }: GitStripSlotProps): JSX.Element | null {
   const [busy, setBusy] = useState(false);
+  // The folder whose commit is open: the card holds files of the one it was opened in.
+  const [commitIn, setCommitIn] = useState<string | null>(null);
   const strip = readGitStrip(value);
   if (!strip) return null;
   const run = (action: GitStripAction): void => {
+    if (action === "commit") {
+      onNotice(null);
+      setCommitIn(strip.root);
+      return;
+    }
     setBusy(true);
     onNotice(null);
     void port
@@ -256,6 +266,16 @@ export function GitStripSlot({
       .finally(() => setBusy(false));
   };
   return (
-    <GitStripBar mode={mode} strip={strip} busy={busy} onAction={run} onOpenUrl={port.openUrl} />
+    <>
+      {commitIn === strip.root ? (
+        <GitCommitCard
+          mode={mode}
+          branch={strip.branch}
+          port={port.commit}
+          onClose={() => setCommitIn(null)}
+        />
+      ) : null}
+      <GitStripBar mode={mode} strip={strip} busy={busy} onAction={run} onOpenUrl={port.openUrl} />
+    </>
   );
 }

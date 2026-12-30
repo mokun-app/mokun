@@ -17,7 +17,15 @@ const snapshot = {
 };
 
 function port(reply: Awaited<ReturnType<GitStripPort["run"]>>): GitStripPort {
-  return { run: vi.fn(async () => reply), openUrl: vi.fn() };
+  return {
+    run: vi.fn(async () => reply),
+    openUrl: vi.fn(),
+    commit: {
+      files: async () => ({ files: [] }),
+      draft: async () => null,
+      commit: async () => ({ ok: true })
+    }
+  };
 }
 
 describe("GitStripSlot", () => {
@@ -57,6 +65,21 @@ describe("GitStripSlot", () => {
     expect(fake.openUrl).toHaveBeenCalledWith("https://github.com/o/r/pull/9");
     fireEvent.click(screen.getByRole("button", { name: "Fix CI" }));
     await waitFor(() => expect(onNotice).toHaveBeenLastCalledWith("nothing to commit"));
+  });
+
+  it("shows a commit before it happens, only for the folder it was opened in", async () => {
+    const fake = port({ ok: true });
+    const local = { ...snapshot, hasRemote: false, ghAvailable: false };
+    const strip = (value: unknown) => (
+      <GitStripSlot mode="light" value={value} port={fake} onNotice={() => {}} />
+    );
+    const { rerender } = render(strip(local));
+    fireEvent.click(screen.getByRole("button", { name: "Commit" }));
+    expect(await screen.findByText("There is nothing to commit.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Commit to main" })).toBeTruthy();
+    expect(fake.run).not.toHaveBeenCalled();
+    rerender(strip({ ...local, root: "/other" }));
+    expect(screen.queryByRole("heading")).toBeNull();
   });
 
   it("renders nothing without a snapshot", () => {

@@ -1,0 +1,52 @@
+/** The commit card's calls to the runtime; every one is about the displayed chat's workspace. */
+
+import type { ChatStore } from "../application/chat-store.js";
+import { isRecord } from "../domain/is-record.js";
+import type { GitCommitFile, GitCommitPort } from "../features/chat/use-git-commit.js";
+import { uiText } from "../i18n/ui-text.js";
+
+function readFile(raw: unknown): GitCommitFile[] {
+  if (!isRecord(raw) || typeof raw.path !== "string") return [];
+  const { path, change, insertions, deletions, included } = raw;
+  if (change !== "added" && change !== "modified" && change !== "deleted") return [];
+  return [
+    {
+      path,
+      change,
+      insertions: typeof insertions === "number" ? insertions : 0,
+      deletions: typeof deletions === "number" ? deletions : 0,
+      included: included === true
+    }
+  ];
+}
+
+export function createGitCommitPort(chatStore: Pick<ChatStore, "executeRaw">): GitCommitPort {
+  const ask = async (method: string, params?: unknown): Promise<Record<string, unknown>> => {
+    const outcome = await chatStore.executeRaw(method, params);
+    if (outcome.kind !== "ok") return { error: outcome.message };
+    return isRecord(outcome.result) ? outcome.result : {};
+  };
+  const errorOf = (result: Record<string, unknown>, fallback: string): string =>
+    typeof result.error === "string" && result.error ? result.error : fallback;
+  return {
+    files: async () => {
+      const result = await ask("loadGitCommitFiles");
+      return result.success === true && Array.isArray(result.files)
+        ? { files: result.files.flatMap(readFile) }
+        : { reason: errorOf(result, uiText("changesReview.readFailed")) };
+    },
+    draft: async (paths) => {
+      const { message } = await ask("draftGitCommitMessage", { paths });
+      return typeof message === "string" ? message : null;
+    },
+    commit: async (paths, message) => {
+      const result = await ask("commitGitFiles", { paths, message });
+      if (result.success === true) return { ok: true };
+      return {
+        ok: false,
+        reason: errorOf(result, uiText("changesReview.commitFailed")),
+        identityMissing: result.identityMissing === true
+      };
+    }
+  };
+}
