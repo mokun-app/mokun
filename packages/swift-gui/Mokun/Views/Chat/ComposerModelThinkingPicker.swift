@@ -90,7 +90,7 @@ struct ComposerModelThinkingChip: View {
             }
             Text(modelName)
                 .lineLimit(1)
-                .truncationMode(.middle)
+                .truncationMode(.tail)
                 .frame(maxWidth: tier.modelNameMaxWidth, alignment: .leading)
                 .fixedSize(horizontal: true, vertical: false)
             if showsThinking, tier.showsThinkingLabel, !lacksModel { thinkingLabel }
