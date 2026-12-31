@@ -229,6 +229,8 @@ export interface AgentState {
         programPrefixes?: string[];
         /** No command rule can cover the line, so the card says why it offers no "always". */
         asksEachTime?: true;
+        /** A yes runs the command outside the sandbox; the card's title says so. */
+        leavesSandbox?: true;
         /** The chat belongs to no project: "in this project" reads as the general chats. */
         generalChats?: true;
         /**

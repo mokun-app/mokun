@@ -166,6 +166,43 @@ describe("a call that downloads packages", () => {
     expect(ran).toHaveLength(1);
   });
 
+  const COMPOUND = `d=scratch && mkdir -p "$d" && cd "$d" && ${INSTALL} && node try.mjs`;
+
+  it("opens the downloads for an escalated install too, in place of leaving the sandbox", async () => {
+    const { run, grants, prompts, ran } = chat(() => true, { mode: "accept-edits" });
+    grants.claimSandboxFirst(COMPOUND);
+    grants.noteAnswered({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] });
+    await run(shell(COMPOUND, { escalate: true }));
+    expect(prompts[0]!.rememberRule?.label).toBe(PACKAGE_DOWNLOADS_LABEL);
+    expect(prompts[0]!.leavesSandbox).toBeUndefined();
+    expect(ran[0]).toEqual({ args: { command: COMPOUND }, hosts: [PACKAGE_DOWNLOADS] });
+    // The downloads did not help this line: the next question is about the sandbox and says so.
+    await run(shell(COMPOUND, { escalate: true }));
+    expect(prompts[1]!.leavesSandbox).toBe(true);
+  });
+
+  it("offers no lasting answer for an escalated line it would ask about again", async () => {
+    const { run, grants, prompts } = chat(() => true, { mode: "accept-edits" });
+    const line = "mkdir -p out && node build.mjs > out/log.txt";
+    grants.claimSandboxFirst(line);
+    await run(shell(line, { escalate: true }));
+    expect(prompts[0]).toMatchObject({ leavesSandbox: true, asksEachTime: true });
+    expect(prompts[0]!.rememberRule).toBeUndefined();
+  });
+
+  it("holds a no until the user writes again, whichever command asks next", async () => {
+    const { run, grants, prompts, ran } = chat(() => false, { mode: "accept-edits" });
+    expect(await run(shell(INSTALL))).toContain("[permission denied by user]");
+    grants.noteDenied({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] }, "npm view left-pad");
+    const again = await run(shell("npm view left-pad", { escalate: true }));
+    expect(again).toContain("[BLOCKED: refused_network]");
+    expect(prompts).toHaveLength(1);
+    expect(ran).toEqual([]);
+    grants.userWrote();
+    await run(shell(INSTALL));
+    expect(prompts).toHaveLength(2);
+  });
+
   it("needs no question in full auto or for an allowed command", async () => {
     const auto = chat(() => false, { mode: "full-auto" });
     await auto.run(shell(INSTALL));
@@ -265,6 +302,7 @@ describe("a host the user refused", () => {
     const { run, grants } = chat(() => (answers++ === 0 ? denied : true));
     await run(shell(COMMAND));
     expect(grants.refusedHosts()).toEqual([HOST]);
+    grants.userWrote();
     await run(shell(COMMAND));
     expect(grants.refusedHosts()).toEqual([]);
   });

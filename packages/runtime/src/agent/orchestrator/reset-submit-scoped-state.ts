@@ -86,6 +86,6 @@ export function beginSubmit(host: SubmitBeginHost): void {
   host.promptStability.beginSubmit();
   host.turnState.beginSubmit();
   host.policyEngine.reset();
-  host.owner.sessionShellGrants?.refusedReads.userWrote();
+  host.owner.sessionShellGrants?.userWrote();
   resetSubmitScopedState(host);
 }

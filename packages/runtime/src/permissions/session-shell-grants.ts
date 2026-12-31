@@ -54,14 +54,18 @@ export interface SessionShellGrants extends SandboxWideningStore {
    * the next escalate ask of the command may offer.
    */
   pending(command: string): SandboxWidening;
-  /** The user answered an ask that named these; the next one is not about them. */
-  noteAnswered(widening: SandboxWidening): void;
+  /** The user answered an ask that named these, with a yes for the line `openedFor`; the next one is not about them. */
+  noteAnswered(widening: SandboxWidening, openedFor?: string): void;
   /** A question names these hosts because its command spells them out: a yes may open them. */
   noteOffered(hosts: readonly string[]): void;
   /** The user said no to opening these hosts. */
   noteRefused(hosts: readonly string[]): void;
   /** The user allowed these again. */
   liftRefusal(hosts: readonly string[]): void;
+  /** The user wrote again: what they refused before may be asked about once more. */
+  userWrote(): void;
+  /** The hosts of `asked` the user refused since they last wrote. */
+  justRefusedHosts(asked: readonly string[]): string[];
   /** The hosts the user said no to in this chat and has not allowed since. */
   refusedHosts(): string[];
   /**
@@ -273,10 +277,16 @@ class SessionShellGrantsStore implements SessionShellGrants {
   hostDenied = (host: string): boolean => this.denials.names("hosts", host);
 
   pending = (command: string): SandboxWidening => this.denials.pending(command, this.granted());
-  noteAnswered = (widening: SandboxWidening): void => this.denials.noteAnswered(widening);
+  noteAnswered = (widening: SandboxWidening, openedFor?: string): void =>
+    this.denials.noteAnswered(widening, openedFor);
   noteOffered = (hosts: readonly string[]): void => this.denials.noteOffered(hosts);
   noteRefused = (hosts: readonly string[]): void => this.denials.noteRefused(hosts);
   liftRefusal = (hosts: readonly string[]): void => this.denials.liftRefusal(hosts);
+  userWrote = (): void => {
+    this.refusedReads.userWrote();
+    this.denials.userWrote();
+  };
+  justRefusedHosts = (asked: readonly string[]): string[] => this.denials.justRefusedOf(asked);
   refusedHosts = (): string[] => this.denials.refusedHosts();
 
   forOneRun = (widening: SandboxWidening): SandboxWideningStore => {

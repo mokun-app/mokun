@@ -338,6 +338,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.card.title_browser": "Autoriser cette action du navigateur\u202f?",
   "ask.card.title_stdin": "Approuver la saisie de la tâche shell\u202f?",
   "ask.card.title_command": "Exécuter cette commande\u202f?",
+  "ask.card.title_command_outside": "Exécuter cette commande hors du bac à sable\u202f?",
   "ask.card.title_dry_run": "Simulation\u00a0: exécuter réellement {tool}\u202f?",
   "ask.card.dry_run_explain":
     "Cet outil appartient à une application connectée\u202f; Mokun ne peut pas savoir ce qu’il modifie.",
@@ -356,6 +357,9 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.card.group_prefix_more": "{first} et {count} autres",
   "ask.card.always_path": "Tout ce qui se trouve dans {folder}",
   "ask.card.always_chat": "{label}\u00a0: dans ce chat uniquement",
+  "ask.card.always_chat_exact": "Cette commande exacte, pour ce chat",
+  "ask.card.help_chat_exact":
+    "Autoriser exactement cette commande pour ce chat uniquement. Rien n’est enregistré\u202f; cela se termine avec le chat.",
   "ask.card.always_on": "Toujours sur {label}",
   "ask.card.always_widening": "Toujours dans ce projet\u00a0: {label}",
   "ask.card.always_widening_general": "Toujours dans les chats généraux\u00a0: {label}",

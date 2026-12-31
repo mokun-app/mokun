@@ -64,7 +64,11 @@ export function sessionEscalationRule(
   if (operation !== undefined) {
     return sessionShellRule([operation], `${operation} …`);
   }
-  return sessionShellRule(suggestShellEscalationGrants(command));
+  const grants = suggestShellEscalationGrants(command);
+  // An answer that would leave this same line asking again is none.
+  return workspaceRoot === undefined || escalationGrantCovers(command, grants, workspaceRoot, cwd)
+    ? sessionShellRule(grants)
+    : undefined;
 }
 
 /** The directory a shell call starts in: the chat's start folder, then the call's own `working_directory`. */

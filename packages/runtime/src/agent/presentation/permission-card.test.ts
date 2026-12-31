@@ -46,6 +46,11 @@ describe("a command the sandbox was opened for", () => {
     );
   });
 
+  it("asks for the way out of the sandbox where a yes means that", () => {
+    const view = card({ command: "make deploy", reason: "make deploy", leavesSandbox: true });
+    expect(view.title).toBe("Run this command outside the sandbox?");
+  });
+
   it("names package downloads in one word on the button, their registries above it", () => {
     const downloads = wideningRule({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] })!;
     const view = card({ command: "npm ci", reason: "npm ci", rememberRule: downloads });

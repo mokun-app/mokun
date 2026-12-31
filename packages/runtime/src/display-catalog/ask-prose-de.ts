@@ -327,6 +327,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.title_browser": "Diese Browser-Aktion erlauben?",
   "ask.card.title_stdin": "Eingabe für Shell-Aufgabe freigeben?",
   "ask.card.title_command": "Diesen Befehl ausführen?",
+  "ask.card.title_command_outside": "Diesen Befehl außerhalb der Sandbox ausführen?",
   "ask.card.title_dry_run": "Simulation: {tool} wirklich ausführen?",
   "ask.card.dry_run_explain":
     "Dieses Tool gehört zu einer verbundenen App – Mokun kann nicht erkennen, was es verändert.",
@@ -345,6 +346,9 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.group_prefix_more": "{first} und {count} weitere",
   "ask.card.always_path": "Alles in {folder}",
   "ask.card.always_chat": "{label}: nur in diesem Chat",
+  "ask.card.always_chat_exact": "Genau dieser Befehl, für diesen Chat",
+  "ask.card.help_chat_exact":
+    "Genau diesen Befehl nur für diesen Chat erlauben. Nichts wird gespeichert; es endet mit dem Chat.",
   "ask.card.always_on": "Immer auf {label}",
   "ask.card.always_widening": "Immer in diesem Projekt: {label}",
   "ask.card.always_widening_general": "Immer in allgemeinen Chats: {label}",

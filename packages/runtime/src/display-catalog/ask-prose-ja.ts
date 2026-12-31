@@ -318,6 +318,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.title_browser": "このブラウザ操作を許可しますか？",
   "ask.card.title_stdin": "シェルタスクへの入力を承認しますか？",
   "ask.card.title_command": "このコマンドを実行しますか？",
+  "ask.card.title_command_outside": "このコマンドをサンドボックスの外で実行しますか？",
   "ask.card.title_dry_run": "シミュレーション：{tool} を実際に実行しますか？",
   "ask.card.dry_run_explain":
     "外部アプリのツールのため、何が変更されるか Mokun 側では判別できません。",
@@ -336,6 +337,9 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.group_prefix_more": "{first} とその他 {count} 件",
   "ask.card.always_path": "{folder} 内のすべて",
   "ask.card.always_chat": "{label}：このチャットのみ",
+  "ask.card.always_chat_exact": "このコマンドだけ、このチャットで許可",
+  "ask.card.help_chat_exact":
+    "このコマンドだけをこのチャットに限り許可します。何も保存されず、チャットとともに終わります。",
   "ask.card.always_on": "{label} で常に許可",
   "ask.card.always_widening": "このプロジェクトで常に許可：{label}",
   "ask.card.always_widening_general": "一般チャットで常に許可：{label}",

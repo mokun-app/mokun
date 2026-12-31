@@ -25,7 +25,7 @@ import type {
   PermissionField,
   PermissionPresentation
 } from "../../contracts/permission-presentation.js";
-import { parseWideningRule } from "../../permissions/session-shell-rules.js";
+import { parseSessionShellRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
 import { PACKAGE_DOWNLOADS_LABEL } from "../../sandbox/network-policy.js";
 
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
@@ -69,7 +69,9 @@ function titlePhrase(ask: PendingAsk): DisplayPhrase {
   if (isMcpTool(ask.toolName)) return phrase("ask.card.title_approval");
   if (ask.toolName === "browser") return phrase("ask.card.title_browser");
   if (isShellTaskInput(ask.toolName)) return phrase("ask.card.title_stdin");
-  if (isCommandTool(ask.toolName) && shownCommand(ask)) return phrase("ask.card.title_command");
+  if (isCommandTool(ask.toolName) && shownCommand(ask)) {
+    return phrase(ask.leavesSandbox ? "ask.card.title_command_outside" : "ask.card.title_command");
+  }
   return phrase("ask.card.title_approval");
 }
 
@@ -118,6 +120,14 @@ function previewPhrase(ask: PendingAsk): DisplayPhrase | undefined {
 function ruleOption(ask: PendingAsk, rule: { rule: string; label: string }) {
   const { label } = rule;
   if (rule.rule.startsWith(CHAT_RULE_PREFIX)) {
+    // A line of several programs is allowed as it stands, not by the first one's name.
+    const command = ask.command?.trim();
+    if (command && parseSessionShellRule(rule.rule)?.[0] === command) {
+      return {
+        label: phrase("ask.card.always_chat_exact"),
+        help: phrase("ask.card.help_chat_exact")
+      };
+    }
     return {
       label: phrase("ask.card.always_chat", { label }),
       help: phrase("ask.card.help_chat", { label })

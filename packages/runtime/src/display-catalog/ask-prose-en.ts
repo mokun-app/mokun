@@ -312,6 +312,7 @@ export const ASK_PROSE_EN = {
   "ask.card.title_browser": "Allow this browser action?",
   "ask.card.title_stdin": "Approve shell task input?",
   "ask.card.title_command": "Run this command?",
+  "ask.card.title_command_outside": "Run this command outside the sandbox?",
   "ask.card.title_dry_run": "Simulation: run {tool} for real?",
   "ask.card.dry_run_explain": "It is a tool of a connected app; Mokun cannot tell what it changes.",
   "ask.card.sub_agent": "Sub-agent {name} · {detail}",
@@ -329,6 +330,9 @@ export const ASK_PROSE_EN = {
   "ask.card.group_prefix_more": "{first} and {count} more",
   "ask.card.always_path": "Anything inside {folder}",
   "ask.card.always_chat": "{label}: for this chat only",
+  "ask.card.always_chat_exact": "This exact command, for this chat",
+  "ask.card.help_chat_exact":
+    "Allow exactly this command for this chat only. Nothing is saved; it ends with the chat.",
   "ask.card.always_on": "Always on {label}",
   "ask.card.always_widening": "Always in this project: {label}",
   "ask.card.always_widening_general": "Always in general chats: {label}",

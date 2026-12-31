@@ -14,6 +14,7 @@ import { hostLabel, PACKAGE_DOWNLOADS } from "../../sandbox/network-policy.js";
 import { getShellSandboxRuntimeConfig } from "../../sandbox/sandbox-runtime-config.js";
 import { toolCallDownloadsPackages } from "../../tools/tool-effects.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
 import { allowlistCovers } from "./permission-ask-standing-consent.js";
 import type { PermissionAskHostContext } from "./permission-ask-types.js";
 import type { OpenedSandbox } from "./permission-user-ask.js";
@@ -91,6 +92,17 @@ export function networkOfferedWith(
       ...(downloads ? [PACKAGE_DOWNLOADS] : [])
     ],
     asksForPackages: downloads && !allowed && !asked
+  };
+}
+
+/** What the model reads for a command that needs hosts the user would not open. */
+export function refusedNetworkRefusal(hosts: readonly string[]): PolicyRefusal {
+  return {
+    code: "refused_network",
+    body:
+      `The command did not run: it needs the network (${hosts.map(hostLabel).join(", ")}), and the ` +
+      "user declined opening it. Do not reach it another way or ask again before the user writes. " +
+      "Continue without it, or tell the user what you need from it and why."
   };
 }
 

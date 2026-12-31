@@ -34,6 +34,8 @@ export type PermissionAskPrompt = {
   programPrefixes: string[];
   /** No command rule can cover this line (it writes a file or holds another command), so nothing is offered. */
   asksEachTime?: true;
+  /** A yes runs the command outside the sandbox: the card asks for exactly that. */
+  leavesSandbox?: true;
   /** The chat belongs to no project of the user. */
   generalChats?: true;
   safety: ShellSafetyVerdict;

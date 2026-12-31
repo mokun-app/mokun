@@ -33,7 +33,7 @@ import { renderBlockedRefusal } from "../policy/steering-render.js";
 import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
 import type { SandboxWidening, SandboxWideningStore } from "../../sandbox/types.js";
-import { commandIsAllowlisted } from "./permission-network-offer.js";
+import { commandIsAllowlisted, refusedNetworkRefusal } from "./permission-network-offer.js";
 import { withOpenedReads } from "./permission-command-reads.js";
 
 /** Moves the turn to awaiting_permission while a dialog is open, and back when it closes. */
@@ -88,6 +88,13 @@ function declinedRejection(
   }
   if (owedAsk?.declinedMessage && code === "user_denied") {
     return owedAsk.declinedMessage;
+  }
+  const widening =
+    preflight.kind === "ask"
+      ? parseWideningRule(preflight.prompt.rememberRule?.rule ?? "")
+      : undefined;
+  if (widening?.hosts.length && code === "user_denied") {
+    return said(renderBlockedRefusal(refusedNetworkRefusal(widening.hosts)));
   }
   return formatPermissionRejection(code);
 }
@@ -159,9 +166,10 @@ const UNANSWERED: ReadonlySet<PermissionRejectCode> = new Set(["cancelled", "sup
 function noteWideningAnswer(
   grants: SessionShellGrants,
   widening: SandboxWidening,
-  decision: PermissionResolution
+  decision: PermissionResolution,
+  line: string
 ): void {
-  grants.noteAnswered(widening);
+  grants.noteAnswered(widening, decision.allowed ? line : undefined);
   if (decision.allowed) grants.liftRefusal(widening.hosts);
   else if (!UNANSWERED.has(decision.code)) grants.noteRefused(widening.hosts);
 }
@@ -207,6 +215,47 @@ function shownDiff(
     : undefined;
 }
 
+/** The answer to a call that wants a network the user refused since they last wrote. */
+function refusedAgain(
+  sessionGrants: AssessmentDeps["sessionGrants"],
+  widening: ReturnType<typeof offeredWidening>
+): string | undefined {
+  const hosts = sessionGrants.justRefusedHosts(widening?.hosts ?? []);
+  return hosts.length > 0 ? renderBlockedRefusal(refusedNetworkRefusal(hosts)) : undefined;
+}
+
+/** Shows the dialog for one call, or for `group` as one question. */
+async function showAsk(
+  input: {
+    a: AssessedCall;
+    deps: AssessmentDeps;
+    controller: PermissionController;
+    prepared: ReturnType<typeof prepareAsk>;
+    prompt: PermissionAskPrompt;
+    lifecycle: ReturnType<typeof suspensionLifecycle>;
+  },
+  group: readonly ModeAskMember[] | undefined
+): ReturnType<PermissionController["ask"]> {
+  const { a, deps, prompt } = input;
+  const { reasonPhrase, reason, rememberablePathPrefix, forcedDialog } = input.prepared;
+  const requestedBy = currentSubAgentWorker();
+  const grouped = group && groupedAsk(prompt, group);
+  const calls = grouped?.batch && group ? group.map((member) => member.call) : [a.toolCall];
+  // Awaited only where there is one: other tools keep the ask synchronous.
+  const shown = shownDiff(prompt, calls, deps, a.workspaceRoot);
+  const diff = shown && (await shown);
+  return input.controller.ask(a.toolCall, reason, input.lifecycle, {
+    ...outsidePathOptions(rememberablePathPrefix, a.subjectAccess),
+    ...(requestedBy ? { requestedBy } : {}),
+    ...(forcedDialog ? { forceDialog: true } : {}),
+    ...(reasonPhrase ? { reasonPhrase } : {}),
+    ...(group ? { modeOnly: true } : {}),
+    ...(grouped?.batch ? { batch: grouped.batch } : {}),
+    ...(diff ? { diff } : {}),
+    prompt: grouped?.prompt ?? prompt
+  });
+}
+
 /**
  * The ask path: preflight, then the dialog. Returns the rejection text the
  * model sees, or undefined when the call may run.
@@ -227,7 +276,7 @@ export async function askUserBeforeRun(input: {
   const { toolCall, boundary, owedAsk, subjectAccess } = a;
   const { sessionGrants } = deps;
   const prepared = prepareAsk(deps, a);
-  const { reasonPhrase, reason, rememberablePathPrefix, forcedDialog, preflight } = prepared;
+  const { reason, preflight } = prepared;
   let opened: OpenedSandbox | undefined;
   if (preflight.kind === "allow") {
     noteReadAnswer(sessionGrants, boundary?.readPaths, { allowed: true });
@@ -236,27 +285,16 @@ export async function askUserBeforeRun(input: {
     onDecision?.({ toolCall, decision: "deny", reason: preflight.resolution.code });
     return { rejection: formatPermissionRejection(preflight.resolution.code) };
   } else {
-    onDecision?.({ toolCall, decision: "ask", reason });
-    const requestedBy = currentSubAgentWorker();
-    const lifecycle = suspensionLifecycle(toolCall, onSuspension);
-    const ask = async (group?: readonly ModeAskMember[]) => {
-      const grouped = group && groupedAsk(preflight.prompt, group);
-      const calls = grouped?.batch && group ? group.map((member) => member.call) : [toolCall];
-      // Awaited only where there is one: other tools keep the ask synchronous.
-      const shown = shownDiff(preflight.prompt, calls, deps, a.workspaceRoot);
-      const diff = shown && (await shown);
-      return controller.ask(toolCall, reason, lifecycle, {
-        ...outsidePathOptions(rememberablePathPrefix, subjectAccess),
-        ...(requestedBy ? { requestedBy } : {}),
-        ...(forcedDialog ? { forceDialog: true } : {}),
-        ...(reasonPhrase ? { reasonPhrase } : {}),
-        ...(group ? { modeOnly: true } : {}),
-        ...(grouped?.batch ? { batch: grouped.batch } : {}),
-        ...(diff ? { diff } : {}),
-        prompt: grouped?.prompt ?? preflight.prompt
-      });
-    };
     const widening = offeredWidening(sessionGrants, preflight.prompt);
+    const refused = refusedAgain(sessionGrants, widening);
+    if (refused) {
+      onDecision?.({ toolCall, decision: "deny", reason: "refused_network" });
+      return { rejection: refused };
+    }
+    onDecision?.({ toolCall, decision: "ask", reason });
+    const lifecycle = suspensionLifecycle(toolCall, onSuspension);
+    const ask = (group?: readonly ModeAskMember[]) =>
+      showAsk({ a, deps, controller, prepared, prompt: preflight.prompt, lifecycle }, group);
     const subject = modeOnlySubject(a, prepared);
     let decision: PermissionResolution;
     try {
@@ -272,7 +310,7 @@ export async function askUserBeforeRun(input: {
     } finally {
       lifecycle.resume();
     }
-    if (widening) noteWideningAnswer(sessionGrants, widening, decision);
+    if (widening) noteWideningAnswer(sessionGrants, widening, decision, preflight.prompt.command);
     noteReadAnswer(sessionGrants, boundary?.readPaths, decision);
     if (!decision.allowed) {
       onDecision?.({ toolCall, decision: "deny", reason: decision.code });

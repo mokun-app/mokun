@@ -328,7 +328,10 @@ export function buildAskVerdict(
       flagged,
       purpose: readToolCallPurpose(toolName, parsedArgs),
       ...mcpFieldsOf(input, toolName, parsedArgs),
-      rememberRule
+      rememberRule,
+      ...(escalate && command && !parseWideningRule(rememberRule?.rule ?? "")
+        ? { leavesSandbox: true as const }
+        : {})
     }
   };
 }

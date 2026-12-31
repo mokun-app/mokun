@@ -5,10 +5,12 @@
  */
 
 import type { SandboxWidening } from "../sandbox/types.js";
+import { PACKAGE_DOWNLOADS } from "../sandbox/network-policy.js";
 import { segmentCommandWord } from "../sandbox/shell/shell-command-segments.js";
 import { parseShell } from "../sandbox/shell/shell-parse.js";
 import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { downloadsPackages } from "./command-hosts.js";
 import { isEmptyWidening } from "./session-shell-rules.js";
 
 /** Denied commands remembered, newest last. @provenance cap */
@@ -67,8 +69,12 @@ export class SandboxDenials {
   private readonly answered: Set<string>;
   /** Hosts a question named because its command spells them out. */
   private readonly offered = new Set<string>();
+  /** Lines that ran with what their question opened: opening it again would not help them. */
+  private readonly opened = new Set<string>();
   /** Hosts the user said no to and has not allowed since. */
   private readonly refused: Set<string>;
+  /** Refused since the user last wrote: no command asks about them again. */
+  private readonly justRefused = new Set<string>();
 
   constructor(saved?: SandboxDenialsState) {
     this.byLine = new Map(saved?.denied);
@@ -90,8 +96,9 @@ export class SandboxDenials {
     }
   }
 
-  /** The user said yes or no to these: an ask about something else names them no more. */
-  noteAnswered(widening: SandboxWidening): void {
+  /** The user said yes (`openedFor` that line) or no to these: an ask about something else names them no more. */
+  noteAnswered(widening: SandboxWidening, openedFor?: string): void {
+    if (openedFor !== undefined) noteNewest(this.opened, [openedFor.trim()]);
     for (const entry of entriesOf(widening)) this.answered.add(entry);
   }
 
@@ -101,10 +108,24 @@ export class SandboxDenials {
 
   noteRefused(hosts: readonly string[]): void {
     noteNewest(this.refused, hosts);
+    noteNewest(this.justRefused, hosts);
   }
 
   liftRefusal(hosts: readonly string[]): void {
-    for (const host of hosts) this.refused.delete(host);
+    for (const host of hosts) {
+      this.refused.delete(host);
+      this.justRefused.delete(host);
+    }
+  }
+
+  /** The user wrote again, so a question about a refused host may be what they want now. */
+  userWrote(): void {
+    this.justRefused.clear();
+  }
+
+  /** The hosts of `asked` the user refused since they last wrote. */
+  justRefusedOf(asked: readonly string[]): string[] {
+    return asked.filter((host) => this.justRefused.has(host));
   }
 
   refusedHosts(): string[] {
@@ -123,7 +144,8 @@ export class SandboxDenials {
   /**
    * What the denials of this line, or of another line with one of its programs,
    * named and `allowed` does not hold yet. Something the user already answered
-   * for stays out unless this very line was stopped at it or spells it out.
+   * for stays out unless this very line was stopped at it or spells it out. A
+   * line that installs packages spells out their registries, whatever stopped it.
    */
   pending(command: string, allowed: SandboxWidening): SandboxWidening {
     const asked = command.trim();
@@ -140,7 +162,17 @@ export class SandboxDenials {
           asked.includes(entry));
       return [...new Set(related.flatMap(([, facts]) => facts[kind]).filter(wanted))];
     };
-    return { credentialFiles: open("credentialFiles"), hosts: open("hosts") };
+    const hosts = open("hosts");
+    const downloads =
+      !allowed.hosts.includes(PACKAGE_DOWNLOADS) &&
+      !hosts.includes(PACKAGE_DOWNLOADS) &&
+      !this.opened.has(asked) &&
+      programs.size > 0 &&
+      downloadsPackages(asked);
+    return {
+      credentialFiles: open("credentialFiles"),
+      hosts: downloads ? [...hosts, PACKAGE_DOWNLOADS] : hosts
+    };
   }
 
   snapshot(): SandboxDenialsState {

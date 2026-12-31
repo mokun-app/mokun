@@ -81,7 +81,7 @@ export async function drainSteeredUserInput(host: SteerHost): Promise<number> {
       noteUntrustedProse(host.untrustedContentLedger, item.text);
     }
   }
-  if (joined > fromSessions) host.owner.sessionShellGrants?.refusedReads.userWrote();
+  if (joined > fromSessions) host.owner.sessionShellGrants?.userWrote();
   if (joined > 0) {
     setStructuredRunControl(
       host,

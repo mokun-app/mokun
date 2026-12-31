@@ -84,6 +84,7 @@ export function parkPermissionAskDialog(
           : {}),
         ...(prompt.programPrefixes?.length ? { programPrefixes: prompt.programPrefixes } : {}),
         ...(prompt.asksEachTime ? { asksEachTime: true as const } : {}),
+        ...(prompt.leavesSandbox ? { leavesSandbox: true as const } : {}),
         ...(prompt.generalChats ? { generalChats: true as const } : {}),
         ...(prompt.safetyWarning
           ? {
