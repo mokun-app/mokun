@@ -333,6 +333,7 @@
 		CHATRICHCP01 /* ChatRichCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATRICHCP02 /* ChatRichCopy.swift */; };
 		CHATSCROLL1 /* ChatScrollAnchoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATSCROLL2 /* ChatScrollAnchoring.swift */; };
 		CHATTEXTEDIT1 /* ChatTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATTEXTEDIT2 /* ChatTextEditor.swift */; };
+		COMPOSERTXTEDIT1 /* ComposerTextEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPOSERTXTEDIT2 /* ComposerTextEdit.swift */; };
 		CHATTOOLBAR1 /* ChatInputToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATTOOLBAR2 /* ChatInputToolbar.swift */; };
 		CHATTXTSZ002 /* App/ChatTextSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATTXTSZ001 /* App/ChatTextSize.swift */; };
 		CHROMEPL001 /* ChatChromePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHROMEPL011 /* ChatChromePolicy.swift */; };
@@ -1680,6 +1681,7 @@
 		CHATRICHCP02 /* ChatRichCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRichCopy.swift; sourceTree = "<group>"; };
 		CHATSCROLL2 /* ChatScrollAnchoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatScrollAnchoring.swift; sourceTree = "<group>"; };
 		CHATTEXTEDIT2 /* ChatTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTextEditor.swift; sourceTree = "<group>"; };
+		COMPOSERTXTEDIT2 /* ComposerTextEdit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTextEdit.swift; sourceTree = "<group>"; };
 		CHATTOOLBAR2 /* ChatInputToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputToolbar.swift; sourceTree = "<group>"; };
 		CHATTXTSZ001 /* App/ChatTextSize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/ChatTextSize.swift; sourceTree = "<group>"; };
 		CHROMEPL011 /* ChatChromePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatChromePolicy.swift; sourceTree = "<group>"; };
@@ -3227,6 +3229,7 @@
 				CHATINPUTSTRIP2 /* ComposerAttachmentChips.swift */,
 				CHATCOMMAND11 /* ChatCommandControls.swift */,
 				CHATTEXTEDIT2 /* ChatTextEditor.swift */,
+				COMPOSERTXTEDIT2 /* ComposerTextEdit.swift */,
 				COMPOSERCMD2 /* ComposerSlashCommand.swift */,
 				L1C3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift */,
 				CMPXREF00015 /* ChatInputView+Dock.swift */,
@@ -4977,6 +4980,7 @@
 				CHATINPUTSTRIP1 /* ComposerAttachmentChips.swift in Sources */,
 				CHATCOMMAND01 /* ChatCommandControls.swift in Sources */,
 				CHATTEXTEDIT1 /* ChatTextEditor.swift in Sources */,
+				COMPOSERTXTEDIT1 /* ComposerTextEdit.swift in Sources */,
 				COMPOSERCMD1 /* ComposerSlashCommand.swift in Sources */,
 				L1B3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift in Sources */,
 				CMPXBLD00015 /* ChatInputView+Dock.swift in Sources */,
