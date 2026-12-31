@@ -39,6 +39,8 @@ export interface FileMentionMenuProps {
 
 const ROW_HEIGHT = 32;
 
+const CLIPPED = { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" } as const;
+
 /** "# File Reference" with the key hint. */
 function MentionHeader({ palette }: { palette: ThemePalette }): JSX.Element {
   const platform = useUiPlatform();
@@ -66,6 +68,60 @@ function MentionHeader({ palette }: { palette: ThemePalette }): JSX.Element {
         })}
       </span>
     </div>
+  );
+}
+
+/** The folder, dimmed, and the name; matched letters stand out. */
+function MentionPath({
+  palette,
+  hit,
+  selected
+}: {
+  palette: ThemePalette;
+  hit: FileMentionHit;
+  selected: boolean;
+}): JSX.Element {
+  const { parent, name } = splitMentionPath(hit.path);
+  return (
+    <span
+      style={{
+        fontFamily: fontStacks.mono,
+        ...sizeStyle("bodySmall"),
+        display: "flex",
+        whiteSpace: "pre",
+        minWidth: 0
+      }}
+      title={hit.path}
+    >
+      {parent ? (
+        <span style={{ ...CLIPPED, flex: "0 1 auto", color: palette.inkMuted }}>
+          {highlightRuns(parent, hit.positions).map((run, i) => (
+            <span key={i} style={run.match ? { color: palette.accent } : undefined}>
+              {run.text}
+            </span>
+          ))}
+        </span>
+      ) : null}
+      <span
+        style={{
+          ...CLIPPED,
+          // The folder gives way first: names that differ only at their end stay apart.
+          flex: "0 0 auto",
+          maxWidth: "100%",
+          fontWeight: weights.medium,
+          color: selected ? palette.ink : palette.inkSecondary
+        }}
+      >
+        {highlightRuns(name, hit.positions, parent.length).map((run, i) => (
+          <span
+            key={i}
+            style={run.match ? { color: palette.accent, fontWeight: weights.semibold } : undefined}
+          >
+            {run.text}
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }
 
@@ -123,7 +179,6 @@ export function FileMentionMenu({
         >
           {hits.map((hit, index) => {
             const selected = index === activeIndex;
-            const { parent, name } = splitMentionPath(hit.path);
             return (
               <button
                 key={hit.path}
@@ -154,45 +209,7 @@ export function FileMentionMenu({
                 >
                   <PhosphorGlyph id="file-text" size={iconSizes.inline} />
                 </span>
-                <span
-                  style={{
-                    fontFamily: fontStacks.mono,
-                    ...sizeStyle("bodySmall"),
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    minWidth: 0
-                  }}
-                >
-                  {parent ? (
-                    <span style={{ color: palette.inkMuted }}>
-                      {highlightRuns(parent, hit.positions).map((run, i) => (
-                        <span key={i} style={run.match ? { color: palette.accent } : undefined}>
-                          {run.text}
-                        </span>
-                      ))}
-                    </span>
-                  ) : null}
-                  <span
-                    style={{
-                      fontWeight: weights.medium,
-                      color: selected ? palette.ink : palette.inkSecondary
-                    }}
-                  >
-                    {highlightRuns(name, hit.positions, parent.length).map((run, i) => (
-                      <span
-                        key={i}
-                        style={
-                          run.match
-                            ? { color: palette.accent, fontWeight: weights.semibold }
-                            : undefined
-                        }
-                      >
-                        {run.text}
-                      </span>
-                    ))}
-                  </span>
-                </span>
+                <MentionPath palette={palette} hit={hit} selected={selected} />
               </button>
             );
           })}

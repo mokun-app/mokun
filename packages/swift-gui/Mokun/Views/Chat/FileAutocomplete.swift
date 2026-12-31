@@ -127,12 +127,17 @@ struct FileAutocompleteRow: View {
                     Text(suggestion.parentPath)
                         .font(MokunType.mono(MokunType.bodySmall))
                         .foregroundStyle(MokunTheme.inkMuted)
+                        .truncationMode(.head)
                 }
+                // The folder gives way first: names that differ only at their end stay apart.
                 Text(suggestion.fileName)
                     .font(MokunType.mono(MokunType.bodySmall, weight: .medium))
                     .foregroundStyle(isSelected ? MokunTheme.ink : MokunTheme.inkSecondary)
+                    .truncationMode(.middle)
+                    .layoutPriority(1)
             }
             .lineLimit(1)
+            .help(suggestion.path)
 
             Spacer()
         }
