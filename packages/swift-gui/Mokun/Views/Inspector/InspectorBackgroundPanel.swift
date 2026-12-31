@@ -87,13 +87,31 @@ private struct BackgroundTaskRow: View {
     let uptime: String?
     let onKill: () -> Void
 
+    /// Only a run that ended well carries the check mark.
+    private var outcome: MokunStatusKind {
+        switch task.status {
+        case "running": return .running
+        case "completed": return .done
+        case "killed": return .stopped
+        default: return .failed
+        }
+    }
+
+    private var tint: Color {
+        switch outcome {
+        case .running: return MokunTheme.accent
+        case .failed: return MokunTheme.danger
+        default: return MokunTheme.inkMuted
+        }
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: task.isRunning ? "play.circle.fill" : "checkmark.circle")
+            Image(systemName: task.isRunning ? "play.circle.fill" : outcome.systemImage)
                 .font(MokunType.glyph(MokunIconSize.inline, weight: .semibold))
-                .foregroundStyle(task.isRunning ? MokunTheme.accent : MokunTheme.inkMuted)
+                .foregroundStyle(tint)
                 .padding(.top, 1)
-                .accessibilityLabel(task.isRunning ? MokunStatusKind.running.label : MokunStatusKind.done.label)
+                .accessibilityLabel(outcome.label)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(task.command)
@@ -119,7 +137,7 @@ private struct BackgroundTaskRow: View {
                             .foregroundStyle(MokunTheme.danger.opacity(MokunOpacity.nearSolid))
                     }
                     if let pid = task.pid {
-                        Text("pid \(pid)")
+                        Text(verbatim: "pid \(pid)")
                             .font(MokunType.chrome(MokunType.badge, weight: .medium))
                             .foregroundStyle(MokunTheme.inkMuted)
                     }

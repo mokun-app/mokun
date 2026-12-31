@@ -42,6 +42,13 @@ function taskStatusLabel(status: string): string {
   }
 }
 
+/** Only a run that ended well carries the check mark. */
+function taskGlyph(status: string): string {
+  if (status === "running") return "play";
+  if (status === "completed") return "check-circle";
+  return status === "killed" ? "stop-circle" : "x-circle";
+}
+
 function BackgroundTaskRow({
   mode,
   task,
@@ -53,6 +60,8 @@ function BackgroundTaskRow({
 }): JSX.Element {
   const palette = paletteFor(mode);
   const running = task.status === "running";
+  const failed = task.status === "failed" || task.status === "error";
+  const tint = running ? palette.accent : failed ? palette.danger : palette.inkMuted;
   const uptime = backgroundTaskUptime(task, Date.now());
   return (
     <div
@@ -66,8 +75,8 @@ function BackgroundTaskRow({
         background: withAlpha(palette.panelBackground, 0.82)
       }}
     >
-      <span style={{ color: running ? palette.accent : palette.inkMuted, paddingTop: 1 }}>
-        <PhosphorGlyph id={running ? "play" : "check-circle"} size={iconSizes.caption} />
+      <span style={{ color: tint, paddingTop: 1 }}>
+        <PhosphorGlyph id={taskGlyph(task.status)} size={iconSizes.caption} />
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span
