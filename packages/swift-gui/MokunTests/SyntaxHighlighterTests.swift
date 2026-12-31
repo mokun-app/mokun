@@ -53,6 +53,21 @@ final class SyntaxHighlighterTests: XCTestCase {
         XCTAssertNil(highlight.text(for: "let y = 1"), "replaced code must not show old colors")
     }
 
+    func testAQuoteInsideACommentOpensNoString() throws {
+        for (language, code) in [
+            ("typescript", "// there's more\nconst a = 'x'\ncall(a)\nconst b = 'y'"),
+            ("python", "# there's more\na = 'x'\ncall(a)\nb = 'y'")
+        ] {
+            let text = NSAttributedString(try XCTUnwrap(SyntaxHighlighter.highlight(
+                code: code, language: language, fontSize: 12, colorScheme: .light
+            )))
+            let string = color(text, at: (code as NSString).range(of: "'x'").location)
+            XCTAssertEqual(color(text, at: (code as NSString).range(of: "'y'").location), string)
+            XCTAssertNotEqual(color(text, at: (code as NSString).range(of: "(a)").location), string)
+            XCTAssertNotEqual(color(text, at: (code as NSString).range(of: "more").location), string)
+        }
+    }
+
     func testCommentMarkersInsideStringsStayStrings() throws {
         let code = "let u = \"http://a.b\" // note"
         let text = NSAttributedString(try XCTUnwrap(SyntaxHighlighter.highlight(

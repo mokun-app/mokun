@@ -387,13 +387,15 @@ final class WorkspaceEditorStore {
     nonisolated private static func readFromDisk(path: String, relativePath: String) -> DiskRead {
         let attributes = try? FileManager.default.attributesOfItem(atPath: path)
         let size = (attributes?[.size] as? NSNumber)?.intValue
-        let modified = attributes?[.modificationDate] as? Date
-        func read(_ outcome: DiskRead.Outcome) -> DiskRead { DiskRead(size: size, modified: modified, outcome: outcome) }
+        func read(_ outcome: DiskRead.Outcome) -> DiskRead {
+            DiskRead(size: size, modified: attributes?[.modificationDate] as? Date, outcome: outcome)
+        }
 
         if WorkspaceFileTreeBuilder.isImageFile(relativePath),
            (relativePath as NSString).pathExtension.lowercased() != "svg" {
             return read(.image(missing: !FileManager.default.fileExists(atPath: path)))
         }
+        guard FileManager.default.fileExists(atPath: path) else { return read(.failed(String(localized: "File not found."))) }
         if let size, size > maxEditableBytes { return read(.tooLarge) }
         if !WorkspaceFileTreeBuilder.isLikelyTextFile(at: path) { return read(.binary) }
         do {

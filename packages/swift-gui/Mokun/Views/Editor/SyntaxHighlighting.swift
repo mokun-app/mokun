@@ -75,34 +75,34 @@ enum SyntaxHighlighter {
 
     // ── Comment patterns ─────────────────────────────────────────────
 
-    private static func commentPatterns(for lang: String) -> [(String, NSRegularExpression.Options)] {
+    private static func commentPatterns(for lang: String) -> [String] {
         switch lang {
         case "python","ruby","bash","yaml","r","dockerfile","toml","elixir","graphql":
-            return [(#"#[^\n]*"#, [])]
+            return [#"#[^\n]*"#]
         case "php":
-            return [(#"/\*[\s\S]*?\*/"#, []), (#"//[^\n]*"#, []), (#"#[^\n]*"#, [])]
+            return [#"/\*[\s\S]*?\*/"#, #"//[^\n]*"#, #"#[^\n]*"#]
         case "hcl":
-            return [(#"/\*[\s\S]*?\*/"#, []), (#"//[^\n]*"#, []), (#"#[^\n]*"#, [])]
+            return [#"/\*[\s\S]*?\*/"#, #"//[^\n]*"#, #"#[^\n]*"#]
         case "powershell":
-            return [(#"<#[\s\S]*?#>"#, []), (#"#[^\n]*"#, [])]
+            return [#"<#[\s\S]*?#>"#, #"#[^\n]*"#]
         case "sql","haskell":
-            return [(#"--[^\n]*"#, []), (#"/\*[\s\S]*?\*/"#, [])]
+            return [#"--[^\n]*"#, #"/\*[\s\S]*?\*/"#]
         case "lua":
-            return [(#"--\[\[[\s\S]*?\]\]"#, []), (#"--[^\n]*"#, [])]
+            return [#"--\[\[[\s\S]*?\]\]"#, #"--[^\n]*"#]
         case "css":
-            return [(#"/\*[\s\S]*?\*/"#, [])]
+            return [#"/\*[\s\S]*?\*/"#]
         case "scss":
-            return [(#"//[^\n]*"#, []), (#"/\*[\s\S]*?\*/"#, [])]
+            return [#"//[^\n]*"#, #"/\*[\s\S]*?\*/"#]
         case "html","xml":
-            return [(#"<!--[\s\S]*?-->"#, [])]
+            return [#"<!--[\s\S]*?-->"#]
         case "ocaml":
-            return [(#"\(\*[\s\S]*?\*\)"#, [])]
+            return [#"\(\*[\s\S]*?\*\)"#]
         case "erlang":
-            return [(#"%[^\n]*"#, [])]
+            return [#"%[^\n]*"#]
         case "clojure":
-            return [(#";[^\n]*"#, [])]
+            return [#";[^\n]*"#]
         default:
-            return [(#"//[^\n]*"#, []), (#"/\*[\s\S]*?\*/"#, [])]
+            return [#"//[^\n]*"#, #"/\*[\s\S]*?\*/"#]
         }
     }
 
@@ -116,8 +116,11 @@ enum SyntaxHighlighter {
             return #""(?:[^"\\]|\\.)*""#
         case "haskell","ocaml":
             return #""(?:[^"\\]|\\.)*"|'(?:[^\\']|\\.)'?"#
-        default:
+        case "php","ruby":
             return #""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`"#
+        default:
+            // A single quote closes on its own line: one in plain text (JSX, a regular expression) opens nothing.
+            return #""(?:[^"\\]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`"#
         }
     }
 
@@ -307,60 +310,54 @@ enum SyntaxHighlighter {
             )
         }
 
-        // 1. Comments and strings own text in source order: whichever starts first
-        // wins, so `"http://x"` is a string and `// "quoted"` is a comment.
-        var spans: [(range: NSRange, isComment: Bool)] = []
-        let commentRegexes = commentPatterns(for: lang).map { cachedRegex($0.0, $0.1) }
-        let stringRegex = cachedRegex(stringPattern(for: lang), [])
-        for (regex, isComment) in commentRegexes.map({ ($0, true) }) + [(stringRegex, false)] {
-            for match in regex?.matches(in: code, range: fullRange) ?? [] where match.range.length > 0 {
-                spans.append((match.range, isComment))
-            }
-        }
-        spans.sort { $0.range.location != $1.range.location ? $0.range.location < $1.range.location : $0.range.length > $1.range.length }
-        var ownedUpTo = 0
-        for span in spans where span.range.location >= ownedUpTo {
-            ownedUpTo = NSMaxRange(span.range)
-            protected.formUnion([span.range.location ..< ownedUpTo])
+        // 1. Comments and strings own text in source order: whichever starts first wins, so `"http://x"`
+        // is a string and `// there's` a comment. One expression finds both, because a search for strings
+        // alone would take a quote inside a comment for the start of one.
+        let comments = commentPatterns(for: lang).map { "(?:\($0))" }.joined(separator: "|")
+        let owned = cachedRegex("\(comments)|(\(stringPattern(for: lang)))", [])
+        let matches = owned?.matches(in: code, range: fullRange) ?? []
+        protected.formUnion(matches.map { $0.range.location ..< NSMaxRange($0.range) })
+        for match in matches {
+            let isComment = match.range(at: 1).location == NSNotFound
             ns.addAttributes(
-                span.isComment
+                isComment
                     ? [.foregroundColor: cmtColor(dark), .font: monoItalic]
                     : [.foregroundColor: strColor(dark)],
-                range: span.range
+                range: match.range
             )
         }
 
-        // 3. Keywords (longest-first avoids partial matches)
+        // 2. Keywords (longest-first avoids partial matches)
         applyRegex(keywordRegex(for: lang), capture: 1, protect: false, color: kwColor(dark), font: monoMedium)
 
-        // 4. Decorators  (@State, @property, @override, @module_attr …)
+        // 3. Decorators  (@State, @property, @override, @module_attr …)
         if ["swift","python","typescript","javascript","java","kotlin",
             "elixir","dart","php","csharp"].contains(lang) {
             apply(pattern: #"@[A-Za-z_][A-Za-z0-9_]*"#, protect: false, color: decoColor(dark))
         }
 
-        // 5. Numbers
+        // 4. Numbers
         let noNumbers: Set<String> = ["dockerfile","graphql"]
         if !noNumbers.contains(lang) {
             apply(pattern: #"\b(0x[0-9a-fA-F_]+|0b[01_]+|\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?[fFlLuU]*)\b"#,
                   protect: false, color: numColor(dark))
         }
 
-        // 6. Function / method calls
+        // 5. Function / method calls
         let noFnCalls: Set<String> = ["css","scss","sql","toml","yaml","json","dockerfile","graphql","hcl"]
         if !noFnCalls.contains(lang) {
             apply(pattern: #"\b([a-z_][A-Za-z0-9_]*)\s*\("#, capture: 1,
                   protect: false, color: fnColor(dark))
         }
 
-        // 7. PascalCase type names
+        // 6. PascalCase type names
         let noPascal: Set<String> = ["css","scss","sql","bash","yaml","json","dockerfile","toml","xml","html","hcl","erlang","clojure"]
         if !noPascal.contains(lang) {
             apply(pattern: #"\b([A-Z][A-Za-z0-9]{1,})\b"#, capture: 1,
                   protect: false, color: typeColor(dark))
         }
 
-        // 8. CSS / SCSS property names and at-rules
+        // 7. CSS / SCSS property names and at-rules
         if lang == "css" || lang == "scss" {
             apply(pattern: #"^\s*([a-z-]+)\s*:"#, opts: .anchorsMatchLines,
                   capture: 1, protect: false, color: fnColor(dark))
@@ -371,7 +368,7 @@ enum SyntaxHighlighter {
             apply(pattern: #"\$[A-Za-z_][A-Za-z0-9_-]*"#, protect: false, color: decoColor(dark))
         }
 
-        // 9. HTML / XML: tag names, attribute names, punctuation
+        // 8. HTML / XML: tag names, attribute names, punctuation
         if lang == "html" || lang == "xml" {
             apply(pattern: #"[<>/=]"#, protect: false, color: kwColor(dark))
             apply(pattern: #"</?([a-zA-Z][a-zA-Z0-9:_-]*)"#, capture: 1,
@@ -381,12 +378,12 @@ enum SyntaxHighlighter {
             apply(pattern: #"(?i)<!doctype"#, protect: false, color: kwColor(dark))
         }
 
-        // 10. PHP / PowerShell $variables
+        // 9. PHP / PowerShell $variables
         if lang == "php" || lang == "powershell" {
             apply(pattern: #"\$[A-Za-z_][A-Za-z0-9_]*"#, protect: false, color: decoColor(dark))
         }
 
-        // 11. TOML: section headers [table] and [[array]]
+        // 10. TOML: section headers [table] and [[array]]
         if lang == "toml" {
             apply(pattern: #"^\s*\[{1,2}[^\]\n]+\]{1,2}"#, opts: .anchorsMatchLines,
                   protect: false, color: typeColor(dark))
@@ -394,13 +391,13 @@ enum SyntaxHighlighter {
                   capture: 1, protect: false, color: fnColor(dark))
         }
 
-        // 12. HCL/Terraform: attribute names before =
+        // 11. HCL/Terraform: attribute names before =
         if lang == "hcl" {
             apply(pattern: #"^\s*([a-z_][a-z0-9_]*)(?=\s*=)"#, opts: .anchorsMatchLines,
                   capture: 1, protect: false, color: fnColor(dark))
         }
 
-        // 13. Erlang: uppercase variables, atoms (:atom style)
+        // 12. Erlang: uppercase variables, atoms (:atom style)
         if lang == "erlang" {
             apply(pattern: #"\b([A-Z_][A-Za-z0-9_]*)\b"#, capture: 1,
                   protect: false, color: typeColor(dark))
