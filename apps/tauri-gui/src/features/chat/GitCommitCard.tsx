@@ -109,6 +109,40 @@ function CommitBody({ mode, model, onClose }: BodyProps): JSX.Element {
   return (
     <>
       <MessageField mode={mode} model={model} />
+      <CommitFiles mode={mode} model={model} files={files} />
+      {notice ? <Notice mode={mode} text={notice} /> : null}
+      <CommitActions mode={mode} model={model} onClose={onClose} />
+    </>
+  );
+}
+
+function CommitFiles({
+  mode,
+  model,
+  files
+}: Pick<BodyProps, "mode" | "model"> & { files: readonly GitCommitFile[] }): JSX.Element {
+  return (
+    <div>
+      {files.length > 1 ? (
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            height: FILE_ROW_HEIGHT,
+            ...sizeStyle("caption", "semibold"),
+            color: paletteFor(mode).inkMuted
+          }}
+        >
+          <input
+            type="checkbox"
+            className="cx-checkbox"
+            checked={model.includesAll}
+            onChange={model.toggleAll}
+          />
+          {uiText("changesReview.allFiles")}
+        </label>
+      ) : null}
       <ul
         style={{
           listStyle: "none",
@@ -128,9 +162,7 @@ function CommitBody({ mode, model, onClose }: BodyProps): JSX.Element {
           />
         ))}
       </ul>
-      {notice ? <Notice mode={mode} text={notice} /> : null}
-      <CommitActions mode={mode} model={model} onClose={onClose} />
-    </>
+    </div>
   );
 }
 

@@ -40,6 +40,17 @@ describe("GitCommitCard", () => {
     expect(currentToast()).toMatchObject({ text: "Committed: Blend colours", isError: false });
   });
 
+  it("chooses all files at once, without the one that may hold credentials", async () => {
+    const listed = files.map((file) =>
+      file.path === ".env.local" ? { ...file, sensitive: true } : { ...file, included: false }
+    );
+    show({ files: async () => ({ files: listed }) });
+    fireEvent.click(await screen.findByRole("checkbox", { name: "All files" }));
+    expect(screen.getByRole("button", { name: "Commit 2 files" })).toBeDefined();
+    fireEvent.click(screen.getByRole("checkbox", { name: "All files" }));
+    expect(screen.getByRole("button", { name: "Commit 0 files" })).toBeDefined();
+  });
+
   it("keeps what the user types while the message is being written", async () => {
     let finish: (text: string) => void = () => {};
     show({ draft: () => new Promise((resolve) => (finish = resolve)) });

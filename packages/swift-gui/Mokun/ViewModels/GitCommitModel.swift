@@ -13,6 +13,8 @@ struct GitCommitFile: Decodable, Equatable, Identifiable {
     let deletions: Int
     /// Part of the commit unless the user says otherwise.
     let included: Bool
+    /// It may hold credentials, so choosing all files leaves it out.
+    var sensitive: Bool?
 
     var id: String { path }
 }
@@ -88,6 +90,14 @@ final class GitCommitModel {
 
     /// The chosen files in the order the card lists them.
     var chosen: [String] { files?.map(\.path).filter(selected.contains) ?? [] }
+
+    /// Every file, but for those that may hold credentials.
+    var includesAll: Bool {
+        get { selected.isSuperset(of: ordinary) }
+        set { if newValue { selected.formUnion(ordinary) } else { selected = [] } }
+    }
+
+    private var ordinary: [String] { (files ?? []).filter { $0.sensitive != true }.map(\.path) }
 
     var canCommit: Bool {
         !chosen.isEmpty && !isCommitting && !isWriting

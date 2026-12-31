@@ -56,6 +56,32 @@ const filesOf = async (deps: IpcServerDeps) => {
 };
 
 describe("the files of a commit", () => {
+  it("ticks what the chat changed and lists other open work below, unticked", async () => {
+    const { root, git, write } = repo({ "a.md": "x\n", "src/tint.ts": "a\n" });
+    write("a.md", "somebody else\n");
+    write("src/tint.ts", "b\n");
+    write("src/tint.test.ts", "1\n");
+    write(".env", "KEY=1\n");
+    const { deps } = depsFor(root);
+    const chat = ["src/tint.ts", "src/tint.test.ts", ".env", "committed-before.ts"];
+    Object.assign(deps, {
+      checkpointManager: {
+        workspaceRoot: root,
+        listRuns: () => [{ runId: "r1" }],
+        listRunFiles: () => chat.map((relPath) => ({ relPath }))
+      }
+    });
+    const listed = async () => (await filesOf(deps)).map((file) => [file.path, file.included]);
+    expect(await listed()).toEqual([
+      ["src/tint.test.ts", true],
+      ["src/tint.ts", true],
+      [".env", false],
+      ["a.md", false]
+    ]);
+    git("add", "a.md");
+    expect((await listed()).filter(([, included]) => included)).toEqual([["a.md", true]]);
+  });
+
   it("lists changed, new and deleted files with their line counts", async () => {
     const { root, write } = repo({ "src/tint.ts": "a\nb\n", "old.md": "x\n" });
     write("src/tint.ts", "a\nc\nd\n");

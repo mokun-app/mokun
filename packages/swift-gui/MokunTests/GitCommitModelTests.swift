@@ -37,6 +37,19 @@ final class GitCommitModelTests: XCTestCase {
         return model
     }
 
+    func testAllFilesLeavesOutWhatMayHoldCredentials() async {
+        let git = FakeGit()
+        git.files = [file("a.txt"), file("notes.txt", included: false)]
+            + [GitCommitFile(path: ".env", change: .added, insertions: 1, deletions: 0, included: false, sensitive: true)]
+        let model = GitCommitModel(git: git)
+        await model.load()
+        XCTAssertFalse(model.includesAll)
+        model.includesAll = true
+        XCTAssertEqual(model.chosen, ["a.txt", "notes.txt"])
+        model.includesAll = false
+        XCTAssertTrue(model.chosen.isEmpty)
+    }
+
     func testTheCardOpensWithTheIncludedFilesAndADraft() async {
         let git = FakeGit()
         git.draft = "Blend colours in one place"

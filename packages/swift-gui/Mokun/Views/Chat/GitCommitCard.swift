@@ -46,7 +46,18 @@ struct GitCommitCard: View {
                 }
             } else {
                 messageField
-                fileList(files)
+                VStack(alignment: .leading, spacing: 0) {
+                    if files.count > 1 {
+                        Toggle(isOn: $model.includesAll) {
+                            Text("All files")
+                                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                                .foregroundStyle(MokunTheme.inkMuted)
+                        }
+                        .toggleStyle(.mokunCheckbox)
+                        .frame(height: GitCommitFileRow.height)
+                    }
+                    fileList(files)
+                }
                 if let text = model.notice { notice(text) }
                 actions
             }

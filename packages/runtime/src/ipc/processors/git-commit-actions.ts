@@ -1,5 +1,6 @@
 /** The commit card: its files, the drafted message, and the commit the user pressed for. */
 
+import { chatChangedPaths } from "../../checkpoints/checkpoint-recent-writes.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcMethodMap } from "../protocol.js";
 import {
@@ -24,8 +25,20 @@ function namedPaths(params: unknown): string[] {
     : [];
 }
 
-export function gitCommitFiles(deps: Pick<IpcServerDeps, "agentController">) {
-  return loadGitCommitFiles(deps.agentController.workspaceRoot);
+export function gitCommitFiles(
+  deps: Pick<IpcServerDeps, "agentController"> & Partial<Pick<IpcServerDeps, "checkpointManager">>
+) {
+  const { workspaceRoot } = deps.agentController;
+  const checkpoints = deps.checkpointManager;
+  // Checkpoint paths are relative to the root the manager records into.
+  if (!checkpoints?.listRunFiles || checkpoints.workspaceRoot !== workspaceRoot) {
+    return loadGitCommitFiles(workspaceRoot);
+  }
+  const listRunFiles = checkpoints.listRunFiles.bind(checkpoints);
+  return loadGitCommitFiles(
+    workspaceRoot,
+    chatChangedPaths({ listRuns: () => checkpoints.listRuns(), listRunFiles })
+  );
 }
 
 /** `reason` only says why there is no draft; the user can always write the message. */

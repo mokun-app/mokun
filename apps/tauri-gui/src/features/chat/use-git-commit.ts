@@ -12,6 +12,8 @@ export interface GitCommitFile {
   deletions: number;
   /** Part of the commit unless the user says otherwise. */
   included: boolean;
+  /** It may hold credentials, so choosing all files leaves it out. */
+  sensitive?: boolean;
 }
 
 export type GitCommitOutcome =
@@ -86,14 +88,34 @@ async function readFiles(port: GitCommitPort) {
   return port.files().catch(() => ({ reason: uiText("changesReview.readFailed") }));
 }
 
+/** Which of `files` go in. */
+function useFileChoice(files: readonly GitCommitFile[]) {
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const ordinary = files.filter((file) => !file.sensitive).map((file) => file.path);
+  const includesAll = ordinary.every((path) => !excluded.has(path));
+  return {
+    chosen: chosenPaths(files, excluded),
+    start: (found: readonly GitCommitFile[]): void =>
+      setExcluded(new Set(found.filter((file) => !file.included).map((file) => file.path))),
+    toggle: (path: string): void => setExcluded(toggled(excluded, path)),
+    /** Every file, but for those that may hold credentials. */
+    includesAll,
+    toggleAll: (): void =>
+      setExcluded(
+        includesAll
+          ? new Set(files.map((file) => file.path))
+          : new Set([...excluded].filter((path) => !ordinary.includes(path)))
+      )
+  };
+}
+
 export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
   const [files, setFiles] = useState<readonly GitCommitFile[] | null>(null);
-  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const { chosen, start, toggle, includesAll, toggleAll } = useFileChoice(files ?? []);
   const { message, drafted, written, edit, adopt } = useCommitMessage();
   const [busy, setBusy] = useState<"writing" | "committing" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const closed = useRef(false);
-  const chosen = chosenPaths(files ?? [], excluded);
   const latest = useLatest(chosen);
 
   /** Asks for a message for `paths`. What the user types meanwhile stays. */
@@ -122,9 +144,8 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
         setNotice(found.reason);
         return;
       }
-      const out = found.files.filter((file) => !file.included).map((file) => file.path);
       setFiles(found.files);
-      setExcluded(new Set(out));
+      start(found.files);
       await write(found.files.filter((file) => file.included).map((file) => file.path));
     })();
     return () => {
@@ -132,8 +153,6 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     };
     // The card is one look at the changes; opening it again reads them anew.
   }, []);
-
-  const toggle = (path: string): void => setExcluded(toggled(excluded, path));
 
   const canCommit = chosen.length > 0 && busy === null && message.trim() !== "";
   const commit = async (): Promise<void> => {
@@ -162,6 +181,8 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     canCommit,
     edit,
     toggle,
+    includesAll,
+    toggleAll,
     write: () => write(),
     commit
   };

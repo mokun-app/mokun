@@ -34,6 +34,8 @@ export interface GitCommitFile {
   deletions: number;
   /** Part of the commit unless the user says otherwise. */
   included: boolean;
+  /** It may hold credentials, so choosing all files leaves it out. */
+  sensitive?: true;
 }
 
 export type GitCommitFiles =
@@ -81,9 +83,14 @@ function parseNameStatus(text: string): Map<string, GitCommitFile["change"]> {
 
 /**
  * Every uncommitted file below the project folder. A move is its two names, as
- * the commit takes them. When the user staged something, only that is included.
+ * the commit takes them. When the user staged something, only that is included;
+ * else what `chatFiles` names, so another chat's or the user's own open work
+ * does not go along unseen. The included ones come first.
  */
-async function commitFiles(workspaceRoot: string): Promise<GitCommitFile[]> {
+async function commitFiles(
+  workspaceRoot: string,
+  chatFiles: ReadonlySet<string> = new Set()
+): Promise<GitCommitFile[]> {
   const base = await diffBase(workspaceRoot);
   const seenFromHere = ["--relative", "--no-renames", "-z", base, "--"];
   const [changed, statusText, numstatText] = await Promise.all([
@@ -92,32 +99,43 @@ async function commitFiles(workspaceRoot: string): Promise<GitCommitFile[]> {
     read(workspaceRoot, ["diff", "--numstat", ...seenFromHere])
   ]);
   const counts = parseNumstat(numstatText, "");
+  const changes = parseNameStatus(statusText);
   const staged = new Set(changed.staged);
-  const included = (file: string) =>
-    !holdsCredentials(file) && (staged.size === 0 || staged.has(file));
-  const tracked = [...parseNameStatus(statusText)].map(([file, change]) => ({
+  const ofChat = new Set([...changes.keys(), ...changed.untracked].filter((f) => chatFiles.has(f)));
+  const wanted = staged.size > 0 ? staged : ofChat;
+  const inclusion = (file: string) =>
+    holdsCredentials(file)
+      ? { included: false, sensitive: true as const }
+      : { included: wanted.size === 0 || wanted.has(file) };
+  const tracked = [...changes].map(([file, change]) => ({
     path: file,
     change,
     insertions: counts[file]?.insertions ?? 0,
     deletions: counts[file]?.deletions ?? 0,
-    included: included(file)
+    ...inclusion(file)
   }));
   const untracked = await mapBounded(changed.untracked, COUNT_CONCURRENCY, async (file) => ({
     path: file,
     change: "added" as const,
     insertions: parsePatch(await untrackedPatch(workspaceRoot, file)).insertions,
     deletions: 0,
-    included: included(file)
+    ...inclusion(file)
   }));
-  return [...tracked, ...untracked].sort((a, b) => (a.path < b.path ? -1 : 1));
+  return [...tracked, ...untracked].sort(
+    (a, b) => Number(b.included) - Number(a.included) || (a.path < b.path ? -1 : 1)
+  );
 }
 
-export async function loadGitCommitFiles(workspaceRoot: string): Promise<GitCommitFiles> {
+/** `chatFiles`: what the asking chat changed, relative to the folder. */
+export async function loadGitCommitFiles(
+  workspaceRoot: string,
+  chatFiles: Iterable<string> = []
+): Promise<GitCommitFiles> {
   try {
     if (!(await isInsideWorkTree(workspaceRoot))) {
       return { success: false, error: "This folder is not a git repository." };
     }
-    return { success: true, files: await commitFiles(workspaceRoot) };
+    return { success: true, files: await commitFiles(workspaceRoot, new Set(chatFiles)) };
   } catch (error) {
     return { success: false, error: unknownErrorMessage(error) };
   }
