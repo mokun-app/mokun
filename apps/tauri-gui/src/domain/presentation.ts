@@ -38,6 +38,8 @@ import { readStepDetail, type StepDetailView } from "./presentation-detail.js";
 import { readTurnPresentation, type TurnPresentationView } from "./presentation-turn.js";
 import { readOpenWorkCard, type OpenWorkCardView } from "./open-work-card.js";
 import { readSessionSender, type SessionSender } from "./session-sender.js";
+import { readPullRequestNews, type PullRequestNewsView } from "./pull-request-news.js";
+import { readToolOutcome, type ToolOutcomeView } from "./tool-outcome.js";
 import { readTalkStamp, type TalkStamp } from "./talk-session-divider.js";
 import {
   coerceIcon,
@@ -135,14 +137,6 @@ export interface MessagePresentationView {
   places?: PlacesView;
 }
 
-/** Bounded tool outcome metadata (status + fidelity notes). */
-export interface ToolOutcomeView {
-  status?: string;
-  fidelity?: {
-    dropped: Array<{ what: string; why: string }>;
-  };
-}
-
 export interface ChatCitation {
   url: string;
   title?: string;
@@ -209,6 +203,8 @@ export interface ChatMessage {
   talk?: TalkStamp;
   /** The chat that sent this user-role message, with the message minus its model-facing envelope. */
   fromSession?: SessionSender;
+  /** A user-role row the runtime wrote: news on the chat's pull request. */
+  pullRequestNews?: PullRequestNewsView;
   /** What the answer still leaves open, already taken out of `text` (`domain/open-work-card.ts`). */
   openWorkCard?: OpenWorkCardView;
   /** Plan-mode answer awaiting the card's approve / request-changes decision. */
@@ -305,23 +301,6 @@ function readMessagePresentation(value: unknown): MessagePresentationView | unde
   return presentation;
 }
 
-function readToolOutcome(value: unknown): ToolOutcomeView | undefined {
-  if (!isRecord(value)) return undefined;
-  const outcome: ToolOutcomeView = {};
-  const status = optionalString(value.status);
-  if (status !== undefined) outcome.status = status;
-  if (isRecord(value.fidelity) && Array.isArray(value.fidelity.dropped)) {
-    const dropped: Array<{ what: string; why: string }> = [];
-    for (const entry of value.fidelity.dropped) {
-      if (isRecord(entry) && typeof entry.what === "string" && typeof entry.why === "string") {
-        dropped.push({ what: entry.what, why: entry.why });
-      }
-    }
-    outcome.fidelity = { dropped };
-  }
-  return outcome.status !== undefined || outcome.fidelity !== undefined ? outcome : undefined;
-}
-
 /** Re-attached one by one once they are read: their raw payloads never ride the spread into a message. */
 const VALIDATED_FIELDS: ReadonlySet<string> = new Set([
   "presentation",
@@ -337,6 +316,7 @@ const VALIDATED_FIELDS: ReadonlySet<string> = new Set([
   "actions",
   "talk",
   "fromSession",
+  "pullRequestNews",
   "openWorkCard"
 ]);
 
@@ -391,6 +371,8 @@ export function readChatMessage(value: unknown): ChatMessage | null {
   if (talk) message.talk = talk;
   const fromSession = readSessionSender(value.fromSession);
   if (fromSession) message.fromSession = fromSession;
+  const pullRequestNews = readPullRequestNews(value.pullRequestNews);
+  if (pullRequestNews) message.pullRequestNews = pullRequestNews;
   const openWorkCard = readOpenWorkCard(value.openWorkCard);
   if (openWorkCard) message.openWorkCard = openWorkCard;
   if (value.planApproval === true) message.planApproval = true;

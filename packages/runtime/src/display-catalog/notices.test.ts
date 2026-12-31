@@ -83,6 +83,10 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
   ],
   session_restored: [{ session: "s-123", messages: 42 }, "Session s-123 restored (42 messages)."],
   chat_forked: [{ fromWorktree: false }, "Forked from another chat. Both work on the same files."],
+  pull_request_care: [
+    { number: 42, news: "stuck", checks: "unit-tests" },
+    "Failed again in #42 after a fix: unit-tests. Write here how to go on."
+  ],
   worktree_merged: [
     { branch: "frost", base: "main" },
     "Merged frost into main. This chat now works in the project folder."

@@ -12,6 +12,7 @@ import {
   migrationFailedParts,
   newerDatabaseParts,
   portBusyParts,
+  pullRequestCareText,
   signInParts,
   setAsideParts,
   sessionParts,
@@ -34,6 +35,7 @@ const START_FAILED: StartFailedTitles = {
   queued_message: "Échec du message en file d’attente",
   session_message: "Échec du message d’une autre session",
   side_task: "La tâche suggérée n’a pas pu démarrer",
+  pull_request: "Le travail sur la pull request n’a pas pu démarrer",
   brief: "Impossible d’envoyer le brief",
   brief_files: "Non joint au brief"
 };
@@ -166,6 +168,14 @@ export const NOTICES_FR: NoticeCatalog = {
       `Session ${p.session} restaurée (${p.messages} ${plural(p.messages, "message", "messages")}).`
     );
   },
+  pull_request_care: (a) =>
+    pullRequestCareText(a, {
+      ready: (n) => `#${n} peut être fusionnée.`,
+      merged: (n) => `#${n} a été fusionnée. Mokun ne s’en occupe plus.`,
+      closed: (n) => `#${n} a été fermée. Mokun ne s’en occupe plus.`,
+      stuck: (n, c) =>
+        `Nouvel échec dans #${n} après une correction\u00a0: ${c}. Écrivez ici comment continuer.`
+    }),
   chat_forked: (a) =>
     a.fromWorktree === true
       ? "Branche créée à partir d’un chat dans son propre worktree. Celui-ci travaille dans le dossier du projet."

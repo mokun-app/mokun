@@ -5,7 +5,7 @@ import {
   type PermissionAskHostContext,
   resolvePermissionAskPreflight
 } from "./permission-ask-policy.js";
-import { parseWideningRule } from "../../permissions/session-shell-rules.js";
+import { isPushRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
 import {
   type AssessedCall,
   type AssessmentDeps,
@@ -104,6 +104,7 @@ function rememberApprovedAnswer(
     tool: string;
     access: "read" | "write";
     sessionGrants: SessionShellGrants;
+    pullRequestPush: PermissionAskHostContext["pullRequestPush"];
     /** The command is on the allowed list now: the client added it with this answer. */
     commandAllowed: () => boolean;
     onRememberPath:
@@ -120,7 +121,8 @@ function rememberApprovedAnswer(
     });
   }
   const { rememberRule } = decision;
-  if (rememberRule && !sessionGrants.remember(rememberRule)) {
+  if (rememberRule && isPushRule(rememberRule)) remember.pullRequestPush?.allow();
+  else if (rememberRule && !sessionGrants.remember(rememberRule)) {
     onRememberRule?.({ rule: rememberRule, tool });
   }
   for (const rule of prompt.chatSiteRules ?? []) sessionGrants.browserSites.add(rule);
@@ -278,6 +280,7 @@ export async function askUserBeforeRun(input: {
       tool: toolCall.function.name,
       access: subjectAccess,
       sessionGrants,
+      pullRequestPush: a.hostContext?.pullRequestPush,
       commandAllowed: () => commandAllowedNow(deps, a),
       onRememberPath,
       onRememberRule

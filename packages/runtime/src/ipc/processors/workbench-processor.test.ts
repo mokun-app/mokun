@@ -50,6 +50,35 @@ function setup(startSideTask?: IpcServerDeps["startSideTask"]) {
   return { store, deps, broadcastState };
 }
 
+describe("workbench processor — pull request care", () => {
+  const options = { fixChecks: true, answerComments: false, pushWithoutAsking: false };
+
+  it("hands the choice, or its end, to the host for the chat it is about", async () => {
+    const { deps, broadcastState } = setup();
+    const set = vi.fn(async () => ({ success: true }));
+    deps.setPullRequestCare = set;
+    const send = (params: unknown) =>
+      handleWorkbenchAction({ deps, broadcastState }, "setPullRequestCare", params);
+    expect(await send({ options })).toEqual({ handled: true, result: { success: true } });
+    await send({ options: null });
+    expect(set.mock.calls).toEqual([
+      ["chat-a", options],
+      ["chat-a", null]
+    ]);
+  });
+
+  it("refuses a malformed choice instead of ending the care", async () => {
+    const { deps, broadcastState } = setup();
+    const set = vi.fn(async () => ({ success: true }));
+    deps.setPullRequestCare = set;
+    const reply = await handleWorkbenchAction({ deps, broadcastState }, "setPullRequestCare", {
+      options: { fixChecks: "yes" }
+    });
+    expect(reply).toMatchObject({ result: { success: false } });
+    expect(set).not.toHaveBeenCalled();
+  });
+});
+
 describe("workbench processor — side tasks", () => {
   it("starts the task once and records the new session on the chip", async () => {
     const start = vi.fn(async () => ({ sessionId: "chat-b" }));

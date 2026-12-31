@@ -57,7 +57,8 @@ function admitSubmit(
     ...prev,
     isPaused: false,
     generating: true,
-    lastRunOutcome: undefined
+    lastRunOutcome: undefined,
+    pullRequestWaits: undefined
   }));
   host.store.setLoading(true);
 

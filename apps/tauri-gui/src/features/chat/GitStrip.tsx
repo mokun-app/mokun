@@ -8,7 +8,7 @@
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
-import { useRef, useState, type JSX } from "react";
+import { useRef, useState, type CSSProperties, type JSX } from "react";
 import {
   gitStripMenuItems,
   readGitStrip,
@@ -17,7 +17,8 @@ import {
   type GitStripAction,
   type GitStripMerge,
   type GitStripPrimary,
-  type GitStripView
+  type GitStripView,
+  type PullRequestCareOptions
 } from "../../domain/git-strip.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { ContextMenu, MENU_METRICS, type MenuEntry } from "../../ui/primitives/Menu.js";
@@ -32,6 +33,7 @@ import {
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { GitCommitCard } from "./GitCommitCard.js";
+import { PullRequestCareControl, type SetPullRequestCare } from "./PullRequestCareControl.js";
 import type { GitCommitPort } from "./use-git-commit.js";
 import { WorktreeStripBar, type StripWorktree } from "./WorktreeStripBar.js";
 import { paddingBox } from "../../ui/theme/logical-box.js";
@@ -41,6 +43,8 @@ export type WorkbenchReply = { ok: true; sessionId?: string } | { ok: false; rea
 export interface GitStripPort {
   run: (action: GitStripAction) => Promise<WorkbenchReply>;
   openUrl: (url: string) => void;
+  /** Looks after the branch's pull request with these options; null ends it. */
+  setCare: (options: PullRequestCareOptions | null) => Promise<WorkbenchReply>;
   commit: GitCommitPort;
   /** The chat works in a worktree of its own: what brings it into the project folder. */
   worktree?: StripWorktree | undefined;
@@ -101,12 +105,49 @@ function PrimaryButton({
   );
 }
 
+function PullRequestChip({
+  mode,
+  strip,
+  frame,
+  onOpenUrl
+}: Pick<GitStripBarProps, "mode" | "strip" | "onOpenUrl"> & {
+  frame: CSSProperties;
+}): JSX.Element | null {
+  const pr = strip.pullRequest;
+  if (!pr) return null;
+  return (
+    <button
+      type="button"
+      className="cx-chrome-btn"
+      title={
+        pr.title
+          ? `${pr.title} (#${pr.number})`
+          : uiText("chat.git.pullRequest", { number: pr.number })
+      }
+      aria-label={uiText("chat.git.openPullRequest", { number: pr.number })}
+      onClick={() => onOpenUrl(pr.url)}
+      style={{
+        ...frame,
+        gap: 6,
+        padding: "0 8px",
+        color: paletteFor(mode).inkSecondary,
+        fontFamily: fontStacks.mono,
+        ...sizeStyle("monoCaption")
+      }}
+    >
+      <PhosphorGlyph id="git-pull-request" size={iconSizes.caption} />#{pr.number}
+      <CheckGlyph mode={mode} strip={strip} />
+    </button>
+  );
+}
+
 export interface GitStripBarProps {
   mode: ThemeMode;
   strip: GitStripView;
   busy: boolean;
   onAction: (action: GitStripAction) => void;
   onOpenUrl: (url: string) => void;
+  onSetCare: SetPullRequestCare;
   merge?: GitStripMerge | null;
   onMerge?: (() => void) | undefined;
 }
@@ -117,6 +158,7 @@ export function GitStripBar({
   busy,
   onAction,
   onOpenUrl,
+  onSetCare,
   merge,
   onMerge
 }: GitStripBarProps): JSX.Element {
@@ -154,6 +196,7 @@ export function GitStripBar({
       aria-label={uiText("chat.git.repository")}
       data-git-strip=""
       style={{
+        position: "relative",
         display: "flex",
         alignItems: "center",
         gap: 8,
@@ -183,23 +226,14 @@ export function GitStripBar({
         </span>
         <span style={{ color: palette.inkMuted, flexShrink: 0 }}>{truncateMiddle(branch)}</span>
       </span>
-      {pr ? (
-        <button
-          type="button"
-          className="cx-chrome-btn"
-          title={
-            pr.title
-              ? `${pr.title} (#${pr.number})`
-              : uiText("chat.git.pullRequest", { number: pr.number })
-          }
-          aria-label={uiText("chat.git.openPullRequest", { number: pr.number })}
-          onClick={() => onOpenUrl(pr.url)}
-          style={{ ...bordered, gap: 6, padding: "0 8px", color: palette.inkSecondary, ...mono }}
-        >
-          <PhosphorGlyph id="git-pull-request" size={iconSizes.caption} />#{pr.number}
-          <CheckGlyph mode={mode} strip={strip} />
-        </button>
-      ) : null}
+      <PullRequestChip mode={mode} strip={strip} frame={bordered} onOpenUrl={onOpenUrl} />
+      <PullRequestCareControl
+        key={strip.root}
+        mode={mode}
+        strip={strip}
+        frame={bordered}
+        onSet={onSetCare}
+      />
       <span style={{ ...bordered, overflow: "hidden" }}>
         <PrimaryButton
           mode={mode}
@@ -300,7 +334,15 @@ export function GitStripSlot({
       .catch(() => onNotice(uiText("chat.git.actionFailed")))
       .finally(() => setBusy(false));
   };
-  const bar = { mode, strip, busy, onAction: run, onOpenUrl: port.openUrl };
+  const onSetCare: SetPullRequestCare = async (options) => {
+    onNotice(null);
+    const reply = await port
+      .setCare(options)
+      .catch(() => ({ ok: false as const, reason: uiText("chat.git.actionFailed") }));
+    onNotice(reply.ok ? null : reply.reason);
+    return reply.ok;
+  };
+  const bar = { mode, strip, busy, onAction: run, onOpenUrl: port.openUrl, onSetCare };
   return (
     <>
       {commitIn === strip.root ? (

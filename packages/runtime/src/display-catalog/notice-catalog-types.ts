@@ -20,6 +20,7 @@ import {
   type StartFailedSource
 } from "../contracts/notice-types.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
+import { displayInline } from "../utils/skill-hook-display.js";
 
 /** What a notice renders from: its scalar args and its phrase args. */
 export type NoticeRenderArgs = Readonly<Record<string, string | number | boolean | DisplayPhrase>>;
@@ -35,6 +36,21 @@ export function sessionRequestParts(
   const chat = textArg(args, "chat");
   const reason = textArg(args, "reason");
   return chat === undefined || reason === undefined ? undefined : { chat, reason };
+}
+
+/** The text of a `pull_request_care` notice, from the language's sentence per kind of news. */
+export function pullRequestCareText(
+  args: NoticeRenderArgs,
+  texts: Record<"ready" | "merged" | "closed", (number: number) => string> & {
+    stuck: (number: number, checks: string) => string;
+  }
+): string | undefined {
+  const number = countArg(args, "number");
+  const news = textArg(args, "news");
+  if (number === undefined) return undefined;
+  if (news === "ready" || news === "merged" || news === "closed") return texts[news](number);
+  const checks = textArg(args, "checks");
+  return news === "stuck" && checks ? texts.stuck(number, displayInline(checks, 200)) : undefined;
 }
 
 /** The parts of an `agent_script_result` notice, or undefined. */

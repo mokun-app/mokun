@@ -1,4 +1,3 @@
-import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
 import type {
   LiveTurnPresentation,
@@ -9,7 +8,8 @@ import {
   applyToolMessageState,
   applySteeredUserMessageState,
   applyUserMessageState,
-  setRequestTitlesState
+  setRequestTitlesState,
+  type UserMessageOrigin
 } from "./agent-store-message-reducers.js";
 import {
   applyAssistantMessageState,
@@ -70,7 +70,7 @@ export class TranscriptWriter {
     attachmentPaths?: string[],
     documentAttachments?: StoreDocumentAttachment[],
     checkpointRunId?: string,
-    origin?: { fromSession?: SessionMessageOrigin; untrustedInput?: SubmitUntrustedInput }
+    origin?: UserMessageOrigin
   ): void {
     const meta = this.nextMessageMeta();
     this.deps.setState((prev) =>

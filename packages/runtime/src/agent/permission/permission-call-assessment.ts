@@ -141,7 +141,15 @@ async function forcedReasonsOf(
   const { sessionGrants } = deps;
   const { name, arguments: args } = toolCall.function;
   const mcp = mcpAskFacts(name, hostContext, sessionGrants);
-  const owedAsk = owedAskOf(name, args, workspaceRoot, risk, mcp, sessionGrants.refusedHosts());
+  const owedAsk = owedAskOf(
+    name,
+    args,
+    workspaceRoot,
+    risk,
+    mcp,
+    sessionGrants.refusedHosts(),
+    hostContext?.pullRequestPush
+  );
   const offeredHosts = hostsOfferedWith(
     toolCall,
     evaluation,
@@ -346,6 +354,7 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     ...(hostContext?.ownScratchFolder ? { ownScratchFolder: hostContext.ownScratchFolder } : {}),
     ...(hostContext?.mcpToolFacts ? { mcpToolFacts: hostContext.mcpToolFacts } : {}),
     ...(hostContext?.mcpToolSentences ? { mcpToolSentences: hostContext.mcpToolSentences } : {}),
+    ...(hostContext?.pullRequestPush ? { pullRequestPush: hostContext.pullRequestPush } : {}),
     osSandboxActive: hostContext?.osSandboxActive === true,
     ...(hostContext?.shellReach ? { shellReach: hostContext.shellReach } : {}),
     shellAutoApprove: hostContext?.shellAutoApprove === true,

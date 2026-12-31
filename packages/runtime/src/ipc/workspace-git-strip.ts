@@ -14,6 +14,8 @@ import { lstat, open } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { readPullRequestStatus, type PullRequestStatus } from "../tools/git/git-pr-tools.js";
+import type { PullRequestCareView } from "../agent/pull-request-care/pull-request-care-service.js";
+import { nextPullRequestPollMs } from "../tools/git/git-pr-poll.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { hostGitLearned } from "../workspace/host-git.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
@@ -40,9 +42,11 @@ export interface GitStripSnapshot {
   ahead: number | null;
   ghAvailable: boolean;
   pullRequest: PullRequestStatus | null;
+  /** The pull request the shown chat looks after; absent when it looks after none. */
+  care?: PullRequestCareView;
 }
 
-type GitStripLocal = Omit<GitStripSnapshot, "ghAvailable" | "pullRequest">;
+type GitStripLocal = Omit<GitStripSnapshot, "ghAvailable" | "pullRequest" | "care">;
 
 async function git(root: string, args: string[], timeout = 8000): Promise<string> {
   // `args[0]` is a literal git verb at every call site.
@@ -174,17 +178,6 @@ export function isGhAvailable(): Promise<boolean> {
 }
 
 export const GIT_STRIP_LOCAL_DEBOUNCE_MS = 400; // @provenance design
-export const GIT_STRIP_PR_POLL_PENDING_MS = 20_000; // @provenance design fast while CI runs
-export const GIT_STRIP_PR_POLL_IDLE_MS = 120_000; // @provenance design slow otherwise
-
-/** Next PR poll delay: fast while CI runs, slow otherwise. */
-export function nextPullRequestPollMs(pullRequest: PullRequestStatus | null): number {
-  return pullRequest?.state === "open" || pullRequest?.state === "draft"
-    ? pullRequest.checks.state === "pending"
-      ? GIT_STRIP_PR_POLL_PENDING_MS
-      : GIT_STRIP_PR_POLL_IDLE_MS
-    : GIT_STRIP_PR_POLL_IDLE_MS;
-}
 
 export interface GitStripMonitorOptions {
   /** Root of the focused code session, or null when no strip applies (chat mode, no session). */

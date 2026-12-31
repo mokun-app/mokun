@@ -29,8 +29,8 @@ import {
   type CodeLeaseActivity
 } from "@mokun/runtime";
 
-/** A chat's activity as the lease carries it: the flags, without the failure notice's text. */
-export type LeaseSessionActivity = Omit<SessionActivity, "error">;
+/** A chat's activity as the lease carries it: the flags, without the failure notice's text or check names. */
+export type LeaseSessionActivity = Omit<SessionActivity, "error" | "pullRequest">;
 
 type Outcome = NonNullable<SessionActivity["outcome"]>;
 const OUTCOMES: ReadonlySet<unknown> = new Set<Outcome>([
@@ -45,7 +45,7 @@ export function toLeaseActivity(
   activity: Record<string, SessionActivity>
 ): Record<string, LeaseSessionActivity> {
   const out: Record<string, LeaseSessionActivity> = {};
-  for (const [id, { error: _text, ...flags }] of Object.entries(activity)) {
+  for (const [id, { error: _text, pullRequest: _names, ...flags }] of Object.entries(activity)) {
     if (chatStatus(flags) === "idle" && !flags.outcome) continue;
     out[id] = flags;
   }

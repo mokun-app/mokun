@@ -14,6 +14,7 @@
  */
 
 import { uiText } from "../i18n/ui-text.js";
+import { isRecord } from "./is-record.js";
 
 export interface AttentionSnapshot {
   permissionId: string | null;
@@ -123,6 +124,23 @@ export function attentionNotifications(
 /** How a chat's last run ended (runtime `sessionActivity.outcome`). */
 export type RunOutcome = "completed" | "blocked" | "failed" | "cancelled";
 
+/** A pull request a chat looks after waits for the user (runtime `PullRequestWaits`). */
+export interface PullRequestWaits {
+  id: string;
+  number: number;
+  news: "ready" | "stuck";
+  /** The checks that failed again after a fix. */
+  checks?: string;
+}
+
+export function readPullRequestWaits(value: unknown): PullRequestWaits | null {
+  if (!isRecord(value) || typeof value.id !== "string" || typeof value.number !== "number")
+    return null;
+  if (value.news !== "ready" && value.news !== "stuck") return null;
+  const { id, number, news, checks } = value;
+  return { id, number, news, ...(typeof checks === "string" ? { checks } : {}) };
+}
+
 /** The activity fields this router reads (runtime `sessionActivity` rows). */
 export interface ChatActivityFlags {
   generating: boolean;
@@ -131,6 +149,7 @@ export interface ChatActivityFlags {
   phase?: string;
   error?: string | null;
   outcome?: RunOutcome;
+  pullRequest?: PullRequestWaits;
 }
 
 export type ChatActivityByChat = Readonly<Record<string, ChatActivityFlags>>;
@@ -227,4 +246,31 @@ export function runEndNotifications(
     });
   }
   return result;
+}
+
+/** Swift `pullRequestActions`: a pull request is ready to merge, or a check of it needs the user. */
+export function pullRequestNotifications(
+  previous: ChatActivityByChat,
+  next: ChatActivityByChat,
+  focusedSessionId: string | null,
+  titleOf?: ChatTitleLookup
+): AttentionNotification[] {
+  return Object.entries(next).flatMap(([sessionId, { pullRequest: waits }]) => {
+    if (!waits || waits.id === previous[sessionId]?.pullRequest?.id) return [];
+    const { number, checks = "" } = waits;
+    return [
+      {
+        id: `mokun.pullRequest.${sessionId}`,
+        title: titleOf?.(sessionId)?.trim() || "Mokun",
+        body: truncateNotificationBody(
+          waits.news === "ready"
+            ? uiText("app.domain.attention.pullRequestReady", { number })
+            : uiText("app.domain.attention.pullRequestStuck", { number, checks })
+        ),
+        sessionId,
+        event: "needs_you" as const,
+        focused: sessionId === focusedSessionId
+      }
+    ];
+  });
 }

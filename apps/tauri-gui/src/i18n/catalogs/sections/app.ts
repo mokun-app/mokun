@@ -209,6 +209,8 @@ const en = {
       chatNeedsApproval: "{{chat}} needs approval",
       chatWaitingAnswer: "{{chat}} is waiting for your answer",
       responseReady: "Response ready.",
+      pullRequestReady: "#{{number}} is ready to merge.",
+      pullRequestStuck: "#{{number}} needs you. Failed again after a fix: {{checks}}",
       stoppedEarly: "Stopped before finishing — open the chat to continue.",
       runFailed: "The run failed."
     },
@@ -1155,6 +1157,9 @@ export const app: SectionCatalogs<typeof en> = {
         chatNeedsApproval: "{{chat}} braucht eine Freigabe",
         chatWaitingAnswer: "{{chat}} wartet auf deine Antwort",
         responseReady: "Antwort bereit.",
+        pullRequestReady: "#{{number}} kann gemergt werden.",
+        pullRequestStuck:
+          "#{{number}} braucht dich. Nach einer Korrektur erneut fehlgeschlagen: {{checks}}",
         stoppedEarly: "Vor dem Abschluss gestoppt – öffne den Chat, um fortzufahren.",
         runFailed: "Der Lauf ist fehlgeschlagen."
       },
@@ -2102,6 +2107,9 @@ export const app: SectionCatalogs<typeof en> = {
         chatNeedsApproval: "{{chat}} necesita aprobación",
         chatWaitingAnswer: "{{chat}} espera tu respuesta",
         responseReady: "Respuesta lista.",
+        pullRequestReady: "#{{number}} está listo para fusionarse.",
+        pullRequestStuck:
+          "#{{number}} te necesita. Volvió a fallar tras una corrección: {{checks}}",
         stoppedEarly: "Se detuvo antes de terminar: abre el chat para continuar.",
         runFailed: "La ejecución falló."
       },
@@ -3076,6 +3084,9 @@ export const app: SectionCatalogs<typeof en> = {
         chatNeedsApproval: "{{chat}} a besoin d’une approbation",
         chatWaitingAnswer: "{{chat}} attend votre réponse",
         responseReady: "Réponse prête.",
+        pullRequestReady: "#{{number}} est prête à être fusionnée.",
+        pullRequestStuck:
+          "#{{number}} a besoin de vous. Nouvel échec après une correction : {{checks}}",
         stoppedEarly: "Arrêté avant la fin — ouvrez le chat pour continuer.",
         runFailed: "L’exécution a échoué."
       },
@@ -4052,6 +4063,8 @@ export const app: SectionCatalogs<typeof en> = {
         chatNeedsApproval: "{{chat}} 需要批准",
         chatWaitingAnswer: "{{chat}} 正在等待你的回答",
         responseReady: "回复已就绪。",
+        pullRequestReady: "#{{number}} 可以合并了。",
+        pullRequestStuck: "#{{number}} 需要你处理。修复后再次失败：{{checks}}",
         stoppedEarly: "在完成前已停止——打开聊天以继续。",
         runFailed: "运行失败。"
       },
@@ -4958,6 +4971,8 @@ export const app: SectionCatalogs<typeof en> = {
         chatNeedsApproval: "{{chat}} で承認が必要です",
         chatWaitingAnswer: "{{chat}} が回答を待っています",
         responseReady: "応答の準備ができました。",
+        pullRequestReady: "#{{number}} はマージできます。",
+        pullRequestStuck: "#{{number}} の確認が必要です。修正後に再び失敗：{{checks}}",
         stoppedEarly: "完了前に停止しました。続けるにはチャットを開いてください。",
         runFailed: "実行に失敗しました。"
       },

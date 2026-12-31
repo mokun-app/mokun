@@ -43,6 +43,28 @@ final class WorkbenchClientTests: XCTestCase {
         XCTAssertEqual(GitStripPolicy.primary(for: strip(pr: pr(state: "merged", checks: "failing"))).command, .run(.commit))
     }
 
+    func testCareIsOfferedForAnOpenPullRequestAndWhileItIsOn() {
+        XCTAssertFalse(GitStripPolicy.offersCare(strip()))
+        XCTAssertTrue(GitStripPolicy.offersCare(strip(pr: pr(state: "draft"))))
+        XCTAssertFalse(GitStripPolicy.offersCare(strip(pr: pr(state: "merged"))))
+        var watched = strip(pr: pr(state: "merged"))
+        watched.care = care()
+        XCTAssertTrue(GitStripPolicy.offersCare(watched))
+    }
+
+    private func care(stuck: [String] = [], unreachable: Bool? = nil) -> PullRequestCare {
+        PullRequestCare(
+            number: 12, fixChecks: true, answerComments: false, pushWithoutAsking: false,
+            stuckChecks: stuck, unreachable: unreachable
+        )
+    }
+
+    func testAStuckCheckOutranksAnUnreachableGitHub() {
+        XCTAssertNil(GitStripPolicy.careProblem(care()))
+        XCTAssertEqual(GitStripPolicy.careProblem(care(stuck: ["lint"], unreachable: true))?.contains("lint"), true)
+        XCTAssertEqual(GitStripPolicy.careProblem(care(unreachable: true)), String(localized: "GitHub cannot be reached right now."))
+    }
+
     func testMenuHidesCreateItemsWithPullRequestAndLocksThemWithoutGh() {
         let withPR = GitStripPolicy.menuItems(for: strip(pr: pr(checks: "failing"))).map(\.command.title)
         XCTAssertEqual(withPR, ["Commit", "Commit and push", "Fix CI", "View PR"])
@@ -680,7 +702,8 @@ final class WorkbenchClientTests: XCTestCase {
             "root": "/r", "repoName": "mokun", "branch": NSNull(), "additions": 3, "deletions": 1,
             "changedFiles": 1, "hasRemote": true, "ahead": NSNull(), "ghAvailable": true,
             "pullRequest": ["number": 7, "url": "https://x/7", "title": "T", "state": "draft", "branch": "b",
-                            "checks": ["state": "pending", "total": 1, "passed": 0, "failed": 0, "pending": 1, "failing": []]]
+                            "checks": ["state": "pending", "total": 1, "passed": 0, "failed": 0, "pending": 1, "failing": []]],
+            "care": ["number": 7, "fixChecks": true, "answerComments": false, "pushWithoutAsking": true, "stuckChecks": ["lint"]]
         ]
         json["browserPane"] = [
             "url": "https://example.com", "title": "Example", "loading": false, "canGoBack": true,
@@ -694,6 +717,8 @@ final class WorkbenchClientTests: XCTestCase {
         let state = try JSONDecoder().decode(AgentState.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertNil(state.gitStrip?.branch)
         XCTAssertEqual(state.gitStrip?.pullRequest?.checks.state, "pending")
+        XCTAssertEqual(state.gitStrip?.care?.options, .init(fixChecks: true, answerComments: false, pushWithoutAsking: true))
+        XCTAssertEqual(state.gitStrip?.care?.stuckChecks, ["lint"])
         XCTAssertEqual(state.browserPane?.viewport.width, 1280)
         XCTAssertEqual(state.browserPane?.lastAction?.actor, "agent")
         XCTAssertEqual(state.conversationOutline?.entries.map(\.isChapter), [false, true])

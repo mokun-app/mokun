@@ -9,6 +9,7 @@ import {
   migrationFailedParts,
   newerDatabaseParts,
   portBusyParts,
+  pullRequestCareText,
   signInParts,
   setAsideParts,
   sessionParts,
@@ -30,6 +31,7 @@ const START_FAILED: StartFailedTitles = {
   queued_message: "No se pudo iniciar el mensaje en cola",
   session_message: "No se pudo iniciar el mensaje de otro chat",
   side_task: "No se pudo iniciar la tarea sugerida",
+  pull_request: "No se pudo iniciar el trabajo en el pull request",
   brief: "El briefing de diseño aún no se pudo enviar",
   brief_files: "No se pudo adjuntar al briefing de diseño"
 };
@@ -161,6 +163,14 @@ export const NOTICES_ES: NoticeCatalog = {
       `Chat ${p.session} restaurado (${p.messages} ${plural(p.messages, "mensaje", "mensajes")}).`
     );
   },
+  pull_request_care: (a) =>
+    pullRequestCareText(a, {
+      ready: (n) => `#${n} se puede fusionar.`,
+      merged: (n) => `#${n} se ha fusionado. Mokun ya no se ocupa de él.`,
+      closed: (n) => `#${n} se ha cerrado. Mokun ya no se ocupa de él.`,
+      stuck: (n, c) =>
+        `Ha vuelto a fallar en #${n} tras una corrección: ${c}. Escribe aquí cómo seguir.`
+    }),
   chat_forked: (a) =>
     a.fromWorktree === true
       ? "Bifurcado de un chat con su propio worktree. Este trabaja en la carpeta del proyecto."

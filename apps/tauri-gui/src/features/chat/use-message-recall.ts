@@ -14,7 +14,10 @@ export interface RecallSource {
 function sentByUser(messages: readonly unknown[]): ChatMessage[] {
   return messages.flatMap((wire) => {
     const message = readCachedChatMessage(wire);
-    return message?.role === "user" && message.audience === "user" && !message.fromSession
+    return message?.role === "user" &&
+      message.audience === "user" &&
+      !message.fromSession &&
+      !message.pullRequestNews
       ? [message]
       : [];
   });

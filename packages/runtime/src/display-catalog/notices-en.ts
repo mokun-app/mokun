@@ -13,6 +13,7 @@ import {
   migrationFailedParts,
   newerDatabaseParts,
   portBusyParts,
+  pullRequestCareText,
   signInParts,
   setAsideParts,
   sessionParts,
@@ -30,6 +31,7 @@ const START_FAILED: { readonly [S in StartFailedSource]: (detail: string) => str
   queued_message: (detail) => `[Error starting queued message: ${detail}]`,
   session_message: (detail) => `[Error starting a message from another session: ${detail}]`,
   side_task: (detail) => `[Error starting the suggested task: ${detail}]`,
+  pull_request: (detail) => `[Error starting work on the pull request: ${detail}]`,
   brief: (detail) => `The design brief could not be sent yet: ${detail}`,
   brief_files: (detail) => `Not attached to the design brief: ${detail}`
 };
@@ -143,6 +145,13 @@ export const NOTICES_EN: NoticeCatalog = {
     const p = sessionParts(a);
     return p && `Session ${p.session} restored (${p.messages} messages).`;
   },
+  pull_request_care: (a) =>
+    pullRequestCareText(a, {
+      ready: (n) => `#${n} can be merged.`,
+      merged: (n) => `#${n} was merged. Mokun no longer looks after it.`,
+      closed: (n) => `#${n} was closed. Mokun no longer looks after it.`,
+      stuck: (n, c) => `Failed again in #${n} after a fix: ${c}. Write here how to go on.`
+    }),
   chat_forked: (a) =>
     a.fromWorktree === true
       ? "Forked from a chat in its own worktree. This one works in the project folder."

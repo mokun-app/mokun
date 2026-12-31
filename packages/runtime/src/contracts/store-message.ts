@@ -89,6 +89,8 @@ export type StoreMessage = {
    * budget (`agent/session/session-messages.ts`).
    */
   fromSession?: SessionMessageOrigin;
+  /** This user-role message is the runtime's: news on the pull request the chat looks after. Clients draw the items, not `text`. */
+  pullRequestNews?: PullRequestNews;
   /** Outside content the starter of this submit declared (an agent run) — replayed into the ledger when the session is restored. */
   untrustedInput?: SubmitUntrustedInput;
   /** Web sources behind this tool result — rendered as clickable chips in the UI. */
@@ -157,6 +159,24 @@ export interface SessionMessageOrigin {
   hop: number;
   /** The message without its model-facing envelope and footer — what clients draw. */
   body?: string;
+}
+
+/** What happened on a pull request, as the chat that looks after it shows it. */
+export interface PullRequestNews {
+  number: number;
+  url: string;
+  items: Array<
+    | { kind: "check_failed"; name: string; url?: string }
+    | {
+        kind: "commented";
+        author: string;
+        /** The start of the comment. */
+        text: string;
+        url?: string;
+        path?: string;
+        line?: number;
+      }
+  >;
 }
 
 export interface InlineWidgetColumn {

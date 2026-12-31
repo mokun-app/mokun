@@ -63,6 +63,8 @@ struct UserRow: View {
                         fallbackBody: trimmedText,
                         timestamp: presentation.footerTimestamp
                     )
+                } else if let news = message.pullRequestNews {
+                    PullRequestNewsRow(news: news)
                 } else {
                     messageBody
                 }

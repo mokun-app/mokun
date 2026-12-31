@@ -88,7 +88,7 @@ export function parseSessionShellRule(rule: string): string[] | undefined {
   }
 }
 
-/** What a `git` call asks the chat to remember: only a commit. A push is outward-facing and always asks. */
+/** What a `git` call asks the chat to remember: only a commit. A push asks unless its pull request says otherwise (`pushRule`). */
 export function gitGrantKey(toolName: string, args: Record<string, unknown>): string | undefined {
   return resolveGitCall(toolName, args)?.domain === "commit" ? "commit" : undefined;
 }
@@ -115,6 +115,18 @@ export function gitGrantCovers(
 
 export function sessionGitRule(key: string): SessionShellRule {
   return { rule: `${SCHEME}${JSON.stringify({ git: key })}`, label: `git ${key}` };
+}
+
+const PUSH_KEY = "push ";
+
+/** The answer that lets a chat push to the branch of the pull request it looks after. */
+export function pushRule(branch: string, pullRequest: number): SessionShellRule {
+  return { rule: sessionGitRule(`${PUSH_KEY}${branch}`).rule, label: `git push (#${pullRequest})` };
+}
+
+/** Whether the rule is that answer. */
+export function isPushRule(rule: string): boolean {
+  return parseSessionGitRule(rule)?.startsWith(PUSH_KEY) === true;
 }
 
 /** The git grant a session rule carries; undefined for any other rule. */

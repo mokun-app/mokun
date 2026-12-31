@@ -14,6 +14,7 @@ import { resolvePlaceCoordinates } from "../../agent/presentation/place-geocoder
 import type { MessagePresentation } from "../../contracts/presentation-types.js";
 import { mokunConfigDir } from "../../utils/config-dir.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
+import { parseCareOptions } from "../../agent/pull-request-care/pull-request-care.js";
 import { gitStripActionRequest, parseGitStripAction } from "../git-strip-actions.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import {
@@ -113,6 +114,37 @@ async function resolvePlacesForMessage(
   });
 }
 
+async function runGitStripAction(
+  { deps, signal }: WorkbenchProcessorContext,
+  params: unknown
+): Promise<IpcMethodMap["runGitStripAction"]["result"]> {
+  const action = parseGitStripAction(asRecordOrEmpty(params).action);
+  if (!action) return { success: false, reason: "unknown action" };
+  const request = gitStripActionRequest(action, deps.getGitStrip?.() ?? null);
+  if ("reason" in request) return { success: false, reason: request.reason };
+  const sent = await admitSendOnce(
+    deps,
+    { text: request.text, clientMessageId: randomUUID() },
+    signal
+  );
+  deps.refreshGitStripPullRequest?.();
+  return sent.success
+    ? { success: true }
+    : { success: false, reason: sent.reason ?? "send failed" };
+}
+
+async function setPullRequestCare(
+  deps: Pick<IpcServerDeps, "store" | "setPullRequestCare">,
+  params: unknown
+): Promise<IpcMethodMap["setPullRequestCare"]["result"]> {
+  const { options } = asRecordOrEmpty(params);
+  const parsed = options == null ? null : parseCareOptions(options);
+  const { sessionId } = deps.store.getState();
+  if (parsed === undefined || !sessionId || !deps.setPullRequestCare)
+    return { success: false, reason: "not available here" };
+  return deps.setPullRequestCare(sessionId, parsed);
+}
+
 export async function handleWorkbenchAction(
   context: WorkbenchProcessorContext,
   method: string,
@@ -122,25 +154,10 @@ export async function handleWorkbenchAction(
   const { deps } = context;
   try {
     switch (method) {
-      case "runGitStripAction": {
-        const action = parseGitStripAction(asRecordOrEmpty(params).action);
-        if (!action) return { handled: true, result: { success: false, reason: "unknown action" } };
-        const request = gitStripActionRequest(action, deps.getGitStrip?.() ?? null);
-        if ("reason" in request)
-          return { handled: true, result: { success: false, reason: request.reason } };
-        const sent = await admitSendOnce(
-          deps,
-          { text: request.text, clientMessageId: randomUUID() },
-          context.signal
-        );
-        deps.refreshGitStripPullRequest?.();
-        return {
-          handled: true,
-          result: sent.success
-            ? { success: true }
-            : { success: false, reason: sent.reason ?? "send failed" }
-        };
-      }
+      case "runGitStripAction":
+        return { handled: true, result: await runGitStripAction(context, params) };
+      case "setPullRequestCare":
+        return { handled: true, result: await setPullRequestCare(deps, params) };
       case "startSideTask": {
         const messageId = messageIdParam(params);
         const sideTask = findCardMessage(deps, messageId, "sideTask")?.presentation?.sideTask;

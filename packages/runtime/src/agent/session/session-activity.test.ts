@@ -26,6 +26,12 @@ describe("sessionActivityOf — run outcome", () => {
     expect(sessionActivityOf(state({})).outcome).toBeUndefined();
   });
 
+  it("carries what a pull request waits for the user with", () => {
+    const waits = { id: "w1", number: 42, news: "ready" } as const;
+    expect(sessionActivityOf(state({ pullRequestWaits: waits })).pullRequest).toEqual(waits);
+    expect(sessionActivityOf(state({}))).not.toHaveProperty("pullRequest");
+  });
+
   it("keeps the failure notice beside a failed outcome", () => {
     expect(
       sessionActivityOf(

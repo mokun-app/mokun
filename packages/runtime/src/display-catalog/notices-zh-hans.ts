@@ -9,6 +9,7 @@ import {
   migrationFailedParts,
   newerDatabaseParts,
   portBusyParts,
+  pullRequestCareText,
   signInParts,
   setAsideParts,
   sessionParts,
@@ -28,6 +29,7 @@ const START_FAILED: StartFailedTitles = {
   queued_message: "排队消息未能启动",
   session_message: "跨会话消息未能启动",
   side_task: "建议任务未能启动",
+  pull_request: "未能开始处理拉取请求",
   brief: "设计需求暂未发送",
   brief_files: "未能附加到设计需求"
 };
@@ -131,6 +133,13 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     const p = sessionParts(a);
     return p && `会话 ${p.session} 已恢复（${p.messages} 条消息）。`;
   },
+  pull_request_care: (a) =>
+    pullRequestCareText(a, {
+      ready: (n) => `#${n} 可以合并了。`,
+      merged: (n) => `#${n} 已合并，Mokun 不再跟进。`,
+      closed: (n) => `#${n} 已关闭，Mokun 不再跟进。`,
+      stuck: (n, c) => `#${n} 修复后再次失败：${c}。请在此写明如何继续。`
+    }),
   chat_forked: (a) =>
     a.fromWorktree === true
       ? "从使用独立工作树的聊天分叉而来。此聊天在项目文件夹中工作。"

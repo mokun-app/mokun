@@ -20,6 +20,7 @@ import {
   DEFAULT_NOTIFICATION_LEVEL,
   EMPTY_ATTENTION_SNAPSHOT,
   attentionNotifications,
+  pullRequestNotifications,
   backgroundAskNotifications,
   routeNotifications,
   runEndNotifications,
@@ -157,6 +158,7 @@ export function useAttentionNotifications(
     if (!enabled || before === activity) return;
     send(depsRef.current, [
       ...backgroundAskNotifications(before, activity, sessionId, titleRef.current),
+      ...pullRequestNotifications(before, activity, sessionId, titleRef.current),
       ...runEndNotifications(before, activity, sessionId, titleRef.current).filter(
         (notification) =>
           notification.sessionId === null || !ledger.current.sessions.has(notification.sessionId)

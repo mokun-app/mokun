@@ -194,6 +194,8 @@ To undo a single file instead, click **Review** on the turn's **Files Changed** 
 
 **Commit** on the strip above the composer opens a card with the changed files and a message Mokun has already written. Untick files that should wait, change the message, then commit; the chat goes on as before.
 
+**Look after it** on the same strip appears once the branch has an open pull request on GitHub. The chat then fixes failing checks and works on review comments until the pull request is merged or closed; each event is a line in the chat. You choose what it does, and whether it may push without asking. Mokun never merges, and only comments of people who may write to the repository count. If a check fails again after a fix, it stops and asks you; when everything is ready to merge, you get a notification. This works while Mokun is running and needs the GitHub CLI (`gh`), signed in.
+
 The Files panel's search field finds file names, or, switched to **File contents**, the lines inside the project's files; a click opens the file at that line. The search window has the same search in its **In files** tab; in Code mode ⌘⇧F opens it there.
 
 See [Guardrails](Guardrails.md#checkpoints--restore) for details.

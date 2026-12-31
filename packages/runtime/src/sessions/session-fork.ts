@@ -10,6 +10,7 @@ interface ForkableMessage {
   role?: unknown;
   text?: unknown;
   fromSession?: unknown;
+  pullRequestNews?: unknown;
   attachmentPaths?: unknown;
   documentAttachments?: unknown;
 }
@@ -36,6 +37,8 @@ export function forkedMessages<T extends ForkableMessage>(
     return { messages: messages.slice(0, end) };
   }
   if (at?.role !== "user") throw new Error("Unable to find the message to fork from");
+  // The runtime's own words are nothing to go on writing from.
+  if (at.pullRequestNews) return { messages: messages.slice(0, index) };
   const sender = at.fromSession as { body?: string } | undefined;
   const draft = sender?.body ?? (typeof at.text === "string" ? at.text : "");
   const filesLeftOut = countOf(at.attachmentPaths) + countOf(at.documentAttachments);

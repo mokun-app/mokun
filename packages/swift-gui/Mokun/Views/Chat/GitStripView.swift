@@ -34,7 +34,9 @@ struct ComposerGitStrip: View {
                     strip: strip,
                     merge: offeredMerge,
                     runningAction: store.runningAction,
-                    onCommand: perform
+                    isSettingCare: store.isSettingCare,
+                    onCommand: perform,
+                    onCare: { options in store.setCare(options) { await apiService.setPullRequestCare($0) } }
                 )
             }
             .padding(.bottom, 6)
@@ -85,7 +87,9 @@ struct GitStripBar: View {
     let strip: GitStripSnapshot
     var merge: GitStripMerge?
     var runningAction: GitStripAction? = nil
+    var isSettingCare = false
     let onCommand: (GitStripCommand) -> Void
+    var onCare: (PullRequestCareOptions?) -> Void = { _ in }
 
     private let controlHeight: CGFloat = 26
 
@@ -97,6 +101,12 @@ struct GitStripBar: View {
             Spacer(minLength: 8)
             if let pr = strip.pullRequest {
                 pullRequestChip(pr)
+            }
+            if GitStripPolicy.offersCare(strip), let number = strip.care?.number ?? strip.pullRequest?.number {
+                PullRequestCareButton(
+                    number: number, care: strip.care, isBusy: isSettingCare, height: controlHeight, onChange: onCare
+                )
+                .fixedSize()
             }
             splitButton
                 .fixedSize()

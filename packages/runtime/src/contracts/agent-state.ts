@@ -156,6 +156,15 @@ export interface ComposerQueueState {
   untrustedInput?: SubmitUntrustedInput;
 }
 
+/** News on a pull request only the user can go on from. `id` tells two of the same kind apart. */
+export interface PullRequestWaits {
+  id: string;
+  number: number;
+  news: "ready" | "stuck";
+  /** The checks that failed again after a fix. */
+  checks?: string;
+}
+
 export interface AgentState {
   messages: StoreMessage[];
   attachments: StoreAttachment[];
@@ -202,6 +211,8 @@ export interface AgentState {
   generationFailureKind?: ProviderFailureKind | undefined;
   /** Terminal outcome of the last run (`sessionActivity.outcome`; notification routing). */
   lastRunOutcome?: RunOutcome | undefined;
+  /** What this chat's pull request waits for the user with, until its next run; lives in memory only. */
+  pullRequestWaits?: PullRequestWaits | undefined;
   /** Skills injected or explicitly loaded for the current turn. */
   activeSkills?: ActiveSkillSnapshot[] | undefined;
   pendingPermission?:

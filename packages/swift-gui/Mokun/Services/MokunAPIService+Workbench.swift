@@ -205,6 +205,14 @@ extension MokunAPIService: BrowserPaneClient {
         await workbenchAction("runGitStripAction", params: ["action": action.rawValue])
     }
 
+    /// The chat looks after its strip's pull request from now on; nil ends that.
+    func setPullRequestCare(_ options: PullRequestCareOptions?) async -> WorkbenchActionResult {
+        let wire: Any = options.map {
+            ["fixChecks": $0.fixChecks, "answerComments": $0.answerComments, "pushWithoutAsking": $0.pushWithoutAsking]
+        } ?? NSNull()
+        return await workbenchAction("setPullRequestCare", params: ["options": wire])
+    }
+
     // MARK: Side tasks
 
     func startSideTask(messageId: String) async -> WorkbenchActionResult {

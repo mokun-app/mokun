@@ -69,6 +69,8 @@ export function createGitStripPort(
     run: (action: GitStripAction) =>
       call(chatStore, "runGitStripAction", { action }, uiText("app.errors.actionNotStarted")),
     openUrl: openWebUrl,
+    setCare: (options) =>
+      call(chatStore, "setPullRequestCare", { options }, uiText("chat.git.actionFailed")),
     commit: createGitCommitPort(chatStore)
   };
 }

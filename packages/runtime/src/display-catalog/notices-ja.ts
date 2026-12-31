@@ -9,6 +9,7 @@ import {
   migrationFailedParts,
   newerDatabaseParts,
   portBusyParts,
+  pullRequestCareText,
   signInParts,
   setAsideParts,
   sessionParts,
@@ -28,6 +29,7 @@ const START_FAILED: StartFailedTitles = {
   queued_message: "送信待ちのメッセージを開始できませんでした",
   session_message: "別のセッションからのメッセージを開始できませんでした",
   side_task: "提案されたタスクを開始できませんでした",
+  pull_request: "プルリクエストの作業を開始できませんでした",
   brief: "依頼内容をまだ送信できませんでした",
   brief_files: "依頼内容に添付できなかったファイル"
 };
@@ -152,6 +154,13 @@ export const NOTICES_JA: NoticeCatalog = {
     const p = sessionParts(a);
     return p && `セッション ${p.session} を復元しました（${p.messages} 件のメッセージ）。`;
   },
+  pull_request_care: (a) =>
+    pullRequestCareText(a, {
+      ready: (n) => `#${n} はマージできます。`,
+      merged: (n) => `#${n} はマージされました。Mokun による対応は終了しました。`,
+      closed: (n) => `#${n} はクローズされました。Mokun による対応は終了しました。`,
+      stuck: (n, c) => `#${n} で修正後に再び失敗しました：${c}。続け方をここに書いてください。`
+    }),
   chat_forked: (a) =>
     a.fromWorktree === true
       ? "専用のワークツリーで動くチャットから分岐しました。このチャットはプロジェクトフォルダで作業します。"

@@ -1,53 +1,9 @@
 import Foundation
 
-// Wire models of the workbench scalars (runtime `ipc/workspace-git-strip.ts`,
+// Wire models of the workbench scalars (runtime
 // `tools/browser-pane/browser-pane-types.ts`, `agent/presentation/conversation-outline.ts`).
 // The runtime decides every value; the client only renders them. Closed string
 // sets stay `String` on the wire so a newer runtime value never fails a decode.
-
-// MARK: - Git strip
-
-struct GitStripSnapshot: Codable, Hashable, Sendable {
-    let root: String
-    let repoName: String
-    /// Nil when HEAD is detached.
-    let branch: String?
-    let additions: Int
-    let deletions: Int
-    let changedFiles: Int
-    let hasRemote: Bool
-    /// Commits not on the upstream yet; nil without an upstream.
-    let ahead: Int?
-    let ghAvailable: Bool
-    let pullRequest: GitPullRequestStatus?
-}
-
-struct GitPullRequestStatus: Codable, Hashable, Sendable {
-    let number: Int
-    let url: String
-    let title: String
-    /// `open` / `draft` / `merged` / `closed`.
-    let state: String
-    let branch: String
-    let checks: GitPullRequestChecks
-
-    var isOpenOrDraft: Bool { state == "open" || state == "draft" }
-}
-
-struct GitPullRequestChecks: Codable, Hashable, Sendable {
-    /// `none` / `pending` / `passing` / `failing`.
-    let state: String
-    let total: Int
-    let passed: Int
-    let failed: Int
-    let pending: Int
-    let failing: [GitFailingCheck]
-}
-
-struct GitFailingCheck: Codable, Hashable, Sendable {
-    let name: String
-    var url: String? = nil
-}
 
 // MARK: - Browser pane
 

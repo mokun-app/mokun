@@ -47,6 +47,7 @@
     "loadGitHistoryCommit",
     "revertGitCommit",
     "runGitStripAction",
+    "setPullRequestCare",
     "startSideTask",
     "dismissSideTask",
     "updateEmailDraft",

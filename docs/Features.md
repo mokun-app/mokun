@@ -139,6 +139,8 @@ Code mode cold-pins its whole tool set; consolidated "frontdoor" tools replace o
 
 **Git strip** (code mode, clients): one bar above the composer with repo, branch, uncommitted `+/−` lines, the branch's PR and its CI state, and a split button (Create PR · Create draft PR · Commit · Commit and push · Fix CI · View PR). The runtime owns the data (`gitStrip` wire scalar, `ipc/workspace-git-strip.ts`: git on workspace changes / focus / run activity, `gh` polled every 20 s while checks run, 2 min otherwise) and the wording of each button (`runGitStripAction` → `ipc/git-strip-actions.ts`, submitted like a typed message).
 
+**Pull request care** (code mode): **Look after it** on the strip has the chat look after its open pull request until it is merged or closed (`setPullRequestCare`, `agent/pull-request-care/`). The code runtime reads GitHub through `gh` at the strip's pace, with no server and no webhook, so it works only while Mokun runs; a project with such a chat keeps its runtime. Failed checks and new review comments become a request in that chat, shown as an event line (`StoreMessage.pullRequestNews`); a busy chat is told once it is idle. Only comments of people who may write to the repository count, and their text is outside content. A push asks, with a lasting answer for that branch (`permission-push-ask.ts`). A check that fails again after its fix waits for the user; that and "ready to merge" notify. It never merges and never rewrites history.
+
 ### Shell (background tasks)
 
 | Tool          | Purpose                                                                          |

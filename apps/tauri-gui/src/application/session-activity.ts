@@ -5,7 +5,11 @@
  * loaded. The runtime owns the data; this module only validates it and picks
  * the one badge a sidebar row shows.
  */
-import type { RunOutcome } from "../domain/attention-notifications.js";
+import {
+  readPullRequestWaits,
+  type PullRequestWaits,
+  type RunOutcome
+} from "../domain/attention-notifications.js";
 import { isRecord } from "../domain/is-record.js";
 
 /** The runtime's one status word per chat (runtime `ActivityStatus`). */
@@ -21,6 +25,8 @@ export interface SessionActivityView {
   error: string | null;
   /** How the last run ended, once settled (notification routing). */
   outcome?: RunOutcome;
+  /** Its pull request waits for the user. */
+  pullRequest?: PullRequestWaits;
   /** Its run completed in the background and the chat was not opened since (runtime `unseenCompletions`). */
   done?: boolean;
 }
@@ -44,6 +50,7 @@ const RUN_OUTCOMES: ReadonlySet<unknown> = new Set(["completed", "blocked", "fai
 
 function readEntry(value: unknown): SessionActivityView | null {
   if (!isRecord(value)) return null;
+  const pullRequest = readPullRequestWaits(value.pullRequest);
   return {
     status: ACTIVITY_STATUSES.has(value.status) ? (value.status as ActivityStatus) : "idle",
     generating: value.generating === true,
@@ -51,7 +58,8 @@ function readEntry(value: unknown): SessionActivityView | null {
     pendingPermission: value.pendingPermission === true,
     pendingUserInput: value.pendingUserInput === true,
     error: typeof value.error === "string" && value.error.trim() ? value.error : null,
-    ...(RUN_OUTCOMES.has(value.outcome) ? { outcome: value.outcome as RunOutcome } : {})
+    ...(RUN_OUTCOMES.has(value.outcome) ? { outcome: value.outcome as RunOutcome } : {}),
+    ...(pullRequest ? { pullRequest } : {})
   };
 }
 
@@ -63,7 +71,8 @@ function sameEntry(a: SessionActivityView, b: SessionActivityView): boolean {
     a.pendingPermission === b.pendingPermission &&
     a.pendingUserInput === b.pendingUserInput &&
     a.error === b.error &&
-    a.outcome === b.outcome
+    a.outcome === b.outcome &&
+    a.pullRequest?.id === b.pullRequest?.id
   );
 }
 

@@ -5,6 +5,8 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
+import { listSessions } from "../../sessions/session-store.js";
+import { listSessionPullRequestCare } from "../../sessions/session-pull-request-care.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { ScheduledWorkspacePlanWire, ScheduledWorkspaceWire } from "./agents-wire.js";
@@ -25,7 +27,13 @@ function isDirectory(dir: string): boolean {
   }
 }
 
-/** The workspace's own agents with a trigger that can still fire; nothing for none. */
+/** Whether a chat of the project looks after a pull request, which its code runtime reads. */
+function looksAfterPullRequest(root: string): boolean {
+  const looking = new Set(listSessionPullRequestCare());
+  return looking.size > 0 && listSessions(root).some((meta) => looking.has(meta.id));
+}
+
+/** What keeps the workspace's runtime: its own agents' triggers, or a pull request it looks after. */
 export function scheduledWorkspace(
   ctx: { configDir: string; settings?: AppSettings },
   root: string,
@@ -36,7 +44,8 @@ export function scheduledWorkspace(
   const alive = loadProjectAgents(ctx, project).agents.filter(
     (entry) => entry.source === "project" && keepsRuntimeAlive(ctx, project, entry, now)
   );
-  if (alive.length === 0) return undefined;
+  if (alive.length === 0)
+    return looksAfterPullRequest(root) ? { path: root, keepAlive: true } : undefined;
   // Only an agent that is not paused has a next run to show.
   const agents = alive.filter((entry) => !agentOwnPaused(ledger, root, entry));
   let nextRunAt: string | undefined;

@@ -8,7 +8,6 @@ import {
   BrowserPaneCookieJar,
   browserPaneCookieJarPath,
   GitStripMonitor,
-  hostChangeSignal,
   sharedSealingStore,
   unknownErrorMessage,
   workspaceChangeFeed,
@@ -18,28 +17,11 @@ import {
 import type { FocusCell } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { openBackgroundSession } from "./ipc-session-deps.js";
+import { setPullRequestCare, stripWithCare } from "./pull-request-care-wiring.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
+import { workbenchHub, type WorkbenchHub } from "./workbench-hub.js";
 
-interface WorkbenchHub {
-  readonly listeners: Set<() => void>;
-  notify(): void;
-  /** One strip per client view: the window and the phone may show different repos. */
-  readonly strips: WeakMap<FocusCell, GitStripMonitor>;
-  cookies?: BrowserPaneCookieJar;
-}
-
-const hubs = new WeakMap<GuiRuntimeContext, WorkbenchHub>();
-
-/** One change signal per runtime: strip updates and every session's browser pane. */
-export function workbenchHub(ctx: GuiRuntimeContext): WorkbenchHub {
-  let hub = hubs.get(ctx);
-  if (!hub) {
-    const { listeners, notify } = hostChangeSignal(ctx);
-    hub = { listeners, strips: new WeakMap(), notify };
-    hubs.set(ctx, hub);
-  }
-  return hub;
-}
+export { workbenchHub };
 
 /**
  * The browser panes' one cookie profile for this runtime: every chat's pane
@@ -108,6 +90,7 @@ export function workbenchIpcDeps(
     | "refreshGitStripPullRequest"
     | "refreshGitStrip"
     | "subscribeWorkbenchState"
+    | "setPullRequestCare"
     | "startSideTask"
   >
 > {
@@ -118,7 +101,11 @@ export function workbenchIpcDeps(
     return monitor;
   };
   return {
-    getGitStrip: () => strip().current(),
+    getGitStrip: () => {
+      const current = strip().current();
+      return focus.hasFocus() ? stripWithCare(ctx, focus.focused().sessionId, current) : current;
+    },
+    setPullRequestCare: setPullRequestCare(ctx, () => strip().current()),
     refreshGitStripPullRequest: () => strip().refreshPullRequest(),
     refreshGitStrip: () => strip().refresh(),
     subscribeWorkbenchState: (listener) => {

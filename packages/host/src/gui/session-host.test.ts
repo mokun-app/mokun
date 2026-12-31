@@ -198,6 +198,25 @@ describe("SessionHost — concurrent conversations in one runtime", { timeout: 6
     completePermissionAsk(ctx.store, true);
     await expect(answer).resolves.toMatchObject({ allowed: true });
   });
+
+  it("a background chat whose pull request waits for the user stays live until it is opened", async () => {
+    const { ctx } = boot(echo);
+    const chatA = ctx.sessionId;
+    const scopeA = ctx.sessionHost.focused;
+    const letGo = ctx.sessionHost.hold(chatA);
+    ctx.doCreateSession();
+    scopeA.store.setState((prev) => ({
+      ...prev,
+      pullRequestWaits: { id: "w1", number: 42, news: "ready" }
+    }));
+    letGo();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(ctx.sessionHost.get(chatA)).toBe(scopeA);
+
+    ctx.doSwitchSession(chatA);
+    ctx.doCreateSession();
+    await until(() => ctx.sessionHost.get(chatA) === undefined);
+  });
 });
 
 describe("IPC over several live conversations (Phase 4)", { timeout: 60_000 }, () => {

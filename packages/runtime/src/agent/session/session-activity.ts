@@ -5,7 +5,7 @@
  * starting or stopping in the background must not re-ship the transcript.
  */
 import type { AgentStore } from "../store/agent-store.js";
-import type { AgentState, RunOutcome } from "../../contracts/agent-state.js";
+import type { AgentState, PullRequestWaits, RunOutcome } from "../../contracts/agent-state.js";
 
 /**
  * The one status word of a chat, ranked: an open ask outranks the spinner (the
@@ -29,6 +29,8 @@ export interface SessionActivity {
    * generating → idle edge reads the outcome with it.
    */
   outcome?: RunOutcome;
+  /** Its pull request is ready to merge, or a check needs the user (`agent/pull-request-care`). */
+  pullRequest?: PullRequestWaits;
 }
 
 export function activityStatusOf(flags: {
@@ -58,7 +60,8 @@ export function sessionActivityOf(state: AgentState): SessionActivity {
       : {}),
     ...(state.lastRunOutcome && !state.generating && !state.isLoading
       ? { outcome: state.lastRunOutcome }
-      : {})
+      : {}),
+    ...(state.pullRequestWaits ? { pullRequest: state.pullRequestWaits } : {})
   };
 }
 

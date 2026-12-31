@@ -224,7 +224,7 @@ async function regenerateResponse(
 
   const readmitted = await reattachUserMessageMedia(deps.attachments, userMessage, state.sessionId);
 
-  const sendPromise = deps.agentController.sendComposer(userMessage.text, {
+  const sendPromise = deps.agentController.sendComposer(userMessage.modelText ?? userMessage.text, {
     ...resentOrigin(userMessage),
     imageAttachments: readmitted.images,
     documentAttachments: readmitted.documents,

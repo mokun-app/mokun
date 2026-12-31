@@ -28,6 +28,17 @@ struct SessionActivity: Codable, Hashable {
     /// How the last run ended once it settled: completed / blocked / failed /
     /// cancelled (runtime `RunOutcome`; notification routing).
     var outcome: String?
+    /// Its pull request waits for the user (runtime `PullRequestWaits`).
+    var pullRequest: PullRequestWaits?
+
+    struct PullRequestWaits: Codable, Hashable {
+        let id: String
+        let number: Int
+        /// `ready` / `stuck`.
+        let news: String
+        /// The checks that failed again after a fix.
+        var checks: String?
+    }
 
     init(
         status: SessionActivityStatus = .idle,
@@ -36,7 +47,8 @@ struct SessionActivity: Codable, Hashable {
         pendingPermission: Bool = false,
         pendingUserInput: Bool = false,
         error: String? = nil,
-        outcome: String? = nil
+        outcome: String? = nil,
+        pullRequest: PullRequestWaits? = nil
     ) {
         self.status = status
         self.generating = generating
@@ -45,6 +57,7 @@ struct SessionActivity: Codable, Hashable {
         self.pendingUserInput = pendingUserInput
         self.error = error
         self.outcome = outcome
+        self.pullRequest = pullRequest
     }
 
     /// Tolerant: a newer runtime dropping or retyping one flag must not drop
@@ -58,6 +71,7 @@ struct SessionActivity: Codable, Hashable {
         pendingUserInput = (try? c.decodeIfPresent(Bool.self, forKey: .pendingUserInput)) ?? false
         error = try? c.decodeIfPresent(String.self, forKey: .error)
         outcome = try? c.decodeIfPresent(String.self, forKey: .outcome)
+        pullRequest = try? c.decodeIfPresent(PullRequestWaits.self, forKey: .pullRequest)
     }
 }
 

@@ -4,9 +4,9 @@
  * out from `agent-store.ts` so the store class stays a thin façade over these
  * behaviors (AGENTS.md: extract message reducers).
  */
+import { pullRequestNewsText } from "../pull-request-care/pull-request-news-text.js";
 import { collapseOpenTurnRails, foldRunFiles } from "../presentation/turn-rail-owner.js";
 import { isPreview } from "../presentation/preview-step.js";
-import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type {
   AgentState,
   MessageCitation,
@@ -33,6 +33,12 @@ import { truncate } from "../../utils/text-utils.js";
 
 const TOOL_TEXT_TRUNCATION = "\n…[truncated]";
 
+/** What a user-role row says about where it came from when the user did not type it. */
+export type UserMessageOrigin = Pick<
+  StoreMessage,
+  "fromSession" | "pullRequestNews" | "untrustedInput"
+>;
+
 export type MessageMeta = { id: string; order: number; createdAt: number };
 
 export function applyUserMessageState(
@@ -42,9 +48,9 @@ export function applyUserMessageState(
   attachmentPaths?: string[],
   documentAttachments?: StoreDocumentAttachment[],
   checkpointRunId?: string,
-  origin: { fromSession?: SessionMessageOrigin; untrustedInput?: SubmitUntrustedInput } = {}
+  origin: UserMessageOrigin = {}
 ): AgentState {
-  const { fromSession, untrustedInput } = origin;
+  const { fromSession, pullRequestNews, untrustedInput } = origin;
   return {
     ...prev,
     messages: capMessages([
@@ -52,12 +58,15 @@ export function applyUserMessageState(
       {
         ...meta,
         role: "user",
-        text,
+        ...(pullRequestNews
+          ? { text: pullRequestNewsText(pullRequestNews), modelText: text }
+          : { text }),
         agentId: "main",
         ...(attachmentPaths && attachmentPaths.length > 0 ? { attachmentPaths } : {}),
         ...(documentAttachments && documentAttachments.length > 0 ? { documentAttachments } : {}),
         ...(checkpointRunId ? { checkpointRunId } : {}),
         ...(fromSession ? { fromSession } : {}),
+        ...(pullRequestNews ? { pullRequestNews } : {}),
         ...(untrustedInput ? { untrustedInput } : {})
       }
     ]),

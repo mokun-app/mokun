@@ -1,3 +1,4 @@
+import type { PullRequestPush } from "./permission-ask-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { APPROVAL_MODES, type ApprovalMode } from "../../permissions/approval-mode.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
@@ -36,6 +37,7 @@ function middlewareFor(
     facts?: Record<string, Partial<McpToolFacts>>;
     untrustedFlow?: UntrustedFlowCheck;
     grants?: SessionShellGrants;
+    push?: PullRequestPush;
   } = {}
 ) {
   const middleware = createPermissionMiddleware(
@@ -53,6 +55,7 @@ function middlewareFor(
       shellAutoApprove: true,
       allowedCommands: [],
       approvalMode: mode,
+      ...(extra.push ? { pullRequestPush: extra.push } : {}),
       isMcpToolReadOnly: (name: string) => name === READ_ONLY_TOOL,
       mcpToolFacts: (name: string) => {
         const declared = extra.facts?.[name];
@@ -293,4 +296,46 @@ describe("loading a connector the user set up", () => {
       expect(ask).toHaveBeenCalledTimes(1);
     });
   }
+});
+
+describe("a push from a chat that looks after a pull request", () => {
+  const care = (granted: boolean): PullRequestPush => ({
+    number: 42,
+    branch: "clamp-zoom",
+    granted,
+    allow: vi.fn()
+  });
+  const push = (args: Record<string, unknown> = {}) =>
+    git({ action: "push", branch: "clamp-zoom", ...args });
+
+  it("asks, and offers a lasting answer for that branch alone", async () => {
+    const consent = care(false);
+    const ask = vi.fn<PermissionController["ask"]>(async (_tool, _reason, _args, context) => ({
+      allowed: true,
+      rememberRule: context!.prompt.rememberRule!.rule
+    }));
+    await middlewareFor("ask", ask, [], { push: consent })(async () => "ran")(push());
+    expect(ask.mock.calls[0]![3]!.prompt.rememberRule?.label).toBe("git push (#42)");
+    expect(consent.allow).toHaveBeenCalledTimes(1);
+  });
+
+  for (const mode of APPROVAL_MODES.filter((entry) => entry !== "plan")) {
+    it(`${mode}: pushes to that branch without a question once allowed`, async () => {
+      const ask = vi.fn<PermissionController["ask"]>(async () => true);
+      const run = middlewareFor(mode, ask, [], { push: care(true) })(async () => "ran");
+      expect(await run(push())).toBe("ran");
+      expect(ask).not.toHaveBeenCalled();
+    });
+  }
+
+  it("still asks for another branch and another remote, with no lasting answer", async () => {
+    const ask = vi.fn<PermissionController["ask"]>(async () => true);
+    const run = middlewareFor("ask", ask, [], { push: care(true) })(async () => "ran");
+    await run(push({ branch: "main" }));
+    await run(push({ remote: "upstream" }));
+    expect(ask).toHaveBeenCalledTimes(2);
+    for (const [, , , context] of ask.mock.calls) {
+      expect(context?.prompt.rememberRule).toBeUndefined();
+    }
+  });
 });

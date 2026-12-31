@@ -57,6 +57,21 @@ final class MokunUserNotificationTests: XCTestCase {
         XCTAssertTrue(body.hasSuffix("…"))
     }
 
+    func testAPullRequestThatWaitsForTheUserPostsOnce() {
+        func snapshot(_ waits: SessionActivity.PullRequestWaits?) -> MokunUserNotification.Snapshot {
+            .init(sessionId: "front", runs: ["s1": .init(pullRequest: waits)])
+        }
+        let ready = snapshot(.init(id: "w1", number: 42, news: "ready"))
+        let expected = MokunUserNotification.Action.post(
+            id: MokunUserNotification.pullRequestIdentifier("s1"), title: "Clamp the zoom",
+            body: String(localized: "#\(42) is ready to merge."), sessionId: "s1"
+        )
+        let titleOf: (String) -> String? = { _ in "Clamp the zoom" }
+        XCTAssertEqual(MokunUserNotification.actions(previous: snapshot(nil), next: ready, appIsActive: true, titleOf: titleOf), [expected])
+        XCTAssertEqual(MokunUserNotification.actions(previous: ready, next: ready, appIsActive: true, titleOf: titleOf), [])
+        XCTAssertEqual(MokunUserNotification.actions(previous: snapshot(nil), next: ready, appIsActive: false, level: .off, titleOf: titleOf), [])
+    }
+
     // MARK: - Levels (contracts/notification-levels.json, Tauri attention-notifications.test.ts)
 
     private struct LevelContract: Decodable {

@@ -1,7 +1,14 @@
 import path from "node:path";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { loadAgentCatalog, recordAgentTrust, saveAgentDefinition } from "@mokun/runtime";
+import {
+  defaultSettings,
+  loadAgentCatalog,
+  recordAgentTrust,
+  saveAgentDefinition,
+  saveSession,
+  writeSessionPullRequestCare
+} from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
 import { agentPauseKey } from "@mokun/runtime";
@@ -91,6 +98,15 @@ describe("listScheduledWorkspaces", () => {
       NOW
     ).workspaces;
     expect(found.map((w) => w.path)).toEqual([root]);
+  });
+
+  it("keeps a workspace alive while a chat of it looks after a pull request", async () => {
+    const h = await harness();
+    const root = await makeTempDir("mokun-ws-pr-");
+    saveSession("session_ws_pr", { messages: [] }, defaultSettings, root);
+    expect(listScheduledWorkspaces(h.ctx, [root], NOW).plan.keep).toEqual([]);
+    expect(writeSessionPullRequestCare("session_ws_pr", "{}")).toBe(true);
+    expect(listScheduledWorkspaces(h.ctx, [root], NOW).plan.keep).toEqual([root]);
   });
 
   it("answers through the agents host", async () => {

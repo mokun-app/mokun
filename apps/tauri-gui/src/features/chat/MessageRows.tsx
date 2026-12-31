@@ -24,6 +24,7 @@ import { agentStartedTarget } from "../../domain/agent-run-chat.js";
 import { AgentStartedRow } from "./AgentStartedCard.js";
 import { RunTriggerRow } from "./RunTriggerRow.js";
 import { SessionMessageCard } from "./SessionMessageCard.js";
+import { PullRequestNewsRow } from "./PullRequestNewsRow.js";
 import { UserRow } from "./UserMessageRow.js";
 import { UndoRestoreButton } from "./UndoRestoreButton.js";
 import { DeferredNote, RowActions, type MessageActionHandlers } from "./message-row-chrome.js";
@@ -136,6 +137,8 @@ function MessageRowView({
     if (actions?.runTrigger?.messageId === parsed.id) {
       return <RunTriggerRow mode={mode} trigger={actions.runTrigger} />;
     }
+    if (parsed.pullRequestNews)
+      return <PullRequestNewsRow mode={mode} news={parsed.pullRequestNews} />;
     if (parsed.fromSession) {
       return (
         <SessionMessageCard
@@ -357,7 +360,7 @@ function MessageRowsView({
         const scope = scopes.get(message.id);
         if (!scope) return null;
         // Only the user's own message enters; an answer was already drawn by the live stream.
-        const sent = message.role === "user" && arrived.has(message.id);
+        const sent = message.role === "user" && !message.pullRequestNews && arrived.has(message.id);
         const talkMinutes = talkDividers.get(message.id);
         return (
           <Fragment key={message.id}>

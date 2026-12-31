@@ -147,6 +147,7 @@ export const IPC_WORKSPACE_INSPECTOR_METHODS = new Set<IpcMethod>([
 /** Workbench surfaces beside the chat: git strip, side-task chips, e-mail draft and place cards, browser pane. */
 export const IPC_WORKBENCH_METHODS = new Set<IpcMethod>([
   "runGitStripAction",
+  "setPullRequestCare",
   "startSideTask",
   "dismissSideTask",
   "updateEmailDraft",

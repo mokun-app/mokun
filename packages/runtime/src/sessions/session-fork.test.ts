@@ -31,6 +31,14 @@ describe("forkedMessages", () => {
     ]);
   });
 
+  it("hands nothing back from a row the runtime wrote", () => {
+    const rows = [
+      ...messages,
+      { id: "n1", role: "user", text: "Check failed", pullRequestNews: {} }
+    ];
+    expect(forkedMessages(rows, "n1")).toEqual({ messages });
+  });
+
   it("stops before a user message and hands its text back", () => {
     const forked = forkedMessages(messages, "u2");
     expect(forked.messages.map((message) => message.id)).toEqual(["u1", "a1"]);

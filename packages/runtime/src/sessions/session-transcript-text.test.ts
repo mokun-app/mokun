@@ -11,6 +11,15 @@ function turns(count: number): SessionExportMessage[] {
 }
 
 describe("renderTranscriptText", () => {
+  it("does not pass news on a pull request off as the user's words", () => {
+    const { text } = renderTranscriptText(
+      [{ role: "user", text: "Check failed in #42: unit", pullRequestNews: {} }],
+      { lastTurns: 5, maxChars: 1_000 }
+    );
+    expect(text).toContain("## Pull request news");
+    expect(text).not.toContain("## User");
+  });
+
   it("shows a failed tool step and a notice as the user saw them", () => {
     const { text } = renderTranscriptText(
       [

@@ -1,15 +1,14 @@
+import {
+  nextPullRequestPollMs,
+  PULL_REQUEST_POLL_IDLE_MS,
+  PULL_REQUEST_POLL_PENDING_MS
+} from "../tools/git/git-pr-poll.js";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
-import {
-  GIT_STRIP_PR_POLL_IDLE_MS,
-  GIT_STRIP_PR_POLL_PENDING_MS,
-  nextPullRequestPollMs,
-  readGitStripLocal,
-  sumNumstat
-} from "./workspace-git-strip.js";
+import { readGitStripLocal, sumNumstat } from "./workspace-git-strip.js";
 import type { PullRequestStatus } from "../tools/git/git-pr-tools.js";
 
 function git(cwd: string, ...args: string[]): void {
@@ -43,11 +42,11 @@ describe("sumNumstat", () => {
 
 describe("nextPullRequestPollMs", () => {
   it("polls fast only while an open PR's checks run", () => {
-    expect(nextPullRequestPollMs(pr("open", "pending"))).toBe(GIT_STRIP_PR_POLL_PENDING_MS);
-    expect(nextPullRequestPollMs(pr("draft", "pending"))).toBe(GIT_STRIP_PR_POLL_PENDING_MS);
-    expect(nextPullRequestPollMs(pr("open", "failing"))).toBe(GIT_STRIP_PR_POLL_IDLE_MS);
-    expect(nextPullRequestPollMs(pr("merged", "pending"))).toBe(GIT_STRIP_PR_POLL_IDLE_MS);
-    expect(nextPullRequestPollMs(null)).toBe(GIT_STRIP_PR_POLL_IDLE_MS);
+    expect(nextPullRequestPollMs(pr("open", "pending"))).toBe(PULL_REQUEST_POLL_PENDING_MS);
+    expect(nextPullRequestPollMs(pr("draft", "pending"))).toBe(PULL_REQUEST_POLL_PENDING_MS);
+    expect(nextPullRequestPollMs(pr("open", "failing"))).toBe(PULL_REQUEST_POLL_IDLE_MS);
+    expect(nextPullRequestPollMs(pr("merged", "pending"))).toBe(PULL_REQUEST_POLL_IDLE_MS);
+    expect(nextPullRequestPollMs(null)).toBe(PULL_REQUEST_POLL_IDLE_MS);
   });
 });
 

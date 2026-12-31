@@ -6,6 +6,7 @@
  * GUI must share this verdict model.
  */
 
+import { pushIsAllowed } from "./permission-push-ask.js";
 import { asScalarString } from "../../utils/unknown-record.js";
 import type {
   PermissionAskHostContext,
@@ -212,6 +213,11 @@ function standingAllows(
     return true;
   }
   if (!forced && gitGrantCovers(input.sessionGitGrants, input.toolName, parsedArgs)) return true;
+  if (
+    !forced &&
+    pushIsAllowed(input.toolName, parsedArgs, input.workspaceRoot, input.pullRequestPush)
+  )
+    return true;
   if (!forced && input.sessionMcpGrants?.includes(input.toolName)) return true;
   if (answerable && isAllowedSiteCall(input, parsedArgs)) return true;
   // A grant covers a prefix, not what a later command does with it: a flagged

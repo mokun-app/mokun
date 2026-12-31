@@ -24,6 +24,23 @@ describe("TranscriptWriter", () => {
     expect(notified).toBe(2);
   });
 
+  it("shows news on a pull request in a line and keeps the request for the model", () => {
+    const { state, writer } = writerOverState();
+    const news = {
+      number: 42,
+      url: "https://example.test/pull/42",
+      items: [{ kind: "check_failed" as const, name: "unit" }]
+    };
+    writer.applyUserMessage("Read the failed logs …", undefined, undefined, undefined, {
+      pullRequestNews: news
+    });
+    expect(state.getState().messages[0]).toMatchObject({
+      text: "Check failed in #42: unit",
+      modelText: "Read the failed logs …",
+      pullRequestNews: news
+    });
+  });
+
   it("spends no row number when a discarded answer has nothing visible", () => {
     const { state, writer } = writerOverState();
     expect(writer.preserveDiscardedAssistantMessage()).toBeNull();

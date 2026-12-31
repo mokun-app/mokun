@@ -295,7 +295,23 @@ const en = {
     openPullRequest: "Open pull request #{{number}}",
     moreActions: "More git actions",
     actions: "Git actions",
-    actionFailed: "The action could not start."
+    actionFailed: "The action could not start.",
+    lookAfter: "Look after it",
+    lookingAfter: "Looking after it",
+    lookAfterTitle: "Look after #{{number}}",
+    lookAfterText: "Until it is merged or closed, while Mokun is running.",
+    fixChecks: "Fix failing checks",
+    answerComments: "Work on review comments",
+    pushWithoutAsking: "Push without asking",
+    start: "Start",
+    stopLookingAfter: "Stop looking after it",
+    stuckChecks: "Failed again after a fix: {{checks}}",
+    unreachable: "GitHub cannot be reached right now"
+  },
+  prNews: {
+    checkFailed: "Check failed",
+    inPullRequest: "in #{{number}}",
+    commented: "{{author}} commented on #{{number}}"
   },
   html: {
     badge: "HTML",
@@ -914,7 +930,23 @@ export const chat: SectionCatalogs<typeof en> = {
       openPullRequest: "Pull-Request #{{number}} öffnen",
       moreActions: "Weitere Git-Aktionen",
       actions: "Git-Aktionen",
-      actionFailed: "Die Aktion konnte nicht gestartet werden."
+      actionFailed: "Die Aktion konnte nicht gestartet werden.",
+      lookAfter: "Betreuen",
+      lookingAfter: "Wird betreut",
+      lookAfterTitle: "#{{number}} betreuen",
+      lookAfterText: "Bis er gemergt oder geschlossen ist, solange Mokun läuft.",
+      fixChecks: "Fehlgeschlagene Checks beheben",
+      answerComments: "Review-Kommentare bearbeiten",
+      pushWithoutAsking: "Ohne Nachfrage pushen",
+      start: "Starten",
+      stopLookingAfter: "Nicht mehr betreuen",
+      stuckChecks: "Nach einer Korrektur erneut fehlgeschlagen: {{checks}}",
+      unreachable: "GitHub ist gerade nicht erreichbar"
+    },
+    prNews: {
+      checkFailed: "Check fehlgeschlagen",
+      inPullRequest: "in #{{number}}",
+      commented: "{{author}} hat #{{number}} kommentiert"
     },
     html: {
       badge: "HTML",
@@ -1534,7 +1566,23 @@ export const chat: SectionCatalogs<typeof en> = {
       openPullRequest: "Abrir la pull request #{{number}}",
       moreActions: "Más acciones de Git",
       actions: "Acciones de Git",
-      actionFailed: "No se pudo iniciar la acción."
+      actionFailed: "No se pudo iniciar la acción.",
+      lookAfter: "Ocuparse de él",
+      lookingAfter: "Ocupándose de él",
+      lookAfterTitle: "Ocuparse de #{{number}}",
+      lookAfterText: "Hasta que se fusione o se cierre, mientras Mokun esté en marcha.",
+      fixChecks: "Arreglar las comprobaciones fallidas",
+      answerComments: "Atender los comentarios de revisión",
+      pushWithoutAsking: "Hacer push sin preguntar",
+      start: "Empezar",
+      stopLookingAfter: "Dejar de ocuparse de él",
+      stuckChecks: "Volvió a fallar tras una corrección: {{checks}}",
+      unreachable: "Ahora mismo no se puede acceder a GitHub"
+    },
+    prNews: {
+      checkFailed: "Comprobación fallida",
+      inPullRequest: "en #{{number}}",
+      commented: "{{author}} comentó en #{{number}}"
     },
     html: {
       badge: "HTML",
@@ -2163,7 +2211,23 @@ export const chat: SectionCatalogs<typeof en> = {
       openPullRequest: "Ouvrir la pull request n° {{number}}",
       moreActions: "Autres actions Git",
       actions: "Actions Git",
-      actionFailed: "Impossible de lancer l’action."
+      actionFailed: "Impossible de lancer l’action.",
+      lookAfter: "S’en occuper",
+      lookingAfter: "Suivi en cours",
+      lookAfterTitle: "S’occuper de la n° {{number}}",
+      lookAfterText: "Jusqu’à sa fusion ou sa fermeture, tant que Mokun est ouvert.",
+      fixChecks: "Corriger les vérifications en échec",
+      answerComments: "Traiter les commentaires de revue",
+      pushWithoutAsking: "Pousser sans demander",
+      start: "Démarrer",
+      stopLookingAfter: "Ne plus s’en occuper",
+      stuckChecks: "Nouvel échec après une correction : {{checks}}",
+      unreachable: "GitHub est injoignable pour le moment"
+    },
+    prNews: {
+      checkFailed: "Échec de la vérification",
+      inPullRequest: "dans la n° {{number}}",
+      commented: "{{author}} a commenté la n° {{number}}"
     },
     html: {
       badge: "HTML",
@@ -2778,7 +2842,23 @@ export const chat: SectionCatalogs<typeof en> = {
       openPullRequest: "打开拉取请求 #{{number}}",
       moreActions: "更多 Git 操作",
       actions: "Git 操作",
-      actionFailed: "无法启动该操作。"
+      actionFailed: "无法启动该操作。",
+      lookAfter: "交给 Mokun 跟进",
+      lookingAfter: "正在跟进",
+      lookAfterTitle: "跟进 #{{number}}",
+      lookAfterText: "直到它被合并或关闭，且仅在 Mokun 运行时。",
+      fixChecks: "修复失败的检查",
+      answerComments: "处理评审评论",
+      pushWithoutAsking: "推送前不询问",
+      start: "开始",
+      stopLookingAfter: "停止跟进",
+      stuckChecks: "修复后再次失败：{{checks}}",
+      unreachable: "目前无法连接 GitHub"
+    },
+    prNews: {
+      checkFailed: "检查未通过",
+      inPullRequest: "位于 #{{number}}",
+      commented: "{{author}} 评论了 #{{number}}"
     },
     html: {
       badge: "HTML",
@@ -3379,7 +3459,23 @@ export const chat: SectionCatalogs<typeof en> = {
       openPullRequest: "プルリクエスト #{{number}} を開く",
       moreActions: "その他の Git 操作",
       actions: "Git 操作",
-      actionFailed: "操作を開始できませんでした。"
+      actionFailed: "操作を開始できませんでした。",
+      lookAfter: "見守りを頼む",
+      lookingAfter: "見守り中",
+      lookAfterTitle: "#{{number}} の見守り",
+      lookAfterText: "マージされるか閉じられるまで、Mokun の起動中に見守ります。",
+      fixChecks: "失敗したチェックを修正",
+      answerComments: "レビューコメントに対応",
+      pushWithoutAsking: "確認せずにプッシュ",
+      start: "開始",
+      stopLookingAfter: "見守りをやめる",
+      stuckChecks: "修正後も再び失敗しました：{{checks}}",
+      unreachable: "現在 GitHub に接続できません"
+    },
+    prNews: {
+      checkFailed: "チェック失敗",
+      inPullRequest: "#{{number}}",
+      commented: "{{author}} が #{{number}} にコメントしました"
     },
     html: {
       badge: "HTML",

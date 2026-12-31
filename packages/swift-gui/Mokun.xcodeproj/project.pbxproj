@@ -131,6 +131,10 @@
 		AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */; };
 		AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */; };
 		SMSGC0001 /* Views/Chat/SessionMessageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SMSGC0002 /* Views/Chat/SessionMessageCard.swift */; };
+		PRCAREBTN0001 /* Views/Chat/PullRequestCareButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRCAREBTN0002 /* Views/Chat/PullRequestCareButton.swift */; };
+		PRNEWSROW0001 /* Views/Chat/PullRequestNewsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRNEWSROW0002 /* Views/Chat/PullRequestNewsRow.swift */; };
+		MSGORIGIN0001 /* Models/StoreMessageOrigins.swift in Sources */ = {isa = PBXBuildFile; fileRef = MSGORIGIN0002 /* Models/StoreMessageOrigins.swift */; };
+		GITSTRIPM0001 /* Models/GitStripModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = GITSTRIPM0002 /* Models/GitStripModels.swift */; };
 		OWCARD0003 /* Models/OpenWorkCardPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = OWCARD0004 /* Models/OpenWorkCardPresentation.swift */; };
 		OWCARD0001 /* Views/Chat/OpenWorkCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */; };
 		AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */; };
@@ -647,6 +651,7 @@
 		GUIKITBF0001 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
 		HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = HITLNOTIF02 /* App/MokunUserNotification.swift */; };
 		NOTEDELIVER0001 /* App/MokunUserNotification+Delivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */; };
+		NOTEPULLREQ0001 /* App/MokunUserNotification+PullRequests.swift in Sources */ = {isa = PBXBuildFile; fileRef = NOTEPULLREQ0011 /* App/MokunUserNotification+PullRequests.swift */; };
 		AGENTRUNNOTE0001 /* App/MokunUserNotification+AgentRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGENTRUNNOTE0011 /* App/MokunUserNotification+AgentRuns.swift */; };
 		HOTKEYS00002 /* App/MokunHotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = HOTKEYS00001 /* App/MokunHotKeys.swift */; };
 		I18NCAT00002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = I18NCAT00001 /* Localizable.xcstrings */; };
@@ -1473,6 +1478,10 @@
 		AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/ComposerAgentPalette.swift; sourceTree = "<group>"; };
 		AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/AgentTriggerBubbleView.swift; sourceTree = "<group>"; };
 		SMSGC0002 /* Views/Chat/SessionMessageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/SessionMessageCard.swift; sourceTree = "<group>"; };
+		PRCAREBTN0002 /* Views/Chat/PullRequestCareButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/PullRequestCareButton.swift; sourceTree = "<group>"; };
+		PRNEWSROW0002 /* Views/Chat/PullRequestNewsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/PullRequestNewsRow.swift; sourceTree = "<group>"; };
+		MSGORIGIN0002 /* Models/StoreMessageOrigins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/StoreMessageOrigins.swift; sourceTree = "<group>"; };
+		GITSTRIPM0002 /* Models/GitStripModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/GitStripModels.swift; sourceTree = "<group>"; };
 		OWCARD0004 /* Models/OpenWorkCardPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/OpenWorkCardPresentation.swift; sourceTree = "<group>"; };
 		OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/OpenWorkCardView.swift; sourceTree = "<group>"; };
 		AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/LoginItemSettingsRow.swift; sourceTree = "<group>"; };
@@ -1986,6 +1995,7 @@
 		GENTELEMET11 /* GenerationTelemetryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationTelemetryBar.swift; sourceTree = "<group>"; };
 		HITLNOTIF02 /* App/MokunUserNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunUserNotification.swift; sourceTree = "<group>"; };
 		NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+Delivery.swift"; sourceTree = "<group>"; };
+		NOTEPULLREQ0011 /* App/MokunUserNotification+PullRequests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+PullRequests.swift"; sourceTree = "<group>"; };
 		AGENTRUNNOTE0011 /* App/MokunUserNotification+AgentRuns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+AgentRuns.swift"; sourceTree = "<group>"; };
 		HOTKEYS00001 /* App/MokunHotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunHotKeys.swift; sourceTree = "<group>"; };
 		I18NCAT00001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -2715,6 +2725,7 @@
 				ABC1234567891 /* App/MokunApp.swift */,
 				HITLNOTIF02 /* App/MokunUserNotification.swift */,
 				NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */,
+				NOTEPULLREQ0011 /* App/MokunUserNotification+PullRequests.swift */,
 				AGENTRUNNOTE0011 /* App/MokunUserNotification+AgentRuns.swift */,
 				AUXWINRET02 /* App/AuxiliaryWindowRetention.swift */,
 				PREVSUPGRP1 /* PreviewSupport */,
@@ -2837,6 +2848,10 @@
 				AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */,
 				AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */,
 				SMSGC0002 /* Views/Chat/SessionMessageCard.swift */,
+				PRCAREBTN0002 /* Views/Chat/PullRequestCareButton.swift */,
+				PRNEWSROW0002 /* Views/Chat/PullRequestNewsRow.swift */,
+				MSGORIGIN0002 /* Models/StoreMessageOrigins.swift */,
+				GITSTRIPM0002 /* Models/GitStripModels.swift */,
 				OWCARD0004 /* Models/OpenWorkCardPresentation.swift */,
 				OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */,
 				AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */,
@@ -4526,6 +4541,7 @@
 				ABC1234567890 /* App/MokunApp.swift in Sources */,
 				HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */,
 				NOTEDELIVER0001 /* App/MokunUserNotification+Delivery.swift in Sources */,
+				NOTEPULLREQ0001 /* App/MokunUserNotification+PullRequests.swift in Sources */,
 				AGENTRUNNOTE0001 /* App/MokunUserNotification+AgentRuns.swift in Sources */,
 				AUXWINRET01 /* App/AuxiliaryWindowRetention.swift in Sources */,
 				MENUCMD00002 /* App/MokunMenuCommands.swift in Sources */,
@@ -5323,6 +5339,10 @@
 				AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */,
 				AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */,
 				SMSGC0001 /* Views/Chat/SessionMessageCard.swift in Sources */,
+				PRCAREBTN0001 /* Views/Chat/PullRequestCareButton.swift in Sources */,
+				PRNEWSROW0001 /* Views/Chat/PullRequestNewsRow.swift in Sources */,
+				MSGORIGIN0001 /* Models/StoreMessageOrigins.swift in Sources */,
+				GITSTRIPM0001 /* Models/GitStripModels.swift in Sources */,
 				OWCARD0003 /* Models/OpenWorkCardPresentation.swift in Sources */,
 				OWCARD0001 /* Views/Chat/OpenWorkCardView.swift in Sources */,
 				AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */,

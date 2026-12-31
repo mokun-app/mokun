@@ -1,3 +1,4 @@
+import type { PullRequestCareOptions } from "../agent/pull-request-care/pull-request-care.js";
 import type { LocalLibrary } from "../local-engine/local-library.js";
 import type { SpeechHost } from "../speech/speech-host.js";
 import type { AgentsHost } from "../agent/agent-runs/agents-ipc-wire.js";
@@ -219,6 +220,11 @@ export interface IpcServerDeps
   getGitStrip?: () => GitStripSnapshot | null;
   /** Re-read the focused strip's pull request now (after a strip action, a push or a PR create). */
   refreshGitStripPullRequest?: () => void;
+  /** Lets the chat look after the shown pull request, or (`null`) ends that. */
+  setPullRequestCare?: (
+    sessionId: string,
+    options: PullRequestCareOptions | null
+  ) => Promise<{ success: boolean; reason?: string }>;
   /** Re-reads the strip's local half: a commit changes no file. */
   refreshGitStrip?: () => void;
   /** Host-side state changed (git strip, a browser pane, the agents status). Returns unsubscribe. */

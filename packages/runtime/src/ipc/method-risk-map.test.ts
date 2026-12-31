@@ -245,6 +245,7 @@ describe("assertIpcMethodAuthorized", () => {
       "loadGitHistoryCommit",
       "revertGitCommit",
       "runGitStripAction",
+      "setPullRequestCare",
       "clearMemories",
       "deleteMemory",
       "clearProjectKnowledgeIndex",

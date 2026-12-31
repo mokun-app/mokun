@@ -25,6 +25,8 @@ export interface SessionExportMessage {
   modelText?: string;
   /** Set on a user-role row another conversation sent (`send_session_message`). */
   fromSession?: unknown;
+  /** Set on a user-role row the runtime wrote about news on a pull request. */
+  pullRequestNews?: unknown;
   presentation?: { title?: string; summary?: string; detail?: StepDetail } | null;
 }
 
@@ -97,6 +99,8 @@ export interface ExportTurn {
   failed?: true;
   /** A user-role turn another conversation sent, not the user. */
   fromSession?: true;
+  /** A user-role turn with news on a pull request, written by the runtime. */
+  pullRequestNews?: true;
 }
 
 /**
@@ -118,10 +122,11 @@ export function collectExportTurns(
     if (message.role === "user") {
       if (!text) continue;
       turns.push({
-        heading: "You",
+        heading: message.pullRequestNews ? "Pull request" : "You",
         body: text,
         kind: "user",
-        ...(message.fromSession ? { fromSession: true as const } : {})
+        ...(message.fromSession ? { fromSession: true as const } : {}),
+        ...(message.pullRequestNews ? { pullRequestNews: true as const } : {})
       });
       continue;
     }

@@ -6,7 +6,7 @@
  * since the webview itself opens nothing. Modified clicks stay the anchor's.
  */
 
-import type { JSX, MouseEvent, ReactNode } from "react";
+import type { CSSProperties, JSX, MouseEvent, ReactNode } from "react";
 import { paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
 import { openExternalUrl } from "../../infrastructure/tauri/desktop-bridge.js";
 import { isTauriRuntime } from "../../infrastructure/tauri/tauri-transport.js";
@@ -15,10 +15,13 @@ import { useBrowserStepHost } from "./browser-step-host.js";
 export function MarkdownWebLink({
   mode,
   href,
+  style,
   children
 }: {
   mode: ThemeMode;
   href: string;
+  /** For a link that is a whole line rather than words in prose. */
+  style?: CSSProperties;
   children: ReactNode;
 }): JSX.Element {
   const host = useBrowserStepHost();
@@ -39,7 +42,8 @@ export function MarkdownWebLink({
       style={{
         color: paletteFor(mode).accent,
         textDecoration: "underline",
-        textUnderlineOffset: "0.12em"
+        textUnderlineOffset: "0.12em",
+        ...style
       }}
     >
       {children}

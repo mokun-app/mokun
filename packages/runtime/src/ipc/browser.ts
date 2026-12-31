@@ -81,6 +81,7 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "loadGitHistoryCommit",
   "revertGitCommit",
   "runGitStripAction",
+  "setPullRequestCare",
   "startSideTask",
   "dismissSideTask",
   "updateEmailDraft",

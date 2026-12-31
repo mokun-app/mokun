@@ -94,7 +94,8 @@ enum MokunUserNotification {
                     generating: activity.generating,
                     phase: activity.phase,
                     outcome: activity.outcome,
-                    error: activity.error
+                    error: activity.error,
+                    pullRequest: activity.pullRequest
                 )
                 guard id != state?.sessionId else { continue }
                 let ask = BackgroundAsk(
@@ -153,6 +154,7 @@ enum MokunUserNotification {
         var phase = "idle"
         var outcome: String?
         var error: String?
+        var pullRequest: SessionActivity.PullRequestWaits?
     }
 
     enum Action: Equatable {
@@ -279,6 +281,7 @@ enum MokunUserNotification {
             previous: previous, next: next, allowed: allowed, titleOf: chatTitle,
             isAgentRun: { id in originOf(id) != nil }
         )
+        result += pullRequestActions(previous: previous, next: next, allowed: allowed, titleOf: chatTitle)
         return result
     }
 

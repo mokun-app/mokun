@@ -140,9 +140,18 @@ export async function readPullRequestStatus(
   workspaceRoot: string,
   args: Record<string, unknown> = {}
 ): Promise<PullRequestStatus | null> {
+  return (await readPullRequestView(workspaceRoot, args))?.status ?? null;
+}
+
+/** The status together with the raw `fields` the caller asks for beyond it, in one read. */
+export async function readPullRequestView(
+  workspaceRoot: string,
+  args: Record<string, unknown>,
+  fields: readonly string[] = []
+): Promise<{ status: PullRequestStatus; payload: Record<string, unknown> } | null> {
   try {
     const { stdout } = await ghExecFile(
-      ["pr", "view", ...prRefArg(args), "--json", PR_STATUS_FIELDS],
+      ["pr", "view", ...prRefArg(args), "--json", [PR_STATUS_FIELDS, ...fields].join(",")],
       {
         cwd: workspaceRoot,
         learn: {
@@ -154,7 +163,7 @@ export async function readPullRequestStatus(
       }
     );
     const payload = JSON.parse(stdout) as Record<string, unknown>;
-    return {
+    const status: PullRequestStatus = {
       number: Number(payload.number),
       url: asScalarString(payload.url),
       title: asScalarString(payload.title),
@@ -162,6 +171,7 @@ export async function readPullRequestStatus(
       branch: asScalarString(payload.headRefName),
       checks: summarizeCheckRollup(payload.statusCheckRollup)
     };
+    return { status, payload };
   } catch (error) {
     const message = unknownErrorMessage(error);
     if (isNoPullRequestError(message)) return null;

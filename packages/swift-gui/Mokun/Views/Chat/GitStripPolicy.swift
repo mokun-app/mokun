@@ -89,6 +89,19 @@ enum GitStripPolicy {
         return GitStripCheckGlyph(wire: pr.checks.state) == .failing
     }
 
+    /// Offered for an open pull request, and as long as one is looked after.
+    static func offersCare(_ strip: GitStripSnapshot) -> Bool {
+        strip.care != nil || strip.pullRequest?.isOpenOrDraft == true
+    }
+
+    /// What keeps the care from going on by itself.
+    static func careProblem(_ care: PullRequestCare) -> String? {
+        if !care.stuckChecks.isEmpty {
+            return String(localized: "Failed again after a fix: \(care.stuckChecks.joined(separator: ", "))")
+        }
+        return care.unreachable == true ? String(localized: "GitHub cannot be reached right now.") : nil
+    }
+
     private static func pullRequestURL(_ strip: GitStripSnapshot) -> URL? {
         strip.pullRequest.flatMap { URL(string: $0.url) }
     }

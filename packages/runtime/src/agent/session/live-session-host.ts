@@ -86,8 +86,8 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
   private readonly activityListeners = new Set<() => void>();
   private readonly folderListeners = new Set<() => void>();
   private readonly activityKeys = new Map<string, string>();
-  /** Background chats whose run failed / was blocked: kept live until focused once, so the row is seen. */
-  private readonly unseenFailures = new Set<string>();
+  /** Background chats whose run failed / was blocked or whose pull request waits for the user: kept live until focused once, so the row is seen. */
+  private readonly unseenAttention = new Set<string>();
   /**
    * Chats whose run completed while not focused and that were not opened since:
    * the sidebar's done dot. Ids only — the chat itself is released as usual.
@@ -160,6 +160,7 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
     this.deps.scopeRegistered(scope);
     this.activityKeys.set(scope.sessionId, sessionActivityKey(scope.store.getState()));
     let lastOutcome = scope.store.getState().lastRunOutcome;
+    let lastWaits = scope.store.getState().pullRequestWaits;
     scope.store.subscribe((state) => {
       // The outcome lands when the run settles, after the generating edge;
       // a late error after a cancel is not a new run ending.
@@ -168,11 +169,15 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
         lastOutcome = state.lastRunOutcome;
         const needsAttention = lastOutcome === "failed" || lastOutcome === "blocked";
         if (settled && needsAttention && !this.isRead(scope.sessionId)) {
-          this.unseenFailures.add(scope.sessionId);
+          this.unseenAttention.add(scope.sessionId);
         }
         if (settled && lastOutcome === "completed" && !this.isRead(scope.sessionId)) {
           this.completedUnseen.add(scope.sessionId);
         }
+      }
+      if (state.pullRequestWaits !== lastWaits) {
+        lastWaits = state.pullRequestWaits;
+        if (lastWaits && !this.isRead(scope.sessionId)) this.unseenAttention.add(scope.sessionId);
       }
       // A new run replaces the finished one the dot stood for.
       if (state.generating) this.completedUnseen.delete(scope.sessionId);
@@ -216,7 +221,7 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
 
   /** `sessionId` was opened where the user sees it: its unseen marks are gone. */
   markRead(sessionId: string): void {
-    this.unseenFailures.delete(sessionId);
+    this.unseenAttention.delete(sessionId);
     if (this.completedUnseen.delete(sessionId)) this.notifyActivity();
   }
 
@@ -304,7 +309,7 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
     }
     this.scopes.delete(sessionId);
     this.activityKeys.delete(sessionId);
-    this.unseenFailures.delete(sessionId);
+    this.unseenAttention.delete(sessionId);
     if (this.focusedId === sessionId) this.focusedId = null;
     this.deps.disposeScope(scope, options);
     this.deps.scopeClosed(scope);
@@ -346,12 +351,12 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
     if (scope.sessionId === this.focusedId) return;
     if (this.scopes.get(scope.sessionId) !== scope || this.deps.isBusy(scope)) return;
     if (this.deps.offersUndo(scope)) return;
-    if (this.unseenFailures.has(scope.sessionId) || this.holds.has(scope.sessionId)) return;
+    if (this.unseenAttention.has(scope.sessionId) || this.holds.has(scope.sessionId)) return;
     // Deferred: a store notification may still be dispatching to other listeners.
     queueMicrotask(() => {
       if (scope.sessionId === this.focusedId || this.deps.isBusy(scope)) return;
       // Another listener of the same update may have marked it unseen.
-      if (this.unseenFailures.has(scope.sessionId)) return;
+      if (this.unseenAttention.has(scope.sessionId)) return;
       if (this.holds.has(scope.sessionId)) return;
       if (this.scopes.get(scope.sessionId) !== scope) return;
       this.deps.beforeIdleRelease(scope);

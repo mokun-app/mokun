@@ -1,10 +1,8 @@
-import type { GitRevertResult } from "../../tools/git/git-revert.js";
-import type { GitHistory, GitHistoryDetail } from "../workspace-git-history.js";
-import type { GitCommitFiles, GitCommitResult } from "../workspace-git-commit.js";
+import type { IpcGitMethods } from "./git-methods.js";
 import type { TextMatches } from "../../tools/ripgrep-text-matches.js";
 import type { WorkspaceFileRoot } from "../explorer-root.js";
 
-export interface IpcInspectorMethods {
+export interface IpcInspectorMethods extends IpcGitMethods {
   // Workspace inspector
   /**
    * Start one terminal tab: the user's interactive login shell on a PTY in the
@@ -79,53 +77,6 @@ export interface IpcInspectorMethods {
   resizeInspectorShellTask: {
     params: { taskId?: string; cols?: number; rows?: number };
     result: { success: boolean; cols?: number; rows?: number; error?: string };
-  };
-  /**
-   * Working-tree changes (status + one patch per file). A full answer carries
-   * `revision`, a fingerprint of the tree; sending it back as `ifRevisionNot`
-   * turns a poll into `{unchanged:true, revision}` without patches when
-   * nothing changed. Clients that omit it always get the full list.
-   *
-   * The result carries `repo`: false when the workspace is not inside a git
-   * work tree (then `files` is empty and `revision` is ""), so clients need
-   * not probe `.git` themselves.
-   *
-   * `sessionId` names the chat whose working copy is meant (a worktree chat has
-   * its own); without it the project folder is. The discards take it alike.
-   */
-  loadWorkspaceGitChanges: {
-    params: { ifRevisionNot?: string; sessionId?: string } | undefined;
-    result: unknown;
-  };
-  /** What a commit can hold: every uncommitted file below the folder the chat works in (`ipc/workspace-git-commit.ts`). */
-  loadGitCommitFiles: { params: undefined; result: GitCommitFiles };
-  /**
-   * A commit message for these files, drafted by the chat's model. Commits
-   * nothing. `reason` says why there is no draft (a turn is running, no model).
-   */
-  draftGitCommitMessage: {
-    params: { paths: string[] };
-    result: { success: true; message: string } | { success: false; reason: string };
-  };
-  /** Commits exactly these files under this message. `identityMissing`: git knows no author. */
-  commitGitFiles: { params: { paths: string[]; message: string }; result: GitCommitResult };
-  /** The commits of the branch the chat works on, a page at a time (`ipc/workspace-git-history.ts`). */
-  loadGitHistory: { params: { query?: string; skip?: number } | undefined; result: GitHistory };
-  /** One of them with its files. `about` is the text a client attaches when the user asks about it. */
-  loadGitHistoryCommit: { params: { id: string }; result: GitHistoryDetail };
-  /** Takes a commit back in a new one; on any failure the working copy is as before. */
-  revertGitCommit: {
-    params: { id: string };
-    result: GitRevertResult | { success: false; reason: "running"; error: string };
-  };
-  /**
-   * Git strip actions (commit / push / PR / fix CI): the runtime words the
-   * request and submits it to the chat like a typed message
-   * (`ipc/git-strip-actions.ts`).
-   */
-  runGitStripAction: {
-    params: { action: "commit" | "commit_push" | "create_pr" | "create_draft_pr" | "fix_ci" };
-    result: { success: boolean; reason?: string };
   };
   /** Start a `suggest_side_task` chip as a new background conversation. */
   startSideTask: {

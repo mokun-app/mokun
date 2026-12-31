@@ -77,6 +77,16 @@ export type PermissionAskPreflight =
       denyCode?: PermissionRejectCode;
     };
 
+/** The pull request a chat looks after, as a push of its branch reads it. */
+export interface PullRequestPush {
+  number: number;
+  branch: string;
+  /** The user allowed pushes to it without a question. */
+  granted: boolean;
+  /** Keeps that answer. */
+  allow(): void;
+}
+
 export type PermissionAskHostContext = {
   osSandboxActive: boolean;
   shellAutoApprove: boolean;
@@ -120,6 +130,8 @@ export type PermissionAskHostContext = {
   ownedResources?: readonly OwnedResource[];
   /** This conversation's scratch folder (`session-scratch.ts`): an `rm` inside it is not flagged. */
   ownScratchFolder?: string;
+  /** Absent when the chat looks after no pull request. */
+  pullRequestPush?: PullRequestPush;
   /** Where the chat's shell starts and what it may write beyond the workspace; the middleware fills it from the chat's grants. */
   shellReach?: ShellReach;
 };

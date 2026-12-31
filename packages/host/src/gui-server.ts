@@ -14,7 +14,7 @@ import {
   safeErrorMessage
 } from "./gui/hard-shutdown.js";
 import { runShutdown } from "./gui/runtime-shutdown.js";
-import { startAgentAutomation } from "@mokun/runtime";
+import { startUnattendedWork } from "./gui/unattended-work.js";
 import {
   createSpeechHost,
   IpcServer,
@@ -223,7 +223,7 @@ interface GuiServerParts {
   stopEventLoopLagMonitor: () => void;
   stopLeaseHeartbeat: () => void;
   stopCodegraphSync: (() => void) | null;
-  stopAgentAutomation: () => void;
+  stopUnattendedWork: () => void;
   ipcServer: IpcServer;
   phoneListener: Awaited<ReturnType<typeof openPhoneListener>>;
   lifecycle: Pick<GuiRuntimeLifecycle, "closing">;
@@ -240,7 +240,7 @@ function createGracefulCleanup(
     stopEventLoopLagMonitor,
     stopLeaseHeartbeat,
     stopCodegraphSync,
-    stopAgentAutomation,
+    stopUnattendedWork,
     ipcServer,
     phoneListener,
     lifecycle
@@ -266,7 +266,7 @@ function createGracefulCleanup(
         ["lease-heartbeat", stopLeaseHeartbeat],
         ["lockfile", () => deleteLockfile(ctx.workspaceHash, ctx.guiMode)],
         ["codegraph", () => stopCodegraphSync?.()],
-        ["agent-automation", stopAgentAutomation]
+        ["unattended-work", stopUnattendedWork]
       ],
       // Pools are released synchronously on call; only Chromium/MCP closes are awaited.
       [
@@ -381,16 +381,16 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<number>
   // CPU-heavy and delays the first render.
   const stopCodegraphSync = ctx.isChatMode ? null : startCodegraphForWorkspace(ctx.workspaceRoot);
 
-  // Schedules and folder triggers of agents: chat runtime only, one per config dir.
-  const stopAgentAutomation = startAgentAutomation(ctx);
-  registerHardShutdownHook(stopAgentAutomation);
+  // Triggers of automations and the care of pull requests.
+  const stopUnattendedWork = startUnattendedWork(ctx);
+  registerHardShutdownHook(stopUnattendedWork);
 
   stopWhenUnneeded(ctx, lifecycle, {
     stopKnowledgeFreshnessSync,
     stopEventLoopLagMonitor,
     stopLeaseHeartbeat,
     stopCodegraphSync,
-    stopAgentAutomation,
+    stopUnattendedWork,
     ipcServer,
     phoneListener
   });

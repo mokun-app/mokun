@@ -4,6 +4,7 @@
  * query has no hits. An answer's link destinations are not visible text. Port of Swift `Chat/TranscriptFind.swift`.
  */
 
+import { pullRequestNewsText } from "./pull-request-news.js";
 import { isUserVisible, readChatMessage } from "./presentation.js";
 
 /** Cap on older-page fetches while hunting for a find match (Swift: 20). */
@@ -21,8 +22,11 @@ export function findMatchMessageIds(messages: readonly unknown[], query: string)
     if (!message || !isUserVisible(message)) continue;
     if (message.role !== "user" && message.role !== "assistant") continue;
     if (message.text.length === 0) continue;
-    const shown =
-      message.role === "assistant" ? message.text.replace(MARKDOWN_LINK, "$1") : message.text;
+    // A news row draws its items, not the request the runtime wrote around them.
+    const written = message.pullRequestNews
+      ? pullRequestNewsText(message.pullRequestNews)
+      : message.text;
+    const shown = message.role === "assistant" ? written.replace(MARKDOWN_LINK, "$1") : written;
     if (shown.toLowerCase().includes(needle)) ids.push(message.id);
   }
   return ids;

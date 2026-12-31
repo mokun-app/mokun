@@ -237,7 +237,8 @@ function userProviderMessage(m: StoreMessage): ProviderMessage {
   // model knows images were part of the conversation. The actual image data
   // is only available for the current turn via pendingAttachments; for
   // history messages we preserve awareness that images existed.
-  let text = m.text;
+  const sent = m.modelText ?? m.text;
+  let text = sent;
   if (m.attachmentPaths && m.attachmentPaths.length > 0) {
     const imageNote = m.attachmentPaths
       .map((p) => {
@@ -248,7 +249,7 @@ function userProviderMessage(m: StoreMessage): ProviderMessage {
           : `[attached image: ${name}]`;
       })
       .join(" ");
-    text = `${imageNote}\n\n${m.text}`;
+    text = `${imageNote}\n\n${sent}`;
   }
   // Cold-start identity stub for document attachments: the extracted
   // full text was never stored (by design — the store is a display

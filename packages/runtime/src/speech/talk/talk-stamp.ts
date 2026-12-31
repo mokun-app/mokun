@@ -15,7 +15,8 @@ export function stampTalkMessages(messages: StoreMessage[], startedAt: number): 
       message.audience !== "control" &&
       message.talk === undefined &&
       message.createdAt >= startedAt &&
-      message.fromSession === undefined;
+      message.fromSession === undefined &&
+      message.pullRequestNews === undefined;
     if (!spoken) return message;
     changed = true;
     return { ...message, talk: { startedAt } };

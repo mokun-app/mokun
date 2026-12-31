@@ -102,3 +102,4 @@ export {
 } from "./agent/presentation/turn-presentation-migrate.js";
 export { toProviderHistoryMessages } from "./agent/history-utils.js";
 export { importLearningUnderway } from "./import/import-preview.js";
+export { writeSessionPullRequestCare } from "./sessions/session-pull-request-care.js";

@@ -130,6 +130,7 @@ enum ChatRenderState {
         hasher.combine(message.compaction)
         hasher.combine(message.talk)
         hasher.combine(message.fromSession)
+        hasher.combine(message.pullRequestNews)
         for call in message.toolCalls ?? [] {
             hasher.combine(call.id)
             hasher.combine(call.function.name)
@@ -140,8 +141,7 @@ enum ChatRenderState {
         hasher.combine(message.citations)
         // An answer arrives as an in-place patch of the same message.
         hasher.combine(message.inlineWidget)
-        // Presentation plane: attaching turnPresentation / presentation must
-        // move the revision or finished rails vanish after the live chrome clears.
+        // Attaching these must move the revision, or finished rails vanish after the live chrome clears.
         hasher.combine(message.presentation)
         hasher.combine(message.turnPresentation)
     }

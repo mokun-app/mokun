@@ -75,10 +75,11 @@ export function reportFailedResend(
 
 /** What made the original row not purely the user's: a re-send keeps its sender and declared outside content. */
 export function resentOrigin(
-  row: Pick<StoreMessage, "fromSession" | "untrustedInput">
-): Pick<SendComposerOptions, "fromSession" | "untrustedInput"> {
+  row: Pick<StoreMessage, "fromSession" | "pullRequestNews" | "untrustedInput">
+): Pick<SendComposerOptions, "fromSession" | "pullRequestNews" | "untrustedInput"> {
   return {
     ...(row.fromSession ? { fromSession: row.fromSession } : {}),
+    ...(row.pullRequestNews ? { pullRequestNews: row.pullRequestNews } : {}),
     ...(row.untrustedInput ? { untrustedInput: row.untrustedInput } : {})
   };
 }

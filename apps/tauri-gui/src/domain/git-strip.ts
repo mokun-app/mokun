@@ -33,6 +33,20 @@ export interface GitStripPullRequestView {
   checks: GitStripChecksView;
 }
 
+export interface PullRequestCareOptions {
+  fixChecks: boolean;
+  answerComments: boolean;
+  pushWithoutAsking: boolean;
+}
+
+/** The pull request this chat looks after. */
+export interface GitStripCareView extends PullRequestCareOptions {
+  number: number;
+  /** Checks that failed again after a fix and wait for the user. */
+  stuckChecks: string[];
+  unreachable?: true;
+}
+
 export interface GitStripView {
   root: string;
   repoName: string;
@@ -45,6 +59,7 @@ export interface GitStripView {
   ahead: number | null;
   ghAvailable: boolean;
   pullRequest: GitStripPullRequestView | null;
+  care?: GitStripCareView;
 }
 
 const CHECK_STATES: ReadonlySet<string> = new Set(["none", "pending", "passing", "failing"]);
@@ -95,11 +110,26 @@ function readPullRequest(value: unknown): GitStripPullRequestView | null {
   };
 }
 
+function readCare(value: unknown): GitStripCareView | undefined {
+  if (!isRecord(value) || typeof value.number !== "number") return undefined;
+  return {
+    number: value.number,
+    fixChecks: value.fixChecks === true,
+    answerComments: value.answerComments === true,
+    pushWithoutAsking: value.pushWithoutAsking === true,
+    stuckChecks: Array.isArray(value.stuckChecks)
+      ? value.stuckChecks.filter((name): name is string => typeof name === "string")
+      : [],
+    ...(value.unreachable === true ? { unreachable: true as const } : {})
+  };
+}
+
 /** The strip snapshot, or null when there is nothing to show (or it is malformed). */
 export function readGitStrip(value: unknown): GitStripView | null {
   if (!isRecord(value)) return null;
   if (typeof value.root !== "string" || typeof value.repoName !== "string") return null;
   const ahead = value.ahead;
+  const care = readCare(value.care);
   return {
     root: value.root,
     repoName: value.repoName,
@@ -110,7 +140,8 @@ export function readGitStrip(value: unknown): GitStripView | null {
     hasRemote: value.hasRemote === true,
     ahead: typeof ahead === "number" && Number.isFinite(ahead) ? ahead : null,
     ghAvailable: value.ghAvailable === true,
-    pullRequest: readPullRequest(value.pullRequest)
+    pullRequest: readPullRequest(value.pullRequest),
+    ...(care ? { care } : {})
   };
 }
 

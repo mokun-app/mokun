@@ -6,6 +6,8 @@ import {
   attentionNotifications,
   backgroundAskNotifications,
   readNotificationLevel,
+  pullRequestNotifications,
+  readPullRequestWaits,
   routeNotifications,
   runEndEvent,
   runEndNotifications,
@@ -177,6 +179,39 @@ describe("runEndNotifications", () => {
     const running = { a: flags({ generating: true }), b: flags() };
     expect(runEndNotifications(running, running, "b")).toEqual([]);
     expect(runEndNotifications({ a: flags() }, {}, "a")).toEqual([]);
+  });
+});
+
+describe("pullRequestNotifications", () => {
+  const ready = { s1: flags({ pullRequest: { id: "w1", number: 42, news: "ready" } }) };
+
+  it("posts once per news, as something that needs the user", () => {
+    expect(pullRequestNotifications({}, ready, "front", () => "Clamp the zoom")).toEqual([
+      {
+        id: "mokun.pullRequest.s1",
+        title: "Clamp the zoom",
+        body: "#42 is ready to merge.",
+        sessionId: "s1",
+        event: "needs_you",
+        focused: false
+      }
+    ]);
+    expect(pullRequestNotifications(ready, ready, "front")).toEqual([]);
+  });
+
+  it("names the checks that failed again", () => {
+    const waits = { id: "w2", number: 42, news: "stuck", checks: "unit" } as const;
+    const [posted] = pullRequestNotifications(ready, { s1: flags({ pullRequest: waits }) }, "s1");
+    expect(posted).toMatchObject({ focused: true, body: expect.stringContaining("unit") });
+  });
+
+  it("reads only well-formed waits", () => {
+    expect(readPullRequestWaits({ id: "w1", number: 42, news: "merged" })).toBeNull();
+    expect(readPullRequestWaits({ id: "w1", number: 42, news: "ready", checks: 3 })).toEqual({
+      id: "w1",
+      number: 42,
+      news: "ready"
+    });
   });
 });
 

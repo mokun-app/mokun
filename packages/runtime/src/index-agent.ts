@@ -119,6 +119,7 @@ export {
   type SessionMessagingHost,
   type SessionWrites
 } from "./agent/session/session-messages.js";
+export { PullRequestCareService } from "./agent/pull-request-care/pull-request-care-service.js";
 export { listSessionPeers, type SessionPeer } from "./agent/session/session-message-peers.js";
 export { sessionMessaging } from "./agent/session/session-messaging-port.js";
 export { projectChatHistory } from "./sessions/project-chat-history.js";

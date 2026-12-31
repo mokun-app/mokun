@@ -1,5 +1,5 @@
 {
-  "description": "OS notification routing shared by the Mac (MokunUserNotification.swift) and Tauri (domain/attention-notifications.ts) clients. The level is the runtime setting AppSettings.notificationLevel (unknown values read as defaultLevel). A run ends on a sessionActivity row's generating -> not-generating edge; its event comes from the row's outcome (a row that went away was released idle, i.e. completed — failed and blocked chats are kept until seen). Nothing posts while the app is frontmost AND the event's chat is the focused one; a background chat may notify while the app is active.",
+  "description": "OS notification routing shared by the Mac (MokunUserNotification.swift) and Tauri (domain/attention-notifications.ts) clients. The level is the runtime setting AppSettings.notificationLevel (unknown values read as defaultLevel). A run ends on a sessionActivity row's generating -> not-generating edge; its event comes from the row's outcome (a row that went away was released idle, i.e. completed — failed and blocked chats are kept until seen). Nothing posts while the app is frontmost AND the event's chat is the focused one; a background chat may notify while the app is active. A row whose pullRequest carries a new id posts as needs_you.",
   "levels": ["off", "important", "all"],
   "defaultLevel": "all",
   "importance": {

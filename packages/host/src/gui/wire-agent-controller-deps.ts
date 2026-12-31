@@ -1,4 +1,5 @@
 import { dryRunOf } from "@mokun/runtime";
+import { pullRequestPushOf } from "./pull-request-care-wiring.js";
 import { agentAwarePermissionController } from "@mokun/runtime";
 import { browserPagesOf } from "./chrome-browser-pane.js";
 import { ensurePermissionSettings, rememberUserAllowRule } from "./permission-settings-wiring.js";
@@ -202,6 +203,14 @@ export function mcpDeps(
   };
 }
 
+/** What this chat has open, runs and looks after, as its questions read it. */
+const chatFactsOf = (ctx: GuiRuntimeContext, scope: SessionScope, root: string) => ({
+  ...browserPagesOf(scope),
+  ...pullRequestPushOf(ctx, scope.sessionId),
+  devServerOrigins: devServerOriginsOfSession(root, scope.sessionId),
+  ...sessionOwnedOf(scope.sessionId)
+});
+
 /** Grants, the permission policy and the ask context of this conversation. */
 export function permissionDeps(
   ctx: GuiRuntimeContext,
@@ -276,9 +285,7 @@ export function permissionDeps(
             : undefined;
         },
         ...(approvalMode ? { approvalMode } : {}),
-        ...browserPagesOf(scope),
-        devServerOrigins: devServerOriginsOfSession(root, scope.sessionId),
-        ...sessionOwnedOf(scope.sessionId)
+        ...chatFactsOf(ctx, scope, root)
       };
     }
   };

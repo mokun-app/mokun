@@ -18,7 +18,8 @@ interface UnknownSend {
 function newestUserOrder(messages: readonly WireMessage[]): number {
   let newest = -1;
   for (const message of messages) {
-    if (message.role === "user" && message.order > newest) newest = message.order;
+    const sent = message.role === "user" && !message.pullRequestNews;
+    if (sent && message.order > newest) newest = message.order;
   }
   return newest;
 }

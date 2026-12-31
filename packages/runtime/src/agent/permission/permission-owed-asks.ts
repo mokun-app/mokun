@@ -11,7 +11,6 @@ import {
   debugLaunchLeavesSandbox,
   debugProgramLabel
 } from "../../tools/debug-call.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import { externalReadPaths } from "../policy/path-boundary-policy.js";
 import { summarizeControlChanges } from "../../workspace/git-control-fingerprint.js";
@@ -21,7 +20,6 @@ import {
   gitRunsProjectCode,
   withHostGitApproval
 } from "../../workspace/host-git.js";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { RiskTier } from "../../permissions/policy-engine.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
@@ -34,7 +32,8 @@ import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 import { sessionMcpRule, sessionWebRule } from "../../permissions/session-shell-rules.js";
 import { hostOf } from "../../permissions/redirect-admission.js";
 import { declaredUrlTargets } from "../../tools/tool-arg-targets.js";
-import type { PermissionRememberRule } from "./permission-ask-types.js";
+import type { PermissionRememberRule, PullRequestPush } from "./permission-ask-types.js";
+import { pushQuestion } from "./permission-push-ask.js";
 
 /**
  * A question a call owes the user whatever the rules and the approval mode say,
@@ -271,45 +270,25 @@ function refusedHostOwedAsk(
   };
 }
 
-/** The branch a push without `branch` sends: the one `.git/HEAD` names, else `HEAD`. */
-function currentBranchLabel(root: string | undefined): string {
-  if (!root) return "HEAD";
-  try {
-    const head = readFileSync(path.join(root, ".git", "HEAD"), "utf8").trim();
-    return head.startsWith("ref: refs/heads/") ? head.slice("ref: refs/heads/".length) : "HEAD";
-  } catch (error) {
-    noteSuppressedError("permission-owed-asks.current-branch", error, "probe");
-    return "HEAD";
-  }
-}
-
 /**
  * A call that publishes beyond this machine on the user's behalf: a git push
  * or PR create, or an MCP tool (`mcpPublishOwedAsk`). Every approval mode asks
- * it; none remembers it.
+ * it; only a push may be answered for longer (`permission-push-ask.ts`).
  */
 function publishOwedAsk(
   toolName: string,
   argumentsJson: string,
   workspaceRoot: string | undefined,
   risk: RiskTier,
-  mcp: McpOwedAskContext | undefined
+  mcp: McpOwedAskContext | undefined,
+  push: PullRequestPush | undefined
 ): OwedAsk | undefined {
   if (toolName.startsWith("mcp_")) return mcpPublishOwedAsk(toolName, risk, mcp);
   const args = parseNormalizedToolArguments(argumentsJson, { toolName });
   const call = resolveGitCall(toolName, args);
   const text = (key: string) => (typeof args[key] === "string" ? args[key].trim() : "");
-  if (call?.domain === "push") {
-    return {
-      phrase: phrase("ask.permission.publish_git_push", {
-        tool: toolName,
-        branch: text("branch") || currentBranchLabel(currentToolWorkspace()?.root ?? workspaceRoot),
-        remote: text("remote") || "origin"
-      }),
-      declinedMessage: PUBLISH_DECLINED,
-      run: (fn) => fn()
-    };
-  }
+  const asked = pushQuestion(toolName, args, workspaceRoot, push);
+  if (asked) return { ...asked, declinedMessage: PUBLISH_DECLINED, run: (fn) => fn() };
   if (call?.domain === "pr_review" && call.operation === "create") {
     return {
       phrase: phrase("ask.permission.publish_git_pr", { tool: toolName, title: text("title") }),
@@ -332,7 +311,8 @@ export function owedAskOf(
   workspaceRoot: string | undefined,
   risk: RiskTier = "medium",
   mcp?: McpOwedAskContext,
-  refusedHosts: readonly string[] = []
+  refusedHosts: readonly string[] = [],
+  push?: PullRequestPush
 ): OwedAsk | undefined {
   const asks = [
     egressOwedAsk(toolName, argumentsJson),
@@ -341,15 +321,19 @@ export function owedAskOf(
     unsandboxedCodeOwedAsk(toolName, argumentsJson),
     debugOwedAsk(toolName, argumentsJson, workspaceRoot),
     projectDocumentOwedAsk(toolName, argumentsJson),
-    publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk, mcp),
+    publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk, mcp, push),
     refusedHostOwedAsk(toolName, argumentsJson, refusedHosts)
   ].filter((ask): ask is OwedAsk => ask !== undefined);
   const [first, ...rest] = asks;
   if (!first || rest.length === 0) return first;
   const joined = askPhrases(...asks.map((ask) => ask.phrase));
   const declinedMessage = asks.find((ask) => ask.declinedMessage)?.declinedMessage;
+  // A lasting answer covers its own question only: not the others named in the same dialog.
+  const worded = asks.filter((ask) => ask.phrase !== undefined);
+  const chatRule = worded.length === 1 ? worded[0]?.chatRule : undefined;
   return {
     ...(joined ? { phrase: joined } : {}),
+    ...(chatRule ? { chatRule } : {}),
     ...(declinedMessage ? { declinedMessage } : {}),
     run: <T>(fn: () => Promise<T>): Promise<T> =>
       asks.reduceRight<() => Promise<T>>((inner, ask) => () => ask.run(inner), fn)()

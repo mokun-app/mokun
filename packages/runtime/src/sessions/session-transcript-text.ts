@@ -36,12 +36,15 @@ export interface TranscriptText {
 
 const TURN_CUT_MARK = "… [turn truncated]";
 
+const userHeading = (turn: ExportTurn): string =>
+  turn.pullRequestNews ? "Pull request news" : "User";
+
 function renderTurn(turn: ExportTurn): string {
   const oneLine = turn.body.replace(/\s*\n+\s*/g, " — ");
   if (turn.kind === "tool") return `[${turn.failed ? "Tool step failed" : "Tool step"}] ${oneLine}`;
   if (turn.kind === "notice") return `[Notice] ${oneLine}`;
   const heading =
-    turn.kind === "assistant" ? "Mokun" : turn.fromSession ? "Session message" : "User";
+    turn.kind === "assistant" ? "Mokun" : turn.fromSession ? "Session message" : userHeading(turn);
   return `## ${heading}\n${turn.body}`;
 }
 

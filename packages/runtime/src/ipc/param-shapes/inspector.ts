@@ -17,6 +17,7 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
   loadGitHistoryCommit: { id: "id" },
   revertGitCommit: { id: "id" },
   runGitStripAction: { action: "string" },
+  setPullRequestCare: { "options?": "object" },
   startSideTask: { messageId: "string" },
   dismissSideTask: { messageId: "string" },
   updateEmailDraft: { messageId: "string", draft: "object" },

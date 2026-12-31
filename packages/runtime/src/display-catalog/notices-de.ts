@@ -9,6 +9,7 @@ import {
   migrationFailedParts,
   newerDatabaseParts,
   portBusyParts,
+  pullRequestCareText,
   signInParts,
   setAsideParts,
   sessionParts,
@@ -28,6 +29,7 @@ const START_FAILED: StartFailedTitles = {
   queued_message: "Wartende Nachricht nicht gestartet",
   session_message: "Nachricht aus anderem Chat nicht gestartet",
   side_task: "Vorgeschlagene Aufgabe nicht gestartet",
+  pull_request: "Arbeit am Pull Request nicht gestartet",
   brief: "Briefing noch nicht gesendet",
   brief_files: "Nicht ans Briefing angehängt"
 };
@@ -154,6 +156,14 @@ export const NOTICES_DE: NoticeCatalog = {
       `Sitzung ${p.session} wiederhergestellt (${p.messages} ${p.messages === 1 ? "Nachricht" : "Nachrichten"}).`
     );
   },
+  pull_request_care: (a) =>
+    pullRequestCareText(a, {
+      ready: (n) => `#${n} kann gemergt werden.`,
+      merged: (n) => `#${n} wurde gemergt. Mokun betreut ihn nicht mehr.`,
+      closed: (n) => `#${n} wurde geschlossen. Mokun betreut ihn nicht mehr.`,
+      stuck: (n, c) =>
+        `In #${n} nach einer Korrektur erneut fehlgeschlagen: ${c}. Schreibe hier, wie es weitergehen soll.`
+    }),
   chat_forked: (a) =>
     a.fromWorktree === true
       ? "Von einem Chat mit eigenem Worktree abgezweigt. Dieser hier arbeitet im Projektordner."

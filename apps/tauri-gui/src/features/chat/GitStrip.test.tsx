@@ -20,6 +20,7 @@ function port(reply: Awaited<ReturnType<GitStripPort["run"]>>): GitStripPort {
   return {
     run: vi.fn(async () => reply),
     openUrl: vi.fn(),
+    setCare: vi.fn(async () => reply),
     commit: {
       files: async () => ({ files: [] }),
       draft: async () => null,

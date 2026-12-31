@@ -8,6 +8,9 @@ import Observation
 @Observable
 final class GitStripStore {
     private(set) var runningAction: GitStripAction?
+    /// A change to the pull request care is on its way.
+    private(set) var isSettingCare = false
+    @ObservationIgnored private var careTask: Task<Void, Never>?
     /// The runtime's `reason` for the last failed action (composer notice line).
     var actionError: String?
     @ObservationIgnored private var actionTask: Task<Void, Never>?
@@ -43,7 +46,28 @@ final class GitStripStore {
         }
     }
 
+    /// Starts, changes or (`nil`) ends the care of the pull request.
+    func setCare(
+        _ options: PullRequestCareOptions?,
+        perform: @escaping @MainActor (PullRequestCareOptions?) async -> WorkbenchActionResult
+    ) {
+        actionError = nil
+        careTask?.cancel()
+        isSettingCare = true
+        careTask = Task { [weak self] in
+            let result = await perform(options)
+            guard let self, !Task.isCancelled else { return }
+            self.isSettingCare = false
+            if !result.success {
+                self.actionError = result.reason ?? String(localized: "The pull request could not be read.")
+            }
+        }
+    }
+
     func cancelPendingWork() {
+        careTask?.cancel()
+        careTask = nil
+        isSettingCare = false
         actionTask?.cancel()
         actionTask = nil
         runningAction = nil

@@ -73,6 +73,8 @@ struct StoreMessage: Codable, Identifiable {
     var talk: TalkStamp? = nil
     /// Set when another chat sent this user-role message (runtime `agent/session/session-messages.ts`).
     var fromSession: SessionMessageSender? = nil
+    /// Set when the runtime wrote this user-role message about news on the pull request the chat looks after.
+    var pullRequestNews: PullRequestNews? = nil
     /// Canonical turn-step presentation from the runtime presentation plane.
     var presentation: MessagePresentation? = nil
     /// Finished-turn step timeline (same shape as liveTurnPresentation).
@@ -107,13 +109,6 @@ struct StoreMessage: Codable, Identifiable {
     var isAssistant: Bool { role == .assistant }
     var isSystem: Bool { role == .system }
     var isTool: Bool { role == .tool }
-}
-
-/// The chat that sent a message, and the message without its model-facing envelope.
-struct SessionMessageSender: Codable, Hashable {
-    let sessionId: String
-    let title: String?
-    let body: String?
 }
 
 /// A name in `StoreMessage.actions`.

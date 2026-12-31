@@ -50,16 +50,18 @@ export interface UserAuthoredProbe {
   text?: string;
   content?: unknown;
   fromSession?: unknown;
+  /** News on a pull request: the runtime worded the row. */
+  pullRequestNews?: unknown;
   untrustedInput?: { text?: string } | undefined;
 }
 
 /**
  * The user's own text of a user-role row, or null when the row has none (not a
- * user row, or another session's message). Declared and tagged outside parts
+ * user row, another session's message, or news on a pull request). Declared and tagged outside parts
  * are cut out; the result may be empty.
  */
 export function userAuthoredText(row: UserAuthoredProbe): string | null {
-  if (row.role !== "user" || isSessionSourced(row)) return null;
+  if (row.role !== "user" || isSessionSourced(row) || row.pullRequestNews) return null;
   const source = typeof row.content === "string" ? row.content : (row.text ?? "");
   const authored = source.replace(OUTSIDE_BLOCK_RE, "");
   const declared = row.untrustedInput?.text?.trim();
