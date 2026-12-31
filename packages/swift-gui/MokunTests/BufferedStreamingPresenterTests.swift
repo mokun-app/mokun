@@ -64,6 +64,15 @@ final class BufferedStreamingPresenterTests: XCTestCase {
         XCTAssertEqual(presenter.visibleText, "First paragraph.\n\nSecond paragraph.")
     }
 
+    func testALinkWhoseAddressIsStillArrivingShowsAsItsLabel() {
+        let label = StreamingMarkdownReveal.withUnfinishedLinkAsLabel
+        XCTAssertEqual(label("See [`a.ts`](file:///ws/sr"), "See `a.ts`")
+        XCTAssertEqual(label("See ![shot](file:///ws/sr"), "See ")
+        for text in ["See [a.ts](file:///ws/a.ts)", "a [b", "```ts\nrun[0](x"] {
+            XCTAssertEqual(label(text), text)
+        }
+    }
+
     func testResetClearsFrozenAndTailState() {
         let presenter = BufferedStreamingPresenter()
         presenter.update(text: "Hi", reasoning: "think", instantReveal: true)

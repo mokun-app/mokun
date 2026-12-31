@@ -112,6 +112,20 @@ function activeTrailingImageMarkdown(text: string): { start: number; end: number
   return { start: lineStart + opener, end: text.length };
 }
 
+/**
+ * `text` as painted while it is revealed: a link at its end whose address is
+ * still arriving shows as its label, so no raw address runs through the prose.
+ */
+export function withUnfinishedLinkAsLabel(text: string): string {
+  const lineStart = text.lastIndexOf("\n") + 1;
+  const address = text.lastIndexOf("](");
+  if (address < lineStart || text.includes(")", address)) return text;
+  const opener = text.lastIndexOf("[", address);
+  if (opener < lineStart || scanFences(text.split("\n")).open) return text;
+  if (text[opener - 1] === "!") return text.slice(0, opener - 1);
+  return text.slice(0, opener) + text.slice(opener + 1, address);
+}
+
 function hideActiveTrailingDeferredBlock(text: string): string {
   if (!text) return text;
   const fence = activeTrailingDeferredFence(text);

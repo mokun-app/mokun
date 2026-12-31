@@ -4,7 +4,8 @@ import {
   atomicBlockEnd,
   nextVisibleText,
   smoothRevealStep,
-  visibleTarget
+  visibleTarget,
+  withUnfinishedLinkAsLabel
 } from "./streaming-markdown-reveal.js";
 
 describe("streaming-markdown-reveal", () => {
@@ -19,6 +20,14 @@ describe("streaming-markdown-reveal", () => {
 
   it("hides an incomplete trailing table", () => {
     expect(visibleTarget("Before\n\n| a | b |\n| - | - |\n| 1 |")).toBe("Before");
+  });
+
+  it("shows a link whose address is still arriving as its label", () => {
+    expect(withUnfinishedLinkAsLabel("See [`a.ts`](file:///ws/sr")).toBe("See `a.ts`");
+    expect(withUnfinishedLinkAsLabel("See ![shot](file:///ws/sr")).toBe("See ");
+    for (const text of ["See [a.ts](file:///ws/a.ts)", "a [b", "```ts\nrun[0](x"]) {
+      expect(withUnfinishedLinkAsLabel(text)).toBe(text);
+    }
   });
 
   it("hides an incomplete trailing image URL", () => {

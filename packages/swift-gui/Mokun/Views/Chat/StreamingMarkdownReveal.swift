@@ -144,7 +144,22 @@ enum StreamingMarkdownReveal {
         return lines[lines.count - 1].end
     }
 
-    // MARK: - Trailing-structure hiding (unchanged semantics)
+    /// `text` as painted while it is revealed: a link at its end whose address is still arriving
+    /// shows as its label, so no raw address runs through the prose.
+    static func withUnfinishedLinkAsLabel(_ text: String) -> String {
+        guard let address = text.range(of: "](", options: .backwards),
+              !text[address.upperBound...].contains(where: { $0 == ")" || $0 == "\n" }) else { return text }
+        let line = text[(text.range(of: "\n", options: .backwards)?.upperBound ?? text.startIndex)..<address.lowerBound]
+        guard let opener = line.lastIndex(of: "[") else { return text }
+        let fences = text.split(separator: "\n").filter { $0.drop(while: { $0 == " " }).hasPrefix("```") }
+        guard fences.count.isMultiple(of: 2) else { return text }
+        if opener > line.startIndex, text[text.index(before: opener)] == "!" {
+            return String(text[..<text.index(before: opener)])
+        }
+        return String(text[..<opener]) + text[text.index(after: opener)..<address.lowerBound]
+    }
+
+    // MARK: - Trailing-structure hiding
 
     private static func hideActiveTrailingDeferredBlock(in text: String) -> String {
         guard !text.isEmpty else { return text }

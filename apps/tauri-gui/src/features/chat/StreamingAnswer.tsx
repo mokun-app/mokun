@@ -18,10 +18,21 @@ import {
   atomicBlockEnd,
   commonPrefix,
   smoothRevealStep,
-  visibleTarget
+  visibleTarget,
+  withUnfinishedLinkAsLabel
 } from "./streaming-markdown-reveal.js";
 
 export type StreamRevealMode = "smooth" | "instant";
+
+/**
+ * Settled blocks stay memoized; only the growing tail is re-parsed per paint, and the split
+ * resumes from the last boundary instead of rescanning the text.
+ */
+function useStreamingBlocks(text: string): { readonly current: StreamingBlocks } {
+  const blocksRef = useRef<StreamingBlocks | null>(null);
+  blocksRef.current = useMemo(() => advanceStreamingBlocks(blocksRef.current, text), [text]);
+  return blocksRef as { readonly current: StreamingBlocks };
+}
 
 export function StreamingAnswer({
   mode,
@@ -46,11 +57,8 @@ export function StreamingAnswer({
   const paintedAt = useRef(0);
   const [visible, setVisible] = useState("");
   const proseSize = fontSize ?? typeScale.chatBase;
-  // Settled blocks stay memoized; only the growing tail is re-parsed per paint,
-  // and the split resumes from the last boundary instead of rescanning the text.
-  const blocksRef = useRef<StreamingBlocks | null>(null);
-  const blocks = useMemo(() => advanceStreamingBlocks(blocksRef.current, visible), [visible]);
-  blocksRef.current = blocks;
+  const painted = withUnfinishedLinkAsLabel(visible);
+  const blocksRef = useStreamingBlocks(painted);
 
   useEffect(() => {
     onRevealed?.(visible.length >= target.length);
@@ -108,7 +116,7 @@ export function StreamingAnswer({
       cur = target.slice(0, Math.min(target.length, cur.length + step));
       visibleRef.current = cur;
       // Reveal state is committed at most this often; the cursor advances every frame.
-      const interval = blocksRef.current ? paintIntervalMs(blocksRef.current) : 0;
+      const interval = paintIntervalMs(blocksRef.current);
       if (cur.length >= target.length || now - paintedAt.current >= interval) {
         paintedAt.current = now;
         setVisible(cur);
@@ -131,7 +139,12 @@ export function StreamingAnswer({
       data-role="streaming-answer"
       style={{ padding: `4px ${chatGutter.rowHorizontal}px`, color: palette.ink }}
     >
-      <MarkdownRenderer mode={mode} text={visible} fontSize={proseSize} blocks={blocks} />
+      <MarkdownRenderer
+        mode={mode}
+        text={painted}
+        fontSize={proseSize}
+        blocks={blocksRef.current}
+      />
     </div>
   );
 }

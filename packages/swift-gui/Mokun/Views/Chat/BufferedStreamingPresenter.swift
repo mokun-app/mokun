@@ -153,7 +153,8 @@ final class BufferedStreamingPresenter {
         if frozenSegments.count != answer.segments.count || frozenSegments.last?.id != answer.segments.last?.id {
             frozenSegments = answer.segments
         }
-        if tailText != answer.tail { tailText = answer.tail }
+        let tail = StreamingMarkdownReveal.withUnfinishedLinkAsLabel(answer.tail)
+        if tailText != tail { tailText = tail }
         if revealedCharCount != answer.revealedCount { revealedCharCount = answer.revealedCount }
 
         if reasoningSegments.count != thought.segments.count
