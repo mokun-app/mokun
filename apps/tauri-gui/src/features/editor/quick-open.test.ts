@@ -64,9 +64,10 @@ describe("moveSelection", () => {
 });
 
 describe("parseQuickOpenQuery", () => {
-  it("splits a trailing :line and :line:column", () => {
+  it("splits a trailing :line, :line:column and :line-line", () => {
     expect(parseQuickOpenQuery("app.ts:12")).toEqual({ term: "app.ts", line: 12 });
     expect(parseQuickOpenQuery(" src/app.ts:12:5 ")).toEqual({ term: "src/app.ts", line: 12 });
+    expect(parseQuickOpenQuery("app.ts:12-39")).toEqual({ term: "app.ts", line: 12 });
   });
 
   it("leaves a Windows drive path and a plain name alone", () => {

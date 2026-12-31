@@ -31,10 +31,10 @@ export interface QuickOpenQuery {
   line: number | null;
 }
 
-/** Splits `name:line[:column]`; a drive colon (`C:\`) has no digits after it and stays in the term. */
+/** Splits `name:line`, `name:line:column` and `name:line-line`; a drive colon (`C:\`) has no digits after it and stays in the term. */
 export function parseQuickOpenQuery(raw: string): QuickOpenQuery {
   const trimmed = raw.trim();
-  const match = /^(.*?):(\d+)(?::\d+)?$/.exec(trimmed);
+  const match = /^(.*?):(\d+)(?:[:-]\d+)?$/.exec(trimmed);
   const line = match ? Number(match[2]) : 0;
   if (!match || line < 1) return { term: trimmed, line: null };
   return { term: (match[1] ?? "").trim(), line };

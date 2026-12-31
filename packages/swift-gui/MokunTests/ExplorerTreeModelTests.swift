@@ -124,6 +124,10 @@ final class ExplorerTreeModelTests: XCTestCase {
     func testQuickOpenParsesLineSuffix() {
         XCTAssertEqual(QuickOpenQuery.parse("app.ts:42").query, "app.ts")
         XCTAssertEqual(QuickOpenQuery.parse("app.ts:42").line, 42)
+        for reference in ["app.ts:42:7", "app.ts:42-58"] {
+            XCTAssertEqual(QuickOpenQuery.parse(reference).query, "app.ts")
+            XCTAssertEqual(QuickOpenQuery.parse(reference).line, 42)
+        }
         XCTAssertNil(QuickOpenQuery.parse("app.ts:").line)
         XCTAssertNil(QuickOpenQuery.parse("C:foo").line)
         XCTAssertEqual(QuickOpenQuery.parse("  src ").query, "src")

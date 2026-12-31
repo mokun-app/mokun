@@ -6,7 +6,8 @@
  * means nothing to a client (it has no base), and a bare code span is not a
  * link at all. At commit the runtime resolves each reference through the one
  * model-path owner (`tryResolveGrantedReadPath`: working folder first, then
- * the workspace, read roots only) and, when it names an existing file, writes
+ * the workspace, read roots only), or as the one file the chat worked on that
+ * ends in it, and, when it names an existing file, writes
  * an absolute `file://` URL with a `#L<line>` / `#L<a>-L<b>` anchor. Clients
  * route those URLs (editor, canvas, preview) — they never resolve paths.
  *
@@ -47,6 +48,8 @@ const FILE_NAME_RE = /(?:^|\/)[^/]*\.[A-Za-z0-9_-]{1,12}$/;
 export interface FileReferenceLinkContext extends GrantPathContext {
   /** Test seam; production asks the filesystem. */
   isFile?: (absPath: string) => boolean;
+  /** Files this chat's tools worked on, as they named them: what a shortened reference can mean. */
+  knownFiles?: () => readonly string[];
 }
 
 interface LineSpan {
@@ -105,6 +108,22 @@ function spanUrl(span: LineSpan, abs: string): string {
   return `${pathToFileURL(abs).href}${lineFragment(span)}`;
 }
 
+/** The one file the chat worked on that ends in `reference` (`app.ts` for `src/app.ts`); null when none or several do. */
+function knownFileEndingIn(
+  reference: string,
+  ctx: FileReferenceLinkContext,
+  isFile: (absPath: string) => boolean
+): string | null {
+  const ending = `/${reference}`;
+  const found = new Set<string>();
+  for (const known of ctx.knownFiles?.() ?? []) {
+    if (!known.replaceAll("\\", "/").endsWith(ending)) continue;
+    const abs = tryResolveGrantedReadPath(known, ctx);
+    if (abs && isFile(abs)) found.add(abs);
+  }
+  return found.size === 1 ? [...found][0]! : null;
+}
+
 /** The place a tool reported (`src/app.ts:42`) as a link, spelled from the workspace when it lies in it. */
 export function linkedPlace(
   place: string,
@@ -133,7 +152,7 @@ export function resolveFileReferenceLinks(text: string, ctx: FileReferenceLinkCo
     let abs = resolved.get(key);
     if (abs === undefined) {
       const candidate = tryResolveGrantedReadPath(key, ctx);
-      abs = candidate && isFile(candidate) ? candidate : null;
+      abs = candidate && isFile(candidate) ? candidate : knownFileEndingIn(key, ctx, isFile);
       resolved.set(key, abs);
     }
     return abs ? spanUrl(span, abs) : null;

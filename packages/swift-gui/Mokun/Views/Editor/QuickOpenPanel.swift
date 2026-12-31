@@ -1,13 +1,13 @@
 import SwiftUI
 
 /// `query:line` parsing for quick open (`app.ts:42` jumps to line 42).
+/// Splits `name:line`, `name:line:column` and `name:line-line`.
 enum QuickOpenQuery {
     static func parse(_ raw: String) -> (query: String, line: Int?) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let colon = trimmed.lastIndex(of: ":") else { return (trimmed, nil) }
-        let suffix = trimmed[trimmed.index(after: colon)...]
-        guard !suffix.isEmpty, let line = Int(suffix), line > 0 else { return (trimmed, nil) }
-        return (String(trimmed[..<colon]), line)
+        guard let match = trimmed.firstMatch(of: /:([0-9]+)(?:[:-][0-9]+)?$/),
+              let line = Int(match.1), line > 0 else { return (trimmed, nil) }
+        return (String(trimmed[..<match.range.lowerBound]), line)
     }
 }
 

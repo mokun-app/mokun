@@ -48,7 +48,14 @@ function endedTurnContent(bridge: AgentEventBridge, endedEvent: TurnEndedAgentEv
   // File references (`src/app.ts:42`) → `file://…#L42` links the clients open.
   const authoredText = resolveFileReferenceLinks(cited.text, {
     workspaceRoot: bridge.workspaceRoot ?? "",
-    grants: bridge.fileLinkGrants()
+    grants: bridge.fileLinkGrants(),
+    knownFiles: () =>
+      bridge.store
+        .getState()
+        .messages.flatMap(
+          ({ presentation }) =>
+            presentation?.targetPaths ?? (presentation?.targetPath ? [presentation.targetPath] : [])
+        )
   });
   // Display only: every `[n]` becomes a link to its source. The authored text stays beside it.
   const finalText = linkCitationMarkers(

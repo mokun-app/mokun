@@ -29,6 +29,21 @@ describe("resolveFileReferenceLinks", () => {
     );
   });
 
+  it("reads a shortened path as the one file the chat worked on that ends in it", () => {
+    const { root, url } = workspace();
+    mkdirSync(path.join(root, "docs"));
+    writeFileSync(path.join(root, "docs", "app.ts"), "// copy\n");
+    const link = (knownFiles: string[]) =>
+      resolveFileReferenceLinks("See `app.ts:23-39`.", {
+        workspaceRoot: root,
+        knownFiles: () => knownFiles
+      });
+    const linked = `See [\`app.ts:23-39\`](${url("src/app.ts")}#L23-L39).`;
+    expect(link(["src/app.ts", path.join(root, "src", "app.ts"), "src/gone/app.ts"])).toBe(linked);
+    expect(link(["src/app.ts", "docs/app.ts"])).toBe("See `app.ts:23-39`.");
+    expect(link(["src/myapp.ts"])).toBe("See `app.ts:23-39`.");
+  });
+
   it("makes relative markdown links absolute and drops hrefs that resolve to nothing", () => {
     const { root, url } = workspace();
     const text =
