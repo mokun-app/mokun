@@ -106,13 +106,19 @@ final class GitCommitModel {
         }
     }
 
-    /// Asks for a message for the chosen files. What the user types meanwhile stays.
+    /// Asks for a message for the chosen files, and again when others were chosen meanwhile.
+    /// What the user types meanwhile stays.
     func write() async {
         guard !chosen.isEmpty, !isWriting else { return }
         isWriting = true
         notice = nil
         let before = message
-        let written = await git.draftGitCommitMessage(paths: chosen)
+        var asked = chosen
+        var written = await git.draftGitCommitMessage(paths: asked)
+        while !Task.isCancelled, message == before, !chosen.isEmpty, chosen != asked {
+            asked = chosen
+            written = await git.draftGitCommitMessage(paths: asked)
+        }
         isWriting = false
         guard !Task.isCancelled, message == before else { return }
         if let written {

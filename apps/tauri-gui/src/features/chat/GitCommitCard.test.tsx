@@ -55,6 +55,17 @@ describe("GitCommitCard", () => {
     expect(field()).toHaveProperty("value", "Mine");
   });
 
+  it("writes again for the files chosen while the message was being written", async () => {
+    const finish: Array<(text: string) => void> = [];
+    const draft = vi.fn(() => new Promise<string>((resolve) => finish.push(resolve)));
+    show({ draft });
+    fireEvent.click(await screen.findByRole("checkbox", { name: /color\.ts/ }));
+    finish[0]!("For both files");
+    await waitFor(() => expect(draft).toHaveBeenCalledTimes(2));
+    finish[1]!("For one file");
+    await waitFor(() => expect(field()).toHaveProperty("value", "For one file"));
+  });
+
   it("leaves the field to the user when no message could be written", async () => {
     show({ draft: async () => null });
     expect(await screen.findByText(/could not write a message/)).toBeDefined();

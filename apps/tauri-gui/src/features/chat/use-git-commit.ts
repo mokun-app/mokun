@@ -40,6 +40,11 @@ function useCommitMessage() {
   return { message, drafted: draft !== null && message === draft, written, edit, adopt };
 }
 
+/** The files that go in, in the order the card lists them. */
+function chosenPaths(files: readonly GitCommitFile[], excluded: ReadonlySet<string>): string[] {
+  return files.map((file) => file.path).filter((path) => !excluded.has(path));
+}
+
 function toggled(paths: ReadonlySet<string>, path: string): ReadonlySet<string> {
   const next = new Set(paths);
   if (!next.delete(path)) next.add(path);
@@ -56,6 +61,31 @@ function sayCommitted(message: string): void {
   showToast(uiText("changesReview.committed", { subject }), { isError: false });
 }
 
+/** A message for `paths`, asked for again while `wanted` names other files; no files end it. */
+async function draftFor(
+  port: GitCommitPort,
+  paths: readonly string[],
+  wanted: () => readonly string[]
+): Promise<string | null> {
+  const text = await port.draft(paths).catch(() => null);
+  const now = wanted();
+  return now.length === 0 || now.join("\0") === paths.join("\0")
+    ? text
+    : draftFor(port, now, wanted);
+}
+
+/** The value of the last render, for work that outlives the one it started in. */
+function useLatest<T>(value: T): { readonly current: T } {
+  const ref = useRef(value);
+  ref.current = value;
+  return ref;
+}
+
+/** The files a look at the changes starts with. */
+async function readFiles(port: GitCommitPort) {
+  return port.files().catch(() => ({ reason: uiText("changesReview.readFailed") }));
+}
+
 export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
   const [files, setFiles] = useState<readonly GitCommitFile[] | null>(null);
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
@@ -63,8 +93,8 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
   const [busy, setBusy] = useState<"writing" | "committing" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const closed = useRef(false);
-  // The files in the order the card lists them.
-  const chosen = (files ?? []).map((file) => file.path).filter((path) => !excluded.has(path));
+  const chosen = chosenPaths(files ?? [], excluded);
+  const latest = useLatest(chosen);
 
   /** Asks for a message for `paths`. What the user types meanwhile stays. */
   const write = async (paths: readonly string[] = chosen): Promise<void> => {
@@ -72,7 +102,9 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     setBusy("writing");
     setNotice(null);
     const before = written.current;
-    const text = await port.draft(paths).catch(() => null);
+    const wanted = (): readonly string[] =>
+      closed.current || written.current !== before ? [] : latest.current;
+    const text = await draftFor(port, paths, wanted);
     if (closed.current) return;
     setBusy(null);
     if (written.current !== before) return;
@@ -83,9 +115,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
   useEffect(() => {
     closed.current = false;
     void (async () => {
-      const found = await port
-        .files()
-        .catch(() => ({ reason: uiText("changesReview.readFailed") }));
+      const found = await readFiles(port);
       if (closed.current) return;
       if ("reason" in found) {
         setFiles([]);

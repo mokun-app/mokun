@@ -72,7 +72,8 @@ struct GitCommitCard: View {
                 .textFieldStyle(.plain)
                 .font(MokunType.chrome(MokunType.body))
                 .foregroundStyle(MokunTheme.ink)
-                .lineLimit(2...8)
+                // A fixed height: the files below stay where they are while the message arrives.
+                .lineLimit(4, reservesSpace: true)
                 .accessibilityLabel("Commit message")
                 if model.isWriting { MokunSpinner(size: .mini) }
             }

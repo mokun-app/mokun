@@ -60,6 +60,17 @@ final class GitCommitModelTests: XCTestCase {
         XCTAssertEqual(git.commits.map(\.message), ["Blend colours"])
     }
 
+    func testAChoiceMadeDuringTheDraftIsDraftedAgain() async {
+        let git = FakeGit()
+        git.draft = "Blend colours"
+        let model = GitCommitModel(git: git)
+        git.whileDrafting = { [weak model] in model?.selected = ["a.txt"] }
+        git.files = [file("a.txt"), file("b.txt")]
+        await model.load()
+        XCTAssertEqual(git.drafted, [["a.txt", "b.txt"], ["a.txt"]])
+        XCTAssertTrue(model.isDrafted)
+    }
+
     func testTextTypedDuringTheDraftStays() async {
         let git = FakeGit()
         git.draft = "Mokun's words"
