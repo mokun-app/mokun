@@ -262,6 +262,16 @@ export async function ensurePlaywrightChromium(options?: {
 export class ChromiumUnavailableError extends Error {}
 
 /**
+ * Headless Chromium draws WebGL on the processor unless it is told to use the
+ * graphics card, too slowly for a 3D page. Every Mac Mokun runs on has Metal; a
+ * Linux or Windows machine may have no usable card, so those keep the default.
+ */
+function withGraphicsCard(options: LaunchOptions): LaunchOptions {
+  if (process.platform !== "darwin") return options;
+  return { ...options, args: [...(options.args ?? []), "--use-angle=metal"] };
+}
+
+/**
  * The one launch → install → relaunch sequence. A first failure installs
  * Chromium once (`shouldInstall` narrows which failures mean "not installed")
  * and launches again; a failure that is not repairable, or an install that
@@ -269,9 +279,10 @@ export class ChromiumUnavailableError extends Error {}
  */
 export async function launchChromiumEnsured(
   playwright: Pick<typeof import("playwright"), "chromium">,
-  options: LaunchOptions,
+  requested: LaunchOptions,
   shouldInstall: (launchMessage: string) => boolean = () => true
 ): Promise<Browser> {
+  const options = withGraphicsCard(requested);
   try {
     return await playwright.chromium.launch(options);
   } catch (launchError) {

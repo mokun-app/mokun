@@ -147,6 +147,25 @@ describe("launchChromiumEnsured", () => {
     expect(calls).toBe(1);
   });
 
+  it.each([
+    ["darwin", ["--mute-audio", "--use-angle=metal"]],
+    ["linux", ["--mute-audio"]]
+  ])("draws with the graphics card where one is certain (%s)", async (platform, expected) => {
+    const original = Object.getOwnPropertyDescriptor(process, "platform")!;
+    Object.defineProperty(process, "platform", { value: platform });
+    let args: unknown;
+    const launch = async (options?: { args?: string[] }) => {
+      args = options?.args;
+      return {};
+    };
+    try {
+      await launchChromiumEnsured(fake(launch), { headless: true, args: ["--mute-audio"] });
+    } finally {
+      Object.defineProperty(process, "platform", original);
+    }
+    expect(args).toEqual(expected);
+  });
+
   it("rethrows a failure the caller does not read as a missing browser, without a second launch", async () => {
     let calls = 0;
     const failure = new Error("Target page crashed");
