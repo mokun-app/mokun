@@ -105,6 +105,7 @@ const NO_CHAT_CONTENT = [
   "run-analysis/run-analysis-python-cache.ts",
   "shell/shell-allowlist-store.ts",
   "session-worktree.ts",
+  "worktree-dependency-links.ts",
   "skill-synthesis.ts",
   "../sandbox/cache-paths.ts",
   "../sandbox/sandbox-temp-paths.ts",

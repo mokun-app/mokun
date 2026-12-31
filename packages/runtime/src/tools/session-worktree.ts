@@ -1,19 +1,22 @@
 /**
  * Session ↔ git worktree binding.
  *
- * One mechanism for worktree-per-session: slot paths under `.mokun/worktrees/`,
- * effective workspace resolution — shared by session
- * create and GUI sidebar metadata.
+ * One mechanism for worktree-per-session: where the checkout lies and which
+ * workspace a session works in, shared by session create and GUI sidebar metadata.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { execFileLearned, gitDeadline } from "../platform/learned-exec.js";
-import { resolveWorktreePath } from "./git-workflow-policy.js";
+import {
+  defaultWorktreeBranch,
+  sessionWorktreeName,
+  sessionWorktreesDir
+} from "./session-worktree-homes.js";
+import { linkDependencyDirs } from "./worktree-dependency-links.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { hostGitLearned } from "../workspace/host-git.js";
 import { getShellSandboxRuntimeConfig, isOsShellSandboxActive } from "../sandbox/index.js";
-import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { venvExecutable } from "../platform/venv-paths.js";
 import { normalizeSessionWorkspaceRoot } from "./workspace-write/session-workspace-scope.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
@@ -25,8 +28,6 @@ export interface SessionWorktreeBinding {
   worktreePath: string;
   /** Branch checked out in the worktree. */
   gitBranch: string;
-  /** Workspace-relative slot (e.g. `.mokun/worktrees/mokun-abc12345`). */
-  worktreeSlot: string;
 }
 
 /** The part of a stored session that says where its files live. */
@@ -56,17 +57,6 @@ export function resolveSessionRepoRoot(
   return repo ? normalizeSessionWorkspaceRoot(repo) : undefined;
 }
 
-export function proposeSessionWorktreeSlot(sessionId: string): {
-  worktreeSlot: string;
-  gitBranch: string;
-} {
-  const short = sessionId.replace(/-/g, "").slice(0, 8) || "session";
-  return {
-    worktreeSlot: `.mokun/worktrees/mokun-${short}`,
-    gitBranch: `mokun/session-${short}`
-  };
-}
-
 export async function isGitRepository(workspaceRoot: string): Promise<boolean> {
   try {
     await hostGitLearned(
@@ -81,7 +71,6 @@ export async function isGitRepository(workspaceRoot: string): Promise<boolean> {
   }
 }
 
-/** Create and bind a fresh worktree slot for a parallel session. */
 /**
  * A user-typed branch reaches `git worktree add -b <branch>` as an argv item:
  * a leading `-` would parse as an option, so it is refused before git's own
@@ -101,6 +90,7 @@ export async function validateWorktreeBranchName(branch: string): Promise<string
   }
 }
 
+/** Create a fresh worktree for a session, with the project's installed dependencies linked in. */
 export async function createSessionWorktree(
   repoRoot: string,
   sessionId: string,
@@ -111,39 +101,31 @@ export async function createSessionWorktree(
     return { error: "Workspace is not a git repository — worktree sessions require git." };
   }
 
-  const { worktreeSlot, gitBranch: defaultBranch } = proposeSessionWorktreeSlot(sessionId);
-  const gitBranch = (branchName?.trim() || defaultBranch).replace(/\s+/g, "-");
+  const gitBranch = (branchName?.trim() || defaultWorktreeBranch(sessionId)).replace(/\s+/g, "-");
   const branchError = await validateWorktreeBranchName(gitBranch);
   if (branchError) return { error: branchError };
-  const pathVerdict = resolveWorktreePath(root, worktreeSlot);
-  if (!pathVerdict.ok || !pathVerdict.resolved) {
-    return { error: pathVerdict.error ?? "Invalid worktree slot path" };
-  }
-
-  openHarnessOwnedDirSync(root, path.posix.dirname(worktreeSlot));
+  const home = sessionWorktreesDir(root);
+  const worktreePath = path.join(home, sessionWorktreeName(sessionId));
 
   try {
+    mkdirSync(home, { recursive: true });
     await hostGitLearned(
-      ["worktree", "add", "-b", gitBranch, pathVerdict.resolved],
+      ["worktree", "add", "-b", gitBranch, worktreePath],
       { cwd: root },
       gitDeadline("worktree-add", 60_000)
     );
   } catch (error) {
     const msg = unknownErrorMessage(error);
-    if (existsSync(pathVerdict.resolved)) {
+    if (existsSync(worktreePath)) {
       return {
-        error: `Worktree slot already exists (${worktreeSlot}). Remove it (git worktree remove) or pick another session. ${msg}`
+        error: `Worktree already exists (${worktreePath}). Remove it (git worktree remove) or pick another session. ${msg}`
       };
     }
     return { error: `Failed to create worktree: ${msg}` };
   }
 
-  return {
-    repoRoot: root,
-    worktreePath: pathVerdict.resolved,
-    gitBranch,
-    worktreeSlot
-  };
+  linkDependencyDirs(root, worktreePath, { ownFolder: true });
+  return { repoRoot: root, worktreePath, gitBranch };
 }
 
 /** One-line git fact for WORKSPACE: summary injection (session start / refresh). */

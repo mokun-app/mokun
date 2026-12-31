@@ -29,7 +29,7 @@ import path from "node:path";
 import { currentShellTaskOwner } from "../../tools/shell/shell-task-owner.js";
 import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { isGitRepository } from "../../tools/session-worktree.js";
-import { linkDependencyDirs } from "./sub-agent-dependency-links.js";
+import { linkDependencyDirs } from "../../tools/worktree-dependency-links.js";
 import {
   BASE_COMMIT_SUBJECT,
   git,

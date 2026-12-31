@@ -11,7 +11,7 @@ import { gitDeadline, settleExecFailure } from "../../platform/learned-exec.js";
 import { hostGitBuffer } from "../../workspace/host-git.js";
 import { startLearnedDeadline } from "../../utils/learned-deadline.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { isLinkedDependency } from "./sub-agent-dependency-links.js";
+import { isLinkedDependency } from "../../tools/worktree-dependency-links.js";
 import {
   compareBudget,
   entryRoots,

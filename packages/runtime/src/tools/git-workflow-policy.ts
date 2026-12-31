@@ -1,24 +1,16 @@
 /**
- * Git workflow policy — worktree paths, commit-style hints.
+ * Git workflow policy — branches, worktree listings, commit-style hints.
  *
  * Shared by git tool handlers and prompt guidance. One plane for rules
  * that would otherwise scatter across handlers and shell regex tables.
  */
 
-import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { validateSandbox } from "../workspace/guards.js";
 import { gitRead } from "./git/git-read.js";
 
 const CONVENTIONAL_COMMIT_RE =
   /^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._-]+\))?!?:\s/i;
-
-export interface WorktreePathVerdict {
-  ok: boolean;
-  resolved?: string;
-  error?: string;
-}
 
 /** The checked-out branch, also before its first commit; `HEAD` when detached. */
 export async function resolveCurrentBranch(workspaceRoot: string): Promise<string> {
@@ -32,27 +24,6 @@ export async function resolveCurrentBranch(workspaceRoot: string): Promise<strin
     noteSuppressedError("git-workflow-policy.resolveCurrentBranch", error, "probe");
     return "HEAD";
   }
-}
-
-/** Worktrees must live inside the repo (`.mokun/worktrees/` is the usual slot). */
-export function resolveWorktreePath(workspaceRoot: string, rawPath: string): WorktreePathVerdict {
-  const trimmed = rawPath.trim();
-  if (!trimmed) {
-    return { ok: false, error: "worktree path is required" };
-  }
-  if (path.isAbsolute(trimmed)) {
-    return { ok: false, error: "worktree path must be workspace-relative" };
-  }
-  const root = path.resolve(workspaceRoot);
-  const resolved = path.resolve(root, trimmed);
-  try {
-    // Canonical identity: a symlinked directory inside the repo cannot lead the worktree out of it.
-    validateSandbox(root, resolved);
-  } catch (error) {
-    noteSuppressedError("git-workflow-policy.resolveWorktreePath", error, "probe");
-    return { ok: false, error: "worktree path must stay inside the repository" };
-  }
-  return { ok: true, resolved };
 }
 
 /** Infer commit message conventions from recent subjects (prompt + git log hint). */

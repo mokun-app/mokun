@@ -1,46 +1,6 @@
-import { symlinkSync } from "node:fs";
-import path from "node:path";
-
-import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import {
-  inferCommitMessageStyle,
-  parseWorktreeListPorcelain,
-  resolveWorktreePath
-} from "./git-workflow-policy.js";
-
-describe("resolveWorktreePath", () => {
-  const root = "/work/project";
-
-  it("accepts in-repo relative paths", () => {
-    expect(resolveWorktreePath(root, "feature-a").ok).toBe(true);
-  });
-
-  it("accepts .mokun/worktrees slots", () => {
-    expect(resolveWorktreePath(root, ".mokun/worktrees/feature-a").ok).toBe(true);
-  });
-
-  it("rejects absolute paths", () => {
-    expect(resolveWorktreePath(root, "/tmp/wt").ok).toBe(false);
-  });
-
-  it("rejects paths outside the repo tree", () => {
-    expect(resolveWorktreePath(root, "../outside").ok).toBe(false);
-  });
-
-  it("rejects a path that leaves the repo through a symlinked directory", () => {
-    const repo = makeTempDirSync("mokun-worktree-repo-");
-    const elsewhere = makeTempDirSync("mokun-worktree-elsewhere-");
-    symlinkSync(elsewhere, path.join(repo, "linked"));
-    expect(resolveWorktreePath(repo, "linked/feature").ok).toBe(false);
-    expect(resolveWorktreePath(repo, "plain/feature").ok).toBe(true);
-  });
-
-  it("accepts paths in a repo whose root is spelled with a trailing separator", () => {
-    expect(resolveWorktreePath("/", "feature-a").ok).toBe(true);
-  });
-});
+import { inferCommitMessageStyle, parseWorktreeListPorcelain } from "./git-workflow-policy.js";
 
 describe("inferCommitMessageStyle", () => {
   it("detects conventional commits", () => {

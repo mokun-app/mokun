@@ -66,7 +66,7 @@ export interface IpcSessionDeps {
   createSession?: (options?: {
     /** Project-scoped new chat: absolute workspace root to attribute it to. */
     workspaceRoot?: string;
-    /** Bind new session to a fresh git worktree under .mokun/worktrees/. */
+    /** Bind new session to a fresh git worktree of its own. */
     useWorktree?: boolean;
     branchName?: string;
     /** Create without focusing it: the window keeps its chat (headless session control). */

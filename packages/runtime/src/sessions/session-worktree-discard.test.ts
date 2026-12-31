@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getShellManager } from "../tools/shell/shell-task-registry.js";
 import { discardSessionWorktree } from "./session-worktree-discard.js";
@@ -11,7 +11,10 @@ import { createSessionWorktree } from "../tools/session-worktree.js";
 
 const SESSION_ID = "aaaaaaaa-1111-4222-8333-444444444444";
 
+afterEach(() => vi.unstubAllEnvs());
+
 function makeRepo(): { repo: string; git: (...args: string[]) => string } {
+  vi.stubEnv("HOME", makeTempDirSync("session-wt-home-"));
   const repo = makeTempDirSync("session-wt-discard-");
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
   git("init", "-q", "-b", "main");

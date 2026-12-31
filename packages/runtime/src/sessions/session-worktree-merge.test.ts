@@ -3,14 +3,17 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createSessionWorktree } from "../tools/session-worktree.js";
 import { mergeSessionWorktree, summarizeSessionWorktree } from "./session-worktree-merge.js";
 
 const SESSION_ID = "bbbbbbbb-1111-4222-8333-444444444444";
 
+afterEach(() => vi.unstubAllEnvs());
+
 async function fixture() {
+  vi.stubEnv("HOME", makeTempDirSync("session-wt-home-"));
   const repo = makeTempDirSync("session-wt-merge-");
   const run =
     (cwd: string) =>

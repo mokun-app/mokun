@@ -9,6 +9,7 @@ import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import type { ApprovalMode } from "../contracts/permission-types.js";
 import { sessionWorkingFolder } from "../sessions/session-grants.js";
 import { isValidSessionId } from "../workspace/session-id.js";
+import { sessionWorktreeHomes } from "../tools/session-worktree-homes.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { SESSION_DB_BACKUP_PATH } from "./backup-include.js";
@@ -51,7 +52,7 @@ function sieveChat(
   const worktree = text(chat.worktreePath);
   // A checkout needs no confirmation only where Mokun makes them.
   const home = text(chat.workspaceRoot) ?? text(chat.repoRoot);
-  const slots: Owner = { ...owner, roots: home ? [path.join(home, ".mokun", "worktrees")] : [] };
+  const slots: Owner = { ...owner, roots: home ? sessionWorktreeHomes(home) : [] };
   const branch = text(chat.gitBranch);
   return {
     folder: !!folder && !passes(sieve, owner, ownedGrant(owner, "working-folder", folder), lands),

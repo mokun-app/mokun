@@ -19,7 +19,6 @@ const MIGRATED_DIR_WRITERS = [
   "tools/tool-result-archive.ts",
   "agent/project-map/project-map-store.ts",
   "agent/repo-context-map/repo-context-map-store.ts",
-  "tools/session-worktree.ts",
   "agent/workplan/store.ts",
   "chat/artifact-comments.ts",
   "tools/artifact/artifact-lineage.ts",

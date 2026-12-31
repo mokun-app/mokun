@@ -40,8 +40,7 @@ function fixture() {
     ctx.pendingWorktreeBySession.set(scope.sessionId, {
       repoRoot,
       worktreePath,
-      gitBranch: "mokun/feature",
-      worktreeSlot: path.relative(repoRoot, worktreePath)
+      gitBranch: "mokun/feature"
     });
     applySessionWorktreeBinding(ctx, scope, null);
   };

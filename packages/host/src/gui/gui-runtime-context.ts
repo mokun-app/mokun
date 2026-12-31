@@ -144,7 +144,6 @@ export interface GuiRuntimeContext {
       repoRoot: string;
       worktreePath: string;
       gitBranch: string;
-      worktreeSlot: string;
     }
   >;
   provisionSessionWorktree: (

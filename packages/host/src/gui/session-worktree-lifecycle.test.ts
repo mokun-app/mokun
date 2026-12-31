@@ -43,7 +43,7 @@ async function startedChat() {
 describe("a chat's own worktree", () => {
   it("is given once, and only to a new chat", async () => {
     const { ctx, sessionId, tree, root } = await startedChat();
-    expect(path.dirname(tree)).toBe(path.join(path.resolve(root), ".mokun", "worktrees"));
+    expect(tree.startsWith(path.resolve(root) + path.sep)).toBe(false);
     expect(await startSessionWorktree(ctx, { sessionId })).toMatchObject({ success: false });
   });
 

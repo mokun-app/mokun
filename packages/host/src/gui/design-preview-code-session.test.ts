@@ -85,8 +85,7 @@ describe("a code session's design preview route", () => {
     ctx.pendingWorktreeBySession.set(ctx.sessionId, {
       repoRoot: root,
       worktreePath: worktree,
-      gitBranch: "mokun/feature",
-      worktreeSlot: path.relative(root, worktree)
+      gitBranch: "mokun/feature"
     });
     mkdirSync(path.join(worktree, ".mokun/mockups/b"), { recursive: true });
     const page = path.join(worktree, ".mokun/mockups/b/index.html");

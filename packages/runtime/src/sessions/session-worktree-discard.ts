@@ -2,8 +2,8 @@
  * Discard of a session's own git worktree (the inverse of `createSessionWorktree`).
  *
  * Fails closed: every refusal is decided before anything is stopped or deleted,
- * and only the checkout `createSessionWorktree` made for that session (its slot
- * under `.mokun/worktrees/`) is ever removed. Session-level facts (is the
+ * and only the checkout `createSessionWorktree` made for that session (its folder
+ * in one of the project's worktree homes) is ever removed. Session-level facts (is the
  * session running, which record to unbind) belong to the caller.
  */
 
@@ -17,10 +17,9 @@ import { hostGitLearned } from "../workspace/host-git.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { updateSessionRecord } from "./session-store.js";
 import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
-import {
-  proposeSessionWorktreeSlot,
-  validateWorktreeBranchName
-} from "../tools/session-worktree.js";
+import { sessionWorktreeHomes, sessionWorktreeName } from "../tools/session-worktree-homes.js";
+import { validateWorktreeBranchName } from "../tools/session-worktree.js";
+import { unlinkDependencyDirs } from "../tools/worktree-dependency-links.js";
 
 export type DiscardSessionWorktreeFailureCode =
   | "not_session_worktree"
@@ -172,6 +171,7 @@ async function executeDiscard(
   // makes the removal fail half-way.
   const stoppedBackgroundTasks = killShellTasksInside(worktreePath);
   try {
+    if (plan.removeCheckout) unlinkDependencyDirs(worktreePath);
     const args = plan.removeCheckout
       ? ["worktree", "remove", ...(input.forceDirty === true ? ["--force"] : []), worktreePath]
       : ["worktree", "prune"];
@@ -208,8 +208,10 @@ export async function discardSessionWorktree(
   input: DiscardSessionWorktreeInput
 ): Promise<DiscardSessionWorktreeOutcome> {
   const { sessionId, repoRoot, worktreePath, gitBranch } = input;
-  const slot = proposeSessionWorktreeSlot(sessionId).worktreeSlot;
-  if (slotIdentity(worktreePath) !== slotIdentity(path.resolve(repoRoot, slot))) {
+  const own = sessionWorktreeHomes(repoRoot).map((home) =>
+    slotIdentity(path.join(home, sessionWorktreeName(sessionId)))
+  );
+  if (!own.includes(slotIdentity(worktreePath))) {
     return refuse(
       "not_session_worktree",
       "This folder is not the worktree Mokun created for this session."
