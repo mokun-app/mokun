@@ -14,6 +14,7 @@ import {
 import { parseShell } from "../sandbox/shell/shell-parse.js";
 import { resolveGitCall } from "../tools/tool-selectors.js";
 import { isRecord } from "../utils/unknown-record.js";
+import { hostLabel } from "../sandbox/network-policy.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 const SCHEME = "session-shell:";
@@ -205,7 +206,10 @@ function widenedFileLabels(files: readonly string[]): string[] {
 /** The widening as a dialog answer the host keeps for the project; undefined when it names nothing. */
 export function wideningRule(widening: SandboxWidening): SessionShellRule | undefined {
   if (isEmptyWidening(widening)) return undefined;
-  const label = [...widenedFileLabels(widening.credentialFiles), ...widening.hosts].join(", ");
+  const label = [
+    ...widenedFileLabels(widening.credentialFiles),
+    ...widening.hosts.map(hostLabel)
+  ].join(", ");
   return { rule: `${WIDENING_SCHEME}${JSON.stringify({ widen: widening })}`, label };
 }
 

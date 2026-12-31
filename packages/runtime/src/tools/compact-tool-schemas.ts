@@ -81,7 +81,7 @@ const COMPACT_ROUTING_DESCRIPTION: Record<string, string> = {
   workspace_reduce:
     "Budget-friendly file view (skeleton or excerpt). Prefer over a full workspace_read when exploring large files.",
   shell_exec:
-    "Run a shell command. How: {command}. Optional working_directory (workspace-contained). With the OS sandbox on, writes stay in the workspace, temp folders and toolchain caches and the network reaches at most the package registries and localhost; after a sandbox denial retry with escalate=true and the user is asked. A non-zero exit is the command's own result. For reading or searching workspace files prefer workspace_read / workspace_search / workspace_ls pattern.",
+    "Run a shell command. How: {command}. Optional working_directory (workspace-contained). With the OS sandbox on, writes stay in the workspace, temp folders and toolchain caches and the network reaches at most localhost and, once allowed in this project, the package registries; after a sandbox denial retry with escalate=true and the user is asked. A non-zero exit is the command's own result. For reading or searching workspace files prefer workspace_read / workspace_search / workspace_ls pattern.",
   shell_task:
     "Operate a background task from shell_start/shell_exec. How: {action, task_id}: wait (timeout_ms), read (offset, max_chars), stdin (input, append_newline, close_stdin), kill; list takes no task_id (limit).",
   create_presentation:

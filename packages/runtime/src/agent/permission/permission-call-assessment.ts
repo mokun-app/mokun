@@ -41,7 +41,8 @@ import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
 import { callSubjectPhrase } from "./permission-ask-subject.js";
 import { refusedReadDenial } from "./permission-refused-read.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
-import { hostsOfferedWith } from "./permission-network-offer.js";
+import { PACKAGE_DOWNLOADS } from "../../sandbox/network-policy.js";
+import { networkOfferedWith } from "./permission-network-offer.js";
 import { commandReadBoundary } from "./permission-command-reads.js";
 
 /** What an assessment reads beyond the call: the engine, the host's live facts and the chat's grants. */
@@ -79,8 +80,10 @@ export interface AssessedCall {
   owedChatRule?: PermissionRememberRule;
   evaluation: PolicyEvaluation;
   boundary: PathBoundaryVerdict | undefined;
-  /** Hosts a yes to this command opens with it (`hostsOfferedWith`). */
+  /** Hosts a yes to this call opens with it (`networkOfferedWith`). */
   offeredHosts: string[];
+  /** Only its package downloads put the call to the user. */
+  asksForPackages: boolean;
 }
 
 /** A refusal the plane answers itself (plan mode, a policy or boundary deny): the decision's reason and the call's answer. */
@@ -135,7 +138,10 @@ async function forcedReasonsOf(
   deps: AssessmentDeps,
   call: Pick<AssessedCall, "toolCall" | "risk" | "evaluation" | "hostContext" | "workspaceRoot">
 ): Promise<
-  Pick<AssessedCall, "owedAsk" | "untrustedFlowPhrase" | "owedChatRule" | "offeredHosts">
+  Pick<
+    AssessedCall,
+    "owedAsk" | "untrustedFlowPhrase" | "owedChatRule" | "offeredHosts" | "asksForPackages"
+  >
 > {
   const { toolCall, risk, evaluation, hostContext, workspaceRoot } = call;
   const { sessionGrants } = deps;
@@ -150,7 +156,7 @@ async function forcedReasonsOf(
     sessionGrants.refusedHosts(),
     hostContext?.pullRequestPush
   );
-  const offeredHosts = hostsOfferedWith(
+  const { hosts: offeredHosts, asksForPackages } = networkOfferedWith(
     toolCall,
     evaluation,
     sessionGrants,
@@ -160,14 +166,17 @@ async function forcedReasonsOf(
   // A yes that opens hosts is judged as what it is: a run with the network open.
   const flowPhrase = await deps.getUntrustedFlow?.(toolCall, {
     ...chatShellSandboxFacts(sessionGrants, hostContext),
-    ...(offeredHosts.length > 0 ? { shellSandboxClosed: false, shellNetworkClosed: false } : {})
+    ...(offeredHosts.some((host) => host !== PACKAGE_DOWNLOADS)
+      ? { shellSandboxClosed: false, shellNetworkClosed: false }
+      : {})
   });
   return {
     owedAsk,
     untrustedFlowPhrase: askPhrases(flowPhrase, owedAsk?.phrase),
     // Data the agent read is behind this call too: the answer stays per call.
     ...(owedAsk?.chatRule && !flowPhrase ? { owedChatRule: owedAsk.chatRule } : {}),
-    offeredHosts
+    offeredHosts,
+    asksForPackages
   };
 }
 
@@ -264,12 +273,13 @@ export async function assessCall(
   };
 }
 
-/** Whether the call must be put to the user at all: a data-flow hit, a policy ask or a boundary ask. */
+/** Whether the call must be put to the user at all: a data-flow hit, a policy ask, a boundary ask or a download. */
 export function assessedAsks(a: AssessedCall): boolean {
   return (
     a.untrustedFlowPhrase !== undefined ||
     a.evaluation.decision === "ask" ||
-    a.boundary?.decision === "ask"
+    a.boundary?.decision === "ask" ||
+    a.asksForPackages
   );
 }
 
@@ -371,6 +381,7 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     sessionBrowserSites: [...sessionGrants.browserSites],
     pendingSandboxWidening: (command) => sessionGrants.pending(command),
     offeredHosts: a.offeredHosts,
+    ...(a.asksForPackages ? { asksForPackages: true } : {}),
     ...(boundary?.opensForCommand ? { opensFolders: true } : {}),
     credentialWidened: sessionGrants.granted().credentialFiles.length > 0
   });

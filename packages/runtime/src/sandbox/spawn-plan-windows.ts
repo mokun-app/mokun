@@ -99,7 +99,7 @@ function planWindowsSpawn(
   const proxyEnv =
     proxyPort === undefined
       ? undefined
-      : registryProxyEnv(proxyPort, proxyIdentityOf(input.widening).proxyToken);
+      : registryProxyEnv(proxyPort, proxyIdentityOf(input).proxyToken);
   const childEnv = windowsSandboxChildEnv(input.env, proxyEnv, windowsProfileReadCurrent());
   const { argv, env } = buildWindowsSandboxArgv(
     profileInput,

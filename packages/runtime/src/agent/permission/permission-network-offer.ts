@@ -8,12 +8,15 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { approvalModeHoldsShellAsk } from "../../permissions/approval-mode.js";
-import { offerableHosts } from "../../permissions/command-hosts.js";
+import { downloadsPackages, offerableHosts } from "../../permissions/command-hosts.js";
 import { shellStartDirectory } from "../../permissions/session-shell-escalation.js";
+import { hostLabel, PACKAGE_DOWNLOADS } from "../../sandbox/network-policy.js";
 import { getShellSandboxRuntimeConfig } from "../../sandbox/sandbox-runtime-config.js";
+import { toolCallDownloadsPackages } from "../../tools/tool-effects.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { allowlistCovers } from "./permission-ask-standing-consent.js";
 import type { PermissionAskHostContext } from "./permission-ask-types.js";
+import type { OpenedSandbox } from "./permission-user-ask.js";
 
 /** The command of a shell call that stays in the sandbox; undefined for any other call. */
 export function sandboxedCommandOf(toolCall: ProviderToolCall): string | undefined {
@@ -39,28 +42,69 @@ export function commandIsAllowlisted(
   return allowlistCovers({ ...host, workspaceRoot }, command, start);
 }
 
+/** What a yes to a call opens in the sandbox's network. */
+export interface NetworkOffer {
+  hosts: string[];
+  /** Nothing else asks about the call: it is put to the user because it downloads packages. */
+  asksForPackages: boolean;
+}
+
 /**
- * The hosts the question about this call offers to open. Empty for a call no
- * mode or rule asks about: it runs in the closed sandbox, and only a denial
- * there raises a question.
+ * What the question about this call offers to open. A host only where a mode or
+ * rule asks anyway: otherwise the command runs in the closed sandbox, and a
+ * denial there raises the question. Package downloads raise it by themselves,
+ * so an install does not fail first; a command the user allowed for good (a
+ * rule, the project's list) opens them without a question.
  */
-export function hostsOfferedWith(
+export function networkOfferedWith(
   toolCall: ProviderToolCall,
   evaluation: PolicyEvaluation,
   grants: SessionShellGrants,
   host: PermissionAskHostContext | undefined,
   workspaceRoot: string | undefined
-): string[] {
+): NetworkOffer {
+  const nothing: NetworkOffer = { hosts: [], asksForPackages: false };
+  if (host?.osSandboxActive !== true || getShellSandboxRuntimeConfig().fullNetwork) return nothing;
+  const open = grants.granted().hosts;
+  const mayDownload = open.includes(PACKAGE_DOWNLOADS);
+  if (toolCallDownloadsPackages(toolCall.function.name, toolCall.function.arguments)) {
+    return mayDownload ? nothing : { hosts: [PACKAGE_DOWNLOADS], asksForPackages: true };
+  }
   const command = sandboxedCommandOf(toolCall);
-  if (!command || host?.osSandboxActive !== true || evaluation.decision !== "ask") return [];
-  if (getShellSandboxRuntimeConfig().fullNetwork) return [];
+  if (!command) return nothing;
+  const byRule = evaluation.fromSettingsRule === true;
+  const allowed =
+    evaluation.decision !== "ask" ||
+    (!byRule && commandIsAllowlisted(toolCall, host, workspaceRoot ?? ""));
   const asked =
-    evaluation.fromSettingsRule === true ||
-    (approvalModeHoldsShellAsk({
-      ...host,
-      toolName: toolCall.function.name,
-      toolArgumentsJson: toolCall.function.arguments
-    }) &&
-      !commandIsAllowlisted(toolCall, host, workspaceRoot ?? ""));
-  return asked ? offerableHosts(command, grants.granted().hosts) : [];
+    !allowed &&
+    (byRule ||
+      approvalModeHoldsShellAsk({
+        ...host,
+        toolName: toolCall.function.name,
+        toolArgumentsJson: toolCall.function.arguments
+      }));
+  const downloads = !mayDownload && downloadsPackages(command);
+  return {
+    hosts: [
+      ...(asked ? offerableHosts(command, open) : []),
+      ...(downloads ? [PACKAGE_DOWNLOADS] : [])
+    ],
+    asksForPackages: downloads && !allowed && !asked
+  };
+}
+
+/** The approved run's sandbox with the offered hosts open, where an earlier yes answered instead of a question. */
+export function withOfferedHosts(
+  opened: OpenedSandbox | undefined,
+  hosts: readonly string[],
+  grants: SessionShellGrants
+): OpenedSandbox | undefined {
+  const granted = opened?.once?.store.granted().hosts ?? grants.granted().hosts;
+  if (hosts.every((host) => granted.includes(host))) return opened;
+  grants.noteOffered(hosts);
+  const store = grants.forOneRun({ credentialFiles: [], hosts: [...hosts] });
+  const reads = opened?.once?.store.openedReads;
+  const label = [...(opened?.once ? [opened.once.label] : []), ...hosts.map(hostLabel)].join(", ");
+  return { once: { store: reads ? { ...store, openedReads: reads } : store, label } };
 }

@@ -1,4 +1,5 @@
 import type { PermissionDecisionSink } from "./permission-user-ask.js";
+import { withOfferedHosts } from "./permission-network-offer.js";
 import {
   createSessionShellGrants,
   type SessionShellGrants
@@ -177,6 +178,7 @@ async function runGatedCall(
   }
 
   // Proceed to execution.
+  opened = withOfferedHosts(opened, a.offeredHosts, sessionGrants);
   const run = admittedRunner(engine, toolCall, a.risk, workspaceRoot, evaluation, next);
   const sent = opened ? withoutEscalate(madeCall) : a.downgraded;
   const judged = sent ?? madeCall;

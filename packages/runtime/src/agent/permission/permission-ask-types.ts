@@ -177,6 +177,8 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
   offeredHosts?: readonly string[];
   /** The command names folders of the user the sandbox closes: only what answers an outside read answers it. */
   opensFolders?: boolean;
+  /** Only the package downloads of the call ask: no standing consent for commands answers it. */
+  asksForPackages?: boolean;
   /** The sandbox is open to a credential file here: secret-class findings stay flagged. */
   credentialWidened?: boolean;
   /** Whether the stdin target runs outside the OS sandbox; defaults to the task registry. */

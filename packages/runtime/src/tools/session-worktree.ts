@@ -207,7 +207,7 @@ export function describeHarnessSandboxLine(): string {
   }
   const network = config.fullNetwork
     ? "full network allowed"
-    : "network limited to package registries";
+    : "network limited to package registries, after the user allowed downloads";
   const files =
     config.filesystem === "read-only"
       ? "workspace read-only"

@@ -16,6 +16,7 @@ import path from "node:path";
 import { grantableCredentialFile } from "../sandbox/credential-deny.js";
 import { isRegistrableHost } from "../utils/public-suffix.js";
 import { WIDENING_MAX_ENTRIES } from "./session-shell-rules.js";
+import { PACKAGE_DOWNLOADS } from "../sandbox/network-policy.js";
 import type { SandboxWidening } from "../sandbox/types.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { canonicalizePath } from "../utils/canonical-path.js";
@@ -65,8 +66,8 @@ function isExistingFile(file: string): boolean {
 /**
  * Only what may still open: a credential file that is still the file the user
  * allowed (its canonical path unchanged, so a link pointed elsewhere since
- * drops it) inside the project, and a public host name (no address, no name of
- * the local network, no shared suffix).
+ * drops it) inside the project, the package downloads, and a public host name
+ * (no address, no name of the local network, no shared suffix).
  */
 function validFor(projectRoot: string, widening: SandboxWidening): SandboxWidening {
   const files = widening.credentialFiles.filter(
@@ -74,7 +75,9 @@ function validFor(projectRoot: string, widening: SandboxWidening): SandboxWideni
   );
   const hosts = widening.hosts
     .map((host) => host.toLowerCase())
-    .filter((host) => HOST_NAME.test(host) && isRegistrableHost(host));
+    .filter(
+      (host) => host === PACKAGE_DOWNLOADS || (HOST_NAME.test(host) && isRegistrableHost(host))
+    );
   return {
     credentialFiles: [...new Set(files)].slice(0, WIDENING_MAX_ENTRIES),
     hosts: [...new Set(hosts)].slice(0, WIDENING_MAX_ENTRIES)

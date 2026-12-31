@@ -12,6 +12,7 @@ import { type SessionShellRule, wideningRule, sessionShellRule } from "./session
 import { suggestShellEscalationGrants } from "../tools/shell/shell-allow-prefix-policy.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
+import { PACKAGE_DOWNLOADS } from "../sandbox/network-policy.js";
 import { shellSandboxSettingsAreClosed } from "../sandbox/sandbox-platform.js";
 import type { SessionShellGrants } from "./session-shell-grants.js";
 
@@ -124,9 +125,14 @@ export function downgradedEscalation(
     : undefined;
 }
 
+/** The registries send nothing the user did not ask for: a chat that may download is closed otherwise. */
+function onlyDownloadsOpened({ credentialFiles, hosts }: SandboxWidening): boolean {
+  return credentialFiles.length === 0 && hosts.every((host) => host === PACKAGE_DOWNLOADS);
+}
+
 /**
  * The chat's shell runs in the closed OS sandbox: active, its settings closed,
- * the user opened it to nothing, and it may write no folder beyond the workspace.
+ * the user opened it to nothing but package downloads, and it may write no folder beyond the workspace.
  */
 export function chatShellSandboxClosed(
   grants: SessionShellGrants,
@@ -137,7 +143,7 @@ export function chatShellSandboxClosed(
   return (
     host?.osSandboxActive === true &&
     shellSandboxSettingsAreClosed() &&
-    !grants.widened() &&
+    onlyDownloadsOpened(grants.granted()) &&
     (host.shellReach?.writeRoots?.length ?? 0) === 0
   );
 }

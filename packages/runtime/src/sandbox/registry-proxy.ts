@@ -1,7 +1,7 @@
 /**
  * The sandboxed shell's only way out: a local HTTP(S)
- * proxy that tunnels to the package registry hosts and refuses everything
- * else. Seatbelt cannot filter by hostname, but it can allow exactly one
+ * proxy that tunnels to the package registry hosts, once the user allowed
+ * package downloads (`PACKAGE_DOWNLOADS`), and refuses everything else. Seatbelt cannot filter by hostname, but it can allow exactly one
  * localhost port — so the profile admits this proxy and nothing more, and the
  * spawn env points every proxy-aware client (npm, pip, cargo, go, git over
  * HTTPS, curl, Node with `NODE_USE_ENV_PROXY`) at it. Any other host is a
@@ -21,7 +21,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 
-import { PACKAGE_REGISTRY_HOSTS } from "./network-policy.js";
+import { PACKAGE_DOWNLOADS, PACKAGE_REGISTRY_HOSTS } from "./network-policy.js";
 import { classifyHostname } from "../utils/host-address-class.js";
 import { createDialGuard, type McpTrust } from "../utils/url-guard.js";
 import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
@@ -107,7 +107,21 @@ export function isRegistryRequestAllowed(method: string, host: string, pathname:
   return verb === "POST" && pathname.endsWith("/git-upload-pack");
 }
 
-function refusal(host: string): string {
+/** Whether the client may download from the listed registry `host`: its token needs the user's yes. */
+function isOpenRegistry(host: string, token: string | undefined): boolean {
+  return isRegistryHostAllowed(host) && isGrantedHost(PACKAGE_DOWNLOADS, token);
+}
+
+/** Remembers what a yes would have to open: the downloads for a closed registry, else the host. */
+function noteRefusedHost(token: string | undefined, host: string): void {
+  const closedRegistry = isRegistryHostAllowed(host) && !isOpenRegistry(host, token);
+  noteRefusal(token, closedRegistry ? PACKAGE_DOWNLOADS : host);
+}
+
+function refusal(host: string, token: string | undefined): string {
+  if (isRegistryHostAllowed(host) && !isOpenRegistry(host, token)) {
+    return `Downloading packages from ${host} needs the user's permission in this project. Run the command with escalate=true: the user is asked, and the sandbox stays on.`;
+  }
   return `${host} is outside the sandbox's registry allowlist (package registries only). Run the command with escalate=true for full network.`;
 }
 
@@ -136,11 +150,11 @@ function forwardRequest(req: http.IncomingMessage, res: http.ServerResponse): vo
   if (
     target.protocol !== "http:" ||
     !ALLOWED_PORTS.has(port) ||
-    !(granted || isRegistryHostAllowed(target.hostname)) ||
+    !(granted || isOpenRegistry(target.hostname, token)) ||
     !isReachableUpstreamHost(target.hostname, granted)
   ) {
-    noteRefusal(token, target.hostname);
-    res.writeHead(403, { "content-type": "text/plain" }).end(refusal(target.hostname));
+    noteRefusedHost(token, target.hostname);
+    res.writeHead(403, { "content-type": "text/plain" }).end(refusal(target.hostname, token));
     return;
   }
   const method = req.method ?? "GET";
@@ -184,11 +198,11 @@ function openTunnel(req: http.IncomingMessage, client: net.Socket, head: Buffer)
   const granted = isGrantedHost(host, token);
   if (
     !ALLOWED_PORTS.has(port) ||
-    !(granted || isRegistryHostAllowed(host)) ||
+    !(granted || isOpenRegistry(host, token)) ||
     !isReachableUpstreamHost(host, granted)
   ) {
-    noteRefusal(token, host);
-    client.end(`HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain\r\n\r\n${refusal(host)}`);
+    noteRefusedHost(token, host);
+    client.end(`HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain\r\n\r\n${refusal(host, token)}`);
     return;
   }
   const upstream = net.connect(

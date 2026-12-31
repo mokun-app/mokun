@@ -108,6 +108,7 @@ export function spawnKernelProcess(
     directArgv: [config.pythonBin, "-I", "-B", harnessFile],
     extraWritablePaths: [kernelRoot ?? outDir, ...(config.cacheDir ? [config.cacheDir] : [])],
     readRoots: [...config.readRoots, ...interpreterReadRoot(config.pythonBin)],
+    withoutDownloads: true,
     config: { fullNetwork: false, localServers: false, filesystem: "read-only" }
   });
   const binary = plan.argv[0];

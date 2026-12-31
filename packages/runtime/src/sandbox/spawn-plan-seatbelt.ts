@@ -79,7 +79,7 @@ function planSeatbeltSpawn(
     ...input.env,
     ...(proxyPort === undefined
       ? {}
-      : registryProxyEnv(proxyPort, proxyIdentityOf(input.widening).proxyToken)),
+      : registryProxyEnv(proxyPort, proxyIdentityOf(input).proxyToken)),
     ...(socketDir ? { TMPDIR: systemSpelledTempPath(socketDir) } : {}),
     ...credentialStoreStandInEnv(
       input.env,

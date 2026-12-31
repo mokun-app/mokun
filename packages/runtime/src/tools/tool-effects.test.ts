@@ -11,6 +11,7 @@ import {
   SHELL_WRITE_TOOLS,
   TOOL_EFFECTS,
   toolCallIsReadOnly,
+  toolCallDownloadsPackages,
   toolCallMutatesOutsideCheckpoint,
   toolClosesTurn,
   toolCallWritesFiles,
@@ -534,6 +535,15 @@ describe("tool-effects per-call variants", () => {
     expect(toolCallIsReadOnly("workspace_bootstrap_stack", { action: "list" })).toBe(true);
     expect(toolCallIsReadOnly("workspace_bootstrap_stack", { action: "status" })).toBe(true);
     expect(toolCallIsReadOnly("workspace_bootstrap_stack", { action: "bootstrap" })).toBe(false);
+  });
+
+  it("workspace_bootstrap_stack: only setting a stack up downloads packages", () => {
+    const downloads = (args: Record<string, unknown>) =>
+      toolCallDownloadsPackages("workspace_bootstrap_stack", args);
+    expect(downloads({ stack: "vite-react" })).toBe(true);
+    expect(downloads({ action: "bootstrap" })).toBe(false);
+    expect(downloads({ action: "list" })).toBe(false);
+    expect(downloads({ action: "status", stack: "vite-react" })).toBe(false);
   });
 
   it("every resolved variant keeps the registry invariants", () => {

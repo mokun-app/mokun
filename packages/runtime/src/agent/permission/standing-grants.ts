@@ -22,6 +22,7 @@ import {
   loadProjectSandboxGrants,
   removeProjectSandboxGrants
 } from "../../permissions/project-sandbox-grants.js";
+import { hostLabel } from "../../sandbox/network-policy.js";
 import type { SandboxWidening } from "../../sandbox/types.js";
 import { loadMcpAllowedTools, saveMcpAllowedTools } from "../../tools/mcp-allowlist-policy.js";
 import { reviewAllowedCommands } from "../../tools/shell/shell-allowlist-review.js";
@@ -76,7 +77,11 @@ function sandboxGrants(configDir: string, project: string): StandingGrant[] {
   const { hosts, credentialFiles } = loadProjectSandboxGrants(configDir, project);
   const root = canonicalizePath(project);
   return [
-    ...hosts.map((host): StandingGrant => ({ kind: "host", value: host })),
+    ...hosts.map((host): StandingGrant => ({
+      kind: "host",
+      value: host,
+      ...(hostLabel(host) === host ? {} : { label: hostLabel(host) })
+    })),
     ...credentialFiles.map((file): StandingGrant => ({
       kind: "credential",
       value: file,

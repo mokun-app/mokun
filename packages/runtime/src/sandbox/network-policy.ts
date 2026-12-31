@@ -84,6 +84,20 @@ export const PACKAGE_REGISTRY_HOSTS = [
 ] as const;
 
 /**
+ * The entry that stands for all of `PACKAGE_REGISTRY_HOSTS` among the hosts a
+ * user allowed: one yes covers a project's installs, whichever registry they
+ * reach. `.invalid` never resolves, so no real host shares the name.
+ */
+export const PACKAGE_DOWNLOADS = "package-registries.invalid";
+
+/** How a question and the list of grants name that entry; proper names, so no translation. */
+export const PACKAGE_DOWNLOADS_LABEL = "npm, PyPI, crates.io, GitHub, …";
+
+/** A host entry as a person reads it. */
+export const hostLabel = (host: string): string =>
+  host === PACKAGE_DOWNLOADS ? PACKAGE_DOWNLOADS_LABEL : host;
+
+/**
  * Loopback services that reach the outside from the user's machine without
  * asking: SOCKS and Tor proxies. A sandboxed command never reaches them even
  * while loopback outbound is open for its own servers. Local databases and

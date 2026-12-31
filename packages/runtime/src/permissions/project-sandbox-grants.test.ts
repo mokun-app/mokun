@@ -4,7 +4,12 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { loadProjectSandboxGrants, saveProjectSandboxGrants } from "./project-sandbox-grants.js";
+import { PACKAGE_DOWNLOADS } from "../sandbox/network-policy.js";
+import {
+  loadProjectSandboxGrants,
+  removeProjectSandboxGrants,
+  saveProjectSandboxGrants
+} from "./project-sandbox-grants.js";
 import { createSessionShellGrants } from "./session-shell-grants.js";
 import { wideningRule } from "./session-shell-rules.js";
 
@@ -17,6 +22,15 @@ function project() {
 }
 
 describe("project sandbox grants", () => {
+  it("keeps the package downloads and takes them back", () => {
+    const { configDir, root } = project();
+    const downloads = { credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] };
+    saveProjectSandboxGrants(configDir, root, downloads);
+    expect(loadProjectSandboxGrants(configDir, root)).toEqual(downloads);
+    removeProjectSandboxGrants(configDir, root, downloads);
+    expect(loadProjectSandboxGrants(configDir, root).hosts).toEqual([]);
+  });
+
   it("keeps a widening for its project only, merged with what it held", () => {
     const { configDir, root, env } = project();
     const other = realpathSync(makeTempDirSync("mokun-sandbox-grants-other-"));

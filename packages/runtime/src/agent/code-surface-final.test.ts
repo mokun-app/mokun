@@ -107,10 +107,10 @@ describe("final offered code surface", () => {
     const fingerprint = fingerprintWireToolSpecs(fragile);
     expect(fingerprint.count).toBe(expectedCodePool.length);
     expect(fingerprint.count).toBe(36);
-    expect(fingerprint.bytes).toBe(50816);
-    expect(fingerprint.estimatedTokens).toBe(12704);
+    expect(fingerprint.bytes).toBe(50847);
+    expect(fingerprint.estimatedTokens).toBe(12712);
     expect(fingerprint.hash).toBe(
-      "1b99fe0a91f0f608388e7e88ba186f74fe45a0ef137951426fa7c1eeca314814"
+      "0f71186b117889e740919ef9d9015283469d664d4697a4713b0ccf45f983c648"
     );
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(fingerprint.names).not.toContain(name);

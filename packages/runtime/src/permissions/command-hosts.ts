@@ -8,6 +8,7 @@
 import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
 import {
   expandShellCommandSegments,
+  isPackageManagerInstallSegment,
   segmentCommandWord
 } from "../sandbox/shell/shell-command-segments.js";
 import { shellWords } from "../sandbox/shell/shell-words.js";
@@ -23,6 +24,35 @@ function opensThroughProxy(host: string): boolean {
   return (
     !isLoopbackHostname(host) && !isRegistryHostAllowed(host) && isReachableUpstreamHost(host, true)
   );
+}
+
+/** Package managers that run the project's own scripts, and the operations that do. */
+const SCRIPT_RUNNERS = new Set(["npm", "pnpm", "yarn", "bun"]);
+const RUNS_SCRIPT = new Set(["run", "run-script", "test", "t", "start", "exec", "x"]);
+const FETCH_CLIENTS = new Set(["curl", "wget"]);
+
+/** `npm run ci` runs a script by that name; it installs nothing by itself. */
+function runsProjectScript(program: string, words: readonly string[]): boolean {
+  const operation = words.find((word) => !word.startsWith("-"));
+  return SCRIPT_RUNNERS.has(program) && operation !== undefined && RUNS_SCRIPT.has(operation);
+}
+
+/**
+ * Whether the line says that it downloads packages or code from the registries:
+ * an install, a clone, a fetched URL. Any other download shows when the
+ * sandbox refuses it.
+ */
+export function downloadsPackages(command: string): boolean {
+  return expandShellCommandSegments(command).some((segment) => {
+    const program = segmentCommandWord(segment);
+    const words = shellWords(segment).map((word) => word.text);
+    const args = words.slice(words.findIndex((word) => word.endsWith(program)) + 1);
+    if (isPackageManagerInstallSegment(segment)) return !runsProjectScript(program, args);
+    if (!FETCH_CLIENTS.has(program) && !(program === "git" && args.includes("clone"))) return false;
+    return args.some(
+      (word) => /^https?:\/\//i.test(word) && isRegistryHostAllowed(hostOf(word) ?? "")
+    );
+  });
 }
 
 /** The hosts `command` names that a grant could open and `allowed` does not hold yet. */

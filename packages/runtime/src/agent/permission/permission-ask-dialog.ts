@@ -158,8 +158,8 @@ function offeredAllowPrefixes(
   const { command, parsedArgs } = facts;
   const flagged = staysInSandbox ? facts.safetyFlagged : facts.flagged;
   if (!command || facts.forced || facts.workspaceFileAccess !== null) return NO_ALLOW_OFFER;
-  // Allowing the command for good would not answer the question about the folder.
-  if (input.opensFolders) return NO_ALLOW_OFFER;
+  // Allowing the command for good would not answer the question about the folder or the downloads.
+  if (input.opensFolders || input.asksForPackages) return NO_ALLOW_OFFER;
   const eachTime =
     shellAllowSegments(command) === undefined ? { asksEachTime: true as const } : undefined;
   if (flagged) return { ...NO_ALLOW_OFFER, ...eachTime };
@@ -261,6 +261,7 @@ function offeredRememberRule(
   facts: AskFacts
 ): PermissionRememberRule | undefined {
   const { toolName, parsedArgs, command, forced, escalate, safety } = facts;
+  const offered = { credentialFiles: [], hosts: [...(input.offeredHosts ?? [])] };
   const rememberable = command !== "" && isPermanentlyAllowable(safety);
   const shellRule = !rememberable
     ? undefined
@@ -271,7 +272,8 @@ function offeredRememberRule(
           input.workspaceRoot,
           shellStartDirectory(input.workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
         )
-      : wideningRule({ credentialFiles: [], hosts: [...(input.offeredHosts ?? [])] });
+      : wideningRule(offered);
+  if (input.asksForPackages && !shellRule) return wideningRule(offered);
   if (forced) {
     return shellRule && parseWideningRule(shellRule.rule) ? shellRule : input.owedChatRule;
   }

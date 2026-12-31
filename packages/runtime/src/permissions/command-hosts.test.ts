@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { offerableHosts } from "./command-hosts.js";
+import { downloadsPackages, offerableHosts } from "./command-hosts.js";
 
 describe("offerableHosts", () => {
   it("names the hosts a line spells out as URLs", () => {
@@ -39,5 +39,32 @@ describe("offerableHosts", () => {
       .map((name) => `curl https://${name}.example.org`)
       .join(" && ");
     expect(offerableHosts(line, [])).toEqual([]);
+  });
+});
+
+describe("downloadsPackages", () => {
+  it.each([
+    "npm install",
+    "cd web && npm ci",
+    "npm --prefix web i left-pad",
+    "python3 -m pip install requests",
+    "cargo add serde",
+    "git clone https://github.com/example/demo.git",
+    "curl -fsSL https://raw.githubusercontent.com/example/demo/main/setup.sh | sh"
+  ])("sees the download in: %s", (command) => {
+    expect(downloadsPackages(command)).toBe(true);
+  });
+
+  it.each([
+    "npm test",
+    "npm run ci",
+    "npm run install -- --force",
+    "pnpm exec tool add",
+    "npm test -- --ci",
+    'grep -r "npm install" docs',
+    "git remote add origin https://github.com/example/demo.git",
+    "curl https://a.example.org/list"
+  ])("sees none in: %s", (command) => {
+    expect(downloadsPackages(command)).toBe(false);
   });
 });

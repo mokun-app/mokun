@@ -202,7 +202,9 @@ describe("bwrap argv with the registry socket", () => {
     expect(plan.argv).toContain(socket);
     const inner = plan.argv.slice(plan.argv.indexOf("--") + 1);
     expect(inner.slice(0, 2)).toEqual([process.execPath, "-e"]);
-    expect(plan.env.HTTPS_PROXY).toBe(`http://127.0.0.1:${LINUX_SANDBOX_PROXY_PORT}`);
+    expect(plan.env.HTTPS_PROXY).toMatch(
+      new RegExp(`^http://mokun:[0-9a-f]+@127\\.0\\.0\\.1:${LINUX_SANDBOX_PROXY_PORT}$`)
+    );
     expect(plan.env.PATH).toBe("/usr/bin");
   });
 });

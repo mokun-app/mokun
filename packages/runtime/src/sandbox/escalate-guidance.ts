@@ -3,6 +3,7 @@
  * withholds, what works inside it, and when to escalate.
  */
 import type { OsSandboxHelper } from "./os-sandbox-readiness.js";
+import { PACKAGE_DOWNLOADS } from "./network-policy.js";
 import { windowsLoopbackClosed } from "./windows-sandbox-session.js";
 import { splitShellCommandSegments, segmentCommandWord } from "./shell/shell-command-segments.js";
 import type { SandboxWidening, ReadOnlyDocument } from "./types.js";
@@ -29,7 +30,7 @@ const NEUTRAL_FACTS = [
   "writes stay in the workspace, temp folders and toolchain caches",
   "the user's folders outside the project are closed until the user opens one",
   "credential folders such as ~/.ssh are hidden",
-  "outbound network reaches at most the package registries unless Settings allows full network"
+  "outbound network reaches at most the package registries, once the user allowed downloads in this project, unless Settings allows full network"
 ];
 
 const ADAPTER_FACTS: Record<OsSandboxHelper, string[]> = {
@@ -112,8 +113,10 @@ function childLaunchNote(helper: OsSandboxHelper | undefined, output: string | u
 
 function hostNote(facts: SandboxWidening | undefined): string {
   if (!facts || facts.hosts.length === 0) return "";
-  const hosts = facts.hosts.map((host) => `\`${host}\``).join(", ");
-  return `The sandbox's proxy refused ${hosts}. Retry with escalate=true when the command needs ${facts.hosts.length === 1 ? "it" : "them"}: the user is asked and can allow ${facts.hosts.length === 1 ? "that host" : "those hosts"} for this project while the sandbox stays on. `;
+  const hosts = facts.hosts
+    .map((host) => (host === PACKAGE_DOWNLOADS ? "the package registries" : `\`${host}\``))
+    .join(", ");
+  return `The sandbox's proxy refused ${hosts}. Retry with escalate=true when the command needs ${facts.hosts.length === 1 ? "it" : "them"}: the user is asked and can allow ${facts.hosts.length === 1 ? "it" : "them"} for this project while the sandbox stays on. `;
 }
 
 function userFolderNote(target: string | undefined): string {

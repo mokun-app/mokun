@@ -4,8 +4,10 @@
  * offline-registry note.
  */
 
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 
+import { PACKAGE_DOWNLOADS } from "./network-policy.js";
 import { OFFLINE_NOTE_PREFIX } from "./linux-registry-bridge.js";
 import { setProxyHostGrant } from "./registry-proxy-grants.js";
 import { commandNamesProjectConsentFiles, projectConsentPaths } from "./project-protected-paths.js";
@@ -52,13 +54,30 @@ export interface ResolveShellSpawnPlanInput {
   escalate?: boolean;
   /** The chat's sandbox widenings: what its user allowed beyond the profile, and the proxy identity. */
   widening?: SandboxWideningScope;
+  /** Code the agent wrote, run outside a chat's shell: it downloads nothing. */
+  withoutDownloads?: true;
 }
 
-/** The chat's proxy identity and its host grants, applied for this spawn's proxy URL. */
-export function proxyIdentityOf(widening: SandboxWideningScope | undefined): {
-  proxyToken?: string;
-} {
-  if (!widening) return {};
+/**
+ * The proxy identity of what Mokun itself starts (checks, language servers,
+ * hooks). An identity of its own, because a command can drop the credentials
+ * from its proxy URL: a client without one downloads nothing.
+ */
+let ownIdentity: string | undefined;
+
+/** The identity of this spawn at the proxy, with what it may reach: the chat's, or Mokun's own. */
+export function proxyIdentityOf({
+  widening,
+  withoutDownloads
+}: Pick<ResolveShellSpawnPlanInput, "widening" | "withoutDownloads">): { proxyToken?: string } {
+  if (!widening) {
+    if (withoutDownloads) return {};
+    if (!ownIdentity) {
+      ownIdentity = randomBytes(16).toString("hex");
+      setProxyHostGrant(ownIdentity, [PACKAGE_DOWNLOADS]);
+    }
+    return { proxyToken: ownIdentity };
+  }
   const proxyToken = widening.store.hostToken();
   setProxyHostGrant(proxyToken, widening.store.granted().hosts);
   return { proxyToken };

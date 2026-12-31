@@ -79,14 +79,16 @@ describe.skipIf(!onMac)("a spawn under the chat's sandbox widening (Seatbelt)", 
     expect(run.stderr).toContain(".env.local");
   });
 
-  it("identifies the chat at the proxy and keeps another chat's spawn anonymous", async () => {
+  it("identifies the chat at the proxy, and Mokun's own programs by another identity", async () => {
     await ensureRegistryProxy();
     const root = project();
     const chatA = createSessionShellGrants();
     tokens.push(chatA.hostToken());
     const withToken = plan(root, { store: chatA, roots: [root] });
     expect(withToken.env.HTTPS_PROXY).toContain(`mokun:${chatA.hostToken()}@127.0.0.1`);
-    expect(plan(root).env.HTTPS_PROXY).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    const own = plan(root).env.HTTPS_PROXY;
+    expect(own).toMatch(/^http:\/\/mokun:[0-9a-f]+@127\.0\.0\.1:\d+$/);
+    expect(own).not.toContain(chatA.hostToken());
   });
 
   it("leaves a full escalate outside the sandbox, whatever the chat widened", () => {

@@ -1,5 +1,6 @@
 import http from "node:http";
 import net from "node:net";
+import { PACKAGE_DOWNLOADS } from "./network-policy.js";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { buildSeatbeltProfile } from "./profile-generator.js";
@@ -152,12 +153,28 @@ describe("per-chat host grants", () => {
     expect(await connect(port, "other.invalid:443", "chat-a")).toContain("403");
   });
 
-  it("keeps the registries open for a chat without grants and ends the grant with the chat", async () => {
+  it("opens the registries only for a token the user allowed downloads, never for a client without one", async () => {
+    const port = await listen();
+    const refused = await connect(port, "registry.npmjs.org:443", "chat-a");
+    expect(refused).toContain("403");
+    expect(refused).toContain("needs the user's permission");
+    expect(await connect(port, "registry.npmjs.org:443")).toContain("403");
+    // Whatever the registry: the refusal names what one yes opens.
+    expect(takeProxyRefusals("chat-a")).toEqual([PACKAGE_DOWNLOADS]);
+  });
+
+  it("names a registry host itself when the downloads are open and the port is not", async () => {
+    const port = await listen();
+    setProxyHostGrant("chat-a", [PACKAGE_DOWNLOADS]);
+    expect(await connect(port, "github.com:22", "chat-a")).toContain("403");
+    expect(takeProxyRefusals("chat-a")).toEqual(["github.com"]);
+  });
+
+  it("ends the grant with the chat", async () => {
     const port = await listen();
     setProxyHostGrant("chat-a", ["granted.invalid"]);
     releaseProxyIdentity("chat-a");
     expect(await connect(port, "granted.invalid:443", "chat-a")).toContain("403");
-    expect(isRegistryHostAllowed("registry.npmjs.org")).toBe(true);
   });
 
   it("only grants literal host names", async () => {

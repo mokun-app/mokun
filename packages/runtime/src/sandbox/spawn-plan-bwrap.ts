@@ -47,7 +47,7 @@ function planBwrapSpawn(
     socketPath,
     bridge: socketPath ? resolveLinuxRegistryBridge() : null,
     innerArgv,
-    ...proxyIdentityOf(input.widening)
+    ...proxyIdentityOf(input)
   });
   const socketDir = ensureSandboxSocketDir(input.workspaceRoot);
   const scoped = {

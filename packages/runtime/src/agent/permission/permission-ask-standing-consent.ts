@@ -71,8 +71,8 @@ export function allowlistCovers(
   return isShellCommandAllowed(command, input.allowedCommands, input.workspaceRoot, reach);
 }
 
-/** The approval mode answers a file tool's read outside the project, so it answers a command's too. */
-function outsideReadAutoAllowed(input: PermissionAskPreflightInput): boolean {
+/** The approval mode answers a file tool's read outside the project, so it answers a command that opens the sandbox too. */
+function modeOpensSandbox(input: PermissionAskPreflightInput): boolean {
   return approvalModeAutoAllows(input.approvalMode ?? DEFAULT_APPROVAL_MODE, {
     executesShellCommand: false,
     isStdinDelivery: false,
@@ -100,7 +100,8 @@ export function standingConsentAllows(
   facts: StandingConsentFacts
 ): boolean {
   const { command, executesShellCommand, isStdinDelivery, flagged, escalate } = facts;
-  if (input.opensFolders && !outsideReadAutoAllowed(input)) return false;
+  const opensSandbox = input.opensFolders === true || input.asksForPackages === true;
+  if (opensSandbox && !modeOpensSandbox(input)) return false;
   const heldAsk = flagged || approvalModeHoldsShellAsk(input);
   if (input.osSandboxActive && executesShellCommand && !heldAsk) return true;
   if (input.shellAutoApprove && (executesShellCommand || isStdinDelivery) && !heldAsk) return true;

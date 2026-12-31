@@ -66,6 +66,8 @@ export interface ToolEffectSpec {
    * run so /rewind warns about a partial restore, and the call counts as work.
    */
   uncheckpointedMutation?: boolean;
+  /** Installs the project's packages itself, without a shell command that says so. */
+  downloadsPackages?: boolean;
   /**
    * Acts on something outside the workspace and the repository — a remote
    * web page the browser pane clicks or types into. Not "work" for the
@@ -213,6 +215,14 @@ export function toolCallMutatesOutsideCheckpoint(
 ): boolean {
   const effects = resolveToolCallEffects(toolName, args);
   return effects?.shellWrites === true || effects?.uncheckpointedMutation === true;
+}
+
+/** The call fetches packages from the public registries (`downloadsPackages`). */
+export function toolCallDownloadsPackages(
+  toolName: string,
+  args?: Record<string, unknown> | string
+): boolean {
+  return resolveToolCallEffects(toolName, args)?.downloadsPackages === true;
 }
 
 /** The tool is presentation only and needs no model continuation (`closesTurn`). */

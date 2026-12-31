@@ -339,9 +339,10 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffectSpec>> = {
     ...DELIVERABLE_WRITE_BASE,
     resolveCall: (args) => {
       const action = normalizeSelector(args.action) || "bootstrap";
-      return action === "bootstrap"
-        ? { ...DELIVERABLE_WRITE_BASE, uncheckpointedMutation: true }
-        : READ_ONLY;
+      if (action !== "bootstrap") return READ_ONLY;
+      // Without a stack id the call only answers with the catalog.
+      const downloadsPackages = normalizeSelector(args.stack) !== "";
+      return { ...DELIVERABLE_WRITE_BASE, uncheckpointedMutation: true, downloadsPackages };
     }
   },
 
