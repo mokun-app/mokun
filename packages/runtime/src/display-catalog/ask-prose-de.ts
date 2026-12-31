@@ -348,6 +348,8 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.always_on": "Immer auf {label}",
   "ask.card.always_widening": "Immer in diesem Projekt: {label}",
   "ask.card.always_widening_general": "Immer in allgemeinen Chats: {label}",
+  "ask.card.always_downloads": "Downloads hier immer erlauben",
+  "ask.card.always_downloads_general": "Downloads in allgemeinen Chats immer erlauben",
   "ask.card.always_prefix": "Befehle, die mit {first} beginnen",
   "ask.card.always_prefix_more": "Befehle, die mit {first} beginnen, und {count} weitere",
   "ask.card.always_program": "Alle Befehle mit {programs}",

@@ -339,6 +339,8 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.always_on": "{label} で常に許可",
   "ask.card.always_widening": "このプロジェクトで常に許可：{label}",
   "ask.card.always_widening_general": "一般チャットで常に許可：{label}",
+  "ask.card.always_downloads": "ここでのダウンロードを常に許可",
+  "ask.card.always_downloads_general": "一般チャットでのダウンロードを常に許可",
   "ask.card.always_prefix": "{first} で始まるコマンド",
   "ask.card.always_prefix_more": "{first} で始まるコマンドとその他 {count} 件",
   "ask.card.always_program": "{programs} を使うすべてのコマンド",

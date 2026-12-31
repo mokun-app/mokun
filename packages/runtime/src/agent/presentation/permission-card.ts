@@ -26,6 +26,7 @@ import type {
   PermissionPresentation
 } from "../../contracts/permission-presentation.js";
 import { parseWideningRule } from "../../permissions/session-shell-rules.js";
+import { PACKAGE_DOWNLOADS_LABEL } from "../../sandbox/network-policy.js";
 
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
 
@@ -124,10 +125,15 @@ function ruleOption(ask: PendingAsk, rule: { rule: string; label: string }) {
   }
   if (parseWideningRule(rule.rule)) {
     const general = ask.generalChats === true;
+    // A list of registries is cut on the button; the subtitle names them.
+    const named =
+      label === PACKAGE_DOWNLOADS_LABEL
+        ? phrase(general ? "ask.card.always_downloads_general" : "ask.card.always_downloads")
+        : phrase(general ? "ask.card.always_widening_general" : "ask.card.always_widening", {
+            label
+          });
     return {
-      label: phrase(general ? "ask.card.always_widening_general" : "ask.card.always_widening", {
-        label
-      }),
+      label: named,
       help: phrase("ask.card.help_widening", { label })
     };
   }
