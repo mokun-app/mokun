@@ -630,6 +630,21 @@ describe("Composer", () => {
     await waitFor(() => expect(onSend).toHaveBeenCalledWith("Second question"));
   });
 
+  it("stops the run on Esc, but leaves Esc to an edit", () => {
+    const onCancel = vi.fn(async () => {});
+    const endEdit = vi.fn();
+    const editing = { messageId: "u2", onCancel: endEdit };
+    const view = render(<Composer {...props({ generating: true, onCancel, editing })} />);
+    const esc = () => fireEvent.keyDown(screen.getByLabelText("Message"), { key: "Escape" });
+    esc();
+    expect(endEdit).toHaveBeenCalledOnce();
+    expect(onCancel).not.toHaveBeenCalled();
+    view.rerender(<Composer {...props({ generating: true, onCancel })} />);
+    esc();
+    esc();
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
   it("returns Stop to ready and tells why when the cancel is refused", async () => {
     const onCancel = vi.fn(async () => {
       throw new Error("nothing to stop");

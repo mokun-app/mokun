@@ -52,6 +52,8 @@ export interface AttachmentDraft {
   errorCode?: string;
   /** Local object URL for an in-memory image source; revoked with the draft. */
   previewUrl?: string;
+  /** The in-memory text this draft was made from; the chip opens it. */
+  text?: Blob;
   /** The local source is retained, so an errored upload can be retried. */
   retryable?: boolean;
   /** What a provisional reference stands for (the pick it shows); the owner replaces or ends it by this key. */
@@ -89,12 +91,15 @@ function mapDraft(
 
 export function attachDraftAdded(
   state: AttachmentState,
-  draft: { label: string; clientId?: string; previewUrl?: string; retryable?: boolean }
+  draft: Pick<AttachmentDraft, "label" | "previewUrl" | "text" | "retryable"> & {
+    clientId?: string;
+  }
 ): { state: AttachmentState; clientId: string } {
   const clientId = draft.clientId ?? nextDraftId();
   if (draft.label.length === 0) return { state, clientId };
   const added: AttachmentDraft = { clientId, label: draft.label, status: "uploading" };
   if (draft.previewUrl) added.previewUrl = draft.previewUrl;
+  if (draft.text) added.text = draft.text;
   if (draft.retryable === true) added.retryable = true;
   return { state: { drafts: [...state.drafts, added] }, clientId };
 }

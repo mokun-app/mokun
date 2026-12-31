@@ -207,6 +207,17 @@ describe("inspector-shell-tasks", () => {
     expect(onlyInspector.tasks?.map((task) => task.taskId)).toEqual([terminal.taskId!]);
   });
 
+  it("leaves out a command the model waits for", () => {
+    workspaceRoot = makeTempDirSync("mokun-inspector-shell-");
+    const manager = getShellManager(workspaceRoot);
+    const { id } = manager.start("sleep 30", 60_000, { origin: "exec", pty: false });
+    expect(listInspectorShellTasks([workspaceRoot]).tasks).toEqual([]);
+    manager.markBackgrounded(id);
+    expect(listInspectorShellTasks([workspaceRoot]).tasks?.map((task) => task.taskId)).toEqual([
+      id
+    ]);
+  });
+
   it("lists and finds tasks across every root a session runs shells in", () => {
     workspaceRoot = makeTempDirSync("mokun-inspector-shell-");
     const sessionRoot = makeTempDirSync("mokun-inspector-session-");

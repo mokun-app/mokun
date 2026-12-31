@@ -196,6 +196,7 @@ export class AttachmentController {
           label,
           clientId,
           retryable: true,
+          ...(file.type.startsWith("text/") ? { text: file } : {}),
           ...(previewUrl ? { previewUrl } : {})
         }).state
       );

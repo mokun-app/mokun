@@ -11,7 +11,7 @@
 import type { JSX } from "react";
 import type { ComposerSurfaceControls } from "../../domain/composer-affordances.js";
 import { ComposerAddMenu } from "./ComposerAddMenu.js";
-import { ComposerApprovalModePicker } from "./ComposerApprovalMode.js";
+import { ComposerApprovalModePicker, offeredApproval } from "./ComposerApprovalMode.js";
 import { ComposerBarButton } from "./ComposerBarButton.js";
 import { ComposerContextButton } from "./ComposerContextButton.js";
 import { ComposerDictationButton } from "./ComposerDictationButton.js";
@@ -62,13 +62,7 @@ export function ComposerBar({
 }: ComposerBarProps): JSX.Element {
   const { mode } = props;
   const variants = props.thinkingVariants ?? [];
-  // Where a chat may hold a working folder, the mode exists only once one is attached:
-  // without one the chat writes only its own deliverables.
-  const actsOnFiles = !controls.workingFolder || Boolean(props.workingFolder);
-  const approval =
-    profile.approvalMode && actsOnFiles && props.onSetApprovalMode && props.approvalMode
-      ? { value: props.approvalMode, set: props.onSetApprovalMode }
-      : null;
+  const approval = offeredApproval(props, profile, controls);
   // The palette's `/compact` control: the runtime queues it until a running turn ends.
   const compact = () => {
     const commandHint = props.commands?.find((command) => command.id === "compact");

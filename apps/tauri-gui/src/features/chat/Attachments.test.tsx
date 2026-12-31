@@ -55,6 +55,21 @@ describe("Attachments", () => {
     expect(onRemove).toHaveBeenCalledWith("d1");
   });
 
+  it("opens the text a draft was made from", async () => {
+    const text = new File(["12 passed"], "Terminal, 1 line", { type: "text/plain" });
+    text.text = async () => "12 passed";
+    render(
+      <Attachments
+        mode="light"
+        drafts={[{ clientId: "t1", label: text.name, status: "ready", text }]}
+        onRetry={() => {}}
+        onRemove={() => {}}
+      />
+    );
+    fireEvent.click(screen.getByLabelText("Preview Terminal, 1 line"));
+    expect((await screen.findByRole("dialog")).textContent).toContain("12 passed");
+  });
+
   it("picks glyphs from the runtime classification", () => {
     const base = { clientId: "c", label: "x", status: "ready" as const };
     expect(

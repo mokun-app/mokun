@@ -6,18 +6,26 @@ export interface BackgroundTaskApi {
   /** Null when the call failed — the owner keeps its last list. */
   list(): Promise<BackgroundTaskItem[] | null>;
   kill(taskId: string): Promise<void>;
+  /** Everything the task printed that is still held; null when it is gone. */
+  read(taskId: string): Promise<string | null>;
 }
 
 export interface BackgroundTasks {
   tasks: BackgroundTaskItem[];
   error: string | null;
   kill(task: BackgroundTaskItem): Promise<void>;
+  read(taskId: string): Promise<string | null>;
 }
 
-export const NO_TASKS: BackgroundTasks = { tasks: [], error: null, kill: async () => {} };
+export const NO_TASKS: BackgroundTasks = {
+  tasks: [],
+  error: null,
+  kill: async () => {},
+  read: async () => null
+};
 
 /** The inspector's refresh cadence, as on the Mac. @provenance contract */
-const POLL_MS = 4_000;
+export const POLL_MS = 4_000;
 
 /** Shell tasks still running — the Background slot's count badge. */
 export function runningTaskCount(tasks: readonly BackgroundTaskItem[]): number {
@@ -111,5 +119,10 @@ export function useBackgroundTasks(
     [taskApi, refresh]
   );
 
-  return { tasks, error, kill };
+  const read = useCallback(
+    async (taskId: string) => (taskApi ? taskApi.read(taskId).catch(() => null) : null),
+    [taskApi]
+  );
+
+  return { tasks, error, kill, read };
 }

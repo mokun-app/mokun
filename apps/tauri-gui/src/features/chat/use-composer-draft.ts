@@ -70,6 +70,28 @@ export interface ComposerDraftInput {
   recall?: RecallSource | undefined;
   /** While a sent message is rewritten: Esc (with no palette open) cancels it. */
   editing?: { messageId: string; onCancel: () => void } | null | undefined;
+  /** Esc with nothing nearer to end; absent without a run to stop, or while a question waits. */
+  onStop?: (() => void) | undefined;
+  /** Shift+Tab; absent where the chat has no approval mode. */
+  onCycleMode?: (() => void) | undefined;
+}
+
+/** Esc ends the nearest thing it can (an edit, then the run); Shift+Tab goes to the next approval mode. */
+function fieldKey(
+  event: KeyboardEvent<HTMLTextAreaElement>,
+  input: Pick<ComposerDraftInput, "editing" | "onStop" | "onCycleMode">
+): boolean {
+  const backTab = event.key === "Tab" && event.shiftKey;
+  const act =
+    event.key === "Escape"
+      ? (input.editing?.onCancel ?? input.onStop)
+      : backTab
+        ? input.onCycleMode
+        : undefined;
+  if (!act) return false;
+  event.preventDefault();
+  act();
+  return true;
 }
 
 /** The one send path: the slash hint and the session MCP pins ride along. */
@@ -292,11 +314,7 @@ export function useComposerDraft(input: ComposerDraftInput) {
     if (event.nativeEvent.isComposing) return;
     if (mention.onKeyDown(event)) return;
     if (slash.open && slashKey(event, slash, selectCommand)) return;
-    if (event.key === "Escape" && input.editing) {
-      event.preventDefault();
-      input.editing.onCancel();
-      return;
-    }
+    if (fieldKey(event, input)) return;
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       void sendRef.current();

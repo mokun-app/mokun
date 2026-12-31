@@ -54,6 +54,21 @@ describe("Composer approval mode", () => {
     expect(container.querySelector("select")).toBeNull();
   });
 
+  it("goes one mode on with Shift+Tab in the field", () => {
+    const onSetApprovalMode = vi.fn(async () => ({ success: true }));
+    const at = (approvalMode: "accept-edits" | "full-auto") => (
+      <Composer {...props({ approvalMode, onSetApprovalMode })} />
+    );
+    const { rerender } = render(at("accept-edits"));
+    const press = () =>
+      fireEvent.keyDown(screen.getByLabelText("Message"), { key: "Tab", shiftKey: true });
+    press();
+    expect(onSetApprovalMode).toHaveBeenLastCalledWith("plan");
+    rerender(at("full-auto"));
+    press();
+    expect(onSetApprovalMode).toHaveBeenLastCalledWith("accept-edits");
+  });
+
   it("does not resend the mode that is already active", () => {
     const onSetApprovalMode = vi.fn(async () => ({ success: true }));
     render(<Composer {...props({ approvalMode: "plan", onSetApprovalMode })} />);

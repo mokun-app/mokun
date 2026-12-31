@@ -440,6 +440,7 @@
 		MOKUNHSTRIP01 /* App/MokunHorizontalStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNHSTRIP02 /* App/MokunHorizontalStrip.swift */; };
 		MOKUNSCROLLA01 /* App/MokunScrollArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNSCROLLA02 /* App/MokunScrollArea.swift */; };
 		MOKUNMENU001 /* App/MokunMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNMENU002 /* App/MokunMenu.swift */; };
+		B9436AAEF6F7AF561B822FA1 /* App/MokunMenuClosing.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9436AAEF6F7AF561B822FA1 /* App/MokunMenuClosing.swift */; };
 		MOKUNNOTICE01 /* App/MokunNoticeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNNOTICE02 /* App/MokunNoticeCard.swift */; };
 		MOKUNSHRTT001 /* MokunShortcutsContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNSHRTT002 /* MokunShortcutsContractTests.swift */; };
 		MOKUNLAYERCANVAS1 /* App/MokunLayerCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNLAYERCANVAS2 /* App/MokunLayerCanvas.swift */; };
@@ -1775,6 +1776,7 @@
 		MOKUNHSTRIP02 /* App/MokunHorizontalStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunHorizontalStrip.swift; sourceTree = "<group>"; };
 		MOKUNSCROLLA02 /* App/MokunScrollArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunScrollArea.swift; sourceTree = "<group>"; };
 		MOKUNMENU002 /* App/MokunMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunMenu.swift; sourceTree = "<group>"; };
+		F9436AAEF6F7AF561B822FA1 /* App/MokunMenuClosing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunMenuClosing.swift; sourceTree = "<group>"; };
 		MOKUNNOTICE02 /* App/MokunNoticeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunNoticeCard.swift; sourceTree = "<group>"; };
 		MOKUNSHRTT002 /* MokunShortcutsContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunShortcutsContractTests.swift; sourceTree = "<group>"; };
 		MOKUNLAYERCANVAS2 /* App/MokunLayerCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunLayerCanvas.swift; sourceTree = "<group>"; };
@@ -2725,6 +2727,7 @@
 				MOKUNPLIST002 /* App/MokunPanelList.swift */,
 				MOKUNCHIP002 /* App/MokunChip.swift */,
 				MOKUNMENU002 /* App/MokunMenu.swift */,
+				F9436AAEF6F7AF561B822FA1 /* App/MokunMenuClosing.swift */,
 				MOKUNALRT002 /* App/MokunAlert.swift */,
 				MOKUNHSTRIP02 /* App/MokunHorizontalStrip.swift */,
 				MOKUNSCROLLA02 /* App/MokunScrollArea.swift */,
@@ -4530,6 +4533,7 @@
 				MOKUNPLIST001 /* App/MokunPanelList.swift in Sources */,
 				MOKUNCHIP001 /* App/MokunChip.swift in Sources */,
 				MOKUNMENU001 /* App/MokunMenu.swift in Sources */,
+				B9436AAEF6F7AF561B822FA1 /* App/MokunMenuClosing.swift in Sources */,
 				MOKUNALRT001 /* App/MokunAlert.swift in Sources */,
 				MOKUNHSTRIP01 /* App/MokunHorizontalStrip.swift in Sources */,
 				MOKUNSCROLLA01 /* App/MokunScrollArea.swift in Sources */,

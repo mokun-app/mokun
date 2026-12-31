@@ -21,6 +21,12 @@ export const APPROVAL_MODES: ReadonlyArray<ApprovalMode> = [
   "plan"
 ];
 
+/** The mode Shift+Tab goes to; the same round in every client. */
+export function nextApprovalMode(mode: ApprovalMode): ApprovalMode {
+  const round: readonly ApprovalMode[] = ["accept-edits", "plan", "ask", "full-auto"];
+  return round[(round.indexOf(mode) + 1) % round.length] ?? DEFAULT_APPROVAL_MODE;
+}
+
 export const DEFAULT_APPROVAL_MODE: ApprovalMode = "accept-edits";
 
 /** Tolerant decode: anything but a known mode is the runtime default. */

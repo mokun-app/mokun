@@ -7,6 +7,7 @@ private final class FakeTaskShell: InspectorShellTaskRunning {
     var kills: [String] = []
     var listThrows = false
     var killSucceeds = true
+    var output = ""
 
     struct Unavailable: Error {}
 
@@ -15,7 +16,7 @@ private final class FakeTaskShell: InspectorShellTaskRunning {
     }
 
     func readInspectorShellTask(_ taskId: String, offset: Int, waitMs: Int) async throws -> InspectorShellTaskRead {
-        InspectorShellTaskRead(success: true, status: "running", output: "", exitCode: nil, signal: nil, error: nil)
+        InspectorShellTaskRead(success: true, status: "running", output: output, exitCode: nil, signal: nil, error: nil)
     }
 
     func resizeInspectorShellTask(_ taskId: String, cols: Int, rows: Int) async throws -> Bool { true }
@@ -88,6 +89,25 @@ final class BackgroundTasksModelTests: XCTestCase {
         XCTAssertEqual(model.tasks.map(\.taskId), ["m1", "e1"])
         XCTAssertEqual(model.runningCount, 2)
         XCTAssertNil(model.lastError)
+    }
+
+    func testAnOpenTaskShowsItsOutputAndKeepsReading() async {
+        let shell = FakeTaskShell()
+        shell.items = [item(id: "m1", origin: "start")]
+        shell.output = "ready\n"
+        let model = BackgroundTasksModel(shell: shell)
+        await model.refresh()
+        XCTAssertNil(model.openOutput)
+
+        await model.toggleOutput(model.tasks[0])
+        XCTAssertEqual(model.openOutput, "ready")
+        shell.output = "ready\nGET /\n"
+        await model.refresh()
+        XCTAssertEqual(model.openOutput, "ready\nGET /")
+
+        await model.toggleOutput(model.tasks[0])
+        XCTAssertNil(model.openTaskId)
+        XCTAssertNil(model.openOutput)
     }
 
     func testRunningTasksComeFirstAndFinishedOnesNewestFirst() async {

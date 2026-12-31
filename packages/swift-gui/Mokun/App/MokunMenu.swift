@@ -260,7 +260,7 @@ extension EnvironmentValues {
 // MARK: - Presenter
 
 /// Opens one Mokun menu at a time in a borderless key panel above the app,
-/// and closes it on a row, Escape, a click elsewhere, or app deactivation.
+/// and closes it on a row, Escape, a shortcut, a click elsewhere, or app deactivation.
 @MainActor
 final class MokunMenuPresenter {
     static let shared = MokunMenuPresenter()
@@ -329,25 +329,7 @@ final class MokunMenuPresenter {
         }
         self.panel = panel
 
-        if let local = NSEvent.addLocalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown],
-            handler: { event in
-                MainActor.assumeIsolated {
-                    if event.window !== MokunMenuPresenter.shared.panel {
-                        MokunMenuPresenter.shared.dismiss()
-                    }
-                }
-                return event
-            }
-        ) {
-            monitors.append(local)
-        }
-        if let global = NSEvent.addGlobalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown],
-            handler: { _ in Task { @MainActor in MokunMenuPresenter.shared.dismiss() } }
-        ) {
-            monitors.append(global)
-        }
+        monitors = Self.closingMonitors(for: panel)
         resignObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didResignActiveNotification,
             object: nil,

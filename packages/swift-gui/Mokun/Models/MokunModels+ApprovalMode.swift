@@ -21,6 +21,16 @@ enum ApprovalMode: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The mode Shift+Tab goes to; the same round in every client.
+    var next: ApprovalMode {
+        switch self {
+        case .acceptEdits: return .plan
+        case .plan: return .ask
+        case .ask: return .fullAuto
+        case .fullAuto: return .acceptEdits
+        }
+    }
+
     /// Missing (older runtime) or unknown (newer runtime) values fall back to
     /// the runtime default instead of dropping the whole state snapshot.
     static func decode(_ raw: String?) -> ApprovalMode {

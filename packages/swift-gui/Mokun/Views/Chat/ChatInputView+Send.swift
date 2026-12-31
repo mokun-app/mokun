@@ -6,6 +6,16 @@ import SwiftUI
 extension ChatInputView {
     // MARK: - Send
 
+    /// Esc in the field ends the nearest thing it can: a palette without a match, an edit, then the run.
+    /// While a question waits, Esc is the question's.
+    var escapeAction: (() -> Void)? {
+        if viewModel.saysNoCommandMatches { return viewModel.dismissCommandPalette }
+        if editingMessageId != nil { return { composer.endEdit() } }
+        let chrome = apiService.chromeState
+        guard isGenerating, !isStoppingLocally, chrome?.pendingPermission == nil, chrome?.pendingUserInput == nil else { return nil }
+        return stopGeneration
+    }
+
     func stopGeneration() {
         isStoppingLocally = true
         Task {

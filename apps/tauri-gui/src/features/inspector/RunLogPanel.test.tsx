@@ -43,6 +43,7 @@ function taskApiStub(items: BackgroundTaskItem[]): BackgroundTaskApi & { killed:
   return {
     killed,
     list: vi.fn(async () => items),
+    read: vi.fn(async () => "listening on 3000\n"),
     kill: vi.fn(async (taskId: string) => {
       killed.push(taskId);
     })
@@ -69,6 +70,14 @@ describe("RunLogPanel background tasks", () => {
     expect(screen.getByText("pid 4242")).toBeDefined();
     expect(screen.getByText("2 running")).toBeDefined();
     expect(screen.queryByText("No background commands")).toBeNull();
+  });
+
+  it("opens and closes what a task printed", async () => {
+    render(<PanelWithTasks api={taskApiStub([backgroundTask()])} />);
+    fireEvent.click(await screen.findByTitle("Show output"));
+    expect(await screen.findByText("listening on 3000")).toBeDefined();
+    fireEvent.click(screen.getByTitle("Hide output"));
+    expect(screen.queryByText("listening on 3000")).toBeNull();
   });
 
   it("kills a task from the row and refreshes the list", async () => {

@@ -87,6 +87,25 @@ final class ComposerFileReferenceTests: XCTestCase {
         XCTAssertEqual(textView.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont, font)
     }
 
+    func testEscAndShiftTabReachTheirActionsButNotDuringAComposition() throws {
+        let textView = SendableTextView(frame: NSRect(x: 0, y: 0, width: 200, height: 40))
+        var calls: [String] = []
+        textView.keys.escape = { calls.append("esc") }
+        textView.keys.backTab = { calls.append("mode") }
+        func press(_ code: UInt16, _ characters: String, _ flags: NSEvent.ModifierFlags = []) throws {
+            textView.keyDown(with: try XCTUnwrap(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
+                characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code
+            )))
+        }
+        try press(53, "\u{1b}")
+        try press(48, "\u{19}", .shift)
+        XCTAssertEqual(calls, ["esc", "mode"])
+        textView.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: NSRange(location: 0, length: 0))
+        try press(53, "\u{1b}")
+        XCTAssertEqual(calls, ["esc", "mode"])
+    }
+
     func testUndoAfterTheAppReplacedADraftLeavesTheNewTextAlone() throws {
         let textView = SendableTextView(frame: NSRect(x: 0, y: 0, width: 200, height: 40))
         textView.allowsUndo = true

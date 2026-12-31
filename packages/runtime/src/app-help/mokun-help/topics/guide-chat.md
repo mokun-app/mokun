@@ -5,7 +5,7 @@
 Type in the composer and press **Return** to send.
 
 - **Shift+Return** — insert a newline without sending
-- While the agent is generating, the send button becomes **Stop** (⌘.); a message sent meanwhile is queued and sent when the turn finishes; **Send now** on a queued message lets the running work take it in after its current step
+- While the agent is generating, the send button becomes **Stop** (⌘., or **Esc** in the message field); a message sent meanwhile is queued and sent when the turn finishes; **Send now** on a queued message lets the running work take it in after its current step
 - **⌘L** focuses the composer
 - **⌘K** opens Search (chats, projects and files)
 
@@ -13,7 +13,7 @@ The composer's **+** menu attaches files, sets a working folder (Chat mode), and
 
 ### Approval modes
 
-The approval-mode picker sets how much the agent may do in this chat without asking:
+The approval-mode picker sets how much the agent may do in this chat without asking; **Shift+Tab** in the message field goes to the next mode:
 
 | Mode                                       | Behavior                                                                                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ A `#path` reference to a workspace **image** is attached as an image; any other 
 
 ### Attachments
 
-Attach files with **+ → Attach files**, drag and drop, or paste. The runtime identifies each file by its content (not its extension) and keeps a copy with the chat. Up to 20 attachments per message, 64 MB per file.
+Attach files with **+ → Attach files**, drag and drop, or paste. The runtime identifies each file by its content (not its extension) and keeps a copy with the chat. Up to 20 attachments per message, 64 MB per file. A click on an attachment shows it before you send (Windows and Linux: text taken from the terminal).
 
 - **Images** go to the model as pixels (scaled down to Settings → Chats & Attachments → **Largest image**). Images always go to the chat's model; if it cannot read them, pick a vision-capable model in the composer.
 - **Documents** — PDF, Word/RTF/ODT, Excel/ODS/CSV, PowerPoint/ODP, EPUB, email, iWork, text and code — are read through the runtime's document plane; scanned pages and images are OCR'd (Apple Vision on this Mac, bundled PP-OCRv5 as fallback). The content reaches the model as document context, not as visible text in your message.

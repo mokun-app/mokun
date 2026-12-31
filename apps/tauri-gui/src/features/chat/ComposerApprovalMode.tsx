@@ -12,7 +12,8 @@ import { type JSX } from "react";
 import {
   APPROVAL_MODES,
   approvalModeChrome,
-  type ApprovalMode
+  type ApprovalMode,
+  type ApprovalModeResult
 } from "../../domain/approval-mode.js";
 import { PopupMenuButton, type PopupMenuOption } from "../../ui/primitives/PopupMenuButton.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -46,6 +47,27 @@ function modeTone(mode: ThemeMode, approvalMode: ApprovalMode) {
     background: "transparent",
     border: `1px solid ${palette.borderSoft}`
   };
+}
+
+interface ApprovalProps {
+  approvalMode?: ApprovalMode | undefined;
+  onSetApprovalMode?: ((mode: ApprovalMode) => Promise<ApprovalModeResult>) | undefined;
+  workingFolder?: string | null | undefined;
+}
+
+/**
+ * The mode this composer offers. Where a chat may hold a working folder it exists only once
+ * one is attached: without one the chat writes only its own deliverables.
+ */
+export function offeredApproval(
+  props: ApprovalProps,
+  profile: { approvalMode: boolean },
+  controls: { workingFolder: boolean }
+) {
+  const actsOnFiles = !controls.workingFolder || Boolean(props.workingFolder);
+  return profile.approvalMode && actsOnFiles && props.onSetApprovalMode && props.approvalMode
+    ? { value: props.approvalMode, set: props.onSetApprovalMode }
+    : null;
 }
 
 export function ComposerApprovalModePicker({

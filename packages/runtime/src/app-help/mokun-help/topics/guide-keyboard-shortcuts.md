@@ -2,28 +2,29 @@
 
 App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard shortcuts…**); system edit shortcuts stay fixed.
 
-| Shortcut             | Action                                          |
-| -------------------- | ----------------------------------------------- |
-| **Return**           | Send message                                    |
-| **Shift+Return**     | New line in the composer                        |
-| **⌘,**               | Settings                                        |
-| **⌘N**               | New chat                                        |
-| **⇧⌘N**              | New incognito chat                              |
-| **⌘O**               | Open folder                                     |
-| **⌘K**               | Search                                          |
-| **⌘L**               | Focus composer                                  |
-| **⌘.**               | Stop generation                                 |
-| **⌘F**               | Find in the open thread                         |
-| **↑ / ↓**            | Earlier sent messages, in an empty composer     |
-| **⌘⇧F**              | Find in chats; in Code mode, search in files    |
-| **⌘P**               | Go to File (Code mode)                          |
-| **⌘`**               | Show / hide terminal (Code mode)                |
-| **⌃⌘S**              | Toggle sidebar                                  |
-| **⌥⌘I**              | Toggle inspector                                |
-| **⌘1 / ⌘2 / ⌘3**     | Switch to Code / Chat / Design (View menu)      |
-| **⇧⌘1**              | Go to chat (close Settings or a project's home) |
-| **Return / A / Esc** | Allow / Always / Deny on the approval card      |
-| **Esc**              | Dismiss autocomplete; exit Canvas full screen   |
+| Shortcut             | Action                                                                        |
+| -------------------- | ----------------------------------------------------------------------------- |
+| **Return**           | Send message                                                                  |
+| **Shift+Return**     | New line in the composer                                                      |
+| **⌘,**               | Settings                                                                      |
+| **⌘N**               | New chat                                                                      |
+| **⇧⌘N**              | New incognito chat                                                            |
+| **⌘O**               | Open folder                                                                   |
+| **⌘K**               | Search                                                                        |
+| **⌘L**               | Focus composer                                                                |
+| **⌘.**               | Stop generation                                                               |
+| **⌘F**               | Find in the open thread                                                       |
+| **↑ / ↓**            | Earlier sent messages, in an empty composer                                   |
+| **⌘⇧F**              | Find in chats; in Code mode, search in files                                  |
+| **⌘P**               | Go to File (Code mode)                                                        |
+| **⌘`**               | Show / hide terminal (Code mode)                                              |
+| **⌃⌘S**              | Toggle sidebar                                                                |
+| **⌥⌘I**              | Toggle inspector                                                              |
+| **⌘1 / ⌘2 / ⌘3**     | Switch to Code / Chat / Design (View menu)                                    |
+| **⇧⌘1**              | Go to chat (close Settings or a project's home)                               |
+| **Return / A / Esc** | Allow / Always / Deny on the approval card                                    |
+| **Esc**              | Dismiss autocomplete, end an edit, then stop the run; exit Canvas full screen |
+| **⇧Tab**             | Next approval mode (in the message field)                                     |
 
 ### Design viewers
 

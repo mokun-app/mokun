@@ -1,4 +1,5 @@
 import AppKit
+import QuickLook
 import SwiftUI
 
 struct PendingAttachment: Identifiable {
@@ -60,19 +61,29 @@ struct ComposerAttachmentChip: View {
     let showsLabel: Bool
     let onRemove: () -> Void
 
+    @State private var previewed: URL?
+
     private var ready: Bool { attachment.ipcId != nil || attachment.isStaged }
     private var limitation: String? { ready ? attachment.limitationMessage : nil }
 
     var body: some View {
         MokunChip(tone: limitation == nil ? .neutral : .warning) {
-            glyph
-            if showsLabel {
-                Text(attachment.label)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .frame(maxWidth: 140, alignment: .leading)
-                    .foregroundStyle(ready ? MokunTheme.ink : MokunTheme.inkSecondary)
+            Button { previewed = URL(fileURLWithPath: attachment.sourcePath) } label: {
+                HStack(spacing: 6) {
+                    glyph
+                    if showsLabel {
+                        Text(attachment.label)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .frame(maxWidth: 140, alignment: .leading)
+                            .foregroundStyle(ready ? MokunTheme.ink : MokunTheme.inkSecondary)
+                    }
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: attachment.label))
+            .accessibilityHint("Preview")
             if !ready {
                 MokunSpinner(size: .mini)
             } else if limitation != nil {
@@ -91,6 +102,7 @@ struct ComposerAttachmentChip: View {
             .accessibilityLabel("Remove attachment")
         }
         .help(limitation ?? attachment.label)
+        .quickLookPreview($previewed)
         .mokunContextMenu {
             Button("Remove") { onRemove() }
         }

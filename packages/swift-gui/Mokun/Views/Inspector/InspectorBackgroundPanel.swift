@@ -76,15 +76,23 @@ private struct BackgroundTasksSection: View {
     }
 
     private func row(_ task: InspectorShellTaskItem) -> some View {
-        BackgroundTaskRow(task: task, uptime: model.uptime(for: task)) {
-            Task { await model.kill(task) }
-        }
+        BackgroundTaskRow(
+            task: task,
+            uptime: { model.uptime(for: task, now: $0) },
+            isOpen: model.openTaskId == task.taskId,
+            output: model.openOutput,
+            onToggle: { Task { await model.toggleOutput(task) } },
+            onKill: { Task { await model.kill(task) } }
+        )
     }
 }
 
 private struct BackgroundTaskRow: View {
     let task: InspectorShellTaskItem
-    let uptime: String?
+    let uptime: (Date) -> String?
+    let isOpen: Bool
+    let output: String?
+    let onToggle: () -> Void
     let onKill: () -> Void
 
     /// Only a run that ended well carries the check mark.
@@ -105,7 +113,58 @@ private struct BackgroundTaskRow: View {
         }
     }
 
+    /// Tallest the output grows before it scrolls. @provenance design
+    private static let outputMaxHeight: CGFloat = 220
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            header
+            if isOpen, let output {
+                ScrollView {
+                    Text(verbatim: output.isEmpty ? String(localized: "Nothing printed so far") : output)
+                        .font(MokunType.mono(MokunType.monoCaption))
+                        .foregroundStyle(output.isEmpty ? MokunTheme.inkMuted : MokunTheme.inkSecondary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .defaultScrollAnchor(.bottom)
+                .frame(maxHeight: Self.outputMaxHeight)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                .fill(MokunTheme.panelBackground.opacity(MokunOpacity.nearSolid))
+                .overlay(
+                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                        .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.strong), lineWidth: 1)
+                )
+        )
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Button(action: onToggle) { facts }
+                .buttonStyle(.plain)
+                .help(isOpen ? String(localized: "Hide output") : String(localized: "Show output"))
+                .accessibilityHint(isOpen ? String(localized: "Hide output") : String(localized: "Show output"))
+            if task.isRunning {
+                Button(action: onKill) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(MokunType.glyph(MokunIconSize.inline, weight: .semibold))
+                        .foregroundStyle(MokunTheme.danger)
+                        .accessibilityHidden(true)
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "Stop this background task"))
+                .accessibilityLabel(String(localized: "Stop this background task"))
+            }
+        }
+    }
+
+    private var facts: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: task.isRunning ? "play.circle.fill" : outcome.systemImage)
                 .font(MokunType.glyph(MokunIconSize.inline, weight: .semibold))
@@ -120,16 +179,17 @@ private struct BackgroundTaskRow: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
 
                 HStack(spacing: 6) {
                     Text(task.statusLabel)
                         .font(MokunType.chrome(MokunType.badge, weight: .semibold))
                         .foregroundStyle(task.isRunning ? MokunTheme.accent.opacity(MokunOpacity.nearSolid) : MokunTheme.inkMuted)
-                    if let uptime {
-                        Text(uptime)
-                            .font(MokunType.chrome(MokunType.badge, weight: .medium))
-                            .foregroundStyle(MokunTheme.inkMuted)
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        if let uptime = uptime(context.date) {
+                            Text(uptime)
+                                .font(MokunType.chrome(MokunType.badge, weight: .medium))
+                                .foregroundStyle(MokunTheme.inkMuted)
+                        }
                     }
                     if let exitCode = task.exitCode, exitCode != 0 {
                         Text("exit \(exitCode)")
@@ -144,28 +204,11 @@ private struct BackgroundTaskRow: View {
                 }
                 .lineLimit(1)
             }
-
-            if task.isRunning {
-                Button(action: onKill) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(MokunType.glyph(MokunIconSize.inline, weight: .semibold))
-                        .foregroundStyle(MokunTheme.danger)
-                        .accessibilityHidden(true)
-                }
-                .buttonStyle(.plain)
-                .help(String(localized: "Stop this background task"))
-                .accessibilityLabel(String(localized: "Stop this background task"))
-            }
+            MokunSymbolImage(name: isOpen ? "chevron.down" : "chevron.right", pointSize: MokunIconSize.chevron, weight: .semibold)
+                .foregroundStyle(MokunTheme.inkMuted)
+                .padding(.top, 4)
+                .accessibilityHidden(true)
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                .fill(MokunTheme.panelBackground.opacity(MokunOpacity.nearSolid))
-                .overlay(
-                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                        .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.strong), lineWidth: 1)
-                )
-        )
+        .contentShape(Rectangle())
     }
 }

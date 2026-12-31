@@ -2,7 +2,7 @@
 
 Click the inspector button or press **⌥⌘I** to open the right inspector column (320 pt by default, resizable).
 
-**Code mode:** **Files** (explorer: new file/folder, rename, duplicate, delete with Undo, Reveal in Finder, Mention in Chat), **Uncommitted files** (when the folder is a git repo; a click shows the file in the **Changes** column beside the chat) and **Run log**. The bottom **Terminal** drawer is the interactive PTY (tabbed). Its tabs, each named after its project folder, and their shells stay open across project and mode switches, and a project is not put to sleep while you use a terminal in it. Select text in it and **Add to chat** appears right below (also in the menu of a right-click on the selection, except on Windows, where a right-click copies): the text waits as an attachment in the composer until you send. The inspector Run log lists agent `shell_*` output from the transcript.
+**Code mode:** **Files** (explorer: new file/folder, rename, duplicate, delete with Undo, Reveal in Finder, Mention in Chat), **Uncommitted files** (when the folder is a git repo; a click shows the file in the **Changes** column beside the chat) and **Run log**. The bottom **Terminal** drawer is the interactive PTY (tabbed). Its tabs, each named after its project folder, and their shells stay open across project and mode switches, and a project is not put to sleep while you use a terminal in it. Select text in it and **Add to chat** appears right below (also in the menu of a right-click on the selection, except on Windows, where a right-click copies): the text waits as an attachment in the composer until you send. The inspector Run log lists the commands the agent runs in the background; a click on one shows what it printed.
 
 **Chat mode:**
 

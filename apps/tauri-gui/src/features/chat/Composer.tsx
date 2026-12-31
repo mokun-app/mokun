@@ -29,6 +29,8 @@ import { composerSurfaceControls } from "../../domain/composer-affordances.js";
 import { typeScale } from "../../ui/theme/tokens.js";
 import { windowAxisColumnStyle } from "../../ui/primitives/window-axis.js";
 import { clipboardAttachmentFiles } from "./attachment-input.js";
+import { nextApprovalMode } from "../../domain/approval-mode.js";
+import { offeredApproval } from "./ComposerApprovalMode.js";
 import { ComposerBar } from "./ComposerBar.js";
 import { ComposerContextStrip, type ComposerContextStripProps } from "./ComposerContextStrip.js";
 import type { ComposerFolderChipProps } from "./ComposerFolderChip.js";
@@ -193,6 +195,20 @@ function useComposerComments(props: ComposerProps): ComposerContextStripProps["c
   };
 }
 
+/** What the field's keys do besides typing; while a question waits, Esc and the arrows are the question's. */
+function fieldKeys(
+  props: ComposerProps,
+  approval: ReturnType<typeof offeredApproval>,
+  stop: (() => void) | undefined
+) {
+  const asked = Boolean(props.prompts?.permission || props.prompts?.userInput);
+  return {
+    recall: asked ? undefined : props.recall,
+    onStop: props.generating && !asked ? stop : undefined,
+    onCycleMode: approval ? () => void approval.set(nextApprovalMode(approval.value)) : undefined
+  };
+}
+
 function fieldPlaceholder(
   props: ComposerProps,
   comments: ComposerContextStripProps["comments"],
@@ -224,6 +240,7 @@ export function Composer(props: ComposerProps): JSX.Element {
   const planDock = usePlanDock(props);
   const model = useComposerModelRequest(props, ready);
   const comments = useComposerComments(props);
+  const { stopping, stop } = useStopRequest(generating, onCancel);
   const field = useComposerDraft({
     ...model.draft,
     ready,
@@ -241,8 +258,8 @@ export function Composer(props: ComposerProps): JSX.Element {
     onSend: planDock.send,
     onSearchFiles: props.onSearchFiles,
     inputRef,
-    recall: props.prompts?.permission || props.prompts?.userInput ? undefined : props.recall,
-    editing: props.editing
+    editing: props.editing,
+    ...fieldKeys(props, offeredApproval(props, profile, controls), stopping ? undefined : stop)
   });
   const dictation = useDictationComposer({
     ready,
@@ -267,7 +284,6 @@ export function Composer(props: ComposerProps): JSX.Element {
   const arrived = useMayHaveArrived(props, field.draft);
   if (arrived) dockErrors.push(arrived);
 
-  const { stopping, stop } = useStopRequest(generating, onCancel);
   const pickFolder = useSingleFlight(props.onPickWorkingFolder);
 
   const placeholder = fieldPlaceholder(props, comments, profile.placeholder ?? field.placeholder);

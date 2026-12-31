@@ -268,7 +268,7 @@ struct ChatInputView: View {
                 workingFolder: apiService.scope?.workingFolder,
                 maxHeight: max,
                 minHeight: fieldExpanded ? max : ComposerLayoutBudget.fieldMinHeight,
-                onEscape: viewModel.saysNoCommandMatches ? viewModel.dismissCommandPalette : editingMessageId == nil ? nil : { composer.endEdit() },
+                keys: ComposerFieldKeys(escape: escapeAction, backTab: backTabAction),
                 onFocusChange: { fieldFocused = $0 },
                 onContentHeightChange: { fieldContentHeight = $0 },
                 onComposingChange: composer.setComposing, onRecall: recallSentMessage
@@ -381,9 +381,7 @@ struct ChatInputView: View {
             onOpenProvidersSettings: { appState.presentProviders(.allModels) },
             approvalMode: displayedApprovalMode,
             onSetApprovalMode: setApprovalMode,
-            // Where a chat may hold a working folder, the mode exists only once one is attached.
-            showsApprovalMode: !appState.surfaceMode.capabilities.showsWorkingFolder
-                || (composerStart == nil && apiService.scope?.workingFolder?.isEmpty == false)
+            showsApprovalMode: showsApprovalMode
         )
     }
 

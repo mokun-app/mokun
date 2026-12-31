@@ -8,14 +8,22 @@
  * owned by `attachment-controller.ts`; this view only dispatches.
  */
 
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import type { AttachmentDraft } from "../../application/attachment-store.js";
 import type {
   NativeAttachmentGrant,
   ProvisionalReference
 } from "../../application/attachment-controller.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { paletteFor, type ThemeMode, radii, iconSizes, sizeStyle } from "../../ui/theme/tokens.js";
+import {
+  fontStacks,
+  iconSizes,
+  paletteFor,
+  radii,
+  sizeStyle,
+  type ThemeMode
+} from "../../ui/theme/tokens.js";
+import { Dialog } from "../../ui/primitives/Dialog.js";
 import { documentChipIcon, middleTruncate } from "./document-chip.js";
 import { chipStyle } from "../../ui/primitives/Chip.js";
 import { ReferenceChip } from "./ReferenceChip.js";
@@ -117,6 +125,56 @@ function ChipButton({
   );
 }
 
+/** The draft's name; one made from text opens that text. */
+function AttachmentName(props: {
+  mode: ThemeMode;
+  draft: AttachmentDraft;
+  /** The chip's tone colors the name. */
+  inherit: boolean;
+}): JSX.Element {
+  const { mode, draft } = props;
+  const [text, setText] = useState<string | null>(null);
+  const style = { maxWidth: 160, color: props.inherit ? "inherit" : paletteFor(mode).ink };
+  const name = middleTruncate(draft.label, 24);
+  const source = draft.text;
+  if (!source) {
+    return (
+      <span className="cx-bar-text" style={style}>
+        {name}
+      </span>
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="cx-bar-text"
+        aria-label={uiText("chat.attachments.openNamed", { name: draft.label })}
+        onClick={() => void source.text().then(setText)}
+        style={style}
+      >
+        {name}
+      </button>
+      {text === null ? null : (
+        <Dialog mode={mode} title={draft.label} onClose={() => setText(null)}>
+          <pre
+            style={{
+              margin: 0,
+              fontFamily: fontStacks.mono,
+              ...sizeStyle("monoCaption"),
+              whiteSpace: "pre-wrap",
+              overflowWrap: "anywhere",
+              userSelect: "text"
+            }}
+          >
+            {text}
+          </pre>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 function AttachmentChip({
   mode,
   draft,
@@ -169,12 +227,7 @@ function AttachmentChip({
           <PhosphorGlyph id={attachmentDraftIcon(draft)} size={iconSizes.caption} />
         </span>
       )}
-      <span
-        className="cx-bar-text"
-        style={{ maxWidth: 160, color: failed || limitation ? "inherit" : palette.ink }}
-      >
-        {middleTruncate(draft.label, 24)}
-      </span>
+      <AttachmentName mode={mode} draft={draft} inherit={failed || Boolean(limitation)} />
       {draft.status === "uploading" ? (
         <span role="status" style={{ color: palette.inkMuted }}>
           {uiText("chat.attachments.uploading")}

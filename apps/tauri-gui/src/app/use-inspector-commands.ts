@@ -40,7 +40,8 @@ import { readOfficePreview, type OfficePreviewView } from "../domain/office-prev
 import { readTablePreviewResult, type TablePreviewView } from "../domain/table-preview.js";
 import { readFileChangeResult, type FileChangeView } from "../domain/file-change.js";
 import { readMediaTranscriptResult, type MediaTranscriptView } from "../domain/media-transcript.js";
-import { readBackgroundTaskList, type BackgroundTaskItem } from "../domain/background-task.js";
+import { shellTaskApiFor } from "./shell-task-api.js";
+import type { BackgroundTaskApi } from "../features/inspector/use-background-tasks.js";
 import { uiText } from "../i18n/ui-text.js";
 import { useGitChanges } from "./use-git-changes.js";
 
@@ -84,12 +85,8 @@ export interface InspectorCommands {
   readTablePreview: (path: string) => Promise<TablePreviewView>;
   fileChangePreview: (path: string) => Promise<FileChangeView>;
   readMediaTranscript: (path: string) => Promise<MediaTranscriptView>;
-  /** The background-task panel's list / kill of the runtime in front. */
-  shellTaskApi: {
-    /** Every shell task of this workspace (running + settled), newest first; null when the call failed. */
-    list(): Promise<BackgroundTaskItem[] | null>;
-    kill(taskId: string): Promise<void>;
-  };
+  /** The background-task panel's calls to the runtime in front. */
+  shellTaskApi: BackgroundTaskApi;
   /** The terminal drawer's tabs and shells, kept across project and mode switches. */
   terminalTabs: TerminalTabStore;
   /** File IO of the folder the shown chat works in, for the explorer, editor and Quick Open (`workspace-file-io.ts`). */
@@ -196,25 +193,7 @@ export function useInspectorCommands(
 
   const workspaceChanges = useGitChanges(chatStore, view, surface, inspector, setInspector);
 
-  const shellTaskApi = useMemo<InspectorCommands["shellTaskApi"]>(
-    () => ({
-      kill: async (taskId) => {
-        const outcome = await chatStore.executeRaw("killInspectorShellTask", { taskId });
-        const result = outcome.kind === "ok" ? outcome.result : null;
-        if (!isRecord(result) || result.success !== true) {
-          throw new Error(
-            (isRecord(result) && typeof result.error === "string" && result.error) ||
-              (outcome.kind === "ok" ? uiText("app.errors.kill") : outcome.message)
-          );
-        }
-      },
-      list: async () => {
-        const outcome = await chatStore.executeRaw("listInspectorShellTasks", {});
-        return readBackgroundTaskList(outcome.kind === "ok" ? outcome.result : null);
-      }
-    }),
-    [chatStore]
-  );
+  const shellTaskApi = useMemo(() => shellTaskApiFor(chatStore), [chatStore]);
 
   const { workingCopyRoot, sessionId: streamChat } = view.stream;
   const editorFileIO = useMemo(

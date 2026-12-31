@@ -69,8 +69,8 @@ struct ChatTextEditor: NSViewRepresentable {
     /// The field grows with its text up to this height, then scrolls.
     var maxHeight: CGFloat = AutoSizingScrollView.defaultMaxHeight
     var minHeight: CGFloat = AutoSizingScrollView.preferredMinHeight
-    /// Esc with no palette open; nil leaves Esc to the system.
-    var onEscape: (() -> Void)?
+    /// Esc and Shift+Tab with no palette open.
+    var keys = ComposerFieldKeys()
     var onFocusChange: ((Bool) -> Void)?
     /// Height of the laid-out text, reported after layout (never during a view update).
     var onContentHeightChange: ((CGFloat) -> Void)?
@@ -161,7 +161,7 @@ struct ChatTextEditor: NSViewRepresentable {
         tv.onAutocompleteEvent = onAutocompleteEvent
         tv.onCommandEvent      = onCommandEvent
         tv.onAttachmentImport  = onAttachmentImport
-        tv.onEscape            = onEscape
+        tv.keys                = keys
         tv.onFocusChange       = onFocusChange
         tv.onRecall            = onRecall
     }
@@ -295,7 +295,7 @@ class SendableTextView: NSTextView {
     var onAttachmentImport: ((AttachmentImport) -> Void)?
     var isAutocompleteActive = false
     var isCommandPaletteActive = false
-    var onEscape: (() -> Void)?
+    var keys = ComposerFieldKeys()
     var onFocusChange: ((Bool) -> Void)?
     var onRecall: ((SentMessageRecall.Step) -> Bool)?
     var workingFolder: String?
@@ -501,7 +501,7 @@ class SendableTextView: NSTextView {
             if esc { onAutocompleteEvent?(.escape);     return }
             if tab || (ret && !shift) { onAutocompleteEvent?(.tabOrEnter); return }
         }
-        if esc, let onEscape { onEscape(); return }
+        if !hasMarkedText(), let act = esc ? keys.escape : tab && shift ? keys.backTab : nil { act(); return }
         if up || dn, !hasMarkedText(), event.modifierFlags.isDisjoint(with: [.shift, .control, .option, .command]),
            onRecall?(up ? .older : .newer) == true { return }
         if ret && !shift { onSend?(); return }

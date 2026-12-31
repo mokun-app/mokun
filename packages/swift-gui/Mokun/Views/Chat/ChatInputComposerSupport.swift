@@ -5,6 +5,12 @@
 import SwiftUI
 import AppKit
 
+/// What two keys of the message field do; nil leaves the key to the system (Esc) or the focus order (Shift+Tab).
+struct ComposerFieldKeys {
+    var escape: (() -> Void)?
+    var backTab: (() -> Void)?
+}
+
 extension ChatInputView {
     func attachWorkingFolder(_ url: URL) {
         let accessed = url.startAccessingSecurityScopedResource()
@@ -57,6 +63,18 @@ extension ChatInputView {
 
     var displayedApprovalMode: ApprovalMode {
         approvalModel.displayedMode(runtime: apiService.chromeState?.approvalMode ?? .runtimeDefault)
+    }
+
+    /// Where a chat may hold a working folder, the mode exists only once one is attached.
+    var showsApprovalMode: Bool {
+        !appState.surfaceMode.capabilities.showsWorkingFolder
+            || (composerStart == nil && apiService.scope?.workingFolder?.isEmpty == false)
+    }
+
+    /// Shift+Tab in the field; without a mode it keeps its place in the focus order.
+    var backTabAction: (() -> Void)? {
+        guard showsApprovalMode else { return nil }
+        return { setApprovalMode(displayedApprovalMode.next) }
     }
 
     func setApprovalMode(_ mode: ApprovalMode) {

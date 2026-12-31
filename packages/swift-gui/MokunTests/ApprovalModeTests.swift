@@ -16,6 +16,13 @@ private func message(_ id: String, role: String, text: String, order: Int) -> [S
 }
 
 final class ApprovalModeDecodeTests: XCTestCase {
+    func testShiftTabVisitsEveryModeOnce() {
+        var round = [ApprovalMode.acceptEdits]
+        while round.count < ApprovalMode.allCases.count { round.append(round[round.count - 1].next) }
+        XCTAssertEqual(round, [.acceptEdits, .plan, .ask, .fullAuto])
+        XCTAssertEqual(ApprovalMode.fullAuto.next, .acceptEdits)
+    }
+
     func testFixtureCarriesTheRuntimeDefault() throws {
         XCTAssertEqual(try decodeState(try fixtureObject()).approvalMode, .acceptEdits)
     }

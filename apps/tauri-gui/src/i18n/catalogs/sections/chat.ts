@@ -29,6 +29,7 @@ const en = {
     limited: "Limited: {{message}}",
     uploadFailed: "Upload failed",
     retryNamed: "Retry {{name}}",
+    openNamed: "Preview {{name}}",
     removeNamed: "Remove {{name}}",
     folderRejected:
       "Folders can't be attached — use the working-folder button to let Mokun read “{{name}}”.",
@@ -644,6 +645,7 @@ export const chat: SectionCatalogs<typeof en> = {
       limited: "Eingeschränkt: {{message}}",
       uploadFailed: "Upload fehlgeschlagen",
       retryNamed: "{{name}} erneut versuchen",
+      openNamed: "{{name}} ansehen",
       removeNamed: "{{name}} entfernen",
       folderRejected:
         "Ordner können nicht angehängt werden – nutze die Arbeitsordner-Taste, damit Mokun „{{name}}“ lesen kann.",
@@ -1261,6 +1263,7 @@ export const chat: SectionCatalogs<typeof en> = {
       limited: "Limitado: {{message}}",
       uploadFailed: "La subida falló",
       retryNamed: "Reintentar {{name}}",
+      openNamed: "Ver {{name}}",
       removeNamed: "Quitar {{name}}",
       folderRejected:
         "No se pueden adjuntar carpetas: usa el botón de carpeta de trabajo para que Mokun pueda leer «{{name}}».",
@@ -1888,6 +1891,7 @@ export const chat: SectionCatalogs<typeof en> = {
       limited: "Limité : {{message}}",
       uploadFailed: "Échec de l’envoi",
       retryNamed: "Réessayer {{name}}",
+      openNamed: "Aperçu de {{name}}",
       removeNamed: "Retirer {{name}}",
       folderRejected:
         "Impossible de joindre des dossiers — utilisez le bouton du dossier de travail pour que Mokun puisse lire « {{name}} ».",
@@ -2516,6 +2520,7 @@ export const chat: SectionCatalogs<typeof en> = {
       limited: "受限：{{message}}",
       uploadFailed: "上传失败",
       retryNamed: "重试 {{name}}",
+      openNamed: "预览 {{name}}",
       removeNamed: "移除 {{name}}",
       folderRejected: "无法附加文件夹——请使用工作文件夹按钮，让 Mokun 读取“{{name}}”。",
       tooMany: "一次拖入的文件过多",
@@ -3109,6 +3114,7 @@ export const chat: SectionCatalogs<typeof en> = {
       limited: "制限あり：{{message}}",
       uploadFailed: "アップロードに失敗しました",
       retryNamed: "{{name}} を再試行",
+      openNamed: "{{name}}をプレビュー",
       removeNamed: "{{name}} を削除",
       folderRejected:
         "フォルダは添付できません。作業フォルダボタンを使うと、Mokun が「{{name}}」を読めるようになります。",

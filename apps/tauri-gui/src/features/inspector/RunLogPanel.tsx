@@ -5,11 +5,16 @@
  */
 
 import type { JSX } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { BackgroundTaskItem } from "../../domain/background-task.js";
 import { backgroundTaskUptime } from "../../domain/background-task.js";
 import { SLOT_GLYPHS } from "./InspectorSlotButton.js";
-import { NO_TASKS, runningTaskCount, type BackgroundTasks } from "./use-background-tasks.js";
+import {
+  NO_TASKS,
+  POLL_MS,
+  runningTaskCount,
+  type BackgroundTasks
+} from "./use-background-tasks.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import { PaneHeader } from "../../ui/primitives/PaneHeader.js";
@@ -49,31 +54,103 @@ function taskGlyph(status: string): string {
   return status === "killed" ? "stop-circle" : "x-circle";
 }
 
-function BackgroundTaskRow({
-  mode,
-  task,
-  onKill
-}: {
+/** The time, each second while `ticking`. */
+function useNow(ticking: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!ticking) return;
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, [ticking]);
+  return ticking ? now : Date.now();
+}
+
+/** What the task printed, read again on the panel's cadence while it runs. */
+function TaskOutput(props: {
   mode: ThemeMode;
   task: BackgroundTaskItem;
-  onKill: () => void;
-}): JSX.Element {
+  read: BackgroundTasks["read"];
+}): JSX.Element | null {
+  const { task, read } = props;
+  const palette = paletteFor(props.mode);
+  const [output, setOutput] = useState<string | null>(null);
+  const running = task.status === "running";
+  useEffect(() => {
+    let current = true;
+    const load = (): void =>
+      void read(task.taskId).then((text) => {
+        if (current && text !== null) setOutput(text.trim());
+      });
+    load();
+    const timer = running ? setInterval(load, POLL_MS) : undefined;
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
+  }, [read, task.taskId, running]);
+  if (output === null) return null;
+  return (
+    <pre
+      style={{
+        margin: "8px 0 0",
+        maxHeight: 220,
+        overflow: "auto",
+        fontFamily: fontStacks.mono,
+        ...sizeStyle("monoCaption"),
+        color: output ? palette.inkSecondary : palette.inkMuted,
+        whiteSpace: "pre-wrap",
+        overflowWrap: "anywhere",
+        userSelect: "text"
+      }}
+    >
+      {output || uiText("inspector.runLog.taskNoOutput")}
+    </pre>
+  );
+}
+
+function TaskFacts({ mode, task }: { mode: ThemeMode; task: BackgroundTaskItem }): JSX.Element {
   const palette = paletteFor(mode);
   const running = task.status === "running";
-  const failed = task.status === "failed" || task.status === "error";
-  const tint = running ? palette.accent : failed ? palette.danger : palette.inkMuted;
-  const uptime = backgroundTaskUptime(task, Date.now());
+  const muted = { color: palette.inkMuted };
+  const uptime = backgroundTaskUptime(task, useNow(running));
   return (
-    <div
+    <span
       style={{
         display: "flex",
-        alignItems: "flex-start",
-        gap: 8,
-        padding: 10,
-        borderRadius: radii.tile,
-        border: `1px solid ${withAlpha(palette.borderSoft, 0.78)}`,
-        background: withAlpha(palette.panelBackground, 0.82)
+        gap: 6,
+        marginTop: 4,
+        ...sizeStyle("badge"),
+        color: running ? palette.accent : palette.inkMuted
       }}
+    >
+      <span>{taskStatusLabel(task.status)}</span>
+      {uptime ? <span style={muted}>{uptime}</span> : null}
+      {task.pid !== null ? (
+        <span style={muted}>{uiText("inspector.runLog.taskPid", { pid: task.pid })}</span>
+      ) : null}
+    </span>
+  );
+}
+
+/** The row's own button: the command and its facts; a click opens the output below. */
+function TaskToggle(props: {
+  mode: ThemeMode;
+  task: BackgroundTaskItem;
+  open: boolean;
+  onToggle: () => void;
+}): JSX.Element {
+  const { mode, task, open } = props;
+  const palette = paletteFor(mode);
+  const failed = task.status === "failed" || task.status === "error";
+  const tint =
+    task.status === "running" ? palette.accent : failed ? palette.danger : palette.inkMuted;
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      title={uiText(open ? "inspector.runLog.taskHideOutput" : "inspector.runLog.taskShowOutput")}
+      onClick={props.onToggle}
+      style={{ display: "flex", gap: 8, flex: 1, minWidth: 0, textAlign: "start" }}
     >
       <span style={{ color: tint, paddingTop: 1 }}>
         <PhosphorGlyph id={taskGlyph(task.status)} size={iconSizes.caption} />
@@ -94,35 +171,50 @@ function BackgroundTaskRow({
         >
           {task.command}
         </span>
-        <span
-          style={{
-            display: "flex",
-            gap: 6,
-            marginTop: 4,
-            ...sizeStyle("badge"),
-            color: running ? palette.accent : palette.inkMuted
-          }}
-        >
-          <span>{taskStatusLabel(task.status)}</span>
-          {uptime ? <span style={{ color: palette.inkMuted }}>{uptime}</span> : null}
-          {task.pid !== null ? (
-            <span style={{ color: palette.inkMuted }}>
-              {uiText("inspector.runLog.taskPid", { pid: task.pid })}
-            </span>
-          ) : null}
-        </span>
+        <TaskFacts mode={mode} task={task} />
       </span>
-      {running ? (
-        <button
-          type="button"
-          aria-label={uiText("inspector.runLog.taskKill")}
-          title={uiText("inspector.runLog.taskKill")}
-          onClick={onKill}
-          style={{ color: palette.danger, flexShrink: 0, paddingTop: 1 }}
-        >
-          <PhosphorGlyph id="x-circle" size={iconSizes.caption} />
-        </button>
-      ) : null}
+      <span style={{ color: palette.inkMuted, paddingTop: 2 }}>
+        <PhosphorGlyph id={open ? "caret-down" : "caret-right"} size={iconSizes.chevron} />
+      </span>
+    </button>
+  );
+}
+
+function BackgroundTaskRow({
+  mode,
+  task,
+  background
+}: {
+  mode: ThemeMode;
+  task: BackgroundTaskItem;
+  background: BackgroundTasks;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      style={{
+        padding: 10,
+        borderRadius: radii.tile,
+        border: `1px solid ${withAlpha(palette.borderSoft, 0.78)}`,
+        background: withAlpha(palette.panelBackground, 0.82)
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+        <TaskToggle mode={mode} task={task} open={open} onToggle={() => setOpen(!open)} />
+        {task.status === "running" ? (
+          <button
+            type="button"
+            aria-label={uiText("inspector.runLog.taskKill")}
+            title={uiText("inspector.runLog.taskKill")}
+            onClick={() => void background.kill(task)}
+            style={{ color: palette.danger, flexShrink: 0, paddingTop: 1 }}
+          >
+            <PhosphorGlyph id="x-circle" size={iconSizes.caption} />
+          </button>
+        ) : null}
+      </div>
+      {open ? <TaskOutput mode={mode} task={task} read={background.read} /> : null}
     </div>
   );
 }
@@ -141,12 +233,7 @@ function BackgroundTaskSections({
   const rows = (tasks: BackgroundTaskItem[]): JSX.Element => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {tasks.map((task) => (
-        <BackgroundTaskRow
-          key={task.taskId}
-          mode={mode}
-          task={task}
-          onKill={() => void background.kill(task)}
-        />
+        <BackgroundTaskRow key={task.taskId} mode={mode} task={task} background={background} />
       ))}
     </div>
   );

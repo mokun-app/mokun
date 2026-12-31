@@ -73,7 +73,8 @@ export interface InspectorShellTaskReadResult {
  * Managers are per root and a model's shell runs in its session's effective
  * root (chat folder, worktree), so the panel passes the roots it may show.
  * A root without a manager has no tasks and gets none created.
- * `origin` lets the panel group the model's background work beside the user's
+ * A command the model waited for in the foreground is inline in the chat and
+ * never listed. `origin` lets the panel group the model's background work beside the user's
  * own terminal lanes; kill/read stay per-task and origin-agnostic.
  */
 export function listInspectorShellTasks(
@@ -83,6 +84,7 @@ export function listInspectorShellTasks(
   try {
     const tasks = [...new Set(roots)]
       .flatMap((root) => peekShellManager(root)?.list(Number.MAX_SAFE_INTEGER) ?? [])
+      .filter((task) => task.origin === "inspector" || task.backgrounded)
       .filter((task) => !filter?.origin || task.origin === filter.origin)
       .sort((a, b) => b.startedAt - a.startedAt)
       .map((task): InspectorShellTaskListItem => ({
