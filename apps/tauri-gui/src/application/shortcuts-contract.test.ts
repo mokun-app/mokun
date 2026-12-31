@@ -40,6 +40,7 @@ const COMMAND_OF: Record<ContractShortcut["id"], AppCommand | undefined> = {
   resetTextSize: "default-text-size",
   designFit: "fit",
   toggleTerminal: "toggle-terminal",
+  toggleChanges: "toggle-changes",
   toggleSidebar: "toggle-sidebar",
   toggleInspector: "toggle-inspector",
   goToChat: "go-to-chat",

@@ -40,6 +40,7 @@ const ROW_IDS = [
   "findInThread",
   "stopGeneration",
   "toggleTerminal",
+  "toggleChanges",
   "toggleSidebar",
   "toggleInspector",
   "goToChat",

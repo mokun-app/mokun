@@ -3,6 +3,7 @@
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import type { AppShellState } from "../application/app-shell-store.js";
 import {
+  chatChanges,
   reviewChanges,
   showChangesScope,
   showUncommittedFile,
@@ -10,7 +11,11 @@ import {
   useUncommittedFocus,
   type ChangesReview
 } from "../application/changes-review.js";
-import { shellChangesClosed, shellChangesOpened } from "../application/shell-changes.js";
+import {
+  shellChangesClosed,
+  shellChangesOpen,
+  shellChangesOpened
+} from "../application/shell-changes.js";
 
 export interface ChangesSlot {
   review: (review: Omit<ChangesReview, "id">) => void;
@@ -20,6 +25,8 @@ export interface ChangesSlot {
   /** The column as it was. */
   show: () => void;
   close: () => void;
+  /** Closes the column, or opens it where it stood; the uncommitted files when no answer changed any. */
+  toggle: () => void;
 }
 
 export function useChangesSlot(
@@ -50,7 +57,15 @@ export function useChangesSlot(
     show();
   }, [chat, show]);
   const close = useCallback(() => setShell(shellChangesClosed), [setShell]);
-  return { review, openUncommitted, openCommits, show, close };
+  const toggle = useCallback(() => {
+    if (chatChanges(chat).review === null && chatChanges(chat).scope === "answer") {
+      showChangesScope(chat, "uncommitted");
+    }
+    setShell((prev) =>
+      shellChangesOpen(prev) ? shellChangesClosed(prev) : shellChangesOpened(prev, chat)
+    );
+  }, [setShell, chat]);
+  return { review, openUncommitted, openCommits, show, close, toggle };
 }
 
 /** The uncommitted file the open column stands at, for the list that marks its row. */

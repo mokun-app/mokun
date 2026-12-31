@@ -24,6 +24,18 @@ final class ChangesReviewStoreTests: XCTestCase {
         XCTAssertTrue(store.comments(in: "a").isEmpty)
     }
 
+    func testToggleShowsTheUncommittedFilesWithoutAnAnswerThatChangedAny() {
+        let store = ChangesReviewStore()
+        store.toggle(in: "a")
+        XCTAssertTrue(store.isOpen(for: "a"))
+        XCTAssertEqual(store.scope(for: "a"), .uncommitted)
+        store.show(.commits, in: "a")
+        store.toggle(in: "a")
+        XCTAssertFalse(store.isOpen(for: "a"))
+        store.toggle(in: "a")
+        XCTAssertEqual(store.scope(for: "a"), .commits)
+    }
+
     func testAnEmptyCommentStaysOpen() {
         let store = ChangesReviewStore()
         write("  ", at: place(4), in: store, chat: "a")

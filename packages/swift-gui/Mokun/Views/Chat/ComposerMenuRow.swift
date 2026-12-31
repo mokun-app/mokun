@@ -8,6 +8,7 @@ struct ComposerMenuRow: View {
     let title: String
     var titleLines = 1
     var subtitle: String? = nil
+    var subtitleLines = 2
     var badge: String? = nil
     var isActive = false
     var showsChevron = false
@@ -36,7 +37,7 @@ struct ComposerMenuRow: View {
                             .font(MokunTheme.chromeFont(MokunType.caption))
                             .foregroundStyle(MokunTheme.inkMuted)
                             .multilineTextAlignment(.leading)
-                            .lineLimit(2)
+                            .lineLimit(subtitleLines)
                     }
                 }
                 Spacer(minLength: 6)

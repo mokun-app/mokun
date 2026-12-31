@@ -14,6 +14,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
     case findInThread
     case stopGeneration
     case toggleTerminal
+    case toggleChanges
     case toggleSidebar
     case toggleInspector
     case goToChat
@@ -39,6 +40,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
         case .findInThread: return String(localized: "Find in thread")
         case .stopGeneration: return String(localized: "Stop generation")
         case .toggleTerminal: return String(localized: "Toggle terminal")
+        case .toggleChanges: return String(localized: "Toggle changes")
         case .toggleSidebar: return String(localized: "Toggle sidebar")
         case .toggleInspector: return String(localized: "Toggle inspector")
         case .goToChat: return String(localized: "Go to chat")
@@ -67,6 +69,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
         case .findInThread: return "f|cmd"
         case .stopGeneration: return ".|cmd"
         case .toggleTerminal: return "`|cmd"
+        case .toggleChanges: return "d|cmd,shift"
         case .toggleSidebar: return "s|cmd,ctrl"
         case .toggleInspector: return "i|cmd,opt"
         case .goToChat: return "1|cmd,shift"

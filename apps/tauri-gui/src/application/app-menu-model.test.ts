@@ -140,12 +140,13 @@ describe("app menu model (Swift MokunMenuCommands)", () => {
     const commands = view?.entries.flatMap((entry) =>
       entry.kind === "item" ? [entry.command] : []
     );
-    expect(commands?.slice(0, 7)).toEqual([
+    expect(commands?.slice(0, 8)).toEqual([
       "increase-text-size",
       "decrease-text-size",
       "default-text-size",
       "fit",
       "toggle-terminal",
+      "toggle-changes",
       "toggle-sidebar",
       "toggle-inspector"
     ]);

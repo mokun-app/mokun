@@ -90,9 +90,8 @@ private struct ChangeCommentTarget: ViewModifier {
     }
 
     private func comment(on line: ToolDiffLine, _ commenting: ChangeCommenting) {
-        withAnimation(MokunMotion.quick) {
-            commenting.store.beginComment(at: commenting.place(line), in: commenting.chat)
-        }
+        // Not animated: the field scrolls itself into view, which takes its full height.
+        commenting.store.beginComment(at: commenting.place(line), in: commenting.chat)
     }
 }
 
@@ -196,18 +195,16 @@ private struct ChangeCommentField: View {
     }
 }
 
-/// Scrolls the views around it until the place it fills shows, once it has a size.
+/// Scrolls the views around it until the place it fills shows, and again when it grows.
 private struct ScrolledIntoView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { Marker() }
     func updateNSView(_ view: NSView, context: Context) {}
 
     private final class Marker: NSView {
-        private var isShown = false
-
         override func setFrameSize(_ newSize: NSSize) {
+            let grew = newSize.height > frame.height
             super.setFrameSize(newSize)
-            guard !isShown, newSize.height > 0 else { return }
-            isShown = true
+            guard grew else { return }
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 scrollToVisible(bounds)

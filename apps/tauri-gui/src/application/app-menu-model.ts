@@ -21,6 +21,7 @@ export type AppCommand =
   | "paste"
   | "select-all"
   | "toggle-terminal"
+  | "toggle-changes"
   | "toggle-sidebar"
   | "toggle-inspector"
   | "toggle-canvas-expanded"
@@ -127,6 +128,7 @@ export const APP_SHORTCUTS = {
   paste: { key: "V", mods: ["mod"] },
   selectAll: { key: "A", mods: ["mod"] },
   toggleTerminal: { key: "`", mods: ["mod"] },
+  toggleChanges: { key: "D", mods: ["mod", "shift"] },
   /** Swift ⌃⌘S (`MokunHotKeyID.toggleSidebar`); Ctrl+B (VS Code) off macOS. */
   toggleSidebar: { key: "S", mods: ["mod", "ctrl"], offMac: { key: "B", mods: ["mod"] } },
   toggleInspector: { key: "I", mods: ["mod", "alt"] },
@@ -196,6 +198,7 @@ export const GLOBAL_HOTKEYS: ReadonlyArray<readonly [ShortcutSpec, AppCommand]> 
   [APP_SHORTCUTS.newIncognitoChat, "new-incognito-chat"],
   [APP_SHORTCUTS.stopGeneration, "stop-generation"],
   [APP_SHORTCUTS.toggleTerminal, "toggle-terminal"],
+  [APP_SHORTCUTS.toggleChanges, "toggle-changes"],
   [APP_SHORTCUTS.openFolder, "open-folder"],
   [APP_SHORTCUTS.toggleSidebar, "toggle-sidebar"],
   [APP_SHORTCUTS.toggleInspector, "toggle-inspector"],
@@ -249,6 +252,10 @@ function item(
   return { kind: "item", command, label, enabled, ...(shortcut ? { shortcut } : {}) };
 }
 
+function terminalTitle(state: AppMenuState): string {
+  return uiText(state.terminalVisible ? "nav.menu.hideTerminal" : "nav.menu.showTerminal");
+}
+
 export function buildAppMenu(state: AppMenuState): AppMenuSection[] {
   const s = APP_SHORTCUTS;
   const exportable = state.hasExportableMessages;
@@ -300,12 +307,8 @@ export function buildAppMenu(state: AppMenuState): AppMenuSection[] {
         item("default-text-size", uiText("nav.menu.defaultTextSize"), true, s.resetTextSize),
         item("fit", uiText("nav.menu.fit"), true, s.designFit),
         { kind: "separator", id: "view-0" },
-        item(
-          "toggle-terminal",
-          state.terminalVisible ? uiText("nav.menu.hideTerminal") : uiText("nav.menu.showTerminal"),
-          true,
-          s.toggleTerminal
-        ),
+        item("toggle-terminal", terminalTitle(state), true, s.toggleTerminal),
+        item("toggle-changes", uiText("nav.menu.toggleChanges"), true, s.toggleChanges),
         item("toggle-sidebar", uiText("nav.menu.toggleSidebar"), true, s.toggleSidebar),
         item(
           "toggle-inspector",

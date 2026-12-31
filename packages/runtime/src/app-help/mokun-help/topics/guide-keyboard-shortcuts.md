@@ -18,6 +18,7 @@ App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard s
 | **⌘⇧F**              | Find in chats; in Code mode, search in files                                  |
 | **⌘P**               | Go to File (Code mode)                                                        |
 | **⌘`**               | Show / hide terminal (Code mode)                                              |
+| **⇧⌘D**              | Show / hide the changes beside the chat (Code mode)                           |
 | **⌃⌘S**              | Toggle sidebar                                                                |
 | **⌥⌘I**              | Toggle inspector                                                              |
 | **⌘1 / ⌘2 / ⌘3**     | Switch to Code / Chat / Design (View menu)                                    |

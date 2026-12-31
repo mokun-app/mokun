@@ -72,6 +72,7 @@ struct ComposerWorkplaceMenu: View {
                 ComposerMenuRow(
                     icon: "arrow.triangle.branch", title: String(localized: "New worktree"),
                     subtitle: Self.worktreeHelp(uncommittedFiles: projectGit?.changedFiles ?? 0),
+                    subtitleLines: 4,
                     isActive: usesWorktree
                 ) { pick(worktreeBranch ?? "") }
             }

@@ -140,9 +140,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
   const native = useNativeShellWiring({
     chatStore,
     setShell,
-    createSession: async () => {
-      await commands.createSession();
-    },
+    createSession: () => commands.createSession().then(() => undefined),
     createIncognitoSession:
       shell.surface === "chat" && !shell.designTab
         ? async () => {
@@ -151,6 +149,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
         : undefined,
     stopGeneration: () => stopGenerating(chatStore),
     toggleTerminal: shell.surface === "code" ? ui.toggleTerminal : undefined,
+    toggleChanges: shell.surface === "code" ? ui.changes.toggle : undefined,
     closeCanvas: ui.canvas.closeCanvas,
     toggleCanvasExpanded: ui.canvas.toggleCanvasExpanded,
     revealActiveFile: workbench.workspaceFiles.revealActiveFile,

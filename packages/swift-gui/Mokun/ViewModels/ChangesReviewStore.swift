@@ -109,6 +109,14 @@ final class ChangesReviewStore {
         if self[chat].review != nil || self[chat].scope != .answer { self[chat].isOpen = true }
     }
 
+    /// Closes the column, or opens it where it stood; the uncommitted files when no answer changed any.
+    func toggle(in chat: String?) {
+        guard !isOpen(for: chat) else { return close(in: chat) }
+        if scope(for: chat) == .answer { showLatest(in: chat) }
+        if scope(for: chat) == .answer, review(for: chat) == nil { self[chat].scope = .uncommitted }
+        self[chat].isOpen = true
+    }
+
     func close(in chat: String?) {
         if self[chat].isOpen { self[chat].isOpen = false }
     }

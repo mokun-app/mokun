@@ -60,6 +60,8 @@ export interface NativeShellWiringInput {
   exportSession: (format: ExportFormat) => Promise<void>;
   /** Bottom-terminal toggle owner (Cmd+`); absent where the surface has no terminal drawer. */
   toggleTerminal?: (() => void) | undefined;
+  /** Shows or hides the changes column; absent outside the Code tab. */
+  toggleChanges?: (() => void) | undefined;
   /** Closes the focused chat's Canvas (`useSessionCanvas`). */
   closeCanvas: () => void;
   /** Fill the window with the Canvas / show the chat again (`useSessionCanvas`). */
@@ -245,8 +247,23 @@ function useNativeMenuCommands(dispatch: { current: (command: AppCommand) => voi
   }, [dispatch]);
 }
 
+/** The commands that show, hide or resize an area of the window; true when `command` was one. */
+function panelCommand(command: AppCommand, input: NativeShellWiringInput): boolean {
+  const panels: Partial<Record<AppCommand, (() => void) | undefined>> = {
+    "toggle-terminal": input.toggleTerminal,
+    "toggle-changes": input.toggleChanges,
+    "toggle-sidebar": input.toggleSidebar,
+    "toggle-inspector": input.toggleInspector,
+    "toggle-canvas-expanded": input.toggleCanvasExpanded,
+    "close-canvas": input.closeCanvas,
+    "reveal-active-file": input.revealActiveFile
+  };
+  panels[command]?.();
+  return command in panels;
+}
+
 export function useNativeShellWiring(input: NativeShellWiringInput): NativeShellWiring {
-  const { setShell, stopGeneration, toggleTerminal, onOpenFolder, onOpenWorkspace } = input;
+  const { setShell, stopGeneration, onOpenFolder, onOpenWorkspace } = input;
 
   // One command plane (Swift `MokunMenuCommands`): the native macOS menu, the
   // in-window Windows/Linux app menu and the hotkeys all dispatch here; the
@@ -254,7 +271,7 @@ export function useNativeShellWiring(input: NativeShellWiringInput): NativeShell
   const commandDispatch = useRef<(command: AppCommand) => void>(() => {});
   commandDispatch.current = (command) => {
     if (isOnboardingOpen()) return;
-    if (dismissingCommand(command, input)) return;
+    if (dismissingCommand(command, input) || panelCommand(command, input)) return;
     switch (command) {
       case "open-folder":
         void onOpenFolder?.();
@@ -278,24 +295,6 @@ export function useNativeShellWiring(input: NativeShellWiringInput): NativeShell
       case "paste":
       case "select-all":
         runEditCommand(command);
-        return;
-      case "toggle-terminal":
-        toggleTerminal?.();
-        return;
-      case "toggle-sidebar":
-        input.toggleSidebar?.();
-        return;
-      case "toggle-inspector":
-        input.toggleInspector?.();
-        return;
-      case "toggle-canvas-expanded":
-        input.toggleCanvasExpanded();
-        return;
-      case "close-canvas":
-        input.closeCanvas();
-        return;
-      case "reveal-active-file":
-        input.revealActiveFile();
         return;
       case "stop-generation":
         stopGeneration();

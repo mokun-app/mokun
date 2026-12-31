@@ -5,6 +5,7 @@ struct MokunMenuCommands: Commands {
     @Bindable var appState: MokunAppState
     @Bindable var apiService: MokunAPIService
     @Bindable var canvasStore: ChatCanvasStore
+    let changesReview: ChangesReviewStore
     /// A design page in focus takes the zoom commands and Undo / Redo before the chat text size and the field.
     let designViewers: DesignViewerFocus
     let updates: AppUpdateModel
@@ -175,6 +176,12 @@ struct MokunMenuCommands: Commands {
                 isTerminalVisible.toggle()
             }
             .applyHotKey(.toggleTerminal)
+
+            Button("Toggle changes") {
+                changesReview.toggle(in: apiService.displayedSessionId)
+            }
+            .applyHotKey(.toggleChanges)
+            .disabled(appState.surfaceMode != .code || !apiService.isConnected)
 
             Button("Toggle sidebar") {
                 NotificationCenter.default.post(name: .mokunToggleSidebar, object: nil)

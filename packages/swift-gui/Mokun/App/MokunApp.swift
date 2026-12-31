@@ -257,7 +257,7 @@ struct MokunApp: App {
         // window that exists to the front; SwiftUI would otherwise open a new window for each.
         .handlesExternalEvents(matching: [])
         .commands {
-            MokunMenuCommands(appState: appState, apiService: apiService, canvasStore: canvasStore, designViewers: designViewers, updates: appUpdates)
+            MokunMenuCommands(appState: appState, apiService: apiService, canvasStore: canvasStore, changesReview: changesReview, designViewers: designViewers, updates: appUpdates)
         }
 
         // Agents run with no window open: the menu bar item stays while one has a
