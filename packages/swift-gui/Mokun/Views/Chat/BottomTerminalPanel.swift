@@ -259,6 +259,7 @@ private struct TerminalBodyView: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             TerminalScreenView(screen: screen)
+                .overlay(alignment: .topLeading) { TerminalSelectionButton(selection: screen.selection) }
                 .padding(.leading, 10)
                 .padding(.top, 6)
                 .background(MokunTheme.panelBackground)

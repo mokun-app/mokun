@@ -999,6 +999,7 @@
 		UPDTS0001 /* AppUpdateModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDTS0002 /* AppUpdateModelTests.swift */; };
 		STERMBF0001 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = STERMPR0001 /* SwiftTerm */; };
 		STERMVIEW001 /* TerminalScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = STERMVIEW002 /* TerminalScreenView.swift */; };
+		B9C188708BD67F160B243CC4 /* TerminalSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9C188708BD67F160B243CC4 /* TerminalSelection.swift */; };
 		STREAMREV01 /* StreamingMarkdownReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = STREAMREV11 /* StreamingMarkdownReveal.swift */; };
 		STRMFRZ01 /* StreamFreezeBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = STRMFRZ11 /* StreamFreezeBuffer.swift */; };
 		STRMPREP01 /* StreamTextPreparer.swift in Sources */ = {isa = PBXBuildFile; fileRef = STRMPREP11 /* StreamTextPreparer.swift */; };
@@ -1136,6 +1137,7 @@
 		TESTSYNHL1 /* SyntaxHighlighterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSYNHL2 /* SyntaxHighlighterTests.swift */; };
 		TESTTASKB1 /* TaskBudgetStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTASKB2 /* TaskBudgetStateTests.swift */; };
 		TESTTERMSES1 /* TerminalSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTERMSES2 /* TerminalSessionTests.swift */; };
+		B96D61BA0D05BA6D6A1790C1 /* TerminalSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F96D61BA0D05BA6D6A1790C1 /* TerminalSelectionTests.swift */; };
 		TESTTIMELINE1 /* ChatTimelineBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTIMELINE2 /* ChatTimelineBuilderTests.swift */; };
 		TESTTIMELNVM1 /* ChatTimelineViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */; };
 		TESTTOOLIMG01 /* ToolImagePreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTOOLIMG02 /* ToolImagePreviewTests.swift */; };
@@ -2331,6 +2333,7 @@
 		F93633A27DA70382FC733653 /* Models/TalkState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TalkState.swift; sourceTree = "<group>"; };
 		SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdownPresentation.swift; sourceTree = "<group>"; };
 		STERMVIEW002 /* TerminalScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenView.swift; sourceTree = "<group>"; };
+		F9C188708BD67F160B243CC4 /* TerminalSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSelection.swift; sourceTree = "<group>"; };
 		STREAMREV11 /* StreamingMarkdownReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingMarkdownReveal.swift; sourceTree = "<group>"; };
 		STRMFRZ11 /* StreamFreezeBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamFreezeBuffer.swift; sourceTree = "<group>"; };
 		STRMPREP11 /* StreamTextPreparer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamTextPreparer.swift; sourceTree = "<group>"; };
@@ -2469,6 +2472,7 @@
 		TESTSYNHL2 /* SyntaxHighlighterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntaxHighlighterTests.swift; sourceTree = "<group>"; };
 		TESTTASKB2 /* TaskBudgetStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskBudgetStateTests.swift; sourceTree = "<group>"; };
 		TESTTERMSES2 /* TerminalSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSessionTests.swift; sourceTree = "<group>"; };
+		F96D61BA0D05BA6D6A1790C1 /* TerminalSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSelectionTests.swift; sourceTree = "<group>"; };
 		TESTTIMELINE2 /* ChatTimelineBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineBuilderTests.swift; sourceTree = "<group>"; };
 		TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineViewModelTests.swift; sourceTree = "<group>"; };
 		TESTTOOLIMG02 /* ToolImagePreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolImagePreviewTests.swift; sourceTree = "<group>"; };
@@ -3395,6 +3399,7 @@
 				STEPLIST0011 /* StepDetailListViews.swift */,
 				CHAT000000036 /* BottomTerminalPanel.swift */,
 				STERMVIEW002 /* TerminalScreenView.swift */,
+				F9C188708BD67F160B243CC4 /* TerminalSelection.swift */,
 				PERMINLINE02 /* PermissionInlineBar.swift */,
 				PERMFIELDS02 /* PermissionFieldList.swift */,
 				IMPRT016F /* ImportedChatBar.swift */,
@@ -3719,6 +3724,7 @@
 				TESTAPPMGMT2 /* AppManagementPermissionTests.swift */,
 				TESTPERMINL2 /* PermissionInlineCopyTests.swift */,
 				TESTTERMSES2 /* TerminalSessionTests.swift */,
+				F96D61BA0D05BA6D6A1790C1 /* TerminalSelectionTests.swift */,
 				TESTBGTASKS2 /* BackgroundTasksModelTests.swift */,
 				TESTTURNROW2 /* TurnToolRowPolicyTests.swift */,
 				TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */,
@@ -5068,6 +5074,7 @@
 				STEPLIST0001 /* StepDetailListViews.swift in Sources */,
 				CHAT000000035 /* BottomTerminalPanel.swift in Sources */,
 				STERMVIEW001 /* TerminalScreenView.swift in Sources */,
+				B9C188708BD67F160B243CC4 /* TerminalSelection.swift in Sources */,
 				PERMINLINE01 /* PermissionInlineBar.swift in Sources */,
 				PERMFIELDS01 /* PermissionFieldList.swift in Sources */,
 				INSP000000001 /* InspectorSupport.swift in Sources */,
@@ -5420,6 +5427,7 @@
 				TESTAPPMGMT1 /* AppManagementPermissionTests.swift in Sources */,
 				TESTPERMINL1 /* PermissionInlineCopyTests.swift in Sources */,
 				TESTTERMSES1 /* TerminalSessionTests.swift in Sources */,
+				B96D61BA0D05BA6D6A1790C1 /* TerminalSelectionTests.swift in Sources */,
 				TESTBGTASKS1 /* BackgroundTasksModelTests.swift in Sources */,
 				TESTTURNROW1 /* TurnToolRowPolicyTests.swift in Sources */,
 				TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */,

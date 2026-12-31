@@ -43,7 +43,6 @@ import { readBrowserPane, type BrowserPaneTabView } from "../domain/browser-pane
 import type { ArtifactPreviewLoader } from "../features/inspector/ArtifactPreview.js";
 import { planApprovalActions } from "../features/chat/PlanApprovalCard.js";
 import { composerPrompts } from "../features/interactions/ComposerPromptCards.js";
-import { TerminalPanel } from "../features/inspector/TerminalPanel.js";
 import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
 import type { OpenInDesignPort } from "../features/chat/OpenInDesignPanel.js";
 import type { RunTriggerPort } from "../features/chat/RunTriggerRow.js";
@@ -55,6 +54,7 @@ import { useChatAgentMentions, type ChatAgentMentions } from "./use-chat-agent-m
 import { useChatWorktreeStart, type ChatWorktreeStart } from "./use-chat-worktree-start.js";
 import { createInlineWidgetActions } from "./inline-widget-actions.js";
 import { createMcpAppHostActions } from "./mcp-app-host-actions.js";
+import { terminalDrawerNode } from "./terminal-drawer-node.js";
 import { createGitStripPort } from "./git-strip-port.js";
 import { createChatCardActions } from "./workbench-actions.js";
 import { pickChatWorkingFolder } from "./chat-working-folder.js";
@@ -417,7 +417,7 @@ function composerSend(input: ChatPaneInput): ComposerProps["onSend"] {
 }
 
 function renderChatView(input: ChatPaneInput): ReactNode {
-  const { theme, view, chatStore, commands, composerState, inspectorCommands, interaction } = input;
+  const { theme, view, chatStore, commands, composerState, interaction } = input;
   const { skillsActions, mcpActions } = input.actions;
   const createdFiles = createdFilesPort(input);
   const prompts = composerPrompts({
@@ -467,19 +467,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
       onSelectModel={(model, provider) => void commands.selectModel(model, provider)}
       gitStrip={createGitStripPort(chatStore)}
       bottomTerminalOpen={input.bottomTerminalOpen && input.surface === "code"}
-      bottomTerminal={
-        <TerminalPanel
-          mode={theme}
-          onClose={input.closeBottomTerminal}
-          store={inspectorCommands.terminalTabs}
-          project={
-            input.surface === "code" && view.connection === "ready"
-              ? view.stream.workspaceRoot || null
-              : null
-          }
-          visible={input.bottomTerminalOpen && input.surface === "code"}
-        />
-      }
+      bottomTerminal={terminalDrawerNode(input)}
       actions={{
         onCopy: commands.copyText,
         onCopyRich: commands.copyRich,

@@ -30,6 +30,18 @@ vi.mock("@xterm/xterm", () => ({
     onResize() {
       return { dispose: () => undefined };
     }
+    onSelectionChange() {
+      return { dispose: () => undefined };
+    }
+    onRender() {
+      return { dispose: () => undefined };
+    }
+    getSelection(): string {
+      return "";
+    }
+    getSelectionPosition(): undefined {
+      return undefined;
+    }
     dispose(): void {}
   }
 }));

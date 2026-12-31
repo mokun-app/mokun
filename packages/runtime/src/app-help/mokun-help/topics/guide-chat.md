@@ -45,7 +45,7 @@ Pasted text of any length stays in the text field; pasted files and pictures bec
 
 ### Slash commands & composer intents
 
-Type `/` at the start of the composer for the command palette. Examples:
+Type `/` at the start of the composer for the command palette. It starts with the three commands you used last, then Mokun's own, with those for code first in Code mode, then your skills. Keep typing to search the names; descriptions are searched only when no name matches. Examples:
 
 | Command                                                                       | Use for                                        |
 | ----------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -83,7 +83,7 @@ In Chat mode, the last assistant answer offers **Regenerate** (message actions o
 
 Every message you send starts a checkpoint — files are snapshotted before the agent's first write, and shell commands are covered by ghost snapshots. Hover one of your messages and click **Restore checkpoint** to rewind both the workspace files _and_ the conversation to just before that message (the confirmation names the files that change; later checkpoints are undone too). **Undo** under the "Checkpoint restored" line brings the files and the messages back until you send the next message.
 
-To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. When a later answer changes files, the open review moves on to them, unless a comment is waiting; a review of an earlier answer says so and offers **Show the latest**. In Code mode the column switches between **Last answer** and **Uncommitted**, which shows everything not committed yet and can discard a file or a single hunk. There are no `/rewind` or `/checkpoints` commands.
+To undo a single file instead, click **Review** on the turn's **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. When a later answer changes files, the open review moves on to them, unless a comment is waiting; a review of an earlier answer says so and offers **Show the latest**. In Code mode the column switches between **Last answer** and **Uncommitted**, which shows everything not committed yet and can discard a file or a single hunk. A new file that is discarded is deleted for good, and Mokun says so before. A file you discard counts as undone on the answer's card too, without **Redo**. There are no `/rewind` or `/checkpoints` commands.
 
 **Commit** on the strip above the composer opens a card with the changed files and a message Mokun has already written. Untick files that should wait, change the message, then commit; the chat goes on as before.
 

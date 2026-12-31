@@ -16,6 +16,7 @@ import type { DesktopPlatform } from "../../domain/capabilities.js";
 import { isSamePath } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { fontStacks, type ThemeMode } from "../../ui/theme/tokens.js";
+import { readTerminalSelection, type TerminalSelection } from "./terminal-selection.js";
 import { xtermTheme } from "./terminal-theme.js";
 import { attachShell, fitNowIfVisible, type ShellEnd } from "./terminal-shell-link.js";
 import {
@@ -117,6 +118,9 @@ export class TerminalShell {
   /** The user has typed or pasted into the current shell. */
   private used = false;
 
+  private readonly selectionChanged = new Set<() => void>();
+  private readonly selectionMenu = new Set<(at: { x: number; y: number }) => void>();
+
   constructor(
     private root: string,
     private readonly laneFor: TerminalLaneFactory,
@@ -173,6 +177,27 @@ export class TerminalShell {
 
   focus(): void {
     this.term?.focus();
+  }
+
+  /** The text the user has selected on the screen; null for none. */
+  selection(): TerminalSelection | null {
+    return this.term ? readTerminalSelection(this.term, this.element) : null;
+  }
+
+  clearSelection(): void {
+    this.term?.clearSelection();
+  }
+
+  /** The selection, or its place on the screen, may have changed. */
+  onSelection(listener: () => void): () => void {
+    this.selectionChanged.add(listener);
+    return () => this.selectionChanged.delete(listener);
+  }
+
+  /** A right click that is not the platform's own copy and paste. */
+  onSelectionMenu(listener: (at: { x: number; y: number }) => void): () => void {
+    this.selectionMenu.add(listener);
+    return () => this.selectionMenu.delete(listener);
   }
 
   /**
@@ -292,6 +317,12 @@ export class TerminalShell {
     for (const event of ["paste", "compositionend", "input"]) {
       this.element.addEventListener(event, () => this.markTyped(), true);
     }
+    const reselected = (): void => this.selectionChanged.forEach((listener) => listener());
+    term.onSelectionChange(reselected);
+    // Scrolling and output move the selected rows.
+    term.onRender(() => {
+      if (term.hasSelection()) reselected();
+    });
     term.attachCustomKeyEventHandler((event) => {
       if (event.type !== "keydown") return true;
       // Not handled by xterm: the app's window shortcut handler toggles the panel.
@@ -303,7 +334,12 @@ export class TerminalShell {
       return false;
     });
     this.element.addEventListener("contextmenu", (event) => {
-      if (this.platform !== "windows") return;
+      if (this.platform !== "windows") {
+        if (!term.hasSelection()) return;
+        event.preventDefault();
+        this.selectionMenu.forEach((listener) => listener({ x: event.clientX, y: event.clientY }));
+        return;
+      }
       event.preventDefault();
       runClipboardAction(term, terminalRightClick(term.hasSelection()), () => this.markTyped());
     });

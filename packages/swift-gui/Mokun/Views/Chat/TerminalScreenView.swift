@@ -13,6 +13,11 @@ import SwiftUI
 private final class AppearanceAwareTerminalView: TerminalView {
     var onAppearanceChange: (() -> Void)?
     var onReply: (([UInt8]) -> Void)?
+    let selection = TerminalSelection()
+    /// The rows of the laid-out grid.
+    var rows = 0
+    /// Where the held mouse button went down, from the top left.
+    private var pressedAt: CGPoint?
 
     /// The terminal answering the shell (cursor position, device attributes). SwiftTerm would hand
     /// these to its delegate like keystrokes; keystrokes take another path, so they stay apart.
@@ -21,6 +26,55 @@ private final class AppearanceAwareTerminalView: TerminalView {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated { self?.onReply?(bytes) }
         }
+    }
+
+    nonisolated override func selectionChanged(source: Terminal) {
+        super.selectionChanged(source: source)
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.selectionDidChange() }
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        pressedAt = distanceFromTop(event)
+        super.mouseDown(with: event)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        super.mouseUp(with: event)
+        let released = distanceFromTop(event)
+        let end = [pressedAt ?? released, released].max { $0.y < $1.y } ?? released
+        pressedAt = nil
+        selection.end = end
+        selectionDidChange()
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        guard selection.text != nil else { return super.rightMouseDown(with: event) }
+        let menu = NSMenu()
+        menu.addItem(withTitle: String(localized: "Add to chat"), action: #selector(addSelectionToChat), keyEquivalent: "")
+            .target = self
+        NSMenu.popUpContextMenu(menu, with: event, for: self)
+    }
+
+    @objc private func addSelectionToChat() { selection.addToChat() }
+
+    /// The text under the button waits for the mouse: a drag still picks it.
+    private func selectionDidChange() {
+        guard selectionActive, pressedAt == nil else { return selection.clear() }
+        selection.show(getSelection(), rowHeight: getOptimalFrameSize().height / CGFloat(max(1, rows)), topRow: topVisibleRow)
+    }
+
+    /// SwiftTerm tells the scroll position only as a share of the lines above the screen.
+    var topVisibleRow: Int {
+        guard scrollThumbsize > 0 else { return 0 }
+        let linesAbove = Double(rows) / Double(scrollThumbsize) - Double(rows)
+        return Int((scrollPosition * linesAbove).rounded())
+    }
+
+    private func distanceFromTop(_ event: NSEvent) -> CGPoint {
+        let point = convert(event.locationInWindow, from: nil)
+        return CGPoint(x: point.x, y: isFlipped ? point.y : bounds.height - point.y)
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -36,7 +90,9 @@ private final class AppearanceAwareTerminalView: TerminalView {
 
 @MainActor
 final class SwiftTermScreen: NSObject, TerminalScreen, TerminalViewDelegate {
-    let terminalView: TerminalView
+    var terminalView: TerminalView { surface }
+    var selection: TerminalSelection { surface.selection }
+    private let surface: AppearanceAwareTerminalView
     var onInput: ((String) -> Void)?
     var onReply: ((String) -> Void)?
     var onResize: ((_ cols: Int, _ rows: Int) -> Void)?
@@ -49,13 +105,14 @@ final class SwiftTermScreen: NSObject, TerminalScreen, TerminalViewDelegate {
 
     override init() {
         let view = AppearanceAwareTerminalView(frame: .zero)
-        terminalView = view
+        surface = view
         super.init()
         view.terminalDelegate = self
         view.font = NSFont.monospacedSystemFont(ofSize: MokunType.monoCaption, weight: .regular)
         view.optionAsMetaKey = true
         view.onAppearanceChange = { [weak self] in self?.applyTheme() }
         view.onReply = { [weak self] bytes in self?.onReply?(String(decoding: bytes, as: UTF8.self)) }
+        selection.onAdded = { [weak view] in view?.selectNone() }
         applyTheme()
     }
 
@@ -88,12 +145,15 @@ final class SwiftTermScreen: NSObject, TerminalScreen, TerminalViewDelegate {
     func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
         guard newCols > 0, newRows > 0 else { return }
         size = (newCols, newRows)
+        surface.rows = newRows
         onResize?(newCols, newRows)
     }
 
     func setTerminalTitle(source: TerminalView, title: String) {}
     func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
-    func scrolled(source: TerminalView, position: Double) {}
+    func scrolled(source: TerminalView, position: Double) {
+        selection.topRow = surface.topVisibleRow
+    }
     func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
     func bell(source: TerminalView) { NSSound.beep() }
 

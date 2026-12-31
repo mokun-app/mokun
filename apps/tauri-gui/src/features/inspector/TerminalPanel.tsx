@@ -16,7 +16,7 @@ import { TabPill } from "../../ui/primitives/TabPill.js";
 import { ToolbarButton, ToolbarSeparator } from "../../ui/primitives/ToolbarButton.js";
 import { TerminalSession } from "./TerminalSession.js";
 import type { TerminalTabStore } from "./terminal-store.js";
-import { terminalTabLabel } from "./terminal-tabs.js";
+import { terminalTabLabel, type TerminalTab } from "./terminal-tabs.js";
 import { HorizontalStrip } from "../../ui/primitives/HorizontalStrip.js";
 
 export interface TerminalPanelProps {
@@ -28,6 +28,38 @@ export interface TerminalPanelProps {
   project: string | null;
   /** The drawer is open; a closed one opens no tab. */
   visible: boolean;
+  /** Hands selected text to the chat. */
+  onAddToChat?: ((file: File) => void) | undefined;
+}
+
+function TerminalTabPill({
+  mode,
+  tab,
+  active,
+  store
+}: {
+  mode: ThemeMode;
+  tab: TerminalTab;
+  active: boolean;
+  store: TerminalTabStore;
+}): JSX.Element {
+  return (
+    <TabPill
+      mode={mode}
+      label={terminalTabLabel(tab)}
+      title={tab.root}
+      active={active}
+      onSelect={() => store.select(tab.id)}
+      onClose={() => store.close(tab.id)}
+      leading={
+        store.shell(tab.id)?.phase === "starting" ? (
+          <Spinner />
+        ) : (
+          <PhosphorGlyph id="terminal" size={iconSizes.tiny} />
+        )
+      }
+    />
+  );
 }
 
 export function TerminalPanel({
@@ -35,7 +67,8 @@ export function TerminalPanel({
   onClose,
   store,
   project,
-  visible
+  visible,
+  onAddToChat
 }: TerminalPanelProps): JSX.Element {
   const palette = paletteFor(mode);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -91,21 +124,12 @@ export function TerminalPanel({
           style={{ flex: 1, minWidth: 0 }}
         >
           {state.tabs.map((tab) => (
-            <TabPill
+            <TerminalTabPill
               key={tab.id}
               mode={mode}
-              label={terminalTabLabel(tab)}
-              title={tab.root}
+              tab={tab}
               active={tab.id === state.activeId}
-              onSelect={() => store.select(tab.id)}
-              onClose={() => store.close(tab.id)}
-              leading={
-                store.shell(tab.id)?.phase === "starting" ? (
-                  <Spinner />
-                ) : (
-                  <PhosphorGlyph id="terminal" size={iconSizes.tiny} />
-                )
-              }
+              store={store}
             />
           ))}
         </HorizontalStrip>
@@ -119,6 +143,7 @@ export function TerminalPanel({
             visible={tab.id === state.activeId}
             shell={shell}
             project={project}
+            onAddToChat={onAddToChat}
           />
         ) : null;
       })}

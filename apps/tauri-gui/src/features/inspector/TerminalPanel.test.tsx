@@ -13,6 +13,8 @@ interface FakeTerminal {
   written: string[];
   disposed: boolean;
   selection: string;
+  select(text: string): void;
+  buffer: { active: { viewportY: number } };
   pasted: string[];
   keyHandler: ((event: KeyboardEvent) => boolean) | null;
   type(data: string): void;
@@ -50,8 +52,24 @@ vi.mock("@xterm/xterm", () => ({
     getSelection(): string {
       return this.selection;
     }
+    buffer = { active: { viewportY: 0 } };
+    private selections: Array<() => void> = [];
+    getSelectionPosition() {
+      return this.selection ? { start: { x: 0, y: 2 }, end: { x: 8, y: 4 } } : undefined;
+    }
+    onSelectionChange(handler: () => void) {
+      this.selections.push(handler);
+      return { dispose: () => undefined };
+    }
+    onRender() {
+      return { dispose: () => undefined };
+    }
+    select(text: string): void {
+      this.selection = text;
+      this.selections.forEach((handler) => handler());
+    }
     clearSelection(): void {
-      this.selection = "";
+      this.select("");
     }
     paste(text: string): void {
       this.pasted.push(text);
@@ -156,6 +174,7 @@ function Drawer(props: {
   visible?: boolean;
   mode?: "light" | "dark";
   onClose?: () => void;
+  onAddToChat?: (file: File) => void;
 }) {
   return (
     <TerminalPanel
@@ -163,6 +182,7 @@ function Drawer(props: {
       store={props.store}
       project={props.project === undefined ? ORCHARD : props.project}
       visible={props.visible ?? true}
+      onAddToChat={props.onAddToChat}
       {...(props.onClose ? { onClose: props.onClose } : {})}
     />
   );
@@ -231,6 +251,29 @@ describe("TerminalPanel", () => {
       );
       await waitFor(() => expect(term.pasted).toEqual(["ls -la", "ls -la"]));
     });
+  });
+
+  it("hands selected text to the chat, from its button and from a right click", async () => {
+    const { api } = shellApi();
+    const added: File[] = [];
+    render(<Drawer store={storeOver(api)} onAddToChat={(file) => added.push(file)} />);
+    await waitFor(() => expect(api.start).toHaveBeenCalled());
+    const term = terminals()[0]!;
+    expect(screen.queryByRole("button", { name: "Add to chat" })).toBeNull();
+    act(() => term.select("  \n"));
+    expect(screen.queryByRole("button", { name: "Add to chat" })).toBeNull();
+
+    act(() => term.select("$ npm test\nFAIL a\n1 failed\n"));
+    fireEvent.click(screen.getByRole("button", { name: "Add to chat" }));
+    expect(added.map((file) => file.name)).toEqual(["Terminal, 3 lines"]);
+    expect(await added[0]!.text()).toBe("$ npm test\nFAIL a\n1 failed");
+    expect(screen.queryByRole("button", { name: "Add to chat" })).toBeNull();
+
+    act(() => term.select("ok"));
+    fireEvent.contextMenu(screen.getByLabelText("Terminal output").firstElementChild!);
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Add to chat" }));
+    expect(added.map((file) => file.name)).toEqual(["Terminal, 3 lines", "Terminal, 1 line"]);
+    expect(api.write).not.toHaveBeenCalled();
   });
 
   it("sends keystrokes raw and in order, without adding a newline", async () => {

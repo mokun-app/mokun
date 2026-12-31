@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { uiText } from "../../i18n/ui-text.js";
 import { useUiPlatform } from "../../ui/ui-platform.js";
 import { paletteFor, type ThemeMode, radii } from "../../ui/theme/tokens.js";
+import { TerminalSelectionButton } from "./TerminalSelectionButton.js";
 import type { TerminalShell } from "./terminal-shell.js";
 
 export interface TerminalSessionProps {
@@ -17,13 +18,16 @@ export interface TerminalSessionProps {
   shell: TerminalShell;
   /** The project the window serves now; where "New shell" goes when the tab's runtime is gone. */
   project: string | null;
+  /** Hands selected text to the chat; absent where there is none to take it. */
+  onAddToChat?: ((file: File) => void) | undefined;
 }
 
 export function TerminalSession({
   mode,
   visible,
   shell,
-  project
+  project,
+  onAddToChat
 }: TerminalSessionProps): JSX.Element {
   const palette = paletteFor(mode);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -73,6 +77,9 @@ export function TerminalSession({
         aria-label={uiText("inspector.terminal.output")}
         style={{ flex: 1, minHeight: 0, overflow: "hidden" }}
       />
+      {onAddToChat ? (
+        <TerminalSelectionButton mode={mode} shell={shell} hostRef={hostRef} onAdd={onAddToChat} />
+      ) : null}
       {shell.phase === "ended" ? (
         <button
           type="button"
