@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -87,6 +87,31 @@ describe.skipIf(process.platform === "win32")("a command that names a folder of 
     expect(opened[1]).toEqual([]);
     await shell(`cat "${notes}/plan.txt"`);
     expect(prompts).toHaveLength(2);
+  });
+
+  it("opens the packages a project link leads to, and holds a no for them", async () => {
+    const link = (home: string) => {
+      const installed = path.join(home, "work", "other", "node_modules");
+      mkdirSync(path.join(installed, "runner"), { recursive: true });
+      writeFileSync(path.join(installed, "runner", "cli.mjs"), "x");
+      const bin = path.join(home, "work", "app", "node_modules", ".bin");
+      mkdirSync(bin, { recursive: true });
+      symlinkSync(path.join(installed, "runner", "cli.mjs"), path.join(bin, "runner"));
+      return installed;
+    };
+    const allowed = chat([yes]);
+    const installed = link(allowed.home);
+    expect(await allowed.shell("node_modules/.bin/runner run")).toBe("ran");
+    expect(allowed.opened).toEqual([[installed]]);
+    expect(allowed.prompts[0]).toMatchObject({ rememberPathPrefix: installed });
+    expect(allowed.prompts[0]?.displayReason).toContain(installed);
+
+    const refused = chat([no]);
+    link(refused.home);
+    await refused.shell("node_modules/.bin/runner run");
+    expect(await refused.shell("node_modules/.bin/runner list")).toContain("[BLOCKED:");
+    expect(refused.prompts).toHaveLength(1);
+    expect(refused.opened).toEqual([]);
   });
 
   it("remembers the folder for reads only", async () => {

@@ -11,7 +11,7 @@
  * about before it runs.
  */
 
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -213,6 +213,23 @@ function quotedPaths(command: string, closure: ReadClosure): string[] {
 }
 
 /**
+ * What a yes has to open for `target`. A path that only a link leads to is
+ * named where it really is, as the folder around it: a program reached that way
+ * loads what lies beside it, for an installed package every package it needs.
+ */
+function readRootOf(target: string, closure: ReadClosure): string {
+  const spelledInside =
+    closure.closed.some((dir) => isPathInsideRoot(dir, target)) &&
+    !closure.open.some((root) => isPathInsideRoot(root, target));
+  if (spelledInside) return target;
+  const real = canonicalizeSandboxPath(target);
+  const segments = real.split(path.sep);
+  const installed = segments.indexOf("node_modules");
+  if (installed > 0) return segments.slice(0, installed + 1).join(path.sep);
+  return statSync(real).isDirectory() ? real : path.dirname(real);
+}
+
+/**
  * The existing paths a command line spells out that `closure` hides, the
  * outermost ones; relative words are read from `startDirectory`.
  */
@@ -227,7 +244,13 @@ export function closedPathsNamedBy(
     ...words.filter((word) => word.rooted).map((word) => literalPath(word.spelled)),
     ...quotedPaths(command, closure)
   ]);
-  const hidden = [...named].filter((target) => existsSync(target) && closureHides(closure, target));
+  const hidden = [
+    ...new Set(
+      [...named]
+        .filter((target) => existsSync(target) && closureHides(closure, target))
+        .map((target) => readRootOf(target, closure))
+    )
+  ];
   return hidden.filter(
     (target) => !hidden.some((other) => other !== target && isPathInsideRoot(other, target))
   );
