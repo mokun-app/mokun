@@ -213,6 +213,8 @@ export interface AgentControllerDeps {
   }>;
   /** Markdown slash commands (`.mokun/commands`, imported `.claude/commands`), read per submit. */
   loadCommandFiles?: () => readonly import("../command-files.js").CommandFile[];
+  /** The user ran this slash command; absent in an incognito chat, which leaves nothing behind. */
+  noteCommandUsed?: (id: string) => void;
   /** Render an MCP prompt the user ran as `/mcp__<server>__<prompt>` (bridge `renderPromptCommand`). */
   renderMcpPrompt?: (server: string, prompt: string, words: string[]) => Promise<string>;
   /** Persistent MCP tool always-allow list (skip permission dialog). */

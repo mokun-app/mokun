@@ -47,6 +47,7 @@ export function agentCompletions(
       label: agent.title,
       category: AGENT_COMMAND_CATEGORY,
       detail: agent.description,
+      group: "agents",
       sigil: "@"
     }));
 }

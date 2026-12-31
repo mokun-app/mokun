@@ -1,17 +1,16 @@
 /**
  * Slash-command palette floating above the composer card (the composer
- * positions it; the field never moves) — Swift `ComposerCommandPalette`: "Commands … ↑↓ ↵" header (the ⌘ is the command glyph, not the Cmd key), uppercase
- * category sections (Skill · Create · Analyze · Code · Other), 24pt icon
- * tiles, mono `/id` + label, muted detail; the selected row gets an accent
- * 0.10 wash and a solid accent tile. Presentational: filtering and keyboard
- * navigation are owned by the composer.
+ * positions it; the field never moves) — Swift `ComposerCommandPalette`: one
+ * line per command, its `/name` and what it does, under the runtime's
+ * headings. Presentational: filtering and keyboard navigation are owned by
+ * the composer.
  */
 
 import { prefersReducedMotion } from "../../ui/accessibility/prefers-reduced-motion.js";
 import type { JSX } from "react";
 import { useEffect, useRef } from "react";
 import type { ComposerCommandView } from "../../domain/composer-commands.js";
-import { composerCommandGlyph, groupComposerCommands } from "../../domain/composer-affordances.js";
+import { groupComposerCommands } from "../../domain/composer-affordances.js";
 import {
   fontStacks,
   paletteFor,
@@ -20,10 +19,10 @@ import {
   radii,
   elevation,
   iconSizes,
-  lineHeights,
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { Eyebrow } from "../../ui/primitives/Eyebrow.js";
+import { EDGE_FADE_WIDTH, useEdgeFade } from "../../ui/primitives/edge-fade.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { uiText } from "../../i18n/ui-text.js";
 
@@ -35,11 +34,20 @@ export interface SlashCommandMenuProps {
 }
 
 /** Tall enough for most palettes; longer ones scroll, as does a short room (`ComposerFloatingMenu`). */
-const LIST_MAX_HEIGHT = "min(360px, 45vh)";
+const LIST_MAX_HEIGHT = "min(400px, 45vh)";
+
+/** Lines the descriptions of short names up. @provenance design */
+const NAME_COLUMN = 116;
 
 /** `/id` for a command, `@handle` for an agent. */
 function commandHandle(command: ComposerCommandView): string {
   return `${command.sigil ?? "/"}${command.id}`;
+}
+
+/** What a command does; an agent also has a title its handle does not show. */
+function commandWords(command: ComposerCommandView): string {
+  if (!command.sigil) return command.detail || command.label;
+  return [command.label, command.detail].filter(Boolean).join(" · ");
 }
 
 export function SlashCommandMenu({
@@ -58,6 +66,8 @@ export function SlashCommandMenu({
       behavior: prefersReducedMotion() ? "auto" : "smooth"
     });
   }, [activeIndex]);
+
+  const fade = useEdgeFade(listRef, "y");
 
   if (items.length === 0) return null;
   const groups = groupComposerCommands(items);
@@ -103,12 +113,15 @@ export function SlashCommandMenu({
           display: "flex",
           flexDirection: "column",
           gap: 8,
-          padding: "2px 0"
+          padding: "2px 0",
+          // The row the arrow keys reach stands clear of the fade.
+          scrollPaddingBlock: EDGE_FADE_WIDTH,
+          ...fade
         }}
       >
         {groups.map((group) => (
-          <div key={group.title} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <Eyebrow mode={mode}>{group.title}</Eyebrow>
+          <div key={group.title ?? ""} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            {group.title ? <Eyebrow mode={mode}>{group.title}</Eyebrow> : null}
             {group.items.map((command) => {
               const index = items.indexOf(command);
               const selected = index === activeIndex;
@@ -119,6 +132,7 @@ export function SlashCommandMenu({
                   role="option"
                   aria-selected={selected}
                   data-index={index}
+                  title={commandWords(command)}
                   onMouseDown={(event) => {
                     event.preventDefault();
                     onSelect(command);
@@ -126,59 +140,41 @@ export function SlashCommandMenu({
                   className="cx-picker-row"
                   style={{
                     display: "flex",
-                    alignItems: "center",
-                    gap: 10,
+                    alignItems: "baseline",
+                    gap: 12,
                     width: "100%",
-                    padding: "8px 10px",
+                    padding: "6px 10px",
                     borderRadius: radii.tile,
                     textAlign: "start",
+                    whiteSpace: "nowrap",
                     background: selected ? withAlpha(palette.accent, 0.1) : "transparent"
                   }}
                 >
                   <span
-                    aria-hidden="true"
                     style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: radii.toolbarButton,
-                      flexShrink: 0,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: selected ? palette.onAccent : palette.accent,
-                      background: selected ? palette.accentFill : withAlpha(palette.accent, 0.1)
+                      flex: "0 0 auto",
+                      minWidth: NAME_COLUMN,
+                      maxWidth: "50%",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      fontFamily: fontStacks.mono,
+                      ...sizeStyle("bodySmall", "semibold"),
+                      color: palette.ink
                     }}
                   >
-                    <PhosphorGlyph id={composerCommandGlyph(command)} size={iconSizes.control} />
+                    {commandHandle(command)}
                   </span>
-                  <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                    <span
-                      style={{
-                        display: "flex",
-                        alignItems: "baseline",
-                        gap: 6,
-                        ...sizeStyle("bodySmall", "semibold"),
-                        color: palette.ink
-                      }}
-                    >
-                      <span style={{ fontFamily: fontStacks.mono }}>{commandHandle(command)}</span>
-                      <span>{command.label}</span>
-                    </span>
-                    {command.detail ? (
-                      <span
-                        style={{
-                          ...sizeStyle("caption"),
-                          lineHeight: lineHeights.badge,
-                          color: palette.inkMuted,
-                          overflow: "hidden",
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical"
-                        }}
-                      >
-                        {command.detail}
-                      </span>
-                    ) : null}
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      ...sizeStyle("caption"),
+                      color: palette.inkMuted
+                    }}
+                  >
+                    {commandWords(command)}
                   </span>
                 </button>
               );

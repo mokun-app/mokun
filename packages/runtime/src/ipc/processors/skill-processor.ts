@@ -7,6 +7,7 @@ import {
   type ComposerCommandHint,
   type ComposerCommandSurface
 } from "../../agent/commands.js";
+import { orderComposerCommands } from "../../agent/composer-command-order.js";
 import {
   isToolAllowedForClientProfile,
   resolveChatClientProfile
@@ -96,7 +97,11 @@ export async function handleSkillAction(
 async function composerCommands(
   deps: Pick<
     IpcServerDeps,
-    "getWorkspaceSummary" | "listCommandFiles" | "listMcpPromptCommands" | "skillService"
+    | "getWorkspaceSummary"
+    | "listCommandFiles"
+    | "listMcpPromptCommands"
+    | "listRecentCommands"
+    | "skillService"
   >
 ): Promise<ComposerCommandHint[]> {
   const surface: ComposerCommandSurface = deps.skillService?.getSurfaceMode?.() ?? "code";
@@ -125,7 +130,11 @@ async function composerCommands(
   ].filter(
     (hint) => !hint.preferredTool || isToolAllowedForClientProfile(profile, hint.preferredTool)
   );
-  return commands.map(withComposerCommandIcon);
+  return orderComposerCommands(
+    commands.map(withComposerCommandIcon),
+    surface,
+    deps.listRecentCommands?.() ?? []
+  );
 }
 
 /** One installed skill: read it, its files, export, delete or switch it per project. */

@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { artifactRouteRef } from "../application/artifact-catalog.js";
-import type { ShellChatView } from "../application/chat-store.js";
+import { selectGenerating, type ShellChatView } from "../application/chat-store.js";
 import type { ComposerCommandView } from "../domain/composer-commands.js";
 import {
   closeArtifactPreview,
@@ -36,14 +36,18 @@ export function useArtifactPreviewLoader(view: ShellChatView): ArtifactPreviewLo
   }, [view.stream.connectionId]);
 }
 
-/** Slash commands are surface-dependent; reload when ready or the surface changes. */
+/**
+ * Slash commands are surface-dependent; reload when ready or the surface changes, and as a turn
+ * starts, which may have used one ("Recently used").
+ */
 export function useComposerCommands(
   commands: AppCommands,
   surface: "chat" | "code",
-  ready: boolean
+  view: ShellChatView
 ): ComposerCommandView[] {
   const [composerCommands, setComposerCommands] = useState<ComposerCommandView[]>([]);
-  const load = commands.loadComposerCommands;
+  const { ready, loadComposerCommands: load } = commands;
+  const generating = selectGenerating(view);
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
@@ -57,6 +61,6 @@ export function useComposerCommands(
     return () => {
       cancelled = true;
     };
-  }, [ready, load, surface]);
+  }, [ready, load, surface, generating]);
   return composerCommands;
 }

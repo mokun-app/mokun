@@ -296,7 +296,7 @@ describe("Composer bar", () => {
     );
     const box = screen.getByLabelText("Message") as HTMLTextAreaElement;
     fireEvent.change(box, { target: { value: "/review" } });
-    expect(screen.queryByTitle("Find bugs")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove /review" })).toBeNull();
     fireEvent.change(box, { target: { value: "/review the diff" } });
     expect(screen.getByTitle("Find bugs").textContent).toContain("/review");
     fireEvent.click(screen.getByRole("button", { name: "Remove /review" }));

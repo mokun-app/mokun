@@ -72,6 +72,7 @@ describe("agentCompletions", () => {
       label: "Weekly report",
       category: "Agent",
       detail: "",
+      group: "agents",
       sigil: "@"
     });
     expect(agentCompletions(catalog, "nothing-like-it")).toEqual([]);

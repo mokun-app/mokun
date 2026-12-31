@@ -60,6 +60,8 @@ export interface IpcExtensionDeps {
   claudePlugins?: ClaudePluginPort;
   /** Markdown command files of the workspace (offered as `/<name>`). */
   listCommandFiles?: () => readonly import("../agent/command-files.js").CommandFile[];
+  /** Ids of the slash commands the user ran last, newest first (`agent/recent-commands.ts`). */
+  listRecentCommands?: () => readonly string[];
   /** Connected MCP servers' prompt templates (offered as `/mcp__<server>__<prompt>`). */
   listMcpPromptCommands?: () => Promise<import("../mcp/mcp-bridged-tool.js").McpPromptCommand[]>;
   /** `.mokun/hooks.json` plus whether the user approved it (hooks run only then). */

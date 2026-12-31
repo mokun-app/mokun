@@ -81,23 +81,15 @@ final class ChatInputViewModel {
         let next = commands.isEmpty
             ? ComposerSlashCommand.forSurface(surfaceMode)
             : commands.filter { $0.isAvailable(on: surfaceMode) || $0.source == "skill" }
-        availableComposerCommands = ComposerSlashCommand.filtered(next, by: "")
+        availableComposerCommands = next
         if showCommandPalette {
             updateCommandPalette(for: inputText)
         }
     }
 
     func applySurfaceMode(_ mode: MokunSurfaceMode) {
-        availableComposerCommands = ComposerSlashCommand.filtered(
-            availableComposerCommands.filter { $0.isAvailable(on: mode) || $0.source == "skill" },
-            by: ""
-        )
-        if availableComposerCommands.isEmpty {
-            availableComposerCommands = ComposerSlashCommand.filtered(
-                ComposerSlashCommand.forSurface(mode),
-                by: ""
-            )
-        }
+        availableComposerCommands = availableComposerCommands.filter { $0.isAvailable(on: mode) || $0.source == "skill" }
+        if availableComposerCommands.isEmpty { availableComposerCommands = ComposerSlashCommand.forSurface(mode) }
         if showCommandPalette {
             updateCommandPalette(for: inputText)
         }
@@ -233,7 +225,7 @@ final class ChatInputViewModel {
             dismissAutocomplete()
             commandQuery = ""
             commandSelection = 0
-            commandSuggestions = ComposerSlashCommand.filtered(availableComposerCommands, by: "")
+            commandSuggestions = availableComposerCommands
             showCommandPalette = !commandSuggestions.isEmpty
         case .arrowUp:
             guard showCommandPalette, !commandSuggestions.isEmpty else { return }

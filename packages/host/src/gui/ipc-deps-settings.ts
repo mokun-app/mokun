@@ -15,6 +15,7 @@ import {
   describeProjectHooks,
   saveTrustedProjectHooksJson,
   trustImportedHooks,
+  createRecentCommandsStore,
   loadCommandFiles,
   listSkillHookApprovals,
   revokeSkillHookApproval,
@@ -210,6 +211,7 @@ function hookAndCommandIpcDeps(
   IpcServerDeps,
   | "getProjectHooks"
   | "listCommandFiles"
+  | "listRecentCommands"
   | "updateProjectHooks"
   | "trustImportedHooks"
   | "listSkillHookTrust"
@@ -221,6 +223,7 @@ function hookAndCommandIpcDeps(
       ctx.isChatMode
         ? []
         : loadCommandFiles({ workspaceRoot: ctx.workspaceRoot, configDir: ctx.configDir }),
+    listRecentCommands: () => createRecentCommandsStore(ctx.configDir).list(),
     // A Settings save is the user's consent to exactly the saved hooks config
     // (local clients only — `updateProjectHooks` is high-risk for companions).
     updateProjectHooks: (json: string) => {
@@ -261,6 +264,7 @@ export function settingsIpcDeps(
   | "revalidateProviderCatalogs"
   | "getProjectHooks"
   | "listCommandFiles"
+  | "listRecentCommands"
   | "updateProjectHooks"
   | "trustImportedHooks"
   | "listSkillHookTrust"

@@ -35,34 +35,34 @@ describe("composer-commands", () => {
     expect(parsed[0]?.surfaces).toEqual(["code"]);
   });
 
-  it("filters by surface and ranks id/label/haystack matches", () => {
-    expect(filterComposerCommands(commands, "", "chat").map((c) => c.id)).toEqual([
-      "skill-x",
-      "research"
+  it("keeps the runtime's order and headings while nothing is typed", () => {
+    const listed = commands.map((entry) => ({ ...entry, group: "mokun" }));
+    expect(filterComposerCommands(listed, "", "chat").map((c) => [c.group, c.id])).toEqual([
+      ["mokun", "research"],
+      ["mokun", "skill-x"]
     ]);
-    expect(filterComposerCommands(commands, "rev", "code")[0]?.id).toBe("review");
-    // category "Code" is code-only
-    expect(filterComposerCommands(commands, "review", "chat")).toHaveLength(0);
+    expect(filterComposerCommands(listed, "review", "chat")).toHaveLength(0);
   });
 
-  it("puts a typed command before a skill that only mentions the word", () => {
-    const command = (id: string, category: string, detail = "") => ({
+  it("counts only the name while one matches, the closest first and under no heading", () => {
+    const command = (id: string, detail = "") => ({
       id,
       label: id,
-      category,
+      category: "Skill",
+      group: "skills",
       detail
     });
     const list = [
-      command("poster", "Skill", "Not for a commit message."),
-      command("commit-notes", "Skill"),
-      command("compact", "Session"),
-      command("commit", "Code")
+      command("poster", "Not for a commit message."),
+      command("pre-commit"),
+      command("commit-notes"),
+      command("compact"),
+      command("commit")
     ];
-    const ids = (query: string) =>
-      filterComposerCommands(list, query, "code").map((entry) => entry.id);
-    expect(ids("commit")).toEqual(["commit", "commit-notes", "poster"]);
-    expect(ids("co")).toEqual(["commit-notes", "poster", "commit", "compact"]);
-    expect(ids("")).toEqual(["commit-notes", "poster", "commit", "compact"]);
+    const found = (query: string) => filterComposerCommands(list, query, "code");
+    expect(found("commit").map((c) => c.id)).toEqual(["commit", "commit-notes", "pre-commit"]);
+    expect(found("commit").every((c) => c.group === undefined)).toBe(true);
+    expect(found("message").map((c) => c.id)).toEqual(["poster"]);
   });
 
   it("extracts the slash query only while typing a bare command", () => {

@@ -219,11 +219,10 @@ const en = {
       sendRejected: "Send rejected"
     },
     commands: {
-      skill: "Skill",
-      create: "Create",
-      analyze: "Analyze",
-      code: "Code",
-      other: "Other"
+      recent: "Recently used",
+      skills: "Your skills",
+      commands: "Commands",
+      connections: "Connections"
     },
     connection: {
       ready: "Connected",
@@ -1166,11 +1165,10 @@ export const app: SectionCatalogs<typeof en> = {
         sendRejected: "Senden abgelehnt"
       },
       commands: {
-        skill: "Skill",
-        create: "Erstellen",
-        analyze: "Analysieren",
-        code: "Code",
-        other: "Sonstige"
+        recent: "Zuletzt benutzt",
+        skills: "Deine Skills",
+        commands: "Befehle",
+        connections: "Verbindungen"
       },
       connection: {
         ready: "Verbunden",
@@ -2114,11 +2112,10 @@ export const app: SectionCatalogs<typeof en> = {
         sendRejected: "Envío rechazado"
       },
       commands: {
-        skill: "Skill",
-        create: "Crear",
-        analyze: "Analizar",
-        code: "Código",
-        other: "Otros"
+        recent: "Usados hace poco",
+        skills: "Tus skills",
+        commands: "Comandos",
+        connections: "Conexiones"
       },
       connection: {
         ready: "Conectado",
@@ -3089,11 +3086,10 @@ export const app: SectionCatalogs<typeof en> = {
         sendRejected: "Envoi refusé"
       },
       commands: {
-        skill: "Skill",
-        create: "Créer",
-        analyze: "Analyser",
-        code: "Code",
-        other: "Autres"
+        recent: "Utilisées récemment",
+        skills: "Vos skills",
+        commands: "Commandes",
+        connections: "Connexions"
       },
       connection: {
         ready: "Connecté",
@@ -4066,11 +4062,10 @@ export const app: SectionCatalogs<typeof en> = {
         sendRejected: "发送被拒绝"
       },
       commands: {
-        skill: "技能",
-        create: "创建",
-        analyze: "分析",
-        code: "代码",
-        other: "其他"
+        recent: "最近使用",
+        skills: "你的技能",
+        commands: "命令",
+        connections: "连接"
       },
       connection: {
         ready: "已连接",
@@ -4973,11 +4968,10 @@ export const app: SectionCatalogs<typeof en> = {
         sendRejected: "送信が拒否されました"
       },
       commands: {
-        skill: "スキル",
-        create: "作成",
-        analyze: "分析",
-        code: "コード",
-        other: "その他"
+        recent: "最近使ったもの",
+        skills: "マイスキル",
+        commands: "コマンド",
+        connections: "接続"
       },
       connection: {
         ready: "接続済み",

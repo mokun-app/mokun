@@ -2,11 +2,11 @@
  * Composer affordance plane — which toolbar controls a surface shows and how
  * platform-gated ones render. Ports Swift `SurfaceModeCapabilities` (composer
  * subset), `ChatThinkingPickerChrome`, `ComposerModelsPopover.displayName` and
- * the slash-palette icon table so the React composer never re-derives them
+ * the slash-palette headings so the React composer never re-derives them
  * inline. Presentation only: the runtime owns every decision behind them.
  */
 
-import { COMMAND_SECTIONS, commandSection, type ComposerSurface } from "./composer-commands.js";
+import type { ComposerSurface } from "./composer-commands.js";
 import { uiText } from "../i18n/ui-text.js";
 
 /**
@@ -101,78 +101,36 @@ export function middleTruncate(text: string, maxChars: number): string {
   return `${text.slice(0, head)}…${tail > 0 ? text.slice(text.length - tail) : ""}`;
 }
 
-/** Bundled Phosphor id per runtime icon key (`contracts/composer-command-icons.json`). */
-export const COMPOSER_COMMAND_GLYPHS: Readonly<Record<string, string>> = {
-  calendar: "calendar",
-  chart: "chart-bar",
-  checklist: "check-square",
-  code: "code",
-  command: "command",
-  commit: "git-branch",
-  compact: "arrows-in",
-  compare: "grid-corners",
-  connection: "plug",
-  continue: "arrow-square-out",
-  debug: "bug",
-  explain: "chat-circle",
-  frames: "grid-corners",
-  goal: "target",
-  grid: "grid-corners",
-  plan: "notebook",
-  prototype: "code",
-  refactor: "arrows-clockwise",
-  report: "file-text",
-  review: "seal-check",
-  search: "magnifying-glass",
-  security: "shield",
-  setup: "gear",
-  skill: "book",
-  summary: "file-text",
-  table: "table",
-  test: "flask",
-  tools: "wrench",
-  verify: "shield-check"
-};
-
-/** A palette row's glyph: the client's own agent rows, else the runtime's `iconKey`. */
-export function composerCommandGlyph(command: { category: string; iconKey?: string }): string {
-  if (command.category === "Agent") return "lightning";
-  const key = command.iconKey ?? "";
-  return (Object.hasOwn(COMPOSER_COMMAND_GLYPHS, key) && COMPOSER_COMMAND_GLYPHS[key]) || "command";
-}
-
-/** Group heading for a runtime command category (the category itself stays the match key). */
-function commandCategoryTitle(category: string): string {
-  switch (category) {
-    case "Skill":
-      return uiText("app.domain.commands.skill");
-    case "Create":
-      return uiText("app.domain.commands.create");
-    case "Analyze":
-      return uiText("app.domain.commands.analyze");
-    case "Code":
-      return uiText("app.domain.commands.code");
-    case "Agent":
+/** The heading of a command group; null for rows under none. */
+function commandGroupTitle(group: string | undefined): string | null {
+  switch (group) {
+    case "recent":
+      return uiText("app.domain.commands.recent");
+    case "mokun":
+      return "Mokun";
+    case "skills":
+      return uiText("app.domain.commands.skills");
+    case "commands":
+      return uiText("app.domain.commands.commands");
+    case "connections":
+      return uiText("app.domain.commands.connections");
+    case "agents":
       return uiText("agents.mention.group");
     default:
-      return category;
+      return null;
   }
 }
 
-/** The palette's sections, in the order their first command comes (`filterComposerCommands`). */
-export function groupComposerCommands<T extends { category: string }>(
+/** The palette's sections: neighbours of one group under its heading. */
+export function groupComposerCommands<T extends { id: string; group?: string }>(
   items: readonly T[]
-): Array<{ title: string; items: T[] }> {
-  const groups = new Map<number, { title: string; items: T[] }>();
+): Array<{ title: string | null; items: T[] }> {
+  const sections: Array<{ title: string | null; items: T[] }> = [];
   for (const item of items) {
-    const section = commandSection(item.category);
-    const group = groups.get(section);
-    if (group) group.items.push(item);
-    else {
-      const known = COMMAND_SECTIONS[section];
-      const title = known ? commandCategoryTitle(known) : uiText("app.domain.commands.other");
-      groups.set(section, { title, items: [item] });
-    }
+    const title = commandGroupTitle(item.group);
+    const last = sections.at(-1);
+    if (last && last.title === title) last.items.push(item);
+    else sections.push({ title, items: [item] });
   }
-  return [...groups.values()];
+  return sections;
 }

@@ -30,7 +30,6 @@ import {
   insertAgentMention
 } from "../../domain/agent-mention.js";
 import type { AgentView } from "../../domain/agents.js";
-import { groupComposerCommands } from "../../domain/composer-affordances.js";
 import { composerHighlightTokens } from "../../domain/composer-highlight.js";
 import type { SubmitTopic } from "../../domain/submit-topic.js";
 import { pickWhimsicalPlaceholder } from "./composer-placeholders.js";
@@ -98,15 +97,9 @@ function useSlashPalette(
   const [dismissed, setDismissed] = useState(false);
   const query = slashQuery(draft);
   const agentQuery = agentMentionQuery(draft);
-  // Flatten in palette section order so arrow keys walk rows top-to-bottom.
   const items = useMemo(() => {
-    const filtered =
-      query !== null
-        ? filterComposerCommands(commands, query, surface)
-        : agentQuery !== null
-          ? agentCompletions(agents, agentQuery)
-          : [];
-    return groupComposerCommands(filtered.slice(0, 12)).flatMap((group) => group.items);
+    if (query !== null) return filterComposerCommands(commands, query, surface);
+    return agentQuery !== null ? agentCompletions(agents, agentQuery) : [];
   }, [query, agentQuery, commands, agents, surface]);
   const open = (query !== null || agentQuery !== null) && !dismissed && items.length > 0;
   return {

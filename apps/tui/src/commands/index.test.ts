@@ -5,18 +5,24 @@ import { createCompletion } from "../ui/complete.js";
 import { commands, namesOf, palette, paletteEntry } from "./index.js";
 
 describe("the palette", () => {
-  it("keeps skills apart from the commands and says what a skill is for", () => {
+  it("heads the rows as the runtime groups them and says what a skill is for", () => {
     const host = testHost();
     const run = () => {};
-    const skill = { id: "tides", label: "tides", source: "skill", detail: "Read tide tables" };
-    const action = { id: "goal", label: "Goal", category: "Session" };
+    const skill = {
+      id: "tides",
+      label: "tides",
+      source: "skill",
+      group: "skills",
+      detail: "Read tide tables"
+    };
+    const action = { id: "goal", label: "Goal", category: "Session", group: "recent" };
     palette(
       host.app,
-      [skill, action].map((entry) => ({ ...paletteEntry(entry), run }))
+      [action, skill].map((entry) => ({ ...paletteEntry(entry), run }))
     );
     const rows = host.top().options.items.map((item) => [item.section, item.label, item.hint]);
     expect(rows.slice(-2)).toEqual([
-      ["Session", "/goal", "Goal"],
+      ["Recently used", "/goal", "Goal"],
       ["Skills", "/tides", "Read tide tables"]
     ]);
     expect(rows[0]![0]).toBe("Built in");

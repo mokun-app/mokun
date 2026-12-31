@@ -20,6 +20,7 @@ import {
   createSubAgentToolDescriptors,
   loadSubAgentDefinitions,
   personalizationOf,
+  createRecentCommandsStore,
   loadCommandFiles,
   resolveSessionEventsPath,
   buildPathAllowRules,
@@ -92,6 +93,22 @@ function sessionTraceRecorder(ctx: GuiRuntimeContext, sessionId: string): Replay
   return primary;
 }
 
+/** The user's own command files (code only), and which commands they used; an incognito chat leaves no trace. */
+function composerCommandDeps(ctx: GuiRuntimeContext, scope: SessionScope) {
+  return {
+    loadCommandFiles: () =>
+      ctx.isChatMode
+        ? []
+        : loadCommandFiles({
+            workspaceRoot: getEffectiveWorkspaceRoot(ctx, scope),
+            configDir: ctx.configDir
+          }),
+    ...(scope.incognito
+      ? {}
+      : { noteCommandUsed: (id: string) => createRecentCommandsStore(ctx.configDir).note(id) })
+  };
+}
+
 /**
  * Construct one conversation's `AgentController`. Every dep reads THIS scope
  * (store, pick, folder, pins, checkpoints, executor) — never the focused-
@@ -133,13 +150,7 @@ export function buildSessionController(
     subAgentModels,
     getServingClass: () => resolveGuiServingClass(ctx, scope.store),
     ...browserToolSurfaceDeps(ctx, scope),
-    loadCommandFiles: () =>
-      ctx.isChatMode
-        ? []
-        : loadCommandFiles({
-            workspaceRoot: getEffectiveWorkspaceRoot(ctx, scope),
-            configDir: ctx.configDir
-          }),
+    ...composerCommandDeps(ctx, scope),
     embedTextsForToolRerank: foregroundEmbedOf(ctx),
     getMaxTurns: () => DEFAULT_AGENT_MAX_TURNS,
     // Chat runtimes only: the code surface keeps its whole pool.

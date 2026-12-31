@@ -1,8 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  COMPOSER_COMMAND_GLYPHS,
-  composerCommandGlyph,
   composerModelDisplayName,
   composerSurfaceControls,
   groupComposerCommands,
@@ -53,34 +50,17 @@ describe("composer affordances", () => {
     expect(middleTruncate("short", MODEL_PILL_MAX_CHARS)).toBe("short");
   });
 
-  it("groups palette commands in the order they come, unknown categories under Other", () => {
+  it("heads neighbours of one group once, and search results not at all", () => {
     const groups = groupComposerCommands([
-      { id: "review", category: "Code" },
-      { id: "archify", category: "Skill" },
-      { id: "compact", category: "Session" },
-      { id: "other", category: "Misc" }
+      { id: "review", group: "recent" },
+      { id: "fix", group: "mokun" },
+      { id: "compact", group: "mokun" },
+      { id: "archify", group: "skills" }
     ]);
-    expect(groups.map((group) => group.title)).toEqual(["Code", "Skill", "Other"]);
-    expect(groups[2]?.items).toHaveLength(2);
-  });
-
-  it("draws the runtime's icon key, the agent rows and the generic glyph otherwise", () => {
-    expect(composerCommandGlyph({ category: "Code", iconKey: "debug" })).toBe("bug");
-    expect(composerCommandGlyph({ category: "Skill", iconKey: "skill" })).toBe("book");
-    expect(composerCommandGlyph({ category: "Agent" })).toBe("lightning");
-    expect(composerCommandGlyph({ category: "Code", iconKey: "hologram" })).toBe("command");
-    expect(composerCommandGlyph({ category: "Code", iconKey: "constructor" })).toBe("command");
-    expect(composerCommandGlyph({ category: "Code" })).toBe("command");
-  });
-
-  it("has a glyph for every icon key of the contract", () => {
-    const contract = JSON.parse(
-      readFileSync(
-        new URL("../../../../contracts/composer-command-icons.json", import.meta.url),
-        "utf8"
-      )
-    ) as { fallback: string; icons: string[] };
-    expect(Object.keys(COMPOSER_COMMAND_GLYPHS).sort()).toEqual([...contract.icons].sort());
-    expect(composerCommandGlyph({ category: "Code", iconKey: contract.fallback })).toBe("command");
+    expect(groups.map((group) => group.title)).toEqual(["Recently used", "Mokun", "Your skills"]);
+    expect(groups[1]?.items).toHaveLength(2);
+    expect(groupComposerCommands([{ id: "a" }, { id: "b" }])).toEqual([
+      { title: null, items: [{ id: "a" }, { id: "b" }] }
+    ]);
   });
 });

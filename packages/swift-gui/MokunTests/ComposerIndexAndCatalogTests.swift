@@ -66,33 +66,30 @@ final class ComposerIndexAndCatalogTests: XCTestCase {
         XCTAssertEqual(entries.first?.toolCount, 4)
     }
 
-    func testSlashListFollowsTheSectionOrderOnScreen() {
-        func command(_ id: String, _ category: String) -> ComposerSlashCommand {
-            ComposerSlashCommand(id: id, label: id, category: category, detail: "")
-        }
-        let commands = [command("fix", "Code"), command("deck", "Create"), command("scan", "Analyze"), command("zed", "Misc"), command("notes", "Skill")]
-
-        let empty = ComposerSlashCommand.filtered(commands, by: "")
-        let searched = ComposerSlashCommand.filtered(commands, by: "s")
-
-        XCTAssertEqual(empty.map(\.category), ["Skill", "Create", "Analyze", "Code", "Misc"])
-        XCTAssertEqual(ComposerSlashCommand.sections(of: empty).map(\.category), ["Skill", "Create", "Analyze", "Code", nil])
-        XCTAssertEqual(searched.first?.id, "scan", "a name that starts with the query leads")
+    private func command(_ id: String, group: String? = nil, detail: String = "") -> ComposerSlashCommand {
+        ComposerSlashCommand(id: id, label: id, category: "Skill", detail: detail, group: group)
     }
 
-    func testATypedCommandLeadsASkillThatOnlyMentionsTheWord() {
+    func testTheEmptySlashListKeepsTheRuntimesOrderAndHeadings() {
+        let commands = [command("review", group: "recent"), command("fix", group: "mokun"), command("compact", group: "mokun"), command("archify", group: "skills")]
+
+        let empty = ComposerSlashCommand.filtered(commands, by: "")
+
+        XCTAssertEqual(empty.map(\.id), ["review", "fix", "compact", "archify"])
+        XCTAssertEqual(ComposerSlashCommand.sections(of: empty).map(\.group), ["recent", "mokun", "skills"])
+    }
+
+    func testATypedNameIsSearchedInNamesFirstAndUnderNoHeading() {
         let commands = [
-            ComposerSlashCommand(id: "poster", label: "poster", category: "Skill", detail: "Not for a commit message."),
-            ComposerSlashCommand(id: "commit-notes", label: "commit-notes", category: "Skill", detail: ""),
-            ComposerSlashCommand(id: "compact", label: "Compact", category: "Session", detail: ""),
-            ComposerSlashCommand(id: "commit", label: "Commit", category: "Code", detail: "")
+            command("poster", group: "skills", detail: "Not for a commit message."), command("pre-commit", group: "skills"),
+            command("commit-notes", group: "skills"), command("compact", group: "mokun"), command("commit", group: "mokun")
         ]
 
         let typed = ComposerSlashCommand.filtered(commands, by: "commit")
 
-        XCTAssertEqual(typed.map(\.id), ["commit", "commit-notes", "poster"])
-        XCTAssertEqual(ComposerSlashCommand.sections(of: typed).map(\.category), ["Code", "Skill"])
-        XCTAssertEqual(ComposerSlashCommand.filtered(commands, by: "co").map(\.id), ["commit-notes", "poster", "commit", "compact"])
+        XCTAssertEqual(typed.map(\.id), ["commit", "commit-notes", "pre-commit"])
+        XCTAssertEqual(ComposerSlashCommand.sections(of: typed).map(\.group), [nil])
+        XCTAssertEqual(ComposerSlashCommand.filtered(commands, by: "message").map(\.id), ["poster"], "descriptions count once no name matches")
     }
 
     func testDraftStaysWithItsChatAcrossSwitches() {

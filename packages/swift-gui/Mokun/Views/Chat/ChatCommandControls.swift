@@ -6,31 +6,30 @@ struct ComposerCommandPalette: View {
     let selectedIndex: Int
     let onSelect: (ComposerSlashCommand) -> Void
 
-    private let maxVisibleRows = 8
-    private let rowHeight: CGFloat = 44
+    private static let rowHeight: CGFloat = 28
+    private static let headingHeight: CGFloat = 24
+    private static let maxListHeight: CGFloat = 360
+    /// Lines the descriptions of short names up.
+    private static let nameColumn: CGFloat = 116
 
-    /// Section heading for a category id (`categoryOrder`); the id itself stays English.
-    private static func categoryTitle(_ category: String) -> String {
-        switch category {
-        case "Skill": return String(localized: "Skill", comment: "Command palette section")
-        case "Create": return String(localized: "Create", comment: "Command palette section")
-        case "Analyze": return String(localized: "Analyze", comment: "Command palette section")
-        case "Code": return String(localized: "Code", comment: "Command palette section")
-        default: return category
+    private static func groupTitle(_ group: String?) -> String? {
+        switch group {
+        case "recent": return String(localized: "Recently used", comment: "Command palette section")
+        case "mokun": return String(localized: "Mokun")
+        case "skills": return String(localized: "Your skills", comment: "Command palette section")
+        case "commands": return String(localized: "Commands")
+        case "connections": return String(localized: "Connections")
+        default: return nil
         }
     }
 
-    private var sections: [(category: String?, commands: [ComposerSlashCommand])] {
+    private var sections: [(group: String?, commands: [ComposerSlashCommand])] {
         ComposerSlashCommand.sections(of: suggestions)
     }
 
-    private func absoluteIndex(for command: ComposerSlashCommand) -> Int {
-        suggestions.firstIndex(of: command) ?? 0
-    }
-
-    private var scrollHeight: CGFloat {
-        let visibleRows = min(suggestions.count, maxVisibleRows)
-        return CGFloat(visibleRows) * rowHeight + CGFloat(sections.count) * 18 + 8
+    private var listHeight: CGFloat {
+        let headings = sections.count { Self.groupTitle($0.group) != nil }
+        return min(Self.maxListHeight, CGFloat(suggestions.count) * Self.rowHeight + CGFloat(headings) * Self.headingHeight)
     }
 
     var body: some View {
@@ -50,15 +49,20 @@ struct ComposerCommandPalette: View {
             }
 
             ScrollViewReader { proxy in
-                ScrollView(.vertical, showsIndicators: true) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(sections, id: \.category) { category, commands in
-                            commandSection(title: category.map(Self.categoryTitle) ?? String(localized: "Other"), commands: commands)
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(sections, id: \.group) { group, commands in
+                            if let title = Self.groupTitle(group) {
+                                Text(verbatim: title)
+                                    .mokunSectionLabel()
+                                    .frame(height: Self.headingHeight, alignment: .bottomLeading)
+                            }
+                            ForEach(commands) { row($0) }
                         }
                     }
-                    .padding(.vertical, 2)
                 }
-                .frame(maxHeight: scrollHeight)
+                .mokunScrollCue()
+                .frame(maxHeight: listHeight)
                 .onChange(of: selectedIndex) { _, newIndex in
                     guard suggestions.indices.contains(newIndex) else { return }
                     let command = suggestions[newIndex]
@@ -78,45 +82,29 @@ struct ComposerCommandPalette: View {
         )
     }
 
-    @ViewBuilder
-    private func commandSection(title: String, commands: [ComposerSlashCommand]) -> some View {
-        Text(verbatim: title)
-            .mokunSectionLabel()
-
-        ForEach(commands) { command in
-            let isSelected = absoluteIndex(for: command) == selectedIndex
-            Button { onSelect(command) } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: command.icon)
-                        .font(MokunType.glyph(MokunIconSize.control, weight: .semibold))
-                        .foregroundStyle(isSelected ? .white : MokunTheme.accent)
-                        .frame(width: MokunControlSize.compactIcon, height: MokunControlSize.compactIcon)
-                        .background(RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous).fill(isSelected ? MokunTheme.accent.opacity(MokunOpacity.nearSolid) : MokunTheme.accent.opacity(MokunOpacity.tint)))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            Text("/\(command.id)")
-                                .font(MokunType.mono(MokunType.label, weight: .semibold))
-                            Text(command.label)
-                                .font(MokunType.chrome(MokunType.label, weight: .semibold))
-                        }
-                        .foregroundStyle(MokunTheme.ink)
-                        if !command.detail.isEmpty {
-                            Text(command.detail)
-                                .font(MokunType.chrome(MokunType.caption))
-                                .foregroundStyle(MokunTheme.inkMuted)
-                                .lineLimit(2)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous).fill(isSelected ? MokunTheme.accent.opacity(MokunOpacity.tint) : Color.clear))
-                .contentShape(Rectangle())
+    private func row(_ command: ComposerSlashCommand) -> some View {
+        let isSelected = suggestions.indices.contains(selectedIndex) && suggestions[selectedIndex].id == command.id
+        let words = command.detail.isEmpty ? command.label : command.detail
+        return Button { onSelect(command) } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(verbatim: "/\(command.id)")
+                    .font(MokunType.mono(MokunType.label, weight: .semibold))
+                    .foregroundStyle(MokunTheme.ink)
+                    .frame(minWidth: Self.nameColumn, alignment: .leading)
+                    .layoutPriority(1)
+                Text(verbatim: words)
+                    .font(MokunType.chrome(MokunType.caption))
+                    .foregroundStyle(MokunTheme.inkMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
-            .id(command.id)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .frame(height: Self.rowHeight)
+            .background(RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous).fill(isSelected ? MokunTheme.accent.opacity(MokunOpacity.tint) : Color.clear))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .help(words)
+        .id(command.id)
     }
 }

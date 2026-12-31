@@ -185,7 +185,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
   });
 
   const ipcActions = useIpcActions(chatStore);
-  const composerCommands = useComposerCommands(commands, shell.surface, commands.ready);
+  const composerCommands = useComposerCommands(commands, shell.surface, view);
   const dialogs = useAppDialogs({
     chatStore,
     view,

@@ -133,6 +133,7 @@ export type {
   SubAgentModelChoice,
   SubAgentModelServing
 } from "./agent/sub-agent/sub-agent-model-pick.js";
+export { createRecentCommandsStore } from "./agent/recent-commands.js";
 export { loadCommandFiles, type CommandFile } from "./agent/command-files.js";
 export {
   loadAgentCatalog,

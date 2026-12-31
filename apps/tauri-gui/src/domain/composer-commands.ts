@@ -14,8 +14,8 @@ export interface ComposerCommandView {
   label: string;
   category: string;
   detail: string;
-  /** Which glyph the row draws (`contracts/composer-command-icons.json`); a client-built row has none. */
-  iconKey?: string;
+  /** The heading the runtime sorted the row under (`agents` for the client's own rows); none in a search. */
+  group?: string;
   preferredTool?: string;
   artifactType?: string;
   source?: string;
@@ -34,7 +34,7 @@ function readCommand(value: unknown): ComposerCommandView | null {
     label: typeof value.label === "string" && value.label.length > 0 ? value.label : value.id,
     category: typeof value.category === "string" ? value.category : "Command",
     detail: typeof value.detail === "string" ? value.detail : "",
-    ...(typeof value.iconKey === "string" ? { iconKey: value.iconKey } : {}),
+    ...(typeof value.group === "string" ? { group: value.group } : {}),
     ...(typeof value.preferredTool === "string" ? { preferredTool: value.preferredTool } : {}),
     ...(typeof value.artifactType === "string" ? { artifactType: value.artifactType } : {}),
     ...(typeof value.source === "string" ? { source: value.source } : {}),
@@ -62,30 +62,18 @@ function isAvailable(command: ComposerCommandView, surface: ComposerSurface): bo
   return allowed.some((entry) => entry.toLowerCase() === surface);
 }
 
-/** Section order of the palette; categories outside it share one last section. */
-export const COMMAND_SECTIONS = ["Skill", "Create", "Analyze", "Code", "Agent"];
-
-/** The command's place in `COMMAND_SECTIONS`, one past its end for the shared last section. */
-export function commandSection(category: string): number {
-  const at = COMMAND_SECTIONS.findIndex(
-    (section) => section.toLowerCase() === category.toLowerCase()
-  );
-  return at === -1 ? COMMAND_SECTIONS.length : at;
-}
-
-/** How closely the command matches the lowercased query, 0 the closest; null when it does not. */
-function matchRank(command: ComposerCommandView, needle: string): number | null {
+/** How closely the command's name matches the lowercased query, 0 the closest; null when it does not. */
+function nameRank(command: ComposerCommandView, needle: string): number | null {
   const name = command.id.toLowerCase();
   if (name === needle) return 0;
   if (name.startsWith(needle)) return 1;
-  if (command.label.toLowerCase().startsWith(needle)) return 2;
-  const words = `${command.id} ${command.label} ${command.category} ${command.detail}`;
-  return words.toLowerCase().includes(needle) ? 3 : null;
+  return name.includes(needle) ? 2 : null;
 }
 
 /**
- * The commands matching `query` in the palette's order (Swift `filtered`). The section with the
- * closest match leads: a typed name is never behind one that only mentions it.
+ * The commands for `query` (Swift `filtered`): all of them in the runtime's order without one,
+ * else those whose name matches, the closest first and under no heading. Only when no name
+ * matches do the descriptions count.
  */
 export function filterComposerCommands(
   commands: readonly ComposerCommandView[],
@@ -93,27 +81,19 @@ export function filterComposerCommands(
   surface: ComposerSurface
 ): ComposerCommandView[] {
   const needle = query.trim().toLowerCase();
-  const matches = commands
-    .filter((command) => isAvailable(command, surface))
-    .sort((a, b) => {
-      if (a.category !== b.category) return a.category < b.category ? -1 : 1;
-      return a.label.toLowerCase() < b.label.toLowerCase() ? -1 : 1;
-    })
-    .flatMap((command) => {
-      const rank = needle.length === 0 ? 0 : matchRank(command, needle);
-      return rank === null ? [] : [{ rank, section: commandSection(command.category), command }];
-    });
-  if (needle.length > 0) {
-    matches.sort((a, b) => a.rank - b.rank || (a.command.id < b.command.id ? -1 : 1));
+  const offered = commands.filter((command) => isAvailable(command, surface));
+  if (needle.length === 0) return offered;
+  const bare = offered.map(({ group: _heading, ...command }) => command);
+  const named = bare.flatMap((command) => {
+    const rank = nameRank(command, needle);
+    return rank === null ? [] : [{ rank, command }];
+  });
+  if (named.length > 0) {
+    return named.sort((a, b) => a.rank - b.rank).map((entry) => entry.command);
   }
-  const closest = new Map<number, number>();
-  for (const { section, rank } of matches) {
-    closest.set(section, Math.min(rank, closest.get(section) ?? rank));
-  }
-  const place = (section: number): number => closest.get(section) ?? 0;
-  return matches
-    .sort((a, b) => place(a.section) - place(b.section) || a.section - b.section)
-    .map((entry) => entry.command);
+  return bare.filter((command) =>
+    `${command.label} ${command.detail}`.toLowerCase().includes(needle)
+  );
 }
 
 /**

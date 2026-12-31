@@ -105,6 +105,7 @@ export async function prepareSubmit(
   if (!isResume) {
     const control = resolveComposerControlAction(trimmed, options.commandHint);
     if (control) {
+      host.deps.noteCommandUsed?.(control);
       await handleSlashCommand({ type: control }, host.deps, host.store, slashCommandHostOf(host));
       return undefined;
     }
@@ -122,6 +123,8 @@ export async function prepareSubmit(
     trimmed
   });
   if (!text) return undefined;
+  const used = command.goalPinned ? "goal" : command.commandHint?.id;
+  if (used && !isResume) host.deps.noteCommandUsed?.(used);
 
   const hook = !isResume ? await runPromptSubmitHook(host, text.modelText) : null;
   if (hook?.blocked) return undefined;

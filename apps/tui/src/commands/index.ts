@@ -124,24 +124,23 @@ export interface RuntimeEntry {
   run: () => void;
 }
 
-/** The runtime's entry as the palette shows it: skills under one heading, with what they are for. */
+const HEADINGS: Readonly<Record<string, string>> = {
+  recent: "Recently used",
+  mokun: "Mokun",
+  skills: "Skills",
+  commands: "Commands",
+  connections: "Connections"
+};
+
+/** The runtime's entry as the palette shows it, under the heading the runtime sorted it by. */
 export function paletteEntry(
   entry: Record<string, unknown>
 ): Pick<RuntimeEntry, "name" | "hint" | "section"> {
-  const skill = entry.source === "skill";
   return {
     name: str(entry.id),
-    hint: str(entry.detail) || (skill ? "" : str(entry.label)),
-    section: skill ? "Skills" : str(entry.category, "Other")
+    hint: str(entry.detail) || (entry.source === "skill" ? "" : str(entry.label)),
+    section: HEADINGS[str(entry.group)] ?? "Other"
   };
-}
-
-/** Sections in the order they first appear, the skills last. */
-function bySection(entries: readonly RuntimeEntry[]): RuntimeEntry[] {
-  const sections = [...new Set(entries.map((entry) => entry.section))];
-  const rank = (section: string) =>
-    section === "Skills" ? sections.length : sections.indexOf(section);
-  return [...entries].sort((a, b) => rank(a.section) - rank(b.section));
 }
 
 export function palette(app: App, extra: ReadonlyArray<RuntimeEntry>): void {
@@ -157,7 +156,7 @@ export function palette(app: App, extra: ReadonlyArray<RuntimeEntry>): void {
           runCommand(app, entry);
         }
       })),
-      ...bySection(extra).map((entry) => ({
+      ...extra.map((entry) => ({
         section: entry.section,
         label: `/${entry.name}`,
         hint: entry.hint,

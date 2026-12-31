@@ -35,6 +35,9 @@ export const COMPOSER_COMMAND_ICONS = [
 
 export type ComposerCommandIcon = (typeof COMPOSER_COMMAND_ICONS)[number];
 
+/** The heading a listed command stands under; the list arrives sorted by it. */
+export type ComposerCommandGroup = "recent" | "mokun" | "skills" | "commands" | "connections";
+
 export interface ComposerCommandHint {
   id: string;
   label?: string;
@@ -44,6 +47,8 @@ export interface ComposerCommandHint {
    */
   iconKey?: ComposerCommandIcon;
   category?: string;
+  /** Set on every listed command (`orderComposerCommands`). */
+  group?: ComposerCommandGroup;
   detail?: string;
   preferredTool?: string;
   artifactType?: string;

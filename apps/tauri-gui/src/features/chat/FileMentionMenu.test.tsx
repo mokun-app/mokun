@@ -87,7 +87,7 @@ describe("Composer #file references", () => {
     const box = screen.getByLabelText("Message") as HTMLTextAreaElement;
     // The draft's first @ completes an agent handle: the agent row shows, no file menu.
     fireEvent.change(box, { target: { value: "@mo" } });
-    expect(screen.getByText("Morning overview")).toBeTruthy();
+    expect(screen.getByText("Morning overview · Summarize tickets")).toBeTruthy();
     expect(screen.queryByRole("listbox", { name: "File references" })).toBeNull();
     // No agent matches the handle: the same @ is a file reference.
     fireEvent.change(box, { target: { value: "@zz" } });
