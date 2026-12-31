@@ -274,6 +274,14 @@ describe("what the chat is told after a rewind", () => {
     expect(notices).toEqual([["checkpoint_restored", restored]]);
   });
 
+  it("counts nothing where no file had to go back", async () => {
+    const { notices } = await rewindInChat(manager.beginRun("agent"));
+
+    expect(notices).toEqual([
+      ["checkpoint_restored", "⏪ Checkpoint restored — no file changes to undo."]
+    ]);
+  });
+
   it("names kept files in a line of their own, not as a failure", async () => {
     const run = manager.beginRun("agent");
     await agentWriteTheUserKeeps();

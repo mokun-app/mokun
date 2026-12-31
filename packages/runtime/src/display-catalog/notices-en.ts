@@ -165,7 +165,9 @@ export const NOTICES_EN: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ Checkpoint restored — ${p.filesChanged} ${p.filesChanged === 1 ? "file change" : "file changes"} undone in ${p.runs} ${p.runs === 1 ? "run" : "runs"}` +
+      (p.filesChanged === 0
+        ? "⏪ Checkpoint restored — no file changes to undo"
+        : `⏪ Checkpoint restored — ${p.filesChanged} ${p.filesChanged === 1 ? "file change" : "file changes"} undone in ${p.runs} ${p.runs === 1 ? "run" : "runs"}`) +
       (p.rewound ? ", conversation rewound" : "") +
       (p.files !== undefined ? `. ⚠️ Not restored: ${p.files}` : ".") +
       (p.shellRan

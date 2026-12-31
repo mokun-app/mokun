@@ -184,7 +184,9 @@ export const NOTICES_ES: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ Punto de control restaurado: ${p.filesChanged} ${plural(p.filesChanged, "cambio de archivo deshecho", "cambios de archivo deshechos")} en ${p.runs} ${plural(p.runs, "ejecución", "ejecuciones")}` +
+      (p.filesChanged === 0
+        ? "⏪ Punto de control restaurado: no había cambios de archivos que deshacer"
+        : `⏪ Punto de control restaurado: ${p.filesChanged} ${plural(p.filesChanged, "cambio de archivo deshecho", "cambios de archivo deshechos")} en ${p.runs} ${plural(p.runs, "ejecución", "ejecuciones")}`) +
       (p.rewound ? ", conversación revertida" : "") +
       (p.files !== undefined ? `. ⚠️ Sin restaurar: ${p.files}` : ".") +
       (p.shellRan

@@ -65,6 +65,7 @@ export interface IpcGenerationMethods {
   /**
    * Refuses with `changedFiles` when the rewind would overwrite files something
    * else wrote after this chat, until `onChanged` says what happens to them.
+   * Answers with the rewound message's text as `draft`, to change and send again.
    */
   rewindTo: { params: { runId?: string; onChanged?: "overwrite" | "keep" }; result: unknown };
   /**

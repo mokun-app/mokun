@@ -8,6 +8,7 @@ import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
 import { filesCommittedSince } from "../workspace-git-committed.js";
+import { messageDraft } from "../../sessions/session-fork.js";
 import { offerRewindUndo } from "./checkpoint-rewind-undo.js";
 
 export type RewindParams = IpcGenerationMethods["rewindTo"]["params"];
@@ -182,5 +183,10 @@ export function rewindTo(
   // The files are restored already; a chat that came back whole would describe changes long undone.
   if (conversationRewound) deps.persistSession?.();
 
-  return { ...restored, conversationRewound };
+  const rewoundTo = state.messages[messageIndex];
+  return {
+    ...restored,
+    conversationRewound,
+    ...(rewoundTo ? messageDraft(rewoundTo) : {})
+  };
 }

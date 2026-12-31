@@ -54,7 +54,7 @@ beforeEach(() => {
 
 describe("undoing a restored checkpoint", () => {
   it("brings the files, the conversation and the model's history back", () => {
-    rewindTo(deps, { runId: run });
+    expect(rewindTo(deps, { runId: run })).toMatchObject({ draft: "Rewrite the plan" });
     expect(texts()).toEqual([]);
     expect(readFileSync(file, "utf8")).toBe("original");
 

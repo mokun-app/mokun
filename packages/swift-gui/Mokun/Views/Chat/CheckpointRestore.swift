@@ -59,14 +59,19 @@ enum ChangedFilesAnswer: String {
 }
 
 extension MokunAPIService {
-    /// Rewinds project files and the conversation to before the message that started `runId`.
+    /// Rewinds project files and the conversation to before the message that started `runId`; its text
+    /// goes back into the composer.
     func restoreCheckpoint(runId: String, onChanged: ChangedFilesAnswer? = nil) async -> CheckpointRestoreOutcome {
-        await restore(
+        let chat = displayedSessionId
+        return await restore(
             method: "rewindTo",
             params: ["runId": runId],
             onChanged: onChanged,
             fallback: String(localized: "The checkpoint could not be restored.")
-        )
+        ) { answer in
+            guard let chat, let draft = answer["draft"] as? String else { return }
+            ComposerUnsentInbox.shared.leave(for: chat, text: draft, uploaded: [])
+        }
     }
 
     /// Nil when the runtime did not say; the restore can still be asked for.
@@ -116,12 +121,16 @@ extension MokunAPIService {
     }
 
     private func restore(
-        method: String, params: [String: Any], onChanged: ChangedFilesAnswer?, fallback: String
+        method: String, params: [String: Any], onChanged: ChangedFilesAnswer?, fallback: String,
+        onDone: ([String: Any]) -> Void = { _ in }
     ) async -> CheckpointRestoreOutcome {
         var params = params
         params["onChanged"] = onChanged?.rawValue
         do {
-            return .parse(try await performActionRaw(method: method, params: params), fallback: fallback)
+            let raw = try await performActionRaw(method: method, params: params)
+            let outcome = CheckpointRestoreOutcome.parse(raw, fallback: fallback)
+            if outcome == .done, let answer = raw as? [String: Any] { onDone(answer) }
+            return outcome
         } catch {
             return .failed(error.localizedDescription)
         }

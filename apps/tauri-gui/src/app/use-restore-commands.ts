@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef } from "react";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { ChatStore } from "../application/chat-store.js";
+import { handBackDraft } from "../application/composer-drafts.js";
 import { commandOutcomeOf, type CommandOutcome } from "../application/command-outcome.js";
 import type { UndoneRunFiles } from "../application/changes-review.js";
 import { readStrings } from "../domain/agents.js";
@@ -42,11 +43,15 @@ function useRewindActions(chatStore: ChatStore, restoring: Restoring): RewindAct
     async (runId: string): Promise<void> => {
       if (rewindBusy.current) return;
       rewindBusy.current = true;
+      const chat = chatStore.getSnapshot().focusedSessionId;
       try {
         const outcome = await restoring(true, (onChanged) =>
           chatStore.executeRaw("rewindTo", { runId, ...onChanged })
         );
         if (outcome?.kind === "refused") toastReason(outcome);
+        const answer = outcome?.kind === "done" && isRecord(outcome.result) ? outcome.result : {};
+        // The message the chat went back to waits in the composer, to change and send again.
+        if (typeof answer.draft === "string") handBackDraft(chat, answer.draft);
       } finally {
         rewindBusy.current = false;
       }

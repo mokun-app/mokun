@@ -189,7 +189,9 @@ export const NOTICES_FR: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ Point de contrôle restauré\u00a0: ${p.filesChanged} ${plural(p.filesChanged, "modification de fichier annulée", "modifications de fichiers annulées")} sur ${p.runs} ${plural(p.runs, "exécution", "exécutions")}` +
+      (p.filesChanged === 0
+        ? "⏪ Point de contrôle restauré\u00a0: aucune modification de fichier à annuler"
+        : `⏪ Point de contrôle restauré\u00a0: ${p.filesChanged} ${plural(p.filesChanged, "modification de fichier annulée", "modifications de fichiers annulées")} sur ${p.runs} ${plural(p.runs, "exécution", "exécutions")}`) +
       (p.rewound ? ", conversation rétablie à ce point" : "") +
       (p.files !== undefined ? `. ⚠️ Non restauré\u00a0: ${p.files}` : ".") +
       (p.shellRan

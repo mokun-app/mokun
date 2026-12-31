@@ -177,7 +177,9 @@ export const NOTICES_DE: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ Checkpoint wiederhergestellt – ${p.filesChanged} ${p.filesChanged === 1 ? "Dateiänderung" : "Dateiänderungen"} in ${p.runs} ${p.runs === 1 ? "Lauf" : "Läufen"} rückgängig gemacht` +
+      (p.filesChanged === 0
+        ? "⏪ Checkpoint wiederhergestellt – es gab keine Dateiänderungen rückgängig zu machen"
+        : `⏪ Checkpoint wiederhergestellt – ${p.filesChanged} ${p.filesChanged === 1 ? "Dateiänderung" : "Dateiänderungen"} in ${p.runs} ${p.runs === 1 ? "Lauf" : "Läufen"} rückgängig gemacht`) +
       (p.rewound ? ", Chat zurückgesetzt" : "") +
       (p.files !== undefined ? `. ⚠️ Nicht wiederhergestellt: ${p.files}` : ".") +
       (p.shellRan

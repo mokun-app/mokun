@@ -15,14 +15,24 @@ interface ForkableMessage {
   documentAttachments?: unknown;
 }
 
-/** What the person goes on with in the fork: the text of the message it begins at. */
+/** What the person goes on with where a chat goes back to one of their messages: its text. */
 export interface ForkDraft {
   draft?: string;
-  /** Files of that message, which stay with the source chat. */
+  /** Files of that message, which do not come along. */
   filesLeftOut?: number;
 }
 
 const countOf = (list: unknown): number => (Array.isArray(list) ? list.length : 0);
+
+/** A user message as something to change and send again. */
+export function messageDraft(message: ForkableMessage): ForkDraft {
+  // The runtime's own words are nothing to go on writing from.
+  if (message.pullRequestNews) return {};
+  const sender = message.fromSession as { body?: string } | undefined;
+  const draft = sender?.body ?? (typeof message.text === "string" ? message.text : "");
+  const filesLeftOut = countOf(message.attachmentPaths) + countOf(message.documentAttachments);
+  return { ...(draft.trim() ? { draft } : {}), ...(filesLeftOut ? { filesLeftOut } : {}) };
+}
 
 export function forkedMessages<T extends ForkableMessage>(
   messages: readonly T[],
@@ -37,16 +47,7 @@ export function forkedMessages<T extends ForkableMessage>(
     return { messages: messages.slice(0, end) };
   }
   if (at?.role !== "user") throw new Error("Unable to find the message to fork from");
-  // The runtime's own words are nothing to go on writing from.
-  if (at.pullRequestNews) return { messages: messages.slice(0, index) };
-  const sender = at.fromSession as { body?: string } | undefined;
-  const draft = sender?.body ?? (typeof at.text === "string" ? at.text : "");
-  const filesLeftOut = countOf(at.attachmentPaths) + countOf(at.documentAttachments);
-  return {
-    messages: messages.slice(0, index),
-    ...(draft.trim() ? { draft } : {}),
-    ...(filesLeftOut ? { filesLeftOut } : {})
-  };
+  return { messages: messages.slice(0, index), ...messageDraft(at) };
 }
 
 const COPY_NUMBER_RE = / \((\d+)\)$/;

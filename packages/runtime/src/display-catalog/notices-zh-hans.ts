@@ -153,7 +153,9 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ 已恢复检查点：撤销了 ${p.runs} 次运行中的 ${p.filesChanged} 处文件更改` +
+      (p.filesChanged === 0
+        ? "⏪ 已恢复检查点：没有需要撤销的文件更改"
+        : `⏪ 已恢复检查点：撤销了 ${p.runs} 次运行中的 ${p.filesChanged} 处文件更改`) +
       (p.rewound ? "，并回退了对话" : "") +
       (p.files !== undefined ? `。⚠️ 未能恢复：${p.files}` : "。") +
       (p.shellRan ? " ⚠️ 所撤销的运行中执行过 Shell 命令，它们造成的文件变动未一并撤销。" : "")

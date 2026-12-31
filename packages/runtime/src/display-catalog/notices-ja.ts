@@ -174,7 +174,9 @@ export const NOTICES_JA: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ チェックポイントを復元しました：${p.runs} 回の実行による ${p.filesChanged} 件のファイル変更を元に戻しました` +
+      (p.filesChanged === 0
+        ? "⏪ チェックポイントを復元しました：元に戻すファイル変更はありませんでした"
+        : `⏪ チェックポイントを復元しました：${p.runs} 回の実行による ${p.filesChanged} 件のファイル変更を元に戻しました`) +
       (p.rewound ? "（会話も巻き戻しました）" : "") +
       (p.files !== undefined ? `。⚠️ 復元できなかったファイル：${p.files}` : "。") +
       (p.shellRan
