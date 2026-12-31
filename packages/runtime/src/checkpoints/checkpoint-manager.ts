@@ -142,6 +142,8 @@ export class CheckpointManager {
   /** The files of a run whose change is no longer on disk (`CheckpointRunReview.undoneFiles`). */
   undoneFiles = (runId: string) => this.review.undoneFiles(runId);
 
+  noteDiscarded = (filePath: string) => this.review.noteDiscarded(filePath);
+
   /** The file before this conversation's newest run that changed it (read only). */
   previousVersion = (filePath: string) => this.review.previousVersion(filePath);
 

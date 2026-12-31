@@ -1,12 +1,14 @@
 /** Which files of a run already hold what they held before it, without this run's own undo. */
 
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
-import { lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
+import { lstatOrNull, type CheckpointFileEntry, type Fingerprint } from "./checkpoint-entry.js";
 import { FingerprintCache, fingerprintMatches } from "./checkpoint-fingerprint.js";
 import type { RestoreSpace } from "./checkpoint-restore.js";
 import type { RewindHost } from "./checkpoint-rewind.js";
-import type { CheckpointManifest } from "./checkpoint-types.js";
+import type { CheckpointManifest, DiscardedFile } from "./checkpoint-types.js";
+import { isPathInsideRoot } from "../utils/path-inside-root.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**
@@ -46,8 +48,49 @@ function firstEntries(
   return first;
 }
 
+/** What the run's writes left at the path, in entry order. */
+function leftAt(manifest: CheckpointManifest, space: RestoreSpace, key: string): Fingerprint[] {
+  return manifest.files
+    .filter((entry) => space.keyOf(entry.relPath) === key)
+    .flatMap((entry) => [entry.postWrite, entry.shellWrite])
+    .filter((left): left is Fingerprint => left !== undefined);
+}
+
+/** The run wrote nothing to the path since the mark was made. */
+function markHolds(
+  manifest: CheckpointManifest,
+  space: RestoreSpace,
+  { path: marked, left }: DiscardedFile
+): boolean {
+  return isDeepStrictEqual(leftAt(manifest, space, space.keyOf(marked)), left);
+}
+
 /**
- * The files of `runId` whose change is gone from the disk: each holds a state from before the
+ * Keeps on every run that its change to `filePath` (absolute) was discarded, read right after
+ * the discard: the disk shows it only until something writes the file again.
+ */
+export function noteDiscarded(host: RewindHost, filePath: string): void {
+  for (const { runId } of host.listRuns()) {
+    const manifest = host.store.read(runId);
+    if (!manifest) continue;
+    const space = host.restoreSpace(manifest);
+    const inside = discardedFiles(host, runId).filter((relPath) =>
+      isPathInsideRoot(filePath, space.toAbs(relPath))
+    );
+    if (inside.length === 0) continue;
+    const others = (manifest.discarded ?? []).filter((mark) => !inside.includes(mark.path));
+    const marks = inside.map((relPath) => ({
+      path: relPath,
+      left: leftAt(manifest, space, space.keyOf(relPath))
+    }));
+    manifest.discarded = [...others, ...marks];
+    host.store.write(manifest);
+    host.rewritten(runId, manifest);
+  }
+}
+
+/**
+ * The files of `runId` whose change is gone: discarded in the app, or each holds a state from before the
  * run, this one's or an earlier run's (a discard returns to the last commit, which can be
  * older than what the run found).
  */
@@ -55,8 +98,14 @@ export function discardedFiles(host: RewindHost, runId: string): string[] {
   const manifest = host.store.read(runId);
   if (!manifest) return [];
   const cache = new FingerprintCache();
-  const waiting = firstEntries(manifest, host.restoreSpace(manifest));
+  const own = host.restoreSpace(manifest);
+  const waiting = firstEntries(manifest, own);
   const found: string[] = [];
+  for (const mark of manifest.discarded ?? []) {
+    if (markHolds(manifest, own, mark) && waiting.delete(own.keyOf(mark.path))) {
+      found.push(mark.path);
+    }
+  }
   const runs = host.listRuns();
   const from = runs.findIndex((run) => run.runId === runId);
   for (const run of from < 0 ? [] : runs.slice(from)) {
@@ -65,9 +114,9 @@ export function discardedFiles(host: RewindHost, runId: string): string[] {
     if (!earlier) continue;
     const space = host.restoreSpace(earlier);
     for (const [key, entry] of firstEntries(earlier, space)) {
-      const own = waiting.get(key);
-      if (!own || !holdsPreImage(space, entry, cache)) continue;
-      found.push(own.relPath);
+      const change = waiting.get(key);
+      if (!change || !holdsPreImage(space, entry, cache)) continue;
+      found.push(change.relPath);
       waiting.delete(key);
     }
   }

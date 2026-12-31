@@ -181,6 +181,8 @@ export interface IpcServerDeps
     changedSinceUndo(runId: string, relPath: string): string[];
     /** The undone files of a run that `redoFile` can put back. */
     undoneFiles(runId: string): { paths: string[]; discarded: string[] };
+    /** The user's changes to the file (absolute) were discarded. */
+    noteDiscarded(filePath: string): void;
   } | null;
   permissionPolicy?: PermissionPolicyEngine | null;
   workspaceRoot: string;

@@ -64,6 +64,47 @@ describe("files whose change is gone from the disk", () => {
   });
 });
 
+describe("a discard the user made in the app", () => {
+  function discard(rel: string, content: string): void {
+    writeFileSync(at(rel), content);
+    manager.noteDiscarded(at(rel));
+  }
+
+  it("holds on every run it took, also once something else writes the file", () => {
+    const first = manager.beginRun("first");
+    agentWrite("plan.txt", "first");
+    const second = manager.beginRun("second");
+    agentWrite("plan.txt", "second");
+    discard("plan.txt", "committed");
+
+    const third = manager.beginRun("third");
+    agentWrite("plan.txt", "third");
+
+    expect(manager.undoneFiles(first).discarded).toEqual(["plan.txt"]);
+    expect(manager.undoneFiles(second).discarded).toEqual(["plan.txt"]);
+    expect(manager.undoneFiles(third).discarded).toEqual([]);
+
+    const reopened = new CheckpointManager(root, "chat-1");
+    expect(reopened.undoneFiles(first).discarded).toEqual(["plan.txt"]);
+  });
+
+  it("ends for a run that writes the file again", () => {
+    const run = manager.beginRun("first");
+    agentWrite("plan.txt", "first");
+    discard("plan.txt", "committed");
+    expect(manager.undoneFiles(run).discarded).toEqual(["plan.txt"]);
+    agentWrite("plan.txt", "again");
+    expect(manager.undoneFiles(run).discarded).toEqual([]);
+  });
+
+  it("does not mark a file that still holds part of the change", () => {
+    const run = manager.beginRun("first");
+    agentWrite("plan.txt", "one\ntwo");
+    discard("plan.txt", "one");
+    expect(manager.undoneFiles(run).discarded).toEqual([]);
+  });
+});
+
 describe("the files a restore names and counts", () => {
   it("counts a file two runs changed once, and none that is back already", () => {
     const first = manager.beginRun("first");

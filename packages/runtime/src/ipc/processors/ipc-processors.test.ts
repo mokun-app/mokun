@@ -1,3 +1,4 @@
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../../agent/store/agent-store.js";
 import { handleAttachmentAction } from "./attachment-processor.js";
@@ -1181,6 +1182,26 @@ describe("IPC processors", () => {
     });
     expect(discardWorkspaceGitFile).toHaveBeenCalledWith("src/app.ts", true, undefined);
     expect(delegated).toEqual({ handled: true, result: { success: true } });
+  });
+
+  it("notes a discard that worked on the chat's runs, in the folder the chat works in", async () => {
+    const noteDiscarded = vi.fn();
+    const discardWorkspaceGitFile = vi
+      .fn()
+      .mockResolvedValueOnce({ success: false, error: "locked" })
+      .mockResolvedValueOnce({ success: true });
+    const deps = {
+      checkpointManager: { noteDiscarded },
+      discardWorkspaceGitFile,
+      getWorkingCopyRoot: () => "/tmp/copy",
+      workspaceRoot: "/tmp/project"
+    } as any;
+    const discard = () =>
+      handleWorkspaceInspectorAction({ deps }, "discardWorkspaceGitFile", { path: "src/app.ts" });
+    await discard();
+    expect(noteDiscarded).not.toHaveBeenCalled();
+    await discard();
+    expect(noteDiscarded).toHaveBeenCalledWith(path.resolve("/tmp/copy", "src/app.ts"));
   });
 
   it("forwards the caller's last revision to the git changes load", async () => {

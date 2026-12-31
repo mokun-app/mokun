@@ -5,7 +5,7 @@
 import { summarizeRunFiles, type RunFileRow } from "./checkpoint-entry.js";
 import type { CheckpointActiveRun } from "./checkpoint-active-run.js";
 import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
-import { discardedFiles } from "./checkpoint-before-state.js";
+import { discardedFiles, noteDiscarded } from "./checkpoint-before-state.js";
 import { readFileHistory } from "./checkpoint-file-history.js";
 import {
   changedSinceUndo,
@@ -205,6 +205,12 @@ export class CheckpointRunReview {
       paths: manifest.undone?.map((file) => file.path) ?? [],
       discarded: discardedFiles(this.rewindHost(), runId)
     };
+  }
+
+  /** The user discarded their changes to `filePath` (absolute, a folder with its files): remembered on the runs. */
+  noteDiscarded(filePath: string): void {
+    this.run.flush();
+    noteDiscarded(this.rewindHost(), filePath);
   }
 
   private place(manifest: CheckpointManifest): RedoPlace {

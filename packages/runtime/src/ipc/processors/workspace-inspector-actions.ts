@@ -114,22 +114,36 @@ export async function loadGitChanges(
     : GIT_UNAVAILABLE;
 }
 
+type DiscardNoteDeps = Pick<
+  IpcServerDeps,
+  "checkpointManager" | "getWorkingCopyRoot" | "workspaceRoot"
+>;
+
+/** The chat's change list keeps the discard, also once something else writes the file. */
+function noteDiscarded(deps: DiscardNoteDeps, filePath: string): void {
+  const root = deps.getWorkingCopyRoot?.() ?? deps.workspaceRoot;
+  deps.checkpointManager?.noteDiscarded(path.resolve(root, filePath));
+}
+
 export async function discardGitFile(
-  deps: Pick<IpcServerDeps, "discardWorkspaceGitFile">,
+  deps: DiscardNoteDeps & Pick<IpcServerDeps, "discardWorkspaceGitFile">,
   params: unknown
 ) {
   const { path: filePath, isUntracked } = params as { path?: string; isUntracked?: boolean };
   if (!filePath?.trim()) return PATH_REQUIRED;
   if (!deps.discardWorkspaceGitFile) return GIT_UNAVAILABLE;
-  return await deps.discardWorkspaceGitFile(
-    filePath.trim(),
+  const target = filePath.trim();
+  const result = await deps.discardWorkspaceGitFile(
+    target,
     isUntracked === true,
     gitChatOf(params)
   );
+  if (result.success) noteDiscarded(deps, target);
+  return result;
 }
 
 export async function discardGitHunk(
-  deps: Pick<IpcServerDeps, "discardWorkspaceGitHunk">,
+  deps: DiscardNoteDeps & Pick<IpcServerDeps, "discardWorkspaceGitHunk">,
   params: unknown
 ) {
   const { path: filePath, patchBody } = params as { path?: string; patchBody?: string };
@@ -137,7 +151,10 @@ export async function discardGitHunk(
     return { success: false, error: "path and patchBody are required" };
   }
   if (!deps.discardWorkspaceGitHunk) return GIT_UNAVAILABLE;
-  return await deps.discardWorkspaceGitHunk(filePath.trim(), patchBody, gitChatOf(params));
+  const target = filePath.trim();
+  const result = await deps.discardWorkspaceGitHunk(target, patchBody, gitChatOf(params));
+  if (result.success) noteDiscarded(deps, target);
+  return result;
 }
 
 export async function documentPreview(

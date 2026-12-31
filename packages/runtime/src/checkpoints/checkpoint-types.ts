@@ -3,7 +3,7 @@
  * and the persisted run manifest.
  */
 
-import type { CheckpointFileEntry } from "./checkpoint-entry.js";
+import type { CheckpointFileEntry, Fingerprint } from "./checkpoint-entry.js";
 
 export interface CheckpointManifest {
   runId: string;
@@ -18,6 +18,8 @@ export interface CheckpointManifest {
   files: CheckpointFileEntry[];
   /** Files undone one by one that a redo can put back (`checkpoint-file-redo.ts`). */
   undone?: UndoneFile[];
+  /** Files whose change the user discarded; what later writes leave there does not bring it back. */
+  discarded?: DiscardedFile[];
   /** Set while a rewind of the run can be put back (`checkpoint-rewind-undo.ts`). */
   rewound?: RewoundRun;
   /** True when the run also executed shell commands / other uncheckpointed mutations. */
@@ -28,6 +30,12 @@ export interface CheckpointManifest {
   user?: true;
   /** What a user change was (absent on runs written before it was stamped). */
   change?: UserChangeKind;
+}
+
+/** A discarded change of a run; `left` is what the run had left at the path, so its own later write ends the mark. */
+export interface DiscardedFile {
+  path: string;
+  left: Fingerprint[];
 }
 
 /** One undone file of a run and what its redo needs. */
