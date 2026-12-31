@@ -90,7 +90,13 @@ describe("project-test-resolve", () => {
     await writeFile(path.join(tmpDir, "node_modules", ".bin", "vitest"), "", { mode: 0o755 });
     const resolved = await resolveProjectTestCommand(tmpDir);
     if (!("skipped" in resolved)) {
-      expect(resolved.args).toEqual(["test", "--", "--run", "--passWithNoTests"]);
+      expect(resolved.args).toEqual([
+        "test",
+        "--",
+        "--run",
+        "--passWithNoTests",
+        "--exclude=.mokun/**"
+      ]);
     } else {
       throw new Error(`skipped: ${resolved.skipReason}`);
     }

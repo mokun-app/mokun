@@ -116,7 +116,8 @@ const REVIEWED_MOKUN_CONSTANT_USERS = new Map<string, string>([
   [
     "agent/orchestrator/session-manifest.ts",
     "names the scratch folder in model-facing text, never opens it"
-  ]
+  ],
+  ["tools/project-test-resolve.ts", "names the folder a test run leaves out, never opens it"]
 ]);
 
 const RAW_READ_CALLS = new Set([

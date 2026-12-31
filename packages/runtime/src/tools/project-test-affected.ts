@@ -13,6 +13,7 @@ import {
 import {
   followScriptHandoff,
   resolveProjectTestCommand,
+  VITEST_ONE_SHOT_FLAGS,
   type ResolvedProjectTest,
   type SkippedProjectTest
 } from "./project-test-resolve.js";
@@ -71,7 +72,7 @@ async function resolveNodeRelatedTests(
   if (/\bvitest\b/.test(testScript) && vitest && (await isExecutable(vitest))) {
     return {
       command: vitest,
-      args: ["related", "--run", "--passWithNoTests", ...jsSources],
+      args: ["related", ...VITEST_ONE_SHOT_FLAGS, ...jsSources],
       label: "vitest-related",
       scope: "affected"
     };

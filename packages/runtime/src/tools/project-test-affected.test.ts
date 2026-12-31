@@ -43,7 +43,7 @@ describe("resolveAffectedTestCommand", () => {
     expect(resolved).toMatchObject({
       label: "vitest-related",
       scope: "affected",
-      args: ["related", "--run", "--passWithNoTests", "src/a.ts"]
+      args: ["related", "--run", "--passWithNoTests", "--exclude=.mokun/**", "src/a.ts"]
     });
   });
 
@@ -139,12 +139,12 @@ describe("resolveProjectTestCommand without the project's package manager", () =
     if (await binaryOnPath("yarn")) {
       expect(resolved).toMatchObject({
         command: "yarn",
-        args: ["test", "--run", "--passWithNoTests"]
+        args: ["test", "--run", "--passWithNoTests", "--exclude=.mokun/**"]
       });
     } else {
       expect(resolved).toMatchObject({
         command: "npm",
-        args: ["run", "test:app", "--", "--run", "--passWithNoTests"]
+        args: ["run", "test:app", "--", "--run", "--passWithNoTests", "--exclude=.mokun/**"]
       });
     }
   });

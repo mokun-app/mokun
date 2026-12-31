@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { loadProjectCheckCommands } from "./project-check-commands.js";
 import { opClass, type LearnedDeadlineSpec } from "../utils/learned-deadline.js";
+import { HARNESS_DIR_NAME } from "../utils/path-identity.js";
 import { resolveEcosystemTest } from "./project-test-ecosystems.js";
 import {
   declaresPackageDependencies,
@@ -131,12 +132,22 @@ async function resolveNodeTest(workspaceRoot: string): Promise<ProjectTestResolu
 }
 
 /**
+ * One run that passes on an empty suite. Vitest collects hidden folders, so a
+ * package unpacked in Mokun's own folder would count as the project's tests.
+ */
+export const VITEST_ONE_SHOT_FLAGS = [
+  "--run",
+  "--passWithNoTests",
+  `--exclude=${HARNESS_DIR_NAME}/**`
+];
+
+/**
  * Flags that make the runner the script calls finish once and pass on an empty
  * suite: Vitest's and Jest's own. Another runner gets none — `node --test` reads
  * `--run` as "run a package.json script" and fails.
  */
 function oneShotRunnerFlags(script: string): string[] {
-  if (/\bvitest\b/.test(script)) return ["--run", "--passWithNoTests"];
+  if (/\bvitest\b/.test(script)) return VITEST_ONE_SHOT_FLAGS;
   if (/\bjest\b/.test(script)) return ["--passWithNoTests"];
   return [];
 }
