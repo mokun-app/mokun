@@ -187,7 +187,7 @@ const STEP_LABEL_PROSE_ES: StepLabelProseTable = {
   "label.searching_project_knowledge_for": "buscando «{query}» en el conocimiento del proyecto",
   "label.searching_project_knowledge": "buscando en el conocimiento del proyecto",
   "label.spawning": (a) =>
-    `iniciando ${a.type === "explore" ? "subagente de exploración" : "subagente"}${a.background === 1 ? " en segundo plano" : ""}${a.brief !== undefined ? `: «${a.brief}»` : ""}`,
+    `${a.background === 1 ? "iniciando" : "ejecutando"} ${a.type === "explore" ? "subagente de exploración" : "subagente"}${a.background === 1 ? " en segundo plano" : ""}${a.brief !== undefined ? `: «${a.brief}»` : ""}`,
   "label.messaging_agent": (a) => `enviando mensaje a ${a.agent ?? "los subagentes"}`,
   "label.waiting_for_agent": (a) => `esperando a ${a.agent ?? "los subagentes"}`,
   "label.stopping_agent": (a) => `deteniendo ${a.agent ?? "los subagentes"}`,

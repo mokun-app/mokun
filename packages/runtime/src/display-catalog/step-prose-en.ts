@@ -199,7 +199,7 @@ const STEP_LABEL_PROSE_EN = {
   "label.searching_project_knowledge_for": 'searching project knowledge for "{query}"',
   "label.searching_project_knowledge": "searching project knowledge",
   "label.spawning": (a) =>
-    `spawning ${a.type === "explore" ? "explore sub-agent" : "sub-agent"}${a.background === 1 ? " in background" : ""}${a.brief !== undefined ? `: "${a.brief}"` : ""}`,
+    `${a.background === 1 ? "spawning" : "running"} ${a.type === "explore" ? "explore sub-agent" : "sub-agent"}${a.background === 1 ? " in background" : ""}${a.brief !== undefined ? `: "${a.brief}"` : ""}`,
   "label.messaging_agent": (a) => `messaging ${a.agent ?? "sub-agents"}`,
   "label.waiting_for_agent": (a) => `waiting for ${a.agent ?? "sub-agents"}`,
   "label.stopping_agent": (a) => `stopping ${a.agent ?? "sub-agents"}`,

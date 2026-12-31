@@ -167,7 +167,7 @@ export const STEP_TITLES_EN = {
   checked_app_status: "Checked Mokun’s settings",
   read_skill: "Read skill",
   synthesized_skill: "Synthesized skill",
-  spawning: "Starting sub-agent",
+  spawning: "Running sub-agent",
   sub_agent: "Used a sub-agent",
   todos: "Updated the to-do list",
   workplan: "Updated the workplan",

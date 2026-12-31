@@ -189,7 +189,7 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
     "recherche de «\u202f{query}\u202f» dans les connaissances du projet",
   "label.searching_project_knowledge": "recherche dans les connaissances du projet",
   "label.spawning": (a) =>
-    `lancement ${a.type === "explore" ? "d’un sous-agent d’exploration" : "d’un sous-agent"}${a.background === 1 ? " en arrière-plan" : ""}${a.brief !== undefined ? `\u00a0: «\u202f${a.brief}\u202f»` : ""}`,
+    `${a.background === 1 ? "lancement" : "exécution"} ${a.type === "explore" ? "d’un sous-agent d’exploration" : "d’un sous-agent"}${a.background === 1 ? " en arrière-plan" : ""}${a.brief !== undefined ? `\u00a0: «\u202f${a.brief}\u202f»` : ""}`,
   "label.messaging_agent": (a) => `envoi d’un message à ${a.agent ?? "des sous-agents"}`,
   "label.waiting_for_agent": (a) => `attente de ${a.agent ?? "sous-agents"}`,
   "label.stopping_agent": (a) => `arrêt de ${a.agent ?? "sous-agents"}`,

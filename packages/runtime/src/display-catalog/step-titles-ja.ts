@@ -163,7 +163,7 @@ export const STEP_TITLES_JA: StepTitleTable = {
   checked_app_status: "Mokun の設定を確認しました",
   read_skill: "スキルを読み取りました",
   synthesized_skill: "スキルを作成しました",
-  spawning: "サブエージェントを起動中",
+  spawning: "サブエージェントを実行中",
   sub_agent: "サブエージェントを使用しました",
   todos: "ToDo を更新しました",
   workplan: "作業計画を更新しました",

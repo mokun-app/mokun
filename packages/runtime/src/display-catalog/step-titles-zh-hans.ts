@@ -163,7 +163,7 @@ export const STEP_TITLES_ZH_HANS: StepTitleTable = {
   checked_app_status: "已查看 Mokun 设置",
   read_skill: "已读取技能",
   synthesized_skill: "已生成技能",
-  spawning: "正在启动子智能体",
+  spawning: "正在运行子智能体",
   sub_agent: "已调用子智能体",
   todos: "已更新待办事项",
   workplan: "已更新工作计划",

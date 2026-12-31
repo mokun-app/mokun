@@ -183,7 +183,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "label.searching_project_knowledge_for": "正在项目知识中搜索“{query}”",
   "label.searching_project_knowledge": "正在搜索项目知识",
   "label.spawning": (a) =>
-    `正在${a.background === 1 ? "后台" : ""}启动${a.type === "explore" ? "探索子智能体" : "子智能体"}${a.brief !== undefined ? `：“${a.brief}”` : ""}`,
+    `正在${a.background === 1 ? "后台启动" : "运行"}${a.type === "explore" ? "探索子智能体" : "子智能体"}${a.brief !== undefined ? `：“${a.brief}”` : ""}`,
   "label.messaging_agent": (a) => `正在向${a.agent ?? "子智能体"}发送消息`,
   "label.waiting_for_agent": (a) => `正在等待${a.agent ?? "子智能体"}`,
   "label.stopping_agent": (a) => `正在停止${a.agent ?? "子智能体"}`,

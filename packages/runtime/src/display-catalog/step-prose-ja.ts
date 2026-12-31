@@ -183,7 +183,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "label.searching_project_knowledge_for": "プロジェクトのナレッジで「{query}」を検索中",
   "label.searching_project_knowledge": "プロジェクトのナレッジを検索中",
   "label.spawning": (a) =>
-    `${a.type === "explore" ? "探索サブエージェント" : "サブエージェント"}を${a.background === 1 ? "バックグラウンドで" : ""}起動中${a.brief !== undefined ? `：「${a.brief}」` : ""}`,
+    `${a.type === "explore" ? "探索サブエージェント" : "サブエージェント"}を${a.background === 1 ? "バックグラウンドで起動中" : "実行中"}${a.brief !== undefined ? `：「${a.brief}」` : ""}`,
   "label.messaging_agent": (a) => `${a.agent ?? "サブエージェント"}にメッセージを送信中`,
   "label.waiting_for_agent": (a) => `${a.agent ?? "サブエージェント"}を待機中`,
   "label.stopping_agent": (a) => `${a.agent ?? "サブエージェント"}を停止中`,

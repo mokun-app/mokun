@@ -163,7 +163,7 @@ export const STEP_TITLES_ES: StepTitleTable = {
   checked_app_status: "Ajustes de Mokun revisados",
   read_skill: "Skill leído",
   synthesized_skill: "Skill sintetizado",
-  spawning: "Iniciando subagente",
+  spawning: "Subagente en curso",
   sub_agent: "Subagente usado",
   todos: "Lista de tareas actualizada",
   workplan: "Plan de trabajo actualizado",
