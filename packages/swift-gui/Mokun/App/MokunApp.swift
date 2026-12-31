@@ -148,6 +148,7 @@ struct MokunApp: App {
                     browserStore.client = apiService
                     browserStore.workflowClient = apiService
                     browserStore.references = referenceInbox
+                    browserStore.onOpen = { changesReview.close(in: $0) }
                     BrowserPaneChatRouter.isDevOrigin = { url in
                         await apiService.browserPaneDevOrigins(
                             url: url.absoluteString, sessionId: apiService.displayedSessionId

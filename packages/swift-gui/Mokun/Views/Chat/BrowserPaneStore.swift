@@ -127,9 +127,13 @@ final class BrowserPaneStore {
         return openSessions.contains(sessionId)
     }
 
+    /// The pane is asked for, open already or not: what covers it makes way.
+    @ObservationIgnored var onOpen: ((String) -> Void)?
+
     func open(sessionId: String?) {
         guard let sessionId, !sessionId.isEmpty else { return }
         openSessions.insert(sessionId)
+        onOpen?(sessionId)
     }
 
     func close(sessionId: String?) {
@@ -162,10 +166,6 @@ final class BrowserPaneStore {
         let previous = revealSeen[sessionId]
         revealSeen[sessionId] = max(seq, previous ?? 0)
         if seq > (previous ?? 0), previous != nil || agentRunning { open(sessionId: sessionId) }
-    }
-
-    func toggle(sessionId: String?) {
-        isOpen(for: sessionId) ? close(sessionId: sessionId) : open(sessionId: sessionId)
     }
 
     // MARK: Visibility + frame loop

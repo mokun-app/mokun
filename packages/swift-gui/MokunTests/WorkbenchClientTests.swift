@@ -656,6 +656,17 @@ final class WorkbenchClientTests: XCTestCase {
     }
 
     @MainActor
+    func testAskingForThePaneMakesWayForItEvenWhenItIsOpenAlready() {
+        let store = BrowserPaneStore()
+        var asked: [String] = []
+        store.onOpen = { asked.append($0) }
+        store.open(sessionId: "s1")
+        store.open(sessionId: "s1")
+        store.open(sessionId: nil)
+        XCTAssertEqual(asked, ["s1", "s1"])
+    }
+
+    @MainActor
     func testAgentRevealOpensThePaneOnceAndNeverReopensAnOldOne() {
         let store = BrowserPaneStore()
         store.observeReveal(nil, sessionId: "s1", agentRunning: true)

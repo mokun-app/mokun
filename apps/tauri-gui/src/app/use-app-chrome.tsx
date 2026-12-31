@@ -3,6 +3,7 @@
  */
 
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import { shellBrowserShown } from "../application/shell-changes.js";
 import { shellNewProjectSet } from "../application/shell-project-dialogs.js";
 import {
   openDeliverable,
@@ -140,7 +141,7 @@ export function useAppChrome(input: AppChromeInput) {
     design: shell.designTab,
     terminalVisible: ui.bottomTerminalOpen,
     toggleTerminal: ui.toggleTerminal,
-    browserOpen: shell.browserOpen,
+    browserOpen: shellBrowserShown(shell),
     browserActive: view.stream.scalars.browserPane != null,
     toggleBrowser: ui.toggleBrowser,
     canvasOpen: shell.canvasOpen,

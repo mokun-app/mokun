@@ -15,6 +15,7 @@ import {
   persistTerminalOpen,
   readPersistedTerminalOpen
 } from "../application/terminal-drawer-store.js";
+import { shellBrowserShown } from "../application/shell-changes.js";
 import { shellClientSurfaceSelected } from "../application/design-shell.js";
 import { shellSettingsLanded } from "../application/settings-shell.js";
 import { appLanding } from "../application/settings-destination.js";
@@ -68,7 +69,7 @@ export function useAppShellState(chatStore: ChatStore, view: ShellChatView) {
   usePrefersMoreContrast();
   const toggleTerminal = useCallback(() => setBottomTerminalOpen((open) => !open), []);
   const toggleBrowser = useCallback(
-    () => setShell((prev) => shellBrowserSet(prev, !prev.browserOpen)),
+    () => setShell((prev) => shellBrowserSet(prev, !shellBrowserShown(prev))),
     []
   );
   const revealBrowser = useCallback(() => setShell((prev) => shellBrowserSet(prev, true)), []);

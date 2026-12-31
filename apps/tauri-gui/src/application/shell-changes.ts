@@ -17,3 +17,8 @@ export function shellChangesOpened(state: AppShellState, sessionId: string | nul
 export function shellChangesClosed(state: AppShellState): AppShellState {
   return state.changesChat === null ? state : { ...state, changesChat: null };
 }
+
+/** The browser is open and nothing covers it (the changes column does). */
+export function shellBrowserShown(state: AppShellState): boolean {
+  return state.browserOpen && !shellChangesOpen(state);
+}

@@ -37,10 +37,12 @@ struct BrowserCompanionColumn: View {
 struct BrowserTitlebarToggle: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(BrowserPaneStore.self) private var store
+    @Environment(ChangesReviewStore.self) private var changes
 
     var body: some View {
         let sessionId = apiService.displayedSessionId
-        let isOpen = store.isOpen(for: sessionId)
+        // The changes column covers an open pane: the button then brings it to the front.
+        let isOpen = store.isOpen(for: sessionId) && !changes.isOpen(for: sessionId)
         let hasPage = apiService.workspace.browserPane != nil
         ShellViewSegment(
             systemImage: "globe",
@@ -48,7 +50,7 @@ struct BrowserTitlebarToggle: View {
             isSelected: isOpen,
             showsDot: hasPage && !isOpen
         ) {
-            store.toggle(sessionId: sessionId)
+            if isOpen { store.close(sessionId: sessionId) } else { store.open(sessionId: sessionId) }
         }
     }
 }
