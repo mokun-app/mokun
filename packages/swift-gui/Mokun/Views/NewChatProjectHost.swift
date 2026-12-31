@@ -39,3 +39,53 @@ struct NewChatProjectHost: ViewModifier {
         }
     }
 }
+
+/// "New chat" from the menu, ⌘N or the search. The sidebar's list takes it, so the new row shows at once; with the
+/// sidebar hidden the window takes it.
+@MainActor
+final class NewChatCommand {
+    private var isTaken = false
+
+    static func send() {
+        NotificationCenter.default.post(name: .mokunCreateNewChat, object: NewChatCommand())
+    }
+
+    /// True for the first taker only.
+    func take() -> Bool {
+        defer { isTaken = true }
+        return !isTaken
+    }
+
+    /// In the Code tab before any workspace is open the chat runtime serves it, so a chat made here would land in
+    /// the chat folder: that opens the start page instead.
+    static func run(
+        in sessions: SessionListViewModel, apiService: MokunAPIService, appState: MokunAppState, runtimeManager: RuntimeManager
+    ) {
+        if appState.surfaceMode == .code, MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace) {
+            return appState.showCodeStart()
+        }
+        sessions.createSession(apiService: apiService, appState: appState)
+    }
+}
+
+/// Takes `NewChatCommand` when no session list is on screen.
+struct NewChatCommandHost: ViewModifier {
+    @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
+    @Environment(RuntimeManager.self) private var runtimeManager
+    /// The Design tab lists designs, never chats.
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        content.onReceive(NotificationCenter.default.publisher(for: .mokunCreateNewChat)) { note in
+            guard isEnabled, let command = note.object as? NewChatCommand else { return }
+            // Every receiver of the post has run before this task does.
+            Task { @MainActor in
+                guard command.take() else { return }
+                NewChatCommand.run(
+                    in: SessionListViewModel(), apiService: apiService, appState: appState, runtimeManager: runtimeManager
+                )
+            }
+        }
+    }
+}

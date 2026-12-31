@@ -44,7 +44,7 @@ struct MokunMenuCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("New chat") {
                 appState.dismissModal()
-                NotificationCenter.default.post(name: .mokunCreateNewChat, object: nil)
+                NewChatCommand.send()
             }
             .applyHotKey(.newChat)
             .disabled(!apiService.isConnected)

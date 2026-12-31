@@ -39,12 +39,6 @@ struct SessionListView: View {
     private var showsIncognito: Bool {
         (designStore?.clientSurface(for: appState.surfaceMode) ?? ClientSurface.of(mode: appState.surfaceMode, designTab: false)).offersIncognito
     }
-    /// The Code tab before any workspace is open: the chat runtime serves it, so a chat made here would land in
-    /// the chat folder. "New chat" opens the start page instead.
-    private var hasNoCodeWorkspace: Bool {
-        appState.surfaceMode == .code && MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace)
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             navRows
@@ -59,7 +53,9 @@ struct SessionListView: View {
         .modifier(SessionWorktreeDiscardDialogs(model: viewModel.worktreeDiscard) {
             viewModel.scheduleLoadSessions(apiService: apiService, force: true)
         })
-        .onReceive(NotificationCenter.default.publisher(for: .mokunCreateNewChat)) { _ in newChat() }
+        .onReceive(NotificationCenter.default.publisher(for: .mokunCreateNewChat)) { note in
+            if (note.object as? NewChatCommand)?.take() == true { newChat() }
+        }
         .modifier(SessionListWiring(viewModel: viewModel))
         .onChange(of: chatProjects.allChatProjects, initial: true) { _, projects in
             if viewModel.treeKind == .chat { viewModel.projects = projects }
@@ -74,8 +70,7 @@ struct SessionListView: View {
     /// New chat row and ⌘N: a chat where the open one is (Code: the open workspace, it has no loose chats; with none
     /// open, the start page). Another folder is reached from a project row or the Projects header.
     private func newChat() {
-        guard !hasNoCodeWorkspace else { return appState.showCodeStart() }
-        viewModel.createSession(apiService: apiService, appState: appState)
+        NewChatCommand.run(in: viewModel, apiService: apiService, appState: appState, runtimeManager: runtimeManager)
     }
 
     // MARK: Nav rows

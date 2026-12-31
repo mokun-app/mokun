@@ -138,7 +138,7 @@ struct GlobalSearchHost: View {
             appState.navigationGuard.run {
                 appState.dismissModal()
                 appState.showChat()
-                NotificationCenter.default.post(name: .mokunCreateNewChat, object: nil)
+                NewChatCommand.send()
             }
         case .newIncognitoChat:
             appState.dismissModal()

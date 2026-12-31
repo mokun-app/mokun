@@ -84,7 +84,7 @@ struct ContentView: View {
         .onChange(of: paneScope, initial: true) { _, scope in
             apiService.bindProjectScope(scope)
         }
-        .modifier(NewChatProjectHost())
+        .modifier(NewChatProjectHost().concat(NewChatCommandHost(isEnabled: surface != .design)))
         .task {
             weak let owner = appState
             appState.chatProjectSettingsOpener = { [designStore, chatProjects] pane in

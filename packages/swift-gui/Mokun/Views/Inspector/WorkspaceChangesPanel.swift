@@ -161,6 +161,7 @@ private struct WorkspaceChangesFollower: ViewModifier {
             .task(id: [root, chat]) { model.attach(root, chat: chat, apiService: apiService) }
             .onReceive(timer) { _ in reread() }
             .onChange(of: apiService.workspace.gitStrip) { model.refresh(silent: true, apiService: apiService) }
+            .onChange(of: apiService.workspace.filesRevision) { model.refresh(silent: true, apiService: apiService) }
             .onChange(of: scenePhase) { reread() }
     }
 
