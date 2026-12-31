@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AnthropicGateway } from "./anthropic-gateway.js";
+import { prepareAnthropicBody, prepareAnthropicCacheRefresh } from "./anthropic-request-body.js";
 
 let server: Server | null = null;
 
@@ -11,6 +12,35 @@ afterEach(async () => {
     server!.close((err) => (err ? reject(err) : resolve()));
   });
   server = null;
+});
+
+describe("AnthropicGateway prompt cache", () => {
+  const gatewayFor = (baseUrl: string): AnthropicGateway =>
+    new AnthropicGateway({ baseUrl, apiKey: "sk-ant-test", requestTimeoutMs: 1000, maxRetries: 0 });
+
+  it("offers a refresh on Anthropic's own API only", () => {
+    expect(gatewayFor("https://api.anthropic.com").promptCache?.lifetimeMs).toBe(300_000);
+    expect(gatewayFor("https://proxy.example.com/anthropic").promptCache).toBeUndefined();
+  });
+
+  it("repeats the request without output and nothing else changed", () => {
+    const request = {
+      model: "claude-sonnet-5-6",
+      max_tokens: 64_000,
+      enable_thinking: true,
+      tool_choice: "auto" as const,
+      tools: [
+        { type: "function" as const, function: { name: "read", description: "r", parameters: {} } }
+      ],
+      messages: [{ role: "user" as const, content: "hi" }]
+    };
+    const endpoint = { baseUrl: "https://api.anthropic.com", provider: "anthropic" };
+    const { stream: _stream, ...sent } = prepareAnthropicBody(request, true, endpoint);
+    expect(prepareAnthropicCacheRefresh(request, endpoint)).toEqual({ ...sent, max_tokens: 0 });
+    expect(
+      prepareAnthropicCacheRefresh({ ...request, tool_choice: "required" }, endpoint)
+    ).toBeUndefined();
+  });
 });
 
 describe("AnthropicGateway", () => {

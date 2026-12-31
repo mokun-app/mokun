@@ -345,8 +345,13 @@ export async function assembleRequestContextBudget(
   if (compactionPressureTokens > contextBudget) {
     await compactOverBudget(pass, progress, compactionPressureTokens);
   }
+  const gateway = host.gatewayForRole?.(tctx.role) ?? host.gateway;
   const desiredMaxTokens = resolveDesiredTurnMaxTokens({
     modelProfile,
+    serving: {
+      provider: gateway.getProviderIdentity?.(),
+      endpointUrl: gatewayEndpointUrl(gateway)
+    },
     // Chat always offers its fixed tool surface; code only when specs ride.
     offersTools: host.responseMode === "chat" || Boolean(toolSpecs?.length),
     thinking: input.effectiveThinking

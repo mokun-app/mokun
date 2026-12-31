@@ -27,6 +27,7 @@ import type { ChatCompletionChunk } from "../../../provider/openai-compatible-ga
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import type { ProviderUsageReport } from "../../../contracts/provider-usage.js";
 import { recordLiveTurnSurface } from "../orchestrator-facade-helpers.js";
 
 export type StreamProviderHost = ProviderRecoveryHost &
@@ -67,17 +68,25 @@ function resolveServingFacts(
   return { gateway, provider, endpoint, identity, reasoningEffort };
 }
 
+function pricedUsage(
+  usage: ProviderUsageReport,
+  model: string,
+  serving: Pick<ServingFacts, "provider" | "endpoint">
+): ProviderUsageReport {
+  return withEstimatedCost(usage, {
+    model,
+    ...(serving.provider ? { provider: serving.provider } : {}),
+    ...(serving.endpoint ? { endpointUrl: serving.endpoint } : {})
+  });
+}
+
 /** Trace facts for this request (OTel provider span / usage metrics read them). */
 function providerTraceFacts(
   tctx: TurnContext,
   serving: ServingFacts,
   providerStartedAt: number
 ): ProviderTraceFacts {
-  const usage = withEstimatedCost(tctx.lastProviderUsage ?? {}, {
-    model: tctx.selectedModel,
-    ...(serving.provider ? { provider: serving.provider } : {}),
-    ...(serving.endpoint ? { endpointUrl: serving.endpoint } : {})
-  });
+  const usage = pricedUsage(tctx.lastProviderUsage ?? {}, tctx.selectedModel, serving);
   return {
     model: tctx.selectedModel,
     durationMs: Math.max(0, Date.now() - providerStartedAt),
@@ -184,6 +193,31 @@ function buildChatRequest(
   };
 }
 
+/** Refreshes are booked like any request of this submit: usage ledger and trace. */
+function keepPromptCache(
+  host: Pick<StreamProviderHost, "eventEmitter" | "id" | "submitInput" | "traceRecorder">,
+  tctx: TurnContext,
+  serving: ServingFacts,
+  request: ChatRequest
+): void {
+  const submitId = host.submitInput.traceSubmitId;
+  tctx.promptCacheKeeper.keep(serving.gateway, request, ({ usage: reported, ...refresh }) => {
+    const usage = reported && pricedUsage(reported, request.model, serving);
+    host.traceRecorder?.record({
+      type: "prompt_cache_refresh",
+      submitId,
+      ...refresh,
+      ...(usage ? { usage } : {})
+    });
+    if (!usage) return;
+    host.eventEmitter.emit({
+      type: "stream_telemetry",
+      orchestratorId: host.id,
+      usageTurn: { submitId, ...usage }
+    });
+  });
+}
+
 /** A chunk with model output in it (answer, reasoning, a tool call), not only a role, usage or finish. */
 export function chunkCarriesOutput(chunk: ChatCompletionChunk): boolean {
   const choice = chunk.choices[0];
@@ -238,8 +272,10 @@ export async function streamProviderTurn(
   try {
     host.transitionTurn("streaming", "provider_request");
     recordRequestSurface(host, tctx, serving);
+    const request = buildChatRequest(host, tctx, serving.reasoningEffort);
+    keepPromptCache(host, tctx, serving, request);
     const stream = serving.gateway.streamChatCompletion(
-      buildChatRequest(host, tctx, serving.reasoningEffort),
+      request,
       tctx.telemetryCallbacks,
       ctx // propagate user-stop signal to the fetch so LM Studio actually stops
     );

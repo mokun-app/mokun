@@ -12,6 +12,43 @@ import {
   getProviderDiagnostics,
   providerErrorText
 } from "../../../provider/openai-error-mapping.js";
+import { isOpenRouterEndpoint } from "../../../provider/remote-host-detect.js";
+import {
+  isLocalServingProviderUrl,
+  isSelfHostedProviderUrl
+} from "../../../models/provider-url-utils.js";
+
+/**
+ * Most a hosted turn asks for when the model may write more. It is the output
+ * limit of the current Claude and GPT models; a model that allows a million
+ * tokens would otherwise bill a whole runaway answer.
+ * @provenance design
+ */
+const HOSTED_OUTPUT_CEILING_TOKENS = 128_000;
+
+interface OutputServing {
+  provider?: string | undefined;
+  endpointUrl?: string | undefined;
+}
+
+/**
+ * Completion tokens a hosted API may be asked for: the model's stated output
+ * limit up to the ceiling. Zero (the profile's own budget stands) without a
+ * stated limit, for a self-hosted server, whose catalog limit says nothing
+ * about the loaded window, and for OpenRouter, which turns a request away when
+ * the credit does not cover the output it asks for.
+ */
+export function hostedOutputAllowance(
+  outputTokenLimit: number | undefined,
+  serving: OutputServing | undefined
+): number {
+  const endpoint = serving?.endpointUrl;
+  if (!outputTokenLimit || !endpoint) return 0;
+  if (isSelfHostedProviderUrl(endpoint)) return 0;
+  if (isLocalServingProviderUrl(endpoint, serving.provider)) return 0;
+  if (isOpenRouterEndpoint(serving.provider, endpoint)) return 0;
+  return Math.min(outputTokenLimit, HOSTED_OUTPUT_CEILING_TOKENS);
+}
 
 /**
  * Smallest completion ceiling taken as a measurement; below it the number is

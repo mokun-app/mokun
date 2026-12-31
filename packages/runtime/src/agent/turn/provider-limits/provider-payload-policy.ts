@@ -13,7 +13,7 @@ import {
   getLearnedProviderContextLimit,
   type ProviderContextBreakdown
 } from "../history/prompt-compaction-policy.js";
-import { getLearnedProviderOutputCap } from "./provider-output-cap.js";
+import { getLearnedProviderOutputCap, hostedOutputAllowance } from "./provider-output-cap.js";
 
 export const MIN_PROMPT_BUDGET_TOKENS = 8_192;
 
@@ -89,13 +89,19 @@ export function resolveDesiredTurnMaxTokens(args: {
   >;
   offersTools: boolean;
   thinking: boolean;
+  /** Who serves the model; a hosted API may be asked for the model's own limit. */
+  serving?: Parameters<typeof hostedOutputAllowance>[1];
 }): number {
   const { modelProfile } = args;
   const base = args.offersTools
     ? Math.max(modelProfile.toolLoopMaxTokens, modelProfile.finalMaxTokens)
     : modelProfile.finalMaxTokens;
-  const desired = Math.max(base, args.thinking ? THINKING_TURN_MIN_COMPLETION_TOKENS : 0);
   const limit = modelProfile.outputTokenLimit;
+  const desired = Math.max(
+    base,
+    args.thinking ? THINKING_TURN_MIN_COMPLETION_TOKENS : 0,
+    hostedOutputAllowance(limit, args.serving)
+  );
   return limit !== undefined && limit > 0 ? Math.min(desired, limit) : desired;
 }
 

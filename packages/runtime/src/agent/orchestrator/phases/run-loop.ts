@@ -21,6 +21,7 @@ import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { mergeProviderUsageReports } from "../../turn/provider-limits/usage-ledger.js";
 import { HARNESS_STOP_MAX_TURNS } from "../../../display-catalog/harness-stop.js";
 import { completeTurn } from "./complete-turn.js";
+import { PromptCacheKeeper } from "./prompt-cache-keeper.js";
 import { resolvePostLoopTraceOutcome, shouldOverrideTraceWithCancel } from "./post-loop-outcome.js";
 import { resolveExecuteReturnAnswer } from "../empty-turn-policy.js";
 import { verificationOptOut } from "./completion-verification.js";
@@ -168,6 +169,7 @@ function createTurnContext(
     shellTaskOwner,
     streamHandler: new StreamHandler(host.id, host.eventEmitter, host.acc, telemetryCallbacks),
     telemetryCallbacks,
+    promptCacheKeeper: new PromptCacheKeeper(),
     runBlocked: false,
     traceOutcome: "completed",
     cachedModelForRole: undefined,
@@ -373,6 +375,7 @@ async function runOrchestratorLoopInScope(
     loopCtx.output.setAwaitingClientCommit(false);
     throw error;
   } finally {
+    tctx.promptCacheKeeper.stop();
     // A background sub-agent never outlives its submit: the final-turn gate
     // holds the answer for it, so one still running here means cancel or a
     // spent budget. Its interrupted report is delivered on the next submit.

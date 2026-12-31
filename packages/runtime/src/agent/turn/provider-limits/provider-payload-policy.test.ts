@@ -385,6 +385,23 @@ describe("resolveDesiredTurnMaxTokens", () => {
     ).toBe(65_536);
   });
 
+  it("asks a hosted API for the model's own limit, up to the ceiling", () => {
+    const ask = (outputTokenLimit: number, provider: string, endpointUrl: string): number =>
+      resolveDesiredTurnMaxTokens({
+        modelProfile: { ...qwen, outputTokenLimit },
+        offersTools: true,
+        thinking: true,
+        serving: { provider, endpointUrl }
+      });
+    expect(ask(128_000, "anthropic", "https://api.anthropic.com")).toBe(128_000);
+    expect(ask(1_048_576, "moonshot", "https://api.moonshot.ai/v1")).toBe(128_000);
+    expect(ask(65_536, "gemini", "https://generativelanguage.googleapis.com")).toBe(65_536);
+    // The profile's own budget stands where a bigger request costs something.
+    expect(ask(128_000, "openrouter", "https://openrouter.ai/api/v1")).toBe(65_536);
+    expect(ask(128_000, "llamacpp", "http://127.0.0.1:8080/v1")).toBe(65_536);
+    expect(ask(128_000, "custom", "http://192.168.0.20:8080/v1")).toBe(65_536);
+  });
+
   it("stays a cap: the served window still bounds what is requested", () => {
     const desired = resolveDesiredTurnMaxTokens({
       modelProfile: qwen,

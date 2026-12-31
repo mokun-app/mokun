@@ -301,6 +301,17 @@ export interface ReplayAnswerTextRemovedEventV1 {
   chars: number;
 }
 
+/** One request that only kept the host's prompt cache alive (`prompt-cache-keeper.ts`). */
+export interface ReplayPromptCacheRefreshEventV1 {
+  type: "prompt_cache_refresh";
+  sequence: number;
+  recordedAt: string;
+  submitId?: string;
+  durationMs: number;
+  usage?: import("../turn/provider-limits/usage-ledger.js").ProviderUsageReport;
+  error?: string;
+}
+
 /** One sub-agent run's lifecycle and model turns (the run's own trace rows). */
 export interface ReplaySubAgentEventV1 extends SubAgentTraceRow {
   type: "subagent";
@@ -347,6 +358,7 @@ export type ReplayTraceEventV1 =
   | ReplayTurnDiscardedEventV1
   | ReplayAnswerTextRemovedEventV1
   | ReplaySubAgentEventV1
+  | ReplayPromptCacheRefreshEventV1
   | ReplayVerificationCheckEventV1
   | ReplayDesignMomentEventV1;
 

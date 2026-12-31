@@ -179,6 +179,8 @@ export interface TurnContext {
   readonly loopCtx: LoopTurnContext;
   readonly streamHandler: StreamHandler;
   readonly telemetryCallbacks: StreamTelemetryCallbacks;
+  /** Holds the host's prompt cache between this submit's requests. */
+  readonly promptCacheKeeper: import("./prompt-cache-keeper.js").PromptCacheKeeper;
   /**
    * This submit's shell-task owner scope (shell-task-owner.ts). Background-work
    * gates act only on tasks it started; absent → no task is considered owned.

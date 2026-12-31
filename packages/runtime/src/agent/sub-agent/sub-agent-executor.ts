@@ -264,7 +264,8 @@ async function prepareSubAgentRun(session: SubAgentSession): Promise<SubAgentRun
     desiredMaxTokens: resolveDesiredTurnMaxTokens({
       modelProfile,
       offersTools: requestTools !== undefined,
-      thinking: enableThinking
+      thinking: enableThinking,
+      serving: { provider, endpointUrl }
     }),
     compactTokens,
     servingClass,

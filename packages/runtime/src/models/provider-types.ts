@@ -11,6 +11,7 @@ import type {
   ChatCompletionChunk,
   StreamingTelemetryCallbacks
 } from "../provider/openai-compatible-gateway.js";
+import type { ProviderUsageReport } from "../contracts/provider-usage.js";
 
 export type ProviderType =
   | "mokun"
@@ -105,6 +106,19 @@ export interface ModelCatalogSeed {
 }
 
 /** Minimal interface satisfied by all gateway implementations. */
+/** A host-side prompt cache that lapses when no request reads it. */
+export interface ProviderPromptCache {
+  lifetimeMs: number;
+  /**
+   * Reads the cached prompt of `request` without generating anything, which
+   * restarts its lifetime. Undefined when this request cannot be repeated that way.
+   */
+  refresh(
+    request: ChatCompletionRequest,
+    abortSignal?: AbortSignal
+  ): Promise<ProviderUsageReport | undefined>;
+}
+
 export interface ProviderGateway {
   listModels(forceRefresh?: boolean): Promise<ProviderModel[]>;
   createChatCompletion(
@@ -116,6 +130,8 @@ export interface ProviderGateway {
     telemetry?: StreamingTelemetryCallbacks,
     abortSignal?: AbortSignal
   ): AsyncGenerator<ChatCompletionChunk>;
+  /** Present when the host's prompt cache lapses with time and a request can refresh it. */
+  readonly promptCache?: ProviderPromptCache | undefined;
   ping(): Promise<boolean>;
   updateConfig(
     patch: Partial<Pick<ProviderConfig, "requestTimeoutMs" | "maxRetries" | "streamIdleTimeoutMs">>

@@ -14,7 +14,11 @@ import type {
   StreamingTelemetryCallbacks
 } from "./openai-compatible-gateway.js";
 import type { ProviderHttpError } from "./openai-provider-types.js";
-import type { KnownModelCatalog, ProviderGateway } from "../models/provider-types.js";
+import type {
+  KnownModelCatalog,
+  ProviderGateway,
+  ProviderPromptCache
+} from "../models/provider-types.js";
 import { ProviderNetworkError } from "./openai-compatible-gateway.js";
 import { anthropicHttpError } from "./anthropic-transport.js";
 import { AnthropicStreamParser } from "./anthropic-stream-parser.js";
@@ -37,7 +41,13 @@ import {
 import { ANTHROPIC_THINKING_BINDING_BETA } from "./anthropic-thinking-wire.js";
 import { fromAnthropicResponse } from "./anthropic-response-wire.js";
 import type { AnthropicRequest } from "./anthropic-content-wire.js";
-import { prepareAnthropicBody, type AnthropicEndpoint } from "./anthropic-request-body.js";
+import {
+  prepareAnthropicBody,
+  prepareAnthropicCacheRefresh,
+  type AnthropicEndpoint
+} from "./anthropic-request-body.js";
+import { normalizeProviderUsage } from "./provider-usage.js";
+import { hostnameOf } from "./remote-host-detect.js";
 import {
   continuationOrigin,
   requestReplaysContinuation,
@@ -51,6 +61,9 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 const ANTHROPIC_VERSION = "2023-06-01";
 const MAX_MODEL_PAGES = 5; // @provenance cap
+
+/** Lifetime of an `ephemeral` cache entry; every read restarts it. @provenance external */
+const PROMPT_CACHE_LIFETIME_MS = 5 * 60_000;
 
 /** One page of `GET /v1/models`; rows are parsed by `parseAnthropicModelServingCatalog`. */
 type AnthropicModelPage = {
@@ -182,15 +195,7 @@ export class AnthropicGateway implements ProviderGateway {
     abortSignal?: AbortSignal
   ): Promise<ChatCompletionResponse> {
     const body = prepareAnthropicBody(request, false, this.endpoint());
-    const raw = await requestWithGatewayRetry(this.retryOptions(abortSignal), () =>
-      this.fetchJson<Record<string, unknown>>(
-        "POST",
-        "/v1/messages",
-        body,
-        this.headers(body),
-        abortSignal
-      )
-    );
+    const raw = await this.postMessages(body, abortSignal);
     const parsed = fromAnthropicResponse(raw, request.model);
     const message = parsed.choices[0]?.message;
     const stamped = stampContinuationOrigin(
@@ -199,6 +204,29 @@ export class AnthropicGateway implements ProviderGateway {
     );
     if (message && stamped) message.continuation = stamped;
     return parsed;
+  }
+
+  /** Only Anthropic's own API: a proxy need not accept a request without output. */
+  get promptCache(): ProviderPromptCache | undefined {
+    if (hostnameOf(this.config.baseUrl) !== "api.anthropic.com") return undefined;
+    return {
+      lifetimeMs: PROMPT_CACHE_LIFETIME_MS,
+      refresh: async (request, abortSignal) => {
+        const body = prepareAnthropicCacheRefresh(request, this.endpoint());
+        if (!body) return undefined;
+        const raw = await this.postMessages(body, abortSignal);
+        return normalizeProviderUsage(raw.usage, "anthropic_messages");
+      }
+    };
+  }
+
+  private postMessages(
+    body: AnthropicRequest,
+    abortSignal?: AbortSignal
+  ): Promise<Record<string, unknown>> {
+    return requestWithGatewayRetry(this.retryOptions(abortSignal), () =>
+      this.fetchJson("POST", "/v1/messages", body, this.headers(body), abortSignal)
+    );
   }
 
   /** Passive continuation probe: a replaying request records its outcome. */

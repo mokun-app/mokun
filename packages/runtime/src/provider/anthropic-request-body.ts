@@ -36,6 +36,21 @@ export function prepareAnthropicBody(
   });
 }
 
+/**
+ * The same request with no output (`max_tokens: 0`): the host reads the cached
+ * prompt and answers at once. Every other field stays, since tools, tool choice
+ * and thinking are part of what the cache is keyed on. Undefined for the forms
+ * the API rejects without output: a forced tool and a fixed thinking budget.
+ */
+export function prepareAnthropicCacheRefresh(
+  request: ChatCompletionRequest,
+  endpoint: AnthropicEndpoint
+): AnthropicRequest | undefined {
+  const body = prepareAnthropicBody(request, false, endpoint);
+  if (body.tool_choice?.type === "any" || body.thinking?.type === "enabled") return undefined;
+  return { ...body, max_tokens: 0 };
+}
+
 function buildBody(
   request: ChatCompletionRequest,
   stream: boolean,
