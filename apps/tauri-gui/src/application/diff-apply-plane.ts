@@ -32,6 +32,13 @@ export function relativePathForEditor(
 }
 
 export function filesChangedHeaderTitle(visibleCount: number, revertedCount: number): string {
+  if (visibleCount === 0 && revertedCount > 0) {
+    const base = uiText("app.domain.diff.filesChanged", { count: revertedCount });
+    return uiText("app.domain.diff.withUndone", {
+      base,
+      undone: uiText("chat.filesChanged.undone")
+    });
+  }
   const base = uiText("app.domain.diff.filesChanged", { count: visibleCount });
   return revertedCount === 0
     ? base

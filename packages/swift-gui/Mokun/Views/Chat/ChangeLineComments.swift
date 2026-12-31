@@ -184,12 +184,35 @@ private struct ChangeCommentField: View {
                     .buttonStyle(MokunSecondaryButtonStyle(size: .mini))
                 Button("Add comment", action: onAdd)
                     .buttonStyle(MokunPrimaryButtonStyle(size: .mini))
+                    .keyboardShortcut(isFocused ? KeyboardShortcut(.return, modifiers: .command) : nil)
                     .disabled(isEmpty)
             }
         }
         .padding(10)
         .changeCommentBox()
+        // A comment on the last visible line opens below the edge.
+        .background(ScrolledIntoView())
         .mokunFocusOnAppear { isFocused = true }
+    }
+}
+
+/// Scrolls the views around it until the place it fills shows, once it has a size.
+private struct ScrolledIntoView: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Marker() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class Marker: NSView {
+        private var isShown = false
+
+        override func setFrameSize(_ newSize: NSSize) {
+            super.setFrameSize(newSize)
+            guard !isShown, newSize.height > 0 else { return }
+            isShown = true
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                scrollToVisible(bounds)
+            }
+        }
     }
 }
 

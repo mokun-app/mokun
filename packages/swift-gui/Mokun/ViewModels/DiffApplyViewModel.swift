@@ -239,6 +239,9 @@ enum DiffApplyPlane {
         visibleCount: Int,
         revertedCount: Int
     ) -> String {
+        guard visibleCount > 0 || revertedCount == 0 else {
+            return String(localized: "\(revertedCount) files changed") + " · " + String(localized: "Undone")
+        }
         let base = String(localized: "\(visibleCount) files changed")
         return revertedCount == 0 ? base : "\(base) · " + String(localized: "\(revertedCount) undone")
     }

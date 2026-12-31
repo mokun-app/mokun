@@ -24,6 +24,7 @@ describe("diff-apply-plane", () => {
     ]);
     expect(filesChangedHeaderTitle(1, 0)).toBe("1 file changed");
     expect(filesChangedHeaderTitle(2, 1)).toBe("2 files changed · 1 undone");
+    expect(filesChangedHeaderTitle(0, 1)).toBe("1 file changed · Undone");
   });
 
   it("resolves editor-relative paths under the workspace root", () => {
