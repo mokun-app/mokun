@@ -225,6 +225,18 @@ describe("failed and cancelled titles", () => {
     expect(stoppedTitle("shell_start", { command: "x" }, "failed").title).toBe(
       "Couldn’t start the task"
     );
+    const ended = buildToolPresentation({
+      toolName: "shell_start",
+      args: { command: "npm test" },
+      phase: "failed",
+      rawOutput: JSON.stringify({
+        success: false,
+        status: "failed",
+        exit_code: 1,
+        output: "1 failed"
+      })
+    });
+    expect(ended.title).toBe(stoppedTitle("shell_exec", { command: "npm test" }, "failed").title);
     expect(stoppedTitle("shell_kill", {}, "failed").title).toBe("Couldn’t stop the task");
     expect(stoppedTitle("shell_stdin", {}, "failed").title).toBe("Couldn’t send input to the task");
     expect(stoppedTitle("shell_exec", { command: "make" }, "failed").summary).toBe("");

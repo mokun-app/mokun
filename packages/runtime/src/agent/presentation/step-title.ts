@@ -17,13 +17,17 @@ export function resolveToolTitle(
   args: Record<string, unknown>,
   phase: PresentationPhase,
   resultKind?: "vision_attach",
-  isError?: boolean
+  isError?: boolean,
+  /** The command ran and ended on its own, whatever its exit code. */
+  ended?: boolean
 ): ToolTitle {
   const outcome = railOutcome(phase, isError);
   if (outcome === "failed" || outcome === "cancelled") {
     const name = toolName.toLowerCase();
-    const railTool =
+    const action =
       name === "shell_task" ? (resolveShellTaskHandlerName(args.action) ?? name) : name;
+    // A background command that ended at once with an error did start.
+    const railTool = action === "shell_start" && ended ? "shell_exec" : action;
     return stoppedStepTitle(railTool, outcome, args);
   }
   return resolveActiveTitle(toolName, label, args, phase, resultKind);

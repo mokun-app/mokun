@@ -22,6 +22,8 @@ import { sessionStepPhrases } from "./session-message-result.js";
 import { resolveStepDescription } from "./step-description.js";
 import { DECLINED_TITLE, railOutcome } from "./tool-rail-titles.js";
 import { deriveStepOutcome, type StepOutcome } from "./display-outcome.js";
+import { shellExitCode } from "./display-detail-output.js";
+import { coerceJsonObject } from "../../utils/tool-arg-utils.js";
 import { resolveToolTitle } from "./step-title.js";
 import {
   extractWidgetDetail,
@@ -335,7 +337,9 @@ function buildToolStepPresentation(input: ToolPresentationInput): MessagePresent
       args,
       input.phase,
       input.resultKind,
-      input.isError
+      input.isError,
+      typeof input.rawOutput === "string" &&
+        shellExitCode(toolName, input.rawOutput, coerceJsonObject(input.rawOutput)) !== undefined
     );
   const titlePhrase: DisplayPhrase = typeof toolTitle === "string" ? { key: toolTitle } : toolTitle;
   const title = renderBasePhrase(titlePhrase);
