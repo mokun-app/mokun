@@ -15,6 +15,7 @@ import { type PermissionController } from "./permission-ask-types.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
 import { buildOutsideWorkspaceRefusal } from "../policy/path-boundary-policy.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
+import { deniedByUser, isDeniedByUser } from "../../permissions/permission-resolution.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { runWithToolWorkspace } from "../../tools/tool-workspace-scope.js";
@@ -278,10 +279,13 @@ describe("path boundary is an ASK the middleware owns (audit B4)", () => {
     const result = await middleware(async () => "written")!(writeCall("/Users/me/notes/a.md"));
     // The user WAS asked: the steer must not claim the session had no way to ask.
     expect(result).toBe(
-      renderBlockedRefusal(
-        buildOutsideWorkspaceRefusal("/Users/me/notes/a.md", "workspace_create", true)
+      deniedByUser(
+        renderBlockedRefusal(
+          buildOutsideWorkspaceRefusal("/Users/me/notes/a.md", "workspace_create", true)
+        )
       )
     );
+    expect(isDeniedByUser(String(result))).toBe(true);
     expect(result).not.toMatch(/no way to ask/);
     expect(result).toContain("[BLOCKED: outside_workspace]");
     expect(result).not.toMatch(/no way to ask/);

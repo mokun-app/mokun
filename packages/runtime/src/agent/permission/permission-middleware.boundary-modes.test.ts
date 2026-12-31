@@ -209,7 +209,7 @@ describe("project control files are guarded under every write root", () => {
         options
       );
       expect(result).not.toBe("ran");
-      expect(String(result)).toMatch(/^\[BLOCKED: (user_consent_required|harness_owned_path)\]/);
+      expect(String(result)).toMatch(/\[BLOCKED: (user_consent_required|harness_owned_path)\]/);
     });
   }
 

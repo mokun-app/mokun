@@ -217,11 +217,17 @@ function commandOptions(
   );
 }
 
+const folderName = (folder: string): string =>
+  folder.split(/[\\/]/).findLast((part) => part) ?? folder;
+
 /** The button text: "Always allow" alone would not say what the one thing on offer is. */
 function alwaysLabelPhrase(options: readonly PermissionAlwaysOptionPhrases[]): DisplayPhrase {
   const [first, ...others] = options;
   if (first && others.length === 0 && (first.kind === "rule" || first.kind === "mode")) {
     return first.label;
+  }
+  if (first?.kind === "path" && others.length === 0) {
+    return phrase("ask.card.always_named", { what: `${folderName(first.value)}/` });
   }
   if (first?.scope && others.every((option) => option.values === first.values)) {
     const more = { first: first.value, count: (first.values?.length ?? 1) - 1 };

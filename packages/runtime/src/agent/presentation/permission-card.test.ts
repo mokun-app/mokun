@@ -167,6 +167,7 @@ describe("permission card title, tool label and preview", () => {
       readsOutside: true
     });
     expect(view.title).toBe("Read outside the project");
+    expect(view.alwaysLabel).toBe("Always allow in/");
     expect(view.alwaysOptions[0]?.help).toBe("Always allow reading in /data/in");
   });
 
