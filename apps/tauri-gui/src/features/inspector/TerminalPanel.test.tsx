@@ -473,4 +473,16 @@ describe("TerminalPanel", () => {
     fireEvent.click(screen.getByLabelText("Close terminal"));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("hides the drawer with its last tab", async () => {
+    const { api } = shellApi();
+    const onClose = vi.fn();
+    render(<Drawer store={storeOver(api)} onClose={onClose} />);
+    fireEvent.click(screen.getByLabelText("New terminal tab"));
+    await waitFor(() => expect(screen.getAllByRole("tab")).toHaveLength(2));
+    fireEvent.click(screen.getAllByLabelText(/^Close/)[0]!);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByLabelText(/^Close/)[0]!);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

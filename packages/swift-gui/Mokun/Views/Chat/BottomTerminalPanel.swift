@@ -182,7 +182,10 @@ struct BottomTerminalPanel: View {
                             tab: tab,
                             isActive: tab.id == store.activeTabId,
                             onSelect: { store.activeTabId = tab.id },
-                            onClose: { store.closeTab(tab.id) }
+                            onClose: {
+                                store.closeTab(tab.id)
+                                if store.tabs.isEmpty { isVisible = false }
+                            }
                         )
                     }
                 }

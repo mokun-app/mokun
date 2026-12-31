@@ -36,12 +36,14 @@ function TerminalTabPill({
   mode,
   tab,
   active,
-  store
+  store,
+  onLastClosed
 }: {
   mode: ThemeMode;
   tab: TerminalTab;
   active: boolean;
   store: TerminalTabStore;
+  onLastClosed: (() => void) | undefined;
 }): JSX.Element {
   return (
     <TabPill
@@ -50,7 +52,10 @@ function TerminalTabPill({
       title={tab.root}
       active={active}
       onSelect={() => store.select(tab.id)}
-      onClose={() => store.close(tab.id)}
+      onClose={() => {
+        store.close(tab.id);
+        if (store.getSnapshot().tabs.length === 0) onLastClosed?.();
+      }}
       leading={
         store.shell(tab.id)?.phase === "starting" ? (
           <Spinner />
@@ -130,6 +135,7 @@ export function TerminalPanel({
               tab={tab}
               active={tab.id === state.activeId}
               store={store}
+              onLastClosed={onClose}
             />
           ))}
         </HorizontalStrip>
