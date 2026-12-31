@@ -99,7 +99,7 @@ describe("PermissionInlineBar", () => {
     expect(screen.getByRole("note").textContent).toContain("Destructive");
     // Safety-flagged: never rememberable.
     expect(screen.queryByText("Always")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    fireEvent.click(screen.getByRole("button", { name: "Allow once" }));
     expect(onAllow).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Deny" }));
     expect(onDeny).toHaveBeenCalledTimes(1);
@@ -139,7 +139,7 @@ describe("PermissionInlineBar", () => {
       />
     );
     expect(screen.getByText("This action is blocked")).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Allow once" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onDeny).toHaveBeenCalledTimes(1);
   });

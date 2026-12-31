@@ -268,7 +268,7 @@ struct PermissionInlineBar: View {
                 } else {
                     Button(action: onAllow) {
                         HStack(spacing: 6) {
-                            Text("Allow")
+                            Text("Allow once")
                             Text("⏎").font(MokunType.chrome(MokunType.caption)).opacity(MokunOpacity.strong)
                                 .accessibilityHidden(true)
                         }

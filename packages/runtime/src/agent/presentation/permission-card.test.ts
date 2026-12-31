@@ -54,7 +54,7 @@ describe("a command the sandbox was opened for", () => {
   it("names package downloads in one word on the button, their registries above it", () => {
     const downloads = wideningRule({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] })!;
     const view = card({ command: "npm ci", reason: "npm ci", rememberRule: downloads });
-    expect(view.alwaysLabel).toBe("Always allow downloads here");
+    expect(view.alwaysLabel).toBe("Always download in this project");
     expect(view.subtitle).toContain(PACKAGE_DOWNLOADS_LABEL);
     expect(view.alwaysOptions[0]?.help).toContain(PACKAGE_DOWNLOADS_LABEL);
   });

@@ -315,7 +315,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.always_on": "在 {label} 上始终允许",
   "ask.card.always_widening": "在此项目中始终允许：{label}",
   "ask.card.always_widening_general": "在通用聊天中始终允许：{label}",
-  "ask.card.always_downloads": "始终允许在此下载",
+  "ask.card.always_downloads": "在此项目中始终允许下载",
   "ask.card.always_downloads_general": "始终允许在通用聊天中下载",
   "ask.card.always_prefix": "以 {first} 开头的命令",
   "ask.card.always_prefix_more": "以 {first} 开头的命令及另外 {count} 项",

@@ -203,7 +203,6 @@ function PermissionActions({
           size="medium"
           disabled={busy}
           onClick={onAllow}
-          title={dryRun ? undefined : uiText("interactions.permission.allowOnce")}
           aria-keyshortcuts="Enter"
           style={{
             flexShrink: 0,
@@ -218,7 +217,7 @@ function PermissionActions({
               ? uiText("interactions.working")
               : dryRun
                 ? uiText("agents.dryRun.ask.run")
-                : uiText("interactions.permission.allow")}
+                : uiText("interactions.permission.allowOnce")}
           </span>
           {busy ? null : <KeyHint>⏎</KeyHint>}
         </Button>

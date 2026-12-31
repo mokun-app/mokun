@@ -171,7 +171,7 @@ async function auditInstalledPackages(workspaceRoot: string): Promise<LintCheckR
       check: "audit",
       success: true,
       skipped: true,
-      skipReason: `audit: ${audit.command} produced no advisory report${why}`,
+      skipReason: `${audit.command} produced no advisory report${why}`,
       unavailable: true,
       output,
       durationMs: 0
