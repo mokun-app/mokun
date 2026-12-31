@@ -52,6 +52,9 @@ private final class AppearanceAwareTerminalView: TerminalView {
     override func rightMouseDown(with event: NSEvent) {
         guard selection.text != nil else { return super.rightMouseDown(with: event) }
         let menu = NSMenu()
+        // SwiftTerm answers for this view's menu items and refuses every action it does not know.
+        menu.autoenablesItems = false
+        menu.allowsContextMenuPlugIns = false
         menu.addItem(withTitle: String(localized: "Add to chat"), action: #selector(addSelectionToChat), keyEquivalent: "")
             .target = self
         NSMenu.popUpContextMenu(menu, with: event, for: self)
@@ -82,9 +85,19 @@ private final class AppearanceAwareTerminalView: TerminalView {
         onAppearanceChange?()
     }
 
+    /// Takes the keyboard, or does so on entering a window: an opening drawer asks before its view is in one.
+    func takeFocus() {
+        focusWaits = window == nil
+        window?.makeFirstResponder(self)
+    }
+
+    private var focusWaits = false
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { onAppearanceChange?() }
+        guard window != nil else { return }
+        onAppearanceChange?()
+        if focusWaits { takeFocus() }
     }
 }
 
@@ -126,9 +139,7 @@ final class SwiftTermScreen: NSObject, TerminalScreen, TerminalViewDelegate {
     func reset() { terminalView.resetToInitialState() }
 
     func focus() {
-        Task { @MainActor [terminalView] in
-            terminalView.window?.makeFirstResponder(terminalView)
-        }
+        Task { @MainActor [surface] in surface.takeFocus() }
     }
 
     private func applyTheme() {
@@ -203,6 +214,7 @@ enum TerminalPalette {
             view.nativeForegroundColor = ink
             view.nativeBackgroundColor = background
             view.caretColor = resolved(MokunTheme.accent)
+            view.selectedTextBackgroundColor = resolved(MokunTheme.accent).withAlphaComponent(0.3)
             view.installColors([
                 color(dark ? resolved(MokunTheme.chromeRaised) : ink),
                 color(resolved(MokunTheme.danger)),
