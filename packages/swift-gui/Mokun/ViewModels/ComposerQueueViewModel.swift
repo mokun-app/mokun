@@ -15,6 +15,8 @@ final class ComposerQueueViewModel {
     private(set) var pendingRemovalIds: Set<String> = []
     private(set) var editingId: String?
     var editDraft = ""
+    /// Lets the edited message be sent again.
+    private var release: (@MainActor () -> Void)?
 
     func rows(for queue: [ComposerQueueItem]) -> [ComposerQueueRowPresentation] {
         ComposerQueueRowPresentation.rows(
@@ -30,10 +32,7 @@ final class ComposerQueueViewModel {
         let live = Set(queue.map(\.id))
         pendingSteerIds.formIntersection(live)
         pendingRemovalIds.formIntersection(live)
-        if let editingId, !live.contains(editingId) {
-            self.editingId = nil
-            editDraft = ""
-        }
+        if let editingId, !live.contains(editingId) { cancelEdit() }
     }
 
     /// Returns a user-facing error message, or nil on success.
@@ -69,13 +68,17 @@ final class ComposerQueueViewModel {
 
     private var isCommittingEdit = false
 
-    func beginEdit(_ item: ComposerQueueItem) {
-        guard item.steer != true, !pendingSteerIds.contains(item.id) else { return }
+    func beginEdit(_ item: ComposerQueueItem, client: any MokunAPIClient) {
+        guard item.steer != true, !pendingSteerIds.contains(item.id), editingId != item.id else { return }
+        release?()
+        release = client.holdQueuedMessage(id: item.id)
         editingId = item.id
         editDraft = item.text
     }
 
     func cancelEdit() {
+        release?()
+        release = nil
         editingId = nil
         editDraft = ""
     }

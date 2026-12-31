@@ -30,6 +30,8 @@ export interface ComposerFlushHost {
   send: (input: string, options: SendComposerOptions) => Promise<void>;
   /** Puts a passive item (an FYI, a harness note) into the transcript of the idle chat (`session-message-note.ts`). */
   note: (item: ComposerQueueItem) => void;
+  /** The next item is being edited: the flush is owed until that ends. */
+  waitForEdit: () => void;
 }
 
 /**
@@ -68,6 +70,10 @@ export async function flushComposerQueue(host: ComposerFlushHost, id?: string): 
     return;
   }
   const item = nextComposerQueueFlushItem(state.composerQueue, id)!;
+  if (id === undefined && item.editing) {
+    host.waitForEdit();
+    return;
+  }
   host.flushItems.begin(item.id);
   const stopsBefore = host.stopCount();
   let sent = false;

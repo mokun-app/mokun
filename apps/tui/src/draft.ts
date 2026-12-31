@@ -18,6 +18,8 @@ export interface DraftEdit {
   /** What escape does, where the text is not an earlier one. */
   escape?: string;
   submit(text: string): Promise<unknown>;
+  /** Runs when the edit is over, saved or not. */
+  over?: () => void;
 }
 
 export class Draft {

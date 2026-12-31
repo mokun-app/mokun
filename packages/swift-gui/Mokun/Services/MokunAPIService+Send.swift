@@ -56,6 +56,18 @@ extension MokunAPIService {
         }
     }
 
+    /// Bound to the chat on screen now: an edit can end because the user opens another one.
+    func holdQueuedMessage(id: String) -> @MainActor () -> Void {
+        let chat = displayedSessionId
+        let mark = { @MainActor (editing: Bool) in
+            _ = try? await self.performAction(
+                method: "updateComposerQueue", params: ["id": id, "editing": editing], sessionId: chat
+            )
+        }
+        let held = Task { await mark(true) }
+        return { Task { await held.value; await mark(false) } }
+    }
+
     /// The send may or may not have reached the runtime — safe to repeat
     /// only because the runtime dedups on `clientMessageId`.
     nonisolated static func isRetryableSendFailure(_ error: URLError) -> Bool {

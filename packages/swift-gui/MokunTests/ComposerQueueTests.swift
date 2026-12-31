@@ -253,6 +253,13 @@ private final class FakeQueueClient: MokunAPIClient {
         cleared.append(id)
         return clearResult
     }
+    private(set) var held: [String] = []
+
+    func holdQueuedMessage(id: String) -> @MainActor () -> Void {
+        held.append(id)
+        return { self.held.removeAll { $0 == id } }
+    }
+
     func updateComposerQueue(id: String?, text: String) async throws -> Bool {
         updated.append((id, text))
         return updateResult
@@ -312,7 +319,7 @@ final class ComposerQueueViewModelTests: XCTestCase {
     func testEditCommitsToTheItemId() async {
         let model = ComposerQueueViewModel()
         let client = FakeQueueClient()
-        model.beginEdit(ComposerQueueItem(id: "b", text: "old"))
+        model.beginEdit(ComposerQueueItem(id: "b", text: "old"), client: client)
         XCTAssertEqual(model.editingId, "b")
         model.editDraft = "new"
 
@@ -326,7 +333,7 @@ final class ComposerQueueViewModelTests: XCTestCase {
         let model = ComposerQueueViewModel()
         let client = FakeQueueClient()
         client.updateResult = false
-        model.beginEdit(ComposerQueueItem(id: "b", text: "old"))
+        model.beginEdit(ComposerQueueItem(id: "b", text: "old"), client: client)
         model.editDraft = "reworded draft"
 
         let error = await model.commitEdit(client: client)
@@ -336,9 +343,24 @@ final class ComposerQueueViewModelTests: XCTestCase {
         XCTAssertEqual(model.editDraft, "reworded draft")
     }
 
+    func testAMessageIsHeldWhileItsEditIsOpen() async {
+        let model = ComposerQueueViewModel()
+        let client = FakeQueueClient()
+        model.beginEdit(ComposerQueueItem(id: "a", text: "one"), client: client)
+        XCTAssertEqual(client.held, ["a"])
+        model.beginEdit(ComposerQueueItem(id: "b", text: "two"), client: client)
+        XCTAssertEqual(client.held, ["b"])
+        _ = await model.commitEdit(client: client)
+        XCTAssertEqual(client.held, [])
+
+        model.beginEdit(ComposerQueueItem(id: "c", text: "three"), client: client)
+        model.reconcile(with: [])
+        XCTAssertEqual(client.held, [])
+    }
+
     func testSteeringItemCannotBeEdited() {
         let model = ComposerQueueViewModel()
-        model.beginEdit(ComposerQueueItem(id: "a", text: "x", steer: true))
+        model.beginEdit(ComposerQueueItem(id: "a", text: "x", steer: true), client: FakeQueueClient())
         XCTAssertNil(model.editingId)
     }
 }

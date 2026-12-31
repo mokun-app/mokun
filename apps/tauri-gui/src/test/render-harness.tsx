@@ -6,12 +6,8 @@
  */
 
 import type { JSX } from "react";
-import {
-  ChatStore,
-  composerQueueActionsFor,
-  useChatStoreView,
-  type ChatStoreView
-} from "../application/chat-store.js";
+import { ChatStore, useChatStoreView, type ChatStoreView } from "../application/chat-store.js";
+import { composerQueueActionsFor } from "../application/composer-queue-actions.js";
 import { ChatView } from "../features/chat/ChatView.js";
 import { planApprovalActions } from "../features/chat/PlanApprovalCard.js";
 import { FakeTransport } from "./fake-runtime.js";

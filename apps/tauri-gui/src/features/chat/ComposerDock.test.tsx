@@ -64,6 +64,7 @@ function props(overrides: Partial<ComposerProps> = {}): ComposerProps {
 const queueActions = {
   remove: async () => {},
   edit: async () => true,
+  hold: () => () => {},
   steer: async () => ({ success: true })
 };
 

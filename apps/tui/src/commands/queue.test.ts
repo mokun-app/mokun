@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { ComposerQueueItemView } from "../../../tauri-gui/src/application/composer-queue.js";
 import { settle, testHost, testPrompt } from "../test-support/host.js";
@@ -83,9 +83,14 @@ describe("acting on the queue", () => {
     expect(editLastQueued(host.app)).toBe(true);
     expect(host.app.prompt.getExpandedText()).toBe("Follow-up b");
     await host.app.draft.editing!.submit("Follow-up b, shorter");
-    expect(host.calls).toEqual([
-      ["updateComposerQueue", { id: "b", text: "Follow-up b, shorter" }]
-    ]);
+    host.app.endEdit();
+    await vi.waitFor(() =>
+      expect(host.calls).toEqual([
+        ["updateComposerQueue", { id: "b", editing: true }],
+        ["updateComposerQueue", { id: "b", text: "Follow-up b, shorter" }],
+        ["updateComposerQueue", { id: "b", editing: false }]
+      ])
+    );
     expect(editLastQueued(testHost().app)).toBe(false);
   });
 

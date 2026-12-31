@@ -6,6 +6,7 @@ import {
   type ComposerQueueItemView
 } from "../../../tauri-gui/src/application/composer-queue.js";
 
+import { holdQueuedMessage } from "../../../tauri-gui/src/application/composer-queue-actions.js";
 import type { App } from "../app.js";
 import { original } from "../runtime/sanitize.js";
 import { nextToSteer, type QueueActions } from "../ui/queue.js";
@@ -28,10 +29,15 @@ export function queueActions(app: App): QueueActions {
     steer: ({ id }) => {
       if (id !== null) app.attempt(() => steer(app, id));
     },
-    edit: (item) =>
-      app.compose("Editing a queued message", original(item).text, (text) =>
-        app.call("updateComposerQueue", { id: item.id, text })
-      ),
+    edit: (item) => {
+      const { id } = item;
+      app.compose(
+        "Editing a queued message",
+        original(item).text,
+        (text) => app.call("updateComposerQueue", { id, text }),
+        id === null ? {} : { over: holdQueuedMessage(app.store, id) }
+      );
+    },
     remove: ({ id }) =>
       app.attempt(() => app.call("clearComposerQueue", id === null ? undefined : { id })),
     all: () => openQueue(app)

@@ -39,6 +39,8 @@ export interface ComposerQueueItemView {
 export interface ComposerQueueActions {
   remove: (id: string | null) => Promise<void>;
   edit: (id: string | null, text: string) => Promise<boolean>;
+  /** Keeps a message from being sent while it is edited; the returned call lets it go again. */
+  hold: (id: string) => () => void;
   steer: (id: string) => Promise<{ success: boolean; reason?: string }>;
 }
 

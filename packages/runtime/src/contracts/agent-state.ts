@@ -148,6 +148,8 @@ export interface ComposerQueueState {
   steer?: boolean;
   /** Runtime-owned Steer availability (plain text only) — clients render it. */
   steerable: boolean;
+  /** The user is changing its text: the queue waits here instead of sending it. */
+  editing?: true;
   /** The user's UserPromptSubmit hook refused the last steer of this item. */
   steerBlockedReason?: string;
   /** Sent by another conversation (`send_session_message`), not typed by the user. */

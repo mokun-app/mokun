@@ -16,6 +16,7 @@ const commands = {
   queueActions: {
     remove: async (): Promise<void> => {},
     edit: async (): Promise<boolean> => true,
+    hold: () => () => {},
     steer: async () => ({ success: true })
   },
   attachments: [],

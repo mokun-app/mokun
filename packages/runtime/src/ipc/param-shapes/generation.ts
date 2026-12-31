@@ -12,7 +12,7 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
     "codeComments?": "array"
   },
   clearComposerQueue: { "id?": "string" },
-  updateComposerQueue: { text: "string", "id?": "string" },
+  updateComposerQueue: { "text?": "string", "id?": "string", "editing?": "boolean" },
   steerComposerQueue: { id: "string" },
   setApprovalMode: { mode: "string" },
   rewindTo: { "runId?": "string", "onChanged?": "string" },

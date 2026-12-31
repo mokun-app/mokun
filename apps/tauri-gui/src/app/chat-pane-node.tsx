@@ -11,12 +11,12 @@ import { openProviderPane } from "../features/providers/provider-pane-intent.js"
 import type { ComponentProps, ReactNode } from "react";
 import type { ChatProjectSummary } from "../application/session-store.js";
 import {
-  composerQueueActionsFor,
   selectGenerating,
   useChatStoreView,
   type ChatStore,
   type ChatStoreView
 } from "../application/chat-store.js";
+import { composerQueueActionsFor } from "../application/composer-queue-actions.js";
 import { requireDone } from "../application/command-outcome.js";
 import { showToast } from "../application/toast-store.js";
 import { tabOfSection } from "../application/project-home.js";

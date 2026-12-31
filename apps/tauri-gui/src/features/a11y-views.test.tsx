@@ -27,6 +27,7 @@ const chatCommands = {
   queueActions: {
     remove: async (): Promise<void> => {},
     edit: async (): Promise<boolean> => true,
+    hold: () => () => {},
     steer: async (): Promise<{ success: boolean }> => ({ success: true })
   },
   attachments: [],

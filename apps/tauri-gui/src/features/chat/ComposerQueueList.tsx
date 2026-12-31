@@ -9,7 +9,7 @@
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
-import { useState, type CSSProperties, type JSX } from "react";
+import { useEffect, useState, type CSSProperties, type JSX } from "react";
 import {
   composerQueueSteerBlock,
   composerQueueSteerFailure,
@@ -53,7 +53,8 @@ function QueueEditField({
   busy,
   onChange,
   onSave,
-  onCancel
+  onCancel,
+  hold
 }: {
   mode: ThemeMode;
   value: string;
@@ -61,8 +62,10 @@ function QueueEditField({
   onChange: (value: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  hold: () => (() => void) | undefined;
 }): JSX.Element {
   const palette = paletteFor(mode);
+  useEffect(hold, []);
   return (
     <input
       type="text"
@@ -247,9 +250,8 @@ function QueueRow({
   };
 
   const saveEdit = (): void => {
-    const text = draft;
     void run(async () => {
-      const ok = await actions.edit(item.id, text);
+      const ok = await actions.edit(item.id, draft);
       if (ok) setEditing(false);
       else setError(uiText("chat.queue.updateFailed"));
     });
@@ -305,10 +307,8 @@ function QueueRow({
           busy={busy}
           onChange={setDraft}
           onSave={saveEdit}
-          onCancel={() => {
-            setDraft(item.text);
-            setEditing(false);
-          }}
+          onCancel={() => setEditing(false)}
+          hold={() => (item.id === null ? undefined : actions.hold(item.id))}
         />
       ) : (
         <QueueItemText mode={mode} item={item} onEdit={startEdit} />

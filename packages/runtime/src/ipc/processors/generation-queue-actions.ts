@@ -1,6 +1,9 @@
 /** The composer queue methods: clearing, rewording and steering a queued message. */
 
-import { normalizeComposerQueueItem } from "../../agent/composer-queue.js";
+import {
+  normalizeComposerQueueItem,
+  withComposerQueueEditing
+} from "../../agent/composer-queue.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 
 /** No id means "clear all"; an id that is present but unusable is a client bug, never "clear all". */
@@ -28,6 +31,11 @@ export function updateComposerQueue(
   const id = queueItemIdParam(params);
   const current = id === undefined ? queue[0] : queue.find((item) => item.id === id);
   if (!current) return { success: false, reason: "no queued message" };
+  const { editing } = params as { editing?: unknown };
+  if (typeof editing === "boolean") {
+    deps.agentController.replaceComposerQueueItem(withComposerQueueEditing(current, editing));
+    return { success: true };
+  }
   const next = normalizeComposerQueueItem({
     text,
     id: current.id,

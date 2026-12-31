@@ -198,10 +198,11 @@ export class App {
     label: string,
     text: string,
     submit: (text: string) => Promise<unknown>,
-    words: Pick<DraftEdit, "done" | "escape"> = {}
+    words: Pick<DraftEdit, "done" | "escape" | "over"> = {}
   ): void {
     this.closeAll();
     const before = this.draft.editing?.before ?? this.prompt?.getExpandedText() ?? "";
+    this.draft.editing?.over?.();
     this.draft.editing = { label, before, submit: async (value) => submit(value), ...words };
     this.prompt?.setText(text);
     this.refresh();
@@ -211,6 +212,7 @@ export class App {
   endEdit(): void {
     const { editing } = this.draft;
     this.draft.editing = null;
+    editing?.over?.();
     if (editing) this.prompt?.setText(editing.before);
     this.refresh();
   }

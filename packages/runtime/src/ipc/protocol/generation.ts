@@ -41,9 +41,13 @@ export interface IpcGenerationMethods {
     params: { id?: string } | undefined;
     result: { success: boolean; reason?: string };
   };
-  /** Edit one queued follow-up (default: the first) in place. */
+  /**
+   * Edit one queued follow-up (default: the first) in place. With `editing` only its mark
+   * changes: while true, a run that ends does not send it, and the queue waits behind it. A new
+   * `text` lifts the mark as well.
+   */
   updateComposerQueue: {
-    params: { text: string; id?: string };
+    params: { text?: string; id?: string; editing?: boolean };
     result: { success: boolean; cleared?: boolean; reason?: string };
   };
   /**

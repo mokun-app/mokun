@@ -22,6 +22,8 @@ protocol MokunAPIClient: AnyObject {
     ) async throws -> MokunAPIService.SendMessageResult
     func clearComposerQueue(id: String?) async throws -> Bool
     func updateComposerQueue(id: String?, text: String) async throws -> Bool
+    /// Keeps a queued message from being sent while it is edited; the returned call lets it go again.
+    func holdQueuedMessage(id: String) -> @MainActor () -> Void
     func steerComposerQueue(id: String) async throws -> MokunAPIService.SteerComposerQueueResult
     func setApprovalMode(
         _ mode: ApprovalMode,

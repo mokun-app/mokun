@@ -36,6 +36,8 @@ export interface ComposerQueueItem {
    * text can — clients render the Steer button from this flag, never re-derive it.
    */
   steerable: boolean;
+  /** The user is changing its text: the queue waits here instead of sending it. */
+  editing?: true;
   /** The user's UserPromptSubmit hook refused the last steer of this item. */
   steerBlockedReason?: string;
   /** Sent by another conversation (`send_session_message`), not typed by the user. */
@@ -230,6 +232,15 @@ export function replaceComposerQueueItem(
   return (queue ?? []).map((existing) => (existing.id === item.id ? item : existing));
 }
 
+/** The item with the mark of an open editor set or lifted; its text stays. */
+export function withComposerQueueEditing(
+  item: ComposerQueueItem,
+  editing: boolean
+): ComposerQueueItem {
+  const { editing: _editing, ...rest } = item;
+  return editing ? { ...rest, editing: true } : rest;
+}
+
 export type SteerComposerQueueResult =
   | { ok: true; queue: ComposerQueueItem[] }
   | { ok: false; reason: "not_found" | ComposerSteerBlocker };
@@ -252,7 +263,7 @@ export function steerComposerQueueItem(
     ok: true,
     queue: items.map((item) => {
       if (item.id !== id) return item;
-      const { steerBlockedReason: _reason, ...rest } = item;
+      const { steerBlockedReason: _reason, editing: _editing, ...rest } = item;
       return { ...rest, steer: true };
     })
   };

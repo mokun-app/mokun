@@ -52,7 +52,6 @@ import type { CodeCommentParam } from "./changes-review.js";
 import { readSendResult, type SendMessageResult } from "./send-message-result.js";
 import { isRecord } from "../domain/is-record.js";
 import { nestedSettingsParams } from "../domain/provider-settings-wire.js";
-import type { ComposerQueueActions } from "./composer-queue.js";
 import type { SessionPinsPatch } from "../domain/composer-tool-surface.js";
 import type { ApprovalMode, ApprovalModeResult } from "../domain/approval-mode.js";
 import { UnknownSends } from "./unknown-sends.js";
@@ -586,15 +585,6 @@ export class ChatStore {
     });
     return true;
   }
-}
-
-/** Composer queue commands bound to `store` (Steer / edit / remove). */
-export function composerQueueActionsFor(store: ChatStore): ComposerQueueActions {
-  return {
-    remove: (id) => store.clearQueue(id).then(() => {}),
-    edit: (id, text) => store.updateQueuedMessage(id, text),
-    steer: (id) => store.steerQueuedMessage(id)
-  };
 }
 
 export function useChatStoreView(store: ChatStore): ChatStoreView {

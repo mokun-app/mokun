@@ -42,6 +42,9 @@ export class ControllerComposerQueue {
 
   constructor(private readonly host: ComposerQueueHost) {}
 
+  /** A settled run left the next message unsent because the user is changing it: the Stop count then. */
+  private waitsForEdit: number | undefined;
+
   /** Enqueue a follow-up while a turn is generating (FIFO; never replaces). */
   public enqueueComposerFollowUp(item: ComposerQueueItem): void {
     const stamped = withComposerSteerability(item, this.composerSteerContext());
@@ -57,6 +60,7 @@ export class ControllerComposerQueue {
       ...prev,
       composerQueue: removeComposerQueueItem(prev.composerQueue, id)
     }));
+    this.sendAfterEdit();
   }
 
   /** Edit one queued item in place (same id and position). */
@@ -66,6 +70,15 @@ export class ControllerComposerQueue {
       ...prev,
       composerQueue: replaceComposerQueueItem(prev.composerQueue, stamped)
     }));
+    this.sendAfterEdit();
+  }
+
+  /** What an edit held back goes out once no edit holds it any more. */
+  private sendAfterEdit(): void {
+    const owedAt = this.waitsForEdit;
+    this.waitsForEdit = undefined;
+    // A Stop since then leaves the queue to the user.
+    if (owedAt === this.host.stopCount()) void this.flushComposerQueue();
   }
 
   /**
@@ -121,7 +134,10 @@ export class ControllerComposerQueue {
         epoch: () => this.host.session.epoch,
         stopCount: this.host.stopCount,
         send: this.host.send,
-        note: (item) => this.noteQueuedItem(item)
+        note: (item) => this.noteQueuedItem(item),
+        waitForEdit: () => {
+          this.waitsForEdit = this.host.stopCount();
+        }
       },
       id
     );

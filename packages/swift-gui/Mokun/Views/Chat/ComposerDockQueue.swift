@@ -113,7 +113,7 @@ struct ComposerDockQueue: View {
                         systemImage: MokunSymbol.edit,
                         help: "Edit queued message"
                     ) {
-                        model.beginEdit(item)
+                        model.beginEdit(item, client: apiService)
                     }
                 }
             }
@@ -195,7 +195,7 @@ struct ComposerDockQueue: View {
         .help(row.displayText)
         .onTapGesture(count: 2) {
             if row.canEdit, let item = queue.first(where: { $0.id == row.id }) {
-                model.beginEdit(item)
+                model.beginEdit(item, client: apiService)
             }
         }
     }

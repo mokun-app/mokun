@@ -109,6 +109,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "clearComposerQueue.id": OWN_ID,
   "updateComposerQueue.text": TEXT,
   "updateComposerQueue.id": OWN_ID,
+  "updateComposerQueue.editing": "holds the user's own message back while it is reworded",
   "steerComposerQueue.id": OWN_ID,
   "setApprovalMode.mode": "a mode name; the phone already answers every ask",
   "resolvePlanApproval.messageId": OWN_ID,

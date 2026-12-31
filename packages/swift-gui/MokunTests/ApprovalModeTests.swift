@@ -128,6 +128,7 @@ private final class FakeApprovalClient: MokunAPIClient {
     }
     func clearComposerQueue(id: String?) async throws -> Bool { true }
     func updateComposerQueue(id: String?, text: String) async throws -> Bool { true }
+    func holdQueuedMessage(id: String) -> @MainActor () -> Void { {} }
     func steerComposerQueue(id: String) async throws -> MokunAPIService.SteerComposerQueueResult {
         MokunAPIService.SteerComposerQueueResult(success: true, reason: nil)
     }
