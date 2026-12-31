@@ -18,6 +18,7 @@ import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error
 import { updateSessionRecord } from "./session-store.js";
 import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
 import { sessionWorktreeHomes, sessionWorktreeName } from "../tools/session-worktree-homes.js";
+import { transcriptAfterWorktree, type WorktreeEnd } from "./session-worktree-release.js";
 import { validateWorktreeBranchName } from "../tools/session-worktree.js";
 import { unlinkDependencyDirs } from "../tools/worktree-dependency-links.js";
 
@@ -230,10 +231,12 @@ export async function discardSessionWorktree(
 /**
  * Drop a saved session's worktree binding: its tools, checkpoints and git
  * facts fall back to the project root. True when the record exists unbound.
+ * `end` also closes its transcript; an open chat closes its own (`withoutCheckpoints`).
  */
-export function unbindSessionWorktree(sessionId: string): boolean {
+export function unbindSessionWorktree(sessionId: string, end?: WorktreeEnd): boolean {
   let found = false;
   let changed = false;
+  const endedAt = Date.now();
   const written = updateSessionRecord(sessionId, (data) => {
     found = true;
     changed = Boolean(data.worktreePath || data.gitBranch || data.repoRoot);
@@ -250,6 +253,7 @@ export function unbindSessionWorktree(sessionId: string): boolean {
     delete data.worktreePath;
     delete data.gitBranch;
     delete data.repoRoot;
+    if (end) data.messages = transcriptAfterWorktree(data.messages, end, endedAt);
     return true;
   });
   return found && (written || !changed);

@@ -49,6 +49,8 @@ describe("a chat's own worktree", () => {
 
   it("commits what is left, merges and goes on in the project folder", async () => {
     const { ctx, root, git, scope, sessionId, tree } = await startedChat();
+    scope.store.applyUserMessage("warn about frost", undefined, undefined, "run-frost");
+    scope.store.setState((prev) => ({ ...prev, generating: false }));
     writeFileSync(path.join(tree, "beds.txt"), "two\n");
     expect(await loadSessionWorktree(ctx, { sessionId })).toMatchObject({
       success: true,
@@ -70,6 +72,9 @@ describe("a chat's own worktree", () => {
     expect(existsSync(tree)).toBe(false);
     expect(git("branch", "--format=%(refname:short)").trim()).toBe("main");
     expect(scopeWorkingCopyRoot(ctx, scope)).toBeNull();
+    const [asked, notice] = scope.store.getState().messages;
+    expect(asked).not.toHaveProperty("checkpointRunId");
+    expect(notice).toMatchObject({ noticeKind: "worktree_merged", noticeArgs: { base: "main" } });
   });
 
   it("keeps the worktree when a credential file in it stays uncommitted", async () => {

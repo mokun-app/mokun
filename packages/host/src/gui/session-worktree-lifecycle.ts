@@ -97,7 +97,11 @@ export async function mergeBoundSessionWorktree(
 
   const merged = await mergeSessionWorktree(bound);
   if (!merged.ok) return refuse(merged.code, merged.message, merged.files);
-  const discarded = await discardBoundSessionWorktree(ctx, { sessionId, deleteBranch: true });
+  const discarded = await discardBoundSessionWorktree(ctx, {
+    sessionId,
+    deleteBranch: true,
+    merged: { branch: merged.branch, base: merged.base }
+  });
   const worktreeRemoved = discarded.success;
   scope?.controller
     .warmSideCallLane()

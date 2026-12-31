@@ -147,6 +147,11 @@ export const NOTICES_EN: NoticeCatalog = {
     a.fromWorktree === true
       ? "Forked from a chat in its own worktree. This one works in the project folder."
       : "Forked from another chat. Both work on the same files.",
+  worktree_merged: (a) =>
+    `Merged ${a.branch} into ${a.base}. This chat now works in the project folder.`,
+  worktree_discarded: (a) =>
+    "Worktree discarded. This chat now works in the project folder." +
+    (a.branchKept === true ? ` The branch ${a.branch} is still there.` : ""),
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

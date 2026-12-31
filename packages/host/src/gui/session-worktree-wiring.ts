@@ -7,6 +7,7 @@ import {
   chatSessionRoot,
   createSessionWorktree,
   discardSessionWorktree,
+  isSamePath,
   loadSession,
   noteSuppressedError,
   projectRootOf,
@@ -15,11 +16,15 @@ import {
   resolveSessionRepoRoot,
   unbindSessionWorktree,
   unregisterActiveSessionWriteScope,
+  withoutCheckpoints,
+  worktreeDiscardNotice,
   type DiscardSessionWorktreeResult,
-  type SessionData
+  type SessionData,
+  type WorktreeEnd
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
+import { saveSessionScope } from "./session-persist.js";
 
 export { chatProjectRootFor } from "@mokun/runtime";
 import { chatProjectRootFor } from "@mokun/runtime";
@@ -71,7 +76,8 @@ export function scopeWorkingCopyRoot(
 ): string | null {
   if (ctx.isChatMode) return null;
   const root = path.resolve(scope.controller.workspaceRoot);
-  return root === path.resolve(projectRootOf(ctx, scope)) ? null : root;
+  // A stored root has its links resolved, the served one is as the user opened it.
+  return isSamePath(root, projectRootOf(ctx, scope)) ? null : root;
 }
 
 export function getSessionRepoRoot(ctx: GuiRuntimeContext, scope: ScopeIdentity): string {
@@ -168,6 +174,24 @@ export function boundWorktreeOf(
   return { repoRoot, worktreePath: record.worktreePath, gitBranch: record.gitBranch };
 }
 
+/** The open chat's side of the end of its worktree: rows, notice and what the model knows. */
+function closeWorktreeInChat(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  end: WorktreeEnd,
+  repoRoot: string
+): void {
+  if (scope.store.getState().messages.length === 0) return;
+  scope.store.setState((prev) => ({ ...prev, messages: withoutCheckpoints(prev.messages) }));
+  scope.store.applyNotice(end.kind, end.args);
+  if (end.kind === "worktree_discarded") {
+    scope.controller
+      .warmSideCallLane()
+      .noteHistoryFact(worktreeDiscardNotice(end.args.branch, repoRoot));
+  }
+  saveSessionScope(ctx, scope);
+}
+
 /**
  * Remove a session's own worktree and unbind it; the chat continues in its
  * project folder. A chat whose folder is gone is already unusable (every tool
@@ -181,6 +205,8 @@ export async function discardBoundSessionWorktree(
     deleteBranch?: boolean;
     forceDirty?: boolean;
     forceUnmerged?: boolean;
+    /** Set when its branch was merged before: the chat then says so. */
+    merged?: { branch: string; base: string };
   }
 ): Promise<DiscardSessionWorktreeResult> {
   const { sessionId } = input;
@@ -215,9 +241,15 @@ export async function discardBoundSessionWorktree(
   }
 
   ctx.pendingWorktreeBySession.delete(sessionId);
+  const end: WorktreeEnd = input.merged
+    ? { kind: "worktree_merged", args: input.merged }
+    : {
+        kind: "worktree_discarded",
+        args: { branch: bound.gitBranch, branchKept: !outcome.branchDeleted }
+      };
   const saved = loadSession(sessionId);
   // The checkout is gone either way; a retry finds it missing and unbinds again.
-  if (saved && !unbindSessionWorktree(sessionId)) {
+  if (saved && !unbindSessionWorktree(sessionId, scope ? undefined : end)) {
     return refuse(
       "unbind_failed",
       "The worktree was removed but the chat could not be updated; discard again to finish."
@@ -225,6 +257,7 @@ export async function discardBoundSessionWorktree(
   }
   if (scope) {
     applySessionWorktreeBinding(ctx, scope, loadSession(sessionId));
+    closeWorktreeInChat(ctx, scope, end, bound.repoRoot);
     ctx.sessionHost.notifyFoldersChanged();
   }
   return {

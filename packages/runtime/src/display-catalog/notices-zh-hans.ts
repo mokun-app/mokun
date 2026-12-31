@@ -135,6 +135,10 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     a.fromWorktree === true
       ? "从使用独立工作树的聊天分叉而来。此聊天在项目文件夹中工作。"
       : "从另一个聊天分叉而来。两个聊天处理相同的文件。",
+  worktree_merged: (a) => `已将 ${a.branch} 合并到 ${a.base}。此聊天现在在项目文件夹中工作。`,
+  worktree_discarded: (a) =>
+    "已丢弃工作树。此聊天现在在项目文件夹中工作。" +
+    (a.branchKept === true ? `分支 ${a.branch} 仍然保留。` : ""),
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

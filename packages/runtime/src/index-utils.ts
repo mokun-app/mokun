@@ -217,3 +217,4 @@ export { authoredAnswerText } from "./utils/authored-answer-text.js";
 export { promptWithInput } from "./utils/piped-input.js";
 export { COMPANION_GATEWAY_METHODS } from "./ipc/method-risk-map.js";
 export { COMPANION_APPROVAL_METHODS, approvalAuditDetail } from "./ipc/companion-access.js";
+export { isSamePath } from "./utils/path-identity.js";

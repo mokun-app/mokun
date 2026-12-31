@@ -255,6 +255,11 @@ export function worktreeMergeNotice(input: {
     : `${merged} The worktree stays and this chat keeps working in it.`;
 }
 
+/** What the conversation learns when the user threw its worktree away: what it changed there is not in the project. */
+export function worktreeDiscardNotice(branch: string, projectRoot: string): string {
+  return `[USER COMMIT] The user discarded the worktree of ${branch} from the app. What this chat changed there is not in the project folder ${projectRoot}, where it works from now on.`;
+}
+
 /** What the conversation learns of a commit the user made beside it. */
 export function gitCommitNotice(hash: string, message: string, paths: readonly string[]): string {
   const subject = truncate(message.split("\n", 1)[0] ?? "", 120);

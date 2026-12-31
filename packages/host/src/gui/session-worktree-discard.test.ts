@@ -43,7 +43,9 @@ async function savedBoundChat(root: string, settings: Parameters<typeof saveSess
   saveSession(
     sessionId,
     {
-      messages: [{ role: "user", text: "build a poc", createdAt: Date.now() }],
+      messages: [
+        { role: "user", text: "build a poc", createdAt: Date.now(), checkpointRunId: "run-poc" }
+      ],
       repoRoot: bound.repoRoot,
       worktreePath: bound.worktreePath,
       gitBranch: bound.gitBranch
@@ -76,6 +78,24 @@ describe("discardBoundSessionWorktree", () => {
     expect(scope.checkpointManager.workspaceRoot).toBe(path.resolve(root));
   });
 
+  it("closes a live chat's transcript: no restore into the removed folder, and a notice", async () => {
+    const { ctx, root } = repoFixture();
+    const scope = ctx.sessionHost.focused;
+    await provisionSessionWorktree(ctx, scope.sessionId, { repoRoot: root });
+    scope.store.applyUserMessage("build a poc", undefined, undefined, "run-poc");
+    scope.store.setState((prev) => ({ ...prev, generating: false }));
+
+    await discardBoundSessionWorktree(ctx, { sessionId: scope.sessionId });
+
+    const [asked, notice] = scope.store.getState().messages;
+    expect(asked).not.toHaveProperty("checkpointRunId");
+    expect(notice).toMatchObject({
+      noticeKind: "worktree_discarded",
+      noticeArgs: { branchKept: true }
+    });
+    expect(loadSession(scope.sessionId)?.messages.at(-1)?.noticeKind).toBe("worktree_discarded");
+  });
+
   it("unbinds a saved chat's record and deletes its branch on request", async () => {
     const { ctx, root, git } = repoFixture();
     const { sessionId, bound } = await savedBoundChat(root, ctx.settings);
@@ -89,7 +109,12 @@ describe("discardBoundSessionWorktree", () => {
     expect(record?.worktreePath).toBeUndefined();
     expect(record?.gitBranch).toBeUndefined();
     expect(record?.repoRoot).toBeUndefined();
-    expect(record?.messages).toHaveLength(1);
+    // Its checkpoints went with the folder, and the chat says where it works now.
+    expect(record?.messages.map((m) => [m.checkpointRunId, m.noticeKind])).toEqual([
+      [undefined, undefined],
+      [undefined, "worktree_discarded"]
+    ]);
+    expect(record?.messages[1]?.noticeArgs).toEqual({ branch: bound.gitBranch, branchKept: false });
     // A second discard has nothing left to do.
     expect(await discardBoundSessionWorktree(ctx, { sessionId })).toMatchObject({
       success: false,

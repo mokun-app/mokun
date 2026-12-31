@@ -88,6 +88,7 @@ export {
   type DiscardSessionWorktreeFailureCode,
   type DiscardSessionWorktreeOutcome
 } from "./sessions/session-worktree-discard.js";
+export { withoutCheckpoints, type WorktreeEnd } from "./sessions/session-worktree-release.js";
 export {
   mergeSessionWorktree,
   summarizeSessionWorktree,

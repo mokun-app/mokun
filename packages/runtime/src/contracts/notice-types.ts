@@ -100,6 +100,10 @@ export type NoticeArgsByKind = {
   session_restored: { session: string; messages: number };
   /** Closes the copied part of a forked code chat; `fromWorktree`: the chat it came from works in a worktree. */
   chat_forked: { fromWorktree: boolean };
+  /** The chat's worktree was merged; the chat goes on in the project folder, which is on `base`. */
+  worktree_merged: { branch: string; base: string };
+  /** The chat's worktree ended without a merge; `branchKept`: `branch` still exists. */
+  worktree_discarded: { branch: string; branchKept: boolean };
   /** `@name` / "Run now" started an agent run in its own chat; shown in the chat it was started from. */
   agent_started: { title: string; sessionId: string };
   /** A request this chat sent to another chat ended without a reply; `reason` is a `RunOutcome` or `ended`. */

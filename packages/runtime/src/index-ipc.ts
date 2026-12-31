@@ -75,7 +75,11 @@ export {
   WIRE_OLDER_MESSAGES_PAGE
 } from "./ipc/transcript-viewport.js";
 export { projectToolCallRecordsLight } from "./ipc/tool-call-records-wire.js";
-export { commitAllGitFiles, worktreeMergeNotice } from "./ipc/workspace-git-commit.js";
+export {
+  commitAllGitFiles,
+  worktreeDiscardNotice,
+  worktreeMergeNotice
+} from "./ipc/workspace-git-commit.js";
 export {
   loadWorkspaceGitChanges,
   discardWorkspaceGitFile,
