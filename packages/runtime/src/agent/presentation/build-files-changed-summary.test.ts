@@ -93,3 +93,17 @@ describe("buildFilesChangedSummary for a multi-file write", () => {
     expect([summary?.totalAdditions, summary?.totalDeletions]).toEqual([6, 1]);
   });
 });
+
+describe("a chat's scratch", () => {
+  it("is no changed file of the project", () => {
+    const write = { icon: "write", toolName: "workspace_create", additions: 3 } as const;
+    const steps = [
+      step({ ...write, targetPath: ".mokun/tmp/c1/shim.ts" }),
+      step({ ...write, targetPath: "src/tides.ts" })
+    ];
+    expect(buildFilesChangedSummary(steps)?.files.map((file) => file.path)).toEqual([
+      "src/tides.ts"
+    ]);
+    expect(buildFilesChangedSummary(steps.slice(0, 1))).toBeUndefined();
+  });
+});

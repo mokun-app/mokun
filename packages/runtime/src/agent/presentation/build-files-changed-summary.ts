@@ -3,6 +3,7 @@ import type {
   TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import { isHarnessScratchPath } from "../../workspace/harness-owned-paths.js";
 import { isPreview } from "./preview-step.js";
 
 /** A write that is done: one that failed, was refused or never finished changed no file. */
@@ -46,7 +47,8 @@ function stepFileChanges(step: TurnStepSnapshot): FileChangeStat[] {
 
 /**
  * Cursor-style “N Files Changed” aggregate from turn write steps.
- * Dedupes by path and sums +/− across multiple edits to the same file.
+ * Dedupes by path and sums +/− across multiple edits to the same file. A chat's scratch is no
+ * change to the project: the repository ignores it, and it goes with the chat.
  */
 export function buildFilesChangedSummary(
   steps: TurnStepSnapshot[]
@@ -56,6 +58,7 @@ export function buildFilesChangedSummary(
   for (const step of steps) {
     if (!isWriteDiffStep(step)) continue;
     for (const { path, additions, deletions } of stepFileChanges(step)) {
+      if (isHarnessScratchPath(path)) continue;
       // Keep path-only writes (create with no counted lines) so the card still lists them.
       const existing = byPath.get(path) ?? { additions: 0, deletions: 0 };
       existing.additions += additions;
