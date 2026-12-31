@@ -34,6 +34,7 @@ import {
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { useArrivals } from "../../ui/primitives/use-arrivals.js";
+import { QueueHint } from "./QueueHint.js";
 
 export type { ComposerQueueActions } from "../../application/composer-queue.js";
 
@@ -382,9 +383,7 @@ export function ComposerQueueDock({
     queue.map((item, index) => item.id ?? `legacy-${index}`),
     { fromEmpty: true }
   );
-  const first = queue[0];
-  if (!first) return null;
-  const nextText = first.text.length > 0 ? first.text : uiText("chat.queue.attachmentOnly");
+  if (queue.length === 0) return null;
   return (
     <div data-composer-queue="">
       <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "4px 12px" }}>
@@ -394,7 +393,7 @@ export function ComposerQueueDock({
             mode={mode}
             glyph="clock"
             title={uiText("chat.queue.headerCount", { n: queue.length })}
-            meta={expanded ? uiText("composer.queueHint") : nextText}
+            meta={<QueueHint queue={queue} expanded={expanded} />}
             trailing={
               <ToolbarButton
                 mode={mode}

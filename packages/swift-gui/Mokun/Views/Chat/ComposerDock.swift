@@ -156,7 +156,8 @@ struct ComposerDock: View {
                 icon: "clock",
                 iconTint: MokunTheme.inkMuted,
                 text: queueRows.count == 1 ? String(localized: "Queued") : String(localized: "Queued · \(queueRows.count)"),
-                meta: String(localized: "sends when this turn finishes")
+                // A message taken into the running turn does not wait for its end.
+                meta: queueRows.contains(where: \.isSteering) ? nil : String(localized: "sends when this turn finishes")
             )
         case .notices:
             titleRow(icon: "exclamationmark.circle.fill", text: String(localized: "Needs attention"), meta: nil)
