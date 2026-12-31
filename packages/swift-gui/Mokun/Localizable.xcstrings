@@ -12402,6 +12402,152 @@
         }
       }
     },
+    "Starts from your last commit, on a branch of its own. %lld uncommitted files stay in the project folder" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Startet vom letzten Commit, auf einem eigenen Branch. %lld nicht committete Datei bleibt im Projektordner"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Startet vom letzten Commit, auf einem eigenen Branch. %lld nicht committete Dateien bleiben im Projektordner"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Starts from your last commit, on a branch of its own. %lld uncommitted file stays in the project folder"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Starts from your last commit, on a branch of its own. %lld uncommitted files stay in the project folder"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Parte de tu último commit, en una rama propia. %lld de archivos sin commit se quedan en la carpeta del proyecto"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Parte de tu último commit, en una rama propia. %lld archivo sin commit se queda en la carpeta del proyecto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Parte de tu último commit, en una rama propia. %lld archivos sin commit se quedan en la carpeta del proyecto"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Part de votre dernier commit, sur une branche à part. %lld de fichiers sans commit restent dans le dossier du projet"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Part de votre dernier commit, sur une branche à part. %lld fichier sans commit reste dans le dossier du projet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Part de votre dernier commit, sur une branche à part. %lld fichiers sans commit restent dans le dossier du projet"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最後のコミットから専用のブランチで始めます。コミットされていないファイル %lld 件はプロジェクトフォルダに残ります"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "从你的最后一次提交开始，在单独的分支上工作。%lld 个未提交的文件会留在项目文件夹中"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Starts from your last commit, on a branch of its own. Your files stay as they are" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet vom letzten Commit, auf einem eigenen Branch. Deine Dateien bleiben, wie sie sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de tu último commit, en una rama propia. Tus archivos quedan como están"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part de votre dernier commit, sur une branche à part. Vos fichiers restent tels quels"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後のコミットから専用のブランチで始めます。ファイルはそのままです"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你的最后一次提交开始，在单独的分支上工作。你的文件保持不变"
+          }
+        }
+      }
+    },
     "Tasting for a pinch of acid…" : {
       "localizations" : {
         "de" : {
@@ -14450,40 +14596,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在自己的工作树中工作"
-          }
-        }
-      }
-    },
-    "Works on a branch of its own. Your files stay as they are" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arbeitet auf einem eigenen Branch. Deine Dateien bleiben, wie sie sind"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trabaja en su propia rama. Tus archivos quedan como están"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travaille sur sa propre branche. Vos fichiers restent tels quels"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "専用のブランチで作業します。ファイルはそのままです"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在自己的分支上工作。你的文件保持不变"
           }
         }
       }

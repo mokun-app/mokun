@@ -65,7 +65,12 @@ const en = {
     pickerLabel: "Where this chat works: {{choice}}",
     projectFolderHelp: "Changes your files directly, on {{branch}}",
     projectFolderHelpNoBranch: "Changes your files directly",
-    newWorktreeHelp: "Works on a branch of its own. Your files stay as they are",
+    newWorktreeHelp:
+      "Starts from your last commit, on a branch of its own. Your files stay as they are",
+    newWorktreeHelpDirty_one:
+      "Starts from your last commit, on a branch of its own. {{count}} uncommitted file stays in the project folder",
+    newWorktreeHelpDirty_other:
+      "Starts from your last commit, on a branch of its own. {{count}} uncommitted files stay in the project folder",
     rowLabel: "Works in its own worktree",
     branchTooltip: "Branch {{branch}}",
     menuLabel: "Worktree actions",
@@ -175,7 +180,12 @@ export const sessions: SectionCatalogs<typeof en> = {
       pickerLabel: "Wo dieser Chat arbeitet: {{choice}}",
       projectFolderHelp: "Ändert deine Dateien direkt, auf {{branch}}",
       projectFolderHelpNoBranch: "Ändert deine Dateien direkt",
-      newWorktreeHelp: "Arbeitet auf einem eigenen Branch. Deine Dateien bleiben, wie sie sind",
+      newWorktreeHelp:
+        "Startet vom letzten Commit, auf einem eigenen Branch. Deine Dateien bleiben, wie sie sind",
+      newWorktreeHelpDirty_one:
+        "Startet vom letzten Commit, auf einem eigenen Branch. {{count}} nicht committete Datei bleibt im Projektordner",
+      newWorktreeHelpDirty_other:
+        "Startet vom letzten Commit, auf einem eigenen Branch. {{count}} nicht committete Dateien bleiben im Projektordner",
       rowLabel: "Arbeitet in einem eigenen Worktree",
       branchTooltip: "Branch {{branch}}",
       menuLabel: "Worktree-Aktionen",
@@ -284,7 +294,14 @@ export const sessions: SectionCatalogs<typeof en> = {
       pickerLabel: "Dónde trabaja este chat: {{choice}}",
       projectFolderHelp: "Cambia tus archivos directamente, en {{branch}}",
       projectFolderHelpNoBranch: "Cambia tus archivos directamente",
-      newWorktreeHelp: "Trabaja en una rama propia. Tus archivos quedan como están",
+      newWorktreeHelp:
+        "Parte de tu último commit, en una rama propia. Tus archivos quedan como están",
+      newWorktreeHelpDirty_one:
+        "Parte de tu último commit, en una rama propia. {{count}} archivo sin commit se queda en la carpeta del proyecto",
+      newWorktreeHelpDirty_many:
+        "Parte de tu último commit, en una rama propia. {{count}} de archivos sin commit se quedan en la carpeta del proyecto",
+      newWorktreeHelpDirty_other:
+        "Parte de tu último commit, en una rama propia. {{count}} archivos sin commit se quedan en la carpeta del proyecto",
       rowLabel: "Trabaja en su propio worktree",
       branchTooltip: "Rama {{branch}}",
       menuLabel: "Acciones del worktree",
@@ -400,7 +417,14 @@ export const sessions: SectionCatalogs<typeof en> = {
       pickerLabel: "Où travaille ce chat : {{choice}}",
       projectFolderHelp: "Modifie vos fichiers directement, sur {{branch}}",
       projectFolderHelpNoBranch: "Modifie vos fichiers directement",
-      newWorktreeHelp: "Travaille sur une branche à part. Vos fichiers restent tels quels",
+      newWorktreeHelp:
+        "Part de votre dernier commit, sur une branche à part. Vos fichiers restent tels quels",
+      newWorktreeHelpDirty_one:
+        "Part de votre dernier commit, sur une branche à part. {{count}} fichier sans commit reste dans le dossier du projet",
+      newWorktreeHelpDirty_many:
+        "Part de votre dernier commit, sur une branche à part. {{count}} de fichiers sans commit restent dans le dossier du projet",
+      newWorktreeHelpDirty_other:
+        "Part de votre dernier commit, sur une branche à part. {{count}} fichiers sans commit restent dans le dossier du projet",
       rowLabel: "Travaille dans son propre worktree",
       branchTooltip: "Branche {{branch}}",
       menuLabel: "Actions du worktree",
@@ -507,7 +531,9 @@ export const sessions: SectionCatalogs<typeof en> = {
       pickerLabel: "此聊天的工作位置：{{choice}}",
       projectFolderHelp: "直接修改你的文件，位于 {{branch}}",
       projectFolderHelpNoBranch: "直接修改你的文件",
-      newWorktreeHelp: "在单独的分支上工作。你的文件保持原样",
+      newWorktreeHelp: "从你的最后一次提交开始，在单独的分支上工作。你的文件保持原样",
+      newWorktreeHelpDirty_other:
+        "从你的最后一次提交开始，在单独的分支上工作。{{count}} 个未提交的文件会留在项目文件夹中",
       rowLabel: "在自己的工作树中工作",
       branchTooltip: "分支 {{branch}}",
       menuLabel: "工作树操作",
@@ -605,7 +631,9 @@ export const sessions: SectionCatalogs<typeof en> = {
       pickerLabel: "このチャットの作業場所：{{choice}}",
       projectFolderHelp: "{{branch}} 上でファイルを直接変更します",
       projectFolderHelpNoBranch: "ファイルを直接変更します",
-      newWorktreeHelp: "専用のブランチで作業します。ファイルはそのまま残ります",
+      newWorktreeHelp: "最後のコミットから専用のブランチで始めます。ファイルはそのまま残ります",
+      newWorktreeHelpDirty_other:
+        "最後のコミットから専用のブランチで始めます。コミットされていないファイル {{count}} 件はプロジェクトフォルダに残ります",
       rowLabel: "専用のワークツリーで作業中",
       branchTooltip: "ブランチ {{branch}}",
       menuLabel: "ワークツリーの操作",

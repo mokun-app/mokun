@@ -38,8 +38,8 @@ struct ComposerStartTarget {
     var isBusy = false
     /// Shown first in the context strip, ahead of the attachments (the Code start page's folder chip).
     var accessory: AnyView?
-    /// The chat works on code in a folder, so it may start in a worktree of its own.
-    var offersWorktree = false
+    /// The code folder the chat works in, so it may start in a worktree of its own; nil offers none.
+    var worktreeSource: String?
     /// "Choose working folder…" in the "+" menu; nil where the page has no folder to choose.
     var chooseFolder: (() -> Void)?
     /// Opens the chat with the request; false when it did not start (the composer keeps its content).

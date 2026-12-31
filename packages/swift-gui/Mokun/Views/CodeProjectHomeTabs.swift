@@ -20,7 +20,7 @@ struct CodeHomeChatsTab: View {
             StartComposerBlock(
                 target: ComposerStartTarget(
                     placeholder: String(localized: "Start a chat in \(name)"),
-                    offersWorktree: true,
+                    worktreeSource: root,
                     start: { [root, list, actions] request in
                         await actions.startChat(inRoot: root, list: list, firstMessage: request.text, request: request)
                     }

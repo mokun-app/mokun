@@ -7,11 +7,17 @@ import { WorktreeStartPicker } from "./WorktreeStartPicker.js";
 
 afterEach(cleanup);
 
-function Picker({ branch }: { branch: string | null }) {
+function Picker({ branch, uncommitted }: { branch: string | null; uncommitted?: number }) {
   const [pick, setPick] = useState<WorktreePick | null>(null);
   return (
     <>
-      <WorktreeStartPicker mode="light" branch={branch} pick={pick} onPick={setPick} />
+      <WorktreeStartPicker
+        mode="light"
+        branch={branch}
+        uncommittedFiles={uncommitted}
+        pick={pick}
+        onPick={setPick}
+      />
       <output>{JSON.stringify(pick)}</output>
     </>
   );
@@ -34,6 +40,16 @@ describe("WorktreeStartPicker", () => {
     render(<Picker branch={null} />);
     open();
     expect(screen.getByText("Changes your files directly")).toBeDefined();
+  });
+
+  it("says what a new worktree starts from, and how many files stay behind", () => {
+    const view = render(<Picker branch="main" uncommitted={0} />);
+    open();
+    expect(screen.getByText(/^Starts from your last commit.*Your files stay as/)).toBeDefined();
+    view.unmount();
+    render(<Picker branch="main" uncommitted={3} />);
+    open();
+    expect(screen.getByText(/3 uncommitted files stay in the project folder$/)).toBeDefined();
   });
 
   it("asks for an optional branch name once a new worktree is picked", () => {

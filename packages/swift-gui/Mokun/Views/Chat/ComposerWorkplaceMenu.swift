@@ -18,8 +18,8 @@ struct ComposerWorkplacePicks: Equatable {
 struct ComposerWorkplaceMenu: View {
     /// Nil is the project folder; else the wanted branch name, empty for one the runtime proposes.
     @Binding var worktreeBranch: String?
-    /// The branch the project folder has checked out; nil where it is not known yet.
-    let projectBranch: String?
+    /// The project folder's git state; nil where it is not known yet.
+    let projectGit: GitStripSnapshot?
 
     @State private var isMenuOpen = false
 
@@ -65,17 +65,24 @@ struct ComposerWorkplaceMenu: View {
             VStack(alignment: .leading, spacing: 2) {
                 ComposerMenuRow(
                     icon: "folder", title: String(localized: "Project folder"),
-                    subtitle: projectBranch.map { String(localized: "Changes your files directly, on \($0)") }
+                    subtitle: projectGit?.branch.map { String(localized: "Changes your files directly, on \($0)") }
                         ?? String(localized: "Changes your files directly"),
                     isActive: !usesWorktree
                 ) { pick(nil) }
                 ComposerMenuRow(
                     icon: "arrow.triangle.branch", title: String(localized: "New worktree"),
-                    subtitle: String(localized: "Works on a branch of its own. Your files stay as they are"),
+                    subtitle: Self.worktreeHelp(uncommittedFiles: projectGit?.changedFiles ?? 0),
                     isActive: usesWorktree
                 ) { pick(worktreeBranch ?? "") }
             }
         }
+    }
+
+    /// A worktree starts from the last commit, so what is not committed yet is missing there.
+    static func worktreeHelp(uncommittedFiles: Int) -> String {
+        uncommittedFiles > 0
+            ? String(localized: "Starts from your last commit, on a branch of its own. \(uncommittedFiles) uncommitted files stay in the project folder")
+            : String(localized: "Starts from your last commit, on a branch of its own. Your files stay as they are")
     }
 
     private func pick(_ branch: String?) {
@@ -87,12 +94,19 @@ struct ComposerWorkplaceMenu: View {
 extension ChatInputView {
     /// The chat the pick belongs to; nil where a chat has its place already, or none to choose.
     private var workplaceChat: String? {
-        if let composerStart { return composerStart.offersWorktree ? ComposerWorkplacePicks.startPage : nil }
+        if let composerStart { return composerStart.worktreeSource.map { _ in ComposerWorkplacePicks.startPage } }
         guard appState.surfaceMode == .code, composerProfile != .design, editingMessageId == nil,
               apiService.workspace.gitStrip != nil, let scope = apiService.scope, scope.workingCopyRoot == nil,
               apiService.transcriptFacts.messageCount == 0
         else { return nil }
         return scope.sessionId
+    }
+
+    /// The git state of the folder a worktree would start from. A start page may show another folder than the attached one.
+    private var worktreeSourceGit: GitStripSnapshot? {
+        let strip = apiService.workspace.gitStrip
+        guard let source = composerStart?.worktreeSource else { return strip }
+        return strip?.root == source ? strip : nil
     }
 
     /// The branch of the worktree this chat starts in; nil for the project folder.
@@ -106,7 +120,7 @@ extension ChatInputView {
             if let accessory = composerStart?.accessory { accessory }
             ComposerWorkplaceMenu(
                 worktreeBranch: Binding(get: { picks.wrappedValue[chat] }, set: { picks.wrappedValue[chat] = $0 }),
-                projectBranch: composerStart == nil ? apiService.workspace.gitStrip?.branch : nil
+                projectGit: worktreeSourceGit
             )
         })
     }

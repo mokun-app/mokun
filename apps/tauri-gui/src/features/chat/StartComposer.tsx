@@ -43,8 +43,8 @@ export type StartComposerPort = Pick<
 > & {
   /** The native multi-file picker (grants, no bytes); absent in a browser, which falls back to an input. */
   pickAttachments?: (() => Promise<NativeAttachmentGrant[]>) | undefined;
-  /** Code: the chat may get a worktree of its own; `branch` is the project folder's, where known. */
-  worktree?: { branch: string | null } | undefined;
+  /** Code: the chat may get a worktree of its own; the rest is the project folder's, where known. */
+  worktree?: { branch: string | null; uncommittedFiles?: number | undefined } | undefined;
 };
 
 export interface StartComposerProps {
@@ -83,6 +83,7 @@ function useStartBarSlot(props: StartComposerProps) {
         <WorktreeStartPicker
           mode={props.mode}
           branch={offered.branch}
+          uncommittedFiles={offered.uncommittedFiles}
           pick={pick}
           onPick={setPick}
         />

@@ -49,6 +49,7 @@ export function useChatWorktreeStart(input: {
       <WorktreeStartPicker
         mode={input.theme}
         branch={strip?.branch ?? null}
+        uncommittedFiles={strip?.changedFiles}
         pick={pick}
         onPick={(next) => setWorktreePick(sessionId, next)}
       />

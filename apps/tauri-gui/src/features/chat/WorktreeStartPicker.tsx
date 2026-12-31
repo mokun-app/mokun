@@ -24,12 +24,15 @@ const BRANCH_FIELD_WIDTH = 190;
 export function WorktreeStartPicker({
   mode,
   branch,
+  uncommittedFiles = 0,
   pick,
   onPick
 }: {
   mode: ThemeMode;
   /** The project folder's checked-out branch; null while no runtime can say. */
   branch: string | null;
+  /** They stay behind: a worktree starts from the last commit. */
+  uncommittedFiles?: number | undefined;
   /** Null: the chat works in the project folder. */
   pick: WorktreePick | null;
   onPick: (pick: WorktreePick | null) => void;
@@ -52,7 +55,9 @@ export function WorktreeStartPicker({
           {
             value: "worktree",
             label: uiText("sessions.worktree.newWorktree"),
-            description: uiText("sessions.worktree.newWorktreeHelp")
+            description: uncommittedFiles
+              ? uiText("sessions.worktree.newWorktreeHelpDirty", { count: uncommittedFiles })
+              : uiText("sessions.worktree.newWorktreeHelp")
           }
         ]}
         value={pick ? "worktree" : "project"}

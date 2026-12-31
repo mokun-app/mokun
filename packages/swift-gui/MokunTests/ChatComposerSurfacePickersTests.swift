@@ -362,4 +362,12 @@ final class ChatComposerSurfacePickersTests: XCTestCase {
         XCTAssertNotEqual(ComposerContextPopover.compactNumber(8192, locale: Locale(identifier: "de")), "8.19K")
         XCTAssertFalse(ComposerContextPopover.displayLocale().identifier.contains("_"), "no system region in the app's number locale")
     }
+
+    func testAWorktreeStartNamesWhatStaysBehind() {
+        let clean = ComposerWorkplaceMenu.worktreeHelp(uncommittedFiles: 0)
+        let dirty = ComposerWorkplaceMenu.worktreeHelp(uncommittedFiles: 3)
+        XCTAssertFalse(clean.contains("0"))
+        XCTAssertTrue(dirty.contains("3"))
+        XCTAssertNotEqual(clean, dirty)
+    }
 }
