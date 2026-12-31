@@ -58,6 +58,8 @@ export interface TurnGroupView {
   chips: TurnGroupChipView[];
   runs?: TurnGroupRunView[];
   recoveredStepIds?: string[];
+  /** The run was stopped in the group's last step: its work is not done. */
+  stopped?: boolean;
   todo?: TurnTodoView;
 }
 
@@ -205,6 +207,7 @@ export function readTurnGroups(value: unknown): TurnGroupView[] | undefined {
       ...(isStringList(raw.recoveredStepIds) && raw.recoveredStepIds.length > 0
         ? { recoveredStepIds: raw.recoveredStepIds }
         : {}),
+      ...(raw.stopped === true ? { stopped: true } : {}),
       ...(todo ? { todo } : {})
     });
   }

@@ -33,6 +33,8 @@ export interface TurnGroup {
    * retry on the row after them, never in the danger tone.
    */
   recoveredStepIds?: string[];
+  /** The run was stopped in the group's last step: its work is not done, whatever ran before it. */
+  stopped?: true;
   /** The plan item every step of the group ran under; its content is the group's headline. */
   todo?: TurnStepTodo;
 }

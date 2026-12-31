@@ -218,7 +218,7 @@ function timeChip(steps: readonly TurnStepSnapshot[]): DisplayPhrase | undefined
 
 /**
  * The header chips of a step run: time, activity counts, loop rounds, and the failures no later step
- * retried. A retried failure is no header chip: its row already says so (`recoveredStepIds`).
+ * retried, and what a Stop cut off at the end. A retried failure is no header chip: its row already says so (`recoveredStepIds`).
  */
 export function buildGroupChips(
   steps: readonly TurnStepSnapshot[],
@@ -226,11 +226,13 @@ export function buildGroupChips(
 ): TurnGroupChip[] {
   const counts = countActivity(steps, new Set(analysis.recoveredStepIds));
   const rounds = roundsChip(analysis);
+  const stopped = endedStopped(steps) ? steps.filter(wasStopped).length : 0;
   const outcomes = [
     ...(rounds ? [chip(rounds)] : []),
     ...(counts.failed > 0
       ? [chip(phrase("collapse.failed_count", { count: counts.failed }), true)]
       : []),
+    ...(stopped > 0 ? [chip(phrase("collapse.cancelled_count", { count: stopped }))] : []),
     ...(counts.declined > 0
       ? [chip(phrase("collapse.declined_count", { count: counts.declined }))]
       : [])
@@ -242,6 +244,16 @@ export function buildGroupChips(
     ...activityPhrases(counts, slots).map((value) => chip(value)),
     ...outcomes
   ];
+}
+
+/** Cut off by a Stop; a call the user said no to is settled. */
+function wasStopped(step: TurnStepSnapshot): boolean {
+  return step.phase === "cancelled" && !isDeclinedStep(step);
+}
+
+function endedStopped(steps: readonly TurnStepSnapshot[]): boolean {
+  const last = steps.at(-1);
+  return last !== undefined && wasStopped(last);
 }
 
 /** A tool step whose title is the model's own description: its title is data, not a catalog phrase. */
@@ -283,6 +295,7 @@ function buildGroup(steps: readonly TurnStepSnapshot[], continuesPlanItem = fals
     ...(analysis.recoveredStepIds.length > 0
       ? { recoveredStepIds: analysis.recoveredStepIds }
       : {}),
+    ...(endedStopped(steps) ? { stopped: true as const } : {}),
     ...(todo ? { todo } : {})
   };
 }

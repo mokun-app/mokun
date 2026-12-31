@@ -212,11 +212,22 @@ describe("buildTurnGroups chips", () => {
   it("omits running and cancelled tools", () => {
     const steps = [
       tool("a", "workspace_read"),
-      tool("b", "workspace_read", { phase: "running" }),
-      tool("c", "workspace_read", { phase: "pending" }),
-      tool("d", "workspace_read", { phase: "cancelled" })
+      tool("b", "workspace_read", { phase: "cancelled" }),
+      tool("c", "workspace_read", { phase: "running" }),
+      tool("d", "workspace_read", { phase: "pending" })
     ];
     expect(chipTexts(steps)).toEqual(["Explored 1 file"]);
+  });
+
+  it("says that a Stop cut the group off, not that a call was cut off on the way", () => {
+    const stoppedAt = (last: "cancelled" | "completed") => [
+      tool("a", "workspace_read"),
+      tool("b", "workspace_read", { phase: "cancelled" }),
+      tool("c", "workspace_read", { phase: last })
+    ];
+    expect(buildTurnGroups(stoppedAt("cancelled"))[0]).toMatchObject({ stopped: true });
+    expect(chipTexts(stoppedAt("cancelled"))).toEqual(["Explored 1 file", "2 cancelled"]);
+    expect(buildTurnGroups(stoppedAt("completed"))[0]).not.toHaveProperty("stopped");
   });
 
   it("classifies by the step's presentation icon, in header order", () => {

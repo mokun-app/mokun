@@ -7,6 +7,7 @@
 import type { CSSProperties, JSX, KeyboardEvent, MouseEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../ui/icons/Icon.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { ContextMenu } from "../../ui/primitives/Menu.js";
 import {
   fontStacks,
@@ -25,6 +26,18 @@ import { StepDiffBadges } from "./StepDiffBadges.js";
 import { TodoStatusGlyph } from "./TodoStatusGlyph.js";
 import type { exploreCollapseIcon } from "./turn-group-header.js";
 
+/** How the plan item a group ran under stands. */
+export type PlanMark = "active" | "done" | "stopped";
+
+const GLYPH_SIZE = turnActivityMetrics.iconSize - 1;
+
+function PlanGlyph({ mark }: { mark: PlanMark }): JSX.Element {
+  if (mark === "stopped") return <PhosphorGlyph id="stop-circle" size={GLYPH_SIZE} />;
+  return (
+    <TodoStatusGlyph status={mark === "done" ? "completed" : "in_progress"} size={GLYPH_SIZE} />
+  );
+}
+
 export interface GroupHeaderProps {
   mode: ThemeMode;
   header: RailHeader;
@@ -35,7 +48,7 @@ export interface GroupHeaderProps {
   live: boolean;
   /** The title says what is happening right now: it shimmers. */
   shimmer?: boolean;
-  plan: "active" | "done" | undefined;
+  plan: PlanMark | undefined;
   diff: { additions: number; deletions: number };
   /** Every row's body is open (the group's ⌥-click state). */
   allOpen: boolean;
@@ -132,14 +145,7 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
           aria-hidden="true"
         >
           <CrossFade motion="slide" glyph id={plan ? `plan-${plan}` : `icon-${icon}`}>
-            {plan ? (
-              <TodoStatusGlyph
-                status={plan === "done" ? "completed" : "in_progress"}
-                size={turnActivityMetrics.iconSize - 1}
-              />
-            ) : (
-              <Icon id={icon} size={turnActivityMetrics.iconSize - 1} />
-            )}
+            {plan ? <PlanGlyph mark={plan} /> : <Icon id={icon} size={GLYPH_SIZE} />}
           </CrossFade>
         </span>
         <GroupHeaderTitle

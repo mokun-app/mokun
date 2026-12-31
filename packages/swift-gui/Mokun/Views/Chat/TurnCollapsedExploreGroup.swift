@@ -47,10 +47,10 @@ struct TurnCollapsedExploreGroup: View {
         )
     }
 
-    /// A group that ran under a plan item wears the item's glyph: a check once settled; while it is
+    /// A group that ran under a plan item wears the item's glyph: a check once settled, a stop sign when a Stop cut it off; while it is
     /// the live trailing group the header draws a breathing dot instead of a symbol.
     private func summaryIconName(for headerSourceSteps: [TurnStepSnapshot]) -> String {
-        if group?.todo != nil { return "checkmark.circle" }
+        if let group, group.todo != nil { return group.stopped == true ? "stop.circle" : "checkmark.circle" }
         return Self.toolSummaryIconName(for: headerSourceSteps)
     }
 

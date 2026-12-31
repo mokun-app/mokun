@@ -10,7 +10,7 @@ import {
 import { turnActivityMetrics } from "./chat-gutter.js";
 import { RailColumn } from "./RailHairline.js";
 import { railHeader, type RailHeader } from "../../domain/rail-header.js";
-import { GroupHeaderButton } from "./TurnGroupHeader.js";
+import { GroupHeaderButton, type PlanMark } from "./TurnGroupHeader.js";
 import { RailOpenAllProvider } from "./RailDisclosure.js";
 import {
   groupHeaderLabel,
@@ -85,7 +85,7 @@ export function TurnStepGroup({
   /** The +/- of the writing steps, shown before the chevron. */
   diff: { additions: number; deletions: number };
   /** The group runs one plan item: its glyph replaces the activity icon, done once the group settled. */
-  plan?: "active" | "done";
+  plan?: PlanMark;
   /** The settled group's last browser card: stays under the header while the group is folded. */
   foldedCard?: JSX.Element | null;
   /** Renders the beats from the given index on; the ones before it sit behind the earlier-steps fold. */

@@ -37,6 +37,8 @@ import {
 } from "./turn-group-header.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
 import type { BeatView } from "./rail-beat-view.js";
+import type { TurnGroupView } from "../../domain/presentation-turn.js";
+import type { PlanMark } from "./TurnGroupHeader.js";
 import {
   answerStepText,
   deriveTurnRail,
@@ -48,6 +50,11 @@ import { uiText } from "../../i18n/ui-text.js";
 import { useNow } from "./SubAgentStatusGlyph.js";
 
 const LIVE_REASONING_RENDER_CHARS = 6_000;
+
+function planMark(group: TurnGroupView, live: boolean): PlanMark {
+  if (live) return "active";
+  return group.stopped ? "stopped" : "done";
+}
 
 export interface TurnStepsProps {
   mode: ThemeMode;
@@ -240,7 +247,7 @@ function TurnStepsView({
             }
             liveLine={liveTrailing ? liveGroupLine(segment.steps, Date.now()) : null}
             fallbackTitle={groupFallbackTitle(segment.steps, Date.now())}
-            {...(segment.group.todo ? { plan: liveTrailing ? "active" : "done" } : {})}
+            {...(segment.group.todo ? { plan: planMark(segment.group, liveTrailing) } : {})}
             live={liveTrailing}
             projection={group.projection}
             diff={aggregateDiffStats(segment.steps)}

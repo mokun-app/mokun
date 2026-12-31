@@ -121,6 +121,8 @@ public struct TurnGroup: Codable, Hashable, Sendable, Identifiable {
     /// Failed tool steps a later step of the group retried with success.
     public let recoveredStepIds: [String]?
     public let todo: Todo?
+    /// The run was stopped in the group's last step: its work is not done.
+    public let stopped: Bool?
 
     public init(
         id: String,
@@ -130,11 +132,13 @@ public struct TurnGroup: Codable, Hashable, Sendable, Identifiable {
         chips: [Chip] = [],
         runs: [Run]? = nil,
         recoveredStepIds: [String]? = nil,
-        todo: Todo? = nil
+        todo: Todo? = nil,
+        stopped: Bool? = nil
     ) {
         self.runs = runs
         self.recoveredStepIds = recoveredStepIds
         self.todo = todo
+        self.stopped = stopped
         self.id = id
         self.stepIds = stepIds
         self.collapses = collapses
