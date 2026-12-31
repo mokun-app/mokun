@@ -48,6 +48,8 @@ struct AgentTriggerBubble: Equatable {
                 ? String(localized: "New file in a watched folder")
                 : String(localized: "New files: \(files.joined(separator: ", "))")
             return AgentTriggerBubble(systemImage: "folder", text: text, agent: origin.agent)
+        case "pull_request":
+            return AgentTriggerBubble(systemImage: "arrow.triangle.pull", text: pullRequestText(origin.pullRequest), agent: origin.agent)
         case "mention":
             let typed = typedText(origin: origin, messageText: messageText, instruction: agent?.prompt)
             return AgentTriggerBubble(
@@ -67,6 +69,13 @@ struct AgentTriggerBubble: Equatable {
         default:
             return AgentTriggerBubble(systemImage: "play", text: String(localized: "Started by you"), agent: origin.agent)
         }
+    }
+
+    /// "#12 Add a legend · A check fails".
+    private static func pullRequestText(_ pullRequest: SessionRunPullRequest?) -> String {
+        guard let pullRequest else { return String(localized: "Pull request") }
+        let occasions = pullRequest.occasions.compactMap { AgentPullRequestOccasion(rawValue: $0)?.title }
+        return (["#\(pullRequest.number) \(pullRequest.title)"] + occasions).joined(separator: " · ")
     }
 
     private static func scheduleText(
@@ -149,6 +158,7 @@ enum AgentRunRow {
                 let text = AgentCaughtUp.isCaughtUp(origin: origin) ? String(localized: "caught up") : String(localized: "scheduled")
                 return Note(text: text, tone: .neutral)
             case "folder": return Note(text: String(localized: "new files"), tone: .neutral)
+            case "pull_request": return Note(text: String(localized: "Pull request"), tone: .neutral)
             case "mention": return Note(text: String(localized: "from @\(origin.agent)"), tone: .neutral)
             case "external": return Note(text: String(localized: "from a link"), tone: .neutral)
             default: return Note(text: String(localized: "automation run"), tone: .neutral)

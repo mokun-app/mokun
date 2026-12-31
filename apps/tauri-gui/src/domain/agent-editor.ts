@@ -22,7 +22,7 @@ export interface AgentPlace {
 }
 
 /** The trigger kinds the trigger sheet can start on. */
-export type AgentSheetKind = "schedule" | "folder" | "once" | "cron";
+export type AgentSheetKind = "schedule" | "folder" | "once" | "cron" | "pull_request";
 
 export type AgentRunMode = "agent" | "script";
 
@@ -267,10 +267,7 @@ export function triggerForFile(trigger: AgentTrigger): unknown {
   return rest;
 }
 
-export function draftToDefinition(
-  draft: AgentDraft,
-  options: { triggersHidden: boolean }
-): AgentDefinitionWire {
+export function draftToDefinition(draft: AgentDraft): AgentDefinitionWire {
   const title = draft.title.trim();
   return {
     name: draft.handle,
@@ -279,7 +276,7 @@ export function draftToDefinition(
     ...(title ? { title } : {}),
     model: draft.model,
     thinking: draft.thinking,
-    ...(options.triggersHidden ? {} : { triggers: draft.triggers.map(triggerForFile) }),
+    triggers: draft.triggers.map(triggerForFile),
     grants: draft.grants,
     skills: draft.skills,
     workflow: draft.mode === "agent" ? draft.workflow : null,

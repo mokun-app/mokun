@@ -31,8 +31,6 @@ final class AgentDraftConfirmTests: XCTestCase {
         var none = result()
         none.triggers = []
         XCTAssertEqual(AgentDraftConfirm.make(none, triggerSummaries: [], grantsSummary: nil).when, [AgentTriggerFormat.line(summaries: [], triggers: [])])
-        let code = AgentDraftConfirm.make(result(), triggerSummaries: ["x"], grantsSummary: nil, triggersEditable: false)
-        XCTAssertTrue(code.draft.triggers.isEmpty, "a code workspace agent starts with @ only")
     }
 
     func testTheHandleIsMadeValidAndUniqueAndAnEmptyInstructionCannotBeCreated() {

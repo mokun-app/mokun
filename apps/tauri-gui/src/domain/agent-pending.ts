@@ -1,5 +1,5 @@
 /**
- * What waits to start: a schedule slot or a batch of files that fired and has
+ * What waits to start: a schedule slot, a batch of files or a pull request that fired and has
  * not started yet (`agentsStatus.agents[].pending`), with the runtime's reason
  * for the last failed attempt and the time of the next one. Decoded tolerantly.
  */
@@ -7,14 +7,19 @@
 import type { AgentsStatusView, AgentView } from "./agents.js";
 import { isRecord } from "./is-record.js";
 
+const PENDING_KINDS = ["schedule", "folder", "pull_request"] as const;
+type PendingKind = (typeof PENDING_KINDS)[number];
+
 /** A trigger that fired and has not started yet. */
 export interface AgentPendingView {
-  kind: "schedule" | "folder";
+  kind: PendingKind;
   /** ISO time the occurrence became due. */
   dueSince: string;
   scheduledFor?: string;
   /** Files waiting together (folder entries). */
   fileCount?: number;
+  /** The pull request that waits (`pull_request` entries). */
+  pullRequest?: number;
   attempts: number;
   /** ISO time of the next automatic attempt. */
   nextAttemptAt: string;
@@ -33,7 +38,7 @@ export function readPending(value: unknown): AgentPendingView[] {
     if (!isRecord(entry)) return [];
     const dueSince = present(entry.dueSince);
     const nextAttemptAt = present(entry.nextAttemptAt);
-    const kind = entry.kind === "schedule" || entry.kind === "folder" ? entry.kind : null;
+    const kind = PENDING_KINDS.find((known) => known === entry.kind);
     if (!kind || !dueSince || !nextAttemptAt || !parses(dueSince) || !parses(nextAttemptAt)) {
       return [];
     }
@@ -51,6 +56,7 @@ export function readPending(value: unknown): AgentPendingView[] {
         ...(typeof entry.fileCount === "number" && entry.fileCount > 0
           ? { fileCount: Math.floor(entry.fileCount) }
           : {}),
+        ...(typeof entry.pullRequest === "number" ? { pullRequest: entry.pullRequest } : {}),
         ...(reasonText ? { reasonText } : {})
       }
     ];

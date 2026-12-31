@@ -18,7 +18,7 @@ export function useDraftRunCommands(input: {
   api: AgentsApi;
   listing: AgentListing | null;
   /** The Code tab: a code runtime is in front. */
-  triggersHidden: boolean;
+  codeInFront: boolean;
   /** The project on screen (the listing's), for a form with no home. */
   screenProjectId: string | null;
   load: () => Promise<AgentListing | null>;
@@ -36,8 +36,8 @@ export function useDraftRunCommands(input: {
     report: (message: string) => void
   ) => Promise<string | null>;
 } {
-  const { api, listing, triggersHidden, screenProjectId, load, projects, openChat, onSave } = input;
-  const homeChoice = !triggersHidden;
+  const { api, listing, codeInFront, screenProjectId, load, projects, openChat, onSave } = input;
+  const homeChoice = !codeInFront;
   const addressOf = useCallback(
     (draft: AgentDraft): string | null =>
       homeChoice ? draftProjectId(draft, projects()) : screenProjectId,
@@ -52,14 +52,14 @@ export function useDraftRunCommands(input: {
         projectId: addressOf(draft),
         dryRun: true,
         draft: {
-          definition: draftToDefinition(draft, { triggersHidden }),
+          definition: draftToDefinition(draft),
           scope: draft.scope
         }
       });
       if (started.ok) void load();
       return started;
     },
-    [api, addressOf, triggersHidden, load]
+    [api, addressOf, load]
   );
 
   /** Creating is saving: the saved agent is what the dry run then looks at. */

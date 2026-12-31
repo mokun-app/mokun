@@ -4,7 +4,7 @@
  * that agent's editor.
  */
 
-import type { SessionRunOrigin } from "../application/session-store.js";
+import type { SessionRunOrigin } from "../domain/session-run-origin.js";
 import { editorRunBanner } from "../domain/agent-editor-run-banner.js";
 import type { EditorRunBannerPort } from "../features/chat/EditorRunBanner.js";
 

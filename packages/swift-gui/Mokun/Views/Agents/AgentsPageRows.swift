@@ -30,27 +30,25 @@ struct AgentsDescribeCard: View {
             .accessibilityLabel("Describe the automation")
 
             FlowLayout(spacing: 8, fillsWidth: false) {
-                if viewModel.triggersEditable {
-                    ForEach(AgentTriggerChip.all) { chip in
-                        Button {
-                            viewModel.beginFromDescribeField(trigger: chip.trigger)
-                        } label: {
-                            Label(chip.title, systemImage: chip.trigger.systemImage)
-                        }
-                        .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
-                    }
+                ForEach(AgentTriggerChip.all) { chip in
                     Button {
-                        viewModel.beginFromDescribeField()
+                        viewModel.beginFromDescribeField(trigger: chip.trigger)
                     } label: {
-                        Label("Button only", systemImage: "hand.tap")
+                        Label(chip.title, systemImage: chip.trigger.systemImage)
                     }
                     .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
-                    Button("More…") { viewModel.beginFromDescribeField(opensTriggerSheet: true) }
-                        .buttonStyle(.plain)
-                        .font(MokunType.chrome(MokunType.caption, weight: .semibold))
-                        .foregroundStyle(MokunTheme.accent)
-                        .frame(height: MokunControlSize.compactIcon)
                 }
+                Button {
+                    viewModel.beginFromDescribeField()
+                } label: {
+                    Label("Button only", systemImage: "hand.tap")
+                }
+                .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                Button("More…") { viewModel.beginFromDescribeField(opensTriggerSheet: true) }
+                    .buttonStyle(.plain)
+                    .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                    .foregroundStyle(MokunTheme.accent)
+                    .frame(height: MokunControlSize.compactIcon)
             }
             HStack {
                 if case .drafting = viewModel.draftPhase { AgentDraftingNote() }

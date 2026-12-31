@@ -116,6 +116,9 @@ extension AgentEditorModel {
         homes != nil && draft.savedName != nil && draft.savedHome.map { $0 != draft.home } == true
     }
 
+    /// A code project is the one place with a repository whose pull requests can be watched.
+    var offersPullRequests: Bool { homes == nil }
+
     /// The project the runtime addresses calls about the saved agent to; absent in a code runtime and for a new one.
     var projectKey: String? { homes == nil ? nil : draft.projectKey }
 

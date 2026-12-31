@@ -204,9 +204,7 @@ function AgentsOverview({
       mode={mode}
       title={uiText("agents.page.title")}
       subtitle={
-        commands.triggersHidden
-          ? uiText("agents.page.subtitleCode")
-          : uiText("agents.page.subtitle")
+        commands.codeInFront ? uiText("agents.page.subtitleCode") : uiText("agents.page.subtitle")
       }
       actions={
         <>
@@ -228,14 +226,13 @@ function AgentsOverview({
         </>
       }
     >
-      {commands.status.paused && !commands.triggersHidden ? (
+      {commands.status.paused ? (
         <AgentPauseBanner mode={mode} onResume={() => commands.onSetAllPaused(false)} />
       ) : null}
       {commands.status.keepAlive ? <AgentKeepRunningNote mode={mode} onlyWhenOff /> : null}
       {actions.error?.key === null ? <AgentRowError mode={mode} error={actions.error} /> : null}
       <AgentDescribeCard
         mode={mode}
-        showChips={!commands.triggersHidden}
         services={commands.editor}
         home={newHome}
         onContinue={onNew}
@@ -291,7 +288,7 @@ function AgentEditorScreen({
       mode={mode}
       draft={screen.draft}
       original={original}
-      triggersHidden={commands.triggersHidden}
+      codeInFront={commands.codeInFront}
       homes={commands.homes}
       modelOptions={props.modelOptions}
       appDefaultModel={props.appDefaultModel}

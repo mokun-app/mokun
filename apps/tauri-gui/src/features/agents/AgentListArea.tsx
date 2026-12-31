@@ -105,7 +105,6 @@ export function AgentListArea({
             pendingOf={(agent) => pendingOf(commands.status, agent)}
             didNotRunOf={(agent) => didNotRunOf(commands.status, agent)}
             error={actions.error}
-            triggersHidden={commands.triggersHidden}
             onOpen={onOpen}
             onCheck={onCheck}
             onRunNow={actions.runNow}

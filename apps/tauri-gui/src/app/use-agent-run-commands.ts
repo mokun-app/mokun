@@ -21,7 +21,7 @@ export function useRunAndOpen(input: {
   ports: StartPorts;
   listing: AgentListing | null;
   /** The Code tab: a code runtime is in front. */
-  triggersHidden: boolean;
+  codeInFront: boolean;
   load: () => Promise<AgentListing | null>;
   openChat: (sessionId: string, target: string | null) => Promise<string | null>;
   projects: () => readonly ChatProjectSummary[];
@@ -29,7 +29,7 @@ export function useRunAndOpen(input: {
   agent: Pick<AgentView, "name" | "source" | "projectId"> & { title?: string },
   test: boolean
 ) => Promise<string | null> {
-  const { ports, listing, triggersHidden, load, openChat, projects } = input;
+  const { ports, listing, codeInFront, load, openChat, projects } = input;
   return useCallback(
     async (
       agent: Pick<AgentView, "name" | "source" | "projectId"> & { title?: string },
@@ -39,7 +39,7 @@ export function useRunAndOpen(input: {
         ports,
         { name: agent.name, projectId: agentProjectId(agent, listing), test },
         {
-          codeInFront: triggersHidden,
+          codeInFront: codeInFront,
           chatSpaceAgent: belongsToChatSpace(agent, listing?.projectId ?? null)
         },
         agent.title ?? agent.name
@@ -50,7 +50,7 @@ export function useRunAndOpen(input: {
       if (routed.kind === "chatSpace") return chatSpaceNotice(routed, agent.title ?? agent.name);
       return openChat(routed.sessionId, runProjectIdOf(agent, listing, projects()));
     },
-    [ports, listing, triggersHidden, load, openChat, projects]
+    [ports, listing, codeInFront, load, openChat, projects]
   );
 }
 

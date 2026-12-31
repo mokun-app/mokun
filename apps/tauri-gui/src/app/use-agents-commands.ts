@@ -49,8 +49,8 @@ export interface AgentsCommandsInput {
   view: ShellChatView;
   /** Only while the page is on screen does it list (and reload). */
   active: boolean;
-  /** Code tab: no schedule / folder triggers are edited; the file's own are kept. */
-  triggersHidden: boolean;
+  /** The Code tab: a code runtime is in front, its automations belong to its workspace. */
+  codeInFront: boolean;
   /** The chat project the Chat tab serves (null: the code runtime's workspace). */
   activeProjectId: string | null;
   /** The workspace being served: the scope of a remembered link when no chat project is. */
@@ -75,7 +75,7 @@ export interface AgentsCommands {
   loading: boolean;
   error: string | null;
   status: AgentsStatusView;
-  triggersHidden: boolean;
+  codeInFront: boolean;
   onRetry: () => void;
   /**
    * Resolves to an error message, null on success. `onSaved` fires once the save went through, with
@@ -316,7 +316,7 @@ function useAgentConsent(
 }
 
 export function useAgentsCommands(input: AgentsCommandsInput): AgentsCommands {
-  const { chatStore, view, active, triggersHidden, activeProjectId } = input;
+  const { chatStore, view, active, codeInFront, activeProjectId } = input;
   const api: AgentsApi = useMemo(
     () =>
       createAgentsApi((method, params, options) => chatStore.executeRaw(method, params, options)),
@@ -330,7 +330,7 @@ export function useAgentsCommands(input: AgentsCommandsInput): AgentsCommands {
     view.connection === "ready",
     statusValue,
     activeProjectId,
-    !triggersHidden
+    !codeInFront
   );
   const latest = useRef(input);
   latest.current = input;
@@ -351,10 +351,10 @@ export function useAgentsCommands(input: AgentsCommandsInput): AgentsCommands {
     statusValue
   );
   // The project the lookups and a consent are read for: the listing's, else the one on screen.
-  const projectId = listing?.projectId ?? (triggersHidden ? null : activeProjectId);
+  const projectId = listing?.projectId ?? (codeInFront ? null : activeProjectId);
   const homes = useMemo(
-    () => (triggersHidden ? null : agentHomeProjects(input.projects)),
-    [triggersHidden, input.projects]
+    () => (codeInFront ? null : agentHomeProjects(input.projects)),
+    [codeInFront, input.projects]
   );
   const ports = useMemo(() => startPorts(api), [api]);
   const editor = useAgentEditorServices(api, projectId);
@@ -363,7 +363,7 @@ export function useAgentsCommands(input: AgentsCommandsInput): AgentsCommands {
   const write = useAgentWriteCommands({
     api,
     listing,
-    triggersHidden,
+    codeInFront,
     load,
     ports,
     projects: () => latest.current.projects,
@@ -376,7 +376,7 @@ export function useAgentsCommands(input: AgentsCommandsInput): AgentsCommands {
     loading,
     error,
     status,
-    triggersHidden,
+    codeInFront,
     onRetry: () => void load(),
     ...write.commands,
     trustReview: write.trustReview,

@@ -154,6 +154,7 @@
 		AGNTR2B061 /* Views/Agents/AgentTemplatesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTR2B062 /* Views/Agents/AgentTemplatesSection.swift */; };
 		AGNTR2B071 /* Views/Agents/AgentEditorModeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTR2B072 /* Views/Agents/AgentEditorModeViews.swift */; };
 		AGNTR2B081 /* Views/Agents/AgentScheduleFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTR2B082 /* Views/Agents/AgentScheduleFields.swift */; };
+		PRTRG0002A /* Views/Agents/AgentPullRequestFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRTRG0002B /* Views/Agents/AgentPullRequestFields.swift */; };
 		AGNTR2B091 /* Views/Agents/AgentLinkConfirmation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTR2B092 /* Views/Agents/AgentLinkConfirmation.swift */; };
 		AGNTR2BT11 /* AgentTemplateCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTR2BT12 /* AgentTemplateCatalogTests.swift */; };
 		AGNTR2BT31 /* AgentDeepLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTR2BT32 /* AgentDeepLinkTests.swift */; };
@@ -855,6 +856,7 @@
 		R2C03A /* Models/AgentDraftConfirm.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2C03B /* Models/AgentDraftConfirm.swift */; };
 		R2C04A /* Models/AgentWorkspaceKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2C04B /* Models/AgentWorkspaceKeepAlive.swift */; };
 		M2A02X /* Models/AgentPending.swift in Sources */ = {isa = PBXBuildFile; fileRef = M2A01X /* Models/AgentPending.swift */; };
+		PRTRG0001A /* Models/AgentTrigger.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRTRG0001B /* Models/AgentTrigger.swift */; };
 		R2C05A /* ViewModels/AgentEditorModel+Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2C05B /* ViewModels/AgentEditorModel+Permissions.swift */; };
 		R2C06A /* ViewModels/AgentEditorModel+DryRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2C06B /* ViewModels/AgentEditorModel+DryRun.swift */; };
 		R2C07A /* ViewModels/AgentTriggerPreviewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2C07B /* ViewModels/AgentTriggerPreviewModel.swift */; };
@@ -1501,6 +1503,7 @@
 		AGNTR2B062 /* Views/Agents/AgentTemplatesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentTemplatesSection.swift; sourceTree = "<group>"; };
 		AGNTR2B072 /* Views/Agents/AgentEditorModeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentEditorModeViews.swift; sourceTree = "<group>"; };
 		AGNTR2B082 /* Views/Agents/AgentScheduleFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentScheduleFields.swift; sourceTree = "<group>"; };
+		PRTRG0002B /* Views/Agents/AgentPullRequestFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentPullRequestFields.swift; sourceTree = "<group>"; };
 		AGNTR2B092 /* Views/Agents/AgentLinkConfirmation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentLinkConfirmation.swift; sourceTree = "<group>"; };
 		AGNTR2BT12 /* AgentTemplateCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentTemplateCatalogTests.swift; sourceTree = "<group>"; };
 		AGNTR2BT32 /* AgentDeepLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentDeepLinkTests.swift; sourceTree = "<group>"; };
@@ -2204,6 +2207,7 @@
 		R2C03B /* Models/AgentDraftConfirm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AgentDraftConfirm.swift; sourceTree = "<group>"; };
 		R2C04B /* Models/AgentWorkspaceKeepAlive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AgentWorkspaceKeepAlive.swift; sourceTree = "<group>"; };
 		M2A01X /* Models/AgentPending.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AgentPending.swift; sourceTree = "<group>"; };
+		PRTRG0001B /* Models/AgentTrigger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AgentTrigger.swift; sourceTree = "<group>"; };
 		R2C05B /* ViewModels/AgentEditorModel+Permissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/AgentEditorModel+Permissions.swift"; sourceTree = "<group>"; };
 		R2C06B /* ViewModels/AgentEditorModel+DryRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/AgentEditorModel+DryRun.swift"; sourceTree = "<group>"; };
 		R2C07B /* ViewModels/AgentTriggerPreviewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/AgentTriggerPreviewModel.swift; sourceTree = "<group>"; };
@@ -2806,6 +2810,7 @@
 				R2C03B /* Models/AgentDraftConfirm.swift */,
 				R2C04B /* Models/AgentWorkspaceKeepAlive.swift */,
 				M2A01X /* Models/AgentPending.swift */,
+				PRTRG0001B /* Models/AgentTrigger.swift */,
 				NAVG0001B /* Models/NavigationGuard.swift */,
 				R2C05B /* ViewModels/AgentEditorModel+Permissions.swift */,
 				R2C06B /* ViewModels/AgentEditorModel+DryRun.swift */,
@@ -2828,6 +2833,7 @@
 				AGNTR2B062 /* Views/Agents/AgentTemplatesSection.swift */,
 				AGNTR2B072 /* Views/Agents/AgentEditorModeViews.swift */,
 				AGNTR2B082 /* Views/Agents/AgentScheduleFields.swift */,
+				PRTRG0002B /* Views/Agents/AgentPullRequestFields.swift */,
 				AGNTR2B092 /* Views/Agents/AgentLinkConfirmation.swift */,
 				AGNTM3C0002 /* ViewModels/AgentWaitingAnswer.swift */,
 				AGNTM3D0002 /* ViewModels/AgentsBackgroundModel.swift */,
@@ -5297,6 +5303,7 @@
 				R2C03A /* Models/AgentDraftConfirm.swift in Sources */,
 				R2C04A /* Models/AgentWorkspaceKeepAlive.swift in Sources */,
 				M2A02X /* Models/AgentPending.swift in Sources */,
+				PRTRG0001A /* Models/AgentTrigger.swift in Sources */,
 				NAVG0001A /* Models/NavigationGuard.swift in Sources */,
 				R2C05A /* ViewModels/AgentEditorModel+Permissions.swift in Sources */,
 				R2C06A /* ViewModels/AgentEditorModel+DryRun.swift in Sources */,
@@ -5319,6 +5326,7 @@
 				AGNTR2B061 /* Views/Agents/AgentTemplatesSection.swift in Sources */,
 				AGNTR2B071 /* Views/Agents/AgentEditorModeViews.swift in Sources */,
 				AGNTR2B081 /* Views/Agents/AgentScheduleFields.swift in Sources */,
+				PRTRG0002A /* Views/Agents/AgentPullRequestFields.swift in Sources */,
 				AGNTR2B091 /* Views/Agents/AgentLinkConfirmation.swift in Sources */,
 				AGNTM3C0001 /* ViewModels/AgentWaitingAnswer.swift in Sources */,
 				AGNTM3D0001 /* ViewModels/AgentsBackgroundModel.swift in Sources */,

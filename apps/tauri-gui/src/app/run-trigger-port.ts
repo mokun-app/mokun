@@ -6,7 +6,7 @@
  * trigger message to replace.
  */
 
-import type { SessionRunOrigin } from "../application/session-store.js";
+import type { SessionRunOrigin } from "../domain/session-run-origin.js";
 import { runTriggerView } from "../domain/agent-run-chat.js";
 import type { AgentView } from "../domain/agents.js";
 import type { RunTriggerPort } from "../features/chat/RunTriggerRow.js";

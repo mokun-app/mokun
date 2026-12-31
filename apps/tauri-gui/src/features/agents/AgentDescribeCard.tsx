@@ -34,15 +34,12 @@ export function prefillFor(prompt: string, chip: TriggerChipId | null): AgentPre
 
 export function AgentDescribeCard({
   mode,
-  showChips,
   services,
   home,
   onContinue,
   onCreate
 }: {
   mode: ThemeMode;
-  /** The Code tab edits no triggers (agents there start with `@`). */
-  showChips: boolean;
   services: AgentEditorServices;
   home?: string | null | undefined;
   onContinue: (prefill: AgentPrefill) => void;
@@ -52,8 +49,7 @@ export function AgentDescribeCard({
   const palette = paletteFor(mode);
   const [text, setText] = useState("");
   const [chip, setChip] = useState<TriggerChipId | null>(null);
-  const activeChip = showChips ? chip : null;
-  const canSend = text.trim().length > 0 || activeChip !== null;
+  const canSend = text.trim().length > 0 || chip !== null;
   const flow = useDraftFlow({
     services,
     home,
@@ -67,15 +63,14 @@ export function AgentDescribeCard({
   });
   const send = (): void => {
     // A sentence alone is drafted; a chip is the user's own pick of "when".
-    if (activeChip === null && text.trim().length > 0) flow.submit(text.trim());
-    else onContinue(prefillFor(text, activeChip));
+    if (chip === null && text.trim().length > 0) flow.submit(text.trim());
+    else onContinue(prefillFor(text, chip));
   };
   if (flow.pending) {
     return (
       <AgentDraftCard
         mode={mode}
         view={flow.pending.view}
-        showTriggers={showChips}
         creatable={flow.pending.creatable !== null}
         creating={flow.creating}
         error={flow.error}
@@ -114,36 +109,32 @@ export function AgentDescribeCard({
         }}
       />
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        {showChips ? (
-          <>
-            <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
-              {uiText("agents.describe.when")}
-            </span>
-            <div
-              role="radiogroup"
-              aria-label={uiText("agents.describe.when")}
-              style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
-            >
-              {TRIGGER_CHIPS.map((id) => (
-                <Chip
-                  key={id}
-                  mode={mode}
-                  radio
-                  selected={chip === id}
-                  onClick={() => setChip(chip === id ? null : id)}
-                >
-                  {uiText(`agents.describe.chip.${id}`)}
-                </Chip>
-              ))}
-            </div>
+        <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
+          {uiText("agents.describe.when")}
+        </span>
+        <div
+          role="radiogroup"
+          aria-label={uiText("agents.describe.when")}
+          style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+        >
+          {TRIGGER_CHIPS.map((id) => (
             <Chip
+              key={id}
               mode={mode}
-              onClick={() => onContinue({ ...prefillFor(text, null), sheet: "schedule" })}
+              radio
+              selected={chip === id}
+              onClick={() => setChip(chip === id ? null : id)}
             >
-              {uiText("agents.describe.more")}
+              {uiText(`agents.describe.chip.${id}`)}
             </Chip>
-          </>
-        ) : null}
+          ))}
+        </div>
+        <Chip
+          mode={mode}
+          onClick={() => onContinue({ ...prefillFor(text, null), sheet: "schedule" })}
+        >
+          {uiText("agents.describe.more")}
+        </Chip>
         {flow.drafting ? (
           <span role="status" style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
             {uiText("agents.draft.drafting")}

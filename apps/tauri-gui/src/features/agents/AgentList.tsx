@@ -54,8 +54,7 @@ const TONE: Readonly<Record<AgentRowStatus, BadgeTone>> = {
   idle: "muted"
 };
 
-function rowSummary(agent: AgentView, triggersHidden: boolean): string {
-  if (triggersHidden) return agent.description;
+function rowSummary(agent: AgentView): string {
   const triggers = triggersSummary(agent.triggers, agent.triggerSummaries);
   return agent.description ? `${triggers} · ${agent.description}` : triggers;
 }
@@ -101,7 +100,6 @@ function homeTagOf(agent: AgentView, homes: readonly ChatProjectSummary[] | null
 function AgentRowButton({
   mode,
   agent,
-  triggersHidden,
   triggerDiagnostics,
   pending,
   now,
@@ -111,7 +109,6 @@ function AgentRowButton({
   mode: ThemeMode;
   agent: AgentView;
   homeTag: HomeTag | null;
-  triggersHidden: boolean;
   triggerDiagnostics: readonly AgentTriggerDiagnosticView[];
   pending: readonly AgentPendingView[];
   now?: Date | undefined;
@@ -121,7 +118,7 @@ function AgentRowButton({
   const note = rowNote(agent, now);
   // The trust pill says it already; the preflight's own `needs_trust` fact would repeat it.
   const problems = (agent.diagnostics ?? []).filter((fact) => !isTrustProblem(fact));
-  const brokenTriggers = triggersHidden ? [] : triggerProblemsOf(agent, triggerDiagnostics);
+  const brokenTriggers = triggerProblemsOf(agent, triggerDiagnostics);
   const facts = useId();
   return (
     <button
@@ -200,9 +197,9 @@ function AgentRowButton({
           id={`${facts}-summary`}
           style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}
         >
-          {rowSummary(agent, triggersHidden)}
+          {rowSummary(agent)}
         </span>
-        {triggersHidden ? null : <AgentPendingNote mode={mode} pending={pending} now={now} />}
+        <AgentPendingNote mode={mode} pending={pending} now={now} />
         {brokenTriggers.map((entry) => (
           <span
             key={entry.message}
@@ -227,7 +224,7 @@ function AgentRowButton({
         <Badge mode={mode} tone={TONE[agent.status]}>
           {agent.statusLabel}
         </Badge>
-        {note && !triggersHidden ? (
+        {note ? (
           <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>{note}</span>
         ) : null}
       </span>
@@ -285,7 +282,6 @@ function AgentRow({
   pending,
   didNotRun,
   error,
-  triggersHidden,
   now,
   first,
   homeTag,
@@ -302,7 +298,6 @@ function AgentRow({
   didNotRun: AgentDidNotRunView | undefined;
   /** The failure of this row's last action. */
   error: RowError | null;
-  triggersHidden: boolean;
   now?: Date | undefined;
   first: boolean;
   onOpen: (agent: AgentView) => void;
@@ -318,7 +313,6 @@ function AgentRow({
           mode={mode}
           agent={agent}
           homeTag={homeTag}
-          triggersHidden={triggersHidden}
           triggerDiagnostics={triggerDiagnostics}
           pending={pending}
           now={now}
@@ -327,12 +321,12 @@ function AgentRow({
         <AgentRowControls
           mode={mode}
           agent={agent}
-          pausable={!triggersHidden && !agent.readOnly}
+          pausable={!agent.readOnly}
           onRunNow={onRunNow}
           onSetPaused={onSetPaused}
         />
       </div>
-      {didNotRun && pending.length === 0 && !triggersHidden ? (
+      {didNotRun && pending.length === 0 ? (
         <div style={{ padding: "0 14px 12px" }}>
           <AgentDidNotRunNote
             mode={mode}
@@ -357,7 +351,6 @@ export function AgentList(props: {
   didNotRunOf?: (agent: AgentView) => AgentDidNotRunView | undefined;
   /** The failure of the last Run now / Pause, shown under the row it belongs to. */
   error?: RowError | null;
-  triggersHidden: boolean;
   /** The Chat tab: the chat projects, so a row can show its home. Absent in the code runtime. */
   homes?: readonly ChatProjectSummary[] | null;
   now?: Date;
@@ -389,7 +382,6 @@ export function AgentList(props: {
           didNotRun={props.didNotRunOf?.(agent)}
           error={props.error?.key === agentKey(agent) ? props.error : null}
           homeTag={homeTagOf(agent, props.homes ?? null)}
-          triggersHidden={props.triggersHidden}
           now={props.now}
           first={index === 0}
           onOpen={props.onOpen}

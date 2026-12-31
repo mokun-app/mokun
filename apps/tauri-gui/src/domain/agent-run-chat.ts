@@ -7,14 +7,14 @@
  */
 
 import type { AgentPrefill } from "./agent-editor.js";
-import type { AgentView } from "./agents.js";
+import type { AgentView, PullRequestOccasion } from "./agents.js";
 import { startedText, triggerLabel } from "./agent-triggers.js";
 import { uiText } from "../i18n/ui-text.js";
 import { formatLocale } from "./ui-locale.js";
 
 /** `unknown`: an origin this client has no wording for; shown neutrally. */
 export type RunTrigger =
-  "mention" | "schedule" | "folder" | "manual" | "test" | "external" | "unknown";
+  "mention" | "schedule" | "folder" | "pull_request" | "manual" | "test" | "external" | "unknown";
 
 /** `SessionRunOrigin` of the session catalog. */
 export interface RunOriginView {
@@ -25,6 +25,8 @@ export interface RunOriginView {
   startedAt?: string;
   /** Paths of the new files a folder run was started for. */
   newFiles?: string[];
+  /** The pull request a run was started for, and what happened on it. */
+  pullRequest?: { number: number; title: string; occasions: readonly PullRequestOccasion[] };
   /** What was typed after `@name`, or what an outside start sent. */
   extraText?: string;
 }
@@ -110,6 +112,11 @@ function scheduleDetail(origin: RunOriginView, startedAt: number): string | null
   return at === null ? null : uiText("agents.run.caughtUp", { time: startedText(at) });
 }
 
+function occasionsText(occasions: readonly PullRequestOccasion[]): string | null {
+  const words = occasions.map((occasion) => uiText(`agents.trigger.occasion.${occasion}`));
+  return words.length === 0 ? null : words.join(" · ");
+}
+
 /**
  * The trigger bubble of a run chat. `message` is the chat's first user message
  * (the run's prompt and `createdAt` its start); `agent` is the catalog entry
@@ -137,6 +144,14 @@ export function runTriggerView(
         glyph: "folder",
         summary: newFilesSummary(newFilesOf(origin, message.text)),
         detail: null
+      };
+    case "pull_request":
+      return {
+        glyph: "git-pull-request",
+        summary: origin.pullRequest
+          ? `#${origin.pullRequest.number} ${origin.pullRequest.title}`
+          : uiText("agents.run.row.pull_request"),
+        detail: occasionsText(origin.pullRequest?.occasions ?? [])
       };
     case "mention": {
       const extra = extraTextOf(origin, message.text, agent);

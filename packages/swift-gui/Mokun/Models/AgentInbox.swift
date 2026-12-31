@@ -121,6 +121,7 @@ extension AgentRunTrigger {
         switch self {
         case .schedule: return "clock"
         case .folder: return "folder"
+        case .pullRequest: return "arrow.triangle.pull"
         case .mention: return "at"
         case .manual, .test: return "play"
         case .external: return "arrow.up.forward.app"
@@ -132,6 +133,7 @@ extension AgentRunTrigger {
         switch self {
         case .schedule: return String(localized: "Schedule")
         case .folder: return String(localized: "Folder")
+        case .pullRequest: return String(localized: "Pull request")
         case .mention: return String(localized: "Mention")
         case .manual: return String(localized: "Started by you")
         case .external: return String(localized: "Started from outside Mokun")

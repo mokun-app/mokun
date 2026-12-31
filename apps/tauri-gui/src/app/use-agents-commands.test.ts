@@ -50,7 +50,7 @@ function setup(
     chatStore: { executeRaw } as unknown as ChatStore,
     view: view(),
     active: true,
-    triggersHidden: false,
+    codeInFront: false,
     activeProjectId: "p1",
     projects: [
       { id: "p1", name: "Alpha", workspaceRoot: "/a" },
@@ -116,19 +116,6 @@ describe("useAgentsCommands", () => {
     });
     expect(input.leave).toHaveBeenCalled();
     expect(input.selectSession).toHaveBeenCalledWith("run1");
-  });
-
-  it("keeps the code tab's triggers out of the saved definition", async () => {
-    const { input, calls } = setup({ triggersHidden: true });
-    const { result } = renderHook(() => useAgentsCommands(input));
-    await waitFor(() => expect(result.current.listing).not.toBeNull());
-    await act(async () => {
-      await result.current.onSave({ ...blankAgentDraft("project"), handle: "a", prompt: "p" });
-    });
-    const save = calls.find(([method]) => method === "saveAgent")?.[1] as {
-      definition: Record<string, unknown>;
-    };
-    expect("triggers" in save.definition).toBe(false);
   });
 
   it("answers a waiting run in its own chat: once, always (grant first), end", async () => {
@@ -526,7 +513,7 @@ describe("runProjectIdOf", () => {
       renderHook(() => useAgentsCommands(chat.input));
       await waitFor(() => expect(chat.calls.length).toBeGreaterThan(0));
       expect(chat.calls[0]?.[1]).toEqual({ allProjects: true, locale: "en" });
-      const code = setup({ triggersHidden: true });
+      const code = setup({ codeInFront: true });
       const { result } = renderHook(() => useAgentsCommands(code.input));
       await waitFor(() => expect(result.current.listing).not.toBeNull());
       expect(code.calls[0]?.[1]).toEqual({ locale: "en" });
@@ -612,7 +599,7 @@ describe("runProjectIdOf", () => {
     });
 
     it("keeps the code runtime's save as it was: the listing's project, never a null home", async () => {
-      const { input, calls } = setup({ triggersHidden: true });
+      const { input, calls } = setup({ codeInFront: true });
       const { result } = renderHook(() => useAgentsCommands(input));
       await waitFor(() => expect(result.current.listing).not.toBeNull());
       await act(async () => {

@@ -89,13 +89,10 @@ export function WhenCard({
   draft,
   edit,
   locked,
-  triggersHidden,
   wording,
   onEditTrigger,
   onAddTrigger
 }: CardProps & {
-  /** Code tab: schedule and folder triggers are not edited there. */
-  triggersHidden: boolean;
   /** A trigger in one line (the runtime's wording). */
   wording: (trigger: AgentTrigger) => string;
   onEditTrigger: (index: number) => void;
@@ -103,15 +100,9 @@ export function WhenCard({
 }): JSX.Element {
   const palette = paletteFor(mode);
   const hasSchedule = draft.triggers.some((trigger) => trigger.kind === "schedule");
-  const hasUnattendedTrigger = draft.triggers.some(
-    (trigger) => trigger.kind === "schedule" || trigger.kind === "folder"
-  );
+  const hasUnattendedTrigger = draft.triggers.some((trigger) => trigger.kind !== "opaque");
   return (
-    <SettingsPaneCard
-      mode={mode}
-      title={uiText("agents.editor.when")}
-      {...(triggersHidden ? { subtitle: uiText("agents.editor.whenNoteCode") } : {})}
-    >
+    <SettingsPaneCard mode={mode} title={uiText("agents.editor.when")}>
       <SettingsRow
         key="mention"
         mode={mode}
@@ -126,31 +117,29 @@ export function WhenCard({
           {uiText("agents.editor.alwaysOn")}
         </span>
       </SettingsRow>
-      {triggersHidden
-        ? null
-        : draft.triggers.map((trigger, index) => (
-            <TriggerRow
-              key={`${index}-${wording(trigger)}`}
-              mode={mode}
-              trigger={trigger}
-              text={wording(trigger)}
-              spent={draft.spent.includes(trigger)}
-              locked={locked}
-              onEdit={() => onEditTrigger(index)}
-              onRemove={() => edit({ triggers: draft.triggers.filter((_, at) => at !== index) })}
-            />
-          ))}
-      {!triggersHidden && hasSchedule ? (
+      {draft.triggers.map((trigger, index) => (
+        <TriggerRow
+          key={`${index}-${wording(trigger)}`}
+          mode={mode}
+          trigger={trigger}
+          text={wording(trigger)}
+          spent={draft.spent.includes(trigger)}
+          locked={locked}
+          onEdit={() => onEditTrigger(index)}
+          onRemove={() => edit({ triggers: draft.triggers.filter((_, at) => at !== index) })}
+        />
+      ))}
+      {hasSchedule ? (
         <SettingsNote key="sleep" mode={mode}>
           {uiText("agents.editor.catchUp")}
         </SettingsNote>
       ) : null}
-      {!triggersHidden && hasUnattendedTrigger ? (
+      {hasUnattendedTrigger ? (
         <div key="keep-running">
           <AgentKeepRunningNote mode={mode} />
         </div>
       ) : null}
-      {triggersHidden || locked ? null : (
+      {locked ? null : (
         <div key="add">
           <Button mode={mode} size="compact" onClick={onAddTrigger}>
             <PhosphorGlyph id="plus" size={iconSizes.inline} /> {uiText("agents.editor.addTrigger")}

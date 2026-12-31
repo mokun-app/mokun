@@ -83,6 +83,7 @@ extension AgentTrigger {
         switch self {
         case .schedule: return String(localized: "Schedule")
         case .folder: return String(localized: "Folder")
+        case .pullRequest: return String(localized: "Pull request")
         case .opaque: return String(localized: "Another kind of trigger")
         }
     }
@@ -260,7 +261,7 @@ enum AgentOnce {
 
 /// The trigger sheet's fields. `trigger` is nil while the form is incomplete.
 struct AgentTriggerDraft: Equatable {
-    enum Kind: Hashable { case schedule, folder }
+    enum Kind: Hashable { case schedule, folder, pullRequest }
 
     var kind: Kind = .schedule
     var every: AgentScheduleEvery = .day
@@ -276,6 +277,9 @@ struct AgentTriggerDraft: Equatable {
     var folderPath = ""
     var pattern = ""
     var recursive = false
+    /// What on a pull request starts a run; the trigger is incomplete while none is on.
+    var occasions: Set<AgentPullRequestOccasion> = [.opened]
+    var onlyMine = false
 
     init() {}
 
@@ -304,6 +308,10 @@ struct AgentTriggerDraft: Equatable {
             folderPath = folder.path
             pattern = folder.pattern ?? ""
             recursive = folder.recursive ?? false
+        case .pullRequest(let pullRequest):
+            kind = .pullRequest
+            occasions = Set(pullRequest.on)
+            onlyMine = pullRequest.mine ?? false
         case .opaque, nil:
             break
         }
@@ -339,6 +347,12 @@ struct AgentTriggerDraft: Equatable {
                 path: path,
                 pattern: trimmedPattern.isEmpty ? nil : trimmedPattern,
                 recursive: recursive ? true : nil
+            ))
+        case .pullRequest:
+            guard !occasions.isEmpty else { return nil }
+            return .pullRequest(AgentPullRequestTrigger(
+                on: AgentPullRequestOccasion.allCases.filter(occasions.contains),
+                mine: onlyMine ? true : nil
             ))
         }
     }

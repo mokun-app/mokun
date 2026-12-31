@@ -3,10 +3,18 @@
 
 import Foundation
 
+/// The pull request a run was started for, and what happened on it.
+struct SessionRunPullRequest: Codable, Equatable {
+    let number: Int
+    let title: String
+    /// `AgentPullRequestOccasion` values, kept open so a newer runtime still decodes.
+    let occasions: [String]
+}
+
 /// Which agent started a chat and how (`session-run-origin.ts`). Absent on chats the user started.
 struct SessionRunOrigin: Codable, Equatable {
     let agent: String
-    /// "mention" | "schedule" | "folder" | "manual" | "test" — kept open so a newer runtime still decodes.
+    /// "mention" | "schedule" | "folder" | "pull_request" | "manual" | "test" — kept open so a newer runtime still decodes.
     let trigger: String
     /// ISO time of the occurrence a schedule run was made for.
     let scheduledFor: String?
@@ -16,6 +24,7 @@ struct SessionRunOrigin: Codable, Equatable {
     var dryRun: Bool? = nil
     /// Paths of the new files a folder run was started for.
     var newFiles: [String]? = nil
+    var pullRequest: SessionRunPullRequest? = nil
     /// What was typed after `@name`, or what an outside start sent.
     var extraText: String? = nil
 }

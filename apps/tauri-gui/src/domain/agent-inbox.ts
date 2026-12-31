@@ -51,12 +51,13 @@ export function runStatusTone(run: Pick<AgentRunView, "status" | "problem">): Ba
   return "muted";
 }
 
-/** "How it started" for a run: `@`, schedule, new files, Run now or test. */
+/** "How it started" for a run: `@`, schedule, new files, a pull request, Run now or test. */
 export function runStartText(trigger: string): string {
   switch (trigger) {
     case "mention":
     case "schedule":
     case "folder":
+    case "pull_request":
     case "manual":
     case "test":
     case "external":
@@ -119,6 +120,13 @@ export function didNotRunText(didNotRun: AgentDidNotRunView, now?: Date): string
   });
 }
 
+function waitingSinceText(entry: AgentPendingView, time: string): string {
+  if (entry.fileCount) return uiText("agents.pending.files", { time, count: entry.fileCount });
+  return entry.pullRequest === undefined
+    ? uiText("agents.pending.due", { time })
+    : uiText("agents.pending.pullRequest", { time, number: entry.pullRequest });
+}
+
 /** "Due since 08:00 · waiting for the model · next try 08:07" for what has not started yet. */
 export function pendingLineText(
   pending: readonly AgentPendingView[],
@@ -128,9 +136,7 @@ export function pendingLineText(
   if (!first) return null;
   const due = runWhenText(Date.parse(first.dueSince), now);
   const parts = [
-    first.kind === "folder" && first.fileCount
-      ? uiText("agents.pending.files", { time: due, count: first.fileCount })
-      : uiText("agents.pending.due", { time: due }),
+    waitingSinceText(first, due),
     ...(first.reasonText ? [first.reasonText] : []),
     uiText("agents.pending.nextTry", { time: runWhenText(Date.parse(first.nextAttemptAt), now) })
   ];

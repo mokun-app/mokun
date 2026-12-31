@@ -61,18 +61,13 @@ function firstIndex(triggers: readonly AgentTrigger[], kind: AgentTrigger["kind"
  * what the editor opens on: a folder trigger to point at a real folder, a time
  * (the template's schedule, else a one-time reminder) or the instructions.
  */
-export function templatePrefill(
-  template: AgentTemplateView,
-  handle: string,
-  /** False in a code workspace (Swift `seed(editsTriggers:)`): no trigger, no trigger sheet. */
-  editsTriggers = true
-): AgentPrefill {
+export function templatePrefill(template: AgentTemplateView, handle: string): AgentPrefill {
   const prefill: AgentPrefill = {
     handle,
     title: template.title,
     description: template.description,
     prompt: template.instruction,
-    triggers: editsTriggers ? template.triggers : [],
+    triggers: template.triggers,
     tools: template.tools,
     grants: template.grants,
     notifyMode: template.notifyMode,
@@ -80,9 +75,6 @@ export function templatePrefill(
     deliverFile: template.deliver.includes("file")
   };
   const need = template.setup[0];
-  if (!editsTriggers) {
-    return template.setup.includes("text") ? { ...prefill, focus: "prompt" } : prefill;
-  }
   if (need === "folder") {
     const index = firstIndex(template.triggers, "folder");
     return { ...prefill, sheet: "folder", ...(index >= 0 ? { sheetIndex: index } : {}) };

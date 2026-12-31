@@ -29,7 +29,7 @@ export interface SaveOptions extends SavePrecondition {
 export interface WriteCommandsInput {
   api: AgentsApi;
   listing: AgentListing | null;
-  triggersHidden: boolean;
+  codeInFront: boolean;
   /** Reloads the listing and resolves to it (null when it could not be read). */
   load: () => Promise<AgentListing | null>;
   /** The Code tab: a code runtime is in front, so a chat-space agent's run starts in the background one. */
@@ -59,10 +59,10 @@ export function useAgentWriteCommands(input: WriteCommandsInput): {
   trustReview: string | null;
   clearTrustReview: () => void;
 } {
-  const { api, listing, triggersHidden, load, ports, projects, openChat, revokeLink } = input;
+  const { api, listing, codeInFront, load, ports, projects, openChat, revokeLink } = input;
   const projectId = listing?.projectId ?? null;
   // The Chat tab names a home for every automation; the code runtime's belong to its workspace.
-  const homeChoice = !triggersHidden;
+  const homeChoice = !codeInFront;
   const [trustReview, setTrustReview] = useState<string | null>(null);
 
   const onSave = useCallback(
@@ -71,7 +71,7 @@ export function useAgentWriteCommands(input: WriteCommandsInput): {
       onSaved?: (digest?: string) => void,
       options: SaveOptions = {}
     ): Promise<string | null> => {
-      const definition = draftToDefinition(draft, { triggersHidden });
+      const definition = draftToDefinition(draft);
       const { onRefused, onMoved, ...precondition } = options;
       const result = await saveDraftAtHome(api, {
         draft,
@@ -103,10 +103,10 @@ export function useAgentWriteCommands(input: WriteCommandsInput): {
       if (trust !== undefined && trust !== "trusted") setTrustReview(draft.handle);
       return null;
     },
-    [api, projectId, triggersHidden, homeChoice, load]
+    [api, projectId, homeChoice, load]
   );
 
-  const runAndOpen = useRunAndOpen({ ports, listing, triggersHidden, load, openChat, projects });
+  const runAndOpen = useRunAndOpen({ ports, listing, codeInFront, load, openChat, projects });
 
   const onSaveAndRun = useCallback(
     async (
@@ -143,7 +143,7 @@ export function useAgentWriteCommands(input: WriteCommandsInput): {
   const { onDryRun, onCreateAndSimulate } = useDraftRunCommands({
     api,
     listing,
-    triggersHidden,
+    codeInFront,
     screenProjectId: projectId,
     load,
     projects,

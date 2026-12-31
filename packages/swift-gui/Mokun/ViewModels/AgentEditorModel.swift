@@ -8,8 +8,6 @@ final class AgentEditorModel {
     var draft: AgentDraft
     /// A read-only agent opened for copying: fields are shown, not editable.
     let isReadOnly: Bool
-    /// Schedule and folder triggers exist for chat projects only (tracker D3).
-    let triggersEditable: Bool
     /// The projects the home picker offers; nil in a code runtime, where an automation belongs to its workspace.
     var homes: AgentHomeCatalog?
 
@@ -88,14 +86,12 @@ final class AgentEditorModel {
     init(
         api: AgentsAPI,
         draft: AgentDraft,
-        isReadOnly: Bool = false,
-        triggersEditable: Bool = true
+        isReadOnly: Bool = false
     ) {
         self.api = api
         self.draft = draft
         self.baseline = NSDictionary(dictionary: (draft.isNew ? AgentDraft() : draft).definition())
         self.isReadOnly = isReadOnly
-        self.triggersEditable = triggersEditable
     }
 
     func cancelPendingWork() {

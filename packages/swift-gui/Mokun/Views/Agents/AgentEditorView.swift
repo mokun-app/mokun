@@ -78,7 +78,7 @@ struct AgentEditorView: View {
             Text("The automation you are editing has changes that are not saved.")
         }
         .mokunSheet(item: $triggerTarget) { target in
-            AgentTriggerSheet(initial: target.trigger, startsWith: target.startsWith) { trigger in
+            AgentTriggerSheet(initial: target.trigger, startsWith: target.startsWith, offersPullRequests: model.offersPullRequests) { trigger in
                 switch target {
                 case .new, .newOnce: model.addTrigger(trigger)
                 case .edit(let index, _): model.replaceTrigger(at: index, with: trigger)

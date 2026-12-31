@@ -92,6 +92,5 @@ final class ChatRuntimeAgentsTests: XCTestCase {
     func testOnlyAFolderTemplateWithAPlaceholderAsksForAFolder() throws {
         XCTAssertTrue(AgentTemplateCatalog.cards([try template(grantFolder: "~/Downloads")])[0].choosesFolder)
         XCTAssertFalse(AgentTemplateCatalog.cards([try template(grantFolder: nil)])[0].choosesFolder)
-        XCTAssertFalse(AgentTemplateCatalog.cards([try template(grantFolder: "~/Downloads")], showsTriggers: false)[0].choosesFolder)
     }
 }

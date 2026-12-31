@@ -64,11 +64,6 @@ final class AgentTemplateCatalogTests: XCTestCase {
         XCTAssertEqual(AgentTemplateCatalog.filter(cards, by: nil).count, 5)
     }
 
-    func testCodeWorkspacesDoNotAdvertiseTriggers() throws {
-        let cards = AgentTemplateCatalog.cards(try templates(), showsTriggers: false)
-        XCTAssertNil(cards[0].triggerSummary)
-    }
-
     // MARK: Use template
 
     func testSeedCarriesEveryFieldOfTheDefinition() throws {
@@ -88,13 +83,6 @@ final class AgentTemplateCatalogTests: XCTestCase {
         XCTAssertEqual(AgentTemplateCatalog.seed(byId("reminder-summary")).focus, .trigger(index: nil), "no schedule yet: add one, starting as a date and time")
         XCTAssertEqual(AgentTemplateCatalog.seed(byId("overnight-research")).focus, .instruction)
         XCTAssertNil(AgentTemplateCatalog.seed(byId("morning-briefing")).focus)
-    }
-
-    func testCodeWorkspaceDropsTriggersAndTheirFocus() throws {
-        let invoices = try XCTUnwrap(templates().first { $0.id == "invoice-sorter" })
-        let seed = AgentTemplateCatalog.seed(invoices, editsTriggers: false)
-        XCTAssertTrue(seed.triggers.isEmpty)
-        XCTAssertNil(seed.focus)
     }
 
     func testViewModelOpensTheEditorPrefilledWithAUniqueHandle() async throws {

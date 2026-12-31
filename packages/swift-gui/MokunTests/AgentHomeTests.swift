@@ -148,7 +148,7 @@ final class AgentHomeTests: XCTestCase {
         let api = StubAgentsAPI()
         api.agents = [agent("a")]
         let model = AgentsViewModel(api: api)
-        model.triggersEditable = false
+        model.hasHomes = false
         model.load()
         await waitUntil("list") { model.agents.count == 1 }
         XCTAssertEqual(api.everyProjectLists, 0)

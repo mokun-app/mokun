@@ -47,6 +47,34 @@ function DeleteConfirm({
   );
 }
 
+/** Asks before edits that are not saved are lost. */
+function LoseEditsDialog(props: {
+  mode: ThemeMode;
+  title: string;
+  message: string;
+  confirm: string;
+  onKeep: () => void;
+  onConfirm: () => void;
+}): JSX.Element {
+  return (
+    <AlertDialog
+      mode={props.mode}
+      title={props.title}
+      message={props.message}
+      onDismiss={props.onKeep}
+      actions={[
+        { label: uiText("agents.editor.keepEditing"), role: "cancel", onSelect: props.onKeep },
+        {
+          label: props.confirm,
+          role: "destructive",
+          actionId: "agent.edits.discard",
+          onSelect: props.onConfirm
+        }
+      ]}
+    />
+  );
+}
+
 /** The trigger sheet and the delete confirmation, drawn over the editor. */
 export function EditorDialogs(props: {
   mode: ThemeMode;
@@ -57,6 +85,7 @@ export function EditorDialogs(props: {
   deleting: boolean;
   confirmDiscard: boolean;
   confirmReload: boolean;
+  codeInFront: boolean;
   onPickFolder: () => Promise<string | null>;
   previewTrigger: AgentEditorServices["previewTrigger"];
   onSaveTrigger: (trigger: AgentTrigger) => void;
@@ -77,6 +106,7 @@ export function EditorDialogs(props: {
           agentTitle={draft.title || draft.handle || uiText("agents.editor.newTitle")}
           kind={sheet.kind}
           trigger={sheet.index === null ? null : (draft.triggers[sheet.index] ?? null)}
+          codeInFront={props.codeInFront}
           onPickFolder={props.onPickFolder}
           previewTrigger={props.previewTrigger}
           onSave={props.onSaveTrigger}
@@ -84,45 +114,23 @@ export function EditorDialogs(props: {
         />
       ) : null}
       {props.confirmDiscard ? (
-        <AlertDialog
+        <LoseEditsDialog
           mode={mode}
           title={uiText("agents.editor.discardTitle")}
           message={uiText("agents.editor.discardMessage")}
-          onDismiss={props.onKeepEditing}
-          actions={[
-            {
-              label: uiText("agents.editor.keepEditing"),
-              role: "cancel",
-              onSelect: props.onKeepEditing
-            },
-            {
-              label: uiText("agents.editor.discard"),
-              role: "destructive",
-              actionId: "agent.edits.discard",
-              onSelect: props.onDiscard
-            }
-          ]}
+          confirm={uiText("agents.editor.discard")}
+          onKeep={props.onKeepEditing}
+          onConfirm={props.onDiscard}
         />
       ) : null}
       {props.confirmReload ? (
-        <AlertDialog
+        <LoseEditsDialog
           mode={mode}
           title={uiText("agents.editor.reloadTitle")}
           message={uiText("agents.editor.reloadMessage")}
-          onDismiss={props.onKeepForm}
-          actions={[
-            {
-              label: uiText("agents.editor.keepEditing"),
-              role: "cancel",
-              onSelect: props.onKeepForm
-            },
-            {
-              label: uiText("actions.pageReload"),
-              role: "destructive",
-              actionId: "agent.edits.discard",
-              onSelect: props.onReload
-            }
-          ]}
+          confirm={uiText("actions.pageReload")}
+          onKeep={props.onKeepForm}
+          onConfirm={props.onReload}
         />
       ) : null}
       {props.confirmDelete && original ? (

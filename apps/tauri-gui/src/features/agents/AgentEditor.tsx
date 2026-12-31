@@ -61,8 +61,8 @@ export interface AgentEditorProps {
    * editor is open); null for a new one.
    */
   original: AgentView | null;
-  /** Code tab: schedule and folder triggers are not edited there. */
-  triggersHidden: boolean;
+  /** The Code tab: its project may have pull requests to watch. */
+  codeInFront: boolean;
   /** The Chat tab: the projects the automation can live in. Absent in the code runtime. */
   homes?: readonly ChatProjectSummary[] | null | undefined;
   modelOptions: ReadonlyArray<ProviderModelOption>;
@@ -336,18 +336,13 @@ function showCheck(): Promise<string | null> {
   return Promise.resolve(null);
 }
 
-/** Only the Code tab says what an automation is there; the handle row says how to call it. */
-function editorSubtitle(original: AgentView | null, triggersHidden: boolean): string | undefined {
-  return !original && triggersHidden ? uiText("agents.editor.subtitleCode") : undefined;
-}
-
-/** The pause switch of a saved, editable agent outside the Code tab; null otherwise. */
+/** The pause switch of a saved, editable agent; null otherwise. */
 function editorPause(
   props: AgentEditorProps,
   onError: (message: string | null) => void
 ): JSX.Element | null {
   const { mode, original } = props;
-  if (!original || original.readOnly || props.triggersHidden) return null;
+  if (!original || original.readOnly) return null;
   return (
     <PauseSwitch
       mode={mode}
@@ -376,7 +371,7 @@ function EditorCards({
   dry: DryRunFlow;
 }): JSX.Element {
   const { mode, draft, edit, locked } = cardProps;
-  const { original, triggersHidden } = props;
+  const { original } = props;
   return (
     <>
       <NameCard
@@ -388,7 +383,6 @@ function EditorCards({
       />
       <WhenCard
         {...cardProps}
-        triggersHidden={triggersHidden}
         wording={wording}
         onEditTrigger={(index) => {
           const trigger = draft.triggers[index];
@@ -436,7 +430,7 @@ function EditorCards({
 }
 
 export function AgentEditor(props: AgentEditorProps): JSX.Element {
-  const { mode, original, triggersHidden } = props;
+  const { mode, original } = props;
   const {
     draft,
     edit,
@@ -479,7 +473,6 @@ export function AgentEditor(props: AgentEditorProps): JSX.Element {
       mode={mode}
       asideBelowHeader
       title={original ? original.title : uiText("agents.editor.newTitle")}
-      subtitle={editorSubtitle(original, triggersHidden)}
       aside={
         <EditorAside
           mode={mode}
@@ -566,6 +559,7 @@ export function AgentEditor(props: AgentEditorProps): JSX.Element {
         deleting={busy === "delete"}
         confirmDiscard={confirmDiscard}
         confirmReload={confirmReload}
+        codeInFront={props.codeInFront}
         onPickFolder={props.onPickFolder}
         previewTrigger={props.services.previewTrigger}
         onSaveTrigger={saveTrigger}

@@ -3,13 +3,15 @@ import Foundation
 /// A trigger that fired and has not started yet (`agentsStatus.agents[].pending`): the runtime keeps trying
 /// and says when it tries next and why the last attempt did not start.
 struct AgentPending: Codable, Hashable, Sendable {
-    /// `schedule` or `folder`.
+    /// `schedule`, `folder` or `pull_request`.
     var kind: String
     /// ISO time the occurrence became due.
     var dueSince: String
     var scheduledFor: String?
     /// Files waiting together (folder entries).
     var fileCount: Int?
+    /// The pull request that waits (`pull_request` entries).
+    var pullRequest: Int?
     var attempts: Int
     var nextAttemptAt: String
     /// Why the last attempt did not start, in the runtime's words; nil before the first attempt.
@@ -18,7 +20,7 @@ struct AgentPending: Codable, Hashable, Sendable {
 
 /// The "why did it not run" line of an agent row and of the editor header, in words.
 struct AgentPendingLine: Equatable {
-    /// "Due since 08:00 · next try 08:07".
+    /// "Due since 08:00 · next try 08:07", led by "#12" for a pull request.
     let headline: String
     /// Why the last attempt did not start, in the runtime's words; nil before the first attempt.
     let reason: String?
@@ -28,7 +30,8 @@ struct AgentPendingLine: Equatable {
         let dueText = clock(due, now: now, locale: locale, calendar: calendar)
         let next = AgentTriggerFormat.parseISO(pending.nextAttemptAt).map { clock($0, now: now, locale: locale, calendar: calendar) }
         let headline = next.map { String(localized: "Due since \(dueText) · next try \($0)") } ?? String(localized: "Due since \(dueText)")
-        return AgentPendingLine(headline: headline, reason: pending.reasonText?.nilIfEmpty)
+        let subject = pending.pullRequest.map { "#\($0) · " } ?? ""
+        return AgentPendingLine(headline: subject + headline, reason: pending.reasonText?.nilIfEmpty)
     }
 
     /// The time of day; the weekday and date too when it is not today.

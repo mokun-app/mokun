@@ -5,7 +5,7 @@ import Foundation
 extension AgentsViewModel {
     /// The homes the filter offers; empty (no filter) with fewer than two.
     var homeFilterOptions: [AgentHomeFilter] {
-        triggersEditable ? AgentHomeFilter.options(for: agents, catalog: homes) : []
+        hasHomes ? AgentHomeFilter.options(for: agents, catalog: homes) : []
     }
 
     /// The agents under the filter; a filter whose home has no automation left shows them all.
@@ -22,7 +22,7 @@ extension AgentsViewModel {
     /// Where a new automation starts: the project the person came from, else the one the list is filtered to,
     /// else no project. The Code tab has no homes.
     func newAgentHome(preferring projectId: String?) -> AgentHomeChoice {
-        guard triggersEditable else { return AgentHomeChoice() }
+        guard hasHomes else { return AgentHomeChoice() }
         if case .project(let filtered) = homeFilter, projectId == nil { return homes.choice(project: filtered) }
         return homes.choice(project: projectId)
     }

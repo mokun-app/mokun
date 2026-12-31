@@ -146,7 +146,7 @@ function commands(overrides: Partial<AgentsCommands> = {}): AgentsCommands {
     loading: false,
     error: null,
     status: EMPTY_AGENTS_STATUS,
-    triggersHidden: false,
+    codeInFront: false,
     homes: null,
     onRetry: vi.fn(),
     onSave: vi.fn().mockResolvedValue(null),
@@ -379,16 +379,15 @@ describe("AgentsPage overview", () => {
     expect(screen.queryByRole("button", { name: "Always allow" })).toBeNull();
   });
 
-  it("hides the trigger chips in the Code tab", () => {
-    renderPage({ triggersHidden: true });
-    expect(screen.queryByRole("radio", { name: "Every day at 8:00" })).toBeNull();
+  it("offers the same triggers in the Code tab", () => {
+    renderPage({ codeInFront: true });
+    expect(screen.getByRole("radio", { name: "Every day at 8:00" })).toBeDefined();
     expect(
       screen.getByText(
-        "An automation is started by you or with @ in a chat. Every run is its own chat."
+        "An automation is started by you, a schedule, a folder or a pull request. Every run is its own chat."
       )
     ).toBeDefined();
-    // The list shows the description there, not a trigger summary.
-    expect(screen.queryByText(/^Weekdays at /)).toBeNull();
+    expect(screen.getAllByText(/^Weekdays at /).length).toBeGreaterThan(0);
   });
 });
 
@@ -857,25 +856,47 @@ describe("agent editor", () => {
     expect(within(when).queryByText("Weekdays at 8:00 AM")).toBeNull();
     expect(within(when).queryByText(/A missed run is made up afterwards only while/)).toBeNull();
   });
-
-  it("hides trigger editing in the Code tab", () => {
-    renderPage({ triggersHidden: true });
-    fireEvent.click(screen.getByText("Morning overview"));
-    expect(screen.getByRole("region", { name: "When it runs" })).toBeDefined();
-    expect(screen.getByText("In a chat")).toBeDefined();
-    expect(screen.queryByText("Weekdays at 8:00 AM")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Add schedule or folder…" })).toBeNull();
-    expect(screen.getByLabelText("Instructions")).toBeDefined();
-  });
 });
 
 describe("trigger sheet", () => {
   function openSheet() {
     const view = renderPage();
     fireEvent.click(screen.getByText("Morning overview"));
-    fireEvent.click(screen.getByRole("button", { name: "Add schedule or folder…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add trigger…" }));
     return view;
   }
+
+  it("offers pull requests in the Code tab only, with several occasions at once", async () => {
+    openSheet();
+    expect(screen.queryByRole("radio", { name: /^Pull request/ })).toBeNull();
+    cleanup();
+    const { c } = renderPage({ codeInFront: true });
+    fireEvent.click(screen.getByText("Morning overview"));
+    fireEvent.click(screen.getByRole("button", { name: "Add trigger…" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Pull request/ }));
+    const sheet = screen.getByRole("dialog", { name: /^When should .* run\?$/ });
+    fireEvent.click(within(sheet).getByRole("switch", { name: "A check fails" }));
+    fireEvent.click(within(sheet).getByText("Only mine"));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Add trigger" }));
+    await clickSave();
+    await waitFor(() => expect(c.onSave).toHaveBeenCalled());
+    expect(vi.mocked(c.onSave).mock.calls[0]?.[0].triggers).toContainEqual({
+      kind: "pull_request",
+      on: ["opened", "check_failed"],
+      mine: true
+    });
+  });
+
+  it("cannot add a pull request trigger that waits for nothing", () => {
+    renderPage({ codeInFront: true });
+    fireEvent.click(screen.getByText("Morning overview"));
+    fireEvent.click(screen.getByRole("button", { name: "Add trigger…" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Pull request/ }));
+    const sheet = screen.getByRole("dialog", { name: /^When should .* run\?$/ });
+    fireEvent.click(within(sheet).getByRole("switch", { name: "A pull request is opened" }));
+    const add = within(sheet).getByRole("button", { name: "Add trigger" }) as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
+  });
 
   it("heads the details with the kind's own section and subtitle, no Trigger eyebrow", () => {
     openSheet();
@@ -1008,23 +1029,6 @@ describe("templates", () => {
   it("shows none while the catalog is empty", () => {
     renderPage({ templates: { list: [], connectors: new Map() } });
     expect(screen.queryByRole("region", { name: "Start from a template" })).toBeNull();
-  });
-
-  it("offers them in the Code tab too, without a trigger and without asking for a folder", async () => {
-    const watcher = { ...invoices, grantFolder: "~/Downloads" };
-    const { c, onPickFolder } = renderPage({
-      triggersHidden: true,
-      templates: { list: [watcher], connectors: new Map() }
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Use template Invoice sorter" }));
-    expect(((await screen.findByLabelText("Instructions")) as HTMLTextAreaElement).value).toBe(
-      "Sort each new invoice by sender."
-    );
-    expect(screen.queryByRole("dialog", { name: /^When should .* run\?$/ })).toBeNull();
-    expect(onPickFolder).not.toHaveBeenCalled();
-    await clickSave();
-    await waitFor(() => expect(c.onSave).toHaveBeenCalled());
-    expect(vi.mocked(c.onSave).mock.calls[0]?.[0]).toMatchObject({ triggers: [] });
   });
 });
 
@@ -1216,7 +1220,7 @@ describe("once and cron triggers", () => {
   function openSheet() {
     const view = renderPage();
     fireEvent.click(screen.getByText("Morning overview"));
-    fireEvent.click(screen.getByRole("button", { name: "Add schedule or folder…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add trigger…" }));
     return view;
   }
 
@@ -1239,7 +1243,7 @@ describe("once and cron triggers", () => {
     const previewTrigger = vi.fn().mockResolvedValue({ valid: true, summary: "Once", next: [] });
     renderPage({ editor: { ...commands().editor, previewTrigger } });
     fireEvent.click(screen.getByText("Morning overview"));
-    fireEvent.click(screen.getByRole("button", { name: "Add schedule or folder…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add trigger…" }));
     const sheet = screen.getByRole("dialog", { name: /^When should .* run\?$/ });
     fireEvent.click(within(sheet).getByRole("radio", { name: /^Once/ }));
     fireEvent.change(within(sheet).getByLabelText("Date"), { target: { value: "2001-01-01" } });
@@ -2258,7 +2262,7 @@ describe("home project", () => {
 
   it("has no project row in the code runtime", () => {
     renderPage(
-      { homes: null, triggersHidden: true },
+      { homes: null, codeInFront: true },
       { key: 1, kind: "new", prefill: { handle: "x", prompt: "p" } }
     );
     expect(screen.queryByRole("button", { name: "Project" })).toBeNull();

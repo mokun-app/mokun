@@ -4,7 +4,8 @@ const en = {
   page: {
     title: "Automations",
     subtitle: "An automation is started by you, a schedule or a folder. Every run is its own chat.",
-    subtitleCode: "An automation is started by you or with @ in a chat. Every run is its own chat.",
+    subtitleCode:
+      "An automation is started by you, a schedule, a folder or a pull request. Every run is its own chat.",
     new: "New automation"
   },
   describe: {
@@ -93,6 +94,20 @@ const en = {
     tileScheduleCaption: "At set times",
     tileFolder: "New file in a folder",
     tileFolderCaption: "When a file arrives",
+    tilePullRequest: "Pull request",
+    tilePullRequestCaption: "On GitHub",
+    pullRequestNote: "Each run gets its own worktree with the pull request’s state.",
+    runWhen: "Run when",
+    occasion: {
+      opened: "A pull request is opened",
+      check_failed: "A check fails",
+      commented: "Someone comments"
+    },
+    pullRequests: "Pull requests",
+    everyones: "Everyone’s",
+    onlyMine: "Only mine",
+    pullRequestLimits:
+      "It never merges. Comments count only from people who may write to the repository. If a check fails again after a fix, it stops and asks you.",
     kindOnce: "Once",
     tileOnceCaption: "One time, on a date",
     kindCron: "Custom (cron)",
@@ -143,7 +158,7 @@ const en = {
     readOnly: "This automation comes from {{source}} and cannot be changed here.",
     copy: "Copy to Mokun",
     when: "When it runs",
-    addTrigger: "Add schedule or folder…",
+    addTrigger: "Add trigger…",
     removeTrigger: "Remove trigger",
     what: "What it does",
     titleLabel: "Title",
@@ -227,12 +242,9 @@ const en = {
     toolsHint: "Limits which tools the automation can call. Remove all to lift the limit.",
     removeTool: "Remove tool {{tool}}",
     clearTools: "Remove all",
-    whenNoteCode:
-      "In a code project an automation starts with @ only. Open Automations in the Chat tab to add a schedule.",
     mentionRow: "In a chat",
     alwaysOn: "Always on",
-    editTrigger: "Edit",
-    subtitleCode: "An automation does a job for you when you call it with @ in a chat."
+    editTrigger: "Edit"
   },
   skills: {
     title: "Skills",
@@ -395,7 +407,7 @@ const en = {
     createAndSimulate: "Create and dry run"
   },
   keepAlive: {
-    onlyWhileRunning: "Schedules and folder triggers only fire while Mokun is running.",
+    onlyWhileRunning: "Triggers only fire while Mokun is running.",
     failed: "Could not check which projects have scheduled automations.",
     limit:
       "Mokun keeps only a few code projects running in the background. {{count}} more with scheduled automations run only while you have them open.",
@@ -433,6 +445,7 @@ const en = {
       mention: "Started with @",
       schedule: "Scheduled",
       folder: "New files",
+      pull_request: "Pull request",
       manual: "Run now",
       test: "Test run",
       external: "Started from outside"
@@ -516,6 +529,7 @@ const en = {
   pending: {
     due: "Due since {{time}}",
     files: "Files waiting since {{time}} ({{count}})",
+    pullRequest: "Pull request #{{number}} waiting since {{time}}",
     nextTry: "next try {{time}}"
   },
   templates: {
@@ -577,7 +591,7 @@ export const agents: SectionCatalogs<typeof en> = {
       subtitle:
         "Eine Automation wird von dir, per Zeitplan oder durch einen Ordner gestartet. Jeder Lauf ist ein eigener Chat.",
       subtitleCode:
-        "Eine Automation wird von dir oder mit @ in einem Chat gestartet. Jeder Lauf ist ein eigener Chat.",
+        "Eine Automation wird von dir, per Zeitplan, durch einen Ordner oder einen Pull Request gestartet. Jeder Lauf ist ein eigener Chat.",
       new: "Neue Automation"
     },
     describe: {
@@ -666,6 +680,20 @@ export const agents: SectionCatalogs<typeof en> = {
       tileScheduleCaption: "Zu festen Zeiten",
       tileFolder: "Neue Datei im Ordner",
       tileFolderCaption: "Wenn eine Datei ankommt",
+      tilePullRequest: "Pull Request",
+      tilePullRequestCaption: "Auf GitHub",
+      pullRequestNote: "Jeder Lauf bekommt einen eigenen Worktree mit dem Stand des Pull Requests.",
+      runWhen: "Starten, wenn",
+      occasion: {
+        opened: "Ein Pull Request geöffnet wird",
+        check_failed: "Ein Check fehlschlägt",
+        commented: "Jemand kommentiert"
+      },
+      pullRequests: "Pull Requests",
+      everyones: "Alle",
+      onlyMine: "Nur meine",
+      pullRequestLimits:
+        "Sie merged nie. Kommentare zählen nur von Leuten mit Schreibrecht im Repository. Schlägt ein Check nach der Reparatur wieder fehl, hält sie an und fragt dich.",
       kindOnce: "Einmalig",
       tileOnceCaption: "Einmal, an einem Datum",
       kindCron: "Benutzerdefiniert (Cron)",
@@ -717,7 +745,7 @@ export const agents: SectionCatalogs<typeof en> = {
       readOnly: "Diese Automation stammt aus {{source}} und lässt sich hier nicht ändern.",
       copy: "In Mokun übernehmen",
       when: "Wann sie läuft",
-      addTrigger: "Zeitplan oder Ordner hinzufügen…",
+      addTrigger: "Auslöser hinzufügen…",
       removeTrigger: "Auslöser entfernen",
       what: "Was sie tut",
       titleLabel: "Titel",
@@ -805,13 +833,9 @@ export const agents: SectionCatalogs<typeof en> = {
         "Begrenzt, welche Tools die Automation aufrufen kann. Entferne alle, um die Begrenzung aufzuheben.",
       removeTool: "Tool {{tool}} entfernen",
       clearTools: "Alle entfernen",
-      whenNoteCode:
-        "In einem Code-Projekt startet eine Automation nur mit @. Öffne Automationen im Chat-Tab, um einen Zeitplan hinzuzufügen.",
       mentionRow: "Im Chat",
       alwaysOn: "Immer aktiv",
-      editTrigger: "Bearbeiten",
-      subtitleCode:
-        "Eine Automation erledigt eine Aufgabe für dich, wenn du sie mit @ in einem Chat rufst."
+      editTrigger: "Bearbeiten"
     },
     skills: {
       title: "Skills",
@@ -978,7 +1002,7 @@ export const agents: SectionCatalogs<typeof en> = {
       createAndSimulate: "Anlegen und simulieren"
     },
     keepAlive: {
-      onlyWhileRunning: "Zeitpläne und Ordner-Auslöser greifen nur, solange Mokun läuft.",
+      onlyWhileRunning: "Auslöser greifen nur, solange Mokun läuft.",
       failed: "Es konnte nicht geprüft werden, welche Projekte geplante Automationen haben.",
       limit:
         "Mokun hält nur wenige Code-Projekte im Hintergrund am Laufen. {{count}} weitere mit geplanten Automationen laufen nur, solange du sie geöffnet hast.",
@@ -1017,6 +1041,7 @@ export const agents: SectionCatalogs<typeof en> = {
         mention: "Mit @ gestartet",
         schedule: "Geplant",
         folder: "Neue Dateien",
+        pull_request: "Pull Request",
         manual: "Jetzt ausgeführt",
         test: "Testlauf",
         external: "Von außen gestartet"
@@ -1101,6 +1126,7 @@ export const agents: SectionCatalogs<typeof en> = {
     pending: {
       due: "Fällig seit {{time}}",
       files: "Dateien warten seit {{time}} ({{count}})",
+      pullRequest: "Pull Request #{{number}} wartet seit {{time}}",
       nextTry: "nächster Versuch {{time}}"
     },
     templates: {
@@ -1159,7 +1185,7 @@ export const agents: SectionCatalogs<typeof en> = {
       subtitle:
         "Una automatización la inicias tú, un horario o una carpeta. Cada ejecución tiene su propio chat.",
       subtitleCode:
-        "Una automatización la inicias tú o con @ en un chat. Cada ejecución tiene su propio chat.",
+        "Una automatización la inicias tú, un horario, una carpeta o un pull request. Cada ejecución tiene su propio chat.",
       new: "Nueva automatización"
     },
     describe: {
@@ -1249,6 +1275,20 @@ export const agents: SectionCatalogs<typeof en> = {
       tileScheduleCaption: "A horas fijas",
       tileFolder: "Archivo nuevo en una carpeta",
       tileFolderCaption: "Cuando llega un archivo",
+      tilePullRequest: "Pull request",
+      tilePullRequestCaption: "En GitHub",
+      pullRequestNote: "Cada ejecución tiene su propio worktree con el estado del pull request.",
+      runWhen: "Ejecutar cuando",
+      occasion: {
+        opened: "Se abre un pull request",
+        check_failed: "Falla una comprobación",
+        commented: "Alguien comenta"
+      },
+      pullRequests: "Pull requests",
+      everyones: "De todos",
+      onlyMine: "Solo los míos",
+      pullRequestLimits:
+        "Nunca fusiona. Solo cuentan los comentarios de quienes pueden escribir en el repositorio. Si una comprobación vuelve a fallar tras una corrección, se detiene y te pregunta.",
       kindOnce: "Una vez",
       tileOnceCaption: "Una sola vez, en una fecha",
       kindCron: "Personalizado (cron)",
@@ -1301,7 +1341,7 @@ export const agents: SectionCatalogs<typeof en> = {
       readOnly: "Esta automatización viene de {{source}} y no se puede cambiar aquí.",
       copy: "Copiar a Mokun",
       when: "Cuándo se ejecuta",
-      addTrigger: "Añadir horario o carpeta…",
+      addTrigger: "Añadir disparador…",
       removeTrigger: "Quitar activador",
       what: "Qué hace",
       titleLabel: "Título",
@@ -1391,12 +1431,9 @@ export const agents: SectionCatalogs<typeof en> = {
         "Limita qué herramientas puede llamar la automatización. Quítalas todas para levantar el límite.",
       removeTool: "Quitar la herramienta {{tool}}",
       clearTools: "Quitar todas",
-      whenNoteCode:
-        "En un proyecto de código, una automatización solo se inicia con @. Abre Automatizaciones en la pestaña Chat para añadir un horario.",
       mentionRow: "En un chat",
       alwaysOn: "Siempre activo",
-      editTrigger: "Editar",
-      subtitleCode: "Una automatización hace una tarea por ti cuando la llamas con @ en un chat."
+      editTrigger: "Editar"
     },
     skills: {
       title: "Skills",
@@ -1561,8 +1598,7 @@ export const agents: SectionCatalogs<typeof en> = {
       createAndSimulate: "Crear y simular"
     },
     keepAlive: {
-      onlyWhileRunning:
-        "Los horarios y los disparadores de carpeta solo se activan mientras Mokun está en ejecución.",
+      onlyWhileRunning: "Los disparadores solo se activan mientras Mokun está en ejecución.",
       failed: "No se pudo comprobar qué proyectos tienen automatizaciones programadas.",
       limit:
         "Mokun mantiene en segundo plano solo unos pocos proyectos de código. {{count}} más con automatizaciones programadas solo se ejecutan mientras los tengas abiertos.",
@@ -1601,6 +1637,7 @@ export const agents: SectionCatalogs<typeof en> = {
         mention: "Iniciada con @",
         schedule: "Programada",
         folder: "Archivos nuevos",
+        pull_request: "Pull request",
         manual: "Ejecutar ahora",
         test: "Ejecución de prueba",
         external: "Iniciada desde fuera"
@@ -1685,6 +1722,7 @@ export const agents: SectionCatalogs<typeof en> = {
     pending: {
       due: "Pendiente desde {{time}}",
       files: "Archivos esperando desde {{time}} ({{count}})",
+      pullRequest: "El pull request #{{number}} espera desde {{time}}",
       nextTry: "próximo intento {{time}}"
     },
     templates: {
@@ -1743,7 +1781,7 @@ export const agents: SectionCatalogs<typeof en> = {
       subtitle:
         "Une automatisation est lancée par vous, par un horaire ou par un dossier. Chaque exécution a son propre chat.",
       subtitleCode:
-        "Une automatisation est lancée par vous ou avec @ dans un chat. Chaque exécution a son propre chat.",
+        "Une automatisation est lancée par vous, par un horaire, par un dossier ou par une pull request. Chaque exécution a son propre chat.",
       new: "Nouvelle automatisation"
     },
     describe: {
@@ -1834,6 +1872,20 @@ export const agents: SectionCatalogs<typeof en> = {
       tileScheduleCaption: "À heures fixes",
       tileFolder: "Nouveau fichier dans un dossier",
       tileFolderCaption: "Quand un fichier arrive",
+      tilePullRequest: "Pull request",
+      tilePullRequestCaption: "Sur GitHub",
+      pullRequestNote: "Chaque exécution a son propre worktree avec l’état de la pull request.",
+      runWhen: "Lancer quand",
+      occasion: {
+        opened: "Une pull request est ouverte",
+        check_failed: "Une vérification échoue",
+        commented: "Quelqu’un commente"
+      },
+      pullRequests: "Pull requests",
+      everyones: "Toutes",
+      onlyMine: "Les miennes",
+      pullRequestLimits:
+        "Elle ne fusionne jamais. Seuls comptent les commentaires des personnes autorisées à écrire dans le dépôt. Si une vérification échoue de nouveau après une correction, elle s’arrête et vous demande.",
       kindOnce: "Une fois",
       tileOnceCaption: "Une seule fois, à une date",
       kindCron: "Personnalisé (cron)",
@@ -1887,7 +1939,7 @@ export const agents: SectionCatalogs<typeof en> = {
       readOnly: "Cette automatisation provient de {{source}} et ne peut pas être modifiée ici.",
       copy: "Copier dans Mokun",
       when: "Quand elle s’exécute",
-      addTrigger: "Ajouter un horaire ou un dossier…",
+      addTrigger: "Ajouter un déclencheur…",
       removeTrigger: "Retirer le déclencheur",
       what: "Ce qu’elle fait",
       titleLabel: "Titre",
@@ -1977,13 +2029,9 @@ export const agents: SectionCatalogs<typeof en> = {
         "Limite les outils que l’automatisation peut appeler. Retirez-les tous pour lever la limite.",
       removeTool: "Retirer l’outil {{tool}}",
       clearTools: "Tout retirer",
-      whenNoteCode:
-        "Dans un projet de code, une automatisation démarre uniquement avec @. Ouvrez Automatisations dans l’onglet Chat pour ajouter un horaire.",
       mentionRow: "Dans un chat",
       alwaysOn: "Toujours actif",
-      editTrigger: "Modifier",
-      subtitleCode:
-        "Une automatisation accomplit une tâche pour vous quand vous l’appelez avec @ dans un chat."
+      editTrigger: "Modifier"
     },
     skills: {
       title: "Skills",
@@ -2152,7 +2200,7 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     keepAlive: {
       onlyWhileRunning:
-        "Les horaires et les déclencheurs de dossier ne s’activent que tant que Mokun est en cours d’exécution.",
+        "Les déclencheurs ne s’activent que tant que Mokun est en cours d’exécution.",
       failed: "Impossible de vérifier quels projets ont des automatisations planifiées.",
       limit:
         "Mokun ne garde que quelques projets de code actifs en arrière-plan. {{count}} autres avec des automatisations planifiées ne s’exécutent que tant que vous les gardez ouverts.",
@@ -2191,6 +2239,7 @@ export const agents: SectionCatalogs<typeof en> = {
         mention: "Lancée avec @",
         schedule: "Planifiée",
         folder: "Nouveaux fichiers",
+        pull_request: "Pull request",
         manual: "Exécutée maintenant",
         test: "Exécution de test",
         external: "Lancée de l’extérieur"
@@ -2276,6 +2325,7 @@ export const agents: SectionCatalogs<typeof en> = {
     pending: {
       due: "En attente depuis {{time}}",
       files: "Fichiers en attente depuis {{time}} ({{count}})",
+      pullRequest: "Pull request #{{number}} en attente depuis {{time}}",
       nextTry: "prochain essai {{time}}"
     },
     templates: {
@@ -2334,7 +2384,7 @@ export const agents: SectionCatalogs<typeof en> = {
       subtitle:
         "オートメーションは手動、スケジュール、またはフォルダから開始されます。実行ごとに専用のチャットが作成されます。",
       subtitleCode:
-        "オートメーションは 1 つの仕事を代わりに行います。自分で起動するか、チャットで @ を付けて呼び出します。",
+        "オートメーションは手動、スケジュール、フォルダ、またはプルリクエストから開始されます。実行ごとに専用のチャットが作成されます。",
       new: "新規オートメーション"
     },
     describe: {
@@ -2423,6 +2473,20 @@ export const agents: SectionCatalogs<typeof en> = {
       tileScheduleCaption: "決まった時刻に",
       tileFolder: "フォルダの新規ファイル",
       tileFolderCaption: "ファイルが届いたとき",
+      tilePullRequest: "プルリクエスト",
+      tilePullRequestCaption: "GitHub 上",
+      pullRequestNote: "実行ごとに、プルリクエストの状態を持つ専用の worktree が作成されます。",
+      runWhen: "実行するタイミング",
+      occasion: {
+        opened: "プルリクエストが開かれたとき",
+        check_failed: "チェックが失敗したとき",
+        commented: "コメントが付いたとき"
+      },
+      pullRequests: "プルリクエスト",
+      everyones: "全員",
+      onlyMine: "自分のもののみ",
+      pullRequestLimits:
+        "マージは行いません。コメントは、リポジトリへの書き込み権限を持つ人のものだけが対象です。修正後にチェックが再び失敗した場合は、停止して確認します。",
       kindOnce: "1 回のみ",
       tileOnceCaption: "指定した日時に 1 回",
       kindCron: "カスタム（cron）",
@@ -2475,7 +2539,7 @@ export const agents: SectionCatalogs<typeof en> = {
         "このオートメーションは {{source}} から読み込まれたもので、ここでは変更できません。",
       copy: "Mokun にコピー",
       when: "実行されるタイミング",
-      addTrigger: "スケジュールまたはフォルダを追加…",
+      addTrigger: "トリガーを追加…",
       removeTrigger: "トリガを削除",
       what: "実行内容",
       titleLabel: "タイトル",
@@ -2560,13 +2624,9 @@ export const agents: SectionCatalogs<typeof en> = {
       toolsHint: "オートメーションが呼び出せるツールを制限します。すべて削除すると制限が外れます。",
       removeTool: "ツール {{tool}} を削除",
       clearTools: "すべて削除",
-      whenNoteCode:
-        "コードプロジェクトでは、オートメーションは @ でのみ起動します。スケジュールを追加するには、チャットタブでオートメーションを開いてください。",
       mentionRow: "チャットで",
       alwaysOn: "常にオン",
-      editTrigger: "編集",
-      subtitleCode:
-        "オートメーションは手動、またはチャットで @ を付けて開始します。実行ごとに専用のチャットが作成されます。"
+      editTrigger: "編集"
     },
     skills: {
       title: "スキル",
@@ -2729,8 +2789,7 @@ export const agents: SectionCatalogs<typeof en> = {
       createAndSimulate: "作成してシミュレーション"
     },
     keepAlive: {
-      onlyWhileRunning:
-        "スケジュールとフォルダのトリガーは、Mokun が起動している間だけ動作します。",
+      onlyWhileRunning: "トリガーは、Mokun が起動している間だけ動作します。",
       failed: "スケジュール済みのオートメーションがあるプロジェクトを確認できませんでした。",
       limit:
         "Mokun がバックグラウンドで動かし続けるコードプロジェクトは数件までです。スケジュール済みオートメーションがある残り {{count}} 件は、開いている間だけ実行されます。",
@@ -2769,6 +2828,7 @@ export const agents: SectionCatalogs<typeof en> = {
         mention: "@ で開始",
         schedule: "スケジュール済み",
         folder: "新規ファイル",
+        pull_request: "プルリクエスト",
         manual: "今すぐ実行",
         test: "テスト実行",
         external: "外部から開始"
@@ -2851,6 +2911,7 @@ export const agents: SectionCatalogs<typeof en> = {
     pending: {
       due: "{{time}} から実行待ち",
       files: "{{time}} から待機中のファイル（{{count}} 件）",
+      pullRequest: "プルリクエスト #{{number}} は {{time}} から待機中",
       nextTry: "次回の試行 {{time}}"
     },
     templates: {
@@ -2907,7 +2968,8 @@ export const agents: SectionCatalogs<typeof en> = {
     page: {
       title: "自动化",
       subtitle: "自动化可由你手动启动，或按计划、按文件夹触发。每次运行都会有独立的聊天。",
-      subtitleCode: "自动化由你启动，或在聊天中用 @ 调用。每次运行都会有独立的聊天。",
+      subtitleCode:
+        "自动化可由你手动启动，或按计划、按文件夹、按拉取请求触发。每次运行都会有独立的聊天。",
       new: "新建自动化"
     },
     describe: {
@@ -2994,6 +3056,16 @@ export const agents: SectionCatalogs<typeof en> = {
       tileScheduleCaption: "在固定时间",
       tileFolder: "文件夹中的新文件",
       tileFolderCaption: "文件到达时",
+      tilePullRequest: "拉取请求",
+      tilePullRequestCaption: "在 GitHub 上",
+      pullRequestNote: "每次运行都有独立的 worktree，内容为该拉取请求的状态。",
+      runWhen: "运行时机",
+      occasion: { opened: "有新的拉取请求", check_failed: "检查失败", commented: "有人评论" },
+      pullRequests: "拉取请求",
+      everyones: "所有人的",
+      onlyMine: "仅限我的",
+      pullRequestLimits:
+        "它从不合并。只有对仓库有写入权限的人的评论才算数。如果修复后检查再次失败，它会停下来询问你。",
       kindOnce: "一次",
       tileOnceCaption: "在指定日期运行一次",
       kindCron: "自定义（cron）",
@@ -3044,7 +3116,7 @@ export const agents: SectionCatalogs<typeof en> = {
       readOnly: "这个自动化来自 {{source}}，无法在此修改。",
       copy: "复制到 Mokun",
       when: "何时运行",
-      addTrigger: "添加计划或文件夹…",
+      addTrigger: "添加触发条件…",
       removeTrigger: "移除触发条件",
       what: "做什么",
       titleLabel: "标题",
@@ -3123,11 +3195,9 @@ export const agents: SectionCatalogs<typeof en> = {
       toolsHint: "限制自动化可以调用哪些工具。全部移除即可解除限制。",
       removeTool: "移除工具 {{tool}}",
       clearTools: "全部移除",
-      whenNoteCode: "在代码项目中，自动化只能用 @ 启动。要添加计划，请在聊天标签页中打开自动化。",
       mentionRow: "在聊天中",
       alwaysOn: "始终开启",
-      editTrigger: "编辑",
-      subtitleCode: "在聊天中用 @ 调用自动化，它就会替你完成一项任务。"
+      editTrigger: "编辑"
     },
     skills: {
       title: "技能",
@@ -3289,7 +3359,7 @@ export const agents: SectionCatalogs<typeof en> = {
       createAndSimulate: "创建并模拟运行"
     },
     keepAlive: {
-      onlyWhileRunning: "计划和文件夹触发条件只在 Mokun 运行期间生效。",
+      onlyWhileRunning: "触发条件只在 Mokun 运行期间生效。",
       failed: "无法检查哪些项目有定时自动化。",
       limit:
         "Mokun 只会让少数几个代码项目在后台保持运行。另有 {{count}} 个带定时自动化的项目只在你打开时运行。",
@@ -3327,6 +3397,7 @@ export const agents: SectionCatalogs<typeof en> = {
         mention: "通过 @ 启动",
         schedule: "已安排",
         folder: "新文件",
+        pull_request: "拉取请求",
         manual: "立即运行",
         test: "测试运行",
         external: "外部启动"
@@ -3408,6 +3479,7 @@ export const agents: SectionCatalogs<typeof en> = {
     pending: {
       due: "自 {{time}} 起待运行",
       files: "自 {{time}} 起等待中的文件（{{count}} 个）",
+      pullRequest: "拉取请求 #{{number}} 自 {{time}} 起等待中",
       nextTry: "下次尝试 {{time}}"
     },
     templates: {

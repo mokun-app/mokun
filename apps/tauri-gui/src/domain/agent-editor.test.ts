@@ -64,7 +64,7 @@ describe("agent draft", () => {
       title: " Morning ",
       notifyMode: "when_result" as const
     };
-    expect(draftToDefinition(draft, { triggersHidden: false })).toEqual({
+    expect(draftToDefinition(draft)).toEqual({
       name: "morning",
       description: "Summarize tickets",
       prompt: "Summarize my tickets.",
@@ -88,7 +88,7 @@ describe("agent draft", () => {
   it("carries the chosen skills both ways", () => {
     const draft = draftFromAgent({ ...agent, skills: ["pdf", "docx"] }, "project");
     expect(draft.skills).toEqual(["pdf", "docx"]);
-    expect(draftToDefinition(draft, { triggersHidden: false })).toMatchObject({
+    expect(draftToDefinition(draft)).toMatchObject({
       skills: ["pdf", "docx"]
     });
   });
@@ -96,12 +96,10 @@ describe("agent draft", () => {
   it("carries the Ablauf both ways, removes it when cleared and never sends it for a script", () => {
     const draft = draftFromAgent({ ...agent, workflow: "Sign in" }, "project");
     expect(draft.workflow).toBe("Sign in");
-    expect(draftToDefinition(draft, { triggersHidden: false }).workflow).toBe("Sign in");
-    expect(
-      draftToDefinition({ ...draft, workflow: null }, { triggersHidden: false }).workflow
-    ).toBe(null);
+    expect(draftToDefinition(draft).workflow).toBe("Sign in");
+    expect(draftToDefinition({ ...draft, workflow: null }).workflow).toBe(null);
     const script = { ...draft, mode: "script" as const, script: "ls" };
-    expect(draftToDefinition(script, { triggersHidden: false }).workflow).toBeNull();
+    expect(draftToDefinition(script).workflow).toBeNull();
     expect(blankAgentDraft("project").workflow).toBeNull();
     expect(draftFromAgent(agent, "project").workflow).toBeNull();
   });
@@ -109,9 +107,9 @@ describe("agent draft", () => {
   it("carries the thinking level both ways and removes it with the app default", () => {
     const draft = draftFromAgent({ ...agent, thinking: "high" }, "project");
     expect(draft.thinking).toBe("high");
-    expect(draftToDefinition(draft, { triggersHidden: false })).toMatchObject({ thinking: "high" });
+    expect(draftToDefinition(draft)).toMatchObject({ thinking: "high" });
     const cleared = { ...draft, thinking: null };
-    expect(draftToDefinition(cleared, { triggersHidden: false }).thinking).toBeNull();
+    expect(draftToDefinition(cleared).thinking).toBeNull();
     expect(blankAgentDraft("project").thinking).toBeNull();
   });
 
@@ -124,7 +122,7 @@ describe("agent draft", () => {
       mode: "script" as const,
       script: " df -h "
     };
-    expect(draftToDefinition(draft, { triggersHidden: false })).toMatchObject({
+    expect(draftToDefinition(draft)).toMatchObject({
       tools: ["Read"],
       session: "same",
       deliver: ["file"],
@@ -135,10 +133,7 @@ describe("agent draft", () => {
 
   it("writes a cron trigger without an empty `at`", () => {
     const cron = { kind: "schedule", every: "cron", at: "", cron: "0 9 * * 1" } as const;
-    const wire = draftToDefinition(
-      { ...draftFromAgent(agent, "project"), triggers: [cron] },
-      { triggersHidden: false }
-    );
+    const wire = draftToDefinition({ ...draftFromAgent(agent, "project"), triggers: [cron] });
     expect(wire.triggers).toEqual([{ kind: "schedule", every: "cron", cron: "0 9 * * 1" }]);
   });
 
@@ -200,12 +195,6 @@ describe("agent draft", () => {
       deliverFile: true
     });
     expect(draft.triggers).toHaveLength(1);
-  });
-
-  it("leaves the file's triggers alone when the tab hides them", () => {
-    const wire = draftToDefinition(draftFromAgent(agent, "project"), { triggersHidden: true });
-    expect("triggers" in wire).toBe(false);
-    expect("notify" in wire).toBe(false);
   });
 
   it("turns a read-only agent into a new draft (Copy to Mokun)", () => {
@@ -292,7 +281,7 @@ describe("opaque triggers round trip", () => {
       ...draftFromAgent(agent, "project"),
       triggers: [opaque, cron, ...agent.triggers]
     };
-    const wire = draftToDefinition(draft, { triggersHidden: false }).triggers;
+    const wire = draftToDefinition(draft).triggers;
     expect(wire?.[0]).toBe(raw);
     expect(wire?.[1]).toEqual({ kind: "schedule", every: "cron", cron: "0 8 * * *" });
     expect(wire?.[2]).toEqual(agent.triggers[0]);

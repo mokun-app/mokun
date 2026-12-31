@@ -52,7 +52,6 @@ function Line({
 export function AgentDraftCard({
   mode,
   view,
-  showTriggers,
   creatable,
   creating,
   error,
@@ -63,8 +62,6 @@ export function AgentDraftCard({
 }: {
   mode: ThemeMode;
   view: DraftConfirmView;
-  /** The Code tab edits no triggers. */
-  showTriggers: boolean;
   /** False: the editor must settle a part (no handle yet) before it can be created. */
   creatable: boolean;
   creating: boolean;
@@ -104,13 +101,9 @@ export function AgentDraftCard({
           </code>
         ) : null}
       </header>
-      {showTriggers ? (
-        <Line mode={mode} glyph="clock" label={uiText("agents.draft.when")}>
-          {view.triggers.length > 0
-            ? view.triggers.join(" · ")
-            : uiText("agents.trigger.manualOnly")}
-        </Line>
-      ) : null}
+      <Line mode={mode} glyph="clock" label={uiText("agents.draft.when")}>
+        {view.triggers.length > 0 ? view.triggers.join(" · ") : uiText("agents.trigger.manualOnly")}
+      </Line>
       <Line mode={mode} glyph="chat-circle" label={uiText("agents.draft.what")}>
         <span style={{ whiteSpace: "pre-wrap", fontFamily: fontStacks.prose }}>{view.excerpt}</span>
       </Line>

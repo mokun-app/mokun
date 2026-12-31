@@ -1330,6 +1330,40 @@
         }
       }
     },
+    "A check fails" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Check fehlschlägt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falla una comprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une vérification échoue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックが失敗したとき"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查失败"
+          }
+        }
+      }
+    },
     "A merge, rebase or revert is not finished yet. Finish it first." : {
       "localizations" : {
         "de" : {
@@ -1394,6 +1428,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将用一个新提交撤销“%@”。原提交仍保留在历史记录中。"
+          }
+        }
+      }
+    },
+    "A pull request is opened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Pull Request geöffnet wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre un pull request"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pull request est ouverte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プルリクエストが開かれたとき"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有新的拉取请求"
           }
         }
       }
@@ -1701,6 +1769,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加到聊天"
+          }
+        }
+      }
+    },
+    "Add trigger…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslöser hinzufügen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir disparador…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un déclencheur…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トリガーを追加…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加触发条件…"
           }
         }
       }
@@ -2041,6 +2143,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "始终允许"
+          }
+        }
+      }
+    },
+    "An automation is started by you, a schedule, a folder or a pull request. Every run is its own chat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Automation wird von dir, per Zeitplan, durch einen Ordner oder einen Pull Request gestartet. Jeder Lauf ist ein eigener Chat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una automatización la inicias tú, un horario, una carpeta o un pull request. Cada ejecución tiene su propio chat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une automatisation est lancée par vous, par un horaire, par un dossier ou par une pull request. Chaque exécution a son propre chat."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オートメーションは手動、スケジュール、フォルダ、またはプルリクエストから開始されます。実行ごとに専用のチャットが作成されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动化可由你手动启动，或按计划、按文件夹、按拉取请求触发。每次运行都会有独立的聊天。"
           }
         }
       }
@@ -5701,6 +5837,40 @@
         }
       }
     },
+    "Each run gets its own worktree with the pull request’s state." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Lauf bekommt einen eigenen Worktree mit dem Stand des Pull Requests."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada ejecución tiene su propio worktree con el estado del pull request."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque exécution a son propre worktree avec l’état de la pull request."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実行ごとに、プルリクエストの状態を持つ専用の worktree が作成されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次运行都有独立的 worktree，内容为该拉取请求的状态。"
+          }
+        }
+      }
+    },
     "edit in PowerPoint" : {
       "localizations" : {
         "de" : {
@@ -5902,6 +6072,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已移除允许项"
+          }
+        }
+      }
+    },
+    "Everyone’s" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De todos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有人的"
           }
         }
       }
@@ -7368,6 +7572,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "互联网访问已开启"
+          }
+        }
+      }
+    },
+    "It never merges. Comments count only from people who may write to the repository. If a check fails again after a fix, it stops and asks you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie merged nie. Kommentare zählen nur von Leuten mit Schreibrecht im Repository. Schlägt ein Check nach der Reparatur wieder fehl, hält sie an und fragt dich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca fusiona. Solo cuentan los comentarios de quienes pueden escribir en el repositorio. Si una comprobación vuelve a fallar tras una corrección, se detiene y te pregunta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne fusionne jamais. Seuls comptent les commentaires des personnes autorisées à écrire dans le dépôt. Si une vérification échoue de nouveau après une correction, elle s’arrête et vous demande."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マージは行いません。コメントは、リポジトリへの書き込み権限を持つ人のものだけが対象です。修正後にチェックが再び失敗した場合は、停止して確認します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它从不合并。只有对仓库有写入权限的人的评论才算数。如果修复后检查再次失败，它会停下来询问你。"
           }
         }
       }
@@ -10595,6 +10833,40 @@
         }
       }
     },
+    "On GitHub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf GitHub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En GitHub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur GitHub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 上"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上"
+          }
+        }
+      }
+    },
     "Only in general chats" : {
       "localizations" : {
         "de" : {
@@ -10625,6 +10897,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅在普通聊天中"
+          }
+        }
+      }
+    },
+    "Only mine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur meine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo los míos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les miennes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のもののみ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限我的"
           }
         }
       }
@@ -11341,6 +11647,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有单独设置的项目"
+          }
+        }
+      }
+    },
+    "Pull request" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull Request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull request"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull request"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プルリクエスト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拉取请求"
+          }
+        }
+      }
+    },
+    "Pull requests" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull Requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull requests"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull requests"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プルリクエスト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拉取请求"
           }
         }
       }
@@ -12158,6 +12532,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "规则和钩子"
+          }
+        }
+      }
+    },
+    "Run when" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starten, wenn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecutar cuando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer quand"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実行するタイミング"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行时机"
           }
         }
       }
@@ -13453,6 +13861,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在把生硬的语气磨圆润些…"
+          }
+        }
+      }
+    },
+    "Someone comments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jemand kommentiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien comenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un commente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コメントが付いたとき"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有人评论"
           }
         }
       }
@@ -14844,6 +15286,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在顺藤摸瓜找隐含假设…"
+          }
+        }
+      }
+    },
+    "Triggers only fire while Mokun is running." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslöser greifen nur, solange Mokun läuft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los disparadores solo se activan mientras Mokun está en ejecución."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les déclencheurs ne s’activent que tant que Mokun est en cours d’exécution."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トリガーは、Mokun が起動している間だけ動作します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触发条件只在 Mokun 运行期间生效。"
           }
         }
       }
@@ -35147,40 +35623,6 @@
         }
       }
     },
-    "Add schedule or folder…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeitplan oder Ordner hinzufügen…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir horario o carpeta…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un horaire ou un dossier…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スケジュールまたはフォルダを追加…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加计划或文件夹…"
-          }
-        }
-      }
-    },
     "Add skill" : {
       "localizations" : {
         "de" : {
@@ -38619,40 +39061,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一个自动化可以有多个触发条件。用 @ 呼叫始终可用。"
-          }
-        }
-      }
-    },
-    "An automation is started by you or with @ in a chat. Every run is its own chat." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Automation wird von dir oder mit @ in einem Chat gestartet. Jeder Lauf ist ein eigener Chat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una automatización la inicias tú o con @ en un chat. Cada ejecución es su propio chat."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une automatisation est démarrée par vous ou avec @ dans un chat. Chaque exécution est son propre chat."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オートメーションは、自分が開始するか、チャットで @ を付けて開始します。実行ごとに専用のチャットになります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动化由你启动，或在聊天中用 @ 启动。每次运行都是独立的聊天。"
           }
         }
       }
@@ -87459,40 +87867,6 @@
         }
       }
     },
-    "In a code project an automation starts with @ only. Open Automations in the Chat tab to add a schedule." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In einem Code-Projekt startet eine Automation nur mit @. Öffne Automationen im Chat-Tab, um einen Zeitplan hinzuzufügen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En un proyecto de código, una automatización solo se inicia con @. Abre Automatizaciones en la pestaña Chat para añadir un horario."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans un projet de code, une automatisation ne démarre qu’avec @. Ouvrez Automatisations dans l’onglet Chat pour ajouter un horaire."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コードのプロジェクトでは、オートメーションは @ でのみ開始できます。スケジュールを追加するには、チャットタブでオートメーションを開いてください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在代码项目中，自动化只能用 @ 启动。若要添加计划，请在“聊天”标签页中打开“自动化”。"
-          }
-        }
-      }
-    },
     "In Canvas" : {
       "localizations" : {
         "de" : {
@@ -132544,40 +132918,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "计划运行"
-          }
-        }
-      }
-    },
-    "Schedules and folders only run while Mokun is running." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeitpläne und Ordner laufen nur, solange Mokun läuft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los horarios y las carpetas solo se ejecutan mientras Mokun está abierto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les horaires et les dossiers ne fonctionnent que lorsque Mokun est lancé."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スケジュールとフォルダは Mokun が起動している間だけ実行されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计划和文件夹仅在 Mokun 运行时才会触发。"
           }
         }
       }

@@ -77,9 +77,10 @@ export function nextRunText(iso: string, now: Date = new Date()): string | null 
   return uiText("agents.nextRun.on", { day, time });
 }
 
-/** The glyph of one trigger: a clock, a folder, a warning for a kind this client cannot edit. */
+/** The glyph of one trigger: a clock, a folder, a pull request, a warning for a kind this client cannot edit. */
 export function triggerKindGlyph(trigger: AgentTrigger): string {
   if (trigger.kind === "schedule") return "clock";
+  if (trigger.kind === "pull_request") return "git-pull-request";
   return trigger.kind === "folder" ? "folder" : "warning";
 }
 

@@ -73,7 +73,7 @@ struct AgentsPageContent: View {
         .onChange(of: appState.agentsIntent) { _, intent in consume(intent) }
         .onChange(of: chatProjects.chatTabProjects) { _, _ in refreshHomes() }
         .onChange(of: runtimeScope) { _, scope in
-            viewModel.follow(scope: scope, triggersEditable: appState.surfaceMode.capabilities.showsChatProjects)
+            viewModel.follow(scope: scope, hasHomes: appState.surfaceMode.capabilities.showsChatProjects)
         }
         .mokunAlert(.verbatim(deleteTitle), action: .agentDelete, isPresented: Binding(
             get: { viewModel.deleteCandidate != nil },
@@ -107,7 +107,7 @@ struct AgentsPageContent: View {
             hasUnsavedWork: { [weak viewModel] in viewModel?.editor?.hasUnsavedChanges == true },
             discard: { [weak viewModel] in viewModel?.closeEditor() }
         )
-        viewModel.follow(scope: runtimeScope, triggersEditable: appState.surfaceMode.capabilities.showsChatProjects)
+        viewModel.follow(scope: runtimeScope, hasHomes: appState.surfaceMode.capabilities.showsChatProjects)
         viewModel.onOpenSession = { id in
             SessionListViewModel.focusSession(id: id, apiService: apiService, appState: appState)
         }
@@ -148,7 +148,7 @@ struct AgentsPageContent: View {
             title: String(localized: "Automations"),
             subtitle: appState.surfaceMode.capabilities.showsChatProjects
                 ? String(localized: "An automation is started by you, a schedule or a folder. Every run is its own chat.")
-                : String(localized: "An automation is started by you or with @ in a chat. Every run is its own chat.")
+                : String(localized: "An automation is started by you, a schedule, a folder or a pull request. Every run is its own chat.")
         ) {
             HStack(spacing: 8) {
                 Button { viewModel.setAllPaused(!viewModel.allPaused) } label: {
@@ -246,7 +246,7 @@ struct AgentsPageContent: View {
                 ForEach(viewModel.shownAgents) { agent in
                     AgentListRow(
                         agent: agent,
-                        homeProject: viewModel.triggersEditable ? viewModel.homeTag(of: agent) : nil,
+                        homeProject: viewModel.hasHomes ? viewModel.homeTag(of: agent) : nil,
                         globalPaused: viewModel.allPaused,
                         pending: viewModel.pendingLines(for: agent),
                         didNotRun: viewModel.didNotRunLine(for: agent),

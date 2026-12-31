@@ -302,12 +302,16 @@ final class AgentsViewModelTests: XCTestCase {
         XCTAssertTrue(model.editor?.draft.isNew == true)
     }
 
-    func testCodeTabKeepsTriggersOut() {
+    func testOnlyTheCodeTabOffersPullRequestsAndBothKeepTheirTriggers() {
         let model = AgentsViewModel(api: StubAgentsAPI())
-        model.triggersEditable = false
-        model.beginNew(instruction: "x", trigger: .schedule(AgentSchedule(every: .day, at: "08:00")))
-        XCTAssertEqual(model.editor?.draft.triggers, [])
-        XCTAssertEqual(model.editor?.triggersEditable, false)
+        let trigger = AgentTrigger.schedule(AgentSchedule(every: .day, at: "08:00"))
+        model.beginNew(instruction: "x", trigger: trigger)
+        XCTAssertEqual(model.editor?.offersPullRequests, false)
+        model.closeEditor()
+        model.hasHomes = false
+        model.beginNew(instruction: "x", trigger: trigger)
+        XCTAssertEqual(model.editor?.draft.triggers, [trigger])
+        XCTAssertEqual(model.editor?.offersPullRequests, true)
     }
 
     // MARK: Editor
@@ -619,13 +623,10 @@ final class AgentsViewModelTests: XCTestCase {
         XCTAssertTrue(api.calls.contains("run:daily:false"))
     }
 
-    func testMoreOnTheDescribeCardOpensTheTriggerSheetOnlyWhereTriggersExist() {
+    func testMoreOnTheDescribeCardOpensTheTriggerSheet() {
         let model = AgentsViewModel(api: StubAgentsAPI())
         model.beginFromDescribeField(opensTriggerSheet: true)
         XCTAssertEqual(model.editor?.opensTriggerSheet, true)
-        model.triggersEditable = false
-        model.beginFromDescribeField(opensTriggerSheet: true)
-        XCTAssertEqual(model.editor?.opensTriggerSheet, false)
     }
 
     func testImportedAgentIsReadOnlyAndCopiesIntoTheProject() async {

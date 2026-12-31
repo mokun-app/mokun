@@ -35,13 +35,12 @@ struct AgentDraftConfirm: Equatable {
         _ result: AgentDraftResult,
         triggerSummaries: [String],
         grantsSummary: String?,
-        freeHandle: String? = nil,
-        triggersEditable: Bool = true
+        freeHandle: String? = nil
     ) -> AgentDraftConfirm {
         let title = result.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let handle = freeHandle ?? result.name
         let prompt = result.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        let triggers = triggersEditable ? result.triggers : []
+        let triggers = result.triggers
 
         var draft = AgentDraft()
         draft.title = title

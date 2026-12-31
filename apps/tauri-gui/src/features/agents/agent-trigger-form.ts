@@ -8,9 +8,11 @@
 import type { AgentSheetKind } from "../../domain/agent-editor.js";
 import {
   AGENT_WEEKDAYS,
+  PULL_REQUEST_OCCASIONS,
   type AgentScheduleEvery,
   type AgentTrigger,
-  type AgentWeekday
+  type AgentWeekday,
+  type PullRequestOccasion
 } from "../../domain/agents.js";
 import { defaultScheduleTrigger } from "../../domain/agent-triggers.js";
 
@@ -30,6 +32,9 @@ export interface SheetForm {
   path: string;
   pattern: string;
   recursive: boolean;
+  /** Only for `pull_request`: what starts a run. */
+  occasions: PullRequestOccasion[];
+  mine: boolean;
 }
 
 /** @provenance contract The runtime accepts an hour interval of 1 to 23 (`schedule.ts`). */
@@ -58,7 +63,9 @@ export function initialForm(
     days: ["mon"],
     path: "",
     pattern: "",
-    recursive: false
+    recursive: false,
+    occasions: ["opened"],
+    mine: false
   };
   if (trigger?.kind === "schedule" && trigger.every === "once") {
     const match = DATE_AT.exec(trigger.at);
@@ -92,6 +99,9 @@ export function initialForm(
       recursive: trigger.recursive === true
     };
   }
+  if (trigger?.kind === "pull_request") {
+    return { ...base, kind: "pull_request", occasions: trigger.on, mine: trigger.mine === true };
+  }
   return base;
 }
 
@@ -122,6 +132,12 @@ export function triggerFromForm(form: SheetForm): AgentTrigger | null {
       ...(pattern ? { pattern } : {}),
       ...(form.recursive ? { recursive: true } : {})
     };
+  }
+  if (form.kind === "pull_request") {
+    const on = PULL_REQUEST_OCCASIONS.filter((occasion) => form.occasions.includes(occasion));
+    return on.length === 0
+      ? null
+      : { kind: "pull_request", on, ...(form.mine ? { mine: true } : {}) };
   }
   if (!TIME.test(form.at)) return null;
   if (form.every === "hour") {

@@ -62,8 +62,8 @@ final class AgentsViewModel {
     var deleteCandidate: AgentSummary?
     /// The describe field; it only pre-fills the new agent's instruction.
     var describeText = ""
-    /// False in the Code tab: workspace agents get `@` only (tracker D3).
-    var triggersEditable = true
+    /// False in the Code tab, where an automation belongs to its workspace.
+    var hasHomes = true
     /// The chat projects the home picker and the list's tags know; the Code tab has no homes to choose.
     var homes = AgentHomeCatalog()
     /// The list's filter by home project; `.all` unless the list has more than one home.
@@ -133,7 +133,7 @@ final class AgentsViewModel {
         loadTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let list = self.triggersEditable ? try await self.api.listAgentsOfEveryProject() : try await self.api.listAgents()
+                let list = self.hasHomes ? try await self.api.listAgentsOfEveryProject() : try await self.api.listAgents()
                 guard !Task.isCancelled else { return }
                 // A pause flipped while this was in flight: its answer would flip the switch back; the status push reloads.
                 guard sequence == self.pauseSequence else { self.isLoading = false; return }
@@ -221,7 +221,7 @@ final class AgentsViewModel {
     // MARK: Templates
 
     var templateCards: [AgentTemplateCard] {
-        AgentTemplateCatalog.cards(bundledTemplates, connectors: connectors, showsTriggers: triggersEditable)
+        AgentTemplateCatalog.cards(bundledTemplates, connectors: connectors)
     }
 
     var visibleTemplates: [AgentTemplateCard] {
@@ -349,10 +349,9 @@ final class AgentsViewModel {
         let model = AgentEditorModel(
             api: api,
             draft: draft,
-            isReadOnly: readOnly,
-            triggersEditable: triggersEditable
+            isReadOnly: readOnly
         )
-        model.homes = triggersEditable ? homes : nil
+        model.homes = hasHomes ? homes : nil
         model.pending = pending(name: draft.savedName, projectId: nil)
         model.chatRuntime = { [weak self] in self?.chatRuntime?() }
         if draft.isNew, draft.name.isEmpty, !draft.title.isEmpty { model.suggestName(for: draft.title, debounce: .zero) }
@@ -386,7 +385,7 @@ final class AgentsViewModel {
         draft.home = newAgentHome(preferring: homeProjectId)
         draft.prompt = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         draft.grants = grants
-        if let trigger, triggersEditable { draft.triggers = [trigger] }
+        if let trigger { draft.triggers = [trigger] }
         let model = makeEditor(draft)
         if !title.isEmpty { model.setTitle(title, debounce: .zero) }
         model.refreshGrantsSummary()
@@ -397,7 +396,7 @@ final class AgentsViewModel {
     /// "Use template": the editor opens pre-filled and moves to the piece the template cannot know.
     func begin(templateId: String, folder: String? = nil) {
         guard let template = bundledTemplates.first(where: { $0.id == templateId }) else { return }
-        let seed = AgentTemplateCatalog.seed(template, editsTriggers: triggersEditable, folder: folder)
+        let seed = AgentTemplateCatalog.seed(template, folder: folder)
         var draft = AgentDraft()
         draft.home = newAgentHome(preferring: nil)
         draft.prompt = seed.instruction
@@ -436,10 +435,8 @@ final class AgentsViewModel {
 
     private func makeConfirm(_ result: AgentDraftResult) async -> AgentDraftConfirm {
         var summaries: [String] = []
-        if triggersEditable {
-            for trigger in result.triggers {
-                summaries.append((try? await api.previewTrigger(trigger, count: 1))?.summary ?? "")
-            }
+        for trigger in result.triggers {
+            summaries.append((try? await api.previewTrigger(trigger, count: 1))?.summary ?? "")
         }
         let grants = result.grants.isEmpty ? nil : (try? await api.describeGrants(result.grants, saved: nil))?.summary
         var free: AgentHandleCheck?
@@ -448,8 +445,7 @@ final class AgentsViewModel {
             result,
             triggerSummaries: summaries,
             grantsSummary: grants,
-            freeHandle: free?.name,
-            triggersEditable: triggersEditable
+            freeHandle: free?.name
         )
     }
 
@@ -489,7 +485,7 @@ final class AgentsViewModel {
 
     func beginFromDescribeField(trigger: AgentTrigger? = nil, opensTriggerSheet: Bool = false) {
         beginNew(instruction: describeText, trigger: trigger)
-        editor?.opensTriggerSheet = opensTriggerSheet && triggersEditable
+        editor?.opensTriggerSheet = opensTriggerSheet
         describeText = ""
     }
 
@@ -551,8 +547,8 @@ final class AgentsViewModel {
 
     /// The editor belongs to the runtime it was opened on; its saves, trust and checks go to whichever is active now.
     /// A different surface, chat project or code workspace closes it (a switch with unsaved edits was confirmed first).
-    func follow(scope next: String, triggersEditable: Bool) {
-        self.triggersEditable = triggersEditable
+    func follow(scope next: String, hasHomes: Bool) {
+        self.hasHomes = hasHomes
         defer { scope = next }
         guard let scope, scope != next else { return }
         pendingEdit = nil

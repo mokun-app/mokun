@@ -11,25 +11,18 @@ struct AgentWhenSection: View {
     private var locked: Bool { model.isReadOnly }
 
     var body: some View {
-        settingsSection(
-            String(localized: "When it runs"),
-            subtitle: model.triggersEditable
-                ? nil
-                : String(localized: "In a code project an automation starts with @ only. Open Automations in the Chat tab to add a schedule.")
-        ) {
+        settingsSection(String(localized: "When it runs")) {
             chatRow
-            if model.triggersEditable {
-                ForEach(Array(model.draft.triggers.enumerated()), id: \.offset) { index, trigger in
-                    triggerRow(index: index, trigger: trigger)
-                }
-                if hasSchedule {
-                    settingsNote(String(localized: "A run missed while your Mac slept or Mokun was closed is made up afterwards only until the next regular run is due; after that it is recorded as missed."))
-                }
-                if model.draft.triggers.contains(where: \.needsMokunRunning) {
-                    LoginItemSettingsRow(detail: String(localized: "Schedules and folders only run while Mokun is running."))
-                }
-                if !locked { addRow }
+            ForEach(Array(model.draft.triggers.enumerated()), id: \.offset) { index, trigger in
+                triggerRow(index: index, trigger: trigger)
             }
+            if hasSchedule {
+                settingsNote(String(localized: "A run missed while your Mac slept or Mokun was closed is made up afterwards only until the next regular run is due; after that it is recorded as missed."))
+            }
+            if model.draft.triggers.contains(where: \.needsMokunRunning) {
+                LoginItemSettingsRow(detail: String(localized: "Triggers only fire while Mokun is running."))
+            }
+            if !locked { addRow }
         }
     }
 
@@ -98,7 +91,7 @@ struct AgentWhenSection: View {
     private var addRow: some View {
         HStack {
             Button { target = .new } label: {
-                Label("Add schedule or folder…", systemImage: "plus")
+                Label("Add trigger…", systemImage: "plus")
             }
             .buttonStyle(MokunSecondaryButtonStyle(size: .regular))
             Spacer(minLength: 0)

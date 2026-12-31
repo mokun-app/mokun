@@ -87,4 +87,26 @@ final class AgentTriggerFormTests: XCTestCase {
         model.update(nil)
         XCTAssertEqual(model.state, .none)
     }
+
+    func testAPullRequestTriggerKeepsItsOccasionsAndIsIncompleteWithoutOne() throws {
+        let sent = Data(#"{"kind":"pull_request","on":["check_failed","commented"],"mine":true}"#.utf8)
+        let trigger = try JSONDecoder().decode(AgentTrigger.self, from: sent)
+        var form = AgentTriggerDraft(trigger)
+        XCTAssertEqual(form.trigger, trigger)
+        XCTAssertEqual(trigger.json["on"] as? [String], ["check_failed", "commented"])
+        XCTAssertTrue(trigger.needsMokunRunning)
+        form.occasions = []
+        XCTAssertNil(form.trigger)
+        let newer = Data(#"{"kind":"pull_request","on":["review_requested"]}"#.utf8)
+        XCTAssertFalse(try JSONDecoder().decode(AgentTrigger.self, from: newer).isEditable, "an occasion this client does not know is kept")
+    }
+
+    func testAPullRequestRunNamesItsPullRequestAndWhatHappened() {
+        var origin = SessionRunOrigin(agent: "care", trigger: "pull_request", scheduledFor: nil)
+        origin.pullRequest = SessionRunPullRequest(number: 12, title: "Add a legend", occasions: ["check_failed", "later_kind"])
+        let bubble = AgentTriggerBubble.make(origin: origin, messageText: "", startedAt: Date(), agent: nil)
+        XCTAssertEqual(bubble.text, "#12 Add a legend · \(AgentPullRequestOccasion.checkFailed.title)")
+        let pending = AgentPending(kind: "pull_request", dueSince: "2026-11-09T08:00:00Z", pullRequest: 12, attempts: 0, nextAttemptAt: "")
+        XCTAssertEqual(AgentPendingLine.make(pending)?.headline.hasPrefix("#12 · "), true)
+    }
 }

@@ -1,12 +1,13 @@
 // Agents/AgentTriggerSheet.swift
-// The "Add trigger" sheet: schedule (repeating, once, custom cron) and new file
-// in a folder. Later kinds are not shown at all.
+// The "Add trigger" sheet: schedule (repeating, once, custom cron), new file
+// in a folder and, in a code project, pull requests.
 
 import AppKit
 import SwiftUI
 
 struct AgentTriggerSheet: View {
     let initial: AgentTrigger?
+    let offersPullRequests: Bool
     let onDone: (AgentTrigger) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -15,8 +16,9 @@ struct AgentTriggerSheet: View {
     @State private var preview: AgentTriggerPreviewModel?
 
     /// `startsWith` makes a new trigger begin as that interval (a template that needs a date and time starts as "Once").
-    init(initial: AgentTrigger?, startsWith: AgentScheduleEvery? = nil, onDone: @escaping (AgentTrigger) -> Void) {
+    init(initial: AgentTrigger?, startsWith: AgentScheduleEvery? = nil, offersPullRequests: Bool = false, onDone: @escaping (AgentTrigger) -> Void) {
         self.initial = initial
+        self.offersPullRequests = offersPullRequests
         self.onDone = onDone
         let draft = initial == nil ? startsWith.map(AgentTriggerDraft.init(startingWith:)) : nil
         _form = State(initialValue: draft ?? AgentTriggerDraft(initial))
@@ -82,6 +84,13 @@ struct AgentTriggerSheet: View {
                     title: String(localized: "New file in a folder"),
                     caption: String(localized: "When a file arrives")
                 )
+                if offersPullRequests || form.kind == .pullRequest {
+                    kindTile(
+                        .pullRequest,
+                        title: String(localized: "Pull request"),
+                        caption: String(localized: "On GitHub")
+                    )
+                }
             }
         }
     }
@@ -157,6 +166,7 @@ struct AgentTriggerSheet: View {
                 if let preview { AgentScheduleFields(form: $form, preview: preview) }
             }
         case .folder: folderFields
+        case .pullRequest: AgentPullRequestFields(form: $form)
         }
     }
 

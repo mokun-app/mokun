@@ -32,11 +32,12 @@ if (lang && params.get("uiLocale") !== lang) {
   window.location.replace(`${window.location.pathname}?${params.toString()}`);
 }
 const sheetParam = params.get("sheet");
-const initialSheet = sheetParam === "schedule" || sheetParam === "folder" ? sheetParam : undefined;
+const initialSheet = ["schedule", "folder", "pull_request"].find((kind) => kind === sheetParam) as
+  "schedule" | "folder" | "pull_request" | undefined;
 const mode: ThemeMode = params.get("theme") === "dark" ? "dark" : "light";
 const variant = params.get("agent");
 const saved = variant === "saved" || variant === "changed";
-const triggersHidden = params.get("code") === "1";
+const codeInFront = params.get("code") === "1";
 
 document.documentElement.dataset.theme = mode;
 document.body.style.cssText = `margin:0;overflow:auto;background:${paletteFor(mode).windowBackground};font-family:system-ui,sans-serif`;
@@ -272,7 +273,7 @@ createRoot(root).render(
       initialSheet={initialSheet}
       draft={draft}
       original={original}
-      triggersHidden={triggersHidden}
+      codeInFront={codeInFront}
       modelOptions={[{ provider: "local", model: "demo-model" }]}
       appDefaultModel={{ provider: "local", id: "demo-model" }}
       servingFor={async () => null}

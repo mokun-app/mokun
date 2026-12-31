@@ -19,24 +19,8 @@
  */
 import type { DesignFactView } from "../domain/design-catalog.js";
 import { isRecord } from "../domain/is-record.js";
+import { readRunOrigin, type SessionRunOrigin } from "../domain/session-run-origin.js";
 import { placedInOrder } from "./session-order.js";
-
-/** Which agent started a chat and how; absent on chats the user started. */
-export interface SessionRunOrigin {
-  agent: string;
-  /** `unknown`: a kind newer than this client; shown neutrally. */
-  trigger: "mention" | "schedule" | "folder" | "manual" | "test" | "external" | "unknown";
-  /** ISO time of the occurrence a schedule run was made for. */
-  scheduledFor?: string;
-  /** ISO time the run started; with `scheduledFor` it tells "caught up" from "on time". */
-  startedAt?: string;
-  /** A preview: built-in writes were only listed. */
-  dryRun?: true;
-  /** Paths of the new files a folder run was started for. */
-  newFiles?: string[];
-  /** What was typed after `@name`, or what an outside start sent. */
-  extraText?: string;
-}
 
 export interface SessionSummary {
   id: string;
@@ -130,28 +114,6 @@ function hasId(value: unknown): value is { id: string } {
 
 function filingTime(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
-}
-
-const RUN_TRIGGERS = ["mention", "schedule", "folder", "manual", "test", "external"];
-
-function readRunOrigin(value: unknown): SessionRunOrigin | undefined {
-  if (!isRecord(value) || typeof value.agent !== "string" || value.agent.length === 0) {
-    return undefined;
-  }
-  if (typeof value.trigger !== "string") return undefined;
-  // An origin kind this client has no wording for keeps the record, shown neutrally.
-  const trigger = RUN_TRIGGERS.includes(value.trigger) ? value.trigger : "unknown";
-  return {
-    agent: value.agent,
-    trigger: trigger as SessionRunOrigin["trigger"],
-    ...(typeof value.scheduledFor === "string" ? { scheduledFor: value.scheduledFor } : {}),
-    ...(typeof value.startedAt === "string" ? { startedAt: value.startedAt } : {}),
-    ...(value.dryRun === true ? { dryRun: true as const } : {}),
-    ...(Array.isArray(value.newFiles)
-      ? { newFiles: value.newFiles.filter((path): path is string => typeof path === "string") }
-      : {}),
-    ...(typeof value.extraText === "string" ? { extraText: value.extraText } : {})
-  };
 }
 
 function readImportedFrom(value: unknown): SessionSummary["importedFrom"] {

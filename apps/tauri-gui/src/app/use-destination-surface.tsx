@@ -161,8 +161,7 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     chatStore: input.chatStore,
     view: input.view,
     active: destination?.page === "agents",
-    // Schedule and folder triggers are for chat projects and app-wide agents.
-    triggersHidden: input.shell.surface === "code",
+    codeInFront: input.shell.surface === "code",
     activeProjectId,
     workspaceRoot,
     projects: commands.projects,

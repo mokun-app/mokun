@@ -1,11 +1,16 @@
 /**
  * The trigger sheet's detail pane: the schedule (every / time / hour interval /
- * weekdays) and the folder (path from the native picker, file pattern,
- * subfolders). Props in, patches out; the sheet owns the form.
+ * weekdays), the folder (path from the native picker, file pattern,
+ * subfolders) and the pull requests (what starts a run, whose). Props in, patches out; the sheet owns the form.
  */
 
 import { useState, type JSX } from "react";
-import { AGENT_WEEKDAYS, type AgentScheduleEvery } from "../../domain/agents.js";
+import {
+  AGENT_WEEKDAYS,
+  PULL_REQUEST_OCCASIONS,
+  type AgentScheduleEvery,
+  type PullRequestOccasion
+} from "../../domain/agents.js";
 import { weekdayName } from "../../domain/agent-triggers.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
@@ -88,7 +93,7 @@ function valueInput(mode: ThemeMode) {
  * The rows of a schedule trigger. Each returns an array of keyed cells for the
  * section card the sheet wraps them in (`SettingsPaneCard` flattens arrays).
  */
-export function ScheduleDetail(props: DetailProps): JSX.Element {
+function ScheduleDetail(props: DetailProps): JSX.Element {
   const { mode, form, patch } = props;
   const input = valueInput(mode);
   return (
@@ -144,7 +149,7 @@ export function ScheduleDetail(props: DetailProps): JSX.Element {
   );
 }
 
-export function OnceDetail({ mode, form, patch }: DetailProps): JSX.Element {
+function OnceDetail({ mode, form, patch }: DetailProps): JSX.Element {
   const input = valueInput(mode);
   return (
     <SettingsPaneCard mode={mode} title={uiText("agents.trigger.kindOnce")}>
@@ -177,7 +182,7 @@ export function OnceDetail({ mode, form, patch }: DetailProps): JSX.Element {
 /** Five fields, a glob-like grammar: the same in every language. */
 const CRON_EXAMPLE = "0 9 * * 1-5";
 
-export function CronDetail({
+function CronDetail({
   mode,
   form,
   patch,
@@ -208,7 +213,7 @@ export function CronDetail({
   );
 }
 
-export function FolderDetail({
+function FolderDetail({
   mode,
   form,
   patch,
@@ -285,4 +290,79 @@ export function FolderDetail({
       </SettingsNote>
     </SettingsPaneCard>
   );
+}
+
+function PullRequestDetail({ mode, form, patch }: DetailProps): JSX.Element {
+  const toggle = (occasion: PullRequestOccasion): void =>
+    patch({
+      occasions: form.occasions.includes(occasion)
+        ? form.occasions.filter((entry) => entry !== occasion)
+        : [...form.occasions, occasion]
+    });
+  const everyones = uiText("agents.trigger.everyones");
+  const onlyMine = uiText("agents.trigger.onlyMine");
+  return (
+    <SettingsPaneCard
+      mode={mode}
+      title={uiText("agents.trigger.tilePullRequest")}
+      subtitle={uiText("agents.trigger.pullRequestNote")}
+    >
+      <SettingsRow key="on" mode={mode} title={uiText("agents.trigger.runWhen")} />
+      {PULL_REQUEST_OCCASIONS.map((occasion) => {
+        const label = uiText(`agents.trigger.occasion.${occasion}`);
+        return (
+          <SettingsRow key={occasion} mode={mode} title={label}>
+            <Switch
+              mode={mode}
+              checked={form.occasions.includes(occasion)}
+              label={label}
+              onToggle={() => toggle(occasion)}
+            />
+          </SettingsRow>
+        );
+      })}
+      <SettingsRow key="whose" mode={mode} title={uiText("agents.trigger.pullRequests")}>
+        <SegmentedControl<"all" | "mine">
+          mode={mode}
+          label={uiText("agents.trigger.pullRequests")}
+          scale="settings"
+          value={form.mine ? "mine" : "all"}
+          onChange={(whose) => patch({ mine: whose === "mine" })}
+          segments={[
+            { value: "all", label: everyones, title: everyones },
+            { value: "mine", label: onlyMine, title: onlyMine }
+          ]}
+        />
+      </SettingsRow>
+      <SettingsNote key="limits" mode={mode}>
+        {uiText("agents.trigger.pullRequestLimits")}
+      </SettingsNote>
+    </SettingsPaneCard>
+  );
+}
+
+/** The details of the kind the form holds. */
+export function TriggerDetail({
+  mode,
+  form,
+  patch,
+  invalid,
+  onPickFolder
+}: DetailProps & {
+  /** The runtime refused the entry as it is. */
+  invalid: boolean;
+  onPickFolder: () => Promise<string | null>;
+}): JSX.Element {
+  switch (form.kind) {
+    case "schedule":
+      return <ScheduleDetail mode={mode} form={form} patch={patch} />;
+    case "once":
+      return <OnceDetail mode={mode} form={form} patch={patch} />;
+    case "cron":
+      return <CronDetail mode={mode} form={form} patch={patch} invalid={invalid} />;
+    case "pull_request":
+      return <PullRequestDetail mode={mode} form={form} patch={patch} />;
+    case "folder":
+      return <FolderDetail mode={mode} form={form} patch={patch} onPickFolder={onPickFolder} />;
+  }
 }

@@ -258,13 +258,13 @@ final class AgentEditorLifecycleTests: XCTestCase {
         let api = StubAgentsAPI()
         api.agents = [agent()]
         let model = AgentsViewModel(api: api)
-        model.follow(scope: "chat|/a", triggersEditable: true)
+        model.follow(scope: "chat|/a", hasHomes: true)
         model.edit(api.agents[0])
-        model.follow(scope: "chat|/a", triggersEditable: true)
+        model.follow(scope: "chat|/a", hasHomes: true)
         XCTAssertNotNil(model.editor)
-        model.follow(scope: "code|/b", triggersEditable: false)
+        model.follow(scope: "code|/b", hasHomes: false)
         XCTAssertNil(model.editor)
-        XCTAssertFalse(model.triggersEditable)
+        XCTAssertFalse(model.hasHomes)
     }
 
     // MARK: Pending edit and delete

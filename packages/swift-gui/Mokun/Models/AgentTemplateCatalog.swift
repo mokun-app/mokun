@@ -116,8 +116,7 @@ struct AgentTemplateSeed: Equatable {
 enum AgentTemplateCatalog {
     static func cards(
         _ templates: [BundledAgentTemplate],
-        connectors: AgentConnectorState = .unknown,
-        showsTriggers: Bool = true
+        connectors: AgentConnectorState = .unknown
     ) -> [AgentTemplateCard] {
         templates.map { template in
             AgentTemplateCard(
@@ -125,12 +124,12 @@ enum AgentTemplateCatalog {
                 title: template.title,
                 description: template.description,
                 category: AgentTemplateCategory(rawValue: template.category),
-                triggerSummary: showsTriggers ? triggerSummary(template) : nil,
+                triggerSummary: triggerSummary(template),
                 connectors: template.connectors.map { id in
                     AgentConnectorNeed(id: id, title: connectors.titles[id] ?? fallbackTitle(id), connected: connectors.connected.contains(id))
                 },
                 setup: template.setup.compactMap(AgentTemplateSetup.init(rawValue:)),
-                choosesFolder: showsTriggers && template.setup.contains("folder") && template.grantFolder != nil
+                choosesFolder: template.setup.contains("folder") && template.grantFolder != nil
             )
         }
     }
@@ -161,9 +160,9 @@ enum AgentTemplateCatalog {
         return AgentTriggerFormat.line(summaries: summaries, triggers: kept.map { template.triggers[$0] })
     }
 
-    /// What the editor starts with. `editsTriggers` is false in a code workspace, where an agent starts with `@` only.
-    static func seed(_ template: BundledAgentTemplate, editsTriggers: Bool = true, folder: String? = nil) -> AgentTemplateSeed {
-        var triggers = editsTriggers ? template.triggers : []
+    /// What the editor starts with.
+    static func seed(_ template: BundledAgentTemplate, folder: String? = nil) -> AgentTemplateSeed {
+        var triggers = template.triggers
         var grants = template.grants
         if let folder = folder?.nilIfEmpty, let placeholder = template.grantFolder {
             triggers = triggers.map { relocated($0, from: placeholder, to: folder) }
@@ -179,7 +178,7 @@ enum AgentTemplateCatalog {
             notifyMode: AgentNotifyMode(wire: template.notifyMode),
             session: template.session,
             deliver: template.deliver,
-            focus: focus(for: template, triggers: triggers, editsTriggers: editsTriggers)
+            focus: focus(for: template, triggers: triggers)
         )
     }
 
@@ -191,12 +190,12 @@ enum AgentTemplateCatalog {
     }
 
     /// Time first (no clock in the template), then the folder, then the instruction text.
-    static func focus(for template: BundledAgentTemplate, triggers: [AgentTrigger], editsTriggers: Bool) -> AgentEditorFocus? {
+    static func focus(for template: BundledAgentTemplate, triggers: [AgentTrigger]) -> AgentEditorFocus? {
         let setup = template.setup
-        if editsTriggers, setup.contains("time") {
+        if setup.contains("time") {
             return .trigger(index: triggers.firstIndex { if case .schedule = $0 { return true } else { return false } })
         }
-        if editsTriggers, setup.contains("folder") {
+        if setup.contains("folder") {
             return .trigger(index: triggers.firstIndex { if case .folder = $0 { return true } else { return false } })
         }
         return setup.contains("text") ? .instruction : nil

@@ -419,13 +419,13 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
         window.orderOut(nil)
     }
 
-    private func editor(_ json: String, draft: AgentDraft, triggersEditable: Bool) throws -> AgentEditorModel {
+    private func editor(_ json: String, draft: AgentDraft) throws -> AgentEditorModel {
         let described = try JSONDecoder().decode(AgentGrantsDescription.self, from: Data(json.utf8))
-        return editor(draft: draft, triggersEditable: triggersEditable) { _ in described }
+        return editor(draft: draft) { _ in described }
     }
 
-    private func editor(draft: AgentDraft, triggersEditable: Bool, describe: @escaping @Sendable ([String]) -> AgentGrantsDescription) -> AgentEditorModel {
-        let model = AgentEditorModel(api: SnapshotAgentsAPI(describe: describe), draft: draft, triggersEditable: triggersEditable)
+    private func editor(draft: AgentDraft, describe: @escaping @Sendable ([String]) -> AgentGrantsDescription) -> AgentEditorModel {
+        let model = AgentEditorModel(api: SnapshotAgentsAPI(describe: describe), draft: draft)
         model.refreshGrantsSummary(debounce: .zero)
         return model
     }
@@ -438,7 +438,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
         draft.savedName = "close-month"
         draft.prompt = "Collect the invoices of the month and write a short summary into Reports."
         draft.triggers = [.schedule(AgentSchedule(every: .week, at: "08:00", days: [.mon]))]
-        let model = editor(draft: draft, triggersEditable: true) { _ in Self.described(Self.grantsJSON(search: true, commands: [])) }
+        let model = editor(draft: draft) { _ in Self.described(Self.grantsJSON(search: true, commands: [])) }
         for scheme in [ColorScheme.light, .dark] {
             try await render("polish-6-agent-editor", width: 1180, height: 900, scheme: scheme) {
                 AnyView(AgentEditorView(model: model, catalogGroups: [], onBack: {}, onDelete: {}))
@@ -474,13 +474,9 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
     func testAgentEditor() async throws {
         let schemes: [ColorScheme] = ProcessInfo.processInfo.environment["MOKUN_SNAPSHOT_DARK"] != nil ? [.light, .dark] : [.light]
         for scheme in schemes {
-            let fresh = try editor(Self.emptyGrants, draft: AgentDraft(), triggersEditable: true)
+            let fresh = try editor(Self.emptyGrants, draft: AgentDraft())
             try await render("agent-editor-new", height: 2300, scheme: scheme) {
                 AnyView(AgentEditorView(model: fresh, catalogGroups: [], onBack: {}, onDelete: nil))
-            }
-            let code = try editor(Self.emptyGrants, draft: AgentDraft(), triggersEditable: false)
-            try await render("agent-editor-new-code", height: 1100, scheme: scheme) {
-                AnyView(AgentEditorView(model: code, catalogGroups: [], onBack: {}, onDelete: nil))
             }
             var draft = AgentDraft()
             draft.title = "Weekly report"
@@ -490,7 +486,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
             draft.triggers = [.schedule(AgentSchedule(every: .week, at: "08:00", days: [.mon]))]
             draft.skills = ["release-notes", "house-style"]
             draft.grants = Self.fullGrantList
-            let full = editor(draft: draft, triggersEditable: true) { _ in Self.described(Self.grantsJSON(search: true, commands: ["git log:*"])) }
+            let full = editor(draft: draft) { _ in Self.described(Self.grantsJSON(search: true, commands: ["git log:*"])) }
             full.draft.description = "A weekly summary of the team notes"
             try await render("agent-editor-full", height: 2300, scheme: scheme) {
                 AnyView(AgentEditorView(model: full, catalogGroups: [], onBack: {}, onDelete: {}))
@@ -498,7 +494,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
             try await render("agent-editor-full-narrow", width: 820, height: 2800, scheme: scheme) {
                 AnyView(AgentEditorView(model: full, catalogGroups: [], onBack: {}, onDelete: {}))
             }
-            let edited = editor(draft: draft, triggersEditable: true) { grants in
+            let edited = editor(draft: draft) { grants in
                 if grants == Self.fullGrantList { return Self.described(Self.grantsJSON(search: true, commands: ["git log:*"])) }
                 return Self.described(Self.grantsJSON(search: false, commands: ["git log:*", "npm test:*"], diff: Self.editedDiff))
             }
@@ -514,6 +510,10 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
             let folder = AgentTrigger.folder(AgentFolderTrigger(path: "~/Documents/Inbox", pattern: "*.pdf", recursive: false))
             try await render("agent-trigger-folder", width: 900, height: 620, scheme: scheme) {
                 AnyView(AgentTriggerSheet(initial: folder, onDone: { _ in }))
+            }
+            let pullRequest = AgentTrigger.pullRequest(AgentPullRequestTrigger(on: [.opened, .checkFailed], mine: true))
+            try await render("agent-trigger-pull-request", height: 640, scheme: scheme) {
+                AnyView(AgentTriggerSheet(initial: pullRequest, onDone: { _ in }))
             }
         }
     }
