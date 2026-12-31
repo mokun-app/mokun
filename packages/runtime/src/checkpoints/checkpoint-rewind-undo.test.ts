@@ -116,4 +116,27 @@ describe("previewing a rewind", () => {
 
     expect(manager.previewRewind(run).files).toEqual(["plan.txt"]);
   });
+
+  it.each([false, true])(
+    "names only what the restore changes when the user edited the agent's file (agent again: %s)",
+    (agentAgain) => {
+      const run = manager.beginRun("agent");
+      agentWrite("plan.txt", "by agent");
+      agentWrite("old.txt", "by agent");
+      const edited = "edited by the user";
+      manager.recordUserWrite("plan.txt", { label: "save", duringRun: false, writes: edited });
+      writeFileSync(at("plan.txt"), edited);
+      if (agentAgain) {
+        manager.beginRun("agent again");
+        agentWrite("plan.txt", "by agent, later");
+      }
+
+      const { files } = manager.previewRewind(run);
+      const results = manager.rewindTo(run);
+
+      expect(files).toEqual(agentAgain ? ["old.txt", "plan.txt"] : ["old.txt"]);
+      expect([...new Set(results.flatMap((result) => result.restored))].sort()).toEqual(files);
+      expect(read("plan.txt")).toBe(edited);
+    }
+  );
 });

@@ -191,14 +191,24 @@ export function previewRewind(
   runId: string
 ): { files: string[]; undoable: boolean } {
   const files = new Map<string, { entry: CheckpointFileEntry; space: RestoreSpace }>();
+  const held: string[] = [];
   let undoable = true;
   for (const id of runsDownTo(host, runId)) {
     const manifest = host.store.read(id);
-    if (!manifest || (id !== runId && runAuthor(manifest) === "user")) continue;
+    if (!manifest) continue;
     const space = host.restoreSpace(manifest);
+    if (id !== runId && runAuthor(manifest) === "user") {
+      // A path a newer run changed holds the user's version again once that run is undone.
+      const written = manifest.files.filter((entry) => entry.postWrite);
+      const returning = written.map((entry) => space.keyOf(entry.relPath));
+      held.push(...userHeldKeys(manifest, space), ...returning.filter((key) => files.has(key)));
+      continue;
+    }
+    const leftAlone = heldEntries(manifest, held, (entryPath) => space.keyOf(entryPath));
     // Newest entry first, so each path ends on the pre-image that is restored last.
     for (const entry of [...manifest.files].reverse()) {
-      if (isEntryRestorable(entry)) files.set(space.keyOf(entry.relPath), { entry, space });
+      if (isEntryRestorable(entry) && !leftAlone.includes(entry))
+        files.set(space.keyOf(entry.relPath), { entry, space });
     }
     undoable &&= undoIsKeepable(manifest.files);
   }

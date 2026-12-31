@@ -553,7 +553,7 @@ const en = {
     rewindFiles: "Files that change:",
     rewindCommitted:
       "Files that change although they were committed since. The commits stay, and the older versions show up as uncommitted changes:",
-    rewindNoFiles: "No project files have changed since this message.",
+    rewindNoFiles: "This chat has changed no project files since this message.",
     rewindUndoable: "You can undo this until you send the next message.",
     rewindFinal: "This cannot be undone.",
     undoRewind: "Undo",
@@ -1189,7 +1189,7 @@ export const chat: SectionCatalogs<typeof en> = {
       rewindFiles: "Diese Dateien ändern sich:",
       rewindCommitted:
         "Dateien, die sich ändern, obwohl sie seitdem committet wurden. Die Commits bleiben, und die älteren Fassungen erscheinen als nicht committete Änderungen:",
-      rewindNoFiles: "Seit dieser Nachricht haben sich keine Dateien im Projekt geändert.",
+      rewindNoFiles: "Dieser Chat hat seit dieser Nachricht keine Projektdateien geändert.",
       rewindUndoable: "Du kannst das rückgängig machen, bis du die nächste Nachricht sendest.",
       rewindFinal: "Das lässt sich nicht rückgängig machen.",
       undoRewind: "Rückgängig",
@@ -1834,7 +1834,7 @@ export const chat: SectionCatalogs<typeof en> = {
       rewindFiles: "Archivos que cambian:",
       rewindCommitted:
         "Archivos que cambian aunque se hayan confirmado en un commit desde entonces. Los commits se conservan y las versiones anteriores aparecen como cambios sin confirmar:",
-      rewindNoFiles: "Ningún archivo del proyecto ha cambiado desde este mensaje.",
+      rewindNoFiles: "Este chat no ha cambiado ningún archivo del proyecto desde este mensaje.",
       rewindUndoable: "Puedes deshacerlo hasta que envíes el siguiente mensaje.",
       rewindFinal: "No se puede deshacer.",
       undoRewind: "Deshacer",
@@ -2479,7 +2479,7 @@ export const chat: SectionCatalogs<typeof en> = {
       rewindFiles: "Fichiers modifiés :",
       rewindCommitted:
         "Fichiers modifiés bien qu’ils aient été commités depuis. Les commits restent, et les versions antérieures apparaissent comme des modifications non commitées :",
-      rewindNoFiles: "Aucun fichier du projet n’a changé depuis ce message.",
+      rewindNoFiles: "Ce chat n’a modifié aucun fichier du projet depuis ce message.",
       rewindUndoable: "Vous pouvez annuler jusqu’à l’envoi du message suivant.",
       rewindFinal: "Cette action est irréversible.",
       undoRewind: "Annuler",
@@ -3089,7 +3089,7 @@ export const chat: SectionCatalogs<typeof en> = {
       rewindFiles: "会更改的文件：",
       rewindCommitted:
         "以下文件自此之后已提交，但仍会更改。提交会保留，旧版本会显示为未提交的更改：",
-      rewindNoFiles: "自此消息以来，项目文件没有更改。",
+      rewindNoFiles: "自这条消息以来，此聊天未更改任何项目文件。",
       rewindUndoable: "在发送下一条消息之前，你都可以撤销。",
       rewindFinal: "此操作无法撤销。",
       undoRewind: "撤销",
@@ -3707,7 +3707,7 @@ export const chat: SectionCatalogs<typeof en> = {
       rewindFiles: "変更されるファイル：",
       rewindCommitted:
         "その後コミットされたものの、変更されるファイル。コミットは残り、以前の内容は未コミットの変更として表示されます：",
-      rewindNoFiles: "このメッセージ以降、プロジェクトのファイルは変更されていません。",
+      rewindNoFiles: "このメッセージ以降、このチャットはプロジェクトのファイルを変更していません。",
       rewindUndoable: "次のメッセージを送信するまでは取り消せます。",
       rewindFinal: "この操作は取り消せません。",
       undoRewind: "取り消す",

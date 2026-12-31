@@ -35,7 +35,7 @@ struct RewindPreview: Equatable {
         let uncommitted = preview.files.filter { !preview.committed.contains($0) }
         var files: [String] = []
         if preview.files.isEmpty {
-            files.append(String(localized: "No project files have changed since this message."))
+            files.append(String(localized: "This chat has changed no project files since this message."))
         }
         if !uncommitted.isEmpty {
             files.append(ChangedFilesList.text(uncommitted, intro: String(localized: "Files that change:")))

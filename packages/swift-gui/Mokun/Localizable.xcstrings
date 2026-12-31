@@ -10049,40 +10049,6 @@
         }
       }
     },
-    "No project files have changed since this message." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seit dieser Nachricht haben sich keine Dateien im Projekt geändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ningún archivo del proyecto ha cambiado desde este mensaje."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun fichier du projet n’a changé depuis ce message."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このメッセージ以降、プロジェクトのファイルは変更されていません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自此消息以来，项目文件没有更改。"
-          }
-        }
-      }
-    },
     "Not available here. Commands have full access." : {
       "localizations" : {
         "de" : {
@@ -14674,6 +14640,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可提交的更改。"
+          }
+        }
+      }
+    },
+    "This chat has changed no project files since this message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Chat hat seit dieser Nachricht keine Projektdateien geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este chat no ha cambiado ningún archivo del proyecto desde este mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce chat n’a modifié aucun fichier du projet depuis ce message."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このメッセージ以降、このチャットはプロジェクトのファイルを変更していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自这条消息以来，此聊天未更改任何项目文件。"
           }
         }
       }
