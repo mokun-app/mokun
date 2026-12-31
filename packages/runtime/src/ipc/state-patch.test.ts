@@ -101,3 +101,32 @@ describe("status fields travel as a patch, not a full frame", () => {
     });
   });
 });
+
+describe("rows a client paged in below the wire window", () => {
+  const rows = (from: number, to: number) =>
+    Array.from({ length: to - from }, (_, i) => ({ id: `m${from + i}`, order: from + i }));
+  const all = rows(0, 200);
+  const before = snapshot({ messages: all.slice(-120), transcriptOlderAvailable: true });
+  const patchTo = (transcript: Array<{ id: string; order: number }>) =>
+    lightweightPatch(
+      before,
+      snapshot({
+        messages: transcript.slice(-120),
+        transcriptOlderAvailable: transcript.length > 120
+      }),
+      {
+        previous: { text: null, reasoning: null, transcript: all },
+        next: { text: null, reasoning: null, transcript }
+      }
+    );
+
+  it("are removed by a rewind that reaches past the window", () => {
+    const notice = { id: "restored", order: 200 };
+    const removed = patchTo([...rows(0, 30), notice])?.messagesDelta?.removeIds;
+    expect(new Set(removed)).toEqual(new Set(rows(30, 200).map((row) => row.id)));
+  });
+
+  it("stay when the window only moved on", () => {
+    expect(patchTo([...all, ...rows(200, 205)])?.messagesDelta?.removeIds).toBeUndefined();
+  });
+});

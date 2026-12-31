@@ -153,6 +153,26 @@ export function diffMessagesDeltaDetailed(
   return { delta };
 }
 
+/**
+ * Adds the rows that `next` does not hold to the removals of `delta`, both
+ * whole transcripts. A client may have paged in rows below the wire window,
+ * which a diff of two windows cannot see deleted. An appended transcript costs
+ * one comparison.
+ */
+export function removeDeletedRows(
+  delta: MessagesDelta,
+  previous: readonly IdMessage[] = [],
+  next: readonly IdMessage[] = []
+): void {
+  const last = previous.length - 1;
+  if (previous === next || last < 0 || next[last]?.id === previous[last]!.id) return;
+  const kept = new Set(next.map((message) => message.id));
+  const deleted = previous.filter((message) => !kept.has(message.id)).map(({ id }) => id);
+  if (deleted.length > 0) {
+    delta.removeIds = [...new Set([...(delta.removeIds ?? []), ...deleted])];
+  }
+}
+
 /** Whether applying `delta` puts every row of `next` where `next` has it. */
 function placesNewRows(prev: unknown[], next: unknown[], delta: MessagesDelta): boolean {
   const nextIds = next.filter(hasId).map((message) => message.id);

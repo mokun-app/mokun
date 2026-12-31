@@ -6,6 +6,7 @@ import type { StateSnapshot } from "./state-snapshot-types.js";
 import {
   diffMessagesDelta,
   diffMessagesDeltaDetailed,
+  removeDeletedRows,
   type MessagesDelta,
   type MessagesWindow
 } from "./messages-delta.js";
@@ -223,6 +224,8 @@ export function statePatchFrameJson(
 export interface StreamingBodies {
   text: string | null;
   reasoning: string | null;
+  /** The whole transcript behind the snapshot's window. */
+  transcript?: readonly { id: string }[];
 }
 
 /** Keys diffed by a dedicated delta or by the live-field loop; every other changed key forces a full frame. */
@@ -308,6 +311,7 @@ export function lightweightPatch(
   if (previous.messages !== next.messages) {
     const delta = diffMessagesDelta(previous.messages, next.messages, snapshotWindow(next));
     if (delta === null) return null;
+    removeDeletedRows(delta, bodies?.previous?.transcript, bodies?.next.transcript);
     if (delta.upsert.length > 0 || (delta.removeIds?.length ?? 0) > 0) {
       patch.messagesDelta = delta;
       hasPatch = true;

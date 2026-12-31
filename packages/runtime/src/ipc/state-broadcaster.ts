@@ -35,7 +35,7 @@ const BROADCAST_INTERVAL_MS = 50; // @provenance design
 /** One UI language's patch baseline: the last frame its clients received. */
 interface LocaleBaseline {
   snapshot: StateSnapshot;
-  /** Uncapped streaming bodies behind `snapshot` (append diff base). */
+  /** The uncapped streams and the whole transcript behind `snapshot` (diff base). */
   bodies: StreamingBodies;
   /** Revision of the frame that last moved this baseline; a patch names it as its `baseRev`. */
   rev: number;
@@ -177,7 +177,11 @@ export class IpcStateBroadcaster {
 
   private currentStreamBodies(): StreamingBodies {
     const state = this.deps.store.getState();
-    return { text: state.streamingText ?? null, reasoning: state.streamingReasoning ?? null };
+    return {
+      text: state.streamingText ?? null,
+      reasoning: state.streamingReasoning ?? null,
+      transcript: state.messages
+    };
   }
 
   removeClient(ws: WebSocket): void {
