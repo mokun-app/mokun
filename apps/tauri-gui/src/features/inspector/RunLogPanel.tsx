@@ -8,6 +8,7 @@ import type { JSX } from "react";
 import { useState } from "react";
 import type { BackgroundTaskItem } from "../../domain/background-task.js";
 import { backgroundTaskUptime } from "../../domain/background-task.js";
+import { SLOT_GLYPHS } from "./InspectorSlotButton.js";
 import { NO_TASKS, runningTaskCount, type BackgroundTasks } from "./use-background-tasks.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
@@ -182,7 +183,7 @@ export function RunLogPanel({ mode, background = NO_TASKS }: RunLogPanelProps): 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}>
       <PaneHeader mode={mode} divider="section">
-        <PhosphorGlyph id="terminal" size={iconSizes.inline} />
+        <PhosphorGlyph id={SLOT_GLYPHS.runlog} size={iconSizes.inline} />
         {uiText("inspector.runLog.running", { count: runningTaskCount(background.tasks) })}
       </PaneHeader>
       {background.error ? (
@@ -197,7 +198,7 @@ export function RunLogPanel({ mode, background = NO_TASKS }: RunLogPanelProps): 
       ) : background.error ? null : (
         <EmptyState
           mode={mode}
-          glyph="terminal"
+          glyph={SLOT_GLYPHS.runlog}
           title={uiText("inspector.runLog.emptyTitle")}
           text={uiText("inspector.runLog.emptyText")}
         />

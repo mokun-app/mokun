@@ -24,7 +24,7 @@ export const SLOT_GLYPHS: Record<InspectorPanel, string> = {
   folder: "folder",
   changes: "git-branch",
   agents: "robot",
-  runlog: "terminal"
+  runlog: "play-circle"
 };
 
 export interface InspectorSlotButtonProps {

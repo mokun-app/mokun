@@ -87,6 +87,7 @@ const UI_GLYPHS: Readonly<Record<string, number>> = {
   microphone: 0xe326,
   link: 0xe2e2,
   play: 0xe3d0,
+  "play-circle": 0xe3d2,
   pause: 0xe39e,
   "arrows-out": 0xe0a2,
   "arrows-in": 0xe09a,

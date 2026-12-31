@@ -10,14 +10,14 @@ struct InspectorBackgroundPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             MokunPaneHeader {
-                MokunSymbolImage(name: "terminal", pointSize: MokunIconSize.inline, weight: .semibold)
+                MokunSymbolImage(name: InspectorTab.background.icon, pointSize: MokunIconSize.inline, weight: .semibold)
                 Text("\(model.runningCount) running")
             }
             MokunDivider(strength: .section)
 
             if model.tasks.isEmpty, model.lastError == nil {
                 MokunEmptyState(
-                    systemImage: "terminal",
+                    systemImage: InspectorTab.background.icon,
                     title: "No background commands",
                     text: "Commands the agent starts in the background appear here."
                 )

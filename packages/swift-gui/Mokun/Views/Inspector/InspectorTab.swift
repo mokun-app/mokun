@@ -33,7 +33,7 @@ enum InspectorTab: String, CaseIterable, Identifiable {
         case .folder:   return "folder"
         case .changes:  return "arrow.triangle.branch"
         case .agents:   return MokunSymbol.robot
-        case .background: return "terminal"
+        case .background: return "play.circle"
         }
     }
 

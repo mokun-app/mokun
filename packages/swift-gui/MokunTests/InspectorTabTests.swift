@@ -21,6 +21,7 @@ final class InspectorTabTests: XCTestCase {
         XCTAssertEqual(InspectorTab.agents.title, "Sub-Agents")
         XCTAssertEqual(InspectorTab.background.title, "Background")
         XCTAssertEqual(InspectorTab.folder.icon, "folder")
+        XCTAssertNotEqual(InspectorTab.background.icon, "terminal", "the title bar's terminal button has that one")
     }
 
     func testFolderAvailabilityIsTheWorkspaceInCodeAndTheWorkingFolderInChat() {
