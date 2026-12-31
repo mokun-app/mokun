@@ -12,6 +12,7 @@ import {
 import { buildCredentialDenyRules, credentialRoots } from "./credential-deny.js";
 import { readableCredentialFiles, replaceableCredentialFiles } from "./committed-credentials.js";
 import { isDockerAuthConfigPath } from "./docker-socket.js";
+import { closedReadRules } from "./closed-reads.js";
 import { buildHomeContainmentRules } from "./home-containment.js";
 import { buildHomeReadConfinementRules } from "./home-read-confinement.js";
 import {
@@ -184,6 +185,21 @@ function buildReadConfinementRules(
   return rules;
 }
 
+/**
+ * Paths the user refused to open: contents and listings only, so `realpath` of a
+ * project below a refused folder still works. The secret and credential rules
+ * come later and win over the roots opened again here.
+ */
+function buildClosedReadRules(input: ShellSandboxProfileInput): string[] {
+  const { closed, open } = closedReadRules(input);
+  const rule = (verdict: "allow" | "deny", target: string) =>
+    `(${verdict} file-read-data (subpath ${escapeSeatbeltPath(target)}))`;
+  return [
+    ...closed.map((target) => rule("deny", target)),
+    ...open.map((target) => rule("allow", target))
+  ];
+}
+
 /** Deny-default, the process rules, reads (confined when the profile says so) and device writes. */
 function buildBaseRules(
   input: ShellSandboxProfileInput,
@@ -213,6 +229,7 @@ function buildBaseRules(
         ...(input.extraReadOnlyPaths ?? [])
       ]
     }),
+    ...buildClosedReadRules(input),
     ...(input.workspaceWritable === false
       ? []
       : [`(allow file-write* (subpath ${escapeSeatbeltPath(workspace)}))`]),

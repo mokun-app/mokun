@@ -76,6 +76,12 @@ export interface SandboxWidening {
   hosts: string[];
 }
 
+/** Paths outside the project the user refused to open for reading, and what they allowed again inside them. */
+export interface ClosedReads {
+  closed: readonly string[];
+  reopened: readonly string[];
+}
+
 /** The widening state of a chat, or of one approved run; the spawn site reads it, a denial feeds it. */
 export interface SandboxWideningStore {
   /** Everything the user allowed for this chat so far. */
@@ -86,6 +92,8 @@ export interface SandboxWideningStore {
   hostDenied(host: string): boolean;
   /** This chat's identity at the registry proxy (credentials of the proxy URL). */
   hostToken(): string;
+  /** What the user refused to open for reading in this chat. */
+  closedReads?(): ClosedReads;
   /** The process started under this store ended; only a store made for one run has it. */
   runEnded?(): void;
 }
@@ -94,6 +102,8 @@ export interface SandboxWideningStore {
 export interface SandboxWideningScope {
   store: SandboxWideningStore;
   roots: readonly string[];
+  /** Folders and files attached to the chat; they open what an earlier answer closed. */
+  attached?: readonly string[];
 }
 
 /** A file the shell may read but not change, with the name the model knows it by. */
@@ -107,6 +117,8 @@ export interface ShellSandboxProfileInput {
   fullNetwork: boolean;
   /** Credential files (absolute) the chat's user allowed the shell to read; see `SandboxWidening`. */
   widenedCredentialFiles?: string[];
+  /** Paths the chat's user refused to open for reading (`closed-reads.ts`). */
+  closedReads?: ClosedReads;
   /** Seatbelt: allow listening sockets (`buildLocalServerRules`). */
   localServers?: boolean;
   /** Offline Seatbelt: the registry proxy's loopback port, never denied. */

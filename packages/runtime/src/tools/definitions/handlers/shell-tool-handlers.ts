@@ -23,6 +23,7 @@ import { wideningOfCall } from "../../approval/one-run-widening.js";
 import {
   inContextDocuments,
   primaryWriteGrantPath,
+  resolveReadSandboxRoots,
   resolveWriteSandboxRoots,
   type WorkspaceGrant
 } from "../../sandbox-roots.js";
@@ -86,7 +87,13 @@ export function resolveShellStartOptions(
       ...(readOnlyDocuments.length > 0 ? { readOnlyDocuments } : {}),
       ...(args.escalate === true ? { escalate: true } : {}),
       ...(widening
-        ? { widening: { store: widening, roots: [workspaceRoot, ...sandboxWritable] } }
+        ? {
+            widening: {
+              store: widening,
+              roots: [workspaceRoot, ...sandboxWritable],
+              attached: resolveReadSandboxRoots({ grants })
+            }
+          }
         : {}),
       // A model-requested terminal is wider than the GUI default: fewer
       // wrapped lines for the same output.

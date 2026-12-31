@@ -43,12 +43,21 @@ function sandboxProfileInput(
   readOnlyFiles: readonly string[] = []
 ): ShellSandboxProfileInput {
   const credentialFiles = widening?.store.granted().credentialFiles ?? [];
+  const closedReads = widening?.store.closedReads?.();
   // A linked worktree keeps its index, refs and objects in the main repository's git dir.
   const worktreeGitDir =
     config.filesystem === "read-only" ? undefined : linkedWorktreeCommonDir(workspaceRoot);
   return {
     workspaceRoot,
     ...(credentialFiles.length > 0 ? { widenedCredentialFiles: [...credentialFiles] } : {}),
+    ...(closedReads?.closed.length
+      ? {
+          closedReads: {
+            closed: closedReads.closed,
+            reopened: [...closedReads.reopened, ...(widening?.attached ?? [])]
+          }
+        }
+      : {}),
     fullNetwork: config.fullNetwork,
     localServers: config.localServers,
     dockerAccess: config.dockerAccess,

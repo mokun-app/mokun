@@ -15,7 +15,9 @@
 import { existsSync, lstatSync, readdirSync } from "node:fs";
 import os from "node:os";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { closedReadRules } from "./closed-reads.js";
 import { homeContainmentTargets } from "./home-containment.js";
+import { isDirectory } from "./home-read-confinement.js";
 import {
   canonicalizeSandboxPath,
   resolveMokunStateProtection,
@@ -132,7 +134,8 @@ export function buildDaemonSocketMaskArgs(
 /**
  * Read binds after the private /tmp: with `readRoots`, an empty tmpfs over the
  * user-data areas and the read roots bound back; `extraReadOnlyPaths` are bound
- * back either way, so a host path under the private /tmp stays readable.
+ * back either way, so a host path under the private /tmp stays readable. Paths
+ * the user refused to open are covered here, ahead of every bind that opens a root in them.
  */
 function buildReadBindArgs(input: ShellSandboxProfileInput): string[] {
   const args: string[] = [];
@@ -141,8 +144,22 @@ function buildReadBindArgs(input: ShellSandboxProfileInput): string[] {
       if (existsSync(area)) args.push("--tmpfs", area);
     }
   }
+  const refused = closedReadRules(input);
+  for (const target of refused.closed) {
+    if (!existsSync(target)) continue;
+    args.push(...(isDirectory(target) ? ["--tmpfs", target] : ["--ro-bind", "/dev/null", target]));
+  }
+  // The registry bridge runs this program inside the sandbox.
+  const program = refused.closed.some((dir) => process.execPath.startsWith(`${dir}/`))
+    ? [process.execPath]
+    : [];
   const bound = new Set<string>();
-  for (const root of [...(input.readRoots ?? []), ...(input.extraReadOnlyPaths ?? [])]) {
+  for (const root of [
+    ...refused.open,
+    ...program,
+    ...(input.readRoots ?? []),
+    ...(input.extraReadOnlyPaths ?? [])
+  ]) {
     const canonical = canonicalizeSandboxPath(root);
     if (!canonical || bound.has(canonical) || !existsSync(canonical)) continue;
     bound.add(canonical);

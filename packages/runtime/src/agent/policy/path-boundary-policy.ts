@@ -76,6 +76,8 @@ export interface PathBoundaryVerdict {
   message: string;
   /** An `allow` that carries a caveat the model should read (rendered as guidance, never a refusal). */
   guidance?: PolicyRefusal;
+  /** For an outside read `ask`: every path the answer is about. */
+  readPaths?: readonly string[];
   /** For `ask`: the catalog phrase `message` renders — the dialog shows it per UI language. */
   messagePhrase?: DisplayPhrase;
   /** Stable subject for the policy engine / trace. */

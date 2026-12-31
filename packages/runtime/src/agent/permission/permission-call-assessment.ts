@@ -25,6 +25,10 @@ import type {
   PolicyEvaluation,
   RiskTier
 } from "../../permissions/policy-engine.js";
+import { refusedReadCommandRefusal } from "../policy/path-boundary-read.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
+import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
+import { closedReadNamedBy } from "../../sandbox/closed-reads.js";
 import type { PathBoundaryVerdict } from "../policy/path-boundary-policy.js";
 import { callRiskOf, denialOf, evaluateToolCall } from "./permission-call-evaluation.js";
 import { callPathSubject, resolveWriteReadBoundary } from "./permission-call-subject.js";
@@ -160,6 +164,26 @@ async function forcedReasonsOf(
   };
 }
 
+/** A command that names a path the user would not open for reading in this chat. */
+function refusedReadDenial(
+  deps: AssessmentDeps,
+  toolCall: ProviderToolCall,
+  workspaceRoot: string | undefined
+): { reason: string; answer: string } | undefined {
+  const { name, arguments: json } = toolCall.function;
+  if (!SHELL_WRITE_TOOLS.has(name)) return undefined;
+  const { command } = parseNormalizedToolArguments(json ?? "", { toolName: name });
+  if (typeof command !== "string") return undefined;
+  const target = closedReadNamedBy(command, deps.sessionGrants.refusedReads.current(), [
+    ...(workspaceRoot ? [workspaceRoot] : []),
+    ...(deps.getAllowedPathPrefixes?.() ?? []),
+    ...(deps.getReadRoots?.() ?? [])
+  ]);
+  if (!target) return undefined;
+  const answer = renderBlockedRefusal(refusedReadCommandRefusal(name, target));
+  return { reason: "refused_read", answer };
+}
+
 /**
  * Judge one call: plan mode, owed and data-flow asks, the policy verdict and
  * the path boundary. Records nothing; the caller reports the decision.
@@ -220,7 +244,7 @@ export async function assessCall(
     getReadRoots: deps.getReadRoots,
     getWriteRoots: deps.getWriteRoots
   });
-  const denial = denialOf(boundary, evaluation);
+  const denial = denialOf(boundary, evaluation) ?? refusedReadDenial(deps, toolCall, workspaceRoot);
   if (denial) return { refusal: { toolCall, reason: denial.reason, answer: denial.answer } };
   return {
     assessed: {

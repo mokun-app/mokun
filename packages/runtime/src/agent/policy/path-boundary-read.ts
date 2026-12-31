@@ -37,7 +37,20 @@ function buildOutsideReadRefusal(toolName: string, shown: string, asked = false)
     code: "outside_workspace",
     body:
       `\`${toolName}\` may not read ${shown}: it is outside the project folder ` +
-      `and ${noApprovalClause(asked, "you for confirmation")}. Ask the user to attach the folder to this chat.`
+      `and ${noApprovalClause(asked, "you for confirmation")}. ` +
+      (asked ? "Shell commands may not read it in this chat either. " : "") +
+      "Ask the user to attach the folder to this chat."
+  };
+}
+
+/** The refusal of a command that names a path the user would not open for reading in this chat. */
+export function refusedReadCommandRefusal(toolName: string, target: string): PolicyRefusal {
+  return {
+    code: "refused_read",
+    body:
+      `\`${toolName}\` did not run: the command names \`${target}\`, and the user declined opening it ` +
+      "for reading in this chat. Do not reach it another way. Continue without it, or tell the user " +
+      "what you need from it and why."
   };
 }
 
@@ -127,6 +140,7 @@ export function evaluateReadBoundary(input: {
     refusal: buildOutsideReadRefusal(input.toolName, shown),
     declined: buildOutsideReadRefusal(input.toolName, shown, true),
     subject: outside[0]!,
+    readPaths: outside,
     ...(outside.length === 1 ? singleReadTarget(outside[0]!) : {})
   };
 }

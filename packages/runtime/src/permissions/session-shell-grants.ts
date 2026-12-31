@@ -20,7 +20,8 @@
 
 import { randomBytes } from "node:crypto";
 import { releaseProxyIdentity, setProxyHostGrant } from "../sandbox/registry-proxy-grants.js";
-import type { SandboxWidening, SandboxWideningStore } from "../sandbox/types.js";
+import type { ClosedReads, SandboxWidening, SandboxWideningStore } from "../sandbox/types.js";
+import { RefusedReads } from "./refused-reads.js";
 import { programsOf, SandboxDenials, type SandboxDenialsState } from "./session-sandbox-denials.js";
 import {
   parseSessionGitRule,
@@ -45,6 +46,8 @@ export interface SessionShellGrants extends SandboxWideningStore {
   mcpGrants(): string[];
   /** Allow rules for the sites the browser may use for the rest of this chat. */
   readonly browserSites: Set<string>;
+  /** What the user refused to open for reading: closed to this chat's commands too. */
+  readonly refusedReads: RefusedReads;
   /**
    * What the sandbox's denials of this command, or of another line that runs
    * one of its programs, named and the user has not allowed yet: the widening
@@ -106,6 +109,7 @@ export interface SessionShellGrantsState extends SandboxDenialsState {
   gitGranted: string[];
   mcpGranted?: string[];
   browserSites?: string[];
+  refusedReads?: ClosedReads;
   deniedEpoch: Array<[string, number]>;
   triedFirst: string[];
   widenedRuns: Array<[string, number]>;
@@ -152,6 +156,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   private readonly gitGranted: Set<string>;
   private readonly mcpGranted: Set<string>;
   readonly browserSites: Set<string>;
+  readonly refusedReads: RefusedReads;
   private readonly wideningFiles: Set<string>;
   private readonly wideningHosts: Set<string>;
   private readonly denials: SandboxDenials;
@@ -172,6 +177,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
     this.gitGranted = new Set<string>(saved?.gitGranted);
     this.mcpGranted = new Set<string>(saved?.mcpGranted);
     this.browserSites = new Set<string>(saved?.browserSites);
+    this.refusedReads = new RefusedReads(saved?.refusedReads);
     this.wideningFiles = new Set<string>(
       (options.projectWidening?.credentialFiles ?? []).slice(0, WIDENING_MAX_ENTRIES)
     );
@@ -252,6 +258,8 @@ class SessionShellGrantsStore implements SessionShellGrants {
     hosts: [...this.wideningHosts]
   });
 
+  closedReads = (): ClosedReads => this.refusedReads.current();
+
   noteDenied = (facts: SandboxWidening, command: string): void => {
     const key = command.trim();
     if (!key) return;
@@ -289,6 +297,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
       noteDenied: this.noteDenied,
       hostDenied: this.hostDenied,
       hostToken: () => token,
+      closedReads: this.closedReads,
       // The refusals of the run are still read after it ended; only its hosts close.
       runEnded: () => setProxyHostGrant(token, [])
     };
@@ -329,6 +338,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
     gitGranted: [...this.gitGranted],
     mcpGranted: [...this.mcpGranted],
     browserSites: [...this.browserSites],
+    refusedReads: this.refusedReads.current(),
     ...this.denials.snapshot(),
     deniedEpoch: [...this.deniedEpoch],
     triedFirst: [...this.triedFirst],

@@ -161,6 +161,29 @@ function noteWideningAnswer(
   else if (!UNANSWERED.has(decision.code)) grants.noteRefused(widening.hosts);
 }
 
+/** The answer to an outside read holds for the place, so the chat's commands follow it. */
+function noteReadAnswer(
+  grants: SessionShellGrants,
+  readPaths: readonly string[] | undefined,
+  decision: PermissionResolution
+): void {
+  if (!readPaths) return;
+  if (decision.allowed) grants.refusedReads.allow(readPaths);
+  else if (!UNANSWERED.has(decision.code)) grants.refusedReads.refuse(readPaths);
+}
+
+/** The folder the dialog offers to remember, and that the call only reads there. */
+function outsidePathOptions(
+  rememberablePathPrefix: string | undefined,
+  access: AssessedCall["subjectAccess"]
+) {
+  if (!rememberablePathPrefix) return {};
+  return {
+    rememberablePathPrefix,
+    ...(access === "read" ? { readsOutside: true as const } : {})
+  };
+}
+
 /** Whether the allowed list, read after the answer, covers the asked command. */
 function commandAllowedNow(deps: AssessmentDeps, a: AssessedCall): boolean {
   return commandIsAllowlisted(a.toolCall, deps.getPermissionAskContext?.(), a.workspaceRoot ?? "");
@@ -202,6 +225,7 @@ export async function askUserBeforeRun(input: {
   const { reasonPhrase, reason, rememberablePathPrefix, forcedDialog, preflight } = prepared;
   let opened: OpenedSandbox | undefined;
   if (preflight.kind === "allow") {
+    noteReadAnswer(sessionGrants, boundary?.readPaths, { allowed: true });
     onDecision?.({ toolCall, decision: "allow", reason: "permission-preflight-allow" });
   } else if (preflight.kind === "deny") {
     onDecision?.({ toolCall, decision: "deny", reason: preflight.resolution.code });
@@ -217,10 +241,7 @@ export async function askUserBeforeRun(input: {
       const shown = shownDiff(preflight.prompt, calls, deps, a.workspaceRoot);
       const diff = shown && (await shown);
       return controller.ask(toolCall, reason, lifecycle, {
-        ...(rememberablePathPrefix ? { rememberablePathPrefix } : {}),
-        ...(rememberablePathPrefix && subjectAccess === "read"
-          ? { readsOutside: true as const }
-          : {}),
+        ...outsidePathOptions(rememberablePathPrefix, subjectAccess),
         ...(requestedBy ? { requestedBy } : {}),
         ...(forcedDialog ? { forceDialog: true } : {}),
         ...(reasonPhrase ? { reasonPhrase } : {}),
@@ -247,6 +268,7 @@ export async function askUserBeforeRun(input: {
       lifecycle.resume();
     }
     if (widening) noteWideningAnswer(sessionGrants, widening, decision);
+    noteReadAnswer(sessionGrants, boundary?.readPaths, decision);
     if (!decision.allowed) {
       onDecision?.({ toolCall, decision: "deny", reason: decision.code });
       return { rejection: declinedRejection(decision.code, preflight, boundary, owedAsk) };
