@@ -165,11 +165,13 @@ describe("inspector-shell-tasks", () => {
     const limit = vi.spyOn(manager, "runningLimitReached").mockReturnValue(true);
     const id = startInspectorShellTask(workspaceRoot).taskId!;
     limit.mockRestore();
+    // The login shell reads its startup files before it takes the first line.
+    const started = { timeout: 10_000 };
 
     writeInspectorShellTask(workspaceRoot, id, "printf '\\033[?1049h'; printf 'entered\\n'\r");
-    await vi.waitFor(() => expect(manager.get(id)?.fullScreenOpen).toBe(true));
+    await vi.waitFor(() => expect(manager.get(id)?.fullScreenOpen).toBe(true), started);
     writeInspectorShellTask(workspaceRoot, id, "printf '\\033[?1049l'; printf 'left\\n'\r");
-    await vi.waitFor(() => expect(manager.get(id)?.fullScreenOpen).toBe(false));
+    await vi.waitFor(() => expect(manager.get(id)?.fullScreenOpen).toBe(false), started);
   });
 
   it("reports a clear error instead of a pipe shell when no PTY exists", () => {
