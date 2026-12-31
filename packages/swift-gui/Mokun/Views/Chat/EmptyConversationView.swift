@@ -108,6 +108,8 @@ private struct EmptyStageLeave: ViewModifier {
             .blur(radius: isEmpty ? 0 : MokunMotion.stageLeaveBlur)
             .animation(plays ? MokunMotion.stageLeave : nil, value: isEmpty)
             .allowsHitTesting(isEmpty)
+            // Hiding alone leaves the buttons inside in the accessibility tree.
+            .accessibilityElement(children: isEmpty ? .contain : .ignore)
             .accessibilityHidden(!isEmpty)
     }
 }
