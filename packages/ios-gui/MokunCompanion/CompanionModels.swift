@@ -128,6 +128,8 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     let order: Int?
     /// Present on a user message that started a checkpointed run (rewind target).
     var checkpointRunId: String? = nil
+    /// Sent into a run under way: that run's files belong to the user message that started it.
+    var continuesRun: Bool? = nil
     /// Tool-call linkage + structured presentation for the Cursor-style turn rail.
     var toolCallId: String? = nil
     var toolName: String? = nil

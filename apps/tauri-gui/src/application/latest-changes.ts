@@ -2,7 +2,7 @@
 
 import { readCachedChatMessage, type ChatMessage } from "../domain/presentation.js";
 import type { ChangesReview } from "./changes-review.js";
-import { collectDiffHydrationSources } from "./diff-apply-plane.js";
+import { collectDiffHydrationSources, startsRun } from "./diff-apply-plane.js";
 
 export type LatestChanges = Omit<ChangesReview, "id"> & { answerId: string };
 
@@ -13,7 +13,7 @@ export function latestChanges(wire: readonly unknown[]): LatestChanges | null {
     const answer = messages[index] as ChatMessage;
     const files = answer.turnPresentation?.filesChanged?.files;
     if (answer.role !== "assistant" || !files || files.length === 0) continue;
-    const asked = messages.slice(0, index).findLast((message) => message.role === "user");
+    const asked = messages.slice(0, index).findLast(startsRun);
     return {
       answerId: answer.id,
       files,

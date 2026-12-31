@@ -196,6 +196,28 @@ final class ChatTimelineBuilderTests: XCTestCase {
         XCTAssertEqual(assistants(items).map { $0.filesChanged?.fileCount }, [1, nil])
     }
 
+    /// A message sent into a run names no files of its own: the run's last answer lists them all, with the run's checkpoint.
+    func testAMessageSentIntoARunKeepsItsFilesOnTheLastAnswer() {
+        var first = message(id: "a1", order: 1, role: .assistant, text: "Beds first.")
+        first.turnPresentation = rail(["c1"], files: [])
+        var steered = message(id: "u2", order: 2, role: .user, text: "and the seeds")
+        steered.continuesRun = true
+        var last = message(id: "a2", order: 3, role: .assistant, text: "Both done.")
+        last.turnPresentation = rail(["c2"], files: ["beds.ts", "seeds.ts"])
+        let messages = [
+            message(id: "u1", order: 0, role: .user, text: "Rename the beds", checkpointRunId: "run-beds"),
+            first, steered, last,
+            message(id: "u3", order: 4, role: .user, text: "thanks", checkpointRunId: "run-thanks"),
+            message(id: "a3", order: 5, role: .assistant, text: "Any time.")
+        ]
+
+        let answers = assistants(ChatTimelineBuilder(mode: .code).build(messages: messages))
+
+        XCTAssertEqual(answers.map { $0.filesChanged?.fileCount }, [nil, 2, nil])
+        XCTAssertEqual(answers[1].checkpointRunId, "run-beds")
+        XCTAssertEqual(answers[1].changeTurn, "run-beds")
+    }
+
     func testARowOfATurnWithoutARailListsNoFiles() {
         let messages = [
             message(id: "u1", order: 0, role: .user, text: "Write the note"),

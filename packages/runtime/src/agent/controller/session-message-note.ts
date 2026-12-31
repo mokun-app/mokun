@@ -17,7 +17,7 @@ export function recordSessionNote(
   text: string,
   origin: SessionMessageOrigin
 ): void {
-  store.applySteeredUserMessage(text, undefined, origin);
+  store.applySteeredUserMessage(text, undefined, origin, false);
   const orchestrators = new Set([session.sessionOrchestrator, session.currentOrchestrator]);
   for (const orchestrator of orchestrators) {
     orchestrator?.appendHistoryMessage({ role: "user", content: text });

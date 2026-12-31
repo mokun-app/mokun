@@ -88,7 +88,6 @@
   "apps/tauri-gui/src/application/speech/speech-time-stretch.ts#createTimeStretcher": 117,
   "apps/tauri-gui/src/application/speech/talk-caption.ts#createTalkCaptionTracker": 85,
   "apps/tauri-gui/src/domain/presentation-widget.ts#readInlineWidget": 97,
-  "apps/tauri-gui/src/domain/presentation.ts#readChatMessage": 100,
   "apps/tauri-gui/src/domain/tray-menu.ts#buildTrayModel": 92,
   "apps/tauri-gui/src/features/agents/AgentCheckCard.tsx#AgentCheckCard": 85,
   "apps/tauri-gui/src/features/agents/AgentDescribeCard.tsx#AgentDescribeCard": 130,

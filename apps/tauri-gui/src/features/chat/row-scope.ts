@@ -7,6 +7,7 @@
 
 import {
   collectDiffHydrationSources,
+  startsRun,
   type DiffHydrationSource
 } from "../../application/diff-apply-plane.js";
 import { turnCreatedFiles, type TurnCreatedFile } from "../../application/turn-created-files.js";
@@ -16,15 +17,17 @@ import type { ChatMessage } from "../../domain/presentation.js";
 import { isLatestPlanApproval } from "./PlanApprovalCard.js";
 
 export interface RowScope {
-  /** Nearest preceding user message (regenerate / fork target, footer duration, checkpoint). */
+  /** Nearest preceding user message (regenerate / fork target, footer duration). */
   precedingUser: ChatMessage | null;
+  /** The user message that started the row's run: its checkpoint holds the run's changed files. */
+  runStart: ChatMessage | null;
   isLatestAssistant: boolean;
   isLatestPlanApproval: boolean;
   /** No user message follows the row: follow-up chips are offered only here. */
   isNewestTurn: boolean;
   /** A later answer followed the row: a failure notice here keeps its text and loses its buttons. */
   answeredLater: boolean;
-  /** Write-tool rows of the turn (assistant rows with a rail only). */
+  /** Write-tool rows of the run (assistant rows with a rail only). */
   hydrationSources: DiffHydrationSource[];
   /** Created-file cards (assistant rows when the chat surface offers them). */
   createdFiles: TurnCreatedFile[];
@@ -54,6 +57,7 @@ function sameFlat<T extends object>(a: ReadonlyArray<T>, b: ReadonlyArray<T>): b
 function sameScope(a: RowScope, b: RowScope): boolean {
   return (
     a.precedingUser === b.precedingUser &&
+    a.runStart === b.runStart &&
     a.isLatestAssistant === b.isLatestAssistant &&
     a.isLatestPlanApproval === b.isLatestPlanApproval &&
     a.isNewestTurn === b.isNewestTurn &&
@@ -88,10 +92,12 @@ export function buildRowScopes(
   const latestAssistantId = latestAssistant?.id ?? null;
   const newestTurnStart = newestTurnStartIndex(messages);
   let precedingUser: ChatMessage | null = null;
+  let runStart: ChatMessage | null = null;
   for (const [index, message] of messages.entries()) {
     const assistant = message.role === "assistant";
     const scope: RowScope = {
       precedingUser,
+      runStart,
       isLatestAssistant: message.id === latestAssistantId,
       isLatestPlanApproval:
         message.planApproval === true && isLatestPlanApproval(messages, message),
@@ -101,7 +107,7 @@ export function buildRowScopes(
         assistant && message.turnPresentation
           ? collectDiffHydrationSources(
               transcript,
-              precedingUser?.order ?? Number.NEGATIVE_INFINITY,
+              runStart?.order ?? Number.NEGATIVE_INFINITY,
               message.order
             )
           : NO_SOURCES,
@@ -117,6 +123,7 @@ export function buildRowScopes(
     const before = previous?.get(message.id);
     scopes.set(message.id, before && sameScope(before, scope) ? before : scope);
     if (message.role === "user") precedingUser = message;
+    if (startsRun(message)) runStart = message;
   }
   return scopes;
 }
@@ -125,6 +132,7 @@ export function buildRowScopes(
 export function standaloneRowScope(message: ChatMessage): RowScope {
   return {
     precedingUser: null,
+    runStart: null,
     isLatestAssistant: message.role === "assistant",
     isLatestPlanApproval: false,
     isNewestTurn: true,

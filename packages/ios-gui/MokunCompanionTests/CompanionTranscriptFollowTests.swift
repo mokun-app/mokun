@@ -151,6 +151,15 @@ final class CompanionTranscriptFollowTests: XCTestCase {
         XCTAssertNil(runs["a2"])
     }
 
+    func testAMessageSentIntoARunKeepsTheRunsCheckpoint() throws {
+        let messages = [
+            try row(["id": "u1", "role": "user", "text": "a", "checkpointRunId": "run-1"]),
+            try row(["id": "u2", "role": "user", "text": "b", "continuesRun": true]),
+            try row(["id": "a1", "role": "assistant", "text": "c"])
+        ]
+        XCTAssertEqual(TranscriptSnapshot.revertRunIds(in: messages)["a1"], "run-1")
+    }
+
     func testTheLiveAnswerAndTheFinishedAnswerShareOneRow() throws {
         let asked = [try row(["id": "u1", "role": "user", "text": "a"])]
         let live = TranscriptRow.items(asked, answering: true).map(\.id)

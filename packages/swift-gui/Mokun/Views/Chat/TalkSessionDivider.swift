@@ -26,3 +26,8 @@ struct TalkConversationDivider: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Which talk session a message belongs to: the session's start (epoch, as `createdAt`).
+struct TalkStamp: Codable, Hashable {
+    let startedAt: TimeInterval
+}

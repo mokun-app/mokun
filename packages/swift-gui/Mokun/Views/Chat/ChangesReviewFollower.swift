@@ -21,7 +21,7 @@ struct ChangesReviewFollower: ViewModifier {
             changes?.noteLatest(turn: answer.changeTurn, summary: summary, in: timeline.cachedBlocksSessionId) {
                 let model = DiffApplyViewModel()
                 model.configure(
-                    checkpointRunId: answer.precedingUserMessage?.checkpointRunId,
+                    checkpointRunId: answer.checkpointRunId,
                     seedPreviews: answer.diffPreviews,
                     hydrationSources: answer.diffHydrationSources
                 )
@@ -38,5 +38,5 @@ struct ChangesReviewFollower: ViewModifier {
 
 extension AssistantMessagePresentation {
     /// Names the turn whose changes this answer lists.
-    var changeTurn: String { precedingUserMessage?.checkpointRunId?.nilIfEmpty ?? message.id }
+    var changeTurn: String { checkpointRunId?.nilIfEmpty ?? message.id }
 }

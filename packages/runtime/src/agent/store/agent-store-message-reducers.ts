@@ -4,7 +4,7 @@
  * out from `agent-store.ts` so the store class stays a thin façade over these
  * behaviors (AGENTS.md: extract message reducers).
  */
-import { collapseOpenTurnRails } from "../presentation/turn-rail-owner.js";
+import { collapseOpenTurnRails, foldRunFiles } from "../presentation/turn-rail-owner.js";
 import { isPreview } from "../presentation/preview-step.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type {
@@ -81,7 +81,8 @@ export function applySteeredUserMessageState(
   meta: MessageMeta,
   text: string,
   split?: { assistantId: string; turnPresentation: LiveTurnPresentation },
-  fromSession?: SessionMessageOrigin
+  fromSession?: SessionMessageOrigin,
+  joinsRun = true
 ): AgentState {
   const attachAt = split
     ? prev.messages.findIndex(
@@ -98,8 +99,15 @@ export function applySteeredUserMessageState(
     ...prev,
     messages: capMessages([
       // The turn above the steered bubble is finished: its steps sit on one row.
-      ...collapseOpenTurnRails(messages),
-      { ...meta, role: "user", text, agentId: "main", ...(fromSession ? { fromSession } : {}) }
+      ...foldRunFiles(collapseOpenTurnRails(messages)),
+      {
+        ...meta,
+        role: "user",
+        text,
+        agentId: "main",
+        ...(joinsRun ? { continuesRun: true as const } : {}),
+        ...(fromSession ? { fromSession } : {})
+      }
     ]),
     // Nowhere to attach the earlier steps: keep them live rather than drop them.
     ...(attachAt >= 0 ? { liveTurnPresentation: null } : {})

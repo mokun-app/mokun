@@ -181,7 +181,7 @@ struct AssistantRow: View {
                     diffPreviews: turnDiffPreviews,
                     diffHydrationSources: turnDiffHydrationSources,
                     // Per-file undo: the run the user message opened.
-                    checkpointRunId: presentation.precedingUserMessage?.checkpointRunId
+                    checkpointRunId: presentation.checkpointRunId
                 )
             }
         }

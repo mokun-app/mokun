@@ -62,6 +62,8 @@ struct StoreMessage: Codable, Identifiable {
     /// Checkpoint run started by this user message — enables per-message
     /// "Restore checkpoint" (rewinds files + conversation to before it).
     let checkpointRunId: String?
+    /// Sent into a run under way: that run's files belong to the user message that started it.
+    var continuesRun: Bool? = nil
     /// Web sources behind this tool result (web_search hits / fetched pages),
     /// rendered as clickable chips under the row.
     let citations: [MessageCitation]?
@@ -112,11 +114,6 @@ struct SessionMessageSender: Codable, Hashable {
     let sessionId: String
     let title: String?
     let body: String?
-}
-
-/// Which talk session a message belongs to: the session's start (epoch, as `createdAt`).
-struct TalkStamp: Codable, Hashable {
-    let startedAt: TimeInterval
 }
 
 /// A name in `StoreMessage.actions`.

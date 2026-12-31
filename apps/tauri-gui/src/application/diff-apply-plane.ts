@@ -41,22 +41,9 @@ export function filesChangedHeaderTitle(visibleCount: number, revertedCount: num
       });
 }
 
-/** Checkpoint run id on the nearest preceding user message (Swift parity). */
-export function precedingUserCheckpointRunId(
-  messages: ReadonlyArray<{ id: string; role: string; checkpointRunId?: string }>,
-  assistantMessageId: string
-): string | null {
-  const index = messages.findIndex((message) => message.id === assistantMessageId);
-  if (index < 0) return null;
-  for (let i = index - 1; i >= 0; i -= 1) {
-    const candidate = messages[i];
-    if (candidate?.role === "user") {
-      return typeof candidate.checkpointRunId === "string" && candidate.checkpointRunId.length > 0
-        ? candidate.checkpointRunId
-        : null;
-    }
-  }
-  return null;
+/** Whether a row starts a run: a message sent into a run under way (`continuesRun`) starts none. */
+export function startsRun(message: { role: string; continuesRun?: true }): boolean {
+  return message.role === "user" && message.continuesRun !== true;
 }
 
 /** Write-tool message ids Review can hydrate via `fetchMessageDetails`. */
@@ -68,7 +55,7 @@ export interface DiffHydrationSource {
 
 /**
  * Swift `DiffStatsPlane.hydrationSources` — write-tool messages strictly between
- * the preceding user order and the assistant order (exclusive). Every write counts, repeats of
+ * the order of the user message that started the run and the assistant order (exclusive). Every write counts, repeats of
  * one path included: an earlier attempt that left no diff must not hide the call that did.
  */
 export function collectDiffHydrationSources(
@@ -97,20 +84,6 @@ export function collectDiffHydrationSources(
     });
   }
   return sources;
-}
-
-/** Preceding user order for a turn window (Swift bake `lower`). */
-export function precedingUserOrder(
-  messages: ReadonlyArray<{ id: string; role: string; order: number }>,
-  assistantMessageId: string
-): number {
-  const index = messages.findIndex((message) => message.id === assistantMessageId);
-  if (index < 0) return Number.NEGATIVE_INFINITY;
-  for (let i = index - 1; i >= 0; i -= 1) {
-    const candidate = messages[i];
-    if (candidate?.role === "user") return candidate.order;
-  }
-  return Number.NEGATIVE_INFINITY;
 }
 
 /**

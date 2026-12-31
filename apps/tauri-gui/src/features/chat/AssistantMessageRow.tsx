@@ -268,7 +268,7 @@ function AssistantFilesChanged({
     <TurnFilesChangedCard
       mode={mode}
       summary={filesChanged}
-      checkpointRunId={scope.precedingUser?.checkpointRunId || null}
+      checkpointRunId={scope.runStart?.checkpointRunId || null}
       onReview={(review) => actions?.onReviewChanges?.({ ...review, answerId: message.id })}
       {...(hydrationSources && hydrationSources.length > 0 ? { hydrationSources } : {})}
     />

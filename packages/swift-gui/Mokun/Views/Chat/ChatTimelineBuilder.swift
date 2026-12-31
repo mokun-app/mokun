@@ -29,6 +29,8 @@ struct AssistantMessagePresentation: Identifiable {
     /// Baked at timeline build — AssistantRow must not scan AgentState in body.
     var createdFiles: [ChatCreatedFile] = []
     var filesChanged: TurnFilesChangedSummary? = nil
+    /// Checkpoint run `filesChanged` belongs to: the one a file's Undo takes it back from.
+    var checkpointRunId: String? = nil
     /// Seed hunks when already local (rare on light wire). Prefer hydrationSources.
     var diffPreviews: [ToolDiffPreviewData] = []
     /// Write-tool message ids for Review-sheet on-demand `fetchMessageDetails`.
@@ -57,6 +59,7 @@ struct AssistantMessagePresentation: Identifiable {
         )
         copy.createdFiles = createdFiles
         copy.filesChanged = filesChanged
+        copy.checkpointRunId = checkpointRunId
         copy.diffPreviews = diffPreviews
         copy.diffHydrationSources = diffHydrationSources
         copy.isLatestInSession = isLatestInSession
@@ -385,6 +388,7 @@ struct ChatTimelineBuilder {
                     footerTimestamp: assistantFooterTimestamp(message, precedingUser: precedingUser),
                     createdFiles: artifacts.createdFiles,
                     filesChanged: artifacts.filesChanged,
+                    checkpointRunId: artifacts.checkpointRunId,
                     diffPreviews: artifacts.diffPreviews,
                     diffHydrationSources: artifacts.diffHydrationSources,
                     isLatestInSession: message.id == latestAssistantId
@@ -425,90 +429,4 @@ struct ChatTimelineBuilder {
         return formatMessageTimestamp(message.createdAt)
     }
 
-}
-
-/// Derives chat artifacts in one transcript pass. Files and cards are the turn
-/// rail's; diff sources accumulate from the tool rows of the current user turn.
-private func assistantTurnArtifactSnapshots(
-    messages: [StoreMessage],
-    mode: MokunSurfaceMode,
-    workspaceRoot: String,
-    sessionId: String,
-    keptRedirects: [String: String],
-    yieldsWhenCancelled: Bool
-) -> [String: AssistantTurnArtifacts] {
-    var snapshots: [String: AssistantTurnArtifacts] = [:]
-    var diffs = TurnDiffSources()
-    var rail: LiveTurnPresentation?
-    var answerId: String?
-
-    // What the rail lists shows once, on the turn's last answer, whichever row carries the rail.
-    func settleTurn() {
-        guard let rail, let answerId else { return }
-        snapshots[answerId]?.filesChanged = rail.filesChanged.flatMap { $0.files.isEmpty ? nil : $0 }
-        snapshots[answerId]?.diffPreviews = diffs.previews
-        snapshots[answerId]?.diffHydrationSources = diffs.hydrationSources
-        guard mode == .chat else { return }
-        snapshots[answerId]?.createdFiles = ChatCreatedFileScan.cards(
-            for: rail.deliverableFiles,
-            workspaceRoot: workspaceRoot,
-            sessionId: sessionId,
-            keptRedirects: keptRedirects
-        )
-    }
-
-    for message in messages {
-        if yieldsWhenCancelled, Task.isCancelled { return snapshots }
-        if message.isUser {
-            settleTurn()
-            diffs = TurnDiffSources()
-            rail = nil
-            answerId = nil
-            continue
-        }
-        if message.audience == .control { continue }
-        if mode == .code { diffs.collect(message) }
-        guard message.isAssistant else { continue }
-
-        if let own = message.turnPresentation { rail = own }
-        if message.text.containsNonWhitespace { answerId = message.id }
-        snapshots[message.id] = AssistantTurnArtifacts(
-            diffPreviews: diffs.previews,
-            diffHydrationSources: diffs.hydrationSources
-        )
-    }
-    settleTurn()
-    return snapshots
-}
-
-/// The diff bodies of one user turn's write rows, one per path.
-private struct TurnDiffSources {
-    var previews: [ToolDiffPreviewData] = []
-    var hydrationSources: [DiffStatsPlane.HydrationSource] = []
-    private var previewPaths = Set<String>()
-    private var hydrationPaths = Set<String>()
-
-    mutating func collect(_ message: StoreMessage) {
-        guard message.isTool || message.toolName != nil else { return }
-        if let source = DiffStatsPlane.hydrationSource(for: message, seenPaths: &hydrationPaths) {
-            hydrationSources.append(source)
-        }
-        guard let structured = message.presentation?.diff,
-              !structured.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              message.textDeferred != true else { return }
-        for preview in ToolDiffPreviewData.parseAll(
-            toolName: message.toolName,
-            text: "",
-            structuredDiff: structured
-        ) where previewPaths.insert(preview.path).inserted {
-            previews.append(preview)
-        }
-    }
-}
-
-private struct AssistantTurnArtifacts {
-    var createdFiles: [ChatCreatedFile] = []
-    var filesChanged: TurnFilesChangedSummary? = nil
-    var diffPreviews: [ToolDiffPreviewData] = []
-    var diffHydrationSources: [DiffStatsPlane.HydrationSource] = []
 }

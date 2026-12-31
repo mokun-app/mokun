@@ -89,16 +89,17 @@ export class TranscriptWriter {
   /**
    * Insert a steered user message into a running turn without resetting it
    * (see `applySteeredUserMessageState`). `split` moves the pre-steer rail onto
-   * the assistant above the new bubble in the same update.
+   * the assistant above the new bubble in the same update. `joinsRun: false`: a note to an idle chat.
    */
   public applySteeredUserMessage(
     text: string,
     split?: { assistantId: string; turnPresentation: LiveTurnPresentation },
-    fromSession?: SessionMessageOrigin
+    fromSession?: SessionMessageOrigin,
+    joinsRun = true
   ): void {
     const meta = this.nextMessageMeta();
     this.deps.setState((prev) =>
-      applySteeredUserMessageState(prev, meta, text, split, fromSession)
+      applySteeredUserMessageState(prev, meta, text, split, fromSession, joinsRun)
     );
   }
 

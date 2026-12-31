@@ -18,7 +18,7 @@ struct TranscriptSnapshot {
         revertRunIds = Self.revertRunIds(in: messages)
     }
 
-    /// The checkpoint run of the user message that started the turn each message belongs to.
+    /// The checkpoint run of the user message that started the run each message belongs to.
     func revertRunId(for message: ChatMessage) -> String? { revertRunIds[message.id] }
 
     static func revertRunIds(in messages: [ChatMessage]) -> [String: String] {
@@ -26,7 +26,7 @@ struct TranscriptSnapshot {
         var lastUserRun: String?
         for message in messages {
             if let lastUserRun { result[message.id] = lastUserRun }
-            if message.role == "user" { lastUserRun = message.checkpointRunId }
+            if message.role == "user", message.continuesRun != true { lastUserRun = message.checkpointRunId }
         }
         return result
     }

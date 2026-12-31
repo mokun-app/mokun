@@ -5,8 +5,6 @@ import {
   hydratedDiffsOf,
   filesChangedHeaderTitle,
   matchHydrationPath,
-  precedingUserCheckpointRunId,
-  precedingUserOrder,
   relativePathForEditor,
   visibleChangedFiles
 } from "./diff-apply-plane.js";
@@ -35,17 +33,6 @@ describe("diff-apply-plane", () => {
     expect(relativePathForEditor("/abs.ts", null)).toBeNull();
   });
 
-  it("reads the preceding user checkpoint run id", () => {
-    const messages = [
-      { id: "u1", role: "user", checkpointRunId: "run-1" },
-      { id: "a1", role: "assistant" },
-      { id: "u2", role: "user" },
-      { id: "a2", role: "assistant" }
-    ];
-    expect(precedingUserCheckpointRunId(messages, "a1")).toBe("run-1");
-    expect(precedingUserCheckpointRunId(messages, "a2")).toBeNull();
-  });
-
   it("collects write-tool hydration sources between user and assistant orders", () => {
     const messages = [
       { id: "u1", role: "user", order: 1 },
@@ -65,7 +52,6 @@ describe("diff-apply-plane", () => {
       },
       { id: "a1", role: "assistant", order: 4 }
     ];
-    expect(precedingUserOrder(messages, "a1")).toBe(1);
     expect(collectDiffHydrationSources(messages, 1, 4)).toEqual([
       { messageId: "t1", toolName: "workspace_edit", pathHint: "src/a.ts" }
     ]);

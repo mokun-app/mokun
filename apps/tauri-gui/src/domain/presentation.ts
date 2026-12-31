@@ -184,6 +184,8 @@ export interface ChatMessage {
   isError?: boolean;
   /** Checkpoint run started by this user message (enables per-message rewind). */
   checkpointRunId?: string;
+  /** Sent into a run under way: that run's files belong to the user message that started it. */
+  continuesRun?: true;
   /** What the runtime offers on this row while idle (`agent/presentation/message-actions.ts`). */
   actions?: MessageRuntimeAction[];
   presentation?: MessagePresentationView;
@@ -320,6 +322,24 @@ function readToolOutcome(value: unknown): ToolOutcomeView | undefined {
   return outcome.status !== undefined || outcome.fidelity !== undefined ? outcome : undefined;
 }
 
+/** Re-attached one by one once they are read: their raw payloads never ride the spread into a message. */
+const VALIDATED_FIELDS: ReadonlySet<string> = new Set([
+  "presentation",
+  "turnPresentation",
+  "citations",
+  "inlineWidget",
+  "toolOutcome",
+  "documentAttachments",
+  "attachmentPaths",
+  "subAgentRun",
+  "compaction",
+  "planApproval",
+  "actions",
+  "talk",
+  "fromSession",
+  "openWorkCard"
+]);
+
 export function readChatMessage(value: unknown): ChatMessage | null {
   if (!isRecord(value)) return null;
   if (typeof value.id !== "string" || value.id.length === 0) return null;
@@ -331,39 +351,9 @@ export function readChatMessage(value: unknown): ChatMessage | null {
     return null;
   }
   if (typeof value.text !== "string") return null;
-  // Validated fields are re-attached below; the raw presentation, turn,
-  // citation, widget, and outcome payloads never ride the spread into the result.
-  const {
-    presentation: _presentation,
-    turnPresentation: _turn,
-    citations: _citations,
-    inlineWidget: _inlineWidget,
-    toolOutcome: _toolOutcome,
-    documentAttachments: _documentAttachments,
-    attachmentPaths: _attachmentPaths,
-    subAgentRun: _subAgentRun,
-    compaction: _compaction,
-    planApproval: _planApproval,
-    actions: _actions,
-    talk: _talk,
-    fromSession: _fromSession,
-    openWorkCard: _openWorkCard,
-    ...rest
-  } = value;
-  void _presentation;
-  void _turn;
-  void _citations;
-  void _inlineWidget;
-  void _toolOutcome;
-  void _documentAttachments;
-  void _attachmentPaths;
-  void _subAgentRun;
-  void _compaction;
-  void _planApproval;
-  void _actions;
-  void _talk;
-  void _fromSession;
-  void _openWorkCard;
+  const rest = Object.fromEntries(
+    Object.entries(value).filter(([field]) => !VALIDATED_FIELDS.has(field))
+  );
   const message: ChatMessage = {
     ...rest,
     id: value.id,

@@ -6,11 +6,13 @@
 import type {
   LiveTurnPresentation,
   TurnDeliverableFile,
+  TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { answerStep } from "./live-step-builders.js";
+import { buildFilesChangedSummary } from "./build-files-changed-summary.js";
 import { withFilesChanged, withSteps } from "./turn-presentation-rail-backfill.js";
 import { railedRows, type TurnSpan } from "./turn-presentation-reconstruct.js";
 
@@ -121,4 +123,31 @@ export function collapseOpenTurnRails(messages: StoreMessage[]): StoreMessage[] 
   const start = messages.findLastIndex((message) => message.role === "user") + 1;
   const next = [...messages];
   return collapseSpanRails(next, { start, end: next.length }) ? next : messages;
+}
+
+/** An empty list says a later answer names the files; a missing one would be rebuilt from the steps. */
+const NAMED_LATER: TurnFilesChangedSummary = { files: [], totalAdditions: 0, totalDeletions: 0 };
+
+/**
+ * Messages sent into a run split its rail, but its changed files are one list: the run's last
+ * rail names them all, and the rails above it name none. The input itself when the run has one rail.
+ */
+export function foldRunFiles(messages: StoreMessage[]): StoreMessage[] {
+  const start =
+    messages.findLastIndex((message) => message.role === "user" && !message.continuesRun) + 1;
+  const railed = railedRows(messages, { start, end: messages.length });
+  const last = railed.pop();
+  if (last === undefined || railed.length === 0) return messages;
+  const filesChanged = buildFilesChangedSummary(
+    [...railed, last].flatMap((index) => messages[index]!.turnPresentation!.steps)
+  );
+  if (!filesChanged) return messages;
+  const next = [...messages];
+  for (const index of railed) next[index] = withFiles(next[index]!, NAMED_LATER);
+  next[last] = withFiles(next[last]!, filesChanged);
+  return next;
+}
+
+function withFiles(row: StoreMessage, filesChanged: TurnFilesChangedSummary): StoreMessage {
+  return { ...row, turnPresentation: { ...row.turnPresentation!, filesChanged } };
 }

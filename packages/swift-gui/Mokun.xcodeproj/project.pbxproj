@@ -1144,6 +1144,7 @@
 		TESTWEBINJ1 /* WebPreviewInjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTWEBINJ2 /* WebPreviewInjectionTests.swift */; };
 		THINKDUR01 /* TurnThinkingDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = THINKDUR11 /* TurnThinkingDuration.swift */; };
 		TIMELINE00001 /* ChatTimelineBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = TIMELINE00011 /* ChatTimelineBuilder.swift */; };
+		B97C6154A8E4D51386FAB8A3 /* AssistantTurnArtifacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = F97C6154A8E4D51386FAB8A3 /* AssistantTurnArtifacts.swift */; };
 		TOOLDENS01 /* ChatToolDensity.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLDENS11 /* ChatToolDensity.swift */; };
 		TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLIMGPRV02 /* ToolImagePreview.swift */; };
 		STEPCHKLST01 /* StepChecksList.swift in Sources */ = {isa = PBXBuildFile; fileRef = STEPCHKLST02 /* StepChecksList.swift */; };
@@ -2473,6 +2474,7 @@
 		TESTWEBINJ2 /* WebPreviewInjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPreviewInjectionTests.swift; sourceTree = "<group>"; };
 		THINKDUR11 /* TurnThinkingDuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnThinkingDuration.swift; sourceTree = "<group>"; };
 		TIMELINE00011 /* ChatTimelineBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineBuilder.swift; sourceTree = "<group>"; };
+		F97C6154A8E4D51386FAB8A3 /* AssistantTurnArtifacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantTurnArtifacts.swift; sourceTree = "<group>"; };
 		TOOLDENS11 /* ChatToolDensity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatToolDensity.swift; sourceTree = "<group>"; };
 		TOOLIMGPRV02 /* ToolImagePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolImagePreview.swift; sourceTree = "<group>"; };
 		STEPCHKLST02 /* StepChecksList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepChecksList.swift; sourceTree = "<group>"; };
@@ -3330,6 +3332,7 @@
 				MSGFOOTER0011 /* MessageFooter.swift */,
 				MSGGROUP0011 /* ChatMessageGrouping.swift */,
 				TIMELINE00011 /* ChatTimelineBuilder.swift */,
+				F97C6154A8E4D51386FAB8A3 /* AssistantTurnArtifacts.swift */,
 				CHATRENDER11 /* ChatRenderState.swift */,
 				CHATRENDERPG11 /* ChatRenderState+OlderPagination.swift */,
 				CHATCLIPVIS11 /* ChatClipVisibilityProbe.swift */,
@@ -4998,6 +5001,7 @@
 				MSGFOOTER0001 /* MessageFooter.swift in Sources */,
 				MSGGROUP0001 /* ChatMessageGrouping.swift in Sources */,
 				TIMELINE00001 /* ChatTimelineBuilder.swift in Sources */,
+				B97C6154A8E4D51386FAB8A3 /* AssistantTurnArtifacts.swift in Sources */,
 				CHATRENDER01 /* ChatRenderState.swift in Sources */,
 				CHATRENDERPG01 /* ChatRenderState+OlderPagination.swift in Sources */,
 				CHATCLIPVIS01 /* ChatClipVisibilityProbe.swift in Sources */,

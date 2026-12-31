@@ -51,6 +51,15 @@ describe("buildRowScopes", () => {
     expect(scopes.get("a2")?.precedingUser?.id).toBe("u2");
   });
 
+  it("keeps a message sent into a run on the run that was under way", () => {
+    const [asked, first, steered, ...rest] = transcript;
+    const run = [asked!, first!, { ...steered!, continuesRun: true as const }, ...rest];
+    const scope = buildRowScopes(run, undefined).get("a2");
+    expect(scope?.precedingUser?.id).toBe("u2");
+    expect(scope?.runStart?.checkpointRunId).toBe("run-1");
+    expect(scopes.get("a2")?.runStart?.id).toBe("u2");
+  });
+
   it("marks only the last assistant as latest", () => {
     expect(scopes.get("a1")?.isLatestAssistant).toBe(false);
     expect(scopes.get("a2")?.isLatestAssistant).toBe(true);

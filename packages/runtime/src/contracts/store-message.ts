@@ -75,6 +75,11 @@ export type StoreMessage = {
   toolOutcome?: ToolOutcomePresentation;
   /** Checkpoint run started by this user message — enables per-message restore in the UI. */
   checkpointRunId?: string;
+  /**
+   * This user message joined a run already under way (a steered queue item): the files
+   * that run changes belong to the user message that started it, the last one without this mark.
+   */
+  continuesRun?: true;
   /** Said or answered inside a talk session that began at `startedAt` (`speech/talk/talk-stamp.ts`); clients draw one divider per session. */
   talk?: { startedAt: number };
   /**

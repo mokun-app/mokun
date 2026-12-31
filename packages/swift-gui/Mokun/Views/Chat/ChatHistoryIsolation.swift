@@ -58,6 +58,7 @@ struct ChatBlockRevisionIndex {
             hasher.combine(presentation.isLatestInSession)
             hasher.combine(presentation.createdFiles)
             hasher.combine(presentation.filesChanged)
+            hasher.combine(presentation.checkpointRunId)
             // Identity only: a preview is parsed once per tool message and the list
             // is append-only inside a turn, so hashing every hunk row of every
             // earlier preview per assistant row is O(assistants x previews x rows).
