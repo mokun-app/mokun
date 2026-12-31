@@ -97,6 +97,22 @@ enum EditorTextCommands {
         return NSRange(location: start, length: max(0, NSMaxRange(last) - start))
     }
 
+    /// The 1-based lines `selection` touches; a selection that ends at a line's start leaves that line out.
+    static func lines(of selection: NSRange, in text: String) -> ClosedRange<Int> {
+        let index = LineStartIndex(text as NSString)
+        let first = index.line(containing: selection.location)
+        let last = index.line(containing: max(selection.location, NSMaxRange(selection) - 1))
+        return (first + 1)...(last + 1)
+    }
+
+    /// How a message names `selection` of a file: `@path:12-18`.
+    static func mention(of selection: NSRange, in text: String, path: String) -> String {
+        let lines = lines(of: selection, in: text)
+        return lines.count == 1
+            ? "@\(path):\(lines.lowerBound)"
+            : "@\(path):\(lines.lowerBound)-\(lines.upperBound)"
+    }
+
     /// Offset of the first character of 1-based `line`, clamped to the document.
     static func locationOfLine(_ line: Int, in text: String) -> Int {
         let ns = text as NSString

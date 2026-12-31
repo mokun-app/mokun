@@ -45,6 +45,19 @@ final class WorkspaceCodeTextView: NSTextView {
     var indentation: EditorTextCommands.Indentation = .defaultSpaces
     var language = "plaintext"
     var currentLineColor: NSColor = .clear
+    var onAddToChat: () -> Void = {}
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let menu = super.menu(for: event)
+        guard let menu, selectedRange().length > 0 else { return menu }
+        let item = NSMenuItem(title: String(localized: "Add to chat"), action: #selector(addToChat), keyEquivalent: "")
+        item.target = self
+        menu.insertItem(item, at: 0)
+        menu.insertItem(.separator(), at: 1)
+        return menu
+    }
+
+    @objc private func addToChat() { onAddToChat() }
 
     override func insertNewline(_ sender: Any?) {
         apply(EditorTextCommands.newline(in: string, selection: selectedRange(), indentation: indentation))

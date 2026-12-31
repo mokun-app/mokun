@@ -87,7 +87,7 @@ const en = {
     copyPath: "Copy path",
     copyRelativePath: "Copy relative path",
     keepOpen: "Keep open",
-    reveal: "Reveal in Explorer view"
+    reveal: "Show in the file list"
   },
   banner: {
     conflict:
@@ -227,7 +227,7 @@ export const editor: SectionCatalogs<typeof en> = {
       copyPath: "Pfad kopieren",
       copyRelativePath: "Relativen Pfad kopieren",
       keepOpen: "Offen lassen",
-      reveal: "Im Explorer anzeigen"
+      reveal: "In der Dateiliste anzeigen"
     },
     banner: {
       conflict:
@@ -370,7 +370,7 @@ export const editor: SectionCatalogs<typeof en> = {
       copyPath: "Copiar ruta",
       copyRelativePath: "Copiar ruta relativa",
       keepOpen: "Mantener abierto",
-      reveal: "Mostrar en el explorador"
+      reveal: "Mostrar en la lista de archivos"
     },
     banner: {
       conflict:
@@ -511,7 +511,7 @@ export const editor: SectionCatalogs<typeof en> = {
       copyPath: "Copier le chemin",
       copyRelativePath: "Copier le chemin relatif",
       keepOpen: "Garder ouvert",
-      reveal: "Afficher dans l’explorateur"
+      reveal: "Afficher dans la liste des fichiers"
     },
     banner: {
       conflict:
@@ -647,7 +647,7 @@ export const editor: SectionCatalogs<typeof en> = {
       copyPath: "复制路径",
       copyRelativePath: "复制相对路径",
       keepOpen: "保持打开",
-      reveal: "在资源管理器中显示"
+      reveal: "在文件列表中显示"
     },
     banner: {
       conflict: "打开后磁盘上的文件已更改。请重新加载磁盘上的版本，或用你的版本覆盖它。",
@@ -777,7 +777,7 @@ export const editor: SectionCatalogs<typeof en> = {
       copyPath: "パスをコピー",
       copyRelativePath: "相対パスをコピー",
       keepOpen: "開いたままにする",
-      reveal: "エクスプローラに表示"
+      reveal: "ファイル一覧に表示"
     },
     banner: {
       conflict:

@@ -16,6 +16,7 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
     var openTabIds: Set<String> = []
     let commands: WorkspaceEditorCommands
     var onSelectionChange: (NSRange) -> Void = { _ in }
+    var onAddToChat: () -> Void = {}
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -70,6 +71,7 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
         scroll.rulersVisible = true
 
         context.coordinator.textView = tv
+        tv.onAddToChat = onAddToChat
         context.coordinator.ruler = ruler
         commands.textView = tv
         context.coordinator.configure(for: self, force: true)
@@ -78,6 +80,7 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
 
     func updateNSView(_ scroll: EditorScrollView, context: Context) {
         context.coordinator.parent = self
+        context.coordinator.textView?.onAddToChat = onAddToChat
         commands.textView = context.coordinator.textView
         context.coordinator.configure(for: self, force: false)
     }

@@ -45,6 +45,16 @@ final class EditorTextCommandsTests: XCTestCase {
         XCTAssertEqual(EditorTextCommands.lineEnding(of: "a\r\nb\nc"), .mixed)
     }
 
+    // MARK: - Mention
+
+    func testAMentionNamesTheLinesOfTheSelection() {
+        let text = "one\ntwo\nthree\n"
+        let mention = { EditorTextCommands.mention(of: NSRange(location: $0, length: $1), in: text, path: "src/a.ts") }
+        XCTAssertEqual(mention(1, 1), "@src/a.ts:1")
+        XCTAssertEqual(mention(4, 4), "@src/a.ts:2")
+        XCTAssertEqual(mention(2, 8), "@src/a.ts:1-3")
+    }
+
     // MARK: - Newline
 
     func testNewlineKeepsIndentation() {

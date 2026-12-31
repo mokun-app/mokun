@@ -119,6 +119,7 @@ describe("codeMirrorEngine", () => {
       line: 1,
       column: 1,
       selectedChars: 0,
+      selectedLines: null,
       selectionCount: 1
     });
     handle.setReadOnly(false);
@@ -139,6 +140,7 @@ describe("codeMirrorEngine", () => {
       line: 3,
       column: 1,
       selectedChars: 0,
+      selectedLines: null,
       selectionCount: 1
     });
     handle.revealLines(2, 3);
@@ -146,6 +148,7 @@ describe("codeMirrorEngine", () => {
       line: 3,
       column: 6,
       selectedChars: "two\nthree".length,
+      selectedLines: { first: 2, last: 3 },
       selectionCount: 1
     });
     // Out-of-range lines clamp to the document (5 lines incl. the empty last).

@@ -95,7 +95,7 @@ private struct EditorTabPill: View {
             }
             Button("Copy path") { copy(tab.absolutePath ?? tab.relativePath) }
             Button("Copy relative path") { copy(tab.relativePath) }
-            Button("Reveal in Explorer") { actions.revealInExplorer(tab) }
+            Button("Show in the file list") { actions.revealInExplorer(tab) }
             Button("Reveal in Finder") {
                 guard let path = tab.absolutePath else { return }
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])

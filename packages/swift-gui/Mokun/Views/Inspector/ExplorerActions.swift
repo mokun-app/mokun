@@ -33,10 +33,15 @@ struct ExplorerActions {
     }
 
     func mentionInChat(_ node: WorkspaceFileNode) {
+        Self.mention("@\(node.relativePath)")
+    }
+
+    /// Adds `reference` to the draft of the shown chat and puts the caret there.
+    static func mention(_ reference: String) {
         NotificationCenter.default.post(
             name: .mokunPrefillChatComposer,
             object: nil,
-            userInfo: ["text": "@\(node.relativePath) ", "append": true]
+            userInfo: ["text": "\(reference) ", "append": true]
         )
         NotificationCenter.default.post(name: .mokunFocusChatComposer, object: nil)
     }

@@ -197,10 +197,8 @@ export function WorkspaceEditor({
   const closeShortcut = shortcutLabel({ key: "W", mods: ["mod"] }, platform);
   const absolute = (path: string): string | null =>
     workspaceRoot ? explorerAbsolutePath(workspaceRoot, path) : null;
-  const openExternal =
-    onOpenExternal && activePath && workspaceRoot
-      ? () => onOpenExternal(explorerAbsolutePath(workspaceRoot, activePath))
-      : undefined;
+  const shown = activePath ? absolute(activePath) : null;
+  const openExternal = onOpenExternal && shown ? () => onOpenExternal(shown) : undefined;
 
   const actions = useEditorActions({
     mode,
@@ -208,6 +206,7 @@ export function WorkspaceEditor({
     session,
     handle: innerHandle,
     workspaceRoot,
+    cursor,
     wordWrap,
     toggleWordWrap: () => setWordWrap((value) => !value),
     onOpenExternal,

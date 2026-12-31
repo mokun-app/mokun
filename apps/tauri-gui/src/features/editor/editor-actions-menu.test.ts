@@ -11,6 +11,7 @@ function input(overrides: Partial<EditorActionsInput> = {}): EditorActionsInput 
     reload: vi.fn(),
     command: vi.fn(),
     toggleWordWrap: vi.fn(),
+    addToChat: vi.fn(),
     revealInExplorer: vi.fn(),
     revealInOs: vi.fn(),
     openExternal: vi.fn(),
@@ -34,7 +35,8 @@ describe("editorActionsEntries", () => {
       "Toggle line comment",
       "Word wrap",
       "—",
-      "Reveal in Explorer view",
+      "Add to chat",
+      "Show in the file list",
       "Show in Explorer",
       "Open in external app",
       "—",
@@ -70,7 +72,8 @@ describe("editorActionsEntries", () => {
       "editor-find",
       "editor-find-replace",
       "editor-goto-line",
-      "editor-toggle-comment"
+      "editor-toggle-comment",
+      "editor-add-to-chat"
     ]);
     expect(labels(editorActionsEntries(input({ active: null })))).toEqual(["Close all tabs"]);
   });

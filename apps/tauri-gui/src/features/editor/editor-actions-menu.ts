@@ -20,6 +20,8 @@ export interface EditorActionsInput {
   reload: () => void;
   command: (command: EditorCommand) => void;
   toggleWordWrap: () => void;
+  /** Names the selected lines in the message; absent without a selection. */
+  addToChat: (() => void) | undefined;
   revealInExplorer: (() => void) | undefined;
   revealInOs: (() => void) | undefined;
   openExternal: (() => void) | undefined;
@@ -74,6 +76,9 @@ export function editorActionsEntries(input: EditorActionsInput): MenuEntry[] {
       ...(input.wordWrap ? { icon: "check" } : {})
     }),
     { kind: "separator", id: "editor-sep-reveal" },
+    item("editor-add-to-chat", uiText("inspector.terminal.addToChat"), input.addToChat, {
+      disabled: !text
+    }),
     item("editor-reveal-explorer", uiText("editor.tabMenu.reveal"), input.revealInExplorer),
     item("editor-reveal-os", input.revealInOsLabel, input.revealInOs),
     item("editor-open-external", uiText("editor.placeholder.openExternal"), input.openExternal),

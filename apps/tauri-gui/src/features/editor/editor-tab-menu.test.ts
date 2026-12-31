@@ -31,7 +31,7 @@ describe("editorTabMenuEntries", () => {
       "Copy path",
       "Copy relative path",
       "—",
-      "Reveal in Explorer view"
+      "Show in the file list"
     ]);
     for (const entry of entries) if (entry.kind === "item") entry.onSelect();
     expect(actions.close).toHaveBeenCalledWith("self", "b.ts");
@@ -52,7 +52,7 @@ describe("editorTabMenuEntries", () => {
     const off = entries.flatMap((entry) =>
       entry.kind === "item" && entry.disabled ? [entry.label] : []
     );
-    expect(off).toEqual(["Copy path", "Reveal in Explorer view"]);
+    expect(off).toEqual(["Copy path", "Show in the file list"]);
   });
 
   it("offers Keep open for a preview tab and the OS file manager by its platform name", () => {

@@ -258,7 +258,7 @@ describe("WorkspaceEditor", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Close others" }));
     await waitFor(() => expect(tabs()).toEqual(["b.ts"]));
     fireEvent.contextMenu(screen.getByRole("tab", { name: "b.ts" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Reveal in Explorer view" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Show in the file list" }));
     expect(ed.onRevealInExplorer).toHaveBeenCalledWith("b.ts");
     // Middle-click closes.
     fireEvent(

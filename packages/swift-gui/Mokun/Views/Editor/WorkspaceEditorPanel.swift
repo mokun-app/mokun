@@ -146,7 +146,9 @@ struct WorkspaceEditorPanel: View {
                 Button("Toggle line comment") { commands.toggleComment() }.disabled(tab.kind != .text)
                 Toggle("Word wrap", isOn: $wrapLines)
                 Divider()
-                Button("Reveal in Explorer") { revealInExplorer(tab.relativePath) }
+                Button("Add to chat") { addSelectionToChat(tab.id) }
+                    .disabled(tab.kind != .text || tab.selection.length == 0)
+                Button("Show in the file list") { revealInExplorer(tab.relativePath) }
                 Button("Reveal in Finder") {
                     guard let path = tab.absolutePath else { return }
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
@@ -272,8 +274,14 @@ struct WorkspaceEditorPanel: View {
             wrapLines: wrapLines,
             openTabIds: Set(editorStore.tabs.map(\.id)),
             commands: commands,
-            onSelectionChange: { editorStore.updateSelection(for: tab.id, selection: $0) }
+            onSelectionChange: { editorStore.updateSelection(for: tab.id, selection: $0) },
+            onAddToChat: { addSelectionToChat(tab.id) }
         )
+    }
+
+    private func addSelectionToChat(_ id: String) {
+        guard let tab = editorStore.tab(id: id) else { return }
+        ExplorerActions.mention(EditorTextCommands.mention(of: tab.selection, in: tab.content, path: tab.relativePath))
     }
 
     @ViewBuilder

@@ -29,6 +29,8 @@ export interface EditorCursorInfo {
   column: number;
   /** Characters selected across all ranges. */
   selectedChars: number;
+  /** 1-based first and last line of the main selection; null for a bare cursor. */
+  selectedLines: { first: number; last: number } | null;
   /** Number of selection ranges (multi-cursor). */
   selectionCount: number;
 }

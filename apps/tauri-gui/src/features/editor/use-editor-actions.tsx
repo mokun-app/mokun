@@ -11,8 +11,9 @@ import { basename } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { AlertDialog, destructiveAction } from "../../ui/primitives/AlertDialog.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
+import { mentionInComposer } from "../inspector/composer-mention.js";
 import { explorerAbsolutePath } from "../inspector/explorer-context-menu.js";
-import type { EditorHandle } from "./editor-adapter.js";
+import type { EditorCursorInfo, EditorHandle } from "./editor-adapter.js";
 import type { EditorActionsInput } from "./editor-actions-menu.js";
 import { closeTargets } from "./editor-tabs.js";
 import type { EditorSession } from "./use-editor-session.js";
@@ -23,6 +24,7 @@ export interface EditorActionsParams {
   session: EditorSession;
   handle: MutableRefObject<EditorHandle | null>;
   workspaceRoot: string | null;
+  cursor: EditorCursorInfo | null;
   wordWrap: boolean;
   toggleWordWrap: () => void;
   onOpenExternal: ((absolutePath: string) => void) | undefined;
@@ -37,6 +39,12 @@ export interface EditorActions {
   revealInOsLabel: string;
   reloadDialog: JSX.Element | null;
 }
+
+/** Names `lines` of a file in the message: `@path:12-18`. */
+const mentionLines =
+  (path: string, { first, last }: { first: number; last: number }) =>
+  (): void =>
+    void mentionInComposer(`${path}:${first === last ? first : `${first}-${last}`}`);
 
 export function useEditorActions(params: EditorActionsParams): EditorActions {
   const { mode, platform, session, workspaceRoot, onOpenExternal, onRevealInOs } = params;
@@ -72,6 +80,10 @@ export function useEditorActions(params: EditorActionsParams): EditorActions {
     },
     command: (command) => params.handle.current?.runCommand(command),
     toggleWordWrap: params.toggleWordWrap,
+    addToChat:
+      activePath && params.cursor?.selectedLines
+        ? mentionLines(activePath, params.cursor.selectedLines)
+        : undefined,
     revealInExplorer:
       params.onRevealInExplorer && activePath
         ? () => params.onRevealInExplorer?.(activePath)

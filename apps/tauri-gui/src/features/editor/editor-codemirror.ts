@@ -109,6 +109,13 @@ function cursorInfo(state: EditorState): EditorCursorInfo {
     line: line.number,
     column: main.head - line.from + 1,
     selectedChars: state.selection.ranges.reduce((sum, range) => sum + (range.to - range.from), 0),
+    selectedLines: main.empty
+      ? null
+      : {
+          first: state.doc.lineAt(main.from).number,
+          // A selection that ends at a line's start leaves that line out.
+          last: state.doc.lineAt(Math.max(main.from, main.to - 1)).number
+        },
     selectionCount: state.selection.ranges.length
   };
 }
