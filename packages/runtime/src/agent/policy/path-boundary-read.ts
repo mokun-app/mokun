@@ -128,19 +128,27 @@ export function evaluateReadBoundary(input: {
   if (credential) {
     return denyVerdict(buildCredentialReadRefusal(credential, input.toolName), credential);
   }
+  return outsideReadVerdict(outside, input.toolName);
+}
+
+/** The ask for reading `outside`, whose folder a yes may open for good. */
+export function outsideReadVerdict(
+  outside: readonly string[],
+  toolName: string
+): PathBoundaryVerdict {
   const shown = outside.map((entry) => `\`${entry}\``).join(", ");
   const messagePhrase = phrase("ask.permission.read_outside", {
-    tool: input.toolName,
+    tool: toolName,
     paths: shown
   });
   return {
     decision: "ask",
     message: renderBasePhrase(messagePhrase),
     messagePhrase,
-    refusal: buildOutsideReadRefusal(input.toolName, shown),
-    declined: buildOutsideReadRefusal(input.toolName, shown, true),
+    refusal: buildOutsideReadRefusal(toolName, shown),
+    declined: buildOutsideReadRefusal(toolName, shown, true),
     subject: outside[0]!,
-    readPaths: outside,
+    readPaths: [...outside],
     ...(outside.length === 1 ? singleReadTarget(outside[0]!) : {})
   };
 }

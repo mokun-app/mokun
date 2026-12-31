@@ -27,7 +27,9 @@ import { escapeSeatbeltPath } from "./network-policy.js";
 
 /**
  * Home-relative places a sandboxed toolchain reads: git's identity and ignore
- * rules, language toolchains and version managers, package and build caches.
+ * rules, language toolchains and version managers, package and build caches,
+ * and the manifests a bundler looks for in every folder above a project (it
+ * stops at one it can see but not read).
  * Measured with git, node/npm/pnpm/bun, cargo/rustc, go, uv and python: all
  * start and build with only these (and their `PATH` directories) open.
  */
@@ -84,7 +86,15 @@ export const HOME_READABLE_ENTRIES = [
   ".tfenv",
   ".krew",
   ".pulumi",
-  ".foundry"
+  ".foundry",
+  "go",
+  "miniconda3",
+  "anaconda3",
+  "miniforge3",
+  "mambaforge",
+  "node_modules",
+  "package.json",
+  "tsconfig.json"
 ] as const;
 
 /** `~/Library/Application Support` children that toolchains read (macOS). */

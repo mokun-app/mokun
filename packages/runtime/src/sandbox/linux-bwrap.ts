@@ -26,7 +26,8 @@ import {
   resolveToolchainCachePaths
 } from "./cache-paths.js";
 import { buildSocketMaskArgs } from "./socket-protection.js";
-import type { ShellSandboxProfileInput } from "./types.js";
+import type { ReadClosure, ShellSandboxProfileInput } from "./types.js";
+import { userFolderReadRules } from "./user-folder-reads.js";
 import { buildProtectionMasks } from "./linux-bwrap-masks.js";
 
 const BWRAP_CANDIDATES = ["/usr/bin/bwrap", "/bin/bwrap"];
@@ -144,28 +145,37 @@ function buildReadBindArgs(input: ShellSandboxProfileInput): string[] {
       if (existsSync(area)) args.push("--tmpfs", area);
     }
   }
-  const refused = closedReadRules(input);
-  for (const target of refused.closed) {
-    if (!existsSync(target)) continue;
-    args.push(...(isDirectory(target) ? ["--tmpfs", target] : ["--ro-bind", "/dev/null", target]));
-  }
+  if (!input.readRoots) args.push(...readClosureArgs(userFolderReadRules(input), []));
+  args.push(
+    ...readClosureArgs(closedReadRules(input), [
+      ...(input.readRoots ?? []),
+      ...(input.extraReadOnlyPaths ?? [])
+    ])
+  );
+  return args;
+}
+
+/**
+ * An empty mount over each closed path, the opened roots bound back into it. The
+ * empty folders end read-only: a file written there would vanish with the run.
+ */
+function readClosureArgs({ closed, open }: ReadClosure, named: readonly string[]): string[] {
+  const masked = closed.filter((target) => existsSync(target));
+  const folders = masked.filter(isDirectory);
   // The registry bridge runs this program inside the sandbox.
-  const program = refused.closed.some((dir) => process.execPath.startsWith(`${dir}/`))
+  const program = masked.some((dir) => process.execPath.startsWith(`${dir}/`))
     ? [process.execPath]
     : [];
-  const bound = new Set<string>();
-  for (const root of [
-    ...refused.open,
-    ...program,
-    ...(input.readRoots ?? []),
-    ...(input.extraReadOnlyPaths ?? [])
-  ]) {
-    const canonical = canonicalizeSandboxPath(root);
-    if (!canonical || bound.has(canonical) || !existsSync(canonical)) continue;
-    bound.add(canonical);
-    args.push("--ro-bind", canonical, canonical);
-  }
-  return args;
+  const bound = new Set(
+    [...open, ...program, ...named].map(canonicalizeSandboxPath).filter((root) => existsSync(root))
+  );
+  return [
+    ...masked.flatMap((target) =>
+      folders.includes(target) ? ["--tmpfs", target] : ["--ro-bind", "/dev/null", target]
+    ),
+    ...[...bound].flatMap((root) => ["--ro-bind", root, root]),
+    ...folders.flatMap((target) => ["--remount-ro", target])
+  ];
 }
 
 /** Home containment as bind arguments: existing top-level dot-entries and `~/Library` read-only. */

@@ -110,7 +110,7 @@ describe("spawn plan for an application launch under Seatbelt", () => {
     }
     expect(refusal).toBeInstanceOf(WithheldLaunchRefusal);
     expect((refusal as WithheldLaunchRefusal).message).toBe(WITHHELD_LAUNCH_REFUSAL);
-    expect((refusal as WithheldLaunchRefusal).containment).toEqual({
+    expect((refusal as WithheldLaunchRefusal).containment).toMatchObject({
       helper: "sandbox-exec",
       offline: true
     });

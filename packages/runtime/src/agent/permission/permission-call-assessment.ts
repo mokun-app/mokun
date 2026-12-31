@@ -44,6 +44,7 @@ import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
 import { hostsOfferedWith } from "./permission-network-offer.js";
+import { commandReadBoundary } from "./permission-command-reads.js";
 
 /** What an assessment reads beyond the call: the engine, the host's live facts and the chat's grants. */
 export interface AssessmentDeps {
@@ -164,6 +165,15 @@ async function forcedReasonsOf(
   };
 }
 
+/** The project and every folder open to the chat's reads. */
+function openReadRoots(deps: AssessmentDeps, workspaceRoot: string | undefined): string[] {
+  return [
+    ...(workspaceRoot ? [workspaceRoot] : []),
+    ...(deps.getAllowedPathPrefixes?.() ?? []),
+    ...(deps.getReadRoots?.() ?? [])
+  ];
+}
+
 /** A command that names a path the user would not open for reading in this chat. */
 function refusedReadDenial(
   deps: AssessmentDeps,
@@ -174,11 +184,11 @@ function refusedReadDenial(
   if (!SHELL_WRITE_TOOLS.has(name)) return undefined;
   const { command } = parseNormalizedToolArguments(json ?? "", { toolName: name });
   if (typeof command !== "string") return undefined;
-  const target = closedReadNamedBy(command, deps.sessionGrants.refusedReads.current(), [
-    ...(workspaceRoot ? [workspaceRoot] : []),
-    ...(deps.getAllowedPathPrefixes?.() ?? []),
-    ...(deps.getReadRoots?.() ?? [])
-  ]);
+  const target = closedReadNamedBy(
+    command,
+    deps.sessionGrants.refusedReads.current(),
+    openReadRoots(deps, workspaceRoot)
+  );
   if (!target) return undefined;
   const answer = renderBlockedRefusal(refusedReadCommandRefusal(name, target));
   return { reason: "refused_read", answer };
@@ -234,7 +244,7 @@ export async function assessCall(
   });
   // Path boundary: this layer owns the ASK. A stored allow-rule wins, except for a
   // consent-bearing config among the write paths (`alwaysAsk`): the user answers that per call.
-  const boundary = resolveWriteReadBoundary({
+  const named = resolveWriteReadBoundary({
     toolName,
     toolArgumentsJson: toolCall.function.arguments,
     readPaths,
@@ -244,6 +254,9 @@ export async function assessCall(
     getReadRoots: deps.getReadRoots,
     getWriteRoots: deps.getWriteRoots
   });
+  const boundary =
+    named ??
+    commandReadBoundary(toolCall, hostContext, workspaceRoot, openReadRoots(deps, workspaceRoot));
   const denial = denialOf(boundary, evaluation) ?? refusedReadDenial(deps, toolCall, workspaceRoot);
   if (denial) return { refusal: { toolCall, reason: denial.reason, answer: denial.answer } };
   return {
@@ -366,6 +379,7 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     sessionBrowserSites: [...sessionGrants.browserSites],
     pendingSandboxWidening: (command) => sessionGrants.pending(command),
     offeredHosts: a.offeredHosts,
+    ...(boundary?.opensForCommand ? { opensFolders: true } : {}),
     credentialWidened: sessionGrants.granted().credentialFiles.length > 0
   });
   return { reason, reasonPhrase, rememberablePathPrefix, forcedDialog, preflight };

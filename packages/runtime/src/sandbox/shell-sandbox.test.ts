@@ -442,8 +442,8 @@ describe("containment on the spawn plan", () => {
     vi.stubEnv("MOKUN_BWRAP_PATH", fakeBwrap);
     cleanups.push(() => vi.unstubAllEnvs());
     stubPlatform("linux");
-    expect(planFor(false).containment).toEqual({ helper: "bwrap", offline: true });
-    expect(planFor(true).containment).toEqual({ helper: "bwrap", offline: false });
+    expect(planFor(false).containment).toMatchObject({ helper: "bwrap", offline: true });
+    expect(planFor(true).containment).toMatchObject({ helper: "bwrap", offline: false });
   });
 
   it("names srt-win and whether the network is off", async () => {
@@ -1115,11 +1115,12 @@ describe("IPC secret deny (bwrap)", () => {
     vi.stubEnv("TMPDIR", home);
     try {
       await buildWithFakeBwrap(home, (argv) => {
-        // Only the private /tmp and the host's /run are masked, no secret path.
+        // Only the private /tmp, the host's /run and the mounted disks are masked, no secret path.
         const tmpfsTargets = argv.flatMap((arg, i) => (arg === "--tmpfs" ? [argv[i + 1]] : []));
         expect(
           tmpfsTargets.filter(
-            (target) => target !== "/tmp" && target !== "/run" && target !== "/var/run"
+            (target) =>
+              !["/tmp", "/run", "/var/run", "/Volumes", "/media", "/mnt"].includes(target!)
           )
         ).toEqual([]);
         expect(argv).not.toContain("/dev/null");

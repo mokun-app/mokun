@@ -17,6 +17,7 @@ import type {
   ShellSpawnPlan,
   ShellSpawnTransport
 } from "./types.js";
+import { userFolderReadRules } from "./user-folder-reads.js";
 
 /** What a per-OS planner decides: a spawn plan, or the reason to run the command unsandboxed. */
 export type OsSpawnPlan = ShellSpawnPlan | { passthrough: string };
@@ -68,10 +69,12 @@ export function containmentOf(
   profileInput: ShellSandboxProfileInput
 ): ShellContainment {
   const pinned = profileInput.pinnedSocketPaths;
+  const userFolders = profileInput.readRoots ? undefined : userFolderReadRules(profileInput);
   return {
     helper,
     offline: !profileInput.fullNetwork,
-    ...(pinned?.length ? { pinnedSocketPaths: pinned } : {})
+    ...(pinned?.length ? { pinnedSocketPaths: pinned } : {}),
+    ...(userFolders?.closed.length ? { userFolders } : {})
   };
 }
 

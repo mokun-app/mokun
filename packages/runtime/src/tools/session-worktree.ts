@@ -212,5 +212,6 @@ export function describeHarnessSandboxLine(): string {
     config.filesystem === "read-only"
       ? "workspace read-only"
       : "writes stay in the workspace and caches";
-  return `sandbox: os shell sandbox on (${network}; ${files}); a shell result reporting an OS sandbox denial is authoritative if settings changed since`;
+  const reads = "the user's folders outside the project open only after the user is asked";
+  return `sandbox: os shell sandbox on (${network}; ${files}; ${reads}); a shell result reporting an OS sandbox denial is authoritative if settings changed since`;
 }

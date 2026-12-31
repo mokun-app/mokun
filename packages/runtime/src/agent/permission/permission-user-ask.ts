@@ -33,6 +33,7 @@ import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
 import type { SandboxWidening, SandboxWideningStore } from "../../sandbox/types.js";
 import { commandIsAllowlisted } from "./permission-network-offer.js";
+import { withOpenedReads } from "./permission-command-reads.js";
 
 /** Moves the turn to awaiting_permission while a dialog is open, and back when it closes. */
 export function suspensionLifecycle(
@@ -283,7 +284,7 @@ export async function askUserBeforeRun(input: {
     });
     onDecision?.({ toolCall, decision: "allow", reason: "user-approved" });
   }
-  return { opened };
+  return { opened: withOpenedReads(opened, boundary, sessionGrants) };
 }
 
 /**

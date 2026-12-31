@@ -78,6 +78,8 @@ export interface PathBoundaryVerdict {
   guidance?: PolicyRefusal;
   /** For an outside read `ask`: every path the answer is about. */
   readPaths?: readonly string[];
+  /** An outside read by a shell command: a yes opens `readPaths` in the sandbox of that run. */
+  opensForCommand?: boolean;
   /** For `ask`: the catalog phrase `message` renders — the dialog shows it per UI language. */
   messagePhrase?: DisplayPhrase;
   /** Stable subject for the policy engine / trace. */
@@ -93,10 +95,7 @@ export interface PathBoundaryVerdict {
    * channel returns.
    */
   refusal?: PolicyRefusal;
-  /**
-   * For `ask`: what a dialog that was not approved returns — the same steer as
-   * `refusal`, but never claiming that no question could be asked.
-   */
+  /** For `ask`: `refusal` after a dialog that was not approved; it never claims nobody could be asked. */
   declined?: PolicyRefusal;
   /** For a read `ask`: the folder "always allow" remembers (one outside path only). */
   rememberPrefix?: string;

@@ -35,7 +35,8 @@ export function credentialRoots(input: ShellSandboxProfileInput): string[] {
     input.workspaceRoot,
     ...(input.extraWritablePaths ?? []),
     ...(input.readRoots ?? []),
-    ...(input.extraReadOnlyPaths ?? [])
+    ...(input.extraReadOnlyPaths ?? []),
+    ...(input.openedReads ?? [])
   ];
 }
 

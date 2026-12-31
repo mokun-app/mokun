@@ -163,6 +163,8 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
   pendingSandboxWidening?: (command: string) => SandboxWidening;
   /** Hosts the command spells out and the sandbox refuses: a yes to running it opens them with it. */
   offeredHosts?: readonly string[];
+  /** The command names folders of the user the sandbox closes: only what answers an outside read answers it. */
+  opensFolders?: boolean;
   /** The sandbox is open to a credential file here: secret-class findings stay flagged. */
   credentialWidened?: boolean;
   /** Whether the stdin target runs outside the OS sandbox; defaults to the task registry. */

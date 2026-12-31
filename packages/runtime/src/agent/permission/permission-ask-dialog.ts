@@ -158,6 +158,8 @@ function offeredAllowPrefixes(
   const { command, parsedArgs } = facts;
   const flagged = staysInSandbox ? facts.safetyFlagged : facts.flagged;
   if (!command || facts.forced || facts.workspaceFileAccess !== null) return NO_ALLOW_OFFER;
+  // Allowing the command for good would not answer the question about the folder.
+  if (input.opensFolders) return NO_ALLOW_OFFER;
   const eachTime =
     shellAllowSegments(command) === undefined ? { asksEachTime: true as const } : undefined;
   if (flagged) return { ...NO_ALLOW_OFFER, ...eachTime };
@@ -241,7 +243,8 @@ function plainReasonPhrase(
   // A forced ask leads with the reason it was forced for (the data-flow or
   // egress phrase): the command, if any, stays visible in its own field.
   const leadsWithAskReason =
-    input.askReason && (rememberPathPrefix || (facts.forced && input.askReasonPhrase));
+    input.askReason &&
+    (rememberPathPrefix || input.opensFolders || (facts.forced && input.askReasonPhrase));
   if (leadsWithAskReason) return askReasonPhraseOf(input);
   if (facts.command) return textPhrase(facts.command);
   return nonCommandPermissionReasonPhrase(facts.policyToolName, facts.parsedArgs, {

@@ -6,6 +6,8 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 export interface CommandPath {
   /** Lower-cased segments with `.` dropped and `..` folded. */
   segments: string[];
+  /** The same segments as the line spells them. */
+  spelled: string[];
   /** Spelled absolute (`/…`, `~/…`, `$HOME/…`) or reached by a `cd` into one. */
   rooted: boolean;
 }
@@ -22,6 +24,8 @@ const HOME_PREFIX = /^(?:~|\$home|\$\{home\})(?=\/|$)/u;
 /** One word of a command line (quotes joined into it) or one operator. */
 interface Token {
   text: string;
+  /** `text` before it was lower-cased. */
+  raw: string;
   op: boolean;
   /** Split off after an `=` (`A=b`, `--out=path`). */
   glued: boolean;
@@ -35,23 +39,29 @@ interface Token {
 function tokenize(command: string): Token[] {
   const out: Token[] = [];
   let word = "";
+  let raw = "";
   let quote = "";
   let glued = false;
   const flush = (nextGlued: boolean): void => {
-    if (word) out.push({ text: word, op: false, glued });
+    if (word) out.push({ text: word, raw, op: false, glued });
     word = "";
+    raw = "";
     glued = nextGlued;
   };
-  for (const ch of command.replace(/\\/g, "/").toLowerCase()) {
+  for (const ch of command.replace(/\\/g, "/")) {
     if (ch === "`") continue;
     if (quote && ch === quote) quote = "";
     else if (!quote && (ch === '"' || ch === "'")) quote = ch;
     else if (ch === "=" || ch === ":") flush(ch === "=");
     else if (!quote && OPERATOR_CHARS.has(ch)) {
       flush(false);
-      out.push({ text: ch === "\n" ? ";" : ch, op: true, glued: false });
+      const text = ch === "\n" ? ";" : ch;
+      out.push({ text, raw: text, op: true, glued: false });
     } else if (!quote && /\s/u.test(ch)) flush(false);
-    else word += ch;
+    else {
+      word += ch.toLowerCase();
+      raw += ch;
+    }
   }
   flush(false);
   return out;
@@ -84,6 +94,12 @@ function expandBraces(word: string): string[] {
   return out;
 }
 
+/** The brace alternatives of a word, each with its spelling. */
+function alternativesOf(token: Token): Array<[string, string]> {
+  const raws = expandBraces(token.raw);
+  return expandBraces(token.text).map((alt, index) => [alt, raws[index] ?? alt]);
+}
+
 /** Segments of an absolute filesystem path, drive letter dropped. */
 export function absoluteSegments(absolute: string): string[] {
   return segmentsOf(
@@ -94,16 +110,24 @@ export function absoluteSegments(absolute: string): string[] {
   );
 }
 
-function resolveWord(word: string, cwd: CommandPath, homeSegments: string[]): CommandPath {
-  if (word.startsWith("/")) return { segments: fold(segmentsOf(word)), rooted: true };
+/** `raw` is the word as spelled; its segments are kept beside the lower-cased ones. */
+function resolveWord(word: string, raw: string, cwd: CommandPath): CommandPath {
+  const under = (base: Pick<CommandPath, "segments" | "spelled">, skip: number) => ({
+    segments: fold([...base.segments, ...segmentsOf(word.slice(skip))]),
+    spelled: fold([...base.spelled, ...segmentsOf(raw.slice(skip))])
+  });
+  if (word.startsWith("/")) return { ...under({ segments: [], spelled: [] }, 0), rooted: true };
   const home = HOME_PREFIX.exec(word);
-  if (home) {
-    return {
-      segments: fold([...homeSegments, ...segmentsOf(word.slice(home[0].length))]),
-      rooted: true
-    };
-  }
-  return { segments: fold([...cwd.segments, ...segmentsOf(word)]), rooted: cwd.rooted };
+  if (home) return { ...under(rootedPath(os.homedir()), home[0].length), rooted: true };
+  return { ...under(cwd, 0), rooted: cwd.rooted };
+}
+
+function rootedPath(absolute: string): CommandPath {
+  return {
+    segments: absoluteSegments(absolute),
+    spelled: segmentsOf(absolute.replace(/\\/g, "/")),
+    rooted: true
+  };
 }
 
 /** A word with the folded paths it can name (one per brace alternative). */
@@ -123,12 +147,14 @@ export interface SimpleCommand {
  * The simple commands of a command line, each word folded together with the
  * directory a preceding `cd` moved into (a `( … )` subshell gives it back). A
  * word never combines with another word, so `ls src/agents && cat .claude/x`
- * names no agents folder. Quotes group, `\` reads as `/`, braces expand.
+ * names no agents folder. Quotes group, `\` reads as `/`, braces expand. A
+ * relative word is rooted only when `startDirectory` says where the line starts.
  */
-export function parseCommand(command: string): SimpleCommand[] {
+export function parseCommand(command: string, startDirectory?: string): SimpleCommand[] {
   const tokens = tokenize(command);
-  const homeSegments = absoluteSegments(os.homedir());
-  const reset: CommandPath = { segments: [], rooted: false };
+  const reset: CommandPath = startDirectory
+    ? rootedPath(startDirectory)
+    : { segments: [], spelled: [], rooted: false };
   const commands: SimpleCommand[] = [];
   const stack: CommandPath[] = [];
   let cwd = reset;
@@ -170,7 +196,7 @@ export function parseCommand(command: string): SimpleCommand[] {
     const word: CommandWord = {
       text: token.text,
       glued: token.glued,
-      paths: expandBraces(token.text).map((alt) => resolveWord(alt, cwd, homeSegments))
+      paths: alternativesOf(token).map(([alt, raw]) => resolveWord(alt, raw, cwd))
     };
     (redirectNext ? cur.redirects : cur.words).push(word);
     redirectNext = false;
@@ -180,8 +206,8 @@ export function parseCommand(command: string): SimpleCommand[] {
 }
 
 /** Every path word of a command line, folded as {@link parseCommand} does. */
-export function commandPaths(command: string): CommandPath[] {
-  return parseCommand(command).flatMap((cmd) =>
+export function commandPaths(command: string, startDirectory?: string): CommandPath[] {
+  return parseCommand(command, startDirectory).flatMap((cmd) =>
     [...cmd.words, ...cmd.redirects].flatMap((word) => word.paths)
   );
 }

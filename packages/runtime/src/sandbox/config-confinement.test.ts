@@ -391,6 +391,7 @@ describe("credential stores are denied in every adapter", () => {
     for (const rel of [
       ".brandnewagent/token",
       ".config/anything/secret",
+      "work/readme.md",
       // Application Support is closed for the darwin profile only; Seatbelt never runs elsewhere.
       ...(process.platform === "darwin" ? ["Library/Application Support/AnyApp/db"] : [])
     ]) {
@@ -404,8 +405,7 @@ describe("credential stores are denied in every adapter", () => {
       ".nvm/versions/node/v22/bin/node",
       ".cache/uv/wheel",
       ".local/bin/uv",
-      ".somemanager/shims/tool",
-      "work/readme.md"
+      ".somemanager/shims/tool"
     ]) {
       expect(seatbeltVerdict(profile, "read", path.join(home, rel)), rel).toBe("allow");
     }
@@ -463,8 +463,10 @@ describe("credential stores are denied in every adapter", () => {
         },
         ["/bin/sh"]
       );
-      const sealed = argv.indexOf("--remount-ro");
-      expect(argv[sealed + 1]).toBe(configDir);
+      const sealed = argv.findIndex(
+        (arg, i) => arg === "--remount-ro" && argv[i + 1] === configDir
+      );
+      expect(sealed).toBeGreaterThan(0);
       // Only a root bound back into the tmpfs is a mount point a later mask can use.
       const boundBack = READABLE_CONFIG_ENTRIES.map((name) => path.join(configDir, name));
       const later = argv.slice(sealed + 2).filter((arg) => arg.startsWith(`${configDir}/`));

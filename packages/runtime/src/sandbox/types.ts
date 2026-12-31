@@ -47,6 +47,14 @@ export interface ShellContainment {
   offline: boolean;
   /** The sockets and folders this spawn may not move or remove; a denial naming one says why. */
   pinnedSocketPaths?: readonly string[];
+  /** The user's folders this spawn cannot read (`user-folder-reads.ts`); a denial naming one says how to ask. */
+  userFolders?: ReadClosure;
+}
+
+/** Folders a profile closes for reading, and the roots inside them it opens again. */
+export interface ReadClosure {
+  closed: readonly string[];
+  open: readonly string[];
 }
 
 export interface ShellSpawnPlan {
@@ -94,6 +102,8 @@ export interface SandboxWideningStore {
   hostToken(): string;
   /** What the user refused to open for reading in this chat. */
   closedReads?(): ClosedReads;
+  /** Paths outside the project the user opened for this one run. */
+  openedReads?(): readonly string[];
   /** The process started under this store ended; only a store made for one run has it. */
   runEnded?(): void;
 }
@@ -119,6 +129,8 @@ export interface ShellSandboxProfileInput {
   widenedCredentialFiles?: string[];
   /** Paths the chat's user refused to open for reading (`closed-reads.ts`). */
   closedReads?: ClosedReads;
+  /** Paths among the user's folders the shell may read: attached, remembered or opened for this run. */
+  openedReads?: string[];
   /** Seatbelt: allow listening sockets (`buildLocalServerRules`). */
   localServers?: boolean;
   /** Offline Seatbelt: the registry proxy's loopback port, never denied. */

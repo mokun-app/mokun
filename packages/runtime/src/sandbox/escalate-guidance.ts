@@ -27,6 +27,7 @@ import {
 
 const NEUTRAL_FACTS = [
   "writes stay in the workspace, temp folders and toolchain caches",
+  "the user's folders outside the project are closed until the user opens one",
   "credential folders such as ~/.ssh are hidden",
   "outbound network reaches at most the package registries unless Settings allows full network"
 ];
@@ -113,6 +114,11 @@ function hostNote(facts: SandboxWidening | undefined): string {
   if (!facts || facts.hosts.length === 0) return "";
   const hosts = facts.hosts.map((host) => `\`${host}\``).join(", ");
   return `The sandbox's proxy refused ${hosts}. Retry with escalate=true when the command needs ${facts.hosts.length === 1 ? "it" : "them"}: the user is asked and can allow ${facts.hosts.length === 1 ? "that host" : "those hosts"} for this project while the sandbox stays on. `;
+}
+
+function userFolderNote(target: string | undefined): string {
+  if (!target) return "";
+  return `\`${target}\` lies in the user's folders outside the project, which the shell reads only when the user opens them. If the task needs it, send the command again with the folder spelled out in it (\`ls <folder> && …\` does that for a program that reaches it by itself): the user is asked and can open it once or for this project, and the sandbox stays on. `;
 }
 
 function repositoryNote(output: string | undefined, cwd: string | undefined): string {
@@ -236,6 +242,8 @@ export function sandboxEscalateHint(
     readOnlyDocuments?: readonly ReadOnlyDocument[];
     /** `ShellContainment.pinnedSocketPaths` of this spawn. */
     pinnedSocketPaths?: readonly string[];
+    /** The path of a closed user folder the run could not read (`unreadableUserPath`). */
+    unreadablePath?: string;
   }
 ): string {
   const facts = [...NEUTRAL_FACTS, ...adapterFacts(helper)];
@@ -244,7 +252,7 @@ export function sandboxEscalateHint(
   // A note about what was denied already says whether and how to escalate (or
   // that escalating is wrong, for a read-only document): the generic sentence
   // beside it would contradict it.
-  const specific = `${simulatorNote(helper, fetch?.output)}${credentialNote(fetch?.output, fetch?.facts)}${hostNote(fetch?.facts)}${documentNote(fetch?.output, fetch?.cwd, fetch?.readOnlyDocuments)}${repositoryNote(fetch?.output, fetch?.cwd)}${credentialHelperNote(fetch?.output)}${gitConfigNote(fetch?.output)}`;
+  const specific = `${userFolderNote(fetch?.unreadablePath)}${simulatorNote(helper, fetch?.output)}${credentialNote(fetch?.output, fetch?.facts)}${hostNote(fetch?.facts)}${documentNote(fetch?.output, fetch?.cwd, fetch?.readOnlyDocuments)}${repositoryNote(fetch?.output, fetch?.cwd)}${credentialHelperNote(fetch?.output)}${gitConfigNote(fetch?.output)}`;
   const escalate = specific
     ? ""
     : inSandbox

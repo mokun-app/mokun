@@ -44,6 +44,11 @@ function sandboxProfileInput(
 ): ShellSandboxProfileInput {
   const credentialFiles = widening?.store.granted().credentialFiles ?? [];
   const closedReads = widening?.store.closedReads?.();
+  const openedReads = [
+    ...(widening?.attached ?? []),
+    ...(widening?.store.openedReads?.() ?? []),
+    ...(closedReads?.reopened ?? [])
+  ];
   // A linked worktree keeps its index, refs and objects in the main repository's git dir.
   const worktreeGitDir =
     config.filesystem === "read-only" ? undefined : linkedWorktreeCommonDir(workspaceRoot);
@@ -58,6 +63,7 @@ function sandboxProfileInput(
           }
         }
       : {}),
+    ...(openedReads.length > 0 ? { openedReads } : {}),
     fullNetwork: config.fullNetwork,
     localServers: config.localServers,
     dockerAccess: config.dockerAccess,

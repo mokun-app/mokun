@@ -24,7 +24,8 @@ import {
   buildUnixSocketRules
 } from "./network-policy.js";
 import { buildSocketPinRules } from "./socket-protection.js";
-import type { ShellSandboxProfileInput } from "./types.js";
+import type { ReadClosure, ShellSandboxProfileInput } from "./types.js";
+import { userFolderReadRules } from "./user-folder-reads.js";
 import {
   buildGitProtectionRules,
   buildCheckpointStoreRules,
@@ -186,12 +187,11 @@ function buildReadConfinementRules(
 }
 
 /**
- * Paths the user refused to open: contents and listings only, so `realpath` of a
- * project below a refused folder still works. The secret and credential rules
- * come later and win over the roots opened again here.
+ * Contents and listings only, so `realpath` of a project below a closed folder
+ * still works. The secret and credential rules come later and win over the roots
+ * opened again here.
  */
-function buildClosedReadRules(input: ShellSandboxProfileInput): string[] {
-  const { closed, open } = closedReadRules(input);
+function buildReadClosureRules({ closed, open }: ReadClosure): string[] {
   const rule = (verdict: "allow" | "deny", target: string) =>
     `(${verdict} file-read-data (subpath ${escapeSeatbeltPath(target)}))`;
   return [
@@ -218,6 +218,7 @@ function buildBaseRules(
     "(allow file-read*)",
     ...buildMachServiceRules(),
     ...buildReadConfinementRules(input, writable),
+    ...(input.readRoots ? [] : buildReadClosureRules(userFolderReadRules(input))),
     ...buildHomeReadConfinementRules({
       ...(input.pathEnv ? { pathEnv: input.pathEnv } : {}),
       toolchains: !input.readRoots,
@@ -229,7 +230,7 @@ function buildBaseRules(
         ...(input.extraReadOnlyPaths ?? [])
       ]
     }),
-    ...buildClosedReadRules(input),
+    ...buildReadClosureRules(closedReadRules(input)),
     ...(input.workspaceWritable === false
       ? []
       : [`(allow file-write* (subpath ${escapeSeatbeltPath(workspace)}))`]),
@@ -331,8 +332,9 @@ function buildDenyRules(
 /**
  * Build an inline Seatbelt profile for sandbox-exec -p.
  *
- * Uses deny-default + explicit write allowlist. Reads stay broad — modern macOS
- * does not reliably enforce read subpath filters without a preceding allow-all.
+ * Uses deny-default + explicit write allowlist. Reads start from an allow-all —
+ * modern macOS does not reliably enforce read subpath filters without one — and
+ * the user's folders, hidden home entries and refused paths are closed after it.
  * Device nodes stay writable so the agent zsh preamble and ordinary redirects
  * are not themselves a deny. Outbound network is allowed only when `fullNetwork`
  * is set (Seatbelt cannot host-filter). Writes outside the workspace remain

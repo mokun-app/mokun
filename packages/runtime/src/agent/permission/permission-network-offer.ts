@@ -16,7 +16,7 @@ import { allowlistCovers } from "./permission-ask-standing-consent.js";
 import type { PermissionAskHostContext } from "./permission-ask-types.js";
 
 /** The command of a shell call that stays in the sandbox; undefined for any other call. */
-function sandboxedCommandOf(toolCall: ProviderToolCall): string | undefined {
+export function sandboxedCommandOf(toolCall: ProviderToolCall): string | undefined {
   const toolName = toolCall.function.name;
   if (toolName !== "shell_exec" && toolName !== "shell_start") return undefined;
   const args = parseNormalizedToolArguments(toolCall.function.arguments ?? "", { toolName });

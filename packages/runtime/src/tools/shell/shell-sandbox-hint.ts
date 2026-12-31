@@ -8,6 +8,7 @@ import { showsSandboxDenial, storePlaceholderNote } from "../../sandbox/denial-s
 import { sandboxEscalateHint } from "../../sandbox/escalate-guidance.js";
 import { sandboxDenialFacts } from "../../sandbox/denial-targets.js";
 import { refusedHostsHint } from "../../sandbox/escalate-guidance.js";
+import { unreadableUserPath } from "../../sandbox/user-folder-reads.js";
 import { inSandboxSwitchNote } from "../../sandbox/in-sandbox-switches.js";
 import type {
   ReadOnlyDocument,
@@ -144,7 +145,16 @@ export function appendOsSandboxHint(
   if (placeholder && !showsSandboxDenial(context.containment, hintSource)) {
     return output.includes(placeholder) ? output : `${output.trimEnd()}\n\n${placeholder}`;
   }
-  if (!showsSandboxDenial(context.containment, hintSource) && !refusedByProxyDuringRun(context))
+  const unreadablePath = unreadableUserPath(
+    hintSource,
+    context.cwd,
+    context.containment.userFolders
+  );
+  if (
+    !unreadablePath &&
+    !showsSandboxDenial(context.containment, hintSource) &&
+    !refusedByProxyDuringRun(context)
+  )
     return output;
   const facts = noteSandboxDenial(context, hintSource);
   const hint = sandboxEscalateHint(context.containment.helper, {
@@ -153,6 +163,7 @@ export function appendOsSandboxHint(
       ? { pinnedSocketPaths: context.containment.pinnedSocketPaths }
       : {}),
     output: hintSource,
+    ...(unreadablePath ? { unreadablePath } : {}),
     ...(facts ? { facts } : {})
   });
   if (output.includes(hint)) return output;
