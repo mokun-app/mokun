@@ -34,6 +34,10 @@ export const AGENT_DIAGNOSTIC_TEXT_FR: AgentDiagnosticWords = {
     agent_busy: { text: "L’exécution précédente est encore en cours." },
     lane_busy: { text: "Une autre exécution utilise le même modèle." },
     queue_removed: { text: "Cette exécution en file d’attente a été retirée avant de démarrer." },
+    check_failed_again: {
+      text: "La vérification {subject} a de nouveau échoué après cette exécution.",
+      short: "Une vérification a de nouveau échoué après cette exécution."
+    },
     missed: { text: "Mokun n’était pas lancé à l’heure prévue." },
     start_failed: { text: "L’exécution n’a pas pu être démarrée." }
   },

@@ -41,7 +41,8 @@ function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [];
 }
 
-function parseMemory(value: unknown): PullRequestMemory {
+/** A stored memory; whatever cannot be read counts as not seen. */
+export function parsePullRequestMemory(value: unknown): PullRequestMemory {
   const row = asRecordOrEmpty(value);
   const readyFor = asNonEmptyString(row.readyFor);
   return {
@@ -64,7 +65,7 @@ function parseCare(json: string): PullRequestCare | undefined {
     const branch = asNonEmptyString(row?.branch);
     const number = row?.number;
     if (!options || !url || !branch || typeof number !== "number") return undefined;
-    return { number, url, branch, options, memory: parseMemory(row?.memory) };
+    return { number, url, branch, options, memory: parsePullRequestMemory(row?.memory) };
   } catch (error) {
     noteSuppressedError("pull-request-care.parse", error, "probe");
     return undefined;

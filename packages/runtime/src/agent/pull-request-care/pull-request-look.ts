@@ -2,6 +2,7 @@
 
 import {
   newCommentsThatCount,
+  type PullRequestComment,
   PULL_REQUEST_COMMENT_FIELDS,
   readCommitTime,
   readPullRequestComments
@@ -53,4 +54,25 @@ export async function lookAtPullRequest(
     },
     memory: known
   };
+}
+
+/**
+ * The comments of pull request `number` written after `since` that count and
+ * are not in `known`, with the ids to pass as known at the next look.
+ */
+export async function readNewPullRequestComments(
+  workspaceRoot: string,
+  number: number,
+  known: readonly string[],
+  since: string
+): Promise<{ counted: PullRequestComment[]; ids: string[] }> {
+  const view = await readPullRequestView(
+    workspaceRoot,
+    { pr: number },
+    PULL_REQUEST_COMMENT_FIELDS
+  );
+  if (!view) throw new Error(`Pull request #${number} was not found.`);
+  const all = await readPullRequestComments(workspaceRoot, number, view.payload);
+  const old = firstMemory(all, since).commentIds;
+  return newCommentsThatCount(workspaceRoot, all, new Set([...known, ...old]));
 }

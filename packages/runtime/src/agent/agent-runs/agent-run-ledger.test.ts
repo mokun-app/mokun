@@ -453,7 +453,7 @@ describe("AgentRunLedger", () => {
       roots: new Set([ROOT]),
       agents: new Set([`${ROOT}\nkept`]),
       scheduleKeys: new Set([`${ROOT}\nkept\n0`]),
-      folderKeys: new Set()
+      watchKeys: new Set()
     });
     const reopened = new AgentRunLedger(dir);
     expect(reopened.lastScheduledAt(ROOT, "gone", "0")).toBeUndefined();
@@ -464,7 +464,7 @@ describe("AgentRunLedger", () => {
       roots: new Set([ROOT]),
       agents: new Set(),
       scheduleKeys: new Set(),
-      folderKeys: new Set()
+      watchKeys: new Set()
     });
     expect(new AgentRunLedger(dir).lastScheduledAt("/other", "x", "0")).toBeDefined();
   });

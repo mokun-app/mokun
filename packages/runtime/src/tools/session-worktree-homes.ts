@@ -35,6 +35,11 @@ export function defaultWorktreeBranch(sessionId: string): string {
   return `mokun/session-${shortSessionId(sessionId)}`;
 }
 
+/** The local branch of a run's checkout of a pull request: the pull request's own may be checked out by the user. */
+export function pullRequestWorktreeBranch(sessionId: string, pullRequest: number): string {
+  return `mokun/pr-${pullRequest}-${shortSessionId(sessionId)}`;
+}
+
 /** Folder name of a session's checkout inside its home. */
 export function sessionWorktreeName(sessionId: string): string {
   return `mokun-${shortSessionId(sessionId)}`;

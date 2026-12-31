@@ -155,17 +155,41 @@ export class LedgerBookkeeping {
     }, undefined);
   }
 
+  /** What a pull request trigger remembers, as its watcher wrote it. */
+  pullRequestWatch(triggerKey: string): string | undefined {
+    const [row] = this.database.rows(
+      "SELECT watch FROM pull_request_watches WHERE trigger_key = ?",
+      triggerKey
+    );
+    return row?.watch as string | undefined;
+  }
+
+  savePullRequestWatch(triggerKey: string, watch: string | null): void {
+    this.database.write(() => {
+      if (watch === null) {
+        this.database.sql("DELETE FROM pull_request_watches WHERE trigger_key = ?").run(triggerKey);
+        return;
+      }
+      this.database
+        .sql(
+          `INSERT INTO pull_request_watches (trigger_key, watch) VALUES (?, ?)
+           ON CONFLICT (trigger_key) DO UPDATE SET watch = excluded.watch`
+        )
+        .run(triggerKey, watch);
+    }, undefined);
+  }
+
   /**
    * Forgets the bookkeeping of agents and triggers that no longer exist, for
    * the project roots `served` names (another runtime's roots are not ours to
    * judge). `agents` are `<root>\n<agent>`, the key sets are the live
-   * `lastScheduledAt` / folder-trigger keys.
+   * `lastScheduledAt` / folder and pull request trigger keys.
    */
   prune(served: {
     roots: ReadonlySet<string>;
     agents: ReadonlySet<string>;
     scheduleKeys: ReadonlySet<string>;
-    folderKeys: ReadonlySet<string>;
+    watchKeys: ReadonlySet<string>;
     /** An agent that left the catalog but whose definition file may still exist (an invalid edit is not a deletion). */
     retain?(root: string, agent: string): boolean;
   }): void {
@@ -179,8 +203,9 @@ export class LedgerBookkeeping {
       ["same_chats", ["project_root", "agent"], () => true],
       ["grant_use", ["project_root", "agent"], () => true],
       ["allowed_reads", ["project_root", "agent"], () => true],
-      ["seen_files", ["trigger_key"], (k) => served.folderKeys.has(k)],
-      ["folder_baselines", ["trigger_key"], (k) => served.folderKeys.has(k)]
+      ["seen_files", ["trigger_key"], (k) => served.watchKeys.has(k)],
+      ["folder_baselines", ["trigger_key"], (k) => served.watchKeys.has(k)],
+      ["pull_request_watches", ["trigger_key"], (k) => served.watchKeys.has(k)]
     ];
     this.database.write((tx) => {
       for (const [table, columns, keep] of tables) {
@@ -214,7 +239,7 @@ export class LedgerBookkeeping {
         served.agents.has(`${root}\n${agent}`) &&
         (row.kind === "schedule"
           ? served.scheduleKeys.has(`${root}\n${agent}\n${trigger}`)
-          : served.folderKeys.has(trigger));
+          : served.watchKeys.has(trigger));
       if (alive) continue;
       this.database
         .sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ? AND trigger_key = ?")

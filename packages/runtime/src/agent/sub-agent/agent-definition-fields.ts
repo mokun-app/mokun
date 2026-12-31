@@ -6,10 +6,12 @@
 
 import { BROWSER_WORKFLOW_NAME_MAX_CHARS } from "../../tools/browser-pane/browser-pane-workflows.js";
 import { isRecord } from "../../utils/unknown-record.js";
+import { parsePullRequestTrigger, type PullRequestTrigger } from "./pull-request-trigger.js";
 import { isNotifyMode, type NotifyMode } from "./quiet-run.js";
 import { parseScheduleTrigger, type ScheduleTrigger } from "./schedule.js";
 import { truncate } from "../../utils/text-utils.js";
 
+export type { PullRequestTrigger } from "./pull-request-trigger.js";
 export type { ScheduleTrigger } from "./schedule.js";
 
 export interface FolderTrigger {
@@ -19,7 +21,7 @@ export interface FolderTrigger {
   recursive?: boolean;
 }
 
-export type AgentTrigger = ScheduleTrigger | FolderTrigger;
+export type AgentTrigger = ScheduleTrigger | FolderTrigger | PullRequestTrigger;
 
 export interface AgentModelRef {
   provider: string;
@@ -141,6 +143,18 @@ function parseFolder(raw: Record<string, unknown>, report: Report): FolderTrigge
   };
 }
 
+const PARSERS: ReadonlyMap<
+  unknown,
+  (raw: Record<string, unknown>, report: Report) => AgentTrigger | undefined
+> = new Map<
+  AgentTrigger["kind"],
+  typeof parseSchedule | typeof parseFolder | typeof parsePullRequestTrigger
+>([
+  ["schedule", parseSchedule],
+  ["folder", parseFolder],
+  ["pull_request", parsePullRequestTrigger]
+]);
+
 export function parseTriggers(raw: unknown, report: Report): AgentTrigger[] {
   if (raw === undefined || raw === null) return [];
   if (!Array.isArray(raw)) {
@@ -153,12 +167,12 @@ export function parseTriggers(raw: unknown, report: Report): AgentTrigger[] {
       report(`more than ${AGENT_MAX_TRIGGERS} triggers; the rest are ignored`);
       break;
     }
-    const kind = isRecord(entry) ? entry.kind : undefined;
-    if (!isRecord(entry) || (kind !== "schedule" && kind !== "folder")) {
-      report(`trigger dropped: unknown kind (${String(kind)})`);
+    const parse = isRecord(entry) ? PARSERS.get(entry.kind) : undefined;
+    if (!isRecord(entry) || !parse) {
+      report(`trigger dropped: unknown kind (${String(isRecord(entry) ? entry.kind : undefined)})`);
       continue;
     }
-    const parsed = kind === "schedule" ? parseSchedule(entry, report) : parseFolder(entry, report);
+    const parsed = parse(entry, report);
     if (parsed) out.push(parsed);
   }
   return out;

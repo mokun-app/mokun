@@ -4,30 +4,13 @@
  * request's own branch. Any other branch or remote is asked every time.
  */
 
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import { pushRule } from "../../permissions/session-shell-rules.js";
+import { currentBranchSync, DEFAULT_REMOTE, pushTargetOf } from "../../tools/git/git-pr-branch.js";
 import { resolveGitCall } from "../../tools/tool-selectors.js";
 import { currentToolWorkspace } from "../../tools/tool-workspace-scope.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PermissionRememberRule, PullRequestPush } from "./permission-ask-types.js";
-
-const DEFAULT_REMOTE = "origin";
-
-/** Branch HEAD points at, read from `.git/HEAD`; "HEAD" when detached or unreadable. */
-function currentBranchLabel(root: string | undefined): string {
-  if (!root) return "HEAD";
-  try {
-    const head = readFileSync(path.join(root, ".git", "HEAD"), "utf8").trim();
-    return head.startsWith("ref: refs/heads/") ? head.slice("ref: refs/heads/".length) : "HEAD";
-  } catch (error) {
-    noteSuppressedError("permission-push-ask.current-branch", error, "probe");
-    return "HEAD";
-  }
-}
 
 /** Where a `git` push call goes; undefined for any other call. */
 function pushTarget(
@@ -37,10 +20,11 @@ function pushTarget(
 ): { branch: string; remote: string } | undefined {
   if (resolveGitCall(toolName, args)?.domain !== "push") return undefined;
   const text = (key: string) => (typeof args[key] === "string" ? args[key].trim() : "");
-  return {
-    branch: text("branch") || currentBranchLabel(currentToolWorkspace()?.root ?? workspaceRoot),
-    remote: text("remote") || DEFAULT_REMOTE
-  };
+  const asked = { branch: text("branch"), remote: text("remote") };
+  const root = currentToolWorkspace()?.root ?? workspaceRoot;
+  if (!root) return { branch: asked.branch || "HEAD", remote: asked.remote || DEFAULT_REMOTE };
+  const { local, remote, branch } = pushTargetOf(root, asked, currentBranchSync(root));
+  return { branch: branch ?? local, remote };
 }
 
 function goesToPullRequest(

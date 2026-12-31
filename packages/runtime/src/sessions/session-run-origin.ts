@@ -4,6 +4,10 @@
  * filing: it never touches the transcript and never bumps `updatedAt`. Absent on every chat the user
  * started themselves (and on every record written before agents existed).
  */
+import {
+  PULL_REQUEST_OCCASIONS,
+  type PullRequestOccasion
+} from "../contracts/pull-request-occasion.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 
@@ -11,6 +15,7 @@ export const SESSION_RUN_TRIGGERS = [
   "mention",
   "schedule",
   "folder",
+  "pull_request",
   "manual",
   "test",
   "external"
@@ -24,6 +29,13 @@ export type SessionRunTrigger = (typeof SESSION_RUN_TRIGGERS)[number];
  */
 const ORIGIN_MAX_NEW_FILES = 200;
 
+export interface SessionRunPullRequest {
+  number: number;
+  url: string;
+  title: string;
+  occasions: PullRequestOccasion[];
+}
+
 export interface SessionRunOrigin {
   agent: string;
   trigger: SessionRunTrigger;
@@ -35,6 +47,8 @@ export interface SessionRunOrigin {
   dryRun?: true;
   /** Paths of the new files a folder run was started for, as the run request carried them. */
   newFiles?: string[];
+  /** The pull request a run was started for, and what happened on it. */
+  pullRequest?: SessionRunPullRequest;
   /** What was typed after `@name`, or what an `external` start sent; outside content, shown only. */
   extraText?: string;
 }
@@ -68,6 +82,15 @@ function pathList(value: unknown): string[] {
     .slice(0, ORIGIN_MAX_NEW_FILES);
 }
 
+function pullRequestOf(value: unknown): SessionRunPullRequest | undefined {
+  const row = asRecord(value);
+  if (!row || typeof row.number !== "number") return undefined;
+  if (typeof row.url !== "string" || typeof row.title !== "string") return undefined;
+  const named: unknown[] = Array.isArray(row.occasions) ? row.occasions : [];
+  const occasions = PULL_REQUEST_OCCASIONS.filter((occasion) => named.includes(occasion));
+  return { number: row.number, url: row.url, title: row.title, occasions };
+}
+
 /** A well-formed origin or undefined (garbage reads as "not a run chat"). */
 export function readSessionRunOriginValue(value: unknown): SessionRunOrigin | undefined {
   const record = asRecord(value);
@@ -78,6 +101,7 @@ export function readSessionRunOriginValue(value: unknown): SessionRunOrigin | un
   const scheduledFor = isoString(record.scheduledFor);
   const startedAt = isoString(record.startedAt);
   const newFiles = pathList(record.newFiles);
+  const pullRequest = pullRequestOf(record.pullRequest);
   const extraText = typeof record.extraText === "string" ? record.extraText.trim() : "";
   return {
     agent,
@@ -86,6 +110,7 @@ export function readSessionRunOriginValue(value: unknown): SessionRunOrigin | un
     ...(startedAt ? { startedAt } : {}),
     ...(record.dryRun === true ? { dryRun: true as const } : {}),
     ...(newFiles.length > 0 ? { newFiles } : {}),
+    ...(pullRequest ? { pullRequest } : {}),
     ...(extraText ? { extraText } : {})
   };
 }

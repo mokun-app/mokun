@@ -42,5 +42,9 @@ export const AGENT_REFUSAL_PROSE_JA: Readonly<Record<AgentRefusalProseKey, Phras
     "オートメーションはコードプロジェクトではなく、Mokun のチャットで実行されます。",
   "trigger.error.folder_refused": "フォルダ {folder} は監視できません。{reason}",
   "trigger.error.folder_unwatchable": "Mokun はフォルダ {folder} を監視できません：{detail}",
-  "trigger.error.watch_stopped": "Mokun はフォルダ {folder} の監視を停止しました。"
+  "trigger.error.watch_stopped": "Mokun はフォルダ {folder} の監視を停止しました。",
+  "trigger.error.pull_request_unreachable":
+    "Mokun は GitHub のプルリクエストを読み取れません：{detail}",
+  "trigger.error.pull_request_no_project":
+    "プルリクエストのトリガーは、コードプロジェクトでのみ動作します。"
 };

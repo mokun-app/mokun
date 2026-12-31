@@ -10,6 +10,8 @@ import { withSessionThinkingState } from "../store/agent-store-session-reducers.
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { SessionRunOrigin } from "../../sessions/session-run-origin.js";
 
+import { fetchPullRequestHead } from "../../tools/git/git-pr-branch.js";
+import { pullRequestWorktreeBranch } from "../../tools/session-worktree-homes.js";
 import { ownProcessStartedAt } from "../../platform/process-liveness.js";
 import { agentTitle, runProjectOf, type AgentProject } from "./agent-catalog.js";
 import { entryNotifyMode } from "./agent-trigger-state.js";
@@ -59,27 +61,38 @@ export async function startAgentRun<S extends RunChatScope>(
     const waiting = await decideLane(ctx, request, key);
     if (waiting) return waiting;
     const gated = await preflightGate(ctx, request, home);
-    return gated ?? launchRun(ctx, request, home);
+    return gated ?? (await launchRun(ctx, request, home));
   } finally {
     book.release(key);
   }
 }
 
-function launchRun<S extends RunChatScope>(
+async function launchRun<S extends RunChatScope>(
   ctx: LaunchHost<S>,
   request: AgentRunRequest,
   home: AgentProject
 ) {
+  // Fetched before there is a chat: a start GitHub refuses leaves no empty one behind.
+  const start =
+    request.pullRequest && (await fetchPullRequestHead(home.root, request.pullRequest.head));
   const { sessionId, scope, opened, reused } = acquireRunChat(
     ctx,
     agentRunHub(ctx).ledger,
     request.entry,
-    home
+    home,
+    { ownFolder: request.pullRequest !== undefined }
   );
   const hub = agentRunHub(ctx);
   let recorded = false;
   try {
-    return beginRun(ctx, request, home, { sessionId, scope, opened, reused }, () => {
+    const folder = start
+      ? await ctx.runSessions.provisionWorktree(
+          sessionId,
+          pullRequestWorktreeBranch(sessionId, start.pullRequest),
+          start
+        )
+      : home.root;
+    return beginRun(ctx, request, { ...home, folder }, { sessionId, scope, opened, reused }, () => {
       recorded = true;
     });
   } catch (error) {
@@ -93,6 +106,7 @@ function launchRun<S extends RunChatScope>(
       });
     }
     clearRunPowers(ctx, sessionId);
+    if (start) void ctx.runSessions.releaseWorktree(sessionId);
     opened.release();
     releaseAttachments(ctx, request.attachments ?? []);
     throw error;
@@ -114,6 +128,7 @@ function runRecordOf(
     ...(request.scheduledFor ? { scheduledFor: request.scheduledFor } : {}),
     ...(request.dryRun ? { dryRun: true as const } : {}),
     ...(request.files?.length ? { newFiles: [...request.files] } : {}),
+    ...(request.pullRequest ? { pullRequest: request.pullRequest.origin } : {}),
     ...(request.extraText?.trim() ? { extraText: request.extraText.trim() } : {})
   };
   const run = {
@@ -161,6 +176,18 @@ function recordRunStart(
   return { origin, startedAt };
 }
 
+/** What the run's chat gets beside its powers: the definition's skills, and for a preview the simulated writes. */
+function equipRun<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
+  scope: S,
+  request: AgentRunRequest,
+  home: AgentProject
+): void {
+  // A skill loads as one the user picked in chat: the same activation a typed `/skill` makes.
+  for (const skillId of request.entry.skills ?? []) scope.skillService.activateForCommand(skillId);
+  if (request.dryRun) startDryRun(ctx, scope, request.entry, home);
+}
+
 /** The grants and read folders the run's own turn works under. */
 function takeRunPowers(ctx: LaunchHost, sessionId: string, request: AgentRunRequest): void {
   const { entry, kind } = request;
@@ -187,7 +214,7 @@ function deliverRunAnswer(
 function beginRun<S extends RunChatScope>(
   ctx: LaunchHost<S>,
   request: AgentRunRequest,
-  home: AgentProject,
+  home: AgentProject & { folder: string },
   chat: RunChat<S>,
   markRecorded: () => void
 ) {
@@ -204,19 +231,23 @@ function beginRun<S extends RunChatScope>(
   const queued = reused && store.getState().generating;
   const takePowers = () => takeRunPowers(ctx, sessionId, request);
   if (!queued) takePowers();
-  // The definition's skills load as a skill the user picked in chat: the same activation a typed `/skill` makes.
-  for (const skillId of entry.skills ?? []) scope.skillService.activateForCommand(skillId);
-  if (request.dryRun) startDryRun(ctx, scope, entry, home);
+  equipRun(ctx, scope, request, home);
 
   const { origin, startedAt } = recordRunStart(ctx, request, home, sessionId, reused);
   markRecorded();
-  if (!(entry.mode === "script" && entry.script))
-    laneBook(ctx).hold(sessionId, endpointOf(ctx, entry));
   const stopRecording = recordWhenSaved(ctx, scope, origin, agentTitle(entry));
   if (entry.mode === "script" && entry.script) {
-    runScript(ctx, { scope, sessionId, entry, home, stopRecording, release: opened.release });
+    runScript(ctx, {
+      scope,
+      sessionId,
+      entry,
+      cwd: home.folder,
+      stopRecording,
+      release: opened.release
+    });
     return { status: "started" as const, sessionId };
   }
+  laneBook(ctx).hold(sessionId, endpointOf(ctx, entry));
   const prompt = buildRunPrompt(entry, request);
   // A preview never delivers: its simulated answer is not a result.
   if (!request.dryRun) deliverRunAnswer(ctx, entry, sessionId, startedAt, store);

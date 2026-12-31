@@ -37,5 +37,7 @@ export const AGENT_REFUSAL_PROSE_ZH_HANS: Readonly<Record<AgentRefusalProseKey, 
   "run.error.wrong_runtime": "自动化在 Mokun 的聊天中运行，而不是在代码项目中。",
   "trigger.error.folder_refused": "无法监视文件夹 {folder}。{reason}",
   "trigger.error.folder_unwatchable": "Mokun 无法监视文件夹 {folder}：{detail}",
-  "trigger.error.watch_stopped": "Mokun 已停止监视文件夹 {folder}。"
+  "trigger.error.watch_stopped": "Mokun 已停止监视文件夹 {folder}。",
+  "trigger.error.pull_request_unreachable": "Mokun 无法读取 GitHub 上的拉取请求：{detail}",
+  "trigger.error.pull_request_no_project": "拉取请求触发条件只能在代码项目中使用。"
 };

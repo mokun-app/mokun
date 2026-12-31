@@ -231,6 +231,7 @@ export * from "./agent/agent-runs/agent-schedule-due.js";
 export * from "./agent/agent-runs/agent-scheduler.js";
 export * from "./agent/agent-runs/agent-folder-due.js";
 export * from "./agent/agent-runs/agent-folder-triggers.js";
+export type { WorktreeStart } from "./tools/git/git-pr-branch.js";
 export * from "./agent/agent-runs/agent-ledger-prune.js";
 export * from "./agent/agent-runs/agent-pause.js";
 export * from "./agent/agent-runs/agent-move.js";

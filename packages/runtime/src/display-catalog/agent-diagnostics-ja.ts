@@ -34,6 +34,10 @@ export const AGENT_DIAGNOSTIC_TEXT_JA: AgentDiagnosticWords = {
     agent_busy: { text: "前回の実行がまだ続いています。" },
     lane_busy: { text: "別の実行が同じモデルを使用中です。" },
     queue_removed: { text: "キューに入っていたこの実行は、開始前に削除されました。" },
+    check_failed_again: {
+      text: "チェック {subject} は、この実行の後に再び失敗しました。",
+      short: "この実行の後に、チェックが再び失敗しました。"
+    },
     missed: { text: "予定の時刻に Mokun が起動していませんでした。" },
     start_failed: { text: "実行を開始できませんでした。" }
   },

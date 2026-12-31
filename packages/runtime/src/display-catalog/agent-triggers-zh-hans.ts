@@ -16,6 +16,13 @@ export const AGENT_TRIGGER_TEXT_ZH_HANS: AgentTriggerWords = {
   folderPattern: "{folder} 中新增的 {pattern}",
   folderAny: "{folder} 中新增的文件",
   recursive: "（含子文件夹）",
+  pullRequest: {
+    name: "拉取请求：",
+    opened: "新建",
+    checkFailed: "检查失败",
+    commented: "有评论",
+    mine: "（仅限我的）"
+  },
   separator: "、",
   lastSeparator: "和"
 };

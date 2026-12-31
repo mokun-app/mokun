@@ -77,9 +77,7 @@ interface AgentTrustStore {
 /** Whether the definition holds powers that need consent before they take effect. */
 export function agentNeedsTrust(entry: AgentTrustSubject): boolean {
   return (
-    (entry.grants ?? []).length > 0 ||
-    entry.mode === "script" ||
-    (entry.triggers ?? []).some((t) => t.kind === "schedule" || t.kind === "folder")
+    (entry.grants ?? []).length > 0 || entry.mode === "script" || (entry.triggers ?? []).length > 0
   );
 }
 

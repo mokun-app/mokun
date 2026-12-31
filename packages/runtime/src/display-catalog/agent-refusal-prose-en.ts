@@ -39,7 +39,10 @@ export const AGENT_REFUSAL_PROSE_EN = {
   "run.error.wrong_runtime": "Automations run in Mokun’s chat, not in a code project.",
   "trigger.error.folder_refused": "The folder {folder} cannot be watched. {reason}",
   "trigger.error.folder_unwatchable": "Mokun cannot watch the folder {folder}: {detail}",
-  "trigger.error.watch_stopped": "Mokun stopped watching the folder {folder}."
+  "trigger.error.watch_stopped": "Mokun stopped watching the folder {folder}.",
+  "trigger.error.pull_request_unreachable":
+    "Mokun cannot read the pull requests on GitHub: {detail}",
+  "trigger.error.pull_request_no_project": "A pull request trigger works only in a code project."
 } satisfies Record<string, PhraseTemplate>;
 
 export type AgentRefusalProseKey = keyof typeof AGENT_REFUSAL_PROSE_EN;

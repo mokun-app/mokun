@@ -16,6 +16,13 @@ export const AGENT_TRIGGER_TEXT_JA: AgentTriggerWords = {
   folderPattern: "{folder} 内の新しい {pattern}",
   folderAny: "{folder} 内の新しいファイル",
   recursive: "（サブフォルダを含む）",
+  pullRequest: {
+    name: "プルリクエスト：",
+    opened: "オープン",
+    checkFailed: "チェック失敗",
+    commented: "コメント",
+    mine: "（自分のもののみ）"
+  },
   separator: "、",
   lastSeparator: "、"
 };

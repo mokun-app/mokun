@@ -12,6 +12,7 @@ export type AgentDiagnosticCode =
   | "agent_busy"
   | "lane_busy"
   | "queue_removed"
+  | "check_failed_again"
   | "missed"
   | "start_failed";
 

@@ -239,7 +239,7 @@ describe("LedgerBookkeeping", () => {
       roots: new Set([ROOT]),
       agents: new Set(),
       scheduleKeys: new Set(),
-      folderKeys: new Set(),
+      watchKeys: new Set(),
       retain: (_root, agent) => agent === "invalid"
     });
     expect(bookkeeping.lastScheduledAt(ROOT, "gone", "0")).toBeUndefined();

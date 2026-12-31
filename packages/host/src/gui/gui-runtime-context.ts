@@ -40,6 +40,7 @@ import type {
   ReasoningCapabilityCache,
   RoleGatewayRegistry,
   RunSessions,
+  WorktreeStart,
   GlobalSearchService,
   SessionSearchService,
   SkillService,
@@ -148,7 +149,7 @@ export interface GuiRuntimeContext {
   >;
   provisionSessionWorktree: (
     sessionId: string,
-    options?: { branchName?: string; repoRoot?: string }
+    options?: { branchName?: string; repoRoot?: string; start?: WorktreeStart }
   ) => Promise<{ worktreePath: string; gitBranch: string } | { error: string }>;
   sessionsDir: string;
 

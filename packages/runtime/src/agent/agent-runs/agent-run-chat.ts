@@ -33,9 +33,11 @@ export function acquireRunChat<S extends RunChatScope>(
   ctx: RunChatHost<S>,
   ledger: Pick<AgentRunLedger, "sameChatOf" | "setSameChat">,
   entry: Pick<AgentCatalogEntry, "name" | "session">,
-  home: AgentProject
+  home: AgentProject,
+  options: { ownFolder: boolean }
 ): RunChat<S> {
-  const same = entry.session === "same";
+  // A run with a worktree of its own cannot continue a chat that works elsewhere.
+  const same = entry.session === "same" && !options.ownFolder;
   const known = same ? ledger.sameChatOf(home.root, entry.name) : undefined;
   const existing = known ? open(ctx, known) : null;
   if (known && existing) return { sessionId: known, ...existing, reused: true };

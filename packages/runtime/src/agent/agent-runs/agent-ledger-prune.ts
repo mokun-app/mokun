@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { scheduleTriggerKey } from "../sub-agent/schedule.js";
 
 import { folderTriggerKey } from "./agent-folder-triggers.js";
+import { pullRequestTriggerKey } from "./agent-pull-request-triggers.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
@@ -33,7 +34,7 @@ export function pruneLedger(
     roots: new Set(servedRoots),
     agents: new Set<string>(),
     scheduleKeys: new Set<string>(),
-    folderKeys: new Set<string>()
+    watchKeys: new Set<string>()
   };
   for (const agent of agents) {
     const { root } = home(agent);
@@ -44,7 +45,9 @@ export function pruneLedger(
       if (trigger.kind === "schedule") {
         live.scheduleKeys.add(`${root}\n${name}\n${scheduleTriggerKey(trigger)}`);
       } else if (trigger.kind === "folder") {
-        live.folderKeys.add(folderTriggerKey(root, name, trigger));
+        live.watchKeys.add(folderTriggerKey(root, name, trigger));
+      } else {
+        live.watchKeys.add(pullRequestTriggerKey(root, name, trigger));
       }
     }
   }

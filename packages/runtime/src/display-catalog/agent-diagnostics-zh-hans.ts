@@ -25,6 +25,10 @@ export const AGENT_DIAGNOSTIC_TEXT_ZH_HANS: AgentDiagnosticWords = {
     agent_busy: { text: "上一次运行仍在进行。" },
     lane_busy: { text: "另一个运行正在使用同一模型。" },
     queue_removed: { text: "这个排队中的运行在开始前已被移除。" },
+    check_failed_again: {
+      text: "检查 {subject} 在这次运行之后再次失败。",
+      short: "有一项检查在这次运行之后再次失败。"
+    },
     missed: { text: "到了预定时间，Mokun 未在运行。" },
     start_failed: { text: "无法开始运行。" }
   },

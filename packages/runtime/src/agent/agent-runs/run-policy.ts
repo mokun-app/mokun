@@ -7,6 +7,7 @@ export type AgentRunStartKind =
   | "mention"
   | "schedule"
   | "folder"
+  | "pull_request"
   | "manual"
   | "test"
   /** Started from outside the app (`mokun agent run`, a deep link). */
@@ -19,21 +20,30 @@ export const START_KIND_TEXT_IS_OUTSIDE: Record<AgentRunStartKind, boolean> = {
   mention: false,
   schedule: false,
   folder: false,
+  pull_request: false,
   manual: false,
   test: false,
   external: true
 };
 
 /**
- * The outside content a start hands its first message — external text, the
- * files of a folder trigger and the folders that run may read — as the ledger
+ * The outside content a start hands its first message — external text, what
+ * others wrote on a pull request, the files of a folder trigger and the
+ * folders that run may read — as the ledger
  * input of that submit. Undefined when the start carries none.
  */
 export function agentRunUntrustedInput(
   kind: AgentRunStartKind,
-  request: { extraText?: string; files?: readonly string[]; readFolders?: readonly string[] }
+  request: {
+    extraText?: string;
+    pullRequest?: { outside: string };
+    files?: readonly string[];
+    readFolders?: readonly string[];
+  }
 ): SubmitUntrustedInput | undefined {
-  const text = START_KIND_TEXT_IS_OUTSIDE[kind] ? request.extraText?.trim() : undefined;
+  const text = START_KIND_TEXT_IS_OUTSIDE[kind]
+    ? request.extraText?.trim()
+    : request.pullRequest?.outside;
   const sourcePaths = request.files ?? [];
   const foreignRoots = request.readFolders ?? [];
   if (!text && sourcePaths.length === 0 && foreignRoots.length === 0) return undefined;
@@ -96,7 +106,7 @@ export type RunStartDecision =
  */
 export const AGENT_RUN_RETENTION = 50;
 
-const UNATTENDED: ReadonlySet<AgentRunStartKind> = new Set(["schedule", "folder"]);
+const UNATTENDED: ReadonlySet<AgentRunStartKind> = new Set(["schedule", "folder", "pull_request"]);
 
 /** Whether nobody watches this start: a due occurrence serves it, and keeps it while it waits. */
 export function isUnattendedStart(kind: AgentRunStartKind): boolean {

@@ -20,7 +20,8 @@ import {
   worktreeDiscardNotice,
   type DiscardSessionWorktreeResult,
   type SessionData,
-  type WorktreeEnd
+  type WorktreeEnd,
+  type WorktreeStart
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
@@ -131,11 +132,16 @@ export function applySessionWorktreeBinding(
 export async function provisionSessionWorktree(
   ctx: GuiRuntimeContext,
   sessionId: string,
-  options?: { branchName?: string; repoRoot?: string }
+  options?: { branchName?: string; repoRoot?: string; start?: WorktreeStart }
 ): Promise<{ worktreePath: string; gitBranch: string } | { error: string }> {
   const scope = ctx.sessionHost.get(sessionId);
   const repoRoot = path.resolve(options?.repoRoot ?? scope?.workspaceOverride ?? ctx.workspaceRoot);
-  const result = await createSessionWorktree(repoRoot, sessionId, options?.branchName);
+  const result = await createSessionWorktree(
+    repoRoot,
+    sessionId,
+    options?.branchName,
+    options?.start
+  );
   if ("error" in result) return result;
 
   ctx.pendingWorktreeBySession.set(sessionId, result);

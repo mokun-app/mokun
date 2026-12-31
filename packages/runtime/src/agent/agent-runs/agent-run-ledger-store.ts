@@ -64,6 +64,8 @@ function createSchema(db: DatabaseSync): void {
       PRIMARY KEY (project_root, agent, trigger_key, target)) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS folder_baselines (
       trigger_key TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS pull_request_watches (
+      trigger_key TEXT PRIMARY KEY, watch TEXT NOT NULL) WITHOUT ROWID;
   `);
 }
 

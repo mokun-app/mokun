@@ -9,7 +9,7 @@ import type { DueOccurrence } from "./agent-run-ledger-due.js";
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** One entry per due slot; the files of one folder trigger are one entry. */
+/** One entry per due slot or pull request; the files of one folder trigger are one entry. */
 export function pendingWire(rows: readonly DueOccurrence[]): AgentPendingWire[] {
   const out: AgentPendingWire[] = [];
   const folders = new Map<string, DueOccurrence[]>();
@@ -18,9 +18,10 @@ export function pendingWire(rows: readonly DueOccurrence[]): AgentPendingWire[] 
       folders.set(row.triggerKey, [...(folders.get(row.triggerKey) ?? []), row]);
     } else {
       out.push({
-        kind: "schedule",
         dueSince: iso(row.dueAt),
-        scheduledFor: row.target,
+        ...(row.kind === "pull_request"
+          ? { kind: row.kind, pullRequest: Number(row.target) }
+          : { kind: "schedule" as const, scheduledFor: row.target }),
         attempts: row.attempts,
         nextAttemptAt: iso(row.nextAttemptAt),
         ...(row.lastReason ? { reason: row.lastReason } : {})

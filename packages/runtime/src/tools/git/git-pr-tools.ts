@@ -121,7 +121,19 @@ export function normalizePullRequestState(
   return isDraft === true ? "draft" : "open";
 }
 
-const PR_STATUS_FIELDS = "number,url,title,state,isDraft,headRefName,statusCheckRollup";
+export const PR_STATUS_FIELDS = "number,url,title,state,isDraft,headRefName,statusCheckRollup";
+
+/** The status of a `gh --json` row that carries `PR_STATUS_FIELDS`. */
+export function pullRequestStatusOf(payload: Record<string, unknown>): PullRequestStatus {
+  return {
+    number: Number(payload.number),
+    url: asScalarString(payload.url),
+    title: asScalarString(payload.title),
+    state: normalizePullRequestState(payload.state, payload.isDraft),
+    branch: asScalarString(payload.headRefName),
+    checks: summarizeCheckRollup(payload.statusCheckRollup)
+  };
+}
 
 function prRefArg(args: Record<string, unknown>): string[] {
   const raw = args.pr;
@@ -163,15 +175,7 @@ export async function readPullRequestView(
       }
     );
     const payload = JSON.parse(stdout) as Record<string, unknown>;
-    const status: PullRequestStatus = {
-      number: Number(payload.number),
-      url: asScalarString(payload.url),
-      title: asScalarString(payload.title),
-      state: normalizePullRequestState(payload.state, payload.isDraft),
-      branch: asScalarString(payload.headRefName),
-      checks: summarizeCheckRollup(payload.statusCheckRollup)
-    };
-    return { status, payload };
+    return { status: pullRequestStatusOf(payload), payload };
   } catch (error) {
     const message = unknownErrorMessage(error);
     if (isNoPullRequestError(message)) return null;

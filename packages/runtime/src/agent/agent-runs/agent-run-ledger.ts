@@ -195,6 +195,14 @@ export class AgentRunLedger {
     this.bookkeeping.markSeen(triggerKey, files);
   }
 
+  pullRequestWatch(triggerKey: string): string | undefined {
+    return this.bookkeeping.pullRequestWatch(triggerKey);
+  }
+
+  savePullRequestWatch(triggerKey: string, watch: string | null): void {
+    this.bookkeeping.savePullRequestWatch(triggerKey, watch);
+  }
+
   prune(served: Parameters<LedgerBookkeeping["prune"]>[0]): void {
     this.bookkeeping.prune(served);
   }
@@ -207,6 +215,10 @@ export class AgentRunLedger {
 
   noteDueFile(key: Parameters<LedgerDue["noteDueFile"]>[0], sig: FileSignature, now: number): void {
     this.due.noteDueFile(key, sig, now);
+  }
+
+  noteDuePullRequest(key: DueKey, now: number): void {
+    this.due.noteDuePullRequest(key, now);
   }
 
   dueOccurrences(filter?: Parameters<LedgerDue["dueOccurrences"]>[0]): DueOccurrence[] {

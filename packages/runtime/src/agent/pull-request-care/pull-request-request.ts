@@ -21,7 +21,10 @@ const MAX_COMMENT_CHARS = 4000;
 /** @provenance design Characters of a comment on its line in the chat. */
 const SHOWN_COMMENT_CHARS = 280;
 
-type WorkEvent = Extract<PullRequestEvent, { kind: "check_failed" | "commented" }>;
+export type PullRequestWorkEvent = Extract<
+  PullRequestEvent,
+  { kind: "check_failed" | "commented" }
+>;
 
 export interface PullRequestRequest {
   text: string;
@@ -30,11 +33,11 @@ export interface PullRequestRequest {
   news: PullRequestNews;
 }
 
-function isWork(event: PullRequestEvent): event is WorkEvent {
+function isWork(event: PullRequestEvent): event is PullRequestWorkEvent {
   return event.kind === "check_failed" || event.kind === "commented";
 }
 
-function checksPart(event: Extract<WorkEvent, { kind: "check_failed" }>): string {
+function checksPart(event: Extract<PullRequestWorkEvent, { kind: "check_failed" }>): string {
   const names = event.checks
     .slice(0, MAX_NAMED_CHECKS)
     .map((check) => quoteRemoteName(check.name))
@@ -46,7 +49,7 @@ function checksPart(event: Extract<WorkEvent, { kind: "check_failed" }>): string
   );
 }
 
-function commentText(event: Extract<WorkEvent, { kind: "commented" }>): string {
+function commentText(event: Extract<PullRequestWorkEvent, { kind: "commented" }>): string {
   return event.comments
     .slice(0, MAX_COMMENTS)
     .map((comment) => {
@@ -58,17 +61,16 @@ function commentText(event: Extract<WorkEvent, { kind: "commented" }>): string {
     .join("\n\n");
 }
 
-/** The request for the news that need work; undefined when none does. */
-export function pullRequestRequest(
-  care: Pick<PullRequestCare, "number" | "url">,
-  events: readonly PullRequestEvent[]
-): PullRequestRequest | undefined {
-  const work = events.filter(isWork);
-  if (work.length === 0) return undefined;
-  const parts = [`News on pull request #${care.number}, which the user asked you to look after.`];
+/** What to do about each piece of news, the text other people wrote in it, and its lines in the chat. */
+export function pullRequestWorkParts(events: readonly PullRequestWorkEvent[]): {
+  parts: string[];
+  outside: string[];
+  items: PullRequestNews["items"];
+} {
+  const parts: string[] = [];
   const outside: string[] = [];
   const items: PullRequestNews["items"] = [];
-  for (const event of work) {
+  for (const event of events) {
     if (event.kind === "check_failed") {
       parts.push(checksPart(event));
       outside.push(...event.checks.map((check) => check.name));
@@ -99,12 +101,24 @@ export function pullRequestRequest(
       }))
     );
   }
-  parts.push(
-    "Commit the work and push it to the pull request's branch with the git tool, as new commits. Never merge or close the " +
-      "pull request, never rewrite pushed history, and write nothing on GitHub yourself."
-  );
+  return { parts, outside, items };
+}
+
+/** The request for the news that need work; undefined when none does. */
+export function pullRequestRequest(
+  care: Pick<PullRequestCare, "number" | "url">,
+  events: readonly PullRequestEvent[]
+): PullRequestRequest | undefined {
+  const work = events.filter(isWork);
+  if (work.length === 0) return undefined;
+  const { parts, outside, items } = pullRequestWorkParts(work);
   return {
-    text: parts.join("\n\n"),
+    text: [
+      `News on pull request #${care.number}, which the user asked you to look after.`,
+      ...parts,
+      "Commit the work and push it to the pull request's branch with the git tool, as new commits. Never merge or close the " +
+        "pull request, never rewrite pushed history, and write nothing on GitHub yourself."
+    ].join("\n\n"),
     outside: outside.join("\n"),
     news: { number: care.number, url: care.url, items }
   };

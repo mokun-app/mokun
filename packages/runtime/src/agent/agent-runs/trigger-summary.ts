@@ -169,6 +169,12 @@ export function describeTrigger(
   const resolved = resolveDisplayLocale(locale);
   if (trigger.kind === "schedule") return scheduleSummary(trigger, resolved, now);
   const words = TEXT[resolved];
+  if (trigger.kind === "pull_request") {
+    const { name, opened, checkFailed, commented, mine } = words.pullRequest;
+    const phrases = { opened, check_failed: checkFailed, commented };
+    const list = trigger.on.map((occasion) => phrases[occasion]).join(words.separator);
+    return `${name}${list}${trigger.mine ? mine : ""}`;
+  }
   const folder = path.basename(trimTrailing(trigger.path, "\\/")) || trigger.path;
   const base = trigger.pattern
     ? fill(words.folderPattern, { pattern: trigger.pattern, folder })

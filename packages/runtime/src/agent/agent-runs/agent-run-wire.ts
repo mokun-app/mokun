@@ -149,16 +149,18 @@ export interface AgentNextRunWire {
 /**
  * A trigger that fired and has not started yet ("due since 08:00, waiting for
  * the model, next attempt 08:07"). One entry per due schedule slot; the files of
- * a folder trigger that wait together are one entry.
+ * a folder trigger that wait together are one entry, and so is each pull request.
  */
 export interface AgentPendingWire {
-  kind: "schedule" | "folder";
+  kind: "schedule" | "folder" | "pull_request";
   /** ISO time the occurrence became due (a folder entry: its oldest file). */
   dueSince: string;
   /** ISO time of the schedule slot it is for. */
   scheduledFor?: string;
   /** Files waiting (folder entries). */
   fileCount?: number;
+  /** The pull request (`pull_request` entries). */
+  pullRequest?: number;
   /** Failed attempts so far. */
   attempts: number;
   /** ISO time of the next automatic attempt. */

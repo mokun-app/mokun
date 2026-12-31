@@ -5,9 +5,6 @@
  * until it is idle, so nothing is queued, lost at a restart or worked on twice.
  */
 
-import { randomUUID } from "node:crypto";
-
-import type { NoticeArgsByKind } from "../../contracts/notice-types.js";
 import { nextPullRequestPollMs, PULL_REQUEST_POLL_IDLE_MS } from "../../tools/git/git-pr-poll.js";
 import type { PullRequestStatus } from "../../tools/git/git-pr-tools.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -22,6 +19,7 @@ import {
 } from "./pull-request-care.js";
 import { pullRequestNews, type PullRequestEvent } from "./pull-request-events.js";
 import { lookAtPullRequest } from "./pull-request-look.js";
+import { tellPullRequestNews } from "./pull-request-notice.js";
 import { pullRequestRequest } from "./pull-request-request.js";
 
 /** A chat opened to be told something; `release` lets it go. */
@@ -247,15 +245,7 @@ export class PullRequestCareService {
     care: PullRequestCare,
     events: readonly PullRequestEvent[]
   ): void {
-    for (const event of events) {
-      const notice = noticeOf(care.number, event);
-      if (!notice) continue;
-      chat.store.applyNotice("pull_request_care", notice);
-      const { news } = notice;
-      if (news !== "ready" && news !== "stuck") continue;
-      const waits = { ...notice, news, id: randomUUID() };
-      chat.store.setState((prev) => ({ ...prev, pullRequestWaits: waits }));
-    }
+    for (const event of events) tellPullRequestNews(chat.store, care.number, event);
     const request = pullRequestRequest(care, events);
     if (!request) return;
     void chat
@@ -270,26 +260,5 @@ export class PullRequestCareService {
           detail: unknownErrorMessage(error)
         });
       });
-  }
-}
-
-/** The line in the chat for news nobody works on; undefined for news that become a request. */
-function noticeOf(
-  number: number,
-  event: PullRequestEvent
-): NoticeArgsByKind["pull_request_care"] | undefined {
-  switch (event.kind) {
-    case "check_stuck":
-      return {
-        number,
-        news: "stuck",
-        checks: event.checks.map((check) => check.name).join(", ")
-      };
-    case "ready":
-      return { number, news: "ready" };
-    case "ended":
-      return { number, news: event.how };
-    default:
-      return undefined;
   }
 }

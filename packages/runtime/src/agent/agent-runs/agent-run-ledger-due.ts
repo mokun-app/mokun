@@ -1,6 +1,6 @@
 // ── Due occurrences ─────────────────────────────────────────────────────────
 // A trigger fired and the run has not started yet: a schedule slot, or a file
-// that arrived in a watched folder. The ledger is the one place that
+// that arrived in a watched folder, or a pull request with news. The ledger is the one place that
 // remembers it, so a restart, a second runtime or a failed start loses
 // nothing. The rows are written in the same transaction that claims the
 // occurrence; a start that works removes them.
@@ -11,9 +11,9 @@ import type { LookedSignature } from "./due-policy.js";
 import type { FileSignature, LedgerBookkeeping } from "./agent-run-ledger-bookkeeping.js";
 import type { LedgerDb, Row } from "./agent-run-ledger-db.js";
 
-export type DueKind = "schedule" | "folder";
+export type DueKind = "schedule" | "folder" | "pull_request";
 
-/** The identity of one due occurrence: a slot's ISO time, or a file's absolute path. */
+/** The identity of one due occurrence: a slot's ISO time, a file's absolute path or a pull request's number. */
 export interface DueKey {
   projectRoot: string;
   agent: string;
@@ -132,6 +132,19 @@ export class LedgerDue {
           sig.mtimeMs,
           now
         );
+      if (Number(result.changes) > 0) tx.changed();
+    }, undefined);
+  }
+
+  /** A pull request has news a run has to be started for; one that already waits keeps its place. */
+  noteDuePullRequest(key: DueKey, now: number): void {
+    this.deps.database.write((tx) => {
+      const result = this.deps.database
+        .sql(
+          `INSERT OR IGNORE INTO due_occurrences (project_root, agent, trigger_key, target, kind,
+           due_at, attempts, next_attempt_at) VALUES (?, ?, ?, ?, 'pull_request', ?, 0, ?)`
+        )
+        .run(...keyParams(key), now, now);
       if (Number(result.changes) > 0) tx.changed();
     }, undefined);
   }

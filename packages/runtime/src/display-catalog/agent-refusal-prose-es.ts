@@ -41,5 +41,9 @@ export const AGENT_REFUSAL_PROSE_ES: Readonly<Record<AgentRefusalProseKey, Phras
     "Las automatizaciones se ejecutan en el chat de Mokun, no en un proyecto de código.",
   "trigger.error.folder_refused": "No se puede vigilar la carpeta {folder}. {reason}",
   "trigger.error.folder_unwatchable": "Mokun no puede vigilar la carpeta {folder}: {detail}",
-  "trigger.error.watch_stopped": "Mokun dejó de vigilar la carpeta {folder}."
+  "trigger.error.watch_stopped": "Mokun dejó de vigilar la carpeta {folder}.",
+  "trigger.error.pull_request_unreachable":
+    "Mokun no puede leer los pull requests en GitHub: {detail}",
+  "trigger.error.pull_request_no_project":
+    "Un disparador de pull requests solo funciona en un proyecto de código."
 };

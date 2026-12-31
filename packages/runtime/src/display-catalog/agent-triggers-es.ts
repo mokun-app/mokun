@@ -16,6 +16,13 @@ export const AGENT_TRIGGER_TEXT_ES: AgentTriggerWords = {
   folderPattern: "Nuevos {pattern} en {folder}",
   folderAny: "Archivos nuevos en {folder}",
   recursive: " (incluidas las subcarpetas)",
+  pullRequest: {
+    name: "Pull request: ",
+    opened: "abierto",
+    checkFailed: "comprobación fallida",
+    commented: "comentado",
+    mine: " (solo los míos)"
+  },
   separator: ", ",
   lastSeparator: " y "
 };

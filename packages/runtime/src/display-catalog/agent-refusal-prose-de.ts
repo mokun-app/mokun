@@ -44,5 +44,9 @@ export const AGENT_REFUSAL_PROSE_DE: Readonly<Record<AgentRefusalProseKey, Phras
   "run.error.wrong_runtime": "Automationen laufen im Chat von Mokun, nicht in einem Code-Projekt.",
   "trigger.error.folder_refused": "Der Ordner {folder} kann nicht beobachtet werden. {reason}",
   "trigger.error.folder_unwatchable": "Mokun kann den Ordner {folder} nicht beobachten: {detail}",
-  "trigger.error.watch_stopped": "Mokun beobachtet den Ordner {folder} nicht mehr."
+  "trigger.error.watch_stopped": "Mokun beobachtet den Ordner {folder} nicht mehr.",
+  "trigger.error.pull_request_unreachable":
+    "Mokun kann die Pull Requests auf GitHub nicht lesen: {detail}",
+  "trigger.error.pull_request_no_project":
+    "Ein Auslöser für Pull Requests funktioniert nur in einem Code-Projekt."
 };

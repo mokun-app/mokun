@@ -164,6 +164,7 @@ export type {
   AgentNotify,
   AgentTrigger,
   FolderTrigger,
+  PullRequestTrigger,
   ScheduleTrigger
 } from "./agent/sub-agent/agent-definition-fields.js";
 export {

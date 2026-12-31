@@ -3,6 +3,7 @@ import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { AgentProject } from "./agent-catalog.js";
 import type { AgentRunStartKind, StartWaitReason } from "./run-policy.js";
 import type { PreflightProblem } from "./preflight.js";
+import type { RunPullRequest } from "./pull-request-run.js";
 import type { RunChatScope, RunChatHost } from "./run-host-views.js";
 import type { PreflightHost } from "./agent-preflight.js";
 
@@ -15,6 +16,8 @@ export interface AgentRunRequest {
   extraText?: string;
   /** New files of a folder trigger. */
   files?: readonly string[];
+  /** The pull request a pull request trigger starts the run for; it gets a worktree with its state. */
+  pullRequest?: RunPullRequest;
   /** ISO time of the occurrence a schedule run is made for. */
   scheduledFor?: string;
   /** Admitted attachment ids (attachment plane) handed to the run's first message. */

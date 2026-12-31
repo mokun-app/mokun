@@ -1,5 +1,6 @@
 // ── Agent draft brief ───────────────────────────────────────────────────────
 // What the draft inference is asked: the brief and the reply's JSON schema.
+import { PULL_REQUEST_OCCASIONS } from "../../contracts/pull-request-occasion.js";
 import { NOTIFY_MODES } from "../sub-agent/quiet-run.js";
 import { WEB_FETCH_RULE } from "../../permissions/permission-rules.js";
 import { truncate } from "../../utils/text-utils.js";
@@ -27,7 +28,7 @@ const BRIEF_NAME_CAP = 120;
 const TRIGGER_SCHEMA = {
   type: "object",
   properties: {
-    kind: { type: "string", enum: ["schedule", "folder"] },
+    kind: { type: "string", enum: ["schedule", "folder", "pull_request"] },
     every: { type: "string", enum: ["hour", "day", "weekday", "week", "once", "cron"] },
     at: { type: "string" },
     cron: { type: "string" },
@@ -38,7 +39,9 @@ const TRIGGER_SCHEMA = {
     },
     path: { type: "string" },
     pattern: { type: "string" },
-    recursive: { type: "boolean" }
+    recursive: { type: "boolean" },
+    on: { type: "array", items: { type: "string", enum: [...PULL_REQUEST_OCCASIONS] } },
+    mine: { type: "boolean" }
   },
   required: ["kind"]
 } as const;
@@ -105,9 +108,10 @@ export function buildAgentDraftBrief(
     "Reply with ONLY one JSON object, no prose, no markdown, no tool calls, with these keys:",
     '- "title": short title; "name": a handle of letters, digits, "-" or "_" (ASCII, at most 64); "description": one sentence.',
     '- "prompt": the agent\'s instructions, written to the agent in the second person, concrete and self-contained.',
-    '- "triggers": when it starts on its own; [] when the user did not ask for a schedule or a watched folder.',
+    '- "triggers": when it starts on its own; [] when the user did not ask for a schedule, a watched folder or pull requests.',
     '  schedule: {"kind":"schedule","every":"hour|day|weekday|week|once|cron","at":"HH:MM" (once: "YYYY-MM-DDTHH:MM"),"days":["mon",...] (week),"hours":N (hour),"cron":"5 fields" (cron)}',
     '  folder: {"kind":"folder","path":"...","pattern":"*.pdf","recursive":false}',
+    '  pull_request (GitHub pull requests of a code project): {"kind":"pull_request","on":["opened","check_failed","commented"],"mine":false}',
     '- "tools": names from the lists below the agent needs; nothing that is not listed.',
     `- "grants": permission rules for what it may do without asking, e.g. "Read(~/Documents/**)", "${WEB_FETCH_RULE}(domain:example.com)", "mcp__<server>__<tool>"; only a concrete folder or file (never a home or root folder), only a named site, only individual tools the task needs, each named; least privilege, nothing that changes or deletes unless the description asks for it.`,
     '- "notifyMode": "always" | "when_result" (only tell the user when there is something new) | "never".',

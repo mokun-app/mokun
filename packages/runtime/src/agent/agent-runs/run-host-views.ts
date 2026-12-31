@@ -7,6 +7,7 @@ import type { AttachmentRegistry } from "../../attachments/attachment-registry.j
 import type { renameSession } from "../../sessions/session-store.js";
 import type { setSessionOrigin } from "../../sessions/session-run-origin-store.js";
 import type { SkillService } from "../../skills/service.js";
+import type { WorktreeStart } from "../../tools/git/git-pr-branch.js";
 import type { runAgentScript } from "./script-run.js";
 import type { checkModelReachable } from "../../provider/model-reachability.js";
 import type { getProviderConnectionInfo } from "../../provider/provider-factory.js";
@@ -89,6 +90,10 @@ export interface RunSessions<S extends RunChatScope = RunChatScope> {
   setOrigin: typeof setSessionOrigin;
   rename: typeof renameSession;
   runScript: typeof runAgentScript;
+  /** Give the chat a worktree of its own that starts at `start`; throws when git cannot. */
+  provisionWorktree(sessionId: string, branch: string, start: WorktreeStart): Promise<string>;
+  /** Remove a chat's worktree unless it holds uncommitted work; its branch stays. */
+  releaseWorktree(sessionId: string): Promise<void>;
 }
 
 /** What starting a run in a chat reads of its host. */

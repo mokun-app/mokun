@@ -14,6 +14,7 @@ import { isCredentialFilePath, isCredentialTemplateName } from "../../utils/reda
 import { runHostProgram } from "../../workspace/host-git.js";
 import { readChangedFiles } from "./git-changed-files.js";
 import { gitErrorDetail, refTip, retryWait, stoppedByHarness } from "./git-failure.js";
+import { pushTargetOf } from "./git-pr-branch.js";
 import { gitRead } from "./git-read.js";
 
 const pushDeadline = () => gitHookDeadline("push", GIT_NETWORK_CEILING_MS);
@@ -143,28 +144,38 @@ export async function gitLog(workspaceRoot: string, args: Record<string, unknown
 }
 
 export async function gitPush(workspaceRoot: string, args: Record<string, unknown>) {
-  let pushed: { remote: string; branch: string } | undefined;
+  let pushed: { remote: string; branch: string; local: string } | undefined;
   try {
-    const remote =
-      typeof args.remote === "string" && args.remote.trim() ? args.remote.trim() : "origin";
+    const remoteArg = typeof args.remote === "string" ? args.remote.trim() : "";
     const branchArg = typeof args.branch === "string" ? args.branch.trim() : "";
     const setUpstream = args.setUpstream === true;
     // Both go into argv: a `+main` / `src:dst` refspec would force-push and an option would change the command.
     const invalid =
-      validateOperand(remote, "remote") ?? (branchArg ? validateBranchName(branchArg) : null);
+      (remoteArg ? validateOperand(remoteArg, "remote") : null) ??
+      (branchArg ? validateBranchName(branchArg) : null);
     if (invalid) return JSON.stringify({ success: false, error: invalid });
     // Always an explicit branch: with none, `push.default` would decide what leaves the machine.
-    const branch = branchArg || (await resolveCurrentBranch(workspaceRoot));
-    if (branch === "HEAD")
+    const { local, remote, branch } = pushTargetOf(
+      workspaceRoot,
+      { branch: branchArg, remote: remoteArg },
+      await resolveCurrentBranch(workspaceRoot)
+    );
+    if (local === "HEAD")
       return JSON.stringify({
         success: false,
         error: "HEAD is detached; pass the branch to push."
       });
+    if (branch === undefined)
+      return JSON.stringify({
+        success: false,
+        error:
+          "This pull request comes from a fork, so its branch cannot be pushed to from here. Tell the user what you changed."
+      });
 
     const pushArgs = ["push"];
     if (setUpstream) pushArgs.push("-u");
-    pushArgs.push(remote, branch);
-    pushed = { remote, branch };
+    pushArgs.push(remote, local === branch ? branch : `refs/heads/${local}:refs/heads/${branch}`);
+    pushed = { remote, branch, local };
 
     const { stdout, stderr } = await runHostProgram("git", pushArgs, {
       cwd: workspaceRoot,
@@ -186,11 +197,12 @@ export async function gitPush(workspaceRoot: string, args: Record<string, unknow
         workspaceRoot,
         `refs/remotes/${pushed.remote}/${pushed.branch}`
       );
-      const tip = await refTip(workspaceRoot, `refs/heads/${pushed.branch}`);
+      const tip = await refTip(workspaceRoot, `refs/heads/${pushed.local}`);
       const completed = tracking !== "" && tracking === tip;
       return JSON.stringify({
         success: completed,
-        ...pushed,
+        remote: pushed.remote,
+        branch: pushed.branch,
         error: completed
           ? undefined
           : `Git push was stopped by the harness after ${cutMs} ms while a hook or the remote was still working; ` +

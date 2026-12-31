@@ -13,6 +13,7 @@ import {
   sessionWorktreeName,
   sessionWorktreesDir
 } from "./session-worktree-homes.js";
+import type { WorktreeStart } from "./git/git-pr-branch.js";
 import { linkDependencyDirs } from "./worktree-dependency-links.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { hostGitLearned } from "../workspace/host-git.js";
@@ -90,11 +91,15 @@ export async function validateWorktreeBranchName(branch: string): Promise<string
   }
 }
 
-/** Create a fresh worktree for a session, with the project's installed dependencies linked in. */
+/**
+ * Create a fresh worktree for a session, with the project's installed
+ * dependencies linked in. It starts from the project's HEAD, or from `start`.
+ */
 export async function createSessionWorktree(
   repoRoot: string,
   sessionId: string,
-  branchName?: string
+  branchName?: string,
+  start?: WorktreeStart
 ): Promise<SessionWorktreeBinding | { error: string }> {
   const root = path.resolve(repoRoot);
   if (!(await isGitRepository(root))) {
@@ -110,10 +115,17 @@ export async function createSessionWorktree(
   try {
     mkdirSync(home, { recursive: true });
     await hostGitLearned(
-      ["worktree", "add", "-b", gitBranch, worktreePath],
+      ["worktree", "add", "-b", gitBranch, worktreePath, ...(start ? [start.commit] : [])],
       { cwd: root },
       gitDeadline("worktree-add", 60_000)
     );
+    for (const [key, value] of start?.branchConfig ?? []) {
+      await hostGitLearned(
+        ["config", `branch.${gitBranch}.${key}`, value],
+        { cwd: root },
+        gitDeadline("config", 5_000)
+      );
+    }
   } catch (error) {
     const msg = unknownErrorMessage(error);
     if (existsSync(worktreePath)) {

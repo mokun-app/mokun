@@ -11,7 +11,6 @@ import type { ScriptRunResult } from "./script-run.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 import type { LaunchHost } from "./agent-run-start.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
-import type { AgentProject } from "./agent-catalog.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { clearRunPowers } from "./agent-run-grants.js";
@@ -83,7 +82,7 @@ export function runScript<S extends RunChatScope>(
     scope: S;
     sessionId: string;
     entry: AgentCatalogEntry;
-    home: AgentProject;
+    cwd: string;
     stopRecording: () => void;
     release: () => void;
   }
@@ -95,7 +94,7 @@ export function runScript<S extends RunChatScope>(
     ledger,
     command: input.entry.script!,
     instruction: input.entry.prompt,
-    cwd: input.home.root
+    cwd: input.cwd
   })
     .catch((error: unknown) => {
       noteSuppressedError("agent-script-run.script", error, "best-effort");

@@ -25,6 +25,14 @@ export interface AgentTriggerWords {
   folderAny: string;
   /** Appended to a folder phrase that watches subfolders too. */
   recursive: string;
+  /** `name` leads the list of what starts a run; `mine` follows it when only the user's own count. */
+  pullRequest: {
+    name: string;
+    opened: string;
+    checkFailed: string;
+    commented: string;
+    mine: string;
+  };
   /** Between weekday names, and before the last one. */
   separator: string;
   lastSeparator: string;

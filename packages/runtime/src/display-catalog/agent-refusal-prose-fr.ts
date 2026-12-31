@@ -45,5 +45,9 @@ export const AGENT_REFUSAL_PROSE_FR: Readonly<Record<AgentRefusalProseKey, Phras
   "trigger.error.folder_refused": "Le dossier {folder} ne peut pas être surveillé. {reason}",
   "trigger.error.folder_unwatchable":
     "Mokun ne peut pas surveiller le dossier {folder}\u00a0: {detail}",
-  "trigger.error.watch_stopped": "Mokun ne surveille plus le dossier {folder}."
+  "trigger.error.watch_stopped": "Mokun ne surveille plus le dossier {folder}.",
+  "trigger.error.pull_request_unreachable":
+    "Mokun ne peut pas lire les pull requests sur GitHub\u00a0: {detail}",
+  "trigger.error.pull_request_no_project":
+    "Un déclencheur de pull request ne fonctionne que dans un projet de code."
 };

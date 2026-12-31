@@ -33,16 +33,14 @@ export function agentOwnPaused(
   return entry.source === "user" && entry.paused === true;
 }
 
-/** A schedule or folder trigger that can still fire (a spent `once` cannot). */
+/** A trigger that can still start a run by itself (a spent `once` cannot). */
 export function hasUnattendedTrigger(
   entry: Pick<AgentCatalogEntry, "triggers">,
   now: Date = new Date()
 ): boolean {
   return (entry.triggers ?? []).some(
     (t) =>
-      t.kind === "folder" ||
-      (t.kind === "schedule" &&
-        (t.every !== "once" || nextOccurrence(t, now, hostTimeZone()) !== null))
+      t.kind !== "schedule" || t.every !== "once" || nextOccurrence(t, now, hostTimeZone()) !== null
   );
 }
 
