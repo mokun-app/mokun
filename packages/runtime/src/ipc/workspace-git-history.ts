@@ -58,9 +58,12 @@ const ABOUT_PATCH_CHARS = 60_000;
 
 const COMMIT_ID = /^[0-9a-f]{7,64}$/;
 /** The fields of one commit, each ended by NUL. */
-const FIELDS = "%H%x00%h%x00%an%x00%at%x00%s%x00";
+const FIELDS = "%H%x00%h%x00%an%x00%at%x00%s%x00%b%x00";
 // @provenance derived
-const FIELD_COUNT = 5;
+const FIELD_COUNT = 6;
+
+/** A commit as git prints it, with the message below its title. */
+type LoggedCommit = Omit<GitHistoryCommit, "unpushed"> & { body: string };
 
 async function git(root: string, args: string[]): Promise<string> {
   // `args[0]` is a literal git verb at every call site.
@@ -76,18 +79,19 @@ export function isCommitId(value: unknown): value is string {
   return typeof value === "string" && COMMIT_ID.test(value);
 }
 
-function parseLog(text: string): Omit<GitHistoryCommit, "unpushed">[] {
+function parseLog(text: string): LoggedCommit[] {
   const fields = text.split("\0");
-  const commits: Omit<GitHistoryCommit, "unpushed">[] = [];
+  const commits: LoggedCommit[] = [];
   for (let i = 0; i + FIELD_COUNT <= fields.length; i += FIELD_COUNT) {
-    const [id, shortId, author, seconds, title] = fields.slice(i, i + FIELD_COUNT);
+    const [id, shortId, author, seconds, title, body] = fields.slice(i, i + FIELD_COUNT);
     if (!id?.trim()) break;
     commits.push({
       id: id.trim(),
       shortId: shortId ?? "",
       title: title ?? "",
       author: author ?? "",
-      time: Number(seconds) * 1000
+      time: Number(seconds) * 1000,
+      body: body?.trim() ?? ""
     });
   }
   return commits;
@@ -107,11 +111,12 @@ async function unpushedIds(root: string): Promise<ReadonlySet<string>> {
   return new Set(ids.split("\n").filter(Boolean));
 }
 
-/** `query` in a title or an author's name, or at the start of an id. */
-function matches(commit: Pick<GitHistoryCommit, "id" | "title" | "author">, query: string) {
+/** `query` in a message or an author's name, or at the start of an id. */
+function matches(commit: LoggedCommit, query: string) {
   return (
     commit.id.startsWith(query) ||
     commit.title.toLowerCase().includes(query) ||
+    commit.body.toLowerCase().includes(query) ||
     commit.author.toLowerCase().includes(query)
   );
 }
@@ -139,7 +144,7 @@ export async function loadGitHistory(
       repo: true,
       commits: listed
         .slice(0, PAGE_COMMITS)
-        .map((commit) => ({ ...commit, unpushed: unpushed.has(commit.id) })),
+        .map(({ body: _body, ...commit }) => ({ ...commit, unpushed: unpushed.has(commit.id) })),
       more: listed.length > PAGE_COMMITS
     };
   } catch (error) {
@@ -198,11 +203,7 @@ async function historyFiles(root: string, id: string): Promise<GitHistoryFile[]>
   return files;
 }
 
-function aboutCommit(
-  commit: Omit<GitHistoryCommit, "unpushed">,
-  body: string,
-  files: readonly GitHistoryFile[]
-): string {
+function aboutCommit(commit: LoggedCommit, files: readonly GitHistoryFile[]): string {
   const named = files
     .slice(0, ABOUT_FILES)
     .map((file) => `${file.status} ${file.path} +${file.insertions} -${file.deletions}`);
@@ -220,7 +221,7 @@ function aboutCommit(
     `Date: ${new Date(commit.time).toISOString()}`,
     "",
     commit.title,
-    ...(body ? ["", body] : []),
+    ...(commit.body ? ["", commit.body] : []),
     "",
     "Files:",
     ...named,
@@ -240,13 +241,12 @@ export async function loadGitHistoryCommit(root: string, id: unknown): Promise<G
   if (!isCommitId(id)) return { success: false, error: "A commit id is required." };
   try {
     const [head, files] = await Promise.all([
-      git(root, ["log", "-1", `--format=${FIELDS}%b`, id, "--"]),
+      git(root, ["log", "-1", `--format=${FIELDS}`, id, "--"]),
       historyFiles(root, id)
     ]);
     const [commit] = parseLog(head);
     if (!commit) return { success: false, error: `No commit ${id}.` };
-    const body = head.split("\0").slice(FIELD_COUNT).join("\0").trim();
-    return { success: true, body, files, about: aboutCommit(commit, body, files) };
+    return { success: true, body: commit.body, files, about: aboutCommit(commit, files) };
   } catch (error) {
     return { success: false, error: unknownErrorMessage(error) };
   }

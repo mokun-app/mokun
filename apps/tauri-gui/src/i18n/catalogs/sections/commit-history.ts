@@ -5,7 +5,7 @@ import type { SectionCatalogs } from "../section.js";
 const en = {
   tab: "Commits",
   tabTip: "The commits of this branch",
-  search: "Search title, name or ID",
+  search: "Search message, name or ID",
   unpushed: "Not pushed yet",
   pushed: "Pushed",
   more: "Show more",
@@ -39,7 +39,7 @@ export const commitHistory: SectionCatalogs<typeof en> = {
   de: {
     tab: "Commits",
     tabTip: "Die Commits dieses Branches",
-    search: "Titel, Name oder ID suchen",
+    search: "Nachricht, Name oder ID suchen",
     unpushed: "Noch nicht gepusht",
     pushed: "Gepusht",
     more: "Mehr anzeigen",
@@ -73,7 +73,7 @@ export const commitHistory: SectionCatalogs<typeof en> = {
   es: {
     tab: "Commits",
     tabTip: "Los commits de esta rama",
-    search: "Buscar título, nombre o ID",
+    search: "Buscar mensaje, nombre o ID",
     unpushed: "Aún sin push",
     pushed: "Con push",
     more: "Mostrar más",
@@ -106,7 +106,7 @@ export const commitHistory: SectionCatalogs<typeof en> = {
   fr: {
     tab: "Commits",
     tabTip: "Les commits de cette branche",
-    search: "Rechercher un titre, un nom ou un ID",
+    search: "Rechercher un message, un nom ou un ID",
     unpushed: "Pas encore poussés",
     pushed: "Poussés",
     more: "Afficher plus",
@@ -139,7 +139,7 @@ export const commitHistory: SectionCatalogs<typeof en> = {
   "zh-Hans": {
     tab: "提交",
     tabTip: "此分支的提交",
-    search: "搜索标题、姓名或 ID",
+    search: "搜索提交信息、姓名或 ID",
     unpushed: "尚未推送",
     pushed: "已推送",
     more: "显示更多",
@@ -168,7 +168,7 @@ export const commitHistory: SectionCatalogs<typeof en> = {
   ja: {
     tab: "コミット",
     tabTip: "このブランチのコミット",
-    search: "タイトル、名前、ID を検索",
+    search: "メッセージ、名前、ID を検索",
     unpushed: "未プッシュ",
     pushed: "プッシュ済み",
     more: "さらに表示",

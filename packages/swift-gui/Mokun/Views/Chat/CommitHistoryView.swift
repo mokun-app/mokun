@@ -70,7 +70,7 @@ struct CommitHistoryView: View {
     private var list: some View {
         VStack(spacing: 0) {
             ExplorerSearchField(
-                filter: $model.query, prompt: "Search title, name or ID", isSearching: false,
+                filter: $model.query, prompt: "Search message, name or ID", isSearching: false,
                 focus: $searchFocused, onSubmit: {}, onDownArrow: { false }
             )
             .padding(.top, 10)
