@@ -193,7 +193,7 @@
   "apps/tauri-gui/src/features/chat/RailChip.tsx#RailChip": 134,
   "apps/tauri-gui/src/features/chat/RunRailRow.tsx#RoundLine": 117,
   "apps/tauri-gui/src/features/chat/RunTriggerRow.tsx#RunTriggerRow": 82,
-  "apps/tauri-gui/src/features/chat/SlashCommandMenu.tsx#SlashCommandMenu": 135,
+  "apps/tauri-gui/src/features/chat/SlashCommandMenu.tsx#SlashCommandMenu": 95,
   "apps/tauri-gui/src/features/chat/StepDetailBody.tsx#StepDetailBody": 114,
   "apps/tauri-gui/src/features/chat/streaming-markdown-blocks.ts#advanceStreamingBlocks": 88,
   "apps/tauri-gui/src/features/chat/StreamingAnswer.tsx#StreamingAnswer": 112,

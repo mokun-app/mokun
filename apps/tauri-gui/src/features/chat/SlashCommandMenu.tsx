@@ -50,12 +50,80 @@ function commandWords(command: ComposerCommandView): string {
   return [command.label, command.detail].filter(Boolean).join(" · ");
 }
 
+function CommandRow({
+  mode,
+  command,
+  index,
+  selected,
+  onSelect
+}: {
+  mode: ThemeMode;
+  command: ComposerCommandView;
+  index: number;
+  selected: boolean;
+  onSelect: (command: ComposerCommandView) => void;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={selected}
+      data-index={index}
+      title={commandWords(command)}
+      onMouseDown={(event) => {
+        event.preventDefault();
+        onSelect(command);
+      }}
+      className="cx-picker-row"
+      style={{
+        display: "flex",
+        alignItems: "baseline",
+        gap: 12,
+        width: "100%",
+        padding: "6px 10px",
+        borderRadius: radii.tile,
+        textAlign: "start",
+        whiteSpace: "nowrap",
+        background: selected ? withAlpha(palette.accent, 0.1) : "transparent"
+      }}
+    >
+      <span
+        style={{
+          flex: "0 0 auto",
+          minWidth: NAME_COLUMN,
+          maxWidth: "50%",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          fontFamily: fontStacks.mono,
+          ...sizeStyle("bodySmall", "semibold"),
+          color: palette.ink
+        }}
+      >
+        {commandHandle(command)}
+      </span>
+      <span
+        style={{
+          flex: 1,
+          minWidth: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          ...sizeStyle("caption"),
+          color: palette.inkMuted
+        }}
+      >
+        {commandWords(command)}
+      </span>
+    </button>
+  );
+}
+
 export function SlashCommandMenu({
   mode,
   items,
   activeIndex,
   onSelect
-}: SlashCommandMenuProps): JSX.Element | null {
+}: SlashCommandMenuProps): JSX.Element {
   const palette = paletteFor(mode);
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -69,7 +137,6 @@ export function SlashCommandMenu({
 
   const fade = useEdgeFade(listRef, "y");
 
-  if (items.length === 0) return null;
   const groups = groupComposerCommands(items);
 
   return (
@@ -119,64 +186,25 @@ export function SlashCommandMenu({
           ...fade
         }}
       >
+        {items.length === 0 ? (
+          <span role="status" style={{ ...sizeStyle("bodySmall"), color: palette.inkMuted }}>
+            {uiText("chat.slash.none")}
+          </span>
+        ) : null}
         {groups.map((group) => (
           <div key={group.title ?? ""} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {group.title ? <Eyebrow mode={mode}>{group.title}</Eyebrow> : null}
             {group.items.map((command) => {
               const index = items.indexOf(command);
-              const selected = index === activeIndex;
               return (
-                <button
+                <CommandRow
                   key={command.id}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  data-index={index}
-                  title={commandWords(command)}
-                  onMouseDown={(event) => {
-                    event.preventDefault();
-                    onSelect(command);
-                  }}
-                  className="cx-picker-row"
-                  style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    gap: 12,
-                    width: "100%",
-                    padding: "6px 10px",
-                    borderRadius: radii.tile,
-                    textAlign: "start",
-                    whiteSpace: "nowrap",
-                    background: selected ? withAlpha(palette.accent, 0.1) : "transparent"
-                  }}
-                >
-                  <span
-                    style={{
-                      flex: "0 0 auto",
-                      minWidth: NAME_COLUMN,
-                      maxWidth: "50%",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      fontFamily: fontStacks.mono,
-                      ...sizeStyle("bodySmall", "semibold"),
-                      color: palette.ink
-                    }}
-                  >
-                    {commandHandle(command)}
-                  </span>
-                  <span
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      ...sizeStyle("caption"),
-                      color: palette.inkMuted
-                    }}
-                  >
-                    {commandWords(command)}
-                  </span>
-                </button>
+                  mode={mode}
+                  command={command}
+                  index={index}
+                  selected={index === activeIndex}
+                  onSelect={onSelect}
+                />
               );
             })}
           </div>

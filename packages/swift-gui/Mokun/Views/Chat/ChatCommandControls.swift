@@ -48,28 +48,10 @@ struct ComposerCommandPalette: View {
                     .foregroundStyle(MokunTheme.inkMuted)
             }
 
-            ScrollViewReader { proxy in
-                ScrollView(.vertical) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(sections, id: \.group) { group, commands in
-                            if let title = Self.groupTitle(group) {
-                                Text(verbatim: title)
-                                    .mokunSectionLabel()
-                                    .frame(height: Self.headingHeight, alignment: .bottomLeading)
-                            }
-                            ForEach(commands) { row($0) }
-                        }
-                    }
-                }
-                .mokunScrollCue()
-                .frame(maxHeight: listHeight)
-                .onChange(of: selectedIndex) { _, newIndex in
-                    guard suggestions.indices.contains(newIndex) else { return }
-                    let command = suggestions[newIndex]
-                    withAnimation(MokunMotion.quick) {
-                        proxy.scrollTo(command.id, anchor: .center)
-                    }
-                }
+            if suggestions.isEmpty {
+                MokunEmptyState(compact: "No command matches")
+            } else {
+                commandList
             }
         }
         .padding(10)
@@ -80,6 +62,32 @@ struct ComposerCommandPalette: View {
                 .mokunElevation(.overlay)
                 .overlay(RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous).stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1))
         )
+    }
+
+    private var commandList: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(sections, id: \.group) { group, commands in
+                        if let title = Self.groupTitle(group) {
+                            Text(verbatim: title)
+                                .mokunSectionLabel()
+                                .frame(height: Self.headingHeight, alignment: .bottomLeading)
+                        }
+                        ForEach(commands) { row($0) }
+                    }
+                }
+            }
+            .mokunScrollCue()
+            .frame(maxHeight: listHeight)
+            .onChange(of: selectedIndex) { _, newIndex in
+                guard suggestions.indices.contains(newIndex) else { return }
+                let command = suggestions[newIndex]
+                withAnimation(MokunMotion.quick) {
+                    proxy.scrollTo(command.id, anchor: .center)
+                }
+            }
+        }
     }
 
     private func row(_ command: ComposerSlashCommand) -> some View {

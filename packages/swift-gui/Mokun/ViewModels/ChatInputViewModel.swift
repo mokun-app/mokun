@@ -45,6 +45,8 @@ final class ChatInputViewModel {
     @ObservationIgnored var recall = SentMessageRecall()
 
     /// A list stands open above the composer.
+    /// The palette is open without a row to pick: Return sends the text as it is.
+    var saysNoCommandMatches: Bool { showCommandPalette && commandSuggestions.isEmpty }
     var showsList: Bool { showCommandPalette || showAgentPalette || showAutocomplete }
     var agentSuggestions: [AgentMentionOption] = []
     var agentSelection = 0
@@ -198,7 +200,8 @@ final class ChatInputViewModel {
         if commandSelection >= commandSuggestions.count {
             commandSelection = max(0, commandSuggestions.count - 1)
         }
-        showCommandPalette = !commandSuggestions.isEmpty
+        // A path starts with a slash too and is no search for a command.
+        showCommandPalette = !commandSuggestions.isEmpty || !commandQuery.contains("/")
     }
 
     func shouldShowCommandPalette(for text: String) -> Bool {

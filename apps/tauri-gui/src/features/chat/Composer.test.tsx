@@ -369,6 +369,19 @@ describe("Composer", () => {
     );
   });
 
+  it("says when no command matches and still sends the text; a path is no search", async () => {
+    const onSend = vi.fn(async () => ({ ok: true, queued: false }));
+    const commands = [{ id: "review", label: "Review", category: "Code", detail: "Find bugs" }];
+    render(<Composer {...props({ onSend, commands, surface: "code" })} />);
+    const box = screen.getByLabelText("Message") as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: "/srv/data" } });
+    expect(screen.queryByText("No command matches")).toBeNull();
+    fireEvent.change(box, { target: { value: "/nosuch" } });
+    expect(screen.getByText("No command matches")).toBeDefined();
+    fireEvent.keyDown(box, { key: "Enter", shiftKey: false });
+    await waitFor(() => expect(onSend).toHaveBeenCalled());
+  });
+
   it("completes an agent after a leading @ and inserts its handle", () => {
     const agents = [
       { name: "morning", title: "Morning overview", description: "Summarize tickets" },

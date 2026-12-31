@@ -397,6 +397,7 @@ const en = {
   slash: {
     title: "Commands",
     list: "Slash commands",
+    none: "No command matches",
     off: "off"
   },
   subAgent: {
@@ -1012,6 +1013,7 @@ export const chat: SectionCatalogs<typeof en> = {
     slash: {
       title: "Befehle",
       list: "Slash-Befehle",
+      none: "Kein passender Befehl",
       off: "aus"
     },
     subAgent: {
@@ -1628,6 +1630,7 @@ export const chat: SectionCatalogs<typeof en> = {
     slash: {
       title: "Comandos",
       list: "Comandos de barra",
+      none: "Ningún comando coincide",
       off: "desactivado"
     },
     subAgent: {
@@ -2253,6 +2256,7 @@ export const chat: SectionCatalogs<typeof en> = {
     slash: {
       title: "Commandes",
       list: "Commandes slash",
+      none: "Aucune commande correspondante",
       off: "désactivé"
     },
     subAgent: {
@@ -2864,6 +2868,7 @@ export const chat: SectionCatalogs<typeof en> = {
     slash: {
       title: "命令",
       list: "斜杠命令",
+      none: "没有匹配的命令",
       off: "关闭"
     },
     subAgent: {
@@ -3461,6 +3466,7 @@ export const chat: SectionCatalogs<typeof en> = {
     slash: {
       title: "コマンド",
       list: "スラッシュコマンド",
+      none: "一致するコマンドはありません",
       off: "オフ"
     },
     subAgent: {

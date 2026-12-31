@@ -34,6 +34,17 @@ final class ChatInputViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.activeComposerCommand?.id, "review")
     }
 
+    func testCommandPaletteSaysWhenNoCommandMatches() {
+        let viewModel = ChatInputViewModel()
+        viewModel.setAvailableComposerCommands(ComposerSlashCommand.forSurface(.code), surfaceMode: .code)
+
+        viewModel.updateCommandPalette(for: "/nosuchcommand")
+        XCTAssertTrue(viewModel.saysNoCommandMatches)
+
+        viewModel.updateCommandPalette(for: "/srv/data/readme.txt")
+        XCTAssertFalse(viewModel.showCommandPalette)
+    }
+
     func testChatSurfaceHidesCodeCommandsEvenWhenServerSendsThem() {
         let viewModel = ChatInputViewModel()
         viewModel.setAvailableComposerCommands(ComposerSlashCommand.all, surfaceMode: .chat)

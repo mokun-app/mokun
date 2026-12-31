@@ -41,10 +41,8 @@ describe("SlashCommandMenu", () => {
     expect(screen.getByText("Mokun")).toBeDefined();
   });
 
-  it("renders nothing when there are no items", () => {
-    const { container } = render(
-      <SlashCommandMenu mode="dark" items={[]} activeIndex={0} onSelect={() => {}} />
-    );
-    expect(container.firstChild).toBeNull();
+  it("says when no command matches", () => {
+    render(<SlashCommandMenu mode="dark" items={[]} activeIndex={-1} onSelect={() => {}} />);
+    expect(screen.getByRole("status").textContent).toBe("No command matches");
   });
 });

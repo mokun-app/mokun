@@ -101,12 +101,14 @@ function useSlashPalette(
     if (query !== null) return filterComposerCommands(commands, query, surface);
     return agentQuery !== null ? agentCompletions(agents, agentQuery) : [];
   }, [query, agentQuery, commands, agents, surface]);
-  const open = (query !== null || agentQuery !== null) && !dismissed && items.length > 0;
+  // A path starts with a slash too and is no search for a command.
+  const searching = query !== null && !query.includes("/") && commands.length > 0;
+  const open = !dismissed && (items.length > 0 || searching);
   return {
     query,
     items,
     open,
-    active: open ? Math.min(activeIndex, items.length - 1) : -1,
+    active: items.length > 0 ? Math.min(activeIndex, items.length - 1) : -1,
     /** The draft changed or was replaced: the highlight returns to the top and the palette may reopen. */
     reset: (closed = false) => {
       setActiveIndex(0);
@@ -123,6 +125,8 @@ function slashKey(
   slash: ReturnType<typeof useSlashPalette>,
   select: (command: ComposerCommandView) => void
 ): boolean {
+  // Without a row to pick, Return sends the text as it is.
+  if (slash.items.length === 0 && event.key !== "Escape") return false;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     slash.move(event.key === "ArrowDown" ? 1 : -1);
   } else if (event.key === "Enter" || event.key === "Tab") {
