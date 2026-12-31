@@ -26,24 +26,37 @@ export interface ChangesReviewActions {
   workspaceRoot: string | null;
   /** Loads deferred tool bodies for the hunks (Swift `fetchMessageDetails`). */
   fetchMessageDetails: (messageId: string) => Promise<HydrationDetails | null>;
+  /** What one checkpoint run changed in a file, as a diff; null when it kept no earlier state. */
+  runDiff: (runId: string, path: string) => Promise<string | null>;
 }
 
 function useHydratedDiffs(
   review: ChangesReview,
-  fetchMessageDetails: ChangesReviewActions["fetchMessageDetails"]
+  { fetchMessageDetails, runDiff }: ChangesReviewActions
 ): { diffs: Readonly<Record<string, string>>; hydrating: boolean } {
   const [diffs, setDiffs] = useState<Record<string, string>>({});
-  const [hydrating, setHydrating] = useState(review.hydrationSources.length > 0);
+  const [hydrating, setHydrating] = useState(
+    review.checkpointRunId !== null || review.hydrationSources.length > 0
+  );
   useEffect(() => {
     let cancelled = false;
     const filePaths = review.files.map((file) => file.path);
     void (async () => {
       const next: Record<string, string> = {};
-      for (const source of review.hydrationSources) {
+      for (const path of review.checkpointRunId ? filePaths : []) {
+        const diff = await runDiff(review.checkpointRunId!, path);
+        if (cancelled) return;
+        if (diff) next[path] = diff;
+      }
+      // The write steps' own diffs, for a file the run kept no earlier state of.
+      const told = new Set(Object.keys(next));
+      const untold = filePaths.some((path) => !told.has(path));
+      for (const source of untold ? review.hydrationSources : []) {
         const details = await fetchMessageDetails(source.messageId);
         if (cancelled) return;
         if (!details) continue;
         for (const { path, diff } of hydratedDiffsOf(details, source.pathHint, filePaths)) {
+          if (told.has(path)) continue;
           next[path] = next[path] ? `${next[path]}\n\n${diff}` : diff;
         }
       }
@@ -64,7 +77,7 @@ export function useChangesReview(review: ChangesReview, actions: ChangesReviewAc
   const discarded = useDiscardedFiles(runId);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const { diffs, hydrating } = useHydratedDiffs(review, actions.fetchMessageDetails);
+  const { diffs, hydrating } = useHydratedDiffs(review, actions);
 
   useLoadUndoneFiles(runId, actions.undoneFiles);
 

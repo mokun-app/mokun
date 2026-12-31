@@ -83,7 +83,8 @@ export interface InspectorCommands {
   /** The runtime's rendered first pages of a Word / Excel / PowerPoint file. */
   renderDocumentPages: (path: string, pages?: readonly number[]) => Promise<OfficePreviewView>;
   readTablePreview: (path: string) => Promise<TablePreviewView>;
-  fileChangePreview: (path: string) => Promise<FileChangeView>;
+  /** `runId`: what that checkpoint run changed, whatever later ones did to the file. */
+  fileChangePreview: (path: string, runId?: string) => Promise<FileChangeView>;
   readMediaTranscript: (path: string) => Promise<MediaTranscriptView>;
   /** The background-task panel's calls to the runtime in front. */
   shellTaskApi: BackgroundTaskApi;
@@ -234,12 +235,12 @@ export function useInspectorCommands(
     [chatStore]
   );
 
-  // Canvas "What changed" (`fileChangePreview`): the runtime diffs, we render.
   const fileChangePreview = useCallback(
-    async (path: string): Promise<FileChangeView> => {
+    async (path: string, runId?: string): Promise<FileChangeView> => {
       const sessionId = focusedSession.current;
       const outcome = await chatStore.executeRaw("fileChangePreview", {
         path,
+        ...(runId ? { runId } : {}),
         ...(sessionId ? { sessionId } : {})
       });
       return outcome.kind === "ok"

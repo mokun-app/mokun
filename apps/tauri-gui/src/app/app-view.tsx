@@ -4,7 +4,6 @@
  * dialogs. Plain functions over the model — no state or effects here.
  */
 
-import { chatFilesRoot } from "../domain/chat-roots.js";
 import type { JSX } from "react";
 import { selectGenerating } from "../application/chat-store.js";
 import { shellDesignPreviewOpen } from "../application/design-shell.js";
@@ -285,9 +284,10 @@ function companionSplitNode(
           mode={shell.theme}
           chat={view.focusedSessionId}
           messages={view.stream.sessionId === view.focusedSessionId ? view.stream.messages : []}
-          workspaceRoot={chatFilesRoot(view.stream)}
+          stream={view.stream}
           commands={commands}
           openEditorFile={workbench.workspaceFiles.openEditorFile}
+          fileChangePreview={inspectorCommands.fileChangePreview}
           uncommitted={shell.surface === "code" ? inspectorCommands.workspaceChanges : undefined}
           onClose={ui.changes.close}
         />

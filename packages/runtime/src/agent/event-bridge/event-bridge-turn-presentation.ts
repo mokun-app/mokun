@@ -11,7 +11,12 @@ import {
   buildDeliverableFiles,
   openTurnMessages
 } from "../presentation/build-deliverable-files.js";
-import { collapseOpenTurnRails, foldRunFiles } from "../presentation/turn-rail-owner.js";
+import {
+  collapseOpenTurnRails,
+  foldRunFiles,
+  withRunNetChanges,
+  type RunNetChangesReader
+} from "../presentation/turn-rail-owner.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { stepPhrasesOf } from "../presentation/live-step-fields.js";
 import {
@@ -126,7 +131,8 @@ function persistFinishedTurnPresentation(
 export function finalizeUserTurnPresentation(
   store: AgentStore,
   tracker: LiveTurnTracker,
-  terminalPhase: TurnTerminalPhase
+  terminalPhase: TurnTerminalPhase,
+  netChanges?: RunNetChangesReader
 ): void {
   const committedAssistant = openTurnAssistant(store.getState().messages);
   persistFinishedTurnPresentation(
@@ -140,7 +146,8 @@ export function finalizeUserTurnPresentation(
   // until the run ends the last answer can still be retracted, rail and all.
   const { messages } = store.getState();
   const folded = foldRunFiles(collapseOpenTurnRails(messages));
-  if (folded !== messages) store.setState((prev) => ({ ...prev, messages: folded }));
+  const settled = netChanges ? withRunNetChanges(folded, netChanges) : folded;
+  if (settled !== messages) store.setState((prev) => ({ ...prev, messages: settled }));
 }
 
 /**

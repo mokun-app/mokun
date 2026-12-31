@@ -92,6 +92,10 @@ export function attachEventBridge(
   );
   eventBridge.setAttachmentCitationSources(citationSources);
   if (host.deps.getPathGrants) eventBridge.fileLinkGrants = host.deps.getPathGrants;
+  const checkpoints = host.deps.checkpointManager;
+  if (!isChatSurface) {
+    eventBridge.runNetChanges = (runId, listed) => checkpoints?.netChanges?.(runId, listed);
+  }
   const skillService = host.deps.skillService;
   if (skillService) {
     eventBridge.intermediateFiles = () =>

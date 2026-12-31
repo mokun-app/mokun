@@ -15,7 +15,7 @@ import {
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { resolveExplorerRoot, type WorkspaceFileRoot } from "../explorer-root.js";
 import { renderDocumentPreview } from "../document-preview.js";
-import { fileChangePreview } from "../file-change-preview.js";
+import { fileChangePreview, runFileChangePreview } from "../file-change-preview.js";
 import { readMediaTranscript } from "../media-transcript.js";
 import { readTablePreview } from "../table-preview.js";
 import { resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
@@ -195,14 +195,23 @@ export async function changePreview(
   >,
   params: unknown
 ) {
-  const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
+  const {
+    path: filePath,
+    sessionId,
+    runId
+  } = params as {
+    path?: string;
+    sessionId?: string;
+    runId?: string;
+  };
   if (!filePath?.trim()) return PATH_REQUIRED;
-  return await fileChangePreview(
+  const side = [
     deps.workspaceRoot,
     chatPreviewPath(deps, filePath.trim(), sessionId),
     deps.getPreviewRoots?.(sessionId) ?? [],
     deps.checkpointManager ?? undefined
-  );
+  ] as const;
+  return await (runId ? runFileChangePreview(...side, runId) : fileChangePreview(...side));
 }
 
 export async function mediaTranscript(

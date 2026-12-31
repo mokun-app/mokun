@@ -221,7 +221,7 @@ function FileRow({
   onToggle: () => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const folder = parentPath(file.path);
+  const aside = file.otherChanges ? uiText("changesReview.otherChanges") : parentPath(file.path);
   const clipped = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
   return (
     <li
@@ -248,7 +248,7 @@ function FileRow({
         >
           {basename(file.path)}
         </span>
-        {folder ? <span style={clipped}>{folder}</span> : null}
+        {aside ? <span style={clipped}>{aside}</span> : null}
       </label>
       {file.change === "modified" ? null : (
         <span style={sizeStyle("badge", "semibold")}>{uiText(`changesReview.${file.change}`)}</span>

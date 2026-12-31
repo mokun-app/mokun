@@ -14,6 +14,8 @@ export interface GitCommitFile {
   included: boolean;
   /** It may hold credentials, so choosing all files leaves it out. */
   sensitive?: boolean;
+  /** The chat changed it on top of open work that is not the chat's. */
+  otherChanges?: boolean;
 }
 
 export type GitCommitOutcome =

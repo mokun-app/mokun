@@ -141,16 +141,13 @@ export class CheckpointManager {
 
   /** The files of a run whose change is no longer on disk (`CheckpointRunReview.undoneFiles`). */
   undoneFiles = (runId: string) => this.review.undoneFiles(runId);
-
   noteDiscarded = (filePath: string) => this.review.noteDiscarded(filePath);
 
-  /** The file before this conversation's newest run that changed it (read only). */
+  // Read only, each documented at its owner (`CheckpointRunReview`).
+  netChanges = (runId: string, listed: readonly string[]) => this.review.netChanges(runId, listed);
+  runFileChange = (runId: string, filePath: string) => this.review.runFileChange(runId, filePath);
   previousVersion = (filePath: string) => this.review.previousVersion(filePath);
-
-  /** Every earlier state of the file this conversation's runs kept, newest first (read only). */
   fileVersions = (filePath: string) => this.review.fileVersions(filePath);
-
-  /** What an undo / redo of the file would take back and re-apply (read only). */
   fileHistory = (filePath: string) => this.review.fileHistory(filePath);
 
   /** Paths a run changed and can still undo, first touch order. */

@@ -16,7 +16,7 @@
   "apps/tauri-gui/src/app/workbench-actions.ts": 400,
   "apps/tauri-gui/src/application/app-shell-store.ts": 608,
   "apps/tauri-gui/src/application/artifact-catalog.ts": 487,
-  "apps/tauri-gui/src/application/chat-store.ts": 614,
+  "apps/tauri-gui/src/application/chat-store.ts": 604,
   "apps/tauri-gui/src/application/chat-stream-reducer.ts": 580,
   "apps/tauri-gui/src/application/speech/talk-controller.ts": 537,
   "apps/tauri-gui/src/domain/agents.ts": 496,

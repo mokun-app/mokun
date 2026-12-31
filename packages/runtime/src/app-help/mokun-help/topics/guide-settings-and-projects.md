@@ -64,7 +64,7 @@ Sub-agents on the same local server as the main model slow it down unless the se
 
 When a tool call needs approval, a card appears in the composer above the text field — never a modal — with the full command, what it runs on and what shell safety flagged:
 
-- **Allow** (Return) — this call only
+- **Allow once** (Return) — this call only
 - **Always** (A) — remembers the suggested command for this project; its menu offers all projects, and every command of the same program ("All commands with npm"). For a connector it allows that tool everywhere, for a path prompt the folder. Every answer is listed under Shell & security → **Always allowed**, in the project or in Settings, and can be taken back there
 - **Deny** (Esc)
 

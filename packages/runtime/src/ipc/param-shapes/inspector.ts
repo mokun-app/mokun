@@ -36,7 +36,7 @@ export const INSPECTOR_PARAM_SHAPES: ParamShapes<IpcInspectorMethods> = {
   },
   renderDocumentPreview: { path: "id", "sessionId?": "string", "images?": "array" },
   readTablePreview: { path: "id", "sessionId?": "string" },
-  fileChangePreview: { path: "id", "sessionId?": "string" },
+  fileChangePreview: { path: "id", "sessionId?": "string", "runId?": "string" },
   readMediaTranscript: { path: "id", "sessionId?": "string" },
   listChatToolCatalog: null,
   getOfficeRenderingPack: null,

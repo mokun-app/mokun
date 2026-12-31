@@ -224,8 +224,10 @@ struct FileChangePreview: Equatable, Sendable {
 }
 
 extension MokunAPIService {
-    func fileChangePreview(path: String) async throws -> FileChangePreview {
+    /// `runId`: what that checkpoint run changed, whatever later ones did to the file.
+    func fileChangePreview(path: String, runId: String? = nil) async throws -> FileChangePreview {
         var params: [String: Any] = ["path": path]
+        if let runId { params["runId"] = runId }
         if let sessionId = displayedSessionId { params["sessionId"] = sessionId }
         guard let result = try await performActionRaw(method: "fileChangePreview", params: params) as? [String: Any] else {
             throw APIError.decodingError

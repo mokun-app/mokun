@@ -5,6 +5,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
@@ -80,6 +81,40 @@ describe("the files of a commit", () => {
     ]);
     git("add", "a.md");
     expect((await listed()).filter(([, included]) => included)).toEqual([["a.md", true]]);
+  });
+
+  it("leaves a file unticked that held other open work before the chat changed it", async () => {
+    const { root, git, write } = repo({
+      "own.ts": "a\n",
+      "shared.ts": "a\n",
+      ".gitignore": ".mokun\n"
+    });
+    write("shared.ts", "a\nsomebody else\n");
+    write("untracked.ts", "somebody else\n");
+    const checkpointManager = new CheckpointManager(root, "chat-1");
+    checkpointManager.beginRun("tint it");
+    for (const name of ["own.ts", "shared.ts", "untracked.ts", "new.ts"]) {
+      checkpointManager.recordBeforeWrite(name);
+      write(name, "a\nchat\n");
+      checkpointManager.recordAfterWrite(name);
+    }
+    checkpointManager.beginRun("and again");
+    checkpointManager.recordBeforeWrite("own.ts");
+    write("own.ts", "a\nchat again\n");
+    const { deps } = depsFor(root);
+    Object.assign(deps, { checkpointManager });
+    const listed = async () =>
+      (await filesOf(deps)).map((f) => [f.path, f.included, f.otherChanges ?? false]);
+    expect(await listed()).toEqual([
+      ["new.ts", true, false],
+      ["own.ts", true, false],
+      ["shared.ts", false, true],
+      ["untracked.ts", false, true]
+    ]);
+    git("add", "shared.ts");
+    expect((await listed()).filter(([, included]) => included)).toEqual([
+      ["shared.ts", true, true]
+    ]);
   });
 
   it("lists changed, new and deleted files with their line counts", async () => {

@@ -36,7 +36,7 @@ export function holdsPreImage(
 }
 
 /** The first entry of each path: its pre-image is the state before the run. */
-function firstEntries(
+export function firstEntries(
   manifest: CheckpointManifest,
   space: RestoreSpace
 ): Map<string, CheckpointFileEntry> {
@@ -54,6 +54,27 @@ function leftAt(manifest: CheckpointManifest, space: RestoreSpace, key: string):
     .filter((entry) => space.keyOf(entry.relPath) === key)
     .flatMap((entry) => [entry.postWrite, entry.shellWrite])
     .filter((left): left is Fingerprint => left !== undefined);
+}
+
+/** The path is as the run itself left it, also when that is a state from before: nobody took the change back. */
+function standsAsLeft(
+  manifest: CheckpointManifest,
+  space: RestoreSpace,
+  change: CheckpointFileEntry,
+  cache: FingerprintCache
+): boolean {
+  const key = space.keyOf(change.relPath);
+  const last = manifest.files.findLast((entry) => space.keyOf(entry.relPath) === key) ?? change;
+  try {
+    const abs = space.toAbs(last.relPath);
+    if (last.trash || last.movedTo) return lstatOrNull(abs) === null;
+    return [last.postWrite, last.shellWrite].some(
+      (left) => left !== undefined && fingerprintMatches(left, abs, cache)
+    );
+  } catch (error) {
+    noteSuppressedError("checkpoint-before-state.standsAsLeft", error, "probe");
+    return false;
+  }
 }
 
 /** The run wrote nothing to the path since the mark was made. */
@@ -92,7 +113,7 @@ export function noteDiscarded(host: RewindHost, filePath: string): void {
 /**
  * The files of `runId` whose change is gone: discarded in the app, or each holds a state from before the
  * run, this one's or an earlier run's (a discard returns to the last commit, which can be
- * older than what the run found).
+ * older than what the run found), that the run did not leave itself.
  */
 export function discardedFiles(host: RewindHost, runId: string): string[] {
   const manifest = host.store.read(runId);
@@ -105,6 +126,9 @@ export function discardedFiles(host: RewindHost, runId: string): string[] {
     if (markHolds(manifest, own, mark) && waiting.delete(own.keyOf(mark.path))) {
       found.push(mark.path);
     }
+  }
+  for (const [key, change] of waiting) {
+    if (standsAsLeft(manifest, own, change, cache)) waiting.delete(key);
   }
   const runs = host.listRuns();
   const from = runs.findIndex((run) => run.runId === runId);

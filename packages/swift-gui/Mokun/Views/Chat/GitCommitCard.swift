@@ -148,7 +148,9 @@ private struct GitCommitFileRow: View {
     @Binding var isIncluded: Bool
 
     var body: some View {
-        let folder = (file.path as NSString).deletingLastPathComponent
+        let aside = file.otherChanges == true
+            ? String(localized: "Also holds other changes")
+            : (file.path as NSString).deletingLastPathComponent
         HStack(spacing: 8) {
             Toggle(isOn: $isIncluded) {
                 HStack(spacing: 6) {
@@ -157,8 +159,8 @@ private struct GitCommitFileRow: View {
                         .strikethrough(file.change == .deleted)
                         .lineLimit(1)
                         .layoutPriority(1)
-                    if !folder.isEmpty {
-                        Text(verbatim: folder)
+                    if !aside.isEmpty {
+                        Text(verbatim: aside)
                             .foregroundStyle(MokunTheme.inkMuted)
                             .lineLimit(1)
                             .truncationMode(.head)

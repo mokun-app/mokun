@@ -161,7 +161,7 @@ struct ChangesPanel: View {
             let standing = review.applyModel.visibleFiles(in: review.summary)
             countLine(
                 Text(DiffApplyPlane.headerTitle(
-                    visibleCount: standing.count, revertedCount: review.applyModel.revertedPaths.count
+                    visibleCount: standing.count, revertedCount: review.summary.files.count - standing.count
                 )),
                 additions: standing.reduce(0) { $0 + $1.additions },
                 deletions: standing.reduce(0) { $0 + $1.deletions }
@@ -251,7 +251,7 @@ private struct AnswerChanges: View {
             guard let question = applyModel.asksAbout else { return }
             applyModel.put(question.move, file: question.file, onChanged: answer, apiService: apiService)
         }
-        .task { applyModel.hydrateDiffsIfNeeded(apiService: apiService) }
+        .task { applyModel.hydrateDiffsIfNeeded(of: review.summary.files, apiService: apiService) }
         .loadsUndoneFiles(applyModel)
         .onDisappear { applyModel.cancelPendingWork() }
     }

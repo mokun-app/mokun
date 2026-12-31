@@ -68,11 +68,40 @@ export function readPreviousVersion(
   return null;
 }
 
-/** The file before `runId` changed it; undefined: the run did not touch it; null: no copied pre-image. */
-export function versionBeforeRun(
+export interface RunFileChange {
+  before: PreviousVersion;
+  /** The copy the next run took before it changed the file; absent: what the run left is the file on disk. */
+  afterPath?: string;
+}
+
+/** The file on both sides of one run; null when the run did not change it or a side was not kept. */
+export function readRunFileChange(
   host: PreviousVersionHost,
   runId: string,
   filePath: string
+): RunFileChange | null {
+  let later: PreviousVersion | null | undefined;
+  for (const run of host.listRuns()) {
+    const version = versionBeforeRun(host, run.runId, filePath, true);
+    if (run.runId !== runId) {
+      if (version !== undefined) later = version;
+      continue;
+    }
+    if (!version || later === null || (later && !later.snapshotPath)) return null;
+    return { before: version, ...(later?.snapshotPath ? { afterPath: later.snapshotPath } : {}) };
+  }
+  return null;
+}
+
+/**
+ * The file before `runId` changed it; undefined: the run did not touch it; null: no pre-image to
+ * read. A deleted file's lies in the trash, which `withTrash` reads too.
+ */
+export function versionBeforeRun(
+  host: PreviousVersionHost,
+  runId: string,
+  filePath: string,
+  withTrash = false
 ): PreviousVersion | null | undefined {
   const manifest = host.readRun(runId);
   if (!manifest) return undefined;
@@ -92,12 +121,10 @@ export function versionBeforeRun(
     ...(first.postWrite ? { postWrite: first.postWrite } : {})
   };
   if (!first.existed) return { ...base, existed: false };
-  if (!first.snapshot || (first.kind ?? "file") !== "file") return null;
-  return {
-    ...base,
-    existed: true,
-    snapshotPath: path.join(host.runDir(manifest), first.snapshot)
-  };
+  const trashed = withTrash && first.trash ? path.join("trash", first.trash) : undefined;
+  const kept = first.snapshot ?? trashed;
+  if (!kept || (first.kind ?? "file") !== "file") return null;
+  return { ...base, existed: true, snapshotPath: path.join(host.runDir(manifest), kept) };
 }
 
 /**

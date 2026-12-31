@@ -2,6 +2,8 @@
  * The recorded runs of one conversation: listing, rewinding, per-file Undo and
  * the earlier versions of a file.
  */
+import type { RunNetChanges } from "../contracts/run-net-changes.js";
+import { runNetChanges } from "./checkpoint-net-changes.js";
 import { summarizeRunFiles, type RunFileRow } from "./checkpoint-entry.js";
 import type { CheckpointActiveRun } from "./checkpoint-active-run.js";
 import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
@@ -17,6 +19,7 @@ import type { CheckpointPathSpace } from "./checkpoint-paths.js";
 import {
   readFileVersions,
   readPreviousVersion,
+  readRunFileChange,
   type PreviousVersionHost
 } from "./checkpoint-previous-version.js";
 import { restoreSpaceFor, type RestoreSpace } from "./checkpoint-restore.js";
@@ -213,6 +216,15 @@ export class CheckpointRunReview {
     noteDiscarded(this.rewindHost(), filePath);
   }
 
+  /** What the run left behind, file by file (`runNetChanges`); undefined for an unknown run. */
+  netChanges(runId: string, listed: readonly string[]): RunNetChanges | undefined {
+    this.run.flush();
+    const manifest = this.readOwnRun(runId);
+    return manifest
+      ? runNetChanges(manifest, this.restoreSpace(manifest), this.paths, listed)
+      : undefined;
+  }
+
   private place(manifest: CheckpointManifest): RedoPlace {
     return { store: this.store, space: this.restoreSpace(manifest), paths: this.paths };
   }
@@ -225,6 +237,10 @@ export class CheckpointRunReview {
 
   /** The file before this conversation's newest run that changed it (read only). */
   previousVersion = (filePath: string) => readPreviousVersion(this.versionHost(), filePath);
+
+  /** The file before and after one run (read only). */
+  runFileChange = (runId: string, filePath: string) =>
+    readRunFileChange(this.versionHost(), runId, filePath);
 
   /** Every earlier state of the file this conversation's runs kept, newest first (read only). */
   fileVersions = (filePath: string) => readFileVersions(this.versionHost(), filePath);

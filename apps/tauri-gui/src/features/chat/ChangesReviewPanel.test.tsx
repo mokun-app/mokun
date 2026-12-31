@@ -34,6 +34,7 @@ function show(review: Partial<ChangesReview> = {}, actions: Partial<ChangesRevie
         openInEditor: vi.fn(),
         workspaceRoot: "/ws",
         fetchMessageDetails: async () => ({ diff: DIFF_A }),
+        runDiff: async () => null,
         ...actions
       }}
       onClose={onClose}
@@ -43,6 +44,19 @@ function show(review: Partial<ChangesReview> = {}, actions: Partial<ChangesRevie
 }
 
 describe("ChangesReviewPanel", () => {
+  it("shows what the run did to a file, and the steps' own diff only where that is not known", async () => {
+    const runDiff = vi.fn(async (_run: string, path: string) =>
+      path === "src/b.ts" ? "--- b.ts\n+++ b.ts\n@@ -1 +1 @@\n+changed by a command" : null
+    );
+    const { runId } = show({}, { runDiff });
+    expect(await screen.findByText("changed by a command")).toBeTruthy();
+    expect(runDiff.mock.calls).toEqual([
+      [runId, "src/a.ts"],
+      [runId, "src/b.ts"]
+    ]);
+    expect(screen.getByRole("region", { name: "a.ts" }).textContent).not.toContain("by a command");
+  });
+
   it("undoes a file and brings it back from the same place", async () => {
     const revertFile = vi.fn().mockResolvedValue(true);
     const { runId } = show({}, { revertFile });

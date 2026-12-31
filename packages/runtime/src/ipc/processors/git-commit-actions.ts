@@ -35,9 +35,11 @@ export function gitCommitFiles(
     return loadGitCommitFiles(workspaceRoot);
   }
   const listRunFiles = checkpoints.listRunFiles.bind(checkpoints);
+  const runs = checkpoints.listRuns();
   return loadGitCommitFiles(
     workspaceRoot,
-    chatChangedPaths({ listRuns: () => checkpoints.listRuns(), listRunFiles })
+    chatChangedPaths({ listRuns: () => runs, listRunFiles }),
+    { runs: runs.length, versions: (file) => checkpoints.fileVersions?.(file) ?? [] }
   );
 }
 

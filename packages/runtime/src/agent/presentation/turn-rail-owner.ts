@@ -9,10 +9,11 @@ import type {
   TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import type { RunNetChanges } from "../../contracts/run-net-changes.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { answerStep } from "./live-step-builders.js";
-import { buildFilesChangedSummary } from "./build-files-changed-summary.js";
+import { buildFilesChangedSummary, withNetChanges } from "./build-files-changed-summary.js";
 import { withFilesChanged, withSteps } from "./turn-presentation-rail-backfill.js";
 import { railedRows, type TurnSpan } from "./turn-presentation-reconstruct.js";
 
@@ -145,6 +146,35 @@ export function foldRunFiles(messages: StoreMessage[]): StoreMessage[] {
   const next = [...messages];
   for (const index of railed) next[index] = withFiles(next[index]!, NAMED_LATER);
   next[last] = withFiles(next[last]!, filesChanged);
+  return next;
+}
+
+export type RunNetChangesReader = (
+  runId: string,
+  listed: readonly string[]
+) => RunNetChanges | undefined;
+
+/**
+ * The finished run's file list as the disk holds it. The input itself when the run has no rail or
+ * recorded nothing.
+ */
+export function withRunNetChanges(
+  messages: StoreMessage[],
+  read: RunNetChangesReader
+): StoreMessage[] {
+  const start = messages.findLastIndex(
+    (message) => message.role === "user" && !message.continuesRun
+  );
+  const runId = messages[start]?.checkpointRunId;
+  const railed = railedRows(messages, { start: start + 1, end: messages.length });
+  const last = railed.at(-1);
+  if (!runId || last === undefined) return messages;
+  const summary = messages[last]!.turnPresentation!.filesChanged;
+  const net = read(runId, summary?.files.map((file) => file.path) ?? []);
+  if (!net || net.named.length + net.others.length === 0) return messages;
+  const steps = railed.flatMap((index) => messages[index]!.turnPresentation!.steps);
+  const next = [...messages];
+  next[last] = withFiles(next[last]!, withNetChanges(summary, steps, net));
   return next;
 }
 

@@ -3,7 +3,9 @@ import type {
   TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import type { RunNetChanges } from "../../contracts/run-net-changes.js";
 import { isHarnessScratchPath } from "../../workspace/harness-owned-paths.js";
+import { carriesLineCounts } from "./diff-stats.js";
 import { isPreview } from "./preview-step.js";
 
 /** A write that is done: one that failed, was refused or never finished changed no file. */
@@ -68,17 +70,49 @@ export function buildFilesChangedSummary(
   }
 
   if (byPath.size === 0) return undefined;
+  return summaryOf([...byPath.entries()].map(([path, stats]) => ({ path, ...stats })));
+}
 
-  const files = [...byPath.entries()].map(([path, stats]) => ({
+function summaryOf(changes: readonly FileChangeStat[]): TurnFilesChangedSummary {
+  const files = changes.map(({ path, additions, deletions }) => ({
     path,
     displayName: displayNameForPath(path),
-    additions: stats.additions,
-    deletions: stats.deletions
+    additions,
+    deletions
   }));
-
   return {
     files,
     totalAdditions: files.reduce((sum, file) => sum + file.additions, 0),
     totalDeletions: files.reduce((sum, file) => sum + file.deletions, 0)
   };
+}
+
+/**
+ * The steps' summary as the run left the disk: a file back at its earlier state is no change, a
+ * file only a command changed is one, and the lines are those between before and now. A file whose
+ * writer counts no lines keeps none.
+ */
+export function withNetChanges(
+  summary: TurnFilesChangedSummary | undefined,
+  steps: readonly TurnStepSnapshot[],
+  net: RunNetChanges
+): TurnFilesChangedSummary {
+  const named = new Map(net.named.map((change) => [change.path, change]));
+  const uncounted = new Set(
+    steps
+      .filter((step) => step.toolName && !carriesLineCounts(step.toolName))
+      .flatMap((step) => stepFileChanges(step).map((change) => change.path))
+  );
+  const listed = (summary?.files ?? [])
+    .filter((file) => !named.get(file.path)?.unchanged)
+    .map((file) => {
+      const { additions = file.additions, deletions = file.deletions } = uncounted.has(file.path)
+        ? file
+        : (named.get(file.path) ?? file);
+      return { path: file.path, additions, deletions };
+    });
+  const others = net.others
+    .filter((change) => !isHarnessScratchPath(change.path))
+    .map(({ path, additions = 0, deletions = 0 }) => ({ path, additions, deletions }));
+  return summaryOf([...listed, ...others]);
 }

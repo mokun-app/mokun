@@ -152,22 +152,27 @@ final class DiffApplyViewModel {
         }
     }
 
-    func hydrateDiffsIfNeeded(apiService: MokunAPIService) {
+    /// What the run did to each of `files`; the write steps' own diffs fill in for one it kept no
+    /// earlier state of.
+    func hydrateDiffsIfNeeded(of files: [TurnFilesChangedFile], apiService: MokunAPIService) {
         guard !hydrateAttempted else { return }
         hydrateAttempted = true
         if !seedPreviews.isEmpty {
             hydratedPreviews = seedPreviews
         }
-        guard !hydrationSources.isEmpty else { return }
+        guard hasCheckpoint || !hydrationSources.isEmpty else { return }
         guard let sessionId = apiService.displayedSessionId, !sessionId.isEmpty else { return }
 
         hydrating = true
         hydrateTask?.cancel()
         hydrateTask = Task { [weak self] in
             guard let self else { return }
-            var seen = Set(self.hydratedPreviews.map(\.path))
-            var collected = self.hydratedPreviews
-            for source in self.hydrationSources {
+            let ofRun = await self.runPreviews(of: files, apiService: apiService)
+            let told = Set(ofRun.map(\.path))
+            let everyFileTold = files.allSatisfy { told.contains($0.path) }
+            var collected = ofRun + (everyFileTold ? [] : self.hydratedPreviews.filter { !told.contains($0.path) })
+            var seen = Set(collected.map(\.path))
+            for source in everyFileTold ? [] : self.hydrationSources {
                 guard !Task.isCancelled else { return }
                 guard let details = try? await apiService.fetchMessageDetails(
                     sessionId: sessionId,
@@ -185,6 +190,19 @@ final class DiffApplyViewModel {
             self.hydratedPreviews = collected
             self.hydrating = false
         }
+    }
+
+    private func runPreviews(of files: [TurnFilesChangedFile], apiService: MokunAPIService) async -> [ToolDiffPreviewData] {
+        guard hasCheckpoint, let runId = checkpointRunId else { return [] }
+        var found: [ToolDiffPreviewData] = []
+        for file in files {
+            guard !Task.isCancelled else { return found }
+            guard let change = try? await apiService.fileChangePreview(path: file.path, runId: runId),
+                  let parsed = ToolDiffPreviewData.parse(toolName: nil, text: "", structuredDiff: change.diff)
+            else { continue }
+            found.append(ToolDiffPreviewData(id: "\(file.path)-\(parsed.id)", path: file.path, hunks: parsed.hunks))
+        }
+        return found
     }
 
     /// Opens a changed file in the workspace editor. Returns false when path/workspace is unusable.

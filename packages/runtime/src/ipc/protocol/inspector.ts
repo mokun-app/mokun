@@ -201,10 +201,12 @@ export interface IpcInspectorMethods extends IpcGitMethods {
    * What the agent changed in a file in this chat: a unified diff between the
    * state before the newest checkpoint run that touched it and the file now
    * (text as is, Office / PDF as the document plane's text). `created`: the
-   * run made the file, there is no earlier version.
+   * run made the file, there is no earlier version. With `runId`, what that
+   * checkpoint run changed, whatever later ones did; a created file then
+   * compares with nothing.
    */
   fileChangePreview: {
-    params: { path: string; sessionId?: string };
+    params: { path: string; sessionId?: string; runId?: string };
     result: {
       success: boolean;
       label?: string;

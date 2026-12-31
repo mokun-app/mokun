@@ -14,6 +14,8 @@ struct TurnFilesChangedCard: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(ChangesReviewStore.self) private var changes: ChangesReviewStore?
     @State private var applyModel = DiffApplyViewModel()
+    /// A command can change hundreds of files; the review lists them all.
+    private static let listedFiles = 8
 
     private var visibleFiles: [TurnFilesChangedFile] {
         applyModel.visibleFiles(in: summary)
@@ -38,12 +40,15 @@ struct TurnFilesChangedCard: View {
             if !visibleFiles.isEmpty {
                 Divider().opacity(MokunOpacity.dimmed)
                 VStack(spacing: 0) {
-                    ForEach(Array(visibleFiles.enumerated()), id: \.element.id) { index, file in
+                    let listed = visibleFiles.count > Self.listedFiles + 1
+                        ? Array(visibleFiles.prefix(Self.listedFiles)) : visibleFiles
+                    ForEach(Array(listed.enumerated()), id: \.element.id) { index, file in
                         fileRow(file)
                         if index < visibleFiles.count - 1 {
                             Divider().opacity(MokunOpacity.faint).padding(.leading, 40)
                         }
                     }
+                    if listed.count < visibleFiles.count { showAllRow }
                 }
             }
         }
@@ -79,10 +84,23 @@ struct TurnFilesChangedCard: View {
         )
     }
 
+    private var showAllRow: some View {
+        Button { showReview() } label: {
+            Text("Show all")
+                .font(MokunType.chatCaption(fontSize))
+                .foregroundStyle(MokunTheme.inkMuted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 40)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var headerTitle: String {
         DiffApplyPlane.headerTitle(
             visibleCount: visibleFiles.count,
-            revertedCount: applyModel.revertedPaths.count
+            revertedCount: summary.files.count - visibleFiles.count
         )
     }
 

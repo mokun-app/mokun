@@ -19,7 +19,9 @@ function readFile(raw: unknown): GitCommitFile[] {
       change,
       insertions: typeof insertions === "number" ? insertions : 0,
       deletions: typeof deletions === "number" ? deletions : 0,
-      included: included === true
+      included: included === true,
+      ...(raw.sensitive === true ? { sensitive: true } : {}),
+      ...(raw.otherChanges === true ? { otherChanges: true } : {})
     }
   ];
 }

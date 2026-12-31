@@ -15,6 +15,8 @@ struct GitCommitFile: Decodable, Equatable, Identifiable {
     let included: Bool
     /// It may hold credentials, so choosing all files leaves it out.
     var sensitive: Bool?
+    /// The chat changed it on top of open work that is not the chat's.
+    var otherChanges: Bool?
 
     var id: String { path }
 }

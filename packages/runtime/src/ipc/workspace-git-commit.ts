@@ -17,6 +17,7 @@ import { truncate } from "../utils/text-utils.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asScalarString } from "../utils/unknown-record.js";
+import { filesWithOtherChanges, type ChatFileHistory } from "./workspace-git-foreign-changes.js";
 import {
   diffBase,
   isInsideWorkTree,
@@ -36,6 +37,8 @@ export interface GitCommitFile {
   included: boolean;
   /** It may hold credentials, so choosing all files leaves it out. */
   sensitive?: true;
+  /** The chat changed it on top of open work that is not the chat's, which would go along. */
+  otherChanges?: true;
 }
 
 export type GitCommitFiles =
@@ -84,12 +87,14 @@ function parseNameStatus(text: string): Map<string, GitCommitFile["change"]> {
 /**
  * Every uncommitted file below the project folder. A move is its two names, as
  * the commit takes them. When the user staged something, only that is included;
- * else what `chatFiles` names, so another chat's or the user's own open work
- * does not go along unseen. The included ones come first.
+ * else what the chat changed, so another chat's or the user's own open work
+ * does not go along unseen, not even inside a file the chat changed too. The
+ * included ones come first.
  */
 async function commitFiles(
   workspaceRoot: string,
-  chatFiles: ReadonlySet<string> = new Set()
+  chatFiles: ReadonlySet<string> = new Set(),
+  history?: ChatFileHistory
 ): Promise<GitCommitFile[]> {
   const base = await diffBase(workspaceRoot);
   const seenFromHere = ["--relative", "--no-renames", "-z", base, "--"];
@@ -103,10 +108,15 @@ async function commitFiles(
   const staged = new Set(changed.staged);
   const ofChat = new Set([...changes.keys(), ...changed.untracked].filter((f) => chatFiles.has(f)));
   const wanted = staged.size > 0 ? staged : ofChat;
-  const inclusion = (file: string) =>
-    holdsCredentials(file)
-      ? { included: false, sensitive: true as const }
-      : { included: wanted.size === 0 || wanted.has(file) };
+  const mixed = history
+    ? await filesWithOtherChanges(workspaceRoot, base, [...ofChat], history)
+    : new Set<string>();
+  const inclusion = (file: string) => {
+    if (holdsCredentials(file)) return { included: false, sensitive: true as const };
+    const named = wanted.size === 0 || wanted.has(file);
+    if (!mixed.has(file)) return { included: named };
+    return { included: named && staged.has(file), otherChanges: true as const };
+  };
   const tracked = [...changes].map(([file, change]) => ({
     path: file,
     change,
@@ -126,16 +136,17 @@ async function commitFiles(
   );
 }
 
-/** `chatFiles`: what the asking chat changed, relative to the folder. */
+/** `chatFiles`: what the asking chat changed, relative to the folder; `history`: their earlier states. */
 export async function loadGitCommitFiles(
   workspaceRoot: string,
-  chatFiles: Iterable<string> = []
+  chatFiles: Iterable<string> = [],
+  history?: ChatFileHistory
 ): Promise<GitCommitFiles> {
   try {
     if (!(await isInsideWorkTree(workspaceRoot))) {
       return { success: false, error: "This folder is not a git repository." };
     }
-    return { success: true, files: await commitFiles(workspaceRoot, new Set(chatFiles)) };
+    return { success: true, files: await commitFiles(workspaceRoot, new Set(chatFiles), history) };
   } catch (error) {
     return { success: false, error: unknownErrorMessage(error) };
   }

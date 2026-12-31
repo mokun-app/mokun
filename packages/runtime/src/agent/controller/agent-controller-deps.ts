@@ -104,6 +104,11 @@ export interface AgentControllerDeps {
     currentRunId?(): string | undefined;
     /** This submit's pre-images written into another tree (Done-check baseline). */
     materializeCurrentRunPreImages?(targetRoot: string): { restored: number; skipped: string[] };
+    /** What a run left behind, against the state before it. */
+    netChanges?(
+      runId: string,
+      listed: readonly string[]
+    ): import("../../contracts/run-net-changes.js").RunNetChanges | undefined;
     /** The file before this conversation's newest run that changed it. */
     previousVersion?(filePath: string): {
       runId: string;

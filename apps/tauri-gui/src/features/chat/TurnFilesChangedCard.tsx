@@ -82,6 +82,32 @@ function ChangedFileRow({
   );
 }
 
+/** A command can change hundreds of files; the review lists them all. @provenance design */
+const LISTED_FILES = 8;
+
+function ShowAllRow({ mode, onClick }: { mode: ThemeMode; onClick: () => void }): JSX.Element {
+  return (
+    <>
+      <Divider mode={mode} />
+      <button
+        type="button"
+        className="cx-hover-row"
+        onClick={onClick}
+        style={{
+          width: "100%",
+          padding: "8px 12px 8px 40px",
+          ...sizeStyle("caption"),
+          color: paletteFor(mode).inkMuted,
+          cursor: "default",
+          textAlign: "start"
+        }}
+      >
+        {uiText("chat.stepDetail.showAll")}
+      </button>
+    </>
+  );
+}
+
 export function TurnFilesChangedCard({
   mode,
   summary,
@@ -94,6 +120,7 @@ export function TurnFilesChangedCard({
   const undone = useUndoneFiles(checkpointRunId);
   useLoadUndoneFiles(checkpointRunId, undoneFiles);
   const visible = visibleChangedFiles(summary, undone);
+  const listed = visible.length > LISTED_FILES + 1 ? visible.slice(0, LISTED_FILES) : visible;
   const header = filesChangedHeaderTitle(visible.length, summary.files.length - visible.length);
   const review = (focus: string | null): void =>
     onReview({ files: summary.files, checkpointRunId, hydrationSources, focus });
@@ -132,7 +159,7 @@ export function TurnFilesChangedCard({
         <>
           <Divider mode={mode} />
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {visible.map((file, index) => (
+            {listed.map((file, index) => (
               <ChangedFileRow
                 key={file.path}
                 mode={mode}
@@ -142,6 +169,9 @@ export function TurnFilesChangedCard({
               />
             ))}
           </ul>
+          {listed.length < visible.length ? (
+            <ShowAllRow mode={mode} onClick={() => review(null)} />
+          ) : null}
         </>
       ) : null}
     </div>

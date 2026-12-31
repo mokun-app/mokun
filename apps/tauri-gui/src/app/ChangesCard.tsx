@@ -1,7 +1,6 @@
 /** The changes companion: the open chat's changes column as a paper shell card. */
 
 import { useEffect, useMemo, type JSX } from "react";
-import type { ChatStore } from "../application/chat-store.js";
 import {
   followLatestChanges,
   reviewChanges,
@@ -17,16 +16,19 @@ import { latestChanges } from "../application/latest-changes.js";
 import { ChangesReviewPanel } from "../features/chat/ChangesReviewPanel.js";
 import { BACK_CARD_PADDING, shellCardStyle } from "../features/shell/MainShell.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
+import { chatFilesRoot } from "../domain/chat-roots.js";
 import type { AppCommands } from "./use-app-commands.js";
+import type { InspectorCommands } from "./use-inspector-commands.js";
 
 interface ChangesCardProps {
   mode: ThemeMode;
   chat: string | null;
-  workspaceRoot: ReturnType<ChatStore["getSnapshot"]>["stream"]["workspaceRoot"];
+  stream: Parameters<typeof chatFilesRoot>[0];
   commands: AppCommands;
   /** The chat's transcript; empty while another chat's is on screen. */
   messages: readonly unknown[];
   openEditorFile: (relativePath: string) => void;
+  fileChangePreview: InspectorCommands["fileChangePreview"];
   /** A code project's uncommitted files; absent in Chat, which shows only the answer's changes. */
   uncommitted?: WorkspaceChanges | undefined;
   onClose: () => void;
@@ -78,8 +80,12 @@ export function ChangesCard(props: ChangesCardProps): JSX.Element {
             revertFile: commands.revertCheckpointFile,
             undoneFiles: commands.undoneCheckpointFiles,
             openInEditor: props.openEditorFile,
-            workspaceRoot: props.workspaceRoot ?? null,
-            fetchMessageDetails: commands.fetchMessageDetailsBody
+            workspaceRoot: chatFilesRoot(props.stream) ?? null,
+            fetchMessageDetails: commands.fetchMessageDetailsBody,
+            runDiff: async (runId, path) => {
+              const view = await props.fileChangePreview(path, runId);
+              return view.kind === "change" ? view.change.diff : null;
+            }
           }}
           onClose={props.onClose}
         />

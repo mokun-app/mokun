@@ -146,6 +146,11 @@ export interface IpcServerDeps
       existed: boolean;
       snapshotPath?: string;
     } | null;
+    /** The file before and after one run — the review of an answer's changes. */
+    runFileChange?(
+      runId: string,
+      filePath: string
+    ): import("./file-change-preview.js").RunFileSides | null;
     /** Every earlier state of a file this conversation kept, newest first — Design versions. */
     fileVersions?(filePath: string): Array<{
       runId: string;

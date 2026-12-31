@@ -54,8 +54,9 @@ function card(chat: string, messages: readonly unknown[], uncommitted?: Workspac
       mode="light"
       chat={chat}
       messages={messages}
-      workspaceRoot="/Users/me/garden"
+      stream={{ workspaceRoot: "/Users/me/garden", workingFolder: null } as never}
       commands={commands}
+      fileChangePreview={async () => ({ kind: "error", message: "" })}
       openEditorFile={() => {}}
       uncommitted={uncommitted}
       onClose={() => {}}

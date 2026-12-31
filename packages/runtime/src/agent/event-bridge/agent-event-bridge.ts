@@ -1,3 +1,4 @@
+import type { RunNetChangesReader } from "../presentation/turn-rail-owner.js";
 import type { AnyAgentEvent, EventSubscription } from "../events.js";
 import type { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import type { WorkspaceGrant } from "../../tools/sandbox-roots.js";
@@ -90,6 +91,8 @@ export class AgentEventBridge {
 
   /** Read grants for answer file links and a running step's file (working folder + granted folders); host-supplied. */
   fileLinkGrants: () => readonly WorkspaceGrant[] = () => [];
+  /** What the run left on disk, for its file list; host-supplied where runs are checkpointed. */
+  runNetChanges: RunNetChangesReader | undefined;
   /** The active skills' `intermediate_files` globs, read when a write result is presented. */
   intermediateFiles: () => readonly string[] = () => [];
 
@@ -288,7 +291,12 @@ export class AgentEventBridge {
   /** Persist live steps onto the turn-final assistant at user-submit completion. */
   public finalizeUserTurnPresentation(terminalPhase: TurnTerminalPhase = "completed"): void {
     this.designDraft?.settleStarters();
-    finalizeUserTurnPresentation(this.store, this.liveTurnTracker, terminalPhase);
+    finalizeUserTurnPresentation(
+      this.store,
+      this.liveTurnTracker,
+      terminalPhase,
+      this.runNetChanges
+    );
   }
 
   /**
