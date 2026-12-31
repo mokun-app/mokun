@@ -84,13 +84,8 @@ export function StreamingAnswer({
       return;
     }
 
-    if (current.length >= target.length) {
-      if (current !== target) {
-        visibleRef.current = target;
-        setVisible(target);
-      }
-      return;
-    }
+    // `current` is a prefix of `target` here, so the same length is the same text.
+    if (current.length >= target.length) return;
 
     let cancelled = false;
     let raf = 0;

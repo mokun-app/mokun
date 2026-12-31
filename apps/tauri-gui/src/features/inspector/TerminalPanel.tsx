@@ -32,6 +32,26 @@ export interface TerminalPanelProps {
   onAddToChat?: ((file: File) => void) | undefined;
 }
 
+function HideDrawerButton({
+  mode,
+  onClose
+}: {
+  mode: ThemeMode;
+  onClose: () => void;
+}): JSX.Element {
+  return (
+    <>
+      <ToolbarSeparator mode={mode} />
+      <ToolbarButton
+        mode={mode}
+        label={uiText("inspector.terminal.close")}
+        glyph="x"
+        onClick={onClose}
+      />
+    </>
+  );
+}
+
 function TerminalTabPill({
   mode,
   tab,
@@ -108,17 +128,7 @@ export function TerminalPanel({
                 if (project) store.add(project);
               }}
             />
-            {onClose ? (
-              <>
-                <ToolbarSeparator mode={mode} />
-                <ToolbarButton
-                  mode={mode}
-                  label={uiText("inspector.terminal.close")}
-                  glyph="x"
-                  onClick={onClose}
-                />
-              </>
-            ) : null}
+            {onClose ? <HideDrawerButton mode={mode} onClose={onClose} /> : null}
           </>
         }
       >
