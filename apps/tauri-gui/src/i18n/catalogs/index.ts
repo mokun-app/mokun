@@ -51,6 +51,7 @@ import { talk } from "./sections/talk.js";
 import { speech } from "./sections/speech.js";
 import { restoredGrants } from "./sections/restored-grants.js";
 import { changesReview } from "./sections/changes-review.js";
+import { commitHistory } from "./sections/commit-history.js";
 import { textSearch } from "./sections/text-search.js";
 import { keptWorktrees } from "./sections/kept-worktrees.js";
 
@@ -113,6 +114,7 @@ const SECTIONS = {
   restoredGrants,
   keptWorktrees,
   changesReview,
+  commitHistory,
   textSearch
 } as const;
 

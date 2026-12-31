@@ -25,19 +25,22 @@ import {
 } from "../inspector/WorkspaceChangesStates.js";
 import { AnswerChanges } from "./AnswerChanges.js";
 import { ChangedFileList } from "./ChangedFileCard.js";
+import { CommitHistory, type CommitHistoryProps } from "./CommitHistory.js";
 import { EarlierNotice } from "./ChangesEarlierNotice.js";
 import { allExpanded, toggleAllExpanded, toggleExpandedPath } from "./files-review-expansion.js";
 import { DiffStatBadges } from "./TurnFilesChangedParts.js";
 import { UncommittedFileCards } from "./UncommittedFileCards.js";
 import type { ChangesReviewActions } from "./use-changes-review.js";
 
-/** The uncommitted side and the switch to it (a code project only). */
+/** What only a code project has: its uncommitted files, its commits, and the switch between the views. */
 export interface UncommittedSide {
   scope: ChangesScope;
   onScope: (scope: ChangesScope) => void;
   changes: WorkspaceChanges;
   focus: UncommittedFocus | null;
   onOpenFile: (path: string) => void;
+  /** The branch's commits, and where a question about one goes. */
+  history: Omit<CommitHistoryProps, "mode">;
 }
 
 interface PanelProps {
@@ -79,10 +82,11 @@ export function ChangesReviewPanel(props: PanelProps): JSX.Element {
   const scope = uncommitted?.scope ?? "answer";
   const undone = useUndoneFiles(review?.checkpointRunId ?? null);
   const live = (review?.files ?? []).filter((file) => !undone.has(file.path));
-  const paths =
-    scope === "answer"
-      ? live.map((file) => file.path)
-      : (uncommitted?.changes.files ?? []).map((file) => file.path);
+  const paths = {
+    answer: live.map((file) => file.path),
+    uncommitted: (uncommitted?.changes.files ?? []).map((file) => file.path),
+    commits: []
+  }[scope];
   const folding = useCollapsed(
     `${scope}:${scope === "answer" ? (review?.id ?? "") : ""}`,
     scope === "uncommitted" ? (uncommitted?.focus ?? null) : null
@@ -105,7 +109,7 @@ export function ChangesReviewPanel(props: PanelProps): JSX.Element {
         summary={
           scope === "uncommitted" ? (
             <UncommittedSummary mode={mode} changes={uncommitted!.changes} />
-          ) : review ? (
+          ) : scope === "answer" && review ? (
             <AnswerSummary
               mode={mode}
               live={live}
@@ -118,7 +122,9 @@ export function ChangesReviewPanel(props: PanelProps): JSX.Element {
         <EarlierNotice mode={mode} onShowLatest={props.onShowLatest} />
       ) : null}
       <Divider mode={mode} />
-      {scope === "uncommitted" ? (
+      {scope === "commits" ? (
+        <CommitHistory mode={mode} {...uncommitted!.history} />
+      ) : scope === "uncommitted" ? (
         <UncommittedChanges mode={mode} chat={props.chat} side={uncommitted!} folding={folding} />
       ) : review ? (
         <AnswerChanges
@@ -207,7 +213,8 @@ function ScopeSwitch({ mode, side }: { mode: ThemeMode; side: UncommittedSide })
           "uncommitted",
           uiText("changesReview.uncommitted"),
           uiText("changesReview.uncommittedTip")
-        )
+        ),
+        segment("commits", uiText("commitHistory.tab"), uiText("commitHistory.tabTip"))
       ]}
       value={side.scope}
       onChange={side.onScope}

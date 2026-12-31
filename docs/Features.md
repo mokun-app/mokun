@@ -14,7 +14,7 @@ Mokun has three app surfaces: Code and Chat (selected at launch or via the welco
 | **Chat mode** | Optional — uses chat storage     | Thinking, writing, research, documents, HTML artifacts — no repo required                             |
 | **Design**    | None — designs are chat projects | Websites, decks, motion pages and boards: preview, element edits, comments, versions, Present, Export |
 
-**Code mode** exposes: file explorer + code editor with quick open, terminal drawer, right inspector (Files / Uncommitted files when the folder is a git repo / Run log), checkpoint restore on messages, coding tool surface (read/edit/shell/git/verify; HTML artifacts and Office files are chat-mode), project-scoped MCP.
+**Code mode** exposes: file explorer + code editor with quick open, terminal drawer, right inspector (Files / Uncommitted files when the folder is a git repo / Run log), the branch's commits in the Changes column (search, ask about one, undo one in a new commit), checkpoint restore on messages, coding tool surface (read/edit/shell/git/verify; HTML artifacts and Office files are chat-mode), project-scoped MCP.
 
 **Chat mode** exposes: chat projects, a working folder per chat, regenerate (last turn), edit and fork from earlier turns, Find in thread, session export, inspector (Overview — plan progress, created and uploaded files, cited sources — plus Run log when a working folder is attached or the chat ran shell commands), a Canvas column beside chat for live HTML artifacts, artifact creation, document attachments, project knowledge — without code-tool noise.
 

@@ -91,7 +91,7 @@ struct WorkspaceChangesContent<Files: View>: View {
     var body: some View {
         Group {
             if let errorMessage = model.errorMessage {
-                errorState(errorMessage)
+                PaneFailure(message: errorMessage, retry: retry)
             } else if model.revision == nil {
                 InspectorLoadingState(text: String(localized: "Checking project changes"))
             } else if model.files.isEmpty {
@@ -103,8 +103,19 @@ struct WorkspaceChangesContent<Files: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// What went wrong in one sentence and the way on: the button asks again when there is a project to ask about.
-    private func errorState(_ message: String) -> some View {
+    /// Asking again helps only when there is a project to ask about.
+    private var retry: (() -> Void)? {
+        guard model.workspaceRoot?.isEmpty == false else { return nil }
+        return { model.refresh(apiService: apiService) }
+    }
+}
+
+/// What went wrong in one sentence, and the way on.
+struct PaneFailure: View {
+    let message: String
+    let retry: (() -> Void)?
+
+    var body: some View {
         VStack(spacing: 10) {
             MokunSymbolImage(name: "exclamationmark.triangle", pointSize: MokunIconSize.large, weight: .medium)
                 .foregroundStyle(MokunTheme.inkMuted)
@@ -112,10 +123,9 @@ struct WorkspaceChangesContent<Files: View>: View {
                 .font(MokunType.chrome(MokunType.body))
                 .foregroundStyle(MokunTheme.inkSecondary)
                 .multilineTextAlignment(.center)
-            if model.workspaceRoot?.isEmpty == false {
-                Button("Try again") { model.refresh(apiService: apiService) }
+            if let retry {
+                Button("Try again", action: retry)
                     .buttonStyle(MokunSecondaryButtonStyle())
-                    .disabled(model.isLoading)
             }
         }
         .padding(16)

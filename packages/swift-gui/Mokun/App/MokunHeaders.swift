@@ -38,11 +38,12 @@ enum MokunDividerStrength {
 
 struct MokunDivider: View {
     var strength: MokunDividerStrength = .hairline
+    var axis: Axis = .horizontal
 
     var body: some View {
         Rectangle()
             .fill(MokunTheme.borderSoft.opacity(strength.opacity))
-            .frame(height: 1)
+            .frame(width: axis == .vertical ? 1 : nil, height: axis == .horizontal ? 1 : nil)
             .accessibilityHidden(true)
     }
 }

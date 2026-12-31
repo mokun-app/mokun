@@ -35,6 +35,7 @@
       "clients": ["mac"]
     },
     { "id": "changes.discard", "label": "Discard a changed file or hunk", "confirm": true },
+    { "id": "commit.undo", "label": "Undo a commit in a new one", "confirm": true },
     {
       "id": "browser.signOut",
       "label": "Sign out of every website in the browser",

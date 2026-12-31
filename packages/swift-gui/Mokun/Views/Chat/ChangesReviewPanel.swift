@@ -46,7 +46,7 @@ struct ChangesCompanionColumn: View {
     }
 }
 
-/// One place for changes: what the last answer did, or everything the project has not committed yet.
+/// One place for changes: what the last answer did, everything not committed yet, and the branch's commits.
 struct ChangesPanel: View {
     let chat: String?
     let onClose: () -> Void
@@ -69,7 +69,11 @@ struct ChangesPanel: View {
     private var sideBySideFits: Bool { width - 4 * Self.inset >= ToolDiffMetrics.sideBySideMinWidth }
 
     private var paths: [String] {
-        scope == .answer ? review?.summary.files.map(\.path) ?? [] : workspace.files.map(\.path)
+        switch scope {
+        case .answer: review?.summary.files.map(\.path) ?? []
+        case .uncommitted: workspace.files.map(\.path)
+        case .commits: []
+        }
     }
 
     var body: some View {
@@ -87,6 +91,8 @@ struct ChangesPanel: View {
                 }
             case .uncommitted:
                 UncommittedChanges(chat: chat, expanded: expandedBinding)
+            case .commits:
+                CommitHistoryView(git: apiService)
             }
         }
         .background(MokunTheme.windowBackground)
@@ -129,7 +135,8 @@ struct ChangesPanel: View {
         MokunSegmentedControl(
             segments: [
                 .init(value: .answer, title: "Last answer", help: "What the last answer changed"),
-                .init(value: .uncommitted, title: "Uncommitted", help: "Everything not committed yet")
+                .init(value: .uncommitted, title: "Uncommitted", help: "Everything not committed yet"),
+                .init(value: .commits, title: "Commits", help: "The commits of this branch")
             ],
             selection: scope,
             accessibilityLabel: "Changes"
@@ -145,7 +152,7 @@ struct ChangesPanel: View {
                     additions: workspace.insertions, deletions: workspace.deletions
                 )
             }
-        } else if let review {
+        } else if scope == .answer, let review {
             let standing = review.applyModel.visibleFiles(in: review.summary)
             countLine(
                 Text(DiffApplyPlane.headerTitle(

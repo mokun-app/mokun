@@ -55,13 +55,7 @@ final class TerminalSelection {
 
     static func attachment(of text: String) -> AttachmentImport {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).count
-        let label = String(localized: "Terminal, \(lines) lines")
-        do {
-            let file = try ChatAttachmentSupport.writePastedData(Data(text.utf8), fileExtension: "txt")
-            return AttachmentImport(candidates: [.file(file, label: label, ownedTemporaryFile: file)])
-        } catch {
-            return AttachmentImport(errors: [String(localized: "Could not attach “\(label)”: \(error.localizedDescription)")])
-        }
+        return AttachmentImport(text: text, label: String(localized: "Terminal, \(lines) lines"))
     }
 }
 

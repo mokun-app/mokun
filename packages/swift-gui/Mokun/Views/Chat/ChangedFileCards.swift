@@ -21,6 +21,8 @@ struct ChangedFileCard<Actions: View>: View {
     let chat: String?
     /// An undone file has no diff left to show, so it offers no expansion.
     var isUndone = false
+    /// Said instead of the usual line when there is no diff to show.
+    var emptyNote: LocalizedStringResource?
     @Binding var isExpanded: Bool
     @ViewBuilder let actions: () -> Actions
     @Environment(\.chatFontSize) private var fontSize
@@ -43,7 +45,7 @@ struct ChangedFileCard<Actions: View>: View {
             if isExpanded && !isUndone {
                 VStack(alignment: .leading, spacing: 8) {
                     if previews.isEmpty {
-                        Text("Binary or untracked file without textual diff.")
+                        Text(emptyNote ?? "Binary or untracked file without textual diff.")
                             .font(MokunType.chatCaption(fontSize))
                             .foregroundStyle(MokunTheme.inkMuted)
                     }

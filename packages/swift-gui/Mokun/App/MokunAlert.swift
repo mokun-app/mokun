@@ -32,6 +32,7 @@ enum MokunDestructiveAction: String, CaseIterable, Sendable {
     case editorReload = "editor.reload"
     case editorConflict = "editor.conflict"
     case changesDiscard = "changes.discard"
+    case commitUndo = "commit.undo"
     case browserSignOut = "browser.signOut"
     case mcpServerDelete = "mcp.server.delete"
     case memoryDelete = "memory.delete"

@@ -33,8 +33,8 @@ export interface ChangesReview {
   answerId?: string;
 }
 
-/** What the column shows: the last answer's changes, or everything not committed yet. */
-export type ChangesScope = "answer" | "uncommitted";
+/** What the column shows: the last answer's changes, everything not committed yet, or the branch's commits. */
+export type ChangesScope = "answer" | "uncommitted" | "commits";
 
 /** The uncommitted file the user asked for; the nonce brings it into view again. */
 export interface UncommittedFocus {

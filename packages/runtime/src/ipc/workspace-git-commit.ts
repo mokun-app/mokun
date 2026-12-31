@@ -265,3 +265,8 @@ export function gitCommitNotice(hash: string, message: string, paths: readonly s
   const subject = truncate(message.split("\n", 1)[0] ?? "", 120);
   return `[USER COMMIT] The user committed ${paths.length} file${paths.length === 1 ? "" : "s"} from the app: ${hash.slice(0, 10)} “${neutralizeControlMarkers(subject)}”. These changes are no longer uncommitted.`;
 }
+
+/** What the conversation learns when the user took a commit back: files it knows are different again. */
+export function gitRevertNotice(id: string, hash: string): string {
+  return `[USER COMMIT] The user undid commit ${id.slice(0, 10)} from the app in a new commit: ${hash.slice(0, 10)}. The files it changed are different now; read them again before you rely on them.`;
+}

@@ -66,7 +66,7 @@ async function identityResolves(workspaceRoot: string, env: Record<string, strin
  * cannot see them, the identity the user gave for this commit, or null when
  * no identity exists anywhere.
  */
-async function resolveCommitIdentity(
+export async function resolveCommitIdentity(
   workspaceRoot: string,
   args: Record<string, unknown>
 ): Promise<Record<string, string> | null> {

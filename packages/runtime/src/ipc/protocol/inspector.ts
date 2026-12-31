@@ -1,3 +1,5 @@
+import type { GitRevertResult } from "../../tools/git/git-revert.js";
+import type { GitHistory, GitHistoryDetail } from "../workspace-git-history.js";
 import type { GitCommitFiles, GitCommitResult } from "../workspace-git-commit.js";
 import type { TextMatches } from "../../tools/ripgrep-text-matches.js";
 import type { WorkspaceFileRoot } from "../explorer-root.js";
@@ -107,6 +109,15 @@ export interface IpcInspectorMethods {
   };
   /** Commits exactly these files under this message. `identityMissing`: git knows no author. */
   commitGitFiles: { params: { paths: string[]; message: string }; result: GitCommitResult };
+  /** The commits of the branch the chat works on, a page at a time (`ipc/workspace-git-history.ts`). */
+  loadGitHistory: { params: { query?: string; skip?: number } | undefined; result: GitHistory };
+  /** One of them with its files. `about` is the text a client attaches when the user asks about it. */
+  loadGitHistoryCommit: { params: { id: string }; result: GitHistoryDetail };
+  /** Takes a commit back in a new one; on any failure the working copy is as before. */
+  revertGitCommit: {
+    params: { id: string };
+    result: GitRevertResult | { success: false; reason: "running"; error: string };
+  };
   /**
    * Git strip actions (commit / push / PR / fix CI): the runtime words the
    * request and submits it to the chat like a typed message

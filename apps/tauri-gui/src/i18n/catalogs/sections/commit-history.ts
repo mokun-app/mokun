@@ -1,0 +1,200 @@
+/** The commits of the chat's branch in the changes column. */
+
+import type { SectionCatalogs } from "../section.js";
+
+const en = {
+  tab: "Commits",
+  tabTip: "The commits of this branch",
+  search: "Search title, name or ID",
+  unpushed: "Not pushed yet",
+  pushed: "Pushed",
+  more: "Show more",
+  back: "All commits",
+  reading: "Reading the commits…",
+  unavailable: "The commits could not be read.",
+  none: "No commits yet",
+  noMatch: "No commit matches",
+  ask: "Ask about this",
+  attachment: "Commit {{id}}",
+  copyId: "Copy ID",
+  undo: "Undo in a new commit",
+  undoTitle: "Undo this commit?",
+  undoMessage: "A new commit takes back “{{title}}”. The commit itself stays in the history.",
+  undoConfirm: "Undo commit",
+  undoFailed: "The commit could not be undone. Nothing was changed.",
+  undoConflict: "Later commits changed the same lines in {{files}}. Nothing was changed.",
+  undoLocalChanges:
+    "Your uncommitted changes are in the way. Commit or discard them, then try again.",
+  undoNothingLeft: "Nothing of this commit is left to undo.",
+  undoUnfinished: "A merge, rebase or revert is not finished yet. Finish it first.",
+  undoNotOnBranch: "This commit is no longer on this branch.",
+  undoIdentity:
+    "Git does not know who you are yet. Set user.name and user.email in git, then try again.",
+  undoRunning: "Mokun is still working in this chat. Try again when it is done.",
+  tooLarge: "Too large to show here."
+} as const;
+
+export const commitHistory: SectionCatalogs<typeof en> = {
+  en,
+  de: {
+    tab: "Commits",
+    tabTip: "Die Commits dieses Branches",
+    search: "Titel, Name oder ID suchen",
+    unpushed: "Noch nicht gepusht",
+    pushed: "Gepusht",
+    more: "Mehr anzeigen",
+    back: "Alle Commits",
+    reading: "Commits werden gelesen…",
+    unavailable: "Die Commits konnten nicht gelesen werden.",
+    none: "Noch keine Commits",
+    noMatch: "Kein Commit passt",
+    ask: "Dazu fragen",
+    attachment: "Commit {{id}}",
+    copyId: "ID kopieren",
+    undo: "In neuem Commit zurücknehmen",
+    undoTitle: "Diesen Commit zurücknehmen?",
+    undoMessage:
+      "Ein neuer Commit nimmt „{{title}}“ zurück. Der Commit selbst bleibt im Verlauf stehen.",
+    undoConfirm: "Commit zurücknehmen",
+    undoFailed: "Der Commit konnte nicht zurückgenommen werden. Es wurde nichts geändert.",
+    undoConflict:
+      "Spätere Commits haben dieselben Zeilen in {{files}} geändert. Es wurde nichts geändert.",
+    undoLocalChanges:
+      "Deine nicht committeten Änderungen sind im Weg. Committe oder verwirf sie und versuche es dann erneut.",
+    undoNothingLeft: "Von diesem Commit ist nichts mehr übrig, das zurückgenommen werden kann.",
+    undoUnfinished:
+      "Ein Merge, Rebase oder Revert ist noch nicht abgeschlossen. Schließe ihn zuerst ab.",
+    undoNotOnBranch: "Dieser Commit ist nicht mehr auf diesem Branch.",
+    undoIdentity:
+      "Git weiß noch nicht, wer du bist. Setze user.name und user.email in Git und versuche es dann erneut.",
+    undoRunning: "Mokun arbeitet noch in diesem Chat. Versuche es erneut, wenn es fertig ist.",
+    tooLarge: "Zu groß, um hier angezeigt zu werden."
+  },
+  es: {
+    tab: "Commits",
+    tabTip: "Los commits de esta rama",
+    search: "Buscar título, nombre o ID",
+    unpushed: "Aún sin push",
+    pushed: "Con push",
+    more: "Mostrar más",
+    back: "Todos los commits",
+    reading: "Leyendo los commits…",
+    unavailable: "No se pudieron leer los commits.",
+    none: "Aún no hay commits",
+    noMatch: "Ningún commit coincide",
+    ask: "Preguntar sobre esto",
+    attachment: "Commit {{id}}",
+    copyId: "Copiar ID",
+    undo: "Deshacer en un commit nuevo",
+    undoTitle: "¿Deshacer este commit?",
+    undoMessage:
+      "Un commit nuevo deshace «{{title}}». El commit original permanece en el historial.",
+    undoConfirm: "Deshacer commit",
+    undoFailed: "No se pudo deshacer el commit. No se cambió nada.",
+    undoConflict:
+      "Commits posteriores cambiaron las mismas líneas en {{files}}. No se cambió nada.",
+    undoLocalChanges:
+      "Tus cambios sin commit lo impiden. Haz commit o descártalos e inténtalo de nuevo.",
+    undoNothingLeft: "Ya no queda nada de este commit por deshacer.",
+    undoUnfinished: "Hay un merge, rebase o revert sin terminar. Termínalo primero.",
+    undoNotOnBranch: "Este commit ya no está en esta rama.",
+    undoIdentity:
+      "Git aún no sabe quién eres. Configura user.name y user.email en Git e inténtalo de nuevo.",
+    undoRunning: "Mokun sigue trabajando en este chat. Inténtalo de nuevo cuando termine.",
+    tooLarge: "Demasiado grande para mostrarlo aquí."
+  },
+  fr: {
+    tab: "Commits",
+    tabTip: "Les commits de cette branche",
+    search: "Rechercher un titre, un nom ou un ID",
+    unpushed: "Pas encore poussés",
+    pushed: "Poussés",
+    more: "Afficher plus",
+    back: "Tous les commits",
+    reading: "Lecture des commits…",
+    unavailable: "Impossible de lire les commits.",
+    none: "Aucun commit pour l’instant",
+    noMatch: "Aucun commit ne correspond",
+    ask: "Poser une question dessus",
+    attachment: "Commit {{id}}",
+    copyId: "Copier l’ID",
+    undo: "Annuler dans un nouveau commit",
+    undoTitle: "Annuler ce commit ?",
+    undoMessage:
+      "Un nouveau commit annule « {{title}} ». Le commit lui-même reste dans l’historique.",
+    undoConfirm: "Annuler le commit",
+    undoFailed: "Impossible d’annuler le commit. Rien n’a été modifié.",
+    undoConflict:
+      "Des commits ultérieurs ont modifié les mêmes lignes dans {{files}}. Rien n’a été modifié.",
+    undoLocalChanges:
+      "Vos modifications non commitées bloquent l’opération. Commitez-les ou abandonnez-les, puis réessayez.",
+    undoNothingLeft: "Il ne reste rien de ce commit à annuler.",
+    undoUnfinished: "Un merge, un rebase ou un revert n’est pas terminé. Terminez-le d’abord.",
+    undoNotOnBranch: "Ce commit n’est plus sur cette branche.",
+    undoIdentity:
+      "Git ne sait pas encore qui vous êtes. Définissez user.name et user.email dans Git, puis réessayez.",
+    undoRunning: "Mokun travaille encore dans ce chat. Réessayez quand il aura terminé.",
+    tooLarge: "Trop volumineux pour être affiché ici."
+  },
+  "zh-Hans": {
+    tab: "提交",
+    tabTip: "此分支的提交",
+    search: "搜索标题、姓名或 ID",
+    unpushed: "尚未推送",
+    pushed: "已推送",
+    more: "显示更多",
+    back: "所有提交",
+    reading: "正在读取提交…",
+    unavailable: "无法读取提交。",
+    none: "还没有提交",
+    noMatch: "没有匹配的提交",
+    ask: "就此提问",
+    attachment: "提交 {{id}}",
+    copyId: "复制 ID",
+    undo: "用新提交撤销",
+    undoTitle: "撤销此提交？",
+    undoMessage: "将用一个新提交撤销“{{title}}”。原提交仍保留在历史记录中。",
+    undoConfirm: "撤销提交",
+    undoFailed: "无法撤销该提交。未做任何更改。",
+    undoConflict: "之后的提交更改了 {{files}} 中的相同行。未做任何更改。",
+    undoLocalChanges: "未提交的更改妨碍了此操作。请先提交或放弃这些更改，然后重试。",
+    undoNothingLeft: "此提交已没有可撤销的内容。",
+    undoUnfinished: "有合并、变基或还原尚未完成。请先将其完成。",
+    undoNotOnBranch: "此提交已不在此分支上。",
+    undoIdentity: "Git 还不知道你是谁。请在 Git 中设置 user.name 和 user.email，然后重试。",
+    undoRunning: "Mokun 仍在此聊天中工作。请在完成后重试。",
+    tooLarge: "内容过大，无法在此显示。"
+  },
+  ja: {
+    tab: "コミット",
+    tabTip: "このブランチのコミット",
+    search: "タイトル、名前、ID を検索",
+    unpushed: "未プッシュ",
+    pushed: "プッシュ済み",
+    more: "さらに表示",
+    back: "すべてのコミット",
+    reading: "コミットを読み込み中…",
+    unavailable: "コミットを読み込めませんでした。",
+    none: "コミットはまだありません",
+    noMatch: "一致するコミットはありません",
+    ask: "これについて質問",
+    attachment: "コミット {{id}}",
+    copyId: "ID をコピー",
+    undo: "新しいコミットで取り消す",
+    undoTitle: "このコミットを取り消しますか？",
+    undoMessage: "新しいコミットで「{{title}}」を取り消します。元のコミットは履歴に残ります。",
+    undoConfirm: "コミットを取り消す",
+    undoFailed: "コミットを取り消せませんでした。何も変更されていません。",
+    undoConflict: "後のコミットが{{files}}の同じ行を変更しています。何も変更されていません。",
+    undoLocalChanges:
+      "コミットされていない変更があるため実行できません。コミットまたは破棄してから、もう一度お試しください。",
+    undoNothingLeft: "このコミットには取り消せる内容が残っていません。",
+    undoUnfinished:
+      "完了していないマージ、リベース、またはリバートがあります。先に完了してください。",
+    undoNotOnBranch: "このコミットは現在このブランチにありません。",
+    undoIdentity:
+      "Git にユーザ情報が設定されていません。Git で user.name と user.email を設定してから、もう一度お試しください。",
+    undoRunning: "Mokun はこのチャットでまだ作業中です。完了してからもう一度お試しください。",
+    tooLarge: "大きすぎるため、ここには表示できません。"
+  }
+};

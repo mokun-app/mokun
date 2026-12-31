@@ -22,7 +22,7 @@ final class ChangeCommentDraft {
     var text = ""
 }
 
-/// The changes column beside the chat, one per chat: a turn's changes or everything uncommitted, and the
+/// The changes column beside the chat, one per chat: a turn's changes, everything uncommitted or the commits, and the
 /// comments on their lines, which go out with that chat's next message.
 @MainActor
 @Observable
@@ -38,6 +38,7 @@ final class ChangesReviewStore {
     enum Scope: Hashable {
         case answer
         case uncommitted
+        case commits
     }
 
     struct Review {
@@ -100,7 +101,7 @@ final class ChangesReviewStore {
 
     /// The column as it was, from the composer's comments.
     func reopen(in chat: String?) {
-        if self[chat].review != nil || self[chat].scope == .uncommitted { self[chat].isOpen = true }
+        if self[chat].review != nil || self[chat].scope != .answer { self[chat].isOpen = true }
     }
 
     func close(in chat: String?) {

@@ -92,6 +92,7 @@ const LOCALIZED_CALLEES = new Set([
   "quietButton",
   "SidebarNavRow",
   "PaletteSearchField",
+  "ExplorerSearchField",
   "BrowserLaunchpadHeading",
   "DesignLengthGrip",
   "DesignQuickEditField"

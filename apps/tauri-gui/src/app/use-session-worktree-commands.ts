@@ -6,7 +6,7 @@
  * confirms are `features/sessions` and `features/inspector`.
  */
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import type { ChatStore } from "../application/chat-store.js";
 import {
   discardParams,
@@ -22,9 +22,13 @@ import {
   type StartWorktreeOutcome,
   type WorktreeSummaryOutcome
 } from "../domain/session-worktree.js";
+import type { GitHistoryPort } from "../application/git-history.js";
+import { createGitHistoryPort } from "./git-history-port.js";
 import { createGitCommitPort } from "./git-strip-port.js";
 
 export interface SessionWorktreeCommands {
+  /** The commits of the focused chat's branch. */
+  gitHistory: GitHistoryPort;
   /** Gives a chat without messages a worktree of its own. */
   startSessionWorktree: (sessionId: string, branchName: string) => Promise<StartWorktreeOutcome>;
   loadSessionWorktree: (sessionId: string) => Promise<WorktreeSummaryOutcome>;
@@ -102,7 +106,10 @@ export function useSessionWorktreeCommands(
     [chatStore]
   );
 
+  const gitHistory = useMemo(() => createGitHistoryPort(chatStore), [chatStore]);
+
   return {
+    gitHistory,
     startSessionWorktree,
     loadSessionWorktree,
     mergeSessionWorktree,

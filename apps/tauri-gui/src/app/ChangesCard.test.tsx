@@ -40,7 +40,12 @@ const second = answer("a2", 3, "clover.md");
 const commands = {
   revertCheckpointFile: async () => true,
   undoneCheckpointFiles: async () => ({ paths: [], discarded: [] }),
-  fetchMessageDetailsBody: async () => null
+  fetchMessageDetailsBody: async () => null,
+  gitHistory: {
+    page: async () => null,
+    commit: async () => null,
+    undo: async () => ({ made: "" })
+  }
 } as unknown as AppCommands;
 
 function card(chat: string, messages: readonly unknown[], uncommitted?: WorkspaceChanges) {

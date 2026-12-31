@@ -66,7 +66,11 @@ export function ChangesCard(props: ChangesCardProps): JSX.Element {
                   onScope: show,
                   changes: props.uncommitted,
                   focus,
-                  onOpenFile: props.openEditorFile
+                  onOpenFile: props.openEditorFile,
+                  history: {
+                    port: commands.gitHistory,
+                    onAttach: (file) => commands.attachmentActions.attachFiles([file])
+                  }
                 }
               : undefined
           }

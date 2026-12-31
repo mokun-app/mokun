@@ -19,6 +19,7 @@ export const CONFIRMED_ACTION_IDS = [
   "explorer.delete",
   "editor.discard",
   "changes.discard",
+  "commit.undo",
   "browser.signOut",
   "mcp.server.delete",
   "memory.delete",
