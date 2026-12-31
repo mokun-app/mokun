@@ -8,6 +8,11 @@ export function isGeminiEndpoint(provider: string | undefined, baseUrl: string):
   return provider === "gemini" || /googleapis\.com/.test(hostnameOf(baseUrl));
 }
 
+/** Anthropic's own API, not a proxy or a compatible host in front of a Claude model. */
+export function isAnthropicApiEndpoint(baseUrl: string): boolean {
+  return hostnameOf(baseUrl) === "api.anthropic.com";
+}
+
 export function isFireworksEndpoint(provider: string | undefined, baseUrl: string): boolean {
   return provider === "fireworks" || /fireworks\.ai/.test(hostnameOf(baseUrl));
 }

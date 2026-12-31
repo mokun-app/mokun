@@ -208,13 +208,15 @@ interface ShrinkTally {
   textShrunk: boolean;
 }
 
-/** Image parts the shared newest-first allowance of `limit` data-URL chars cannot carry. */
+/** Image parts the shared newest-first allowance of `limit` data-URL chars and `maxImages` cannot carry. */
 export function planImageElision(
   messages: readonly ProviderMessage[],
-  limit: number
+  limit: number,
+  maxImages = Number.POSITIVE_INFINITY
 ): Set<MessageContentImageUrl> {
   const elided = new Set<MessageContentImageUrl>();
   let remaining = limit;
+  let slots = maxImages;
   let exhausted = false;
   for (let i = messages.length - 1; i >= 0; i--) {
     const content = messages[i]!.content;
@@ -223,8 +225,9 @@ export function planImageElision(
       const part = content[j]!;
       if (part.type !== "image_url") continue;
       const chars = part.image_url.url.length;
-      if (!exhausted && chars <= remaining) {
+      if (!exhausted && chars <= remaining && slots > 0) {
         remaining -= chars;
+        slots -= 1;
         continue;
       }
       exhausted = true;

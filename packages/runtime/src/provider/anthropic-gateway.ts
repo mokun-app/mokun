@@ -47,7 +47,9 @@ import {
   type AnthropicEndpoint
 } from "./anthropic-request-body.js";
 import { normalizeProviderUsage } from "./provider-usage.js";
-import { hostnameOf } from "./remote-host-detect.js";
+import { isAnthropicApiEndpoint } from "./remote-host-detect.js";
+import { AnthropicImageFiles, type MultipartBody } from "./anthropic-image-files.js";
+import { chatOfCacheKey } from "./host-cache-policy.js";
 import {
   continuationOrigin,
   requestReplaysContinuation,
@@ -81,6 +83,8 @@ type AnthropicGatewayConfig = Required<
 
 export class AnthropicGateway implements ProviderGateway {
   private config: AnthropicGatewayConfig;
+  /** Absent for a proxy: only Anthropic's own API is known to store files. */
+  private readonly imageFiles: AnthropicImageFiles | undefined;
   private liveCatalog: KnownModelCatalog | undefined;
   private lastModelListFailure: string | undefined;
   private lastModelListStatus: number | undefined;
@@ -96,6 +100,13 @@ export class AnthropicGateway implements ProviderGateway {
       ...gatewayRetryDefaults(config),
       streamIdleTimeoutMs: config.streamIdleTimeoutMs ?? config.requestTimeoutMs
     };
+    if (isAnthropicApiEndpoint(config.baseUrl) && config.apiKey.trim()) {
+      this.imageFiles = new AnthropicImageFiles(config.apiKey, (method, path, form, signal) =>
+        requestWithGatewayRetry(this.retryOptions(signal), () =>
+          this.fetchJson(method, path, form?.body, this.headers(form), signal)
+        )
+      );
+    }
   }
 
   updateConfig(
@@ -194,7 +205,7 @@ export class AnthropicGateway implements ProviderGateway {
     request: ChatCompletionRequest,
     abortSignal?: AbortSignal
   ): Promise<ChatCompletionResponse> {
-    const body = prepareAnthropicBody(request, false, this.endpoint());
+    const body = await this.prepareBody(request, false, abortSignal);
     const raw = await this.postMessages(body, abortSignal);
     const parsed = fromAnthropicResponse(raw, request.model);
     const message = parsed.choices[0]?.message;
@@ -208,24 +219,39 @@ export class AnthropicGateway implements ProviderGateway {
 
   /** Only Anthropic's own API: a proxy need not accept a request without output. */
   get promptCache(): ProviderPromptCache | undefined {
-    if (hostnameOf(this.config.baseUrl) !== "api.anthropic.com") return undefined;
+    if (!isAnthropicApiEndpoint(this.config.baseUrl)) return undefined;
     return {
       lifetimeMs: PROMPT_CACHE_LIFETIME_MS,
       refresh: async (request, abortSignal) => {
         const body = prepareAnthropicCacheRefresh(request, this.endpoint());
         if (!body) return undefined;
+        const { sessionId } = chatOfCacheKey(request.prompt_cache_key);
+        await this.imageFiles?.reference(body, { sessionId, mayUpload: false }, abortSignal);
         const raw = await this.postMessages(body, abortSignal);
         return normalizeProviderUsage(raw.usage, "anthropic_messages");
       }
     };
   }
 
+  /** The body to send, its images as stored files where this account has or gets them. */
+  private async prepareBody(
+    request: ChatCompletionRequest,
+    stream: boolean,
+    abortSignal: AbortSignal | undefined
+  ): Promise<AnthropicRequest> {
+    const body = prepareAnthropicBody(request, stream, this.endpoint());
+    const { sessionId, side } = chatOfCacheKey(request.prompt_cache_key);
+    await this.imageFiles?.reference(body, { sessionId, mayUpload: !side }, abortSignal);
+    return body;
+  }
+
   private postMessages(
     body: AnthropicRequest,
     abortSignal?: AbortSignal
   ): Promise<Record<string, unknown>> {
+    const payload = preparingRequest(() => JSON.stringify(body));
     return requestWithGatewayRetry(this.retryOptions(abortSignal), () =>
-      this.fetchJson("POST", "/v1/messages", body, this.headers(body), abortSignal)
+      this.fetchJson("POST", "/v1/messages", payload, this.headers(body), abortSignal)
     );
   }
 
@@ -257,11 +283,20 @@ export class AnthropicGateway implements ProviderGateway {
     telemetry?: StreamingTelemetryCallbacks,
     abortSignal?: AbortSignal
   ): AsyncGenerator<ChatCompletionChunk> {
-    const body = prepareAnthropicBody(request, true, this.endpoint());
-    yield* streamWithGatewayRetry(
-      { ...this.retryOptions(abortSignal), ...(telemetry ? { telemetry } : {}) },
-      (attemptTelemetry) => this.streamMessagesAttempt(request, body, attemptTelemetry, abortSignal)
-    );
+    const body = await this.prepareBody(request, true, abortSignal);
+    const send = (prepared: AnthropicRequest): AsyncGenerator<ChatCompletionChunk> =>
+      streamWithGatewayRetry(
+        { ...this.retryOptions(abortSignal), ...(telemetry ? { telemetry } : {}) },
+        (attemptTelemetry) =>
+          this.streamMessagesAttempt(request, prepared, attemptTelemetry, abortSignal)
+      );
+    try {
+      yield* send(body);
+    } catch (error) {
+      // A stored image was deleted at Anthropic. That refusal comes before any output.
+      if (!this.imageFiles?.forgetMissing(error, body)) throw error;
+      yield* send(await this.prepareBody(request, true, abortSignal));
+    }
   }
 
   /** The shared gateway retry loop (`gateway-retry.ts`). */
@@ -313,9 +348,9 @@ export class AnthropicGateway implements ProviderGateway {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
-  private headers(body?: AnthropicRequest): Record<string, string> {
+  private headers(body?: Partial<AnthropicRequest & MultipartBody>): Record<string, string> {
     return {
-      "content-type": "application/json",
+      "content-type": body?.contentType ?? "application/json",
       ...(this.config.apiKey.trim() ? { "x-api-key": this.config.apiKey } : {}),
       "anthropic-version": ANTHROPIC_VERSION,
       ...(body?.thinking?.block_binding
@@ -335,11 +370,10 @@ export class AnthropicGateway implements ProviderGateway {
   private async fetchJson<T>(
     method: string,
     path: string,
-    body?: unknown,
+    payload?: string | Buffer,
     headers: Record<string, string> = this.headers(),
     abortSignal?: AbortSignal
   ): Promise<T> {
-    const payload = body ? preparingRequest(() => JSON.stringify(body)) : undefined;
     const reply = await requestGatewayJson<T>({
       url: `${this.config.baseUrl}${path}`,
       init: { method, headers, ...(payload ? { body: payload } : {}) },
@@ -352,7 +386,7 @@ export class AnthropicGateway implements ProviderGateway {
           `Anthropic ${method} ${path}`,
           status,
           bodyText,
-          payload,
+          typeof payload === "string" ? payload : undefined,
           responseHeaders
         )
     });

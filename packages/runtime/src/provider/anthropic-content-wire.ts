@@ -35,9 +35,12 @@ import { logRuntimeEvent } from "../utils/runtime-log.js";
 /** Anthropic prompt-cache breakpoint marker (GA — no beta header needed). */
 type CacheControl = { type: "ephemeral" };
 export type AnthropicContentText = { type: "text"; text: string; cache_control?: CacheControl };
-type AnthropicContentImage = {
+export type AnthropicContentImage = {
   type: "image";
-  source: { type: "base64"; media_type: string; data: string } | { type: "url"; url: string };
+  source:
+    | { type: "base64"; media_type: string; data: string }
+    | { type: "url"; url: string }
+    | { type: "file"; file_id: string };
   cache_control?: CacheControl;
 };
 type AnthropicContentToolUse = {

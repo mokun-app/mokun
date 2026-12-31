@@ -367,10 +367,9 @@ export class HistoryManager {
       cache: this.requestView.cache(this.host),
       requestContextIdentity: this.host.cachedRequestContextIdentity,
       notifyContextRemoved: (kind, reason) => this.notifyContextRemoved(kind, reason),
+      gateway: this.gatewayForRole?.("main") ?? this.gateway,
       ...(this.imagePolicy !== undefined ? { imagePolicy: this.imagePolicy } : {}),
-      ...(this.onPrefixDivergence !== undefined
-        ? { onPrefixDivergence: this.onPrefixDivergence }
-        : {}),
+      onPrefixDivergence: this.onPrefixDivergence,
       servedUserContent: this.servedUserContent
     });
     this.host.optimizationCheckpoint = result.optimizationCheckpoint;

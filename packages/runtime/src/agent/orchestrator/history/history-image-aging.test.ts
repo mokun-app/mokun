@@ -5,11 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { MessageContent } from "../../../provider/openai-provider-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { AgentEventEmitter } from "../../events.js";
-import {
-  ageServedImages,
-  IMAGE_WIRE_CEILING_CHARS,
-  IMAGE_WIRE_KEEP_CHARS
-} from "./history-image-aging.js";
+import { ageServedImages } from "./history-image-aging.js";
 import { estimatePromptTokens } from "../../turn/provider-limits/provider-payload-policy.js";
 import { HistoryManager } from "./history-manager.js";
 import {
@@ -17,6 +13,7 @@ import {
   noteServedUserContent
 } from "./history-served-user-content.js";
 
+const LIMITS = { wireChars: 24_000_000 };
 const urlOf = (chars: number): string => `data:image/png;base64,${"A".repeat(chars)}`;
 const shot = (name: string, chars: number): MessageContent[] => [
   {
@@ -59,18 +56,28 @@ describe("ageServedImages", () => {
   const notify = () => undefined;
   it("keeps every image of a long screenshot run while it stays under the ceiling", () => {
     const { history, state } = servedHistory(24, 900_000);
-    expect(chars(history)).toBeLessThanOrEqual(IMAGE_WIRE_CEILING_CHARS);
+    expect(chars(history)).toBeLessThanOrEqual(LIMITS.wireChars);
     const before = JSON.stringify(history);
-    expect(ageServedImages(history, state, [46], notify)).toBe(0);
+    expect(ageServedImages(history, state, [46], notify, LIMITS)).toBe(0);
     expect(JSON.stringify(history)).toBe(before);
     expect(state.imageAgingEpoch).toBe(0);
+  });
+
+  it("counts images too on a host that takes only a few", () => {
+    const { history, state } = servedHistory(12, 1_000);
+    const limits = { wireChars: LIMITS.wireChars, maxImages: 10 };
+    expect(ageServedImages(history, state, [22], notify, limits)).toBe(7);
+    expect(imagesIn(history)).toBe(5);
+    expect(ageServedImages(history, state, [22], notify, limits)).toBe(0);
   });
 
   it("elides the oldest images in one batch past the ceiling, newest kept, notices name paths", () => {
     const { history, state } = servedHistory(10, 3_000_000);
     const notices: string[] = [];
-    expect(ageServedImages(history, state, [18], (_kind, reason) => notices.push(reason))).toBe(7);
-    expect(chars(history)).toBeLessThanOrEqual(IMAGE_WIRE_KEEP_CHARS);
+    expect(
+      ageServedImages(history, state, [18], (_kind, reason) => notices.push(reason), LIMITS)
+    ).toBe(7);
+    expect(chars(history)).toBeLessThanOrEqual(LIMITS.wireChars / 2);
     expect(imagesIn([history[18]!])).toBe(1);
     const oldest = JSON.stringify(history[0]!.content);
     expect(oldest).toContain("[Image omitted:");
@@ -82,9 +89,9 @@ describe("ageServedImages", () => {
 
   it("is byte-stable when run again without new images", () => {
     const { history, state } = servedHistory(10, 3_000_000);
-    ageServedImages(history, state, [18], notify);
+    ageServedImages(history, state, [18], notify, LIMITS);
     const before = JSON.stringify(history);
-    expect(ageServedImages(history, state, [18], notify)).toBe(0);
+    expect(ageServedImages(history, state, [18], notify, LIMITS)).toBe(0);
     expect(JSON.stringify(history)).toBe(before);
     expect(state.imageAgingEpoch).toBe(1);
   });
@@ -93,7 +100,7 @@ describe("ageServedImages", () => {
     const state = createServedUserContentState();
     const photo: MessageContent[] = [
       { type: "text", text: "what is on the left side?" },
-      { type: "image_url", image_url: { url: urlOf(IMAGE_WIRE_CEILING_CHARS + 1) } }
+      { type: "image_url", image_url: { url: urlOf(LIMITS.wireChars + 1) } }
     ];
     const history: ProviderMessage[] = [
       { role: "user", content: photo },
@@ -102,7 +109,7 @@ describe("ageServedImages", () => {
     ];
     noteServedUserContent(state, 0, photo);
     const before = JSON.stringify(history);
-    expect(ageServedImages(history, state, [2], notify)).toBe(0);
+    expect(ageServedImages(history, state, [2], notify, LIMITS)).toBe(0);
     expect(JSON.stringify(history)).toBe(before);
     expect(state.imageAgingEpoch).toBe(0);
   });
@@ -117,15 +124,15 @@ describe("ageServedImages", () => {
     const shifted = createServedUserContentState();
     for (const [i, c] of state.servedUserContentByIndex) noteServedUserContent(shifted, i + 2, c);
     noteServedUserContent(shifted, 0, photo);
-    expect(ageServedImages(history, shifted, [20], notify)).toBeGreaterThan(0);
+    expect(ageServedImages(history, shifted, [20], notify, LIMITS)).toBeGreaterThan(0);
     expect(JSON.stringify(history[0]!.content)).toContain("image_url");
-    expect(chars(history)).toBeLessThanOrEqual(IMAGE_WIRE_KEEP_CHARS);
+    expect(chars(history)).toBeLessThanOrEqual(LIMITS.wireChars / 2);
     expect(imagesIn(history.slice(2))).toBeGreaterThan(0);
   });
 
   it("never elides a protected message even when it alone exceeds the allowance", () => {
-    const { history, state } = servedHistory(2, IMAGE_WIRE_CEILING_CHARS);
-    ageServedImages(history, state, [2], notify);
+    const { history, state } = servedHistory(2, LIMITS.wireChars);
+    ageServedImages(history, state, [2], notify, LIMITS);
     expect(imagesIn([history[2]!])).toBe(1);
     expect(imagesIn([history[0]!])).toBe(0);
   });

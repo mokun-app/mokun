@@ -26,6 +26,7 @@ import { assembleSessionMetadata } from "./session-db-record.js";
 import { removeSessionTaskState } from "../agent/workplan/store.js";
 import { listSessions } from "./session-store.js";
 import type { SessionData } from "./session-store.js";
+import { deleteChatImagesAtAnthropic } from "../provider/anthropic-image-files.js";
 import { toError } from "../utils/unknown-error.js";
 
 /** Success means all required cleanup completed, including every persisted copy. */
@@ -114,6 +115,7 @@ export async function deleteSession(
     // The row goes last: it is the retry identity once the copies are gone.
     withSessionTx(db, () => deleteSessionRow(db, id));
     sessionTranscriptCache.invalidate(id);
+    deleteChatImagesAtAnthropic(id);
     return { ok: true };
   } catch (error) {
     return { ok: false, error: toError(error) };

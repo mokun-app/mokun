@@ -24,6 +24,8 @@ import {
   sanitizeProviderMessageSequence
 } from "../../../provider/history-message-sanitizer.js";
 import { ageServedImages } from "./history-image-aging.js";
+import { hostImageLimits } from "../../../provider/host-image-limits.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { HistoryPrefixGuard } from "./history-prefix-guard.js";
 import type { ReasoningDemotionTracker } from "../reasoning-demotion-tracker.js";
 import type { PrefixDivergence } from "../prefix-stability-log.js";
@@ -47,6 +49,8 @@ export interface RequestAssemblyInput {
   /** The user message the pending attachments were sent with (see `addAttachments`). */
   pendingAttachmentsAnchor?: ProviderMessage | undefined;
   imagePolicy?: ImageBudgetPolicy;
+  /** Who serves the request: its host bounds the images one request may carry. */
+  gateway?: Pick<ProviderGateway, "getEndpointUrl" | "getProviderIdentity"> | undefined;
   optimizationCheckpoint: HistoryOptimizationCheckpoint | null;
   historyStructureVersion: number;
   /** Effective prompt budget (tokens) the aging stubs are sized against; unknown = default window. */
@@ -57,7 +61,7 @@ export interface RequestAssemblyInput {
   compactionWatermark: CompactionWatermark;
   cache: RequestAssemblyCache;
   requestContextIdentity: string;
-  onPrefixDivergence?: (divergence: PrefixDivergence) => void;
+  onPrefixDivergence?: ((divergence: PrefixDivergence) => void) | undefined;
   notifyContextRemoved: (kind: ContextRemovalKind, reason: string) => void;
   servedUserContent: ServedUserContentState;
 }
@@ -91,7 +95,8 @@ function freezeServedUserContent(
     historyCopy,
     input.servedUserContent,
     [attachedIdx, findLastUserIndex(historyCopy)],
-    input.notifyContextRemoved
+    input.notifyContextRemoved,
+    hostImageLimits(input.gateway?.getProviderIdentity?.(), input.gateway?.getEndpointUrl?.())
   );
 }
 

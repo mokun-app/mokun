@@ -374,6 +374,10 @@ Eden AI through OpenCode Go are catalog providers (ChatGPT signs in instead of t
 
 **OpenRouter.** "Provider order" pins the upstream hosts (`anthropic, google-vertex`): requests go only to them, in that order, without fallback. Mokun sends a per-chat `session_id` so turns stay on the host with the warm cache, and Claude models get Anthropic prompt caching (`cache_control`) and OpenRouter's `reasoning` object for thinking (the chat's thinking level as `effort`, `none` where Claude can turn thinking off, else the lowest effort). Other hosts get the per-chat cache key where they route on one: OpenAI and Azure `prompt_cache_key` (OpenAI with 24 h retention), Mistral and Together `prompt_cache_key`, xAI `x-grok-conv-id`, Fireworks `x-session-affinity`.
 
+**Anthropic.** On Anthropic's own API (no base URL override) Mokun stores each larger chat image once as a file in the workspace of your API key and refers to it afterwards, instead of sending every image again with each request. The files expire after 30 days and are deleted with the chat; a chat deleted while another provider is selected is cleaned up the next time Anthropic is used. Anyone with a key to that workspace can use these files in requests, and Anthropic's zero-data-retention terms do not cover them. An image that cannot be stored travels inside the request. While a run waits, on a question, a long command or one long answer, Mokun refreshes Anthropic's five-minute prompt cache for up to an hour; each refresh is billed as a cache read and counted in the chat's usage.
+
+**How long an answer may be.** A hosted model may write up to its own output limit, at most 128,000 tokens per answer. OpenRouter and models on your own computer or network keep a smaller budget; "max output" in the per-model limits overrides it.
+
 The main model is chosen only in the composer model picker. It also reads attached images, writes memories, and the document reranker is the bundled Qwen3-Reranker. Sub-agents run on the chat's model.
 
 ### Local models

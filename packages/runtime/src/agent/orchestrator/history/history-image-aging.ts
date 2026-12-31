@@ -18,39 +18,32 @@ import {
   planImageElision
 } from "./history-payload-shrink.js";
 import type { ContextRemovalKind } from "../../turn/history/history-manager-types.js";
+import type { HostImageLimits } from "../../../provider/host-image-limits.js";
 import type { ServedUserContentState } from "./history-served-user-content.js";
 
 /**
- * Data-URL chars of served images above which the oldest are elided in one
- * batch. Bodies of 19-21 MB were served without error and the tightest hosted
- * request limit (Anthropic Messages, 32 MB) leaves ~8 MB for text and tools.
- * @provenance external — 32 MB request-size limit of the Anthropic Messages API
- * (OpenAI-compatible hosts allow 50 MB or more), minus ~8 MB for text and tools.
+ * Share of the host's limits kept after an emergency elision, so the next break
+ * is many screenshots away rather than one.
+ * @provenance design
  */
-export const IMAGE_WIRE_CEILING_CHARS = 24_000_000;
-
-/**
- * Data-URL chars kept after an emergency elision: half the ceiling, so the next
- * break is ~17 screenshots away rather than one.
- * @provenance derived
- */
-export const IMAGE_WIRE_KEEP_CHARS = IMAGE_WIRE_CEILING_CHARS / 2;
+const KEEP_SHARE = 0.5;
 
 const AGING_REASON = "dropped to keep the request within the provider body limit";
 
-function imageChars(content: ProviderMessage["content"]): number {
-  if (!Array.isArray(content)) return 0;
-  return content.reduce(
-    (sum, part) => sum + (part.type === "image_url" ? part.image_url.url.length : 0),
-    0
+function imageLoad(messages: readonly ProviderMessage[]): { chars: number; images: number } {
+  const urls = messages.flatMap(({ content }) =>
+    Array.isArray(content)
+      ? content.flatMap((part) => (part.type === "image_url" ? [part.image_url.url] : []))
+      : []
   );
+  return { chars: urls.reduce((sum, url) => sum + url.length, 0), images: urls.length };
 }
 
 /**
- * Elide the oldest frozen images when the history carries more than
- * `IMAGE_WIRE_CEILING_CHARS` of data URL, keeping the newest
- * `IMAGE_WIRE_KEEP_CHARS` (images with no path to look at again count against
- * the allowance but are never elided). `protectedIndices` (the latest user
+ * Elide the oldest frozen images in one batch when the history carries more
+ * than the host's `limits`, keeping the newest `KEEP_SHARE` of them (images
+ * with no path to look at again count against the allowance but are never
+ * elided). `protectedIndices` (the latest user
  * message and the pending-attachment anchor) keep their images, since a
  * pending merge would put them back. Returns the number of images elided.
  */
@@ -58,15 +51,20 @@ export function ageServedImages(
   history: ProviderMessage[],
   state: ServedUserContentState,
   protectedIndices: readonly number[],
-  notifyContextRemoved: (kind: ContextRemovalKind, reason: string) => void
+  notifyContextRemoved: (kind: ContextRemovalKind, reason: string) => void,
+  limits: HostImageLimits
 ): number {
-  const total = history.reduce((sum, message) => sum + imageChars(message.content), 0);
-  if (total <= IMAGE_WIRE_CEILING_CHARS) return 0;
+  const maxImages = limits.maxImages ?? Number.POSITIVE_INFINITY;
+  const total = imageLoad(history);
+  if (total.chars <= limits.wireChars && total.images <= maxImages) return 0;
   const agable = history.filter((message) => imagesAreRecoverable(message.content));
-  const agableChars = agable.reduce((sum, message) => sum + imageChars(message.content), 0);
+  const agableLoad = imageLoad(agable);
+  const kept = (limit: number, fixed: number): number =>
+    Math.max(0, Math.floor(limit * KEEP_SHARE) - fixed);
   const planned = planImageElision(
     agable,
-    Math.max(0, IMAGE_WIRE_KEEP_CHARS - (total - agableChars))
+    kept(limits.wireChars, total.chars - agableLoad.chars),
+    kept(maxImages, total.images - agableLoad.images)
   );
   let elided = 0;
   for (const [index, content] of state.servedUserContentByIndex) {
