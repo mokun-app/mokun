@@ -159,15 +159,7 @@ export function stopWithAnswer(
 ): CompletedTurn {
   const draft = answerDraft.trim();
   const content = draft
-    ? [
-        stopText,
-        "",
-        "---",
-        "",
-        "**Unverified model progress report (preserved for context; not a completion or verification claim):**",
-        "",
-        draft
-      ].join("\n")
+    ? [stopText, "", "---", "", "**What the model answered, not verified:**", "", draft].join("\n")
     : stopText;
   host.history.addMessage({ role: "assistant", content: stopText });
   // The stop publishes the draft itself, so no answer is left waiting for its commit.

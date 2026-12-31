@@ -47,6 +47,8 @@ export interface DoneCheckFailure {
   /** What a delivered note calls the check, and the first failure lines it quotes. */
   noteLabel: string;
   noteDetail: string;
+  /** The run read this failure and left the tree as it was. */
+  shownBefore?: boolean;
 }
 
 /** The first failure lines as one list-item line. */

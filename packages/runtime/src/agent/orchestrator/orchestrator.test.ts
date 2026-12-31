@@ -886,7 +886,7 @@ describe("AgentOrchestrator final QA failure", () => {
       // After repeated failed attempts the user already saw each report, so the
       // stop carries the status alone and never repeats the completion claim.
       expect(output).not.toContain("Everything is complete and verified");
-      expect(output).not.toContain("Unverified model progress report");
+      expect(output).not.toContain("What the model answered, not verified");
     } finally {
       await rm(workspaceRoot, { recursive: true, force: true });
     }

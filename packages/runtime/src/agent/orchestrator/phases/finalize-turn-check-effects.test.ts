@@ -1,5 +1,8 @@
 /** The ordered effects of the done-check and final-verification gates, per branch. */
 
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
@@ -130,9 +133,14 @@ describe.each([
 
   it("stops without taking the draft back and prints it once, inside the stop", async () => {
     const run = await world(["src/total.ts"], true);
-    await step(run);
-    await step(run);
-    await step(run);
+    const file = path.join(run.host.workspaceRoot, "src/total.ts");
+    await mkdir(path.dirname(file), { recursive: true });
+    // Every attempt changes the file and stays red.
+    for (const attempt of [1, 2, 3]) {
+      await writeFile(file, `export const attempt = ${attempt};\n`);
+      await step(run);
+    }
+    await writeFile(file, "export const attempt = 4;\n");
     run.loopCtx.output.setAwaitingClientCommit(true);
     expect(await gateEffects(run)).toEqual([`denied ${key} 4/3`, ...stopped(key)]);
   });

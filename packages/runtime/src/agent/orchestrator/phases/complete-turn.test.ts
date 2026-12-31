@@ -181,11 +181,11 @@ describe("completeTurn funnel", () => {
 
     const delivery = host.emitted.find((event) => event.type === "turn_ended")?.content;
     expect(delivery).toContain("Everything is complete and verified");
-    expect(delivery).toContain("Unverified model progress report");
+    expect(delivery).toContain("What the model answered, not verified");
     expect(delivery?.indexOf("Verification still failing")).toBeLessThan(
       delivery?.indexOf("Everything is complete and verified") ?? 0
     );
-    expect(tctx.loopCtx.output.totalOutput).toContain("Unverified model progress report");
+    expect(tctx.loopCtx.output.totalOutput).toContain("What the model answered, not verified");
     expect(tctx.loopCtx.output.totalOutput.indexOf("Verification still failing")).toBeLessThan(
       tctx.loopCtx.output.totalOutput.indexOf("Everything is complete and verified")
     );

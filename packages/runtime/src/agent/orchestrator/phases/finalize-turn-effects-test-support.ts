@@ -82,7 +82,7 @@ function eventLine(event: TurnEvent): string {
   if (event.type === "turn_ended") {
     const content = event.content ?? "";
     const copies = content.split(DRAFT).length - 1;
-    const label = content.includes("Unverified model progress report") ? " [unverified]" : "";
+    const label = content.includes("What the model answered, not verified") ? " [unverified]" : "";
     return `turn_ended draft×${copies}: ${firstLine(content)}${label}`;
   }
   if (event.type === "turn_discarded") {

@@ -20,8 +20,11 @@
  *
  * A red affected-tests check is not a defect of the run when every changed
  * testable source is a test file: the run authored a report and broke nothing,
- * so the answer is delivered with the failure listed as residual work. The
- * compile floor still blocks there (a test file that does not compile is broken).
+ * so the answer is delivered with the failure listed as residual work. The same
+ * holds for tests that stay red on a tree the run left as it was after reading
+ * the failure: the run ends with it on purpose (the user may have asked for
+ * exactly that), and showing it again says nothing new. The compile floor
+ * blocks in both cases.
  */
 
 import {
@@ -103,13 +106,14 @@ export async function runDoneAttemptChecksGate(
   return null;
 }
 
-/** Block Done on a red check unless the run only authored tests, then deliver it with a note. */
+/** Block Done on a red check, or deliver the answer with the failure as a note (see the module note). */
 function settleFailure(
   options: DoneCheckGateOptions,
   changed: string[],
   failure: DoneCheckFailure
 ): TurnOutcome | null {
-  if (failure.checkId !== AFFECTED_TESTS_CHECK_ID || !onlyTestSourcesChanged(changed)) {
+  const delivers = failure.shownBefore === true || onlyTestSourcesChanged(changed);
+  if (failure.checkId !== AFFECTED_TESTS_CHECK_ID || !delivers) {
     return blockDone(options, changed, failure);
   }
   const earlier =
@@ -219,15 +223,9 @@ async function runAffectedTests(
     checkArgsHash,
     epoch: "workspace"
   };
-  if (
-    loopCtx.evidenceLedger.hasFreshPass({
-      checkIds: [AFFECTED_TESTS_CHECK_ID],
-      subject: changed,
-      identity
-    })
-  ) {
-    return null;
-  }
+  const query = { checkIds: [AFFECTED_TESTS_CHECK_ID], subject: changed, identity };
+  if (loopCtx.evidenceLedger.hasFreshPass(query)) return null;
+  const shownBefore = loopCtx.evidenceLedger.hasFreshFailure(query);
 
   host.transitionTurn("verifying", "affected_tests");
   const started = Date.now();
@@ -272,7 +270,7 @@ async function runAffectedTests(
   });
   if (passed) return null;
 
-  return affectedTestsFailure(resolved, result.code, output, own);
+  return { ...affectedTestsFailure(resolved, result.code, output, own), shownBefore };
 }
 
 function isFullSuiteOverBudget(ledger: EvidenceLedger, checkArgsHash: string): boolean {

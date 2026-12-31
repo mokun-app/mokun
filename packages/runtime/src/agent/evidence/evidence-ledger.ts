@@ -196,9 +196,18 @@ export class EvidenceLedger {
   }
 
   hasFreshPass(query: EvidenceQuery): boolean {
+    return this.hasFresh(query, recordCountsAsPass);
+  }
+
+  /** The check was red on exactly this tree. */
+  hasFreshFailure(query: EvidenceQuery): boolean {
+    return this.hasFresh(query, (record) => record.outcome === "fail");
+  }
+
+  private hasFresh(query: EvidenceQuery, counts: (record: EvidenceRecord) => boolean): boolean {
     const subject = [...new Set(query.subject)].sort();
     return this.records.some((record) => {
-      if (!recordCountsAsPass(record) || !query.checkIds.includes(record.checkId)) return false;
+      if (!counts(record) || !query.checkIds.includes(record.checkId)) return false;
       if (!subject.every((path) => record.subject.includes(path))) return false;
       if (record.identity.epoch !== query.identity.epoch) return false;
       if (

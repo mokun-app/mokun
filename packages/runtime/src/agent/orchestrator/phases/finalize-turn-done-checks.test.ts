@@ -201,9 +201,12 @@ describe("affected tests completion gate", () => {
       stdout: "",
       stderr: "FAIL still failing in src/a.ts"
     });
-    const { run } = setup();
-    for (let i = 0; i < AFFECTED_TESTS_RETRY_LIMIT; i++) await run();
-    await run();
+    const { run, loopCtx } = setup();
+    const { filesModifiedThisSession: files } = loopCtx.files;
+    for (let i = 0; i <= AFFECTED_TESTS_RETRY_LIMIT; i++) {
+      files.set(`src/attempt-${i}.ts`, "workspace_replace");
+      await run();
+    }
     expect(stopWithAnswer).toHaveBeenCalledTimes(1);
   });
 
@@ -461,6 +464,18 @@ describe("a red affected-tests check that is not a regression of this run", () =
     expect(loopCtx.evidenceLedger.all().map((r) => [r.checkId, r.outcome])).toEqual([
       ["affected_tests", "fail"]
     ]);
+  });
+
+  it("delivers with a note once the run has read the failure and left the tree as it was", async () => {
+    runUserCommand.mockResolvedValue(failing);
+    const { run, host } = setup();
+    await expect(run()).resolves.toMatchObject({ kind: "retry_turn" });
+    expect(((await run()) as { kind: string }).kind).toBe("complete");
+    expect(host.recordRecovery).toHaveBeenCalledTimes(1);
+    expect(stopWithAnswer).not.toHaveBeenCalled();
+    expect(String(host.emitTurnEndedToClient.mock.calls[0]?.[0])).toContain(
+      "parser handles commas"
+    );
   });
 
   it("still blocks when a non-test source changed beside the test", async () => {

@@ -254,7 +254,7 @@ describe("runCompletionGates QA exhaustion", () => {
     const finalText = vi.mocked(host.emitTurnEndedToClient).mock.calls[0]?.[0] ?? "";
     expect(finalText).toContain("typecheck failed");
     // Attempt 3: the earlier reports stayed visible; the status does not quote another copy.
-    expect(finalText).not.toContain("Unverified model progress report");
+    expect(finalText).not.toContain("What the model answered, not verified");
     expect(finalText).not.toContain("I implemented the app.");
   });
 
