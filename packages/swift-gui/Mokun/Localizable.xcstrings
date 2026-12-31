@@ -5907,6 +5907,40 @@
         }
       }
     },
+    "Files that change although they were committed since. The commits stay, and the older versions show up as uncommitted changes:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, die sich ändern, obwohl sie seitdem committet wurden. Die Commits bleiben, und die älteren Fassungen erscheinen als nicht committete Änderungen:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos que cambian aunque se hayan confirmado en un commit desde entonces. Los commits se conservan y las versiones anteriores aparecen como cambios sin confirmar:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers modifiés bien qu’ils aient été commités depuis. Les commits restent, et les versions antérieures apparaissent comme des modifications non commitées :"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その後コミットされたものの、変更されるファイル。コミットは残り、以前の内容は未コミットの変更として表示されます："
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以下文件自此之后已提交，但仍会更改。提交会保留，旧版本会显示为未提交的更改："
+          }
+        }
+      }
+    },
     "Find in chats or files" : {
       "localizations" : {
         "de" : {

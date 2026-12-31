@@ -6,6 +6,8 @@ import type { ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
 /** The runtime's `previewRewind`. */
 export interface RewindPreview {
   files: string[];
+  /** Those of `files` a commit changed since. */
+  committed: string[];
   undoable: boolean;
 }
 
@@ -38,11 +40,17 @@ export async function askToRewind(
 /** Without a preview the question says only what a restore does. */
 function rewindRequest(preview: RewindPreview | null, onConfirm: () => void): ConfirmRequest {
   const effect = uiText("chat.actions.rewindConfirmMessage");
+  const committed = new Set(preview?.committed);
+  const uncommitted = preview?.files.filter((file) => !committed.has(file)) ?? [];
   const details = preview
     ? [
-        preview.files.length > 0
-          ? filesMessage(uiText("chat.actions.rewindFiles"), preview.files)
-          : uiText("chat.actions.rewindNoFiles"),
+        ...(preview.files.length === 0 ? [uiText("chat.actions.rewindNoFiles")] : []),
+        ...(uncommitted.length > 0
+          ? [filesMessage(uiText("chat.actions.rewindFiles"), uncommitted)]
+          : []),
+        ...(committed.size > 0
+          ? [filesMessage(uiText("chat.actions.rewindCommitted"), [...committed])]
+          : []),
         uiText(preview.undoable ? "chat.actions.rewindUndoable" : "chat.actions.rewindFinal")
       ]
     : [];

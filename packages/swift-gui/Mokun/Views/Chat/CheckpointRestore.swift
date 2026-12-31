@@ -17,11 +17,14 @@ enum CheckpointRestoreOutcome: Equatable {
 /// What a restore would put back, asked before the question to the user.
 struct RewindPreview: Equatable {
     let files: [String]
+    /// Those of `files` a commit changed since.
+    let committed: [String]
     let undoable: Bool
 
     init?(wire raw: Any?) {
         guard let wire = raw as? [String: Any], let files = wire["files"] as? [String] else { return nil }
         self.files = files
+        committed = wire["committed"] as? [String] ?? []
         undoable = wire["undoable"] as? Bool == true
     }
 
@@ -29,13 +32,24 @@ struct RewindPreview: Equatable {
     static func question(_ preview: RewindPreview?) -> String {
         let effect = String(localized: "Project files return to their state before this message, and the conversation rewinds to this point. Later checkpoints are undone too.")
         guard let preview else { return effect }
-        let files = preview.files.isEmpty
-            ? String(localized: "No project files have changed since this message.")
-            : ChangedFilesList.text(preview.files, intro: String(localized: "Files that change:"))
+        let uncommitted = preview.files.filter { !preview.committed.contains($0) }
+        var files: [String] = []
+        if preview.files.isEmpty {
+            files.append(String(localized: "No project files have changed since this message."))
+        }
+        if !uncommitted.isEmpty {
+            files.append(ChangedFilesList.text(uncommitted, intro: String(localized: "Files that change:")))
+        }
+        if !preview.committed.isEmpty {
+            files.append(ChangedFilesList.text(
+                preview.committed,
+                intro: String(localized: "Files that change although they were committed since. The commits stay, and the older versions show up as uncommitted changes:")
+            ))
+        }
         let wayBack = preview.undoable
             ? String(localized: "You can undo this until you send the next message.")
             : String(localized: "This cannot be undone.")
-        return [effect, files, wayBack].joined(separator: "\n\n")
+        return ([effect] + files + [wayBack]).joined(separator: "\n\n")
     }
 }
 

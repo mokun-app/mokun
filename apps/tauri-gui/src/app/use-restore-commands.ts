@@ -18,12 +18,14 @@ export interface RewindActions extends Required<
   onRewind: (runId: string) => Promise<void>;
 }
 
+const fileNames = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((file): file is string => typeof file === "string") : [];
+
 /** The files a refused restore asks about; none for any other answer. */
 function changedFilesOf(outcome: ExecuteOutcome): string[] {
   if (outcome.kind !== "ok" || !isRecord(outcome.result)) return [];
   const { success, changedFiles } = outcome.result;
-  if (success !== false || !Array.isArray(changedFiles)) return [];
-  return changedFiles.filter((file): file is string => typeof file === "string");
+  return success === false ? fileNames(changedFiles) : [];
 }
 
 type Restoring = (
@@ -56,10 +58,11 @@ function useRewindActions(chatStore: ChatStore, restoring: Restoring): RewindAct
     async (runId: string): Promise<RewindPreview | null> => {
       const outcome = await chatStore.executeRaw("previewRewind", { runId });
       if (outcome.kind !== "ok" || !isRecord(outcome.result)) return null;
-      const { files, undoable } = outcome.result;
+      const { files, committed, undoable } = outcome.result;
       if (!Array.isArray(files)) return null;
       return {
-        files: files.filter((file): file is string => typeof file === "string"),
+        files: fileNames(files),
+        committed: fileNames(committed),
         undoable: undoable === true
       };
     },

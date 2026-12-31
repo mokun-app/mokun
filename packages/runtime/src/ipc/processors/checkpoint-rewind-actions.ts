@@ -7,6 +7,7 @@
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
+import { filesCommittedSince } from "../workspace-git-committed.js";
 import { offerRewindUndo } from "./checkpoint-rewind-undo.js";
 
 export type RewindParams = IpcGenerationMethods["rewindTo"]["params"];
@@ -111,11 +112,19 @@ export function noticeRestoredFiles(
 }
 
 /** What a restore would put back, for the question the client asks first. */
-export function previewRewind(
+export async function previewRewind(
   deps: Pick<IpcServerDeps, "checkpointManager">,
   params: { runId: string }
-): IpcGenerationMethods["previewRewind"]["result"] {
-  return deps.checkpointManager?.previewRewind(params.runId) ?? { files: [], undoable: false };
+): Promise<IpcGenerationMethods["previewRewind"]["result"]> {
+  const manager = deps.checkpointManager;
+  if (!manager) return { files: [], committed: [], undoable: false };
+  const preview = manager.previewRewind(params.runId);
+  const since = manager.listRuns().find((run) => run.runId === params.runId)?.startedAt;
+  const committed =
+    since === undefined
+      ? []
+      : await filesCommittedSince(manager.workspaceRoot, preview.files, since);
+  return { ...preview, committed };
 }
 
 export function rewindTo(

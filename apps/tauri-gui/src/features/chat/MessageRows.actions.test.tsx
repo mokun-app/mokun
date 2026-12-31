@@ -177,13 +177,18 @@ describe("MessageRows actions", () => {
         actions: ["edit", "fork"]
       }
     ];
-    const previewRewind = vi.fn(async () => ({ files: ["src/plan.ts"], undoable: true }));
+    const previewRewind = vi.fn(async () => ({
+      files: ["src/plan.ts", "src/done.ts"],
+      committed: ["src/done.ts"],
+      undoable: true
+    }));
     const actions = handlers({ previewRewind });
     render(<MessageRows mode="light" messages={code} actions={actions} />);
     fireEvent.click(within(row("u1")).getByLabelText("Restore checkpoint"));
     const dialog = await screen.findByRole("alertdialog");
     expect(previewRewind).toHaveBeenCalledWith("run-1");
     expect(dialog.textContent).toContain("src/plan.ts");
+    expect(dialog.textContent).toMatch(/committed since[^]*src\/done\.ts/);
     expect(dialog.textContent).toContain("You can undo this until you send the next message.");
     expect(actions.onRewind).not.toHaveBeenCalled();
     fireEvent.click(

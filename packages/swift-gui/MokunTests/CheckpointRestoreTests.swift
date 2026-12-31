@@ -35,6 +35,16 @@ final class CheckpointRestoreTests: XCTestCase {
         XCTAssertTrue(final.contains(String(localized: "This cannot be undone.")))
     }
 
+    func testFilesCommittedSinceAreNamedApart() throws {
+        let preview = try XCTUnwrap(RewindPreview(
+            wire: ["files": ["src/plan.txt", "src/done.txt"], "committed": ["src/done.txt"], "undoable": true]
+        ))
+        let parts = RewindPreview.question(preview).components(separatedBy: "\n\n")
+        let own = try XCTUnwrap(parts.first { $0.contains("src/plan.txt") })
+        XCTAssertFalse(own.contains("src/done.txt"))
+        XCTAssertTrue(parts.contains { $0.contains("src/done.txt") })
+    }
+
     func testAnAnswerWithoutFilesIsNoPreview() {
         XCTAssertNil(RewindPreview(wire: ["error": "unknown method"]))
         XCTAssertFalse(RewindPreview.question(nil).contains(String(localized: "This cannot be undone.")))

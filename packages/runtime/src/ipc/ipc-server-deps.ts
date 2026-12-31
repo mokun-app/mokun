@@ -95,6 +95,8 @@ export interface IpcServerDeps
    * session/worktree switch (`CheckpointManager.retarget`) instead of replacing it.
    */
   checkpointManager?: {
+    /** The folder the runs' paths are relative to. */
+    readonly workspaceRoot: string;
     /** What a rewind (or the undo of one file) would overwrite although something else wrote it last. */
     changedSince(runId: string, relPath?: string): string[];
     rewindTo(
