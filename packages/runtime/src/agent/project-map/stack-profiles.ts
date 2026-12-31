@@ -279,8 +279,8 @@ const VANILLA_WEB_PROFILE: StackProfile = {
   },
   rolePatterns: [
     { pattern: /^index\.html$/i, role: "web.html" },
-    { pattern: /^js\/[\w-]+\.js$/i, role: "web.js" },
-    { pattern: /^css\/[\w-]+\.css$/i, role: "web.css" }
+    { pattern: /^js\/main\.js$/i, role: "web.js" },
+    { pattern: /^css\/styles\.css$/i, role: "web.css" }
   ],
   keyExistingPatterns: [/^index\.html$/i, /^js\//i]
 };

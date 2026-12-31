@@ -299,6 +299,25 @@ describe("validateProjectMapWrite", () => {
     expect(result).toEqual({});
   });
 
+  it.each(["js/world.js", "css/menu.css"])(
+    "lets a static site add the module %s",
+    async (added) => {
+      const root = await makeWorkspace({ "js/audio.js": "", "css/styles.css": "" });
+      let map = createEmptyProjectMap("vanilla-web");
+      for (const known of ["js/main.js", "js/audio.js", "css/styles.css"]) {
+        const role = inferRoleForStack(known, "vanilla-web");
+        map = upsertEntry(map, { path: known, status: "exists", ...(role ? { role } : {}) });
+      }
+      const result = await validateProjectMapWrite({
+        map,
+        workspaceRoot: root,
+        tool: "workspace_create",
+        relPath: added
+      });
+      expect(result).toEqual({});
+    }
+  );
+
   it("lets a project hold many test files", async () => {
     const root = await makeWorkspace({ "tests/test_selection.py": "def test_a(): pass\n" });
     let map = createEmptyProjectMap("python-app");
