@@ -48,7 +48,7 @@ import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type SteerAbsorbHost = RunControlHost &
   Pick<OrchestratorHost, "emitTurnEndedToClient" | "untrustedContentLedger"> &
-  OwnerCallbacksHost<"hasSteerMessages" | "takeSteerMessages">;
+  OwnerCallbacksHost<"hasSteerMessages" | "takeSteerMessages" | "sessionShellGrants">;
 
 type UnreadAttachmentsHost = RunControlHost &
   Pick<

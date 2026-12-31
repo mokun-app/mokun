@@ -16,7 +16,7 @@ import type { RunControlState } from "./run-control-types.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 type SteerHost = Pick<OrchestratorHost, "untrustedContentLedger"> &
-  OwnerCallbacksHost<"takeSteerMessages"> &
+  OwnerCallbacksHost<"takeSteerMessages" | "sessionShellGrants"> &
   RunControlHost;
 
 export const MID_RUN_USER_INPUT_CONTROL_KEY = "mid-run-user-input";
@@ -81,6 +81,7 @@ export async function drainSteeredUserInput(host: SteerHost): Promise<number> {
       noteUntrustedProse(host.untrustedContentLedger, item.text);
     }
   }
+  if (joined > fromSessions) host.owner.sessionShellGrants?.refusedReads.userWrote();
   if (joined > 0) {
     setStructuredRunControl(
       host,

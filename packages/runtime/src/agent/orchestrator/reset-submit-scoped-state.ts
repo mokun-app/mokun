@@ -10,6 +10,7 @@
 
 import { randomUUID } from "node:crypto";
 
+import type { OwnerCallbacksHost } from "./host-owner-callbacks.js";
 import type { DialectLatchState } from "./host-dialect-state.js";
 import type { SubmitCounterState } from "./host-submit-counters-state.js";
 import type { SpineFacadeHost } from "./orchestrator-spine-facade.js";
@@ -66,7 +67,8 @@ export function resetSubmitScopedState(host: SubmitResetHost): void {
   host.clearPendingPermissionCallIds();
 }
 
-export interface SubmitBeginHost extends SubmitResetHost, SpineFacadeHost {
+export interface SubmitBeginHost
+  extends SubmitResetHost, SpineFacadeHost, OwnerCallbacksHost<"sessionShellGrants"> {
   readonly policyEngine: { reset(): void };
 }
 
@@ -84,5 +86,6 @@ export function beginSubmit(host: SubmitBeginHost): void {
   host.promptStability.beginSubmit();
   host.turnState.beginSubmit();
   host.policyEngine.reset();
+  host.owner.sessionShellGrants?.refusedReads.userWrote();
   resetSubmitScopedState(host);
 }

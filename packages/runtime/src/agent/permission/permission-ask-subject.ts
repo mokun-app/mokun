@@ -6,6 +6,8 @@
  * subject or its activity label, never a bare tool name.
  */
 
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { extractWritePathsFromArgs } from "../../tools/tool-effects.js";
 import { commitPaths, plannedCommits } from "../../tools/git-commit-plan.js";
 import { leavesSandbox, resolveGitCall } from "../../tools/tool-selectors.js";
@@ -130,6 +132,13 @@ function gitSubjectPhrase(args: Record<string, unknown>): DisplayPhrase | undefi
   return phrase("ask.permission.leave_sandbox", { detail });
 }
 
+/** The code an analysis runs, as a shell command stands in its own dialog. */
+function analysisCodePhrase(toolName: string, args: Record<string, unknown>) {
+  if (toolName !== "run_analysis" || typeof args.code !== "string") return undefined;
+  const code = args.code.trim();
+  return code ? textPhrase(standingTextPreview(code)) : undefined;
+}
+
 /**
  * What the dialog says a tool call does when it is no shell command: its own
  * subject where one is known, else the tool's activity label, which every tool
@@ -142,8 +151,15 @@ export function toolCallSubjectPhrase(
   return (
     (toolName === "git" ? gitSubjectPhrase(args) : undefined) ??
     writeSubjectPhrase(toolName, args) ??
+    analysisCodePhrase(toolName, args) ??
     toolLabelPhrase({ toolName, args })
   );
+}
+
+/** {@link toolCallSubjectPhrase} of a call as the model made it. */
+export function callSubjectPhrase(call: ProviderToolCall): DisplayPhrase {
+  const { name, arguments: json } = call.function;
+  return toolCallSubjectPhrase(name, parseNormalizedToolArguments(json ?? "", { toolName: name }));
 }
 
 /** What an ask may know beyond the tool call itself. */

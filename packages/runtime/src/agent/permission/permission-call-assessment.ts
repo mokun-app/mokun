@@ -25,10 +25,6 @@ import type {
   PolicyEvaluation,
   RiskTier
 } from "../../permissions/policy-engine.js";
-import { refusedReadCommandRefusal } from "../policy/path-boundary-read.js";
-import { renderBlockedRefusal } from "../policy/steering-render.js";
-import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
-import { closedReadNamedBy } from "../../sandbox/closed-reads.js";
 import type { PathBoundaryVerdict } from "../policy/path-boundary-policy.js";
 import { callRiskOf, denialOf, evaluateToolCall } from "./permission-call-evaluation.js";
 import { callPathSubject, resolveWriteReadBoundary } from "./permission-call-subject.js";
@@ -42,6 +38,8 @@ import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
+import { callSubjectPhrase } from "./permission-ask-subject.js";
+import { refusedReadDenial } from "./permission-refused-read.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
 import { hostsOfferedWith } from "./permission-network-offer.js";
 import { commandReadBoundary } from "./permission-command-reads.js";
@@ -174,26 +172,6 @@ function openReadRoots(deps: AssessmentDeps, workspaceRoot: string | undefined):
   ];
 }
 
-/** A command that names a path the user would not open for reading in this chat. */
-function refusedReadDenial(
-  deps: AssessmentDeps,
-  toolCall: ProviderToolCall,
-  workspaceRoot: string | undefined
-): { reason: string; answer: string } | undefined {
-  const { name, arguments: json } = toolCall.function;
-  if (!SHELL_WRITE_TOOLS.has(name)) return undefined;
-  const { command } = parseNormalizedToolArguments(json ?? "", { toolName: name });
-  if (typeof command !== "string") return undefined;
-  const target = closedReadNamedBy(
-    command,
-    deps.sessionGrants.refusedReads.current(),
-    openReadRoots(deps, workspaceRoot)
-  );
-  if (!target) return undefined;
-  const answer = renderBlockedRefusal(refusedReadCommandRefusal(name, target));
-  return { reason: "refused_read", answer };
-}
-
 /**
  * Judge one call: plan mode, owed and data-flow asks, the policy verdict and
  * the path boundary. Records nothing; the caller reports the decision.
@@ -254,11 +232,12 @@ export async function assessCall(
     getReadRoots: deps.getReadRoots,
     getWriteRoots: deps.getWriteRoots
   });
-  const boundary =
-    named ??
-    commandReadBoundary(toolCall, hostContext, workspaceRoot, openReadRoots(deps, workspaceRoot));
-  const denial = denialOf(boundary, evaluation) ?? refusedReadDenial(deps, toolCall, workspaceRoot);
-  if (denial) return { refusal: { toolCall, reason: denial.reason, answer: denial.answer } };
+  const openRoots = openReadRoots(deps, workspaceRoot);
+  const boundary = named ?? commandReadBoundary(toolCall, hostContext, workspaceRoot, openRoots);
+  const denial =
+    denialOf(boundary, evaluation) ??
+    refusedReadDenial(deps.sessionGrants.refusedReads, toolCall, boundary, openRoots);
+  if (denial) return { refusal: { toolCall, ...denial } };
   return {
     assessed: {
       madeCall,
@@ -325,7 +304,11 @@ function askPresentation(a: AssessedCall): {
       ? pathPrefixForRemembering(subjectPath)
       : boundary.rememberPrefix;
   return {
-    reasonPhrase: boundary.messagePhrase,
+    // The card's title and subtitle name an outside read's folder; its text says what the call does there.
+    reasonPhrase:
+      prefix && boundary.readPaths && !boundary.opensForCommand
+        ? callSubjectPhrase(a.toolCall)
+        : boundary.messagePhrase,
     reason: boundary.message,
     ...(prefix ? { rememberablePathPrefix: prefix } : {})
   };

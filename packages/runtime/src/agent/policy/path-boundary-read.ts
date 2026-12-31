@@ -43,12 +43,12 @@ function buildOutsideReadRefusal(toolName: string, shown: string, asked = false)
   };
 }
 
-/** The refusal of a command that names a path the user would not open for reading in this chat. */
-export function refusedReadCommandRefusal(toolName: string, target: string): PolicyRefusal {
+/** The refusal of a call that names a path the user would not open for reading in this chat. */
+export function refusedReadRefusal(toolName: string, target: string): PolicyRefusal {
   return {
     code: "refused_read",
     body:
-      `\`${toolName}\` did not run: the command names \`${target}\`, and the user declined opening it ` +
+      `\`${toolName}\` did not run: it names \`${target}\`, and the user declined opening it ` +
       "for reading in this chat. Do not reach it another way. Continue without it, or tell the user " +
       "what you need from it and why."
   };

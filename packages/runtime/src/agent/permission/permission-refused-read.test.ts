@@ -1,10 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import type { PermissionResolution } from "../../permissions/permission-resolution.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { createSessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
@@ -22,12 +24,19 @@ function chat(answers: PermissionResolution[]) {
   mkdirSync(join(outside, "lib"));
   writeFileSync(join(outside, "lib", "a.js"), "export {};\n");
   const asked: string[] = [];
+  const shown: (string | undefined)[] = [];
   const grants = createSessionShellGrants();
   const middleware = createPermissionMiddleware(
     new PermissionPolicyEngine([]),
     {
-      ask: (async (_call: unknown, reason: string) => {
+      ask: (async (
+        _call: unknown,
+        reason: string,
+        _lifecycle: unknown,
+        options?: { reasonPhrase?: DisplayPhrase }
+      ) => {
         asked.push(reason);
+        shown.push(options?.reasonPhrase && renderBasePhrase(options.reasonPhrase));
         return answers.shift() ?? { allowed: true };
       }) as never
     },
@@ -52,7 +61,7 @@ function chat(answers: PermissionResolution[]) {
     grants
   )!;
   const send = middleware(async () => "ran")!;
-  return { outside, asked, send, grants };
+  return { outside, asked, shown, send, grants };
 }
 
 describe("a refused outside read", () => {
@@ -76,9 +85,30 @@ describe("a refused outside read", () => {
     expect(await send(call("shell_exec", { command: "ls" }))).toBe("ran");
   });
 
-  it("ends when the user allows the folder", async () => {
-    const { outside, send } = chat([no, { allowed: true }]);
+  it("is not asked again by another tool until the user writes", async () => {
+    const { outside, asked, send, grants } = chat([no, { allowed: true }]);
     await send(call("workspace_search", { pattern: "x", path: outside }));
+    const again = await send(call("workspace_read", { path: join(outside, "lib", "a.js") }));
+    expect(again).toContain("[BLOCKED: refused_read]");
+    const above = await send(call("workspace_ls", { path: dirname(outside) }));
+    expect(above).toContain("[BLOCKED: refused_read]");
+    expect(asked).toHaveLength(1);
+
+    grants.refusedReads.userWrote();
+    expect(await send(call("workspace_read", { path: join(outside, "lib", "a.js") }))).toBe("ran");
+    expect(asked).toHaveLength(2);
+  });
+
+  it("says in the card what the call does there, not the folder its title names", async () => {
+    const { outside, shown, send } = chat([no]);
+    await send(call("run_analysis", { code: "print(1)", read: [outside] }));
+    expect(shown[0]).toBe("print(1)");
+  });
+
+  it("ends when the user allows the folder", async () => {
+    const { outside, send, grants } = chat([no, { allowed: true }]);
+    await send(call("workspace_search", { pattern: "x", path: outside }));
+    grants.refusedReads.userWrote();
     expect(await send(call("workspace_search", { pattern: "x", path: outside }))).toBe("ran");
     expect(await send(call("shell_exec", { command: `ls ${outside}` }))).toBe("ran");
   });
