@@ -56,6 +56,10 @@ describe("sessionShellRule", () => {
     expect(sessionShellRule([])).toBeUndefined();
   });
 
+  it("names the program after `set -e`, not the set", () => {
+    expect(sessionShellLabel(["set -e; npm test"])).toBe("npm test");
+  });
+
   it("names the program a cd-prefixed line runs, not the cd", () => {
     expect(
       sessionShellLabel([

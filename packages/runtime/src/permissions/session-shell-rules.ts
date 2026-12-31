@@ -28,6 +28,9 @@ export type SessionShellRule = { rule: string; label: string };
 const LABEL_MAX_PROGRAMS = 3;
 const NON_PROGRAM_WORD = /^[-"'`$(./~\\]|[=;|&<>(){}*?]/;
 
+/** Builtins that only set up the shell for the commands after them. */
+const SETUP_WORDS: ReadonlySet<string | undefined> = new Set(["cd", "set"]);
+
 /** The command words before the first flag, quoted, path-like or compound argument. */
 function programWords(prefix: string): string {
   const words: string[] = [];
@@ -39,15 +42,15 @@ function programWords(prefix: string): string {
 }
 
 /**
- * The line from its first command that runs a program: a leading `cd <dir> &&`
- * and environment assignments name nothing the user is asked about.
+ * The line from its first command that runs a program: a leading `cd <dir> &&`,
+ * `set -e` and environment assignments name nothing the user is asked about.
  */
 function labelledCommand(prefix: string): string {
   try {
     for (const unit of parseShell(prefix).units) {
       if (unit.kind !== "command") continue;
       const text = stripLeadingEnvAssignments(unit.text).trim();
-      if (text && segmentCommandWord(text) !== "cd") return text;
+      if (text && !SETUP_WORDS.has(segmentCommandWord(text))) return text;
     }
   } catch (error) {
     noteSuppressedError("session-shell-rules.labelledCommand", error, "probe");
