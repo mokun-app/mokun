@@ -181,6 +181,16 @@ describe("a call that downloads packages", () => {
     expect(prompts[1]!.leavesSandbox).toBe(true);
   });
 
+  it("offers them again for the next line of the program after a yes for one run", async () => {
+    const { run, grants, prompts, ran } = chat(() => true, { mode: "accept-edits" });
+    const lines = ["npm view left-pad version", "npm view right-pad version"];
+    grants.claimSandboxFirst(lines[0]!);
+    grants.noteDenied({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] }, lines[0]!);
+    for (const line of lines) await run(shell(line, { escalate: true }));
+    expect(prompts.map((prompt) => prompt.leavesSandbox)).toEqual([undefined, undefined]);
+    expect(ran.map((entry) => entry.hosts)).toEqual([[PACKAGE_DOWNLOADS], [PACKAGE_DOWNLOADS]]);
+  });
+
   it("offers no lasting answer for an escalated line it would ask about again", async () => {
     const { run, grants, prompts } = chat(() => true, { mode: "accept-edits" });
     const line = "mkdir -p out && node build.mjs > out/log.txt";

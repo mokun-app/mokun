@@ -158,6 +158,8 @@ export class SandboxDenials {
       const wanted = (entry: string): boolean =>
         !allowed[kind].includes(entry) &&
         (!this.answered.has(entry) ||
+          // A yes for one run says nothing about the next line that needs the registries.
+          (entry === PACKAGE_DOWNLOADS && !this.opened.has(asked)) ||
           own?.[kind].includes(entry) === true ||
           asked.includes(entry));
       return [...new Set(related.flatMap(([, facts]) => facts[kind]).filter(wanted))];
