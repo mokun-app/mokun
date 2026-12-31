@@ -39,7 +39,7 @@ const second = answer("a2", 3, "clover.md");
 
 const commands = {
   revertCheckpointFile: async () => true,
-  undoneCheckpointFiles: async () => [],
+  undoneCheckpointFiles: async () => ({ paths: [], discarded: [] }),
   fetchMessageDetailsBody: async () => null
 } as unknown as AppCommands;
 

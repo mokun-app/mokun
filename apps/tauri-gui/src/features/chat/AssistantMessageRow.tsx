@@ -7,7 +7,7 @@
 
 import type { JSX } from "react";
 import { useState } from "react";
-import { readTurnPresentation, type ChatMessage } from "../../domain/presentation.js";
+import type { ChatMessage } from "../../domain/presentation.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
   fontStacks,
@@ -30,8 +30,7 @@ import { TurnSteps } from "./TurnSteps.js";
 import { InlineWidgetCard } from "./InlineWidget.js";
 import { PlanApprovalCard } from "./PlanApprovalCard.js";
 import type { RowScope } from "./row-scope.js";
-import { TurnFilesChangedCard } from "./TurnFilesChangedCard.js";
-import { useChatSurface } from "./chat-surface.js";
+import { AssistantFilesChanged } from "./AssistantFilesChanged.js";
 import { chatGutter, thinkingPreviewText } from "./chat-gutter.js";
 import { footerIconSize, markdownLayout } from "./markdown-prose-metrics.js";
 import {
@@ -241,36 +240,6 @@ function AssistantTurnChrome({
       rowMessageId={message.id}
       {...(actions?.fetchTurnDetails ? { fetchTurnDetails: actions.fetchTurnDetails } : {})}
       {...(message.reasoning ? { messageReasoning: message.reasoning } : {})}
-    />
-  );
-}
-
-/**
- * Swift `AssistantMessageRow`: the reviewable working tree exists only in the
- * Code tab, below the footer; Chat creates artifacts instead.
- */
-function AssistantFilesChanged({
-  mode,
-  message,
-  scope,
-  actions
-}: {
-  mode: ThemeMode;
-  message: ChatMessage;
-  scope: RowScope;
-  actions: MessageActionHandlers | undefined;
-}): JSX.Element | null {
-  const surface = useChatSurface();
-  const filesChanged = readTurnPresentation(message.turnPresentation)?.filesChanged;
-  if (surface !== "code" || !filesChanged || filesChanged.files.length === 0) return null;
-  const hydrationSources = scope.hydrationSources;
-  return (
-    <TurnFilesChangedCard
-      mode={mode}
-      summary={filesChanged}
-      checkpointRunId={scope.runStart?.checkpointRunId || null}
-      onReview={(review) => actions?.onReviewChanges?.({ ...review, answerId: message.id })}
-      {...(hydrationSources && hydrationSources.length > 0 ? { hydrationSources } : {})}
     />
   );
 }

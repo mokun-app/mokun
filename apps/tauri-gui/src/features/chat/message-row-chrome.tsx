@@ -12,7 +12,7 @@ import type { CSSProperties, JSX } from "react";
 import { useSyncExternalStore } from "react";
 import { CrossFade } from "./CrossFade.js";
 import { useTransientFlag } from "../../ui/primitives/use-transient-flag.js";
-import type { ChangesReview } from "../../application/changes-review.js";
+import type { AnswerChangesActions } from "./AssistantFilesChanged.js";
 import type { ChatMessage, TurnPresentationView } from "../../domain/presentation.js";
 import { askToRewind, type RewindPreview } from "./rewind-question.js";
 import type { RowScope } from "./row-scope.js";
@@ -62,8 +62,8 @@ export interface MessageActionHandlers {
   /** Takes the last restore back, files and conversation. */
   onUndoRewind?: () => Promise<void>;
   onFork: (messageId: string) => void;
-  /** Shows a turn's changes beside the chat. */
-  onReviewChanges?: (review: Omit<ChangesReview, "id">) => void;
+  /** A turn's changes: shown beside the chat, and which of them are gone. */
+  answerChanges?: AnswerChangesActions;
   /** Answer file links (`file://…#L42`): routed to the editor, Canvas or native opener. */
   openFileLink?: (href: string) => void;
   /** Deferred tool/assistant bodies for Review hunks. */

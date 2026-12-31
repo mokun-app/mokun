@@ -51,8 +51,8 @@ export function revertCheckpointFile(
 export function undoneCheckpointFiles(
   deps: Pick<IpcServerDeps, "checkpointManager">,
   params: { runId: string }
-): { paths: string[] } {
-  return { paths: deps.checkpointManager?.undoneFiles(params.runId) ?? [] };
+): { paths: string[]; discarded: string[] } {
+  return deps.checkpointManager?.undoneFiles(params.runId) ?? { paths: [], discarded: [] };
 }
 
 type CheckpointManagerPort = NonNullable<IpcServerDeps["checkpointManager"]>;
@@ -77,10 +77,13 @@ export function restoreCheckpointFiles(
   const changed = onChanged === "overwrite" ? [] : manager.changedSince(runId);
   if (changed.length > 0 && onChanged !== "keep") return changedRefusal(changed);
 
+  // The files the question named, so the notice counts the same ones.
+  const named = new Set(manager.previewRewind(runId).files);
   const results = manager.rewindTo(runId, changed);
+  const written = results.flatMap((run) => [...run.restored, ...run.deleted]);
   return {
     success: true,
-    filesChanged: results.reduce((sum, run) => sum + run.restored.length + run.deleted.length, 0),
+    filesChanged: new Set(written.filter((file) => named.has(file))).size,
     runsUndone: results.length,
     shellRan: results.some((run) => run.shellRan),
     errors: results.flatMap((run) => run.errors),

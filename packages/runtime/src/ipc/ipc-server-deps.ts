@@ -180,7 +180,7 @@ export interface IpcServerDeps
     /** What `redoFile` would overwrite although something wrote it after the undo. */
     changedSinceUndo(runId: string, relPath: string): string[];
     /** The undone files of a run that `redoFile` can put back. */
-    undoneFiles(runId: string): string[];
+    undoneFiles(runId: string): { paths: string[]; discarded: string[] };
   } | null;
   permissionPolicy?: PermissionPolicyEngine | null;
   workspaceRoot: string;

@@ -5,6 +5,7 @@
 import { summarizeRunFiles, type RunFileRow } from "./checkpoint-entry.js";
 import type { CheckpointActiveRun } from "./checkpoint-active-run.js";
 import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
+import { discardedFiles } from "./checkpoint-before-state.js";
 import { readFileHistory } from "./checkpoint-file-history.js";
 import {
   changedSinceUndo,
@@ -37,7 +38,8 @@ import type {
   CheckpointManifest,
   CheckpointRunInfo,
   RevertFileResult,
-  RewindResult
+  RewindResult,
+  UndoneRunFiles
 } from "./checkpoint-types.js";
 
 /** What a review reads from the manager that owns the runs; re-read on every use, so a re-root applies. */
@@ -191,9 +193,18 @@ export class CheckpointRunReview {
     return file ? changedSinceUndo(space, file) : [];
   }
 
-  /** The files of a run that are undone and can be put back, as their undo named them. */
-  undoneFiles(runId: string): string[] {
-    return this.readOwnRun(runId)?.undone?.map((file) => file.path) ?? [];
+  /**
+   * The files of a run whose change is not on disk: `paths` were undone and can be put back, as
+   * their undo named them; `discarded` went back another way (`discardedFiles`).
+   */
+  undoneFiles(runId: string): UndoneRunFiles {
+    this.run.flush();
+    const manifest = this.readOwnRun(runId);
+    if (!manifest) return { paths: [], discarded: [] };
+    return {
+      paths: manifest.undone?.map((file) => file.path) ?? [],
+      discarded: discardedFiles(this.rewindHost(), runId)
+    };
   }
 
   private place(manifest: CheckpointManifest): RedoPlace {

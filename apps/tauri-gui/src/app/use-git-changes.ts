@@ -14,6 +14,7 @@ import {
   type SetStateAction
 } from "react";
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
+import { changesDiscarded } from "../application/changes-review.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import { readGitStrip } from "../domain/git-strip.js";
 import {
@@ -75,7 +76,10 @@ function useDiscards(
         ...(chat === null ? {} : { sessionId: chat })
       });
       if (outcome.kind === "refused") toastReason(outcome);
-      else await reload();
+      else {
+        changesDiscarded();
+        await reload();
+      }
     },
     [chatStore, chat, reload]
   );

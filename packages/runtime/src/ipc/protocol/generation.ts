@@ -101,8 +101,14 @@ export interface IpcGenerationMethods {
       redoable?: boolean;
     };
   };
-  /** The files of a run that are undone and can be put back, as their undo named them. */
-  undoneCheckpointFiles: { params: { runId: string }; result: { paths: string[] } };
+  /**
+   * The files of a run whose change is no longer on disk: `paths` were undone and can be put
+   * back, as their undo named them; `discarded` hold a state from before the run without it.
+   */
+  undoneCheckpointFiles: {
+    params: { runId: string };
+    result: { paths: string[]; discarded: string[] };
+  };
   regenerateResponse: {
     params: { userMessageId: string; assistantMessageId: string };
     result: { success: boolean; reason?: string };

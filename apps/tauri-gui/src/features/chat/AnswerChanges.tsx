@@ -115,7 +115,7 @@ function AnswerActions({
           </button>
         </>
       )}
-      {model.canMove ? (
+      {model.canMove && !model.discarded.has(file.path) ? (
         <button
           type="button"
           className="cx-chrome-btn"

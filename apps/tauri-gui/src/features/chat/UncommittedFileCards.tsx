@@ -31,20 +31,21 @@ export interface UncommittedFileCardsProps {
 
 type Ask = (request: ConfirmRequest) => void;
 
+const DISCARD_MESSAGES = {
+  file: "inspector.changes.discardFileMessage",
+  newFile: "inspector.changes.discardNewFileMessage",
+  hunk: "inspector.changes.discardHunkMessage"
+} as const;
+
 function discardRequest(
-  kind: "file" | "hunk",
+  kind: "file" | "newFile" | "hunk",
   path: string,
   onConfirm: () => void
 ): ConfirmRequest {
   return {
     actionId: "changes.discard",
     title: uiText("inspector.changes.discardConfirmTitle"),
-    message: uiText(
-      kind === "file"
-        ? "inspector.changes.discardFileMessage"
-        : "inspector.changes.discardHunkMessage",
-      { path }
-    ),
+    message: uiText(DISCARD_MESSAGES[kind], { path }),
     confirmLabel: uiText("inspector.changes.discard"),
     onConfirm
   };
@@ -147,7 +148,7 @@ function UncommittedActions({
         title={uiText("inspector.changes.discardFile")}
         onClick={() =>
           ask(
-            discardRequest("file", file.path, () =>
+            discardRequest(file.isUntracked ? "newFile" : "file", file.path, () =>
               changes.discardFile(file.path, file.isUntracked)
             )
           )

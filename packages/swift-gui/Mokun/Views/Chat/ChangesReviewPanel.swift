@@ -238,10 +238,8 @@ private struct AnswerChanges: View {
             guard let question = applyModel.asksAbout else { return }
             applyModel.put(question.move, file: question.file, onChanged: answer, apiService: apiService)
         }
-        .task {
-            applyModel.hydrateDiffsIfNeeded(apiService: apiService)
-            await applyModel.loadUndoneFiles(apiService: apiService)
-        }
+        .task { applyModel.hydrateDiffsIfNeeded(apiService: apiService) }
+        .loadsUndoneFiles(applyModel)
         .onDisappear { applyModel.cancelPendingWork() }
     }
 

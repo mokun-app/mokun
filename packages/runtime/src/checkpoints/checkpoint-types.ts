@@ -178,3 +178,9 @@ export interface ShellRecordResult {
   /** Of those, restorable by Undo / rewind. */
   undoable: number;
 }
+
+/** The files of one run whose change is no longer on disk (`CheckpointRunReview.undoneFiles`). */
+export interface UndoneRunFiles {
+  paths: string[];
+  discarded: string[];
+}

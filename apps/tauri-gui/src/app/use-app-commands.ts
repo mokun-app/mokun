@@ -172,7 +172,9 @@ export interface AppCommands extends SettingsExtrasCommands, SessionWorktreeComm
   rewindActions: import("./use-restore-commands.js").RewindActions;
   /** Null: the user kept the file after all. */
   revertCheckpointFile: (runId: string, path: string, redo?: boolean) => Promise<boolean | null>;
-  undoneCheckpointFiles: (runId: string) => Promise<string[]>;
+  undoneCheckpointFiles: (
+    runId: string
+  ) => Promise<import("../application/changes-review.js").UndoneRunFiles | null>;
   fetchMessageDetailsBody: (messageId: string) => Promise<{
     text?: string | null;
     diff?: string | null;

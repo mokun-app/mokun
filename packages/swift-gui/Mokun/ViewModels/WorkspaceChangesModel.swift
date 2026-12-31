@@ -51,6 +51,8 @@ enum DiffDiscardRequest: Identifiable {
 
     var message: String {
         switch self {
+        case .file(let file) where file.isUntracked:
+            String(localized: "\(file.path) is new and in no commit. It will be deleted, and you cannot get it back.")
         case .file(let file): String(localized: "This will discard local changes in \(file.path).")
         case .hunk(let file, _): String(localized: "This will reverse this hunk in \(file.path).")
         }
@@ -145,6 +147,7 @@ final class WorkspaceChangesModel {
             done = try? await apiService.discardWorkspaceGitHunk(path: file.path, patchBody: file.hunkPatches[index], chat: chat)
         }
         if done == true {
+            UndoneFiles.shared.noteDiscard()
             refresh(apiService: apiService)
         } else {
             actionError = String(localized: "Could not discard changes.")

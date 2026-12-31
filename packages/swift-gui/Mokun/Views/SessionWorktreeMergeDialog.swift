@@ -46,7 +46,7 @@ struct SessionWorktreeMergeDialog: ViewModifier {
             Text(verbatim: reason)
         case .ask, nil:
             VStack(alignment: .leading, spacing: 14) {
-                Text("\(info.files) files go into your project folder. After that the worktree is removed and this chat continues in the project folder.")
+                Text("\(info.files) files go into your project folder. After that the worktree and its branch are removed, and this chat continues in the project folder.")
                 if model.needsMessage {
                     Text("\(info.uncommitted.count) files are not committed yet. Commit them as")
                         .foregroundStyle(MokunTheme.ink)

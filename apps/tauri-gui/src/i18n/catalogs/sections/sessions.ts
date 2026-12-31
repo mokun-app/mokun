@@ -85,9 +85,9 @@ const en = {
     discardMore: "Discard worktree…",
     mergeTitle: "Merge {{branch}} into {{base}}?",
     mergeText_one:
-      "{{count}} file goes into your project folder. After that the worktree is removed and this chat continues in the project folder.",
+      "{{count}} file goes into your project folder. After that the worktree and its branch are removed, and this chat continues in the project folder.",
     mergeText_other:
-      "{{count}} files go into your project folder. After that the worktree is removed and this chat continues in the project folder.",
+      "{{count}} files go into your project folder. After that the worktree and its branch are removed, and this chat continues in the project folder.",
     commitThem_one: "{{count}} file is not committed yet. Commit it as",
     commitThem_other: "{{count}} files are not committed yet. Commit them as",
     mergeConfirm: "Merge",
@@ -200,9 +200,9 @@ export const sessions: SectionCatalogs<typeof en> = {
       discardMore: "Worktree verwerfen…",
       mergeTitle: "{{branch}} in {{base}} mergen?",
       mergeText_one:
-        "{{count}} Datei kommt in deinen Projektordner. Danach wird der Worktree entfernt und dieser Chat arbeitet im Projektordner weiter.",
+        "{{count}} Datei kommt in deinen Projektordner. Danach werden der Worktree und sein Branch entfernt, und dieser Chat arbeitet im Projektordner weiter.",
       mergeText_other:
-        "{{count}} Dateien kommen in deinen Projektordner. Danach wird der Worktree entfernt und dieser Chat arbeitet im Projektordner weiter.",
+        "{{count}} Dateien kommen in deinen Projektordner. Danach werden der Worktree und sein Branch entfernt, und dieser Chat arbeitet im Projektordner weiter.",
       commitThem_one: "{{count}} Datei ist noch nicht committet. Committe sie als",
       commitThem_other: "{{count}} Dateien sind noch nicht committet. Committe sie als",
       mergeConfirm: "Mergen",
@@ -318,11 +318,11 @@ export const sessions: SectionCatalogs<typeof en> = {
       discardMore: "Descartar worktree…",
       mergeTitle: "¿Fusionar {{branch}} en {{base}}?",
       mergeText_one:
-        "{{count}} archivo pasa a la carpeta del proyecto. Después se elimina el worktree y este chat continúa en la carpeta del proyecto.",
+        "{{count}} archivo pasa a la carpeta del proyecto. Después se eliminan el worktree y su rama, y este chat continúa en la carpeta del proyecto.",
       mergeText_many:
-        "{{count}} de archivos pasan a la carpeta del proyecto. Después se elimina el worktree y este chat continúa en la carpeta del proyecto.",
+        "{{count}} de archivos pasan a la carpeta del proyecto. Después se eliminan el worktree y su rama, y este chat continúa en la carpeta del proyecto.",
       mergeText_other:
-        "{{count}} archivos pasan a la carpeta del proyecto. Después se elimina el worktree y este chat continúa en la carpeta del proyecto.",
+        "{{count}} archivos pasan a la carpeta del proyecto. Después se eliminan el worktree y su rama, y este chat continúa en la carpeta del proyecto.",
       commitThem_one: "{{count}} archivo aún no tiene commit. Haz el commit como",
       commitThem_many: "{{count}} de archivos aún no tienen commit. Haz el commit como",
       commitThem_other: "{{count}} archivos aún no tienen commit. Haz el commit como",
@@ -441,11 +441,11 @@ export const sessions: SectionCatalogs<typeof en> = {
       discardMore: "Abandonner le worktree…",
       mergeTitle: "Fusionner {{branch}} dans {{base}} ?",
       mergeText_one:
-        "{{count}} fichier passe dans le dossier du projet. Ensuite, le worktree est supprimé et ce chat se poursuit dans le dossier du projet.",
+        "{{count}} fichier passe dans le dossier du projet. Ensuite, le worktree et sa branche sont supprimés, et ce chat se poursuit dans le dossier du projet.",
       mergeText_many:
-        "{{count}} de fichiers passent dans le dossier du projet. Ensuite, le worktree est supprimé et ce chat se poursuit dans le dossier du projet.",
+        "{{count}} de fichiers passent dans le dossier du projet. Ensuite, le worktree et sa branche sont supprimés, et ce chat se poursuit dans le dossier du projet.",
       mergeText_other:
-        "{{count}} fichiers passent dans le dossier du projet. Ensuite, le worktree est supprimé et ce chat se poursuit dans le dossier du projet.",
+        "{{count}} fichiers passent dans le dossier du projet. Ensuite, le worktree et sa branche sont supprimés, et ce chat se poursuit dans le dossier du projet.",
       commitThem_one: "{{count}} fichier n’est pas encore dans un commit. Message du commit",
       commitThem_many: "{{count}} de fichiers ne sont pas encore dans un commit. Message du commit",
       commitThem_other: "{{count}} fichiers ne sont pas encore dans un commit. Message du commit",
@@ -546,7 +546,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       discardMore: "放弃工作树…",
       mergeTitle: "将 {{branch}} 合并到 {{base}}？",
       mergeText_other:
-        "{{count}} 个文件将进入你的项目文件夹。之后工作树会被移除，此聊天在项目文件夹中继续。",
+        "{{count}} 个文件将进入你的项目文件夹。之后工作树及其分支会被移除，此聊天在项目文件夹中继续。",
       commitThem_other: "还有 {{count}} 个文件未提交。提交信息",
       mergeConfirm: "合并",
       commitAndMerge: "提交并合并",
@@ -646,7 +646,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       discardMore: "ワークツリーを破棄…",
       mergeTitle: "{{branch}} を {{base}} にマージしますか？",
       mergeText_other:
-        "{{count}} 件のファイルがプロジェクトフォルダに反映されます。その後ワークツリーは削除され、このチャットはプロジェクトフォルダで続行されます。",
+        "{{count}} 件のファイルがプロジェクトフォルダに反映されます。その後ワークツリーとそのブランチは削除され、このチャットはプロジェクトフォルダで続行されます。",
       commitThem_other:
         "{{count}} 件のファイルがまだコミットされていません。次のメッセージでコミットします",
       mergeConfirm: "マージ",

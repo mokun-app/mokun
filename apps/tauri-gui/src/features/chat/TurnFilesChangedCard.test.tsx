@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { fileUndone } from "../../application/changes-review.js";
+import { changesDiscarded, fileUndone } from "../../application/changes-review.js";
 import { TurnFilesChangedCard } from "./TurnFilesChangedCard.js";
 
 const summary = {
@@ -47,5 +47,22 @@ describe("TurnFilesChangedCard", () => {
     expect(screen.getByText("2 files changed")).toBeDefined();
     act(() => fileUndone("run-undone", "src/a.ts", true));
     expect(screen.getByText("1 file changed · 1 undone")).toBeDefined();
+  });
+
+  it("asks again after a discard and drops the file that is gone", async () => {
+    let discarded: string[] = [];
+    render(
+      <TurnFilesChangedCard
+        mode="light"
+        summary={summary}
+        checkpointRunId="run-discarded"
+        undoneFiles={async () => ({ paths: [], discarded })}
+        onReview={vi.fn()}
+      />
+    );
+    expect(screen.getByText("2 files changed")).toBeDefined();
+    discarded = ["src/b.ts"];
+    act(() => changesDiscarded());
+    expect(await screen.findByText("1 file changed · 1 undone")).toBeDefined();
   });
 });

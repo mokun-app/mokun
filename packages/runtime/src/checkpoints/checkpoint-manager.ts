@@ -139,10 +139,8 @@ export class CheckpointManager {
     return this.review.changedSinceUndo(runId, relPath);
   }
 
-  /** The undone files of a run a redo can put back. */
-  undoneFiles(runId: string): string[] {
-    return this.review.undoneFiles(runId);
-  }
+  /** The files of a run whose change is no longer on disk (`CheckpointRunReview.undoneFiles`). */
+  undoneFiles = (runId: string) => this.review.undoneFiles(runId);
 
   /** The file before this conversation's newest run that changed it (read only). */
   previousVersion = (filePath: string) => this.review.previousVersion(filePath);

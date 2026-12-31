@@ -52,6 +52,15 @@ interface ChatChanges {
   drafts: ReadonlyMap<string, string>;
 }
 
+/** What of a run is no longer on disk. */
+interface RunUndone {
+  /** Undone here; Redo puts these back. */
+  undone: ReadonlySet<string>;
+  /** Back in an older state without this run's undo, so nothing can put them back. */
+  discarded: ReadonlySet<string>;
+  all: ReadonlySet<string>;
+}
+
 const EMPTY: ChatChanges = {
   scope: "answer",
   focus: null,
@@ -63,7 +72,8 @@ const EMPTY: ChatChanges = {
 const NO_PATHS: ReadonlySet<string> = new Set();
 
 const chats = new Map<string, ChatChanges>();
-const undone = new Map<string, ReadonlySet<string>>();
+const undone = new Map<string, RunUndone>();
+let discards = 0;
 const listeners = new Set<() => void>();
 let nextId = 1;
 
@@ -194,22 +204,51 @@ export function codeCommentParams(comments: readonly ChangeComment[]): CodeComme
   return comments.map(({ place, text }) => ({ ...place, text }));
 }
 
-/** The files of a run whose change is undone, for every view of that run. */
+/** The files of a run whose change is no longer on disk, for every view of that run. */
 export function useUndoneFiles(runId: string | null): ReadonlySet<string> {
-  return useSyncExternalStore(subscribe, () => undone.get(runId ?? "") ?? NO_PATHS);
+  return useSyncExternalStore(subscribe, () => undone.get(runId ?? "")?.all ?? NO_PATHS);
+}
+
+/** Those of them this run cannot put back. */
+export function useDiscardedFiles(runId: string | null): ReadonlySet<string> {
+  return useSyncExternalStore(subscribe, () => undone.get(runId ?? "")?.discarded ?? NO_PATHS);
+}
+
+function setUndone(
+  runId: string,
+  next: ReadonlySet<string>,
+  discarded: ReadonlySet<string> = undone.get(runId)?.discarded ?? NO_PATHS
+): void {
+  undone.set(runId, { undone: next, discarded, all: new Set([...next, ...discarded]) });
+  changed();
 }
 
 export function fileUndone(runId: string, path: string, isUndone: boolean): void {
-  const next = new Set(undone.get(runId));
+  const next = new Set(undone.get(runId)?.undone);
   if (isUndone) next.add(path);
   else next.delete(path);
-  undone.set(runId, next);
+  setUndone(runId, next);
+}
+
+/** Moves with every discard: the cards ask again which of their files are gone. */
+export function useDiscardCount(): number {
+  return useSyncExternalStore(subscribe, () => discards);
+}
+
+export function changesDiscarded(): void {
+  discards += 1;
   changed();
 }
 
+/** The runtime's answer about one run. */
+export interface UndoneRunFiles {
+  paths: readonly string[];
+  discarded: readonly string[];
+}
+
 /** What the runtime still knows as undone, so a review opened after a restart offers Redo again. */
-export function undoneFilesLoaded(runId: string, paths: readonly string[]): void {
-  if (paths.length === 0) return;
-  undone.set(runId, new Set([...(undone.get(runId) ?? []), ...paths]));
-  changed();
+export function undoneFilesLoaded(runId: string, files: UndoneRunFiles): void {
+  const known = undone.get(runId);
+  if (!known && files.paths.length === 0 && files.discarded.length === 0) return;
+  setUndone(runId, new Set([...(known?.undone ?? []), ...files.paths]), new Set(files.discarded));
 }

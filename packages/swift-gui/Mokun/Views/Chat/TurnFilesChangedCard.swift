@@ -57,6 +57,7 @@ struct TurnFilesChangedCard: View {
         )
         .padding(.top, 6)
         .onAppear(perform: configureModel)
+        .loadsUndoneFiles(applyModel)
         .onChange(of: checkpointRunId) { configureModel() }
         .onChange(of: diffPreviews.map(\.id)) { configureModel() }
         .onChange(of: diffHydrationSources.map(\.messageId)) { configureModel() }

@@ -6,6 +6,8 @@
 
 import { isEntryRestorable, lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { holdsPreImage } from "./checkpoint-before-state.js";
+import { FingerprintCache } from "./checkpoint-fingerprint.js";
 import { runsDownTo } from "./checkpoint-changed-since.js";
 import { runAuthor } from "./checkpoint-file-history.js";
 import {
@@ -183,23 +185,28 @@ export function rewindRunsTo(
   return results;
 }
 
-/** What `rewindRunsTo` would put back, read only: the files, and whether that could be undone. */
+/** What `rewindRunsTo` would change on disk, read only: the files, and whether that could be undone. */
 export function previewRewind(
   host: RewindHost,
   runId: string
 ): { files: string[]; undoable: boolean } {
-  const files = new Map<string, string>();
+  const files = new Map<string, { entry: CheckpointFileEntry; space: RestoreSpace }>();
   let undoable = true;
   for (const id of runsDownTo(host, runId)) {
     const manifest = host.store.read(id);
     if (!manifest || (id !== runId && runAuthor(manifest) === "user")) continue;
-    const { keyOf } = host.restoreSpace(manifest);
-    for (const entry of manifest.files) {
-      if (isEntryRestorable(entry)) files.set(keyOf(entry.relPath), entry.relPath);
+    const space = host.restoreSpace(manifest);
+    // Newest entry first, so each path ends on the pre-image that is restored last.
+    for (const entry of [...manifest.files].reverse()) {
+      if (isEntryRestorable(entry)) files.set(space.keyOf(entry.relPath), { entry, space });
     }
     undoable &&= undoIsKeepable(manifest.files);
   }
-  return { files: [...files.values()].sort(), undoable };
+  const cache = new FingerprintCache();
+  const changing = [...files.values()].filter(
+    ({ entry, space }) => !holdsPreImage(space, entry, cache)
+  );
+  return { files: changing.map(({ entry }) => entry.relPath).sort(), undoable };
 }
 
 /** The entries one path's undo covers (a directory brings its tree, a move both ends), or why it cannot. */

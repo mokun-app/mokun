@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import {
   fileUndone,
-  undoneFilesLoaded,
+  useDiscardedFiles,
   useUndoneFiles,
-  type ChangesReview
+  type ChangesReview,
+  type UndoneRunFiles
 } from "../../application/changes-review.js";
+import { useLoadUndoneFiles } from "./use-load-undone-files.js";
 import {
   hydratedDiffsOf,
   relativePathForEditor,
@@ -19,7 +21,7 @@ import { uiText } from "../../i18n/ui-text.js";
 export interface ChangesReviewActions {
   /** Undoes one file's change, or puts it back. Null: the user kept the file as it is. */
   revertFile: (runId: string, path: string, redo: boolean) => Promise<boolean | null>;
-  undoneFiles: (runId: string) => Promise<string[]>;
+  undoneFiles: (runId: string) => Promise<UndoneRunFiles | null>;
   openInEditor: (relativePath: string) => void;
   workspaceRoot: string | null;
   /** Loads deferred tool bodies for the hunks (Swift `fetchMessageDetails`). */
@@ -59,13 +61,12 @@ function useHydratedDiffs(
 export function useChangesReview(review: ChangesReview, actions: ChangesReviewActions) {
   const runId = review.checkpointRunId;
   const undone = useUndoneFiles(runId);
+  const discarded = useDiscardedFiles(runId);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const { diffs, hydrating } = useHydratedDiffs(review, actions.fetchMessageDetails);
 
-  useEffect(() => {
-    if (runId) void actions.undoneFiles(runId).then((paths) => undoneFilesLoaded(runId, paths));
-  }, [runId]);
+  useLoadUndoneFiles(runId, actions.undoneFiles);
 
   const move = async (file: TurnFilesChangedFileView, redo: boolean): Promise<void> => {
     if (!runId || pendingPath !== null) return;
@@ -95,7 +96,17 @@ export function useChangesReview(review: ChangesReview, actions: ChangesReviewAc
     else setFailure(uiText("chat.filesChanged.openFailed"));
   };
 
-  return { undone, pendingPath, failure, diffs, hydrating, canMove: Boolean(runId), move, open };
+  return {
+    undone,
+    discarded,
+    pendingPath,
+    failure,
+    diffs,
+    hydrating,
+    canMove: Boolean(runId),
+    move,
+    open
+  };
 }
 
 export type ChangesReviewModel = ReturnType<typeof useChangesReview>;

@@ -30,7 +30,7 @@ function show(review: Partial<ChangesReview> = {}, actions: Partial<ChangesRevie
       }}
       actions={{
         revertFile: async () => true,
-        undoneFiles: async () => [],
+        undoneFiles: async () => ({ paths: [], discarded: [] }),
         openInEditor: vi.fn(),
         workspaceRoot: "/ws",
         fetchMessageDetails: async () => ({ diff: DIFF_A }),
@@ -56,9 +56,16 @@ describe("ChangesReviewPanel", () => {
   });
 
   it("offers Redo for what the runtime still knows as undone", async () => {
-    show({}, { undoneFiles: async () => ["src/b.ts"] });
+    show({}, { undoneFiles: async () => ({ paths: ["src/b.ts"], discarded: [] }) });
     expect(await screen.findByRole("button", { name: "Redo" })).toBeDefined();
     expect(screen.getByText("Undone")).toBeDefined();
+  });
+
+  it("calls a discarded file undone and offers nothing it cannot do", async () => {
+    show({}, { undoneFiles: async () => ({ paths: [], discarded: ["src/b.ts"] }) });
+    expect(await screen.findByText("Undone")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Redo" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(1);
   });
 
   it("keeps the row as it is when the user kept the file, and says a refusal", async () => {

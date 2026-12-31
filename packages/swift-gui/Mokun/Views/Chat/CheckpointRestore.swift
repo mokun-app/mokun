@@ -94,10 +94,11 @@ extension MokunAPIService {
         )
     }
 
-    /// The files of a run that are undone and can be put back; nil when the runtime did not say.
-    func undoneCheckpointFiles(runId: String) async -> [String]? {
+    /// The files of a run whose change is no longer on disk; nil when the runtime did not say.
+    func undoneCheckpointFiles(runId: String) async -> UndoneRunFiles? {
         let raw = try? await performActionRaw(method: "undoneCheckpointFiles", params: ["runId": runId])
-        return (raw as? [String: Any])?["paths"] as? [String]
+        guard let answer = raw as? [String: Any], let paths = answer["paths"] as? [String] else { return nil }
+        return UndoneRunFiles(paths: Set(paths), discarded: Set(answer["discarded"] as? [String] ?? []))
     }
 
     private func restore(

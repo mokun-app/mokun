@@ -4,6 +4,8 @@ import { useCallback, useMemo, useRef } from "react";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { ChatStore } from "../application/chat-store.js";
 import { commandOutcomeOf, type CommandOutcome } from "../application/command-outcome.js";
+import type { UndoneRunFiles } from "../application/changes-review.js";
+import { readStrings } from "../domain/agents.js";
 import { isRecord } from "../domain/is-record.js";
 import type { MessageActionHandlers } from "../features/chat/message-row-chrome.js";
 import type { RewindPreview } from "../features/chat/rewind-question.js";
@@ -117,13 +119,13 @@ export function useRestoreCommands(
     [chatStore, restoring]
   );
 
-  /** The files of a run the runtime still knows as undone. */
+  /** The files of a run whose change is no longer on disk; null when the runtime did not say. */
   const undoneCheckpointFiles = useCallback(
-    async (runId: string): Promise<string[]> => {
+    async (runId: string): Promise<UndoneRunFiles | null> => {
       const outcome = await chatStore.executeRaw("undoneCheckpointFiles", { runId });
-      if (outcome.kind !== "ok" || !isRecord(outcome.result)) return [];
-      const { paths } = outcome.result;
-      return Array.isArray(paths) ? paths.filter((path) => typeof path === "string") : [];
+      if (outcome.kind !== "ok" || !isRecord(outcome.result)) return null;
+      const { paths, discarded } = outcome.result;
+      return { paths: readStrings(paths), discarded: readStrings(discarded) };
     },
     [chatStore]
   );

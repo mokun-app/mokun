@@ -141,6 +141,8 @@ const en = {
     noHunksDetail: "Binary or untracked file without textual diff.",
     discardConfirmTitle: "Discard Changes?",
     discardFileMessage: "This will discard local changes in {{path}}.",
+    discardNewFileMessage:
+      "{{path}} is new and in no commit. It will be deleted, and you cannot get it back.",
     discardHunkMessage: "This will reverse this hunk in {{path}}."
   },
   explorer: {
@@ -225,6 +227,9 @@ const en = {
     newTab: "New terminal tab",
     close: "Close terminal",
     output: "Terminal output",
+    addToChat: "Add to chat",
+    selectionName_one: "Terminal, {{count}} line",
+    selectionName_other: "Terminal, {{count}} lines",
     exited: "Shell exited with code {{code}}",
     closed: "Shell closed",
     newShell: "New shell",
@@ -379,6 +384,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       noHunksDetail: "Binäre oder nicht verfolgte Datei ohne Text-Diff.",
       discardConfirmTitle: "Änderungen verwerfen?",
       discardFileMessage: "Dadurch werden lokale Änderungen in {{path}} verworfen.",
+      discardNewFileMessage:
+        "{{path}} ist neu und in keinem Commit. Die Datei wird gelöscht und lässt sich nicht wiederherstellen.",
       discardHunkMessage: "Dadurch wird dieser Abschnitt in {{path}} zurückgenommen."
     },
     explorer: {
@@ -464,6 +471,9 @@ export const inspector: SectionCatalogs<typeof en> = {
       newTab: "Neuer Terminal-Tab",
       close: "Terminal schließen",
       output: "Terminal-Ausgabe",
+      addToChat: "Zum Chat hinzufügen",
+      selectionName_one: "Terminal, {{count}} Zeile",
+      selectionName_other: "Terminal, {{count}} Zeilen",
       exited: "Shell mit Code {{code}} beendet",
       closed: "Shell geschlossen",
       newShell: "Neue Shell",
@@ -618,6 +628,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       noHunksDetail: "Archivo binario o sin seguimiento, sin diff de texto.",
       discardConfirmTitle: "¿Descartar los cambios?",
       discardFileMessage: "Esto descartará los cambios locales en {{path}}.",
+      discardNewFileMessage:
+        "{{path}} es nuevo y no está en ningún commit. Se eliminará y no podrás recuperarlo.",
       discardHunkMessage: "Esto revertirá este fragmento en {{path}}."
     },
     explorer: {
@@ -703,6 +715,10 @@ export const inspector: SectionCatalogs<typeof en> = {
       newTab: "Nueva pestaña de terminal",
       close: "Cerrar terminal",
       output: "Salida del terminal",
+      addToChat: "Añadir al chat",
+      selectionName_one: "Terminal, {{count}} línea",
+      selectionName_many: "Terminal, {{count}} de líneas",
+      selectionName_other: "Terminal, {{count}} líneas",
       exited: "La shell terminó con el código {{code}}",
       closed: "Shell cerrada",
       newShell: "Nueva shell",
@@ -857,6 +873,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       noHunksDetail: "Fichier binaire ou non suivi sans diff textuel.",
       discardConfirmTitle: "Abandonner les modifications ?",
       discardFileMessage: "Les modifications locales dans {{path}} seront abandonnées.",
+      discardNewFileMessage:
+        "{{path}} est nouveau et n’est dans aucun commit. Il sera supprimé et vous ne pourrez pas le récupérer.",
       discardHunkMessage: "Ce bloc sera annulé dans {{path}}."
     },
     explorer: {
@@ -942,6 +960,10 @@ export const inspector: SectionCatalogs<typeof en> = {
       newTab: "Nouvel onglet de terminal",
       close: "Fermer le terminal",
       output: "Sortie du terminal",
+      addToChat: "Ajouter au chat",
+      selectionName_one: "Terminal, {{count}} ligne",
+      selectionName_many: "Terminal, {{count}} de lignes",
+      selectionName_other: "Terminal, {{count}} lignes",
       exited: "Le shell s’est terminé avec le code {{code}}",
       closed: "Shell fermé",
       newShell: "Nouveau shell",
@@ -1087,6 +1109,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       noHunksDetail: "二进制文件或未跟踪的文件，没有文本差异。",
       discardConfirmTitle: "放弃更改？",
       discardFileMessage: "这将放弃 {{path}} 中的本地更改。",
+      discardNewFileMessage: "{{path}} 是新文件，不在任何提交中。它将被删除，且无法恢复。",
       discardHunkMessage: "这将撤销 {{path}} 中的此块。"
     },
     explorer: {
@@ -1171,6 +1194,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       newTab: "新建终端标签页",
       close: "关闭终端",
       output: "终端输出",
+      addToChat: "添加到聊天",
+      selectionName_other: "终端，{{count}} 行",
       exited: "Shell 已退出，代码 {{code}}",
       closed: "Shell 已关闭",
       newShell: "新建 Shell",
@@ -1318,6 +1343,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       noHunksDetail: "テキストの差分がないバイナリファイルまたは未追跡のファイルです。",
       discardConfirmTitle: "変更を破棄しますか？",
       discardFileMessage: "{{path}} のローカルの変更が破棄されます。",
+      discardNewFileMessage:
+        "{{path}} は新しいファイルで、どのコミットにも含まれていません。削除され、元に戻せません。",
       discardHunkMessage: "{{path}} のこのハンクを元に戻します。"
     },
     explorer: {
@@ -1403,6 +1430,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       newTab: "新規ターミナルタブ",
       close: "ターミナルを閉じる",
       output: "ターミナルの出力",
+      addToChat: "チャットに追加",
+      selectionName_other: "ターミナル、{{count}} 行",
       exited: "シェルがコード {{code}} で終了しました",
       closed: "シェルを閉じました",
       newShell: "新しいシェル",

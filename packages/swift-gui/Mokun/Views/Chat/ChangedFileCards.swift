@@ -149,18 +149,22 @@ struct AnswerFileCard: View {
                 Text("Undone")
                     .font(MokunType.chrome(MokunType.badge, weight: .semibold))
                     .foregroundStyle(MokunTheme.inkMuted)
-                ChangedFileAction(title: isPending ? String(localized: "Redoing…") : String(localized: "Redo")) {
-                    applyModel.put(.redo, file: file, apiService: apiService)
-                }
-                .disabled(applyModel.pendingPath != nil)
-                .help("Put the undone change back.")
-                .accessibilityLabel("Redo changes to \(file.displayName)")
+                if !applyModel.discardedPaths.contains(file.path) { redoButton }
             } else {
                 DiffStatBadges(additions: file.additions, deletions: file.deletions)
                 if appState.surfaceMode.capabilities.showsCodeTools { openButton }
                 if applyModel.hasCheckpoint { undoButton }
             }
         }
+    }
+
+    private var redoButton: some View {
+        ChangedFileAction(title: isPending ? String(localized: "Redoing…") : String(localized: "Redo")) {
+            applyModel.put(.redo, file: file, apiService: apiService)
+        }
+        .disabled(applyModel.pendingPath != nil)
+        .help("Put the undone change back.")
+        .accessibilityLabel("Redo changes to \(file.displayName)")
     }
 
     private var undoButton: some View {
@@ -185,6 +189,22 @@ struct AnswerFileCard: View {
         }
         .help("Open this file in the Mokun editor")
         .accessibilityLabel("Open \(file.displayName) in editor")
+    }
+}
+
+extension View {
+    /// Asks which of the run's files are no longer changed: when shown, and after each discard.
+    func loadsUndoneFiles(_ model: DiffApplyViewModel) -> some View { modifier(UndoneFilesLoading(model: model)) }
+}
+
+private struct UndoneFilesLoading: ViewModifier {
+    let model: DiffApplyViewModel
+    @Environment(MokunAPIService.self) private var apiService
+
+    func body(content: Content) -> some View {
+        content.task(id: "\(model.checkpointRunId ?? "") \(UndoneFiles.shared.discards)") {
+            await model.loadUndoneFiles(apiService: apiService)
+        }
     }
 }
 

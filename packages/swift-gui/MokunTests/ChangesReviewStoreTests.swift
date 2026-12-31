@@ -134,6 +134,18 @@ final class ChangesReviewStoreTests: XCTestCase {
         XCTAssertTrue(other.revertedPaths.isEmpty)
     }
 
+    func testADiscardedFileCountsAsGoneButNotAsRedoable() {
+        let card = DiffApplyViewModel()
+        let run = UUID().uuidString
+        card.configure(checkpointRunId: run, seedPreviews: [], hydrationSources: [])
+        UndoneFiles.shared[run].insert("a.txt")
+        UndoneFiles.shared.load(UndoneRunFiles(paths: [], discarded: ["b.txt"]), of: run)
+        XCTAssertEqual(card.revertedPaths, ["a.txt", "b.txt"])
+        XCTAssertEqual(card.discardedPaths, ["b.txt"])
+        UndoneFiles.shared.load(UndoneRunFiles(paths: [], discarded: []), of: run)
+        XCTAssertEqual(card.revertedPaths, ["a.txt"], "written again since")
+    }
+
     func testTheColumnStandsAtTheAskedForUncommittedFileUntilTheAnswerIsShown() {
         let store = ChangesReviewStore()
         store.openUncommitted(at: "src/tint.ts", in: "a")

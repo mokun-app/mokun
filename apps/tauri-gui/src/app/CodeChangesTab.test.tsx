@@ -45,6 +45,7 @@ describe("the home's Changes tab", () => {
     fireEvent.click(screen.getByTitle("new.md"));
     expect(screen.queryByLabelText("Discard hunk in new.md")).toBeNull();
     fireEvent.click(screen.getByLabelText("Discard new.md"));
+    expect(screen.getByRole("alertdialog").textContent).toContain("It will be deleted");
     confirmDiscard();
     expect(changes.discardFile).toHaveBeenCalledWith("new.md", true);
   });

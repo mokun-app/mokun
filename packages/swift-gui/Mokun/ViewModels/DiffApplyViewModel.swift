@@ -14,17 +14,37 @@ struct ChangedFileQuestion {
     let changed: [String]
 }
 
-/// Files undone per checkpoint run, for every card and review of that run.
+/// What the runtime says is no longer on disk of a run's changes.
+struct UndoneRunFiles: Equatable {
+    /// Undone here; Redo puts these back.
+    var paths: Set<String>
+    /// Back in an older state without this run's undo, so nothing can put them back.
+    var discarded: Set<String>
+}
+
+/// Files undone or discarded per checkpoint run, for every card and review of that run.
 @MainActor
 @Observable
 final class UndoneFiles {
     static let shared = UndoneFiles()
 
-    private var byRun: [String: Set<String>] = [:]
+    private var byRun: [String: UndoneRunFiles] = [:]
+    /// Moves with every discard: the cards ask again which of their files are gone.
+    private(set) var discards = 0
 
     subscript(run: String?) -> Set<String> {
-        get { run.flatMap { byRun[$0] } ?? [] }
-        set { if let run { byRun[run] = newValue } }
+        get { run.flatMap { byRun[$0]?.paths } ?? [] }
+        set { if let run { byRun[run, default: UndoneRunFiles(paths: [], discarded: [])].paths = newValue } }
+    }
+
+    func discarded(of run: String?) -> Set<String> { run.flatMap { byRun[$0]?.discarded } ?? [] }
+
+    func noteDiscard() { discards += 1 }
+
+    /// The runtime's answer: its undone files join those undone here since it was asked.
+    func load(_ files: UndoneRunFiles, of run: String) {
+        let next = UndoneRunFiles(paths: self[run].union(files.paths), discarded: files.discarded)
+        if byRun[run] != next { byRun[run] = next }
     }
 }
 
@@ -33,10 +53,10 @@ final class UndoneFiles {
 @MainActor
 @Observable
 final class DiffApplyViewModel {
-    var revertedPaths: Set<String> {
-        get { UndoneFiles.shared[checkpointRunId] }
-        set { UndoneFiles.shared[checkpointRunId] = newValue }
-    }
+    /// The files whose change is no longer on disk.
+    var revertedPaths: Set<String> { UndoneFiles.shared[checkpointRunId].union(discardedPaths) }
+    /// Those of them Redo cannot put back.
+    var discardedPaths: Set<String> { UndoneFiles.shared.discarded(of: checkpointRunId) }
     var pendingPath: String?
     var failure: String?
     /// Waits for an answer: something other than this chat wrote the files since.
@@ -92,11 +112,11 @@ final class DiffApplyViewModel {
         diffPreviews.filter { $0.path == path }
     }
 
-    /// What the runtime still knows as undone, so a review opened after a restart offers Redo again.
+    /// What the runtime knows as undone or discarded, so a review opened after a restart offers Redo again.
     func loadUndoneFiles(apiService: MokunAPIService) async {
         guard let runId = checkpointRunId, !runId.isEmpty,
-              let paths = await apiService.undoneCheckpointFiles(runId: runId) else { return }
-        UndoneFiles.shared[runId].formUnion(paths)
+              let files = await apiService.undoneCheckpointFiles(runId: runId) else { return }
+        UndoneFiles.shared.load(files, of: runId)
     }
 
     func put(
