@@ -166,10 +166,10 @@ export const NOTICES_ES: NoticeCatalog = {
       ? "Bifurcado de un chat con su propio worktree. Este trabaja en la carpeta del proyecto."
       : "Bifurcado de otro chat. Ambos trabajan en los mismos archivos.",
   worktree_merged: (a) =>
-    `${a.branch} se ha fusionado en ${a.base}. Este chat trabaja ahora en la carpeta del proyecto.`,
+    `${textArg(a, "branch")} se ha fusionado en ${textArg(a, "base")}. Este chat trabaja ahora en la carpeta del proyecto.`,
   worktree_discarded: (a) =>
     "Worktree descartado. Este chat trabaja ahora en la carpeta del proyecto." +
-    (a.branchKept === true ? ` La rama ${a.branch} se conserva.` : ""),
+    (a.branchKept === true ? ` La rama ${textArg(a, "branch")} se conserva.` : ""),
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

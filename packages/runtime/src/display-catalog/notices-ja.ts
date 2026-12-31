@@ -157,10 +157,10 @@ export const NOTICES_JA: NoticeCatalog = {
       ? "専用のワークツリーで動くチャットから分岐しました。このチャットはプロジェクトフォルダで作業します。"
       : "別のチャットから分岐しました。どちらも同じファイルで作業します。",
   worktree_merged: (a) =>
-    `${a.branch} を ${a.base} にマージしました。このチャットは今後プロジェクトフォルダで作業します。`,
+    `${textArg(a, "branch")} を ${textArg(a, "base")} にマージしました。このチャットは今後プロジェクトフォルダで作業します。`,
   worktree_discarded: (a) =>
     "ワークツリーを破棄しました。このチャットは今後プロジェクトフォルダで作業します。" +
-    (a.branchKept === true ? `ブランチ ${a.branch} は残っています。` : ""),
+    (a.branchKept === true ? `ブランチ ${textArg(a, "branch")} は残っています。` : ""),
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

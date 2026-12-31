@@ -171,10 +171,10 @@ export const NOTICES_FR: NoticeCatalog = {
       ? "Branche créée à partir d’un chat dans son propre worktree. Celui-ci travaille dans le dossier du projet."
       : "Branche créée à partir d’un autre chat. Les deux travaillent sur les mêmes fichiers.",
   worktree_merged: (a) =>
-    `${a.branch} a été fusionnée dans ${a.base}. Ce chat travaille maintenant dans le dossier du projet.`,
+    `${textArg(a, "branch")} a été fusionnée dans ${textArg(a, "base")}. Ce chat travaille maintenant dans le dossier du projet.`,
   worktree_discarded: (a) =>
     "Worktree supprimé. Ce chat travaille maintenant dans le dossier du projet." +
-    (a.branchKept === true ? ` La branche ${a.branch} est conservée.` : ""),
+    (a.branchKept === true ? ` La branche ${textArg(a, "branch")} est conservée.` : ""),
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

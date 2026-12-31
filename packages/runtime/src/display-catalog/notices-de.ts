@@ -159,10 +159,10 @@ export const NOTICES_DE: NoticeCatalog = {
       ? "Von einem Chat mit eigenem Worktree abgezweigt. Dieser hier arbeitet im Projektordner."
       : "Von einem anderen Chat abgezweigt. Beide arbeiten an denselben Dateien.",
   worktree_merged: (a) =>
-    `${a.branch} wurde in ${a.base} übernommen. Dieser Chat arbeitet jetzt im Projektordner.`,
+    `${textArg(a, "branch")} wurde in ${textArg(a, "base")} übernommen. Dieser Chat arbeitet jetzt im Projektordner.`,
   worktree_discarded: (a) =>
     "Worktree verworfen. Dieser Chat arbeitet jetzt im Projektordner." +
-    (a.branchKept === true ? ` Der Branch ${a.branch} ist noch da.` : ""),
+    (a.branchKept === true ? ` Der Branch ${textArg(a, "branch")} ist noch da.` : ""),
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;
