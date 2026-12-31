@@ -53,6 +53,9 @@ const FILE_PATCH_CHARS = 400_000;
 /** Files the attachment names. @provenance cap */
 const ABOUT_FILES = 200;
 
+/** Patch text the attachment carries, so a question about a commit is answered from the change. @provenance cap */
+const ABOUT_PATCH_CHARS = 60_000;
+
 const COMMIT_ID = /^[0-9a-f]{7,64}$/;
 /** The fields of one commit, each ended by NUL. */
 const FIELDS = "%H%x00%h%x00%an%x00%at%x00%s%x00";
@@ -204,6 +207,13 @@ function aboutCommit(
     .slice(0, ABOUT_FILES)
     .map((file) => `${file.status} ${file.path} +${file.insertions} -${file.deletions}`);
   const rest = files.length - named.length;
+  let left = ABOUT_PATCH_CHARS;
+  const shown = files.filter((file) => {
+    if (!file.patch || file.patch.length > left) return false;
+    left -= file.patch.length;
+    return true;
+  });
+  const missing = files.length - shown.length;
   return [
     `Commit ${commit.id}`,
     `Author: ${commit.author}`,
@@ -215,6 +225,13 @@ function aboutCommit(
     "Files:",
     ...named,
     ...(rest > 0 ? [`and ${rest} more`] : []),
+    "",
+    ...shown.map((file) => file.patch),
+    ...(missing > 0
+      ? [
+          `The change of ${missing === 1 ? "1 file" : `${missing} files`} is not included here: git show ${commit.id}`
+        ]
+      : []),
     ""
   ].join("\n");
 }
