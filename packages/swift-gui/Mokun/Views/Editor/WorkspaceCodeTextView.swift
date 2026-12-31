@@ -13,10 +13,10 @@ final class WorkspaceEditorCommands {
         textView.window?.makeFirstResponder(textView)
     }
 
-    func goToLine(_ line: Int) {
+    /// One line gets the caret, several are selected.
+    func reveal(_ lines: ClosedRange<Int>) {
         guard let textView else { return }
-        let location = EditorTextCommands.locationOfLine(max(1, line), in: textView.string)
-        let range = NSRange(location: location, length: 0)
+        let range = EditorTextCommands.range(of: lines, in: textView.string)
         textView.setSelectedRange(range)
         textView.scrollRangeToVisible(range)
         textView.centerSelectionInVisibleArea(nil)

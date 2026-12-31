@@ -36,7 +36,7 @@ struct WorkspaceQuickOpenHost: View {
                     onOpen: { path, line, pinned in
                         isPresented = false
                         appState.dismissModal()
-                        editorStore.openFile(workspaceRoot: workspaceRoot, relativePath: path, pinned: pinned, line: line)
+                        editorStore.openFile(workspaceRoot: workspaceRoot, relativePath: path, pinned: pinned, lines: line.map { $0...$0 })
                     },
                     onDismiss: { isPresented = false }
                 )

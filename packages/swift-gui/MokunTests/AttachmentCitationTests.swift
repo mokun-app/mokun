@@ -160,30 +160,33 @@ final class AttachmentCitationTests: XCTestCase {
 
     func testAnswerFileLinksCarryTheirLineAndRouteInApp() throws {
         let ranged = try XCTUnwrap(URL(string: "file:///ws/src/app.ts#L42-L50"))
-        XCTAssertEqual(ChatLinkOpenPolicy.decide(ranged), .openFile(URL(fileURLWithPath: "/ws/src/app.ts"), line: 42))
+        XCTAssertEqual(ChatLinkOpenPolicy.decide(ranged), .openFile(URL(fileURLWithPath: "/ws/src/app.ts"), lines: 42...50))
+        for (fragment, lines) in [("L7", 7...7), ("L9-L3", 9...9), ("L4-Lx", 4...4)] {
+            XCTAssertEqual(ChatLinkOpenPolicy.lineAnchor(fragment), lines)
+        }
         let plain = try XCTUnwrap(URL(string: "file:///ws/My%20Notes.md#Lx"))
         XCTAssertEqual(ChatLinkOpenPolicy.decide(plain), .openFile(URL(fileURLWithPath: "/ws/My Notes.md")))
 
         let file = URL(fileURLWithPath: "/ws/src/app.ts")
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: file, line: 42, surfaceMode: .code, workspaceRoot: "/ws"),
-            .editor(workspaceRoot: "/ws", relativePath: "src/app.ts", line: 42)
+            LocalFileLinkRoute.decide(file: file, lines: 42...50, surfaceMode: .code, workspaceRoot: "/ws"),
+            .editor(workspaceRoot: "/ws", relativePath: "src/app.ts", lines: 42...50)
         )
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: "/other/x.ts"), line: nil, surfaceMode: .code, workspaceRoot: "/ws"),
+            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: "/other/x.ts"), lines: nil, surfaceMode: .code, workspaceRoot: "/ws"),
             .system
         )
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: file, line: nil, surfaceMode: .code, workspaceRoot: nil),
+            LocalFileLinkRoute.decide(file: file, lines: nil, surfaceMode: .code, workspaceRoot: nil),
             .system
         )
         let page = URL(fileURLWithPath: "/ws/chats/s1/artifacts/report.html")
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: page, line: nil, surfaceMode: .chat, workspaceRoot: "/ws/chats/s1"),
+            LocalFileLinkRoute.decide(file: page, lines: nil, surfaceMode: .chat, workspaceRoot: "/ws/chats/s1"),
             .canvas(path: "/ws/chats/s1/artifacts/report.html")
         )
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: file, line: 3, surfaceMode: .chat, workspaceRoot: "/ws"),
+            LocalFileLinkRoute.decide(file: file, lines: 3...3, surfaceMode: .chat, workspaceRoot: "/ws"),
             .system
         )
     }

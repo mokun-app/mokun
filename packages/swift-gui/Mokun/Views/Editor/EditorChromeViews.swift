@@ -210,23 +210,52 @@ struct EditorDiskNotice: View {
     }
 }
 
+private struct GoToLineField: View {
+    let lineCount: Int
+    /// Nil for something that is no number.
+    let onSubmit: (Int?) -> Void
+    @State private var text = ""
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Go to line")
+                .font(MokunType.chrome(MokunType.caption, weight: .medium))
+            TextField("Line", text: $text)
+                .mokunTextFieldChrome(height: 28)
+                .frame(width: 90)
+                .onSubmit { onSubmit(Int(text.trimmingCharacters(in: .whitespaces))) }
+            Text("of \(lineCount)")
+                .font(MokunType.chrome(MokunType.caption))
+                .foregroundStyle(MokunTheme.inkMuted)
+        }
+        .padding(12)
+    }
+}
+
 /// `Ln 12, Col 4 · Spaces: 2 · LF · UTF-8 · TypeScript`
 struct EditorStatusBar: View {
     let tab: WorkspaceEditorTab
     @Binding var wrapLines: Bool
-    let onGoToLine: () -> Void
+    @Binding var goToLinePresented: Bool
+    let onGoToLine: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 14) {
             if tab.kind == .text {
                 let position = EditorTextCommands.position(in: tab.content, at: tab.selection.location)
-                Button(action: onGoToLine) {
+                Button { goToLinePresented = true } label: {
                     Text(tab.selection.length > 0
                         ? String(localized: "Ln \(position.line), Col \(position.column) (\(tab.selection.length) selected)")
                         : String(localized: "Ln \(position.line), Col \(position.column)"))
                 }
                 .buttonStyle(.plain)
                 .help("Go to line… (⌃G)")
+                .popover(isPresented: $goToLinePresented, arrowEdge: .top) {
+                    GoToLineField(lineCount: EditorTextCommands.lineCount(of: tab.content)) { line in
+                        if let line { onGoToLine(line) }
+                        goToLinePresented = false
+                    }
+                }
                 Text(tab.indentation.label)
                 Text(tab.lineEnding.rawValue)
                 Text("UTF-8")

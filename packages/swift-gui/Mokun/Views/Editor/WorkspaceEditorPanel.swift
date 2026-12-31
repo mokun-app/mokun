@@ -14,7 +14,6 @@ struct WorkspaceEditorPanel: View {
     @State private var closeCandidate: WorkspaceEditorTab?
     @State private var reloadCandidate: WorkspaceEditorTab?
     @State private var goToLinePresented = false
-    @State private var goToLineText = ""
 
     private var roots: [String] {
         apiService.scope.map { [$0.filesRoot, $0.workspaceRoot] } ?? []
@@ -102,7 +101,6 @@ struct WorkspaceEditorPanel: View {
         } message: { tab in
             Text("\(tab.fileName) has unsaved edits. Reloading replaces them with the file on disk.")
         }
-        .popover(isPresented: $goToLinePresented, arrowEdge: .top) { goToLinePopover }
     }
 
     // MARK: - Chrome
@@ -219,7 +217,10 @@ struct WorkspaceEditorPanel: View {
                         .background(MokunTheme.danger.opacity(MokunOpacity.hoverFill))
                 }
                 divider
-                EditorStatusBar(tab: tab, wrapLines: $wrapLines, onGoToLine: presentGoToLine)
+                EditorStatusBar(
+                    tab: tab, wrapLines: $wrapLines, goToLinePresented: $goToLinePresented,
+                    onGoToLine: { commands.reveal($0...$0) }
+                )
             }
         } else {
             MokunEmptyState(
@@ -284,28 +285,6 @@ struct WorkspaceEditorPanel: View {
         }
     }
 
-    private var goToLinePopover: some View {
-        HStack(spacing: 8) {
-            Text("Go to line")
-                .font(MokunType.chrome(MokunType.caption, weight: .medium))
-            TextField("Line", text: $goToLineText)
-                .mokunTextFieldChrome(height: 28)
-                .frame(width: 90)
-                .onSubmit {
-                    if let line = Int(goToLineText.trimmingCharacters(in: .whitespaces)) {
-                        commands.goToLine(line)
-                    }
-                    goToLinePresented = false
-                }
-            if let tab = editorStore.activeTab {
-                Text("of \(EditorTextCommands.lineCount(of: tab.content))")
-                    .font(MokunType.chrome(MokunType.caption))
-                    .foregroundStyle(MokunTheme.inkMuted)
-            }
-        }
-        .padding(12)
-    }
-
     /// Hidden buttons carrying the editor's keyboard shortcuts.
     private var shortcuts: some View {
         Group {
@@ -347,18 +326,17 @@ struct WorkspaceEditorPanel: View {
 
     private func presentGoToLine() {
         guard editorStore.activeTab?.kind == .text else { return }
-        goToLineText = ""
         goToLinePresented = true
     }
 
     private func applyPendingLineReveal() {
         guard let tab = editorStore.activeTab, !tab.isLoading,
-              let line = editorStore.consumeLineReveal(for: tab.id) else { return }
+              let lines = editorStore.consumeLineReveal(for: tab.id) else { return }
         if tab.viewMode == .preview { editorStore.setViewMode(.code, for: tab.id) }
         // Let the text view receive the loaded buffer first.
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(30))
-            commands.goToLine(line)
+            commands.reveal(lines)
         }
     }
 

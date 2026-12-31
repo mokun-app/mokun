@@ -171,15 +171,15 @@ struct MokunApp: App {
                     ChatLinkOpenPolicy.settingsRouter = { pane in
                         appState.presentSettings(SettingsCategory(rawValue: pane))
                     }
-                    ChatLinkOpenPolicy.localFileRouter = { url, line in
+                    ChatLinkOpenPolicy.localFileRouter = { url, lines in
                         switch LocalFileLinkRoute.decide(
                             file: url,
-                            line: line,
+                            lines: lines,
                             surfaceMode: appState.surfaceMode,
                             workspaceRoot: apiService.scope?.filesRoot
                         ) {
-                        case .editor(let root, let relativePath, let line):
-                            editorStore.openFile(workspaceRoot: root, relativePath: relativePath, line: line)
+                        case .editor(let root, let relativePath, let lines):
+                            editorStore.openFile(workspaceRoot: root, relativePath: relativePath, lines: lines)
                             return true
                         case .canvas(let path) where appState.surfaceMode == .code:
                             canvasStore.open(path: path, sessionId: apiService.displayedSessionId)

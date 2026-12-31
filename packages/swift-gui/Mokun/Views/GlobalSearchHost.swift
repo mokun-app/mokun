@@ -199,7 +199,7 @@ struct GlobalSearchHost: View {
         appState.navigationGuard.run {
             appState.dismissModal()
             appState.showChat()
-            editorStore.openFile(workspaceRoot: root, relativePath: path, line: line)
+            editorStore.openFile(workspaceRoot: root, relativePath: path, lines: line.map { $0...$0 })
         }
     }
 

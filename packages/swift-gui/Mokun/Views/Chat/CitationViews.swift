@@ -15,7 +15,7 @@ enum ChatLinkOpenPolicy {
         /// `location` so the opener can show where the fact is; `NSWorkspace`
         /// itself has no cell/slide anchor for documents. A `#L42` / `#L42-L50`
         /// anchor (answer file references) travels as `line`.
-        case openFile(URL, location: String? = nil, line: Int? = nil)
+        case openFile(URL, location: String? = nil, lines: ClosedRange<Int>? = nil)
         /// A PDF citation with `#page=N` opens in-app on that page (PDFKit).
         case openPDFPage(URL, page: Int)
         /// Anything but an allowlisted document inside the chat's folders is revealed in Finder, never launched.
@@ -64,8 +64,8 @@ enum ChatLinkOpenPolicy {
         if fragment.hasPrefix("ref="), !fragment.dropFirst("ref=".count).isEmpty {
             return .openFile(fileURL, location: String(fragment.dropFirst("ref=".count)))
         }
-        if let line = lineAnchor(fragment) {
-            return .openFile(fileURL, line: line)
+        if let lines = lineAnchor(fragment) {
+            return .openFile(fileURL, lines: lines)
         }
         return .openFile(fileURL)
     }
@@ -80,18 +80,20 @@ enum ChatLinkOpenPolicy {
         return String(pane)
     }
 
-    /// First line of a runtime `#L42` / `#L42-L50` anchor.
-    static func lineAnchor(_ fragment: String) -> Int? {
-        guard fragment.hasPrefix("L") else { return nil }
-        let digits = fragment.dropFirst().prefix(while: \.isNumber)
-        guard let line = Int(digits), line >= 1 else { return nil }
-        return line
+    /// The lines of a runtime `#L42` / `#L42-L50` anchor.
+    static func lineAnchor(_ fragment: String) -> ClosedRange<Int>? {
+        let ends = fragment.split(separator: "-", omittingEmptySubsequences: false).map { part in
+            part.hasPrefix("L") ? Int(part.dropFirst()) : nil
+        }
+        guard let first = ends.first ?? nil, first >= 1 else { return nil }
+        let last = ends.count == 2 ? ends[1] ?? first : first
+        return first...max(first, last)
     }
 
     /// In-app opener for local files (editor / Canvas), installed by the app
     /// shell, which owns those stores. Returns false to fall back to the
     /// default handling below. It never launches anything.
-    @MainActor static var localFileRouter: ((URL, Int?) -> Bool)?
+    @MainActor static var localFileRouter: ((URL, ClosedRange<Int>?) -> Bool)?
 
     /// Opens Settings at a pane id, installed by the app shell (which owns the Settings dialog).
     @MainActor static var settingsRouter: ((String) -> Void)?
@@ -133,8 +135,8 @@ enum ChatLinkOpenPolicy {
             return true
         case .openExternal(let target):
             return NSWorkspace.shared.open(target)
-        case .openFile(let target, _, let line):
-            if localFileRouter?(target, line) == true { return true }
+        case .openFile(let target, _, let lines):
+            if localFileRouter?(target, lines) == true { return true }
             // Only document types the system shows may leave the app; a source
             // file nobody routed in-app is revealed (its default app may run it).
             let facts = inspectOnDisk(target.path)
@@ -157,42 +159,6 @@ enum ChatLinkOpenPolicy {
             return true
         case .refuse:
             return false
-        }
-    }
-}
-
-/// Where an in-app local file link goes. Pure so the routing is testable; the
-/// app shell applies it with its stores. The runtime only links files inside
-/// the workspace and the chat's granted folders.
-enum LocalFileLinkRoute: Equatable {
-    /// Code mode: a file under the workspace opens in the editor (it shows
-    /// images, binaries and previews itself).
-    case editor(workspaceRoot: String, relativePath: String, line: Int?)
-    /// An HTML page opens in the Canvas: any in chat mode, a design mockup
-    /// (`.mokun/mockups/`) of the workspace in code mode.
-    case canvas(path: String)
-    /// Everything else keeps the default handling.
-    case system
-
-    static let canvasExtensions: Set<String> = ["html", "htm"]
-
-    static func decide(
-        file: URL,
-        line: Int?,
-        surfaceMode: MokunSurfaceMode,
-        workspaceRoot: String?
-    ) -> LocalFileLinkRoute {
-        let path = file.standardizedFileURL.path
-        switch surfaceMode {
-        case .code:
-            guard let root = workspaceRoot?.trimmingCharacters(in: .whitespacesAndNewlines), !root.isEmpty,
-                  let relative = DiffApplyPlane.relativePathForEditor(filePath: path, workspaceRoot: root),
-                  !relative.hasPrefix("/"), !relative.hasPrefix("..")
-            else { return .system }
-            if CodeCanvasPage.isMockup(path: path) { return .canvas(path: path) }
-            return .editor(workspaceRoot: root, relativePath: relative, line: line)
-        case .chat:
-            return canvasExtensions.contains(file.pathExtension.lowercased()) ? .canvas(path: path) : .system
         }
     }
 }

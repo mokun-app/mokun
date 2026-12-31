@@ -302,7 +302,7 @@ struct InspectorFilesPanel: View {
         guard profile.usesEditor, let workspaceRoot else {
             return activate(ExplorerActions.fileNode(path), pinned: true)
         }
-        editorStore.openFile(workspaceRoot: workspaceRoot, relativePath: path, line: line)
+        editorStore.openFile(workspaceRoot: workspaceRoot, relativePath: path, lines: line...line)
     }
 
     // MARK: - Actions

@@ -335,6 +335,7 @@
 		CINOTIF001B /* ChatInputView+Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = CINOTIF001R /* ChatInputView+Notifications.swift */; };
 		CISURFACEPICK1 /* ChatComposerSurfacePickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = CISURFACEPICK2 /* ChatComposerSurfacePickers.swift */; };
 		CITE000000001 /* CitationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CITE000000002 /* CitationViews.swift */; };
+		B9EE1FA29440E9760CBE112D /* LocalFileLinkRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9EE1FA29440E9760CBE112D /* LocalFileLinkRoute.swift */; };
 		CITEFORMAT001 /* ChatCitationFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = CITEFORMAT002 /* ChatCitationFormatting.swift */; };
 		CITOOLMODES01 /* ChatInputToolModes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CITOOLMODES02 /* ChatInputToolModes.swift */; };
 		CMAGENTST0001 /* Models/MokunModels+AgentState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMAGENTST0002 /* Models/MokunModels+AgentState.swift */; };
@@ -1667,6 +1668,7 @@
 		CINOTIF001R /* ChatInputView+Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatInputView+Notifications.swift"; sourceTree = "<group>"; };
 		CISURFACEPICK2 /* ChatComposerSurfacePickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatComposerSurfacePickers.swift; sourceTree = "<group>"; };
 		CITE000000002 /* CitationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationViews.swift; sourceTree = "<group>"; };
+		F9EE1FA29440E9760CBE112D /* LocalFileLinkRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFileLinkRoute.swift; sourceTree = "<group>"; };
 		CITEFORMAT002 /* ChatCitationFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCitationFormatting.swift; sourceTree = "<group>"; };
 		CITOOLMODES02 /* ChatInputToolModes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputToolModes.swift; sourceTree = "<group>"; };
 		CMAGENTST0002 /* Models/MokunModels+AgentState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+AgentState.swift"; sourceTree = "<group>"; };
@@ -3365,6 +3367,7 @@
 				CHATANCHORPB2 /* ChatRowAnchorProbe.swift */,
 				CHATCHROME2 /* ChatChromeViews.swift */,
 				CITE000000002 /* CitationViews.swift */,
+				F9EE1FA29440E9760CBE112D /* LocalFileLinkRoute.swift */,
 				ANETPOL00002 /* ArtifactNetworkPolicy.swift */,
 				ANAVPOL00002 /* ArtifactNavigationPolicy.swift */,
 				CITEFORMAT002 /* ChatCitationFormatting.swift */,
@@ -5046,6 +5049,7 @@
 				CHATANCHORPB1 /* ChatRowAnchorProbe.swift in Sources */,
 				CHATCHROME1 /* ChatChromeViews.swift in Sources */,
 				CITE000000001 /* CitationViews.swift in Sources */,
+				B9EE1FA29440E9760CBE112D /* LocalFileLinkRoute.swift in Sources */,
 				ANETPOL00001 /* ArtifactNetworkPolicy.swift in Sources */,
 				ANAVPOL00001 /* ArtifactNavigationPolicy.swift in Sources */,
 				CITEFORMAT001 /* ChatCitationFormatting.swift in Sources */,

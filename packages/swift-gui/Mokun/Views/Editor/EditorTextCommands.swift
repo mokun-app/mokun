@@ -88,6 +88,15 @@ enum EditorTextCommands {
         return Position(line: line, column: clamped - lineStart + 1)
     }
 
+    /// The caret's place at a single line's start, or the whole text of several lines.
+    static func range(of lines: ClosedRange<Int>, in text: String) -> NSRange {
+        let start = locationOfLine(max(1, lines.lowerBound), in: text)
+        guard lines.count > 1 else { return NSRange(location: start, length: 0) }
+        let lastStart = locationOfLine(lines.upperBound, in: text)
+        let last = (text as NSString).lineRange(for: NSRange(location: lastStart, length: 0))
+        return NSRange(location: start, length: max(0, NSMaxRange(last) - start))
+    }
+
     /// Offset of the first character of 1-based `line`, clamped to the document.
     static func locationOfLine(_ line: Int, in text: String) -> Int {
         let ns = text as NSString

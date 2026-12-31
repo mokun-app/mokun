@@ -172,4 +172,11 @@ final class EditorGutterLayoutTests: XCTestCase {
         scroll.tile()
         XCTAssertEqual(scroll.contentView.bounds.origin.x, 120, accuracy: 0.5)
     }
+
+    func testALineRangeSelectsItsWholeLinesAndOneLineTheCaret() {
+        let text = "one\ntwo\nthree\nfour"
+        XCTAssertEqual(EditorTextCommands.range(of: 2...2, in: text), NSRange(location: 4, length: 0))
+        XCTAssertEqual((text as NSString).substring(with: EditorTextCommands.range(of: 2...3, in: text)), "two\nthree\n")
+        XCTAssertEqual((text as NSString).substring(with: EditorTextCommands.range(of: 3...99, in: text)), "three\nfour")
+    }
 }

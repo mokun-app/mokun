@@ -78,16 +78,16 @@ final class CodeCanvasPageTests: XCTestCase {
     func testCodeModeOpensAMockupLinkInTheCanvasAndEverythingElseInTheEditor() {
         let root = "/Users/dev/app"
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: page), line: nil, surfaceMode: .code, workspaceRoot: root),
+            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: page), lines: nil, surfaceMode: .code, workspaceRoot: root),
             .canvas(path: page)
         )
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: "\(root)/public/index.html"), line: 3, surfaceMode: .code, workspaceRoot: root),
-            .editor(workspaceRoot: root, relativePath: "public/index.html", line: 3),
+            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: "\(root)/public/index.html"), lines: 3...3, surfaceMode: .code, workspaceRoot: root),
+            .editor(workspaceRoot: root, relativePath: "public/index.html", lines: 3...3),
             "a source page stays editable text"
         )
         XCTAssertEqual(
-            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: "/Users/dev/other/.mokun/mockups/a/a.html"), line: nil, surfaceMode: .code, workspaceRoot: root),
+            LocalFileLinkRoute.decide(file: URL(fileURLWithPath: "/Users/dev/other/.mokun/mockups/a/a.html"), lines: nil, surfaceMode: .code, workspaceRoot: root),
             .system,
             "a page outside the workspace keeps the default handling"
         )

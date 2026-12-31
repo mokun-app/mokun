@@ -29,8 +29,8 @@ final class WorkspaceEditorStore {
     /// Most recently opened paths of the active workspace (quick-open default list).
     private(set) var recentPaths: [String] = []
 
-    /// One-shot request for the code view: move the caret to a 1-based line.
-    private(set) var pendingLineReveal: (tabId: String, line: Int)?
+    /// One-shot request for the code view: show these 1-based lines.
+    private(set) var pendingLineReveal: (tabId: String, lines: ClosedRange<Int>)?
     /// Bumps with every line request so the view can observe repeats.
     private(set) var lineRevealSerial = 0
 
@@ -81,7 +81,7 @@ final class WorkspaceEditorStore {
     /// Opens (or focuses) a file. `pinned: false` is the explorer's single-click
     /// preview: it reuses the current unpinned, unmodified tab instead of
     /// piling up tabs while browsing.
-    func openFile(workspaceRoot: String, relativePath: String, pinned: Bool = true, line: Int? = nil) {
+    func openFile(workspaceRoot: String, relativePath: String, pinned: Bool = true, lines: ClosedRange<Int>? = nil) {
         guard !relativePath.isEmpty, !workspaceRoot.isEmpty else { return }
         // A path that escapes the workspace is never openable, whatever produced it.
         guard WorkspaceFileTreeBuilder.absolutePath(
@@ -101,7 +101,7 @@ final class WorkspaceEditorStore {
             if pinned { tabs[index].isPinned = true }
             activeTabId = tabs[index].id
             isPanelVisible = true
-            if let line { requestLineReveal(tabs[index].id, line: line) }
+            if let lines { requestLineReveal(tabs[index].id, lines: lines) }
             return
         }
 
@@ -121,7 +121,7 @@ final class WorkspaceEditorStore {
         }
         activeTabId = tab.id
         isPanelVisible = true
-        if let line { requestLineReveal(tab.id, line: line) }
+        if let lines { requestLineReveal(tab.id, lines: lines) }
 
         Task { await loadFile(tabId: tab.id, preserveSelection: false) }
     }
@@ -131,15 +131,15 @@ final class WorkspaceEditorStore {
         tabs[index].isPinned = true
     }
 
-    func requestLineReveal(_ tabId: String, line: Int) {
-        pendingLineReveal = (tabId, line)
+    func requestLineReveal(_ tabId: String, lines: ClosedRange<Int>) {
+        pendingLineReveal = (tabId, lines)
         lineRevealSerial &+= 1
     }
 
-    func consumeLineReveal(for tabId: String) -> Int? {
+    func consumeLineReveal(for tabId: String) -> ClosedRange<Int>? {
         guard let pending = pendingLineReveal, pending.tabId == tabId else { return nil }
         pendingLineReveal = nil
-        return pending.line
+        return pending.lines
     }
 
     // MARK: - Closing
