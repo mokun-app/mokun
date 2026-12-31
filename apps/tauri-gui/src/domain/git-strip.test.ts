@@ -137,6 +137,38 @@ describe("gitStripMenuItems", () => {
   });
 });
 
+describe("a clean tree and a worktree", () => {
+  const summary = { branch: "mokun/w", base: "main", commits: 2, files: 3, uncommitted: [] };
+  const clean = strip({ ghAvailable: false, changedFiles: 0, ahead: 0 });
+
+  it("locks Commit without changes, and the push without anything to push", () => {
+    expect(resolveGitStripPrimary(clean)).toMatchObject({ action: "commit", disabled: true });
+    const locked = (view: typeof clean) =>
+      gitStripMenuItems(view)
+        .slice(0, 2)
+        .map((item) => item.disabled);
+    expect(locked(clean)).toEqual([true, true]);
+    expect(locked({ ...clean, ahead: 1 })).toEqual([true, false]);
+  });
+
+  it("offers the merge in the menu, and as the button once everything is committed", () => {
+    const merge = { summary, running: false };
+    const local = strip({ ghAvailable: false, changedFiles: 3 });
+    expect(gitStripMenuItems(local, merge).at(-1)).toMatchObject({
+      id: "merge_worktree",
+      disabled: false
+    });
+    expect(resolveGitStripPrimary(local, merge)).toMatchObject({ action: "commit" });
+    expect(resolveGitStripPrimary(clean, merge)).toMatchObject({ kind: "merge" });
+    expect(resolveGitStripPrimary(clean, { summary, running: true })).toMatchObject({
+      action: "commit",
+      disabled: true
+    });
+    const empty = { summary: { ...summary, commits: 0, files: 0 }, running: false };
+    expect(gitStripMenuItems(clean, empty).at(-1)).toMatchObject({ disabled: true });
+  });
+});
+
 describe("formatting", () => {
   it("groups thousands and keeps both ends of long branches", () => {
     expect(formatDiffCount(1234, "en-US")).toBe("1,234");

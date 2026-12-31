@@ -9,6 +9,15 @@ struct ComposerGitStrip: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @Environment(GitStripStore.self) private var store
+    @State private var merge = SessionWorktreeMergeModel()
+
+    private var sessionId: String? { apiService.displayedSessionId }
+    private var isRunning: Bool { apiService.chromeState?.generating == true }
+
+    private var offeredMerge: GitStripMerge? {
+        guard apiService.scope?.workingCopyRoot != nil, let info = merge.info else { return nil }
+        return GitStripMerge(base: info.base, hasWork: info.hasWork, isRunning: isRunning)
+    }
 
     var body: some View {
         if appState.surfaceMode.capabilities.showsCodeTools,
@@ -23,14 +32,35 @@ struct ComposerGitStrip: View {
                 }
                 GitStripBar(
                     strip: strip,
+                    merge: offeredMerge,
                     runningAction: store.runningAction,
                     onCommand: perform
                 )
             }
             .padding(.bottom, 6)
+            .task(id: mergeReading(strip)) {
+                guard let sessionId, apiService.scope?.workingCopyRoot != nil else { return }
+                await merge.load(sessionId: sessionId, git: apiService)
+            }
+            .modifier(SessionWorktreeMergeDialog(model: merge, sessionId: sessionId))
             // The card holds the files and the draft of the chat it was opened in.
             .onChange(of: [apiService.scope?.workspaceRoot, apiService.displayedSessionId]) { store.closeCommit() }
         }
+    }
+
+    /// What a merge would bring changes with the strip; a run changes it with every step, and a merge waits for its end.
+    private func mergeReading(_ strip: GitStripSnapshot) -> MergeReading {
+        MergeReading(
+            sessionId: sessionId, worktree: apiService.scope?.workingCopyRoot,
+            isRunning: isRunning, strip: isRunning ? nil : strip
+        )
+    }
+
+    private struct MergeReading: Equatable {
+        let sessionId: String?
+        let worktree: String?
+        let isRunning: Bool
+        let strip: GitStripSnapshot?
     }
 
     private func closeCommit() {
@@ -41,6 +71,8 @@ struct ComposerGitStrip: View {
         switch command {
         case .viewPullRequest(let url):
             ChatLinkOpenPolicy.open(url)
+        case .mergeWorktree:
+            Task { await merge.begin(git: apiService) }
         case .run(.commit):
             withAnimation(MokunMotion.standard) { store.openCommit(git: apiService) }
         case .run(let action):
@@ -51,6 +83,7 @@ struct ComposerGitStrip: View {
 
 struct GitStripBar: View {
     let strip: GitStripSnapshot
+    var merge: GitStripMerge?
     var runningAction: GitStripAction? = nil
     let onCommand: (GitStripCommand) -> Void
 
@@ -147,19 +180,19 @@ struct GitStripBar: View {
     }
 
     private var splitButton: some View {
-        let primary = GitStripPolicy.primaryCommand(for: strip)
+        let primary = GitStripPolicy.primary(for: strip, merge: merge)
         let shape = RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
         return HStack(spacing: 0) {
             Button {
-                onCommand(primary)
+                onCommand(primary.command)
             } label: {
                 HStack(spacing: 6) {
-                    if case .run(let action) = primary, runningAction == action {
+                    if case .run(let action) = primary.command, runningAction == action {
                         MokunSpinner(size: .mini)
                     }
-                    Text(primary.title)
+                    Text(primary.command.title)
                         .font(MokunType.chrome(MokunType.caption, weight: .semibold))
-                        .foregroundStyle(MokunTheme.ink)
+                        .foregroundStyle(primary.isEnabled ? MokunTheme.ink : MokunTheme.inkMuted)
                         .lineLimit(1)
                 }
                 .padding(.horizontal, 10)
@@ -168,14 +201,15 @@ struct GitStripBar: View {
             }
             .buttonStyle(.plain)
             .focusable(false)
-            .disabled(runningAction != nil)
+            .disabled(!primary.isEnabled || runningAction != nil)
+            .help(primary.disabledReason ?? "")
 
             Rectangle()
                 .fill(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid))
                 .frame(width: 1, height: controlHeight - 10)
 
             MokunToolbarMenu(systemImage: "chevron.down", help: "More git actions") {
-                ForEach(GitStripPolicy.menuItems(for: strip)) { item in
+                ForEach(GitStripPolicy.menuItems(for: strip, merge: merge)) { item in
                     Button(item.command.title) { onCommand(item.command) }
                         .disabled(!item.isEnabled || runningAction != nil)
                         .help(item.disabledReason ?? "")

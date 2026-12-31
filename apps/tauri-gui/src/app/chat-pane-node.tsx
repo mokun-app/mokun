@@ -465,7 +465,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
       activeModel={commands.settings.activeModel ?? view.models.activeModel}
       activeProvider={view.models.activeProvider ?? commands.activeProvider}
       onSelectModel={(model, provider) => void commands.selectModel(model, provider)}
-      gitStrip={createGitStripPort(chatStore)}
+      gitStrip={createGitStripPort(chatStore, view, commands)}
       bottomTerminalOpen={input.bottomTerminalOpen && input.surface === "code"}
       bottomTerminal={terminalDrawerNode(input)}
       actions={{

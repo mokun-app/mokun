@@ -11,11 +11,13 @@ final class WorkbenchClientTests: XCTestCase {
     private func strip(
         hasRemote: Bool = true,
         gh: Bool = true,
+        changedFiles: Int = 3,
+        ahead: Int? = 1,
         pr: GitPullRequestStatus? = nil
     ) -> GitStripSnapshot {
         GitStripSnapshot(
             root: "/repo", repoName: "mokun", branch: "main", additions: 1200, deletions: 4,
-            changedFiles: 3, hasRemote: hasRemote, ahead: 1, ghAvailable: gh, pullRequest: pr
+            changedFiles: changedFiles, hasRemote: hasRemote, ahead: ahead, ghAvailable: gh, pullRequest: pr
         )
     }
 
@@ -28,17 +30,17 @@ final class WorkbenchClientTests: XCTestCase {
     }
 
     func testPrimaryActionWithoutPullRequest() {
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip()), .run(.createPR))
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip(hasRemote: false)), .run(.commit))
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip(gh: false)), .run(.commit))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip()).command, .run(.createPR))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(hasRemote: false)).command, .run(.commit))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(gh: false)).command, .run(.commit))
     }
 
     func testPrimaryActionWithPullRequest() {
         let url = URL(string: "https://github.com/o/r/pull/12")!
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip(pr: pr(checks: "failing"))), .run(.fixCI))
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip(pr: pr(state: "draft", checks: "failing"))), .run(.fixCI))
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip(pr: pr(checks: "pending"))), .viewPullRequest(url))
-        XCTAssertEqual(GitStripPolicy.primaryCommand(for: strip(pr: pr(state: "merged", checks: "failing"))), .run(.commit))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(pr: pr(checks: "failing"))).command, .run(.fixCI))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(pr: pr(state: "draft", checks: "failing"))).command, .run(.fixCI))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(pr: pr(checks: "pending"))).command, .viewPullRequest(url))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(pr: pr(state: "merged", checks: "failing"))).command, .run(.commit))
     }
 
     func testMenuHidesCreateItemsWithPullRequestAndLocksThemWithoutGh() {
@@ -50,6 +52,30 @@ final class WorkbenchClientTests: XCTestCase {
         XCTAssertFalse(noGh[2].isEnabled)
         XCTAssertNotNil(noGh[2].disabledReason)
         XCTAssertTrue(noGh[1].isEnabled)
+    }
+
+    func testNothingToCommitLocksCommitAndPush() {
+        let clean = strip(gh: false, changedFiles: 0, ahead: 0)
+        XCTAssertFalse(GitStripPolicy.primary(for: clean).isEnabled)
+        XCTAssertEqual(GitStripPolicy.menuItems(for: clean).prefix(2).map(\.isEnabled), [false, false])
+        // Commits the remote does not have yet are still worth a push.
+        XCTAssertTrue(GitStripPolicy.menuItems(for: strip(gh: false, changedFiles: 0, ahead: 2))[1].isEnabled)
+    }
+
+    func testAWorktreeIsMergedFromTheMenuAndFromTheButtonOnceAllIsCommitted() {
+        let merge = GitStripMerge(base: "main", hasWork: true, isRunning: false)
+        let command = GitStripCommand.mergeWorktree(base: "main")
+        XCTAssertEqual(GitStripPolicy.menuItems(for: strip(gh: false), merge: merge).last?.command, command)
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(gh: false), merge: merge).command, .run(.commit))
+        XCTAssertEqual(GitStripPolicy.primary(for: strip(gh: false, changedFiles: 0), merge: merge).command, command)
+
+        for locked in [
+            GitStripMerge(base: "main", hasWork: true, isRunning: true),
+            GitStripMerge(base: "main", hasWork: false, isRunning: false)
+        ] {
+            XCTAssertEqual(GitStripPolicy.menuItems(for: strip(gh: false), merge: locked).last?.isEnabled, false)
+            XCTAssertEqual(GitStripPolicy.primary(for: strip(gh: false, changedFiles: 0), merge: locked).command, .run(.commit))
+        }
     }
 
     // MARK: Outline TOC

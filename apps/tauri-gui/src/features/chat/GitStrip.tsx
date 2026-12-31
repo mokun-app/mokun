@@ -15,6 +15,8 @@ import {
   resolveGitStripPrimary,
   truncateMiddle,
   type GitStripAction,
+  type GitStripMerge,
+  type GitStripPrimary,
   type GitStripView
 } from "../../domain/git-strip.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -31,6 +33,7 @@ import {
 import { uiText } from "../../i18n/ui-text.js";
 import { GitCommitCard } from "./GitCommitCard.js";
 import type { GitCommitPort } from "./use-git-commit.js";
+import { WorktreeStripBar, type StripWorktree } from "./WorktreeStripBar.js";
 import { paddingBox } from "../../ui/theme/logical-box.js";
 
 export type WorkbenchReply = { ok: true; sessionId?: string } | { ok: false; reason: string };
@@ -39,6 +42,8 @@ export interface GitStripPort {
   run: (action: GitStripAction) => Promise<WorkbenchReply>;
   openUrl: (url: string) => void;
   commit: GitCommitPort;
+  /** The chat works in a worktree of its own: what brings it into the project folder. */
+  worktree?: StripWorktree | undefined;
 }
 
 const CONTROL_HEIGHT = 26;
@@ -61,12 +66,49 @@ function CheckGlyph({ mode, strip }: { mode: ThemeMode; strip: GitStripView }): 
   );
 }
 
+function PrimaryButton({
+  mode,
+  primary,
+  busy,
+  onAction,
+  onOpenUrl,
+  onMerge
+}: Pick<GitStripBarProps, "mode" | "busy" | "onAction" | "onOpenUrl" | "onMerge"> & {
+  primary: GitStripPrimary;
+}): JSX.Element {
+  const locked = primary.kind === "action" && (busy || primary.disabled === true);
+  return (
+    <button
+      type="button"
+      className="cx-chrome-btn"
+      disabled={locked}
+      onClick={() => {
+        if (primary.kind === "open") onOpenUrl(primary.url);
+        else if (primary.kind === "merge") onMerge?.();
+        else onAction(primary.action);
+      }}
+      style={{
+        height: "100%",
+        padding: "0 10px",
+        ...sizeStyle("caption", "semibold"),
+        color: paletteFor(mode).ink,
+        borderRadius: 0,
+        opacity: locked ? 0.5 : 1
+      }}
+    >
+      {primary.label}
+    </button>
+  );
+}
+
 export interface GitStripBarProps {
   mode: ThemeMode;
   strip: GitStripView;
   busy: boolean;
   onAction: (action: GitStripAction) => void;
   onOpenUrl: (url: string) => void;
+  merge?: GitStripMerge | null;
+  onMerge?: (() => void) | undefined;
 }
 
 export function GitStripBar({
@@ -74,14 +116,16 @@ export function GitStripBar({
   strip,
   busy,
   onAction,
-  onOpenUrl
+  onOpenUrl,
+  merge,
+  onMerge
 }: GitStripBarProps): JSX.Element {
   const palette = paletteFor(mode);
   const chevronRef = useRef<HTMLButtonElement | null>(null);
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
-  const primary = resolveGitStripPrimary(strip);
+  const primary = resolveGitStripPrimary(strip, merge);
   const pr = strip.pullRequest;
-  const items = gitStripMenuItems(strip);
+  const items = gitStripMenuItems(strip, merge);
   const entries: MenuEntry[] = items.map((item) => ({
     kind: "item",
     id: item.id,
@@ -90,7 +134,8 @@ export function GitStripBar({
     onSelect: () => {
       if (item.id === "view_pr") {
         if (pr) onOpenUrl(pr.url);
-      } else onAction(item.id);
+      } else if (item.id === "merge_worktree") onMerge?.();
+      else onAction(item.id);
     }
   }));
   const bordered = {
@@ -156,25 +201,14 @@ export function GitStripBar({
         </button>
       ) : null}
       <span style={{ ...bordered, overflow: "hidden" }}>
-        <button
-          type="button"
-          className="cx-chrome-btn"
-          disabled={busy && primary.kind === "action"}
-          onClick={() => {
-            if (primary.kind === "open") onOpenUrl(primary.url);
-            else onAction(primary.action);
-          }}
-          style={{
-            height: "100%",
-            padding: "0 10px",
-            ...sizeStyle("caption", "semibold"),
-            color: palette.ink,
-            borderRadius: 0,
-            opacity: busy && primary.kind === "action" ? 0.5 : 1
-          }}
-        >
-          {primary.label}
-        </button>
+        <PrimaryButton
+          mode={mode}
+          primary={primary}
+          busy={busy}
+          onAction={onAction}
+          onOpenUrl={onOpenUrl}
+          onMerge={onMerge}
+        />
         <span
           aria-hidden="true"
           style={{
@@ -232,7 +266,7 @@ export interface GitStripSlotProps {
   mode: ThemeMode;
   /** Runtime `gitStrip` scalar (decoded here). */
   value: unknown;
-  /** Kept for callers; the strip is the same in every conversation. */
+  /** The chat whose worktree the strip can merge. */
   sessionId?: string | null;
   port: GitStripPort;
   /** Failure reason for the composer's notice line (null clears it). */
@@ -243,6 +277,7 @@ export interface GitStripSlotProps {
 export function GitStripSlot({
   mode,
   value,
+  sessionId,
   port,
   onNotice
 }: GitStripSlotProps): JSX.Element | null {
@@ -265,6 +300,7 @@ export function GitStripSlot({
       .catch(() => onNotice(uiText("chat.git.actionFailed")))
       .finally(() => setBusy(false));
   };
+  const bar = { mode, strip, busy, onAction: run, onOpenUrl: port.openUrl };
   return (
     <>
       {commitIn === strip.root ? (
@@ -275,7 +311,11 @@ export function GitStripSlot({
           onClose={() => setCommitIn(null)}
         />
       ) : null}
-      <GitStripBar mode={mode} strip={strip} busy={busy} onAction={run} onOpenUrl={port.openUrl} />
+      {sessionId && port.worktree ? (
+        <WorktreeStripBar key={sessionId} {...bar} sessionId={sessionId} worktree={port.worktree} />
+      ) : (
+        <GitStripBar {...bar} />
+      )}
     </>
   );
 }

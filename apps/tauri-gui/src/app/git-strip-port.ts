@@ -1,11 +1,12 @@
 /** The git strip's and its commit card's calls to the runtime; every one is about the displayed chat's workspace. */
 
-import type { ChatStore } from "../application/chat-store.js";
+import { selectGenerating, type ChatStore, type ChatStoreView } from "../application/chat-store.js";
 import type { GitStripAction } from "../domain/git-strip.js";
 import { isRecord } from "../domain/is-record.js";
 import type { GitCommitFile, GitCommitPort } from "../features/chat/use-git-commit.js";
 import type { GitStripPort } from "../features/chat/GitStrip.js";
 import { uiText } from "../i18n/ui-text.js";
+import { worktreeMergePort, type WorktreeMergeCommands } from "./worktree-merge-port.js";
 import { call, openWebUrl } from "./workbench-actions.js";
 
 function readFile(raw: unknown): GitCommitFile[] {
@@ -54,8 +55,17 @@ export function createGitCommitPort(chatStore: Pick<ChatStore, "executeRaw">): G
   };
 }
 
-export function createGitStripPort(chatStore: Pick<ChatStore, "executeRaw">): GitStripPort {
+/** `view` is the displayed chat's; only one that works in its own worktree can be merged. */
+export function createGitStripPort(
+  chatStore: Pick<ChatStore, "executeRaw">,
+  view: ChatStoreView,
+  commands: WorktreeMergeCommands
+): GitStripPort {
+  const own = view.stream.workingCopyRoot !== null;
   return {
+    ...(own
+      ? { worktree: { running: selectGenerating(view), merge: worktreeMergePort(commands) } }
+      : {}),
     run: (action: GitStripAction) =>
       call(chatStore, "runGitStripAction", { action }, uiText("app.errors.actionNotStarted")),
     openUrl: openWebUrl,

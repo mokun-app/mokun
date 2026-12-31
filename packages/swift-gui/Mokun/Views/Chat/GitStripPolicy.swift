@@ -23,11 +23,14 @@ enum GitStripAction: String, CaseIterable, Sendable {
 enum GitStripCommand: Equatable, Sendable {
     case run(GitStripAction)
     case viewPullRequest(URL)
+    /// The chat's own worktree into the branch the project folder has checked out.
+    case mergeWorktree(base: String)
 
     var title: String {
         switch self {
         case .run(let action): return action.title
         case .viewPullRequest: return String(localized: "View PR")
+        case .mergeWorktree(let base): return String(localized: "Merge into \(base)…")
         }
     }
 }
@@ -39,6 +42,22 @@ struct GitStripMenuItem: Equatable, Identifiable, Sendable {
     var disabledReason: String? = nil
 
     var id: String { command.title }
+}
+
+/// What the strip offers of a chat's own worktree; nil for a chat in the project folder.
+struct GitStripMerge: Equatable, Sendable {
+    let base: String
+    let hasWork: Bool
+    let isRunning: Bool
+
+    var blockReason: String? {
+        if isRunning { return SessionWorktreeDiscardPolicy.runningText }
+        return hasWork ? nil : String(localized: "Nothing to merge yet")
+    }
+
+    var item: GitStripMenuItem {
+        GitStripMenuItem(command: .mergeWorktree(base: base), isEnabled: blockReason == nil, disabledReason: blockReason)
+    }
 }
 
 /// CI glyph next to the PR chip; `none` draws nothing.
@@ -74,23 +93,35 @@ enum GitStripPolicy {
         strip.pullRequest.flatMap { URL(string: $0.url) }
     }
 
-    static func primaryCommand(for strip: GitStripSnapshot) -> GitStripCommand {
+    static func primary(for strip: GitStripSnapshot, merge: GitStripMerge? = nil) -> GitStripMenuItem {
         if let pr = strip.pullRequest, pr.isOpenOrDraft {
-            if checksFailing(strip) { return .run(.fixCI) }
-            if let url = pullRequestURL(strip) { return .viewPullRequest(url) }
+            if checksFailing(strip) { return GitStripMenuItem(command: .run(.fixCI)) }
+            if let url = pullRequestURL(strip) { return GitStripMenuItem(command: .viewPullRequest(url)) }
         }
-        if strip.pullRequest == nil, canUsePullRequests(strip) { return .run(.createPR) }
-        return .run(.commit)
+        if strip.pullRequest == nil, canUsePullRequests(strip) { return GitStripMenuItem(command: .run(.createPR)) }
+        if strip.changedFiles == 0, let merge, merge.blockReason == nil { return merge.item }
+        return commitItem(strip)
     }
 
-    static func menuItems(for strip: GitStripSnapshot) -> [GitStripMenuItem] {
+    private static func commitItem(_ strip: GitStripSnapshot) -> GitStripMenuItem {
+        let hasChanges = strip.changedFiles > 0
+        return GitStripMenuItem(
+            command: .run(.commit), isEnabled: hasChanges, disabledReason: hasChanges ? nil : nothingToCommit
+        )
+    }
+
+    private static var nothingToCommit: String { String(localized: "Nothing to commit") }
+
+    private static func pushBlockReason(_ strip: GitStripSnapshot) -> String? {
+        if !strip.hasRemote { return String(localized: "This repository has no remote.") }
+        return strip.changedFiles == 0 && strip.ahead == 0 ? nothingToCommit : nil
+    }
+
+    static func menuItems(for strip: GitStripSnapshot, merge: GitStripMerge? = nil) -> [GitStripMenuItem] {
+        let pushBlocked = pushBlockReason(strip)
         var items: [GitStripMenuItem] = [
-            GitStripMenuItem(command: .run(.commit)),
-            GitStripMenuItem(
-                command: .run(.commitPush),
-                isEnabled: strip.hasRemote,
-                disabledReason: strip.hasRemote ? nil : String(localized: "This repository has no remote.")
-            )
+            commitItem(strip),
+            GitStripMenuItem(command: .run(.commitPush), isEnabled: pushBlocked == nil, disabledReason: pushBlocked)
         ]
         if strip.pullRequest == nil {
             let reason = pullRequestBlockReason(strip)
@@ -100,6 +131,7 @@ enum GitStripPolicy {
         if checksFailing(strip) {
             items.append(GitStripMenuItem(command: .run(.fixCI)))
         }
+        if let merge { items.append(merge.item) }
         if let url = pullRequestURL(strip) {
             items.append(GitStripMenuItem(command: .viewPullRequest(url)))
         }

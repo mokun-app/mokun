@@ -13,6 +13,7 @@ import { useStableActions } from "../features/chat/stable-actions.js";
 import { WorktreeBranchRow } from "../features/inspector/WorktreeBranchRow.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { AppCommands } from "./use-app-commands.js";
+import { worktreeMergePort } from "./worktree-merge-port.js";
 
 const sessionIdOf = (view: ChatStoreView): string | null => view.focusedSessionId;
 const branchOf = (view: ChatStoreView): string | null =>
@@ -53,13 +54,7 @@ export function useWorktreeBranchRow(
   commands: AppCommands
 ): JSX.Element {
   const port = useStableActions({
-    load: commands.loadSessionWorktree,
-    merge: commands.mergeSessionWorktree,
-    draft: commands.draftWorktreeCommit,
-    combine: async (text: string): Promise<string | null> => {
-      const sent = await commands.sendDirect(text);
-      return sent.ok ? null : (sent.reason ?? null);
-    },
+    ...worktreeMergePort(commands),
     discard: commands.discardSessionWorktree,
     sessionOf: (id: string) => commands.sessions.sessions.find((session) => session.id === id)
   });

@@ -18,8 +18,8 @@ import { ContextMenu, type MenuEntry } from "../../ui/primitives/Menu.js";
 import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { SessionWorktreeDiscardDialogs } from "../sessions/SessionWorktreeDiscardDialogs.js";
 import { useWorktreeDiscard, type DiscardSend } from "../sessions/use-worktree-discard.js";
-import { MergeWorktreeDialog } from "./MergeWorktreeDialog.js";
-import { useWorktreeMerge, type WorktreeMergePort } from "./use-worktree-merge.js";
+import { MergeWorktreeDialog } from "../sessions/MergeWorktreeDialog.js";
+import { useWorktreeMerge, type WorktreeMergePort } from "../sessions/use-worktree-merge.js";
 
 /** The menu's width: a sub-line with both counts fits one line. @provenance design */
 const MENU_WIDTH = 260;

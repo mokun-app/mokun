@@ -67,6 +67,35 @@ describe("GitStripSlot", () => {
     await waitFor(() => expect(onNotice).toHaveBeenLastCalledWith("nothing to commit"));
   });
 
+  it("merges the chat's worktree from the menu, after its dialog", async () => {
+    const summary = { branch: "mokun/w", base: "main", commits: 2, files: 3, uncommitted: [] };
+    const merge = vi.fn(async () => ({
+      kind: "merged" as const,
+      base: "main",
+      worktreeRemoved: true
+    }));
+    const fake: GitStripPort = {
+      ...port({ ok: true }),
+      worktree: {
+        running: false,
+        merge: {
+          load: async () => ({ ok: true, summary }),
+          merge,
+          draft: async () => null,
+          combine: async () => null
+        }
+      }
+    };
+    render(
+      <GitStripSlot mode="light" value={snapshot} sessionId="s1" port={fake} onNotice={() => {}} />
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "More git actions" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Merge into main/ }));
+    expect(merge).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: /^Merge/ }));
+    await waitFor(() => expect(merge).toHaveBeenCalledWith("s1", undefined));
+  });
+
   it("shows a commit before it happens, only for the folder it was opened in", async () => {
     const fake = port({ ok: true });
     const local = { ...snapshot, hasRemote: false, ghAvailable: false };

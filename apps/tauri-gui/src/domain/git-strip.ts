@@ -7,6 +7,7 @@
  */
 
 import { isRecord } from "./is-record.js";
+import { nothingToMerge, type WorktreeSummary } from "./session-worktree.js";
 import { uiText } from "../i18n/ui-text.js";
 import { formatLocale } from "./ui-locale.js";
 
@@ -121,8 +122,26 @@ const ACTION_LABELS: Record<GitStripAction, string> = {
   fix_ci: uiText("app.domain.git.fixCi")
 };
 
+/** What the strip offers of a chat's own worktree; absent for a chat in the project folder. */
+export interface GitStripMerge {
+  summary: WorktreeSummary;
+  running: boolean;
+}
+
+function mergeLocked(merge: GitStripMerge): boolean {
+  return merge.running || nothingToMerge(merge.summary);
+}
+
+const mergeLabel = (merge: GitStripMerge): string =>
+  uiText("sessions.worktree.mergeInto", { base: merge.summary.base });
+
+/** A push is worth offering for a change to commit or a commit the remote does not have. */
+const nothingToPush = (strip: GitStripView): boolean =>
+  strip.changedFiles === 0 && strip.ahead === 0;
+
 export type GitStripPrimary =
-  | { kind: "action"; action: GitStripAction; label: string }
+  | { kind: "action"; action: GitStripAction; label: string; disabled?: true }
+  | { kind: "merge"; label: string }
   | { kind: "open"; url: string; label: string };
 
 function prIsLive(pr: GitStripPullRequestView): boolean {
@@ -135,7 +154,10 @@ export function canCreatePullRequest(strip: GitStripView): boolean {
 }
 
 /** The split button's primary action for the current repository state. */
-export function resolveGitStripPrimary(strip: GitStripView): GitStripPrimary {
+export function resolveGitStripPrimary(
+  strip: GitStripView,
+  merge?: GitStripMerge | null
+): GitStripPrimary {
   const pr = strip.pullRequest;
   if (pr) {
     if (prIsLive(pr) && pr.checks.state === "failing") {
@@ -146,17 +168,24 @@ export function resolveGitStripPrimary(strip: GitStripView): GitStripPrimary {
   if (canCreatePullRequest(strip)) {
     return { kind: "action", action: "create_pr", label: ACTION_LABELS.create_pr };
   }
-  return { kind: "action", action: "commit", label: ACTION_LABELS.commit };
+  if (strip.changedFiles > 0) {
+    return { kind: "action", action: "commit", label: ACTION_LABELS.commit };
+  }
+  if (merge && !mergeLocked(merge)) return { kind: "merge", label: mergeLabel(merge) };
+  return { kind: "action", action: "commit", label: ACTION_LABELS.commit, disabled: true };
 }
 
 export interface GitStripMenuItem {
-  id: GitStripAction | "view_pr";
+  id: GitStripAction | "view_pr" | "merge_worktree";
   label: string;
   disabled: boolean;
 }
 
-/** The chevron menu: every action that applies, PR items locked without a remote or `gh`. */
-export function gitStripMenuItems(strip: GitStripView): GitStripMenuItem[] {
+/** The chevron menu: every action that applies, locked while it has nothing to do or cannot work. */
+export function gitStripMenuItems(
+  strip: GitStripView,
+  merge?: GitStripMerge | null
+): GitStripMenuItem[] {
   const pr = strip.pullRequest;
   const prPossible = canCreatePullRequest(strip);
   const item = (id: GitStripAction, disabled = false): GitStripMenuItem => ({
@@ -164,9 +193,15 @@ export function gitStripMenuItems(strip: GitStripView): GitStripMenuItem[] {
     label: ACTION_LABELS[id],
     disabled
   });
-  const items: GitStripMenuItem[] = [item("commit"), item("commit_push", !strip.hasRemote)];
+  const items: GitStripMenuItem[] = [
+    item("commit", strip.changedFiles === 0),
+    item("commit_push", !strip.hasRemote || nothingToPush(strip))
+  ];
   if (!pr) items.push(item("create_pr", !prPossible), item("create_draft_pr", !prPossible));
   if (pr && prIsLive(pr) && pr.checks.state === "failing") items.push(item("fix_ci"));
+  if (merge) {
+    items.push({ id: "merge_worktree", label: mergeLabel(merge), disabled: mergeLocked(merge) });
+  }
   if (pr) items.push({ id: "view_pr", label: uiText("app.domain.git.viewPr"), disabled: false });
   return items;
 }
