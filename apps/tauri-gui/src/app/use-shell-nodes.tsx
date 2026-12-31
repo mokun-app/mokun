@@ -35,6 +35,7 @@ import { useInspectorNode } from "./use-inspector-node.js";
 import type { CodeHomeSupport } from "./use-code-tree-config.js";
 import { useSidebarNode } from "./use-sidebar-node.js";
 import type { SearchScope } from "../features/search/search-palette-model.js";
+import type { ChangesSlot } from "./use-changes-slot.js";
 
 /** Chat Overview facts shared by the inspector panel and the shell layout. */
 export interface ChatOverviewFacts {
@@ -99,8 +100,11 @@ export interface ShellNodesInput {
   onOpenSearch?: ((scope: SearchScope) => void) | undefined;
   /** Opens the Archive page (from the Design tab it switches to the Chat tab first). */
   onOpenArchive?: (() => void) | undefined;
-  /** The uncommitted-files list: which file the column beside the chat stands at, and showing one there. */
-  uncommitted: { shownFile: string | null; open: (path: string) => void };
+  /** The uncommitted-files list: which file the column beside the chat stands at, and showing one or the commits there. */
+  uncommitted: {
+    shownFile: string | null;
+    column: Pick<ChangesSlot, "openUncommitted" | "openCommits">;
+  };
   /** Opens a workspace file through the editor owner, matching Swift Files. */
   openEditorFile: (path: string) => void;
   /** Explorer ⇄ editor wiring (open requests, active file, reveal, file events). */

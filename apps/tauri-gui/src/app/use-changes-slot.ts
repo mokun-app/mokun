@@ -16,6 +16,7 @@ export interface ChangesSlot {
   review: (review: Omit<ChangesReview, "id">) => void;
   /** The uncommitted files, at `path`. */
   openUncommitted: (path: string) => void;
+  openCommits: () => void;
   /** The column as it was. */
   show: () => void;
   close: () => void;
@@ -44,8 +45,12 @@ export function useChangesSlot(
     },
     [chat, show]
   );
+  const openCommits = useCallback(() => {
+    showChangesScope(chat, "commits");
+    show();
+  }, [chat, show]);
   const close = useCallback(() => setShell(shellChangesClosed), [setShell]);
-  return { review, openUncommitted, show, close };
+  return { review, openUncommitted, openCommits, show, close };
 }
 
 /** The uncommitted file the open column stands at, for the list that marks its row. */

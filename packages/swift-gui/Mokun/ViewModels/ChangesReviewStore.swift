@@ -86,6 +86,11 @@ final class ChangesReviewStore {
         self[chat].isOpen = true
     }
 
+    func openCommits(in chat: String?) {
+        self[chat].scope = .commits
+        self[chat].isOpen = true
+    }
+
     func scope(for chat: String?) -> Scope { self[chat].scope }
 
     func show(_ scope: Scope, in chat: String?) {

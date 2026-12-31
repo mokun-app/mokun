@@ -34,16 +34,20 @@ export function changeTotals(files: WorkspaceChanges["files"]): {
   };
 }
 
-/** "N changed files", their summed +/− and the refresh button. */
+/** "N changed files", their summed +/−, the way to the commits and the refresh button. */
 export function UncommittedFilesHeader({
   mode,
-  changes
+  changes,
+  onShowCommits
 }: {
   mode: ThemeMode;
   changes: WorkspaceChanges;
+  /** Absent where no changes column stands beside the list. */
+  onShowCommits?: () => void;
 }): JSX.Element | null {
   const { files, loading } = changes;
-  if (files.length === 0 && !loading) return null;
+  const readable = changes.error === null && !changes.notRepo;
+  if (files.length === 0 && !loading && !(readable && onShowCommits)) return null;
   const palette = paletteFor(mode);
   return (
     <>
@@ -59,7 +63,18 @@ export function UncommittedFilesHeader({
           {files.length > 0 ? uiText("inspector.changes.count", { count: files.length }) : null}
         </span>
         <DiffStatBadges mode={mode} {...changeTotals(files)} />
-        {changes.error === null && !changes.notRepo ? (
+        {readable && onShowCommits ? (
+          <Button
+            mode={mode}
+            variant="ghost"
+            size="compact"
+            title={uiText("commitHistory.tabTip")}
+            onClick={onShowCommits}
+          >
+            {uiText("commitHistory.tab")}
+          </Button>
+        ) : null}
+        {readable ? (
           <ToolbarButton
             mode={mode}
             {...uiAction("page.reload")}

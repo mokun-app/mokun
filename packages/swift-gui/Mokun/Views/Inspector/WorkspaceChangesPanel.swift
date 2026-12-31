@@ -12,7 +12,7 @@ struct WorkspaceChangesPanel: View {
     var body: some View {
         let chat = apiService.displayedSessionId
         VStack(spacing: 0) {
-            WorkspaceChangesHeader()
+            WorkspaceChangesHeader { changes.openCommits(in: chat) }
             MokunDivider(strength: .section)
             WorkspaceChangesContent {
                 ScrollView {
@@ -60,8 +60,10 @@ struct WorkspaceChangesHomeTab: View {
     }
 }
 
-/// "N changed files", their summed lines and the refresh button.
+/// "N changed files", their summed lines, the way to the commits and the refresh button.
 private struct WorkspaceChangesHeader: View {
+    /// Absent where no changes column stands beside the list.
+    var showCommits: (() -> Void)?
     @Environment(MokunAPIService.self) private var apiService
     @Environment(WorkspaceChangesModel.self) private var model
 
@@ -73,6 +75,12 @@ private struct WorkspaceChangesHeader: View {
             }
         } actions: {
             if model.errorMessage == nil {
+                if let showCommits {
+                    MokunToolbarLabelButton(
+                        title: "Commits", systemImage: "clock.arrow.circlepath",
+                        help: "The commits of this branch", action: showCommits
+                    )
+                }
                 MokunToolbarButton(systemImage: "arrow.clockwise", help: "Refresh git status") {
                     model.refresh(apiService: apiService)
                 }

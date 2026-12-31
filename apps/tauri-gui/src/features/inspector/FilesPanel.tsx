@@ -1,6 +1,6 @@
 /**
  * The uncommitted files beside the chat (Swift `WorkspaceChangesPanel`): a header ("N changed
- * files" + refresh), then one row per file. The list navigates: a click shows the file in the
+ * files" + commits + refresh), then one row per file. The list navigates: a click shows the file in the
  * changes column, and the row whose file the column stands at is marked.
  */
 
@@ -18,17 +18,24 @@ export interface FilesPanelProps {
   /** The file the open changes column stands at. */
   shownPath: string | null;
   onShowFile: (path: string) => void;
+  onShowCommits: () => void;
 }
 
 const FILE_ITEM = "cx-file-item";
 const ENTERING_ITEM = "cx-row-in cx-file-item";
 
-export function FilesPanel({ mode, changes, shownPath, onShowFile }: FilesPanelProps): JSX.Element {
+export function FilesPanel({
+  mode,
+  changes,
+  shownPath,
+  onShowFile,
+  onShowCommits
+}: FilesPanelProps): JSX.Element {
   const { files } = changes;
   const arrived = useArrivals(files.map((file) => file.id));
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}>
-      <UncommittedFilesHeader mode={mode} changes={changes} />
+      <UncommittedFilesHeader mode={mode} changes={changes} onShowCommits={onShowCommits} />
       <WorkspaceChangesContent mode={mode} changes={changes}>
         <ul
           aria-label={uiText("inspector.changes.files")}

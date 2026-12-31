@@ -84,7 +84,7 @@ export function useAppChrome(input: AppChromeInput) {
     onOpenArchive: destinations.showArchive,
     chatDestination: destinations.commands,
     openEditorFile: workbench.workspaceFiles.openEditorFile,
-    uncommitted: { shownFile, open: ui.changes.openUncommitted },
+    uncommitted: { shownFile, column: ui.changes },
     workspaceFiles: workbench.workspaceFiles,
     openCanvas: workbench.openCanvasArtifact,
     canvasPath: companion === "canvas" ? shell.canvasPath : null,

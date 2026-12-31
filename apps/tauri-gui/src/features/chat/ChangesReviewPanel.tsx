@@ -172,11 +172,14 @@ function PanelHeader({
         flexShrink: 0
       }}
     >
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+      <div style={{ flex: 1, minWidth: "min-content", display: "grid", gap: 2 }}>
         <h2 style={{ margin: 0, ...roleStyle("body", "semibold"), color: palette.ink }}>
           {uiText("chat.filesChanged.changes")}
         </h2>
-        {summary}
+        {/* The switch keeps its place: the count takes only what the title leaves. */}
+        <div style={{ width: 0, minWidth: "100%", overflow: "hidden", whiteSpace: "nowrap" }}>
+          {summary}
+        </div>
       </div>
       {canFold ? (
         <ToolbarButton

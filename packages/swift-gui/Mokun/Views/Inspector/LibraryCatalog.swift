@@ -165,12 +165,14 @@ enum LibraryDates {
         return Date(timeIntervalSince1970: millis / 1000).formatted(.dateTime.month(.abbreviated).day())
     }
 
-    /// "2 hr. ago" for a time in milliseconds since the epoch; empty when the listing gave none.
+    /// "2 hr. ago", "yesterday" or "now" for a time in milliseconds since the epoch; empty when the listing gave none.
     static func relative(_ millis: Double, now: Date = Date()) -> String {
         guard millis > 0 else { return "" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
-        return formatter.localizedString(for: Date(timeIntervalSince1970: millis / 1000), relativeTo: now)
+        formatter.dateTimeStyle = .named
+        // Clocks differ by a moment; nothing listed lies ahead.
+        return formatter.localizedString(for: min(Date(timeIntervalSince1970: millis / 1000), now), relativeTo: now)
     }
 }
 

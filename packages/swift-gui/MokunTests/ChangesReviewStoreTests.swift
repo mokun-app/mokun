@@ -157,6 +157,14 @@ final class ChangesReviewStoreTests: XCTestCase {
         XCTAssertNil(store.shownUncommitted(in: "b"))
     }
 
+    func testTheCommitsOpenWithoutAnyChanges() {
+        let store = ChangesReviewStore()
+        store.openCommits(in: "a")
+        XCTAssertTrue(store.isOpen(for: "a"))
+        XCTAssertEqual(store.scope(for: "a"), .commits)
+        XCTAssertFalse(store.isOpen(for: "b"))
+    }
+
     func testTheAnswerSideStartsAtTheNewestChanges() {
         let store = ChangesReviewStore()
         store.noteLatest(turn: "t1", summary: TurnFilesChangedSummary(files: []), in: "a") { DiffApplyViewModel() }

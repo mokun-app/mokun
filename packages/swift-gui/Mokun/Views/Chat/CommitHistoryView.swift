@@ -169,7 +169,10 @@ private struct CommitDetailView: View {
         }
         .task { await load() }
         .mokunAlert("Undo this commit?", action: .commitUndo, isPresented: $asksToUndo) {
-            Button("Undo commit", role: .destructive) { Task { await model.undo(commit) } }
+            Button("Undo commit", role: .destructive) {
+                asksToUndo = false
+                Task { await model.undo(commit) }
+            }
             Button("Cancel", role: .cancel) { asksToUndo = false }
         } message: {
             Text("A new commit takes back “\(commit.title)”. The commit itself stays in the history.")

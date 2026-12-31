@@ -106,7 +106,12 @@ struct ChangesPanel: View {
                 Text("Changes")
                     .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                     .foregroundStyle(MokunTheme.ink)
-                counts
+                    .fixedSize()
+                // The switch keeps its place: a narrow column drops the count.
+                ViewThatFits(in: .horizontal) {
+                    counts
+                    Color.clear.frame(width: 0, height: 0)
+                }
             }
             Spacer(minLength: 8)
             if paths.count > 1 {
@@ -167,6 +172,7 @@ struct ChangesPanel: View {
     private func countLine(_ title: Text, additions: Int, deletions: Int) -> some View {
         HStack(spacing: 8) {
             title
+                .lineLimit(1)
                 .font(MokunType.chatCaption(fontSize))
                 .foregroundStyle(MokunTheme.inkMuted)
             DiffStatBadges(additions: additions, deletions: deletions)

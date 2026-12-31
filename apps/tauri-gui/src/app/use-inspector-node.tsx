@@ -51,7 +51,8 @@ function useInspectorActions(input: ShellNodesInput) {
     renderDocumentPages: inspectorCommands.renderDocumentPages,
     promoteArtifact: (path: string) => void inspectorCommands.promoteArtifact(path),
     removeLibraryEntry: (path: string) => void inspectorCommands.removeLibraryEntry(path),
-    showUncommittedFile: input.uncommitted.open,
+    showUncommittedFile: input.uncommitted.column.openUncommitted,
+    showCommits: input.uncommitted.column.openCommits,
     focusCanvas: input.focusCanvas,
     openCanvas: input.openCanvas,
     openUpload: input.openUpload,
@@ -87,6 +88,7 @@ function changesPanel(input: ShellNodesInput, actions: InspectorActions): JSX.El
       changes={input.inspectorCommands.workspaceChanges}
       shownPath={input.uncommitted.shownFile}
       onShowFile={actions.showUncommittedFile}
+      onShowCommits={actions.showCommits}
     />
   );
 }

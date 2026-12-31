@@ -351,6 +351,8 @@ final class ProjectFilesTests: XCTestCase {
 
     func testRelativeDatesAreEmptyWithoutATime() {
         XCTAssertEqual(LibraryDates.relative(0), "")
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        XCTAssertEqual(LibraryDates.relative(1_700_000_000_400, now: now), LibraryDates.relative(1_700_000_000_000, now: now))
         XCTAssertFalse(LibraryDates.relative(1_700_000_000_000, now: Date(timeIntervalSince1970: 1_700_003_600)).isEmpty)
     }
 
