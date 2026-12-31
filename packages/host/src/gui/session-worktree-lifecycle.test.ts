@@ -77,6 +77,18 @@ describe("a chat's own worktree", () => {
     expect(notice).toMatchObject({ noticeKind: "worktree_merged", noticeArgs: { base: "main" } });
   });
 
+  it("commits nothing for a merge the project folder's own changes stand in the way of", async () => {
+    const { ctx, root, git, sessionId, tree } = await startedChat();
+    writeFileSync(path.join(tree, "beds.txt"), "two\n");
+    writeFileSync(path.join(root, "beds.txt"), "my own edit\n");
+    const before = git("rev-parse", "frost-warning");
+    expect(
+      await mergeBoundSessionWorktree(ctx, { sessionId, message: "Warn about frost" })
+    ).toMatchObject({ success: false, code: "project_changes", files: ["beds.txt"] });
+    expect(git("rev-parse", "frost-warning")).toBe(before);
+    expect(readFileSync(path.join(tree, "beds.txt"), "utf8")).toBe("two\n");
+  });
+
   it("keeps the worktree when a credential file in it stays uncommitted", async () => {
     const { ctx, git, sessionId, tree } = await startedChat();
     writeFileSync(path.join(tree, "beds.txt"), "two\n");

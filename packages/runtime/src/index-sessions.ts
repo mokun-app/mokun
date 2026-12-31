@@ -91,6 +91,7 @@ export {
 export { withoutCheckpoints, type WorktreeEnd } from "./sessions/session-worktree-release.js";
 export {
   mergeSessionWorktree,
+  projectChangesInTheWay,
   summarizeSessionWorktree,
   type MergeSessionWorktreeFailureCode,
   type SessionWorktreeSummary

@@ -3,6 +3,7 @@
 import {
   commitAllGitFiles,
   mergeSessionWorktree,
+  projectChangesInTheWay,
   summarizeSessionWorktree,
   worktreeMergeNotice,
   type IpcServerDeps,
@@ -90,6 +91,8 @@ export async function mergeBoundSessionWorktree(
   if (state && (state.generating || state.isLoading)) {
     return refuse("session_running", "Stop the chat's turn before merging its worktree.");
   }
+  const blocked = await projectChangesInTheWay(bound);
+  if (blocked) return refuse(blocked.code, blocked.message, blocked.files);
   const before = await summarizeSessionWorktree(bound);
   const unfinished =
     before && (await commitLeftovers(bound.worktreePath, before.uncommitted.length, input.message));

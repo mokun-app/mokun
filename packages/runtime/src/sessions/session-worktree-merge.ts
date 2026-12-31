@@ -141,6 +141,30 @@ async function projectFilesInTheWay(repoRoot: string, incoming: string[]): Promi
   return [...new Set([...nulList(staged), ...own.filter((file) => touched.has(file))])];
 }
 
+function refuseOver(inTheWay: string[]): Refusal | null {
+  if (inTheWay.length === 0) return null;
+  const said = "The project folder has uncommitted changes in the way.";
+  return refuse("project_changes", said, inTheWay);
+}
+
+/**
+ * The refusal a merge would meet in the project folder once the worktree's open changes are
+ * committed: known before that commit, so a merge that cannot happen changes nothing.
+ */
+export async function projectChangesInTheWay(ref: SessionWorktreeRef): Promise<Refusal | null> {
+  try {
+    const pair = await branchPair(ref);
+    if (!pair) return null;
+    const [committed, open] = await Promise.all([
+      branchFiles(ref.repoRoot, pair.branch),
+      uncommittedPaths(ref.worktreePath)
+    ]);
+    return refuseOver(await projectFilesInTheWay(ref.repoRoot, [...committed, ...open]));
+  } catch (error) {
+    return refuse("git_failed", gitErrorDetail(error));
+  }
+}
+
 async function runMerge(repoRoot: string, branch: string): Promise<Refusal | null> {
   try {
     const args = ["merge", "--no-edit", "--no-autostash", `refs/heads/${branch}`];
@@ -180,14 +204,8 @@ export async function mergeSessionWorktree(
       return refuse("conflict", `${base} and ${branch} changed the same lines.`, conflicts);
     }
     const incoming = await branchFiles(repoRoot, branch);
-    const inTheWay = await projectFilesInTheWay(repoRoot, incoming);
-    if (inTheWay.length > 0) {
-      return refuse(
-        "project_changes",
-        "The project folder has uncommitted changes in the way.",
-        inTheWay
-      );
-    }
+    const blocked = refuseOver(await projectFilesInTheWay(repoRoot, incoming));
+    if (blocked) return blocked;
     const failed = await runMerge(repoRoot, branch);
     if (failed) return failed;
     const head = (await worktreeGit(repoRoot, ["rev-parse", "HEAD"], "rev-parse")).trim();
