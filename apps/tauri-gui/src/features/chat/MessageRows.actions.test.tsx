@@ -227,11 +227,11 @@ describe("MessageRows actions", () => {
     expect(within(row("t1")).queryByLabelText("Retry")).toBeNull();
   });
 
-  it("forks an older assistant turn from its preceding user message", () => {
+  it("forks an older assistant turn from the answer itself", () => {
     const actions = handlers();
     render(<MessageRows mode="light" messages={conversation} actions={actions} />);
     fireEvent.click(within(row("a1")).getByLabelText("Fork from here"));
-    expect(actions.onFork).toHaveBeenCalledWith("u1");
+    expect(actions.onFork).toHaveBeenCalledWith("a1");
     expect(within(row("a1")).queryByLabelText("Regenerate response")).toBeNull();
   });
 

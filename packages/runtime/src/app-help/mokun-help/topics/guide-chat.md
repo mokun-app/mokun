@@ -75,7 +75,7 @@ Composer **+ → Work in a folder** attaches a folder to the chat (Chat mode); t
 
 ### Regenerate, edit and fork
 
-In Chat mode, the last assistant answer offers **Regenerate** (message actions or context menu); earlier answers offer **Fork from here**. User messages offer **Edit** and **Fork** in both modes. A fork copies only the conversation: in Code mode both chats work on the same project files, which a line in the fork says. **Restore checkpoint** stays with the chat the messages came from. Answers also offer **Copy**, **Copy as Markdown** and **Read aloud**.
+In Chat mode, the last assistant answer offers **Regenerate** (message actions or context menu); earlier answers offer **Fork from here**. User messages offer **Edit** and **Fork** in both modes. **Fork** at an answer opens a copy that ends with it. At one of your messages the copy ends before it, and its text waits in the message field to change and send; files of that message stay in the old chat. The copy is named after the old chat, with a number. A fork copies only the conversation: in Code mode both chats work on the same project files, which a line in the fork says. **Restore checkpoint** stays with the chat the messages came from. Answers also offer **Copy**, **Copy as Markdown** and **Read aloud**.
 
 **File → Export as Markdown / HTML / PDF…** exports the open chat.
 

@@ -56,11 +56,9 @@ export function runMessageAction(
     case "rewind":
       if (message.checkpointRunId) actions.onRewind(message.checkpointRunId);
       break;
-    case "fork": {
-      const userId = message.role === "assistant" ? scope.precedingUser?.id : message.id;
-      if (userId) actions.onFork(userId);
+    case "fork":
+      actions.onFork(message.id);
       break;
-    }
   }
 }
 

@@ -33,7 +33,7 @@ export function setupSessionLifecycle(ctx: GuiRuntimeContext): void {
   ctx.doCreateSession = (skipSave, requestedWorkspace, options) =>
     createSession(ctx, skipSave, requestedWorkspace, options);
 
-  ctx.doForkSession = (userMessageId, sessionId) => forkSession(ctx, userMessageId, sessionId);
+  ctx.doForkSession = (messageId, sessionId) => forkSession(ctx, messageId, sessionId);
 
   ctx.disposeSession = (id: string) => {
     ctx.sessionHost.dispose(id, { save: false });

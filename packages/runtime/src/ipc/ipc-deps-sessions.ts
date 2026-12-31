@@ -1,6 +1,7 @@
 import type { AgentController } from "../agent/controller/agent-controller.js";
 import type { AgentStore } from "../agent/store/agent-store.js";
 import type { SessionActivity } from "../agent/session/session-activity.js";
+import type { ForkDraft } from "../sessions/session-fork.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import type { SessionData, SessionMeta, DeleteSessionResult } from "../agent/theme.js";
 import type { TurnFidelityPlane } from "./turn-fidelity-plane.js";
@@ -82,7 +83,7 @@ export interface IpcSessionDeps {
     worktreeError?: string;
   };
   /** Copy messages through a user bubble into a new session id (source unchanged). */
-  forkSession?: (input: IpcMethodMap["forkSession"]["params"]) => { sessionId: string };
+  forkSession?: (input: IpcMethodMap["forkSession"]["params"]) => { sessionId: string } & ForkDraft;
   provisionSessionWorktree?: (
     sessionId: string,
     options?: { branchName?: string; repoRoot?: string }

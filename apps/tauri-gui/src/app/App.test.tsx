@@ -1408,6 +1408,6 @@ describe("App", () => {
       within(document.getElementById("message-u1")!).getByLabelText("Fork from here")
     );
     await waitFor(() => expect(transport.methodsCalled("forkSession")).toHaveLength(1));
-    expect(transport.methodsCalled("forkSession")[0]?.params).toEqual({ userMessageId: "u1" });
+    expect(transport.methodsCalled("forkSession")[0]?.params).toEqual({ messageId: "u1" });
   });
 });

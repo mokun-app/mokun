@@ -122,7 +122,7 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
   setFolderTranscription: { enabled: "boolean" },
   patchSessionPins: { "chatMcpServers?": "array" },
   exportSession: { "id?": "string", "format?": "string" },
-  forkSession: { userMessageId: "string", "sessionId?": "string" },
+  forkSession: { messageId: "string", "sessionId?": "string" },
   fetchTurnDetails: { id: "string", turnId: "string", "agentId?": "string" },
   fetchMessageDetails: { id: "string", messageId: "string", "agentId?": "string" },
   fetchSubAgentChat: { id: "string", agentId: "string" },

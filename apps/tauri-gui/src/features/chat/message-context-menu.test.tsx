@@ -81,7 +81,7 @@ describe("message context menu", () => {
     fireEvent.contextMenu(rowBody("a1", "assistant"));
     expect(labels()).toEqual(["Copy response", "Copy as Markdown", "Fork from here"]);
     fireEvent.click(screen.getByRole("menuitem", { name: /Fork from here/ }));
-    expect(actions.onFork).toHaveBeenCalledWith("u1");
+    expect(actions.onFork).toHaveBeenCalledWith("a1");
   });
 
   it("copies the answer's text and its markdown", async () => {

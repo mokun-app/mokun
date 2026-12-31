@@ -48,7 +48,7 @@ import type {
   SessionComposerPins,
   RuntimeLifecyclePort
 } from "@mokun/runtime";
-import type { IpcServer } from "@mokun/runtime";
+import type { ForkDraft, IpcServer } from "@mokun/runtime";
 
 import type { McpStacks } from "./mcp-lifecycle.js";
 import type { FolderManifestCache } from "@mokun/runtime";
@@ -259,7 +259,7 @@ export interface GuiRuntimeContext {
     gitBranch?: string;
     worktreeError?: string;
   };
-  doForkSession: (userMessageId: string, sessionId?: string) => { sessionId: string };
+  doForkSession: (messageId: string, sessionId?: string) => { sessionId: string } & ForkDraft;
   /** Remove a deleted conversation's live scope (its run is cancelled). */
   disposeSession: (id: string) => void;
 }

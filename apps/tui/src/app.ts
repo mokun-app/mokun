@@ -222,6 +222,13 @@ export class App {
     this.prompt?.setText(text);
   }
 
+  /** Puts a text into a chat's prompt, now or when the chat opens. */
+  handBack(chat: string, text: string): void {
+    if (this.view().focusedSessionId === chat) this.prompt?.setText(text);
+    else this.draft.leave(chat, text);
+    this.refresh();
+  }
+
   /** Returns what closes the box again. */
   ask(
     title: string,

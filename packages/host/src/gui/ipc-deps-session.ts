@@ -306,7 +306,7 @@ export function sessionIpcDeps(
     readSession: (id: string) => readSession(id),
     searchEverything: (params) => ctx.globalSearchService.search(params),
     createSession: (options) => createSessionFromOptions(ctx, options, cell),
-    forkSession: (input) => cell.forkSession(input.userMessageId, input.sessionId),
+    forkSession: (input) => cell.forkSession(input.messageId, input.sessionId),
     provisionSessionWorktree: (sessionId, options) =>
       ctx.provisionSessionWorktree(sessionId, options),
     discardSessionWorktree: (input) => discardBoundSessionWorktree(ctx, input),
@@ -321,8 +321,11 @@ export function sessionIpcDeps(
     renameSession: (id: string, title: string) => renameSession(id, title),
     fileSession: (id, change) => {
       const filed = fileSession(id, change);
-      if (filed && change.archived === true)
+      if (filed && change.archived === true) {
         existingAgentRunHub(ctx)?.ledger.settleChatRemoved(id, "archived");
+        // A chat filed away does not stay on screen; a running one goes on behind it.
+        if (cell.hasFocus() && cell.sessionId() === id) cell.createSession();
+      }
       return filed;
     },
     turnFidelity,

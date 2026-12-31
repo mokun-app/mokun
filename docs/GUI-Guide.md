@@ -180,7 +180,7 @@ Composer **+ → Work in a folder** attaches a folder to the chat (Chat mode); t
 
 ### Regenerate, edit and fork
 
-In Chat mode, the last assistant answer offers **Regenerate** (message actions or context menu); earlier answers offer **Fork from here**. User messages offer **Edit** and **Fork** in both modes. A fork copies only the conversation: in Code mode both chats work on the same project files, which a line in the fork says. **Restore checkpoint** stays with the chat the messages came from. Answers also offer **Copy**, **Copy as Markdown** and **Read aloud**.
+In Chat mode, the last assistant answer offers **Regenerate** (message actions or context menu); earlier answers offer **Fork from here**. User messages offer **Edit** and **Fork** in both modes. **Fork** at an answer opens a copy that ends with it. At one of your messages the copy ends before it, and its text waits in the message field to change and send; files of that message stay in the old chat. The copy is named after the old chat, with a number. A fork copies only the conversation: in Code mode both chats work on the same project files, which a line in the fork says. **Restore checkpoint** stays with the chat the messages came from. Answers also offer **Copy**, **Copy as Markdown** and **Read aloud**.
 
 **File → Export as Markdown / HTML / PDF…** exports the open chat.
 
@@ -211,7 +211,7 @@ Sessions are full conversation histories, stored in `sessions.db` (SQLite) under
 | Rename, pin, archive, delete | Click **…** on the chat, or right-click it (delete asks for confirmation)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Search                       | **Search** row (⌘K) — chats, projects and files (delivered ones, and the open code project's own); **Find in chats or files** (⌘⇧F; in Code mode the project's files) — titles, message text and semantic hits                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-Pinned chats sort first; archived chats leave the list and live behind the **Archive** row at its end. The last active session is reopened on relaunch.
+Pinned chats sort first; archived chats leave the list (an open one closes) and live behind the **Archive** row at its end. The last active session is reopened on relaunch.
 
 Deleting a chat removes its transcript, its traces and the files generated under `chats/<session-id>` (Chat mode). Stop an active turn before deleting. A failed cleanup keeps the transcript so a retry can finish the remaining work. Project-level uploads and memories are shared and stay.
 

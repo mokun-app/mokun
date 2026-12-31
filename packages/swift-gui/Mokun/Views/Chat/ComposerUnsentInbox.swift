@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// A first message its new chat could not send, waiting for the composer that holds that chat.
+/// A message its new chat could not send, or that a fork begins at, waiting for the composer that holds that chat.
 @MainActor
 @Observable
 final class ComposerUnsentInbox {

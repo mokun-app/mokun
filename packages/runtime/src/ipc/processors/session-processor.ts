@@ -300,20 +300,20 @@ function handlePatchSessionPins(context: SessionProcessorContext, params: unknow
 function handleForkSession(context: SessionProcessorContext, params: unknown): unknown {
   const { deps } = context;
   if (!deps.forkSession) throw new Error("forkSession not available");
-  const { userMessageId, sessionId } = (params ?? {}) as {
-    userMessageId?: string;
+  const { messageId, sessionId } = (params ?? {}) as {
+    messageId?: string;
     sessionId?: string;
   };
-  if (typeof userMessageId !== "string" || !userMessageId.trim()) {
-    throw new Error("userMessageId is required");
+  if (typeof messageId !== "string" || !messageId.trim()) {
+    throw new Error("messageId is required");
   }
   const result = deps.forkSession({
-    userMessageId: userMessageId.trim(),
+    messageId: messageId.trim(),
     ...(typeof sessionId === "string" && sessionId.trim() ? { sessionId: sessionId.trim() } : {})
   });
   context.broadcastSessionListUpdated();
   context.broadcastState?.();
-  return { success: true, sessionId: result.sessionId };
+  return { success: true, ...result };
 }
 
 const SESSION_HANDLERS: ReadonlyMap<string, SessionHandler> = new Map<string, SessionHandler>([

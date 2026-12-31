@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { composerDraftOf } from "../application/composer-drafts.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import { useSessionCommands } from "./use-session-commands.js";
 
@@ -29,6 +30,10 @@ function fakeStore(rows: Record<string, unknown[]>) {
             keptFilesLeft: []
           }
         };
+      }
+      if (method === "forkSession") {
+        const result = { success: true, sessionId: "copy", draft: "sort the seeds" };
+        return { kind: "ok", id: "1", result };
       }
       return { kind: "ok", id: "1", result: { success: true } };
     }),
@@ -86,6 +91,14 @@ describe("useSessionCommands", () => {
     expect(result.current.sessions.sessions.find((s) => s.id === "fresh")?.projectId).toBe(
       "garden"
     );
+  });
+
+  it("leaves a forked message's text in the new chat's composer", async () => {
+    const { store, calls } = fakeStore({});
+    const { result } = renderHook(() => useSessionCommands(store, view, false));
+    await act(() => result.current.forkSession("u2"));
+    expect(calls[0]).toEqual({ method: "forkSession", params: { messageId: "u2" } });
+    expect(composerDraftOf("copy")).toBe("sort the seeds");
   });
 
   it("leaves Code's chat to the runtime's default", async () => {

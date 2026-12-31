@@ -17,7 +17,7 @@ import { cleanText, original } from "../runtime/sanitize.js";
 import { copyText } from "../ui/clipboard.js";
 import { flatRows, Prose } from "../ui/prose.js";
 import { openQueue } from "./queue.js";
-import { str } from "./values.js";
+import { isRecord, str } from "./values.js";
 
 /** The store's detail reads in the shape its caches take. */
 export function detailFetcher(app: App) {
@@ -131,15 +131,20 @@ function edit(app: App): void {
 }
 
 function fork(app: App): void {
-  // An answer forks at the same point as its question: one row per point.
-  const points = new Map(offeredTurns(app, "fork").map((turn) => [turn.userId, turn]));
-  const asked = new Map(messages(app).map((message) => [message.id, message]));
-  const turns = [...points.values()].map((turn) => ({
-    ...turn,
-    message: asked.get(turn.userId) ?? turn.message
-  }));
-  pickTurn(app, "Fork from", turns, ({ userId }) =>
-    app.attempt(() => app.call("forkSession", { userMessageId: userId }), "Forked")
+  // The end of an answer is the point before the next message: one row per message.
+  const turns = offeredTurns(app, "fork").filter((turn) => turn.message.role === "user");
+  pickTurn(app, "Fork before which message?", turns, ({ message }) =>
+    app.attempt(async () => {
+      const fork = await app.call("forkSession", { messageId: message.id });
+      if (!isRecord(fork)) return;
+      if (typeof fork.draft === "string")
+        app.handBack(str(fork.sessionId), editableText(fork.draft));
+      app.say(
+        fork.filesLeftOut
+          ? "Forked. Attach the message's files again."
+          : "Forked. Change it and send."
+      );
+    })
   );
 }
 

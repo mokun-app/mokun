@@ -13,6 +13,8 @@ import {
   sessionMoved,
   sessionSelected
 } from "../application/session-store.js";
+import { handBackDraft } from "../application/composer-drafts.js";
+import { isRecord } from "../domain/is-record.js";
 import { showToast } from "../application/toast-store.js";
 import { uiText } from "../i18n/ui-text.js";
 import {
@@ -23,6 +25,20 @@ import {
 import { toastRefused } from "./command-toast.js";
 import { useSessionCatalogs } from "./use-session-catalogs.js";
 import { useSessionCreation } from "./use-session-creation.js";
+
+/** The text of the message a fork begins at goes into its composer; that message's files do not come along. */
+async function forkChat(chatStore: ChatStore, messageId: string): Promise<boolean> {
+  const outcome = await chatStore.executeRaw("forkSession", { messageId });
+  if (outcome.kind !== "ok") return false;
+  const fork = isRecord(outcome.result) ? outcome.result : {};
+  if (typeof fork.sessionId === "string" && typeof fork.draft === "string") {
+    handBackDraft(fork.sessionId, fork.draft);
+  }
+  if (typeof fork.filesLeftOut === "number") {
+    showToast(uiText("sessions.forkFilesLeftOut"), { isError: false });
+  }
+  return true;
+}
 
 /** Create / select / rename / file / delete / fork / move over the catalogs of `useSessionCatalogs`. */
 export function useSessionCommands(chatStore: ChatStore, view: ShellChatView, chatTree: boolean) {
@@ -122,9 +138,8 @@ export function useSessionCommands(chatStore: ChatStore, view: ShellChatView, ch
   );
 
   const forkSession = useCallback(
-    async (userMessageId: string): Promise<void> => {
-      const outcome = await chatStore.executeRaw("forkSession", { userMessageId });
-      if (outcome.kind === "ok") await refreshSessions();
+    async (messageId: string): Promise<void> => {
+      if (await forkChat(chatStore, messageId)) await refreshSessions();
     },
     [chatStore, refreshSessions]
   );

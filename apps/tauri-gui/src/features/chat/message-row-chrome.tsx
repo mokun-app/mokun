@@ -61,7 +61,7 @@ export interface MessageActionHandlers {
   previewRewind?: (runId: string) => Promise<RewindPreview | null>;
   /** Takes the last restore back, files and conversation. */
   onUndoRewind?: () => Promise<void>;
-  onFork: (userMessageId: string) => void;
+  onFork: (messageId: string) => void;
   /** Shows a turn's changes beside the chat. */
   onReviewChanges?: (review: Omit<ChangesReview, "id">) => void;
   /** Answer file links (`file://…#L42`): routed to the editor, Canvas or native opener. */

@@ -34,6 +34,11 @@ export class Draft {
     return next?.text ?? "";
   }
 
+  /** Leaves `text` for a chat that is not on screen yet. */
+  leave(chat: string, text: string): void {
+    this.parked.set(chat, { text, files: [] });
+  }
+
   ids(): string[] {
     return this.files.map((file) => file.id);
   }

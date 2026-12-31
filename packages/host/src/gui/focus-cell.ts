@@ -9,6 +9,7 @@ import {
   effectiveWorkingFolder,
   markSessionOpened,
   projectOf,
+  type ForkDraft,
   type ProjectContext
 } from "@mokun/runtime";
 
@@ -36,7 +37,7 @@ export interface FocusCell extends ShownChat {
   controller(): SessionScope["controller"];
   checkpointManager(): SessionScope["checkpointManager"];
   workingFolder(): string | null;
-  forkSession(userMessageId: string, sessionId?: string): { sessionId: string };
+  forkSession(messageId: string, sessionId?: string): { sessionId: string } & ForkDraft;
   openChatProject: GuiRuntimeContext["doOpenChatProject"];
   onChange(listener: () => void): () => void;
   /** Runs when the view closes; the window never does. */
@@ -79,7 +80,7 @@ export function hostFocusCell(ctx: GuiRuntimeContext): FocusCell {
     controller: () => ctx.agentController,
     checkpointManager: () => ctx.checkpointManager,
     workingFolder: () => ctx.chatWorkingFolder,
-    forkSession: (userMessageId, sessionId) => ctx.doForkSession(userMessageId, sessionId),
+    forkSession: (messageId, sessionId) => ctx.doForkSession(messageId, sessionId),
     openChatProject: (input) => ctx.doOpenChatProject(input),
     onChange: (listener) => ctx.sessionHost.onFocusChange(() => listener()),
     // The window opens whatever its runtime lists.
@@ -185,8 +186,8 @@ class OwnFocus implements OwnFocusCell {
     return created;
   }
 
-  forkSession(userMessageId: string, sessionId?: string): { sessionId: string } {
-    return forkSession(this.ctx, userMessageId, sessionId, this);
+  forkSession(messageId: string, sessionId?: string): { sessionId: string } & ForkDraft {
+    return forkSession(this.ctx, messageId, sessionId, this);
   }
 
   openChatProject(

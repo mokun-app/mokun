@@ -1,5 +1,6 @@
 import type { IpcChatProjectMethods } from "./chat-project-methods.js";
 import type { IpcDesignFolderMethods } from "./design-folder-methods.js";
+import type { ForkDraft } from "../../sessions/session-fork.js";
 import type { FolderTranscriptionPlan } from "../../tools/document/media-transcription.js";
 import type { FolderIndexPlan } from "../../project-knowledge/project-knowledge-plan.js";
 import type { DiscardSessionWorktreeFailureCode } from "../../sessions/session-worktree-discard.js";
@@ -312,9 +313,10 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
       mimeType: string;
     };
   };
+  /** From an answer: a copy through it. From a user message: a copy up to it, its text as `draft`, its files left out. */
   forkSession: {
-    params: { userMessageId: string; sessionId?: string };
-    result: { success: boolean; sessionId: string; reason?: string };
+    params: { messageId: string; sessionId?: string };
+    result: { success: boolean; sessionId: string; reason?: string } & ForkDraft;
   };
   /**
    * Heavy turn detail for a finished turn (the opposite half of the light

@@ -490,7 +490,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
           }),
         onEdit: (messageId, text) => commands.editUserMessage(messageId, text),
         ...commands.rewindActions,
-        onFork: (userMessageId) => void commands.forkSession(userMessageId),
+        onFork: (messageId) => void commands.forkSession(messageId),
         onReviewChanges: input.changes.review,
         openFileLink: input.openFileLink,
         fetchMessageDetails: (messageId) => commands.fetchMessageDetailsBody(messageId),

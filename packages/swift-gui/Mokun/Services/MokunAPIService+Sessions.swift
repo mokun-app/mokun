@@ -256,16 +256,6 @@ extension MokunAPIService {
         )
     }
 
-    func forkSession(userMessageId: String, sessionId: String? = nil) async throws -> String {
-        var params: [String: Any] = ["userMessageId": userMessageId]
-        if let sessionId { params["sessionId"] = sessionId }
-        guard let result = try await performActionRaw(method: "forkSession", params: params) as? [String: Any],
-              let nextId = result["sessionId"] as? String else {
-            throw APIError.decodingError
-        }
-        return nextId
-    }
-
     /// Read-only session preview: fetches another session's messages without
     /// switching to it or disturbing a running generation.
     func peekSession(id: String) async throws -> (messages: [StoreMessage], olderAvailable: Bool) {

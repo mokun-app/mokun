@@ -1,6 +1,7 @@
 import type { SectionCatalogs } from "../section.js";
 
 const en = {
+  forkFilesLeftOut: "The message’s files stay in the old chat. Attach them again if you need them.",
   errors: {
     renameUnsaved: "Could not rename chat — save a message in this chat first, then try again.",
     rename: "Could not rename chat — {{reason}}",
@@ -107,6 +108,8 @@ const en = {
 export const sessions: SectionCatalogs<typeof en> = {
   en,
   de: {
+    forkFilesLeftOut:
+      "Die Dateien der Nachricht bleiben im alten Chat. Hänge sie bei Bedarf neu an.",
     errors: {
       renameUnsaved:
         "Chat konnte nicht umbenannt werden – speichere zuerst eine Nachricht in diesem Chat und versuche es dann erneut.",
@@ -212,6 +215,8 @@ export const sessions: SectionCatalogs<typeof en> = {
     }
   },
   es: {
+    forkFilesLeftOut:
+      "Los archivos del mensaje se quedan en el chat anterior. Vuelve a adjuntarlos si los necesitas.",
     errors: {
       renameUnsaved:
         "No se pudo renombrar el chat: guarda primero un mensaje en este chat y vuelve a intentarlo.",
@@ -325,6 +330,8 @@ export const sessions: SectionCatalogs<typeof en> = {
     }
   },
   fr: {
+    forkFilesLeftOut:
+      "Les fichiers du message restent dans l’ancien chat. Joignez-les à nouveau si besoin.",
     errors: {
       renameUnsaved:
         "Impossible de renommer le chat : enregistrez d’abord un message dans ce chat, puis réessayez.",
@@ -439,6 +446,7 @@ export const sessions: SectionCatalogs<typeof en> = {
     }
   },
   "zh-Hans": {
+    forkFilesLeftOut: "该消息的文件仍留在原聊天中。如有需要，请重新附加。",
     errors: {
       renameUnsaved: "无法重命名聊天——请先在此聊天中保存一条消息，然后重试。",
       rename: "无法重命名聊天——{{reason}}",
@@ -532,6 +540,8 @@ export const sessions: SectionCatalogs<typeof en> = {
     }
   },
   ja: {
+    forkFilesLeftOut:
+      "メッセージのファイルは元のチャットに残ります。必要な場合はもう一度添付してください。",
     errors: {
       renameUnsaved:
         "チャットの名前を変更できませんでした。まずこのチャットでメッセージを保存してから、もう一度お試しください。",

@@ -4,11 +4,13 @@ import {
   loadSession,
   parseApprovalMode,
   saveSession,
+  TurnFidelityPlane,
   type ApprovalMode,
   type StoreMessage
 } from "@mokun/runtime";
 
 import { runExecPrompt } from "../headless-exec.js";
+import { sessionIpcDeps } from "./ipc-deps-session.js";
 import { sessionScopedIpcDeps } from "./ipc-session-deps.js";
 import { openSessionScope } from "./session-focus.js";
 import { syncScopeFromDisk } from "./session-peer-sync.js";
@@ -153,7 +155,7 @@ describe("the approval mode belongs to the chat", { timeout: 60_000 }, () => {
   it("goes along into a fork", () => {
     const { ctx, scope } = savedChat();
     pick(scope, "plan");
-    const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
+    const { sessionId } = ctx.doForkSession("a1", scope.sessionId);
     expect(modeOf(ctx.sessionHost.get(sessionId)!)).toBe("plan");
   });
 
@@ -163,16 +165,35 @@ describe("the approval mode belongs to the chat", { timeout: 60_000 }, () => {
       ...prev,
       messages: prev.messages.map((m) => (m.id === "u1" ? { ...m, checkpointRunId: "run-1" } : m))
     }));
-    const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
+    const { sessionId } = ctx.doForkSession("a1", scope.sessionId);
     expect(loadSession(sessionId)?.messages[0]?.checkpointRunId).toBeUndefined();
     expect(scope.store.getState().messages[0]?.checkpointRunId).toBe("run-1");
   });
 
   it("tells a fork that both chats work on the same files, and stores it", () => {
     const { ctx, scope } = savedChat();
-    const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
+    const { sessionId } = ctx.doForkSession("a1", scope.sessionId);
     const last = loadSession(sessionId)?.messages.at(-1);
     expect(last).toMatchObject({ noticeKind: "chat_forked", noticeArgs: { fromWorktree: false } });
     expect(shown(scope)).toEqual(["one", "answer one"]);
+  });
+
+  it("leaves the screen when it is archived, and no other chat does", () => {
+    const { ctx, scope } = savedChat();
+    const { sessionId: copy } = ctx.doForkSession("a1", scope.sessionId);
+    const { fileSession } = sessionIpcDeps(ctx, new TurnFidelityPlane());
+    fileSession(scope.sessionId, { archived: true });
+    expect(ctx.sessionHost.focused.sessionId).toBe(copy);
+    fileSession(copy, { archived: true });
+    expect(ctx.sessionHost.focused.sessionId).not.toBe(copy);
+    expect(shown(ctx.sessionHost.focused)).toEqual([]);
+  });
+
+  it("forks a first message into a new chat with its text to change", () => {
+    const { ctx, scope } = savedChat();
+    const { sessionId, draft } = ctx.doForkSession("u1", scope.sessionId);
+    expect(draft).toBe("one");
+    expect(ctx.sessionHost.get(sessionId)?.store.getState().messages).toEqual([]);
+    expect(loadSession(sessionId)).toBeNull();
   });
 });

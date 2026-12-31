@@ -45,12 +45,15 @@ describe("message actions", () => {
     expect(offeredTurns(testHost({}, view(true)).app, "edit")).toEqual([]);
   });
 
-  it("forks once per point, labelled with the question", async () => {
-    const host = testHost({}, view(false));
+  it("forks before a message and offers one row for each", async () => {
+    const answer = { success: true, sessionId: "copy", draft: "user 1" };
+    const host = testHost({ forkSession: answer }, view(false));
     await command("fork").run(host.app, "");
     expect(host.top().options.items.map((item) => item.label)).toEqual(["user 1"]);
     await host.pick("user 1");
-    expect(host.calls).toEqual([["forkSession", { userMessageId: "m1" }]]);
+    expect(host.calls).toEqual([["forkSession", { messageId: "m1" }]]);
+    await settle();
+    expect(host.app.draft.swap("a", "copy", "")).toBe("user 1");
   });
 });
 

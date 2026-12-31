@@ -12752,6 +12752,40 @@
         }
       }
     },
+    "The message’s files stay in the old chat. Attach them again if you need them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien der Nachricht bleiben im alten Chat. Hänge sie bei Bedarf neu an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos del mensaje se quedan en el chat anterior. Vuelve a adjuntarlos si los necesitas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers du message restent dans l’ancien chat. Joignez-les à nouveau si besoin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージのファイルは元のチャットに残ります。必要な場合はもう一度添付してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该消息的文件仍留在原聊天中。如有需要，请重新附加。"
+          }
+        }
+      }
+    },
     "The model is on a slow drive, so its answers take longer. Without this, it needs %@ more memory." : {
       "comment" : "The argument is a size",
       "localizations" : {

@@ -4,10 +4,15 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import {
   EMPTY_SESSION_PINS,
+  type AgentState,
+  type ForkDraft,
   normalizeSessionPins,
   saveSession,
   sessionWorkingFolder,
-  sliceMessagesThroughUserMessage
+  forkedMessages,
+  forkTitle,
+  listSessions,
+  renameSession
 } from "@mokun/runtime";
 import { appDefaultPickOf, projectOf } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -71,13 +76,32 @@ export function createSession(
   return { sessionId: scope.sessionId };
 }
 
-/** A saved chat holding `sessionId`'s transcript through `userMessageId`; `chat` then shows it. */
+/** The fork continues on its source chat's pick. */
+function sourcePick(live: AgentState | undefined, disk: ReturnType<typeof loadSessionMigrating>) {
+  return live
+    ? {
+        activeModel: live.activeModel,
+        activeProvider: live.activeProvider,
+        chatThinkingMode: live.chatThinkingMode ?? null,
+        approvalMode: live.approvalMode ?? null
+      }
+    : {
+        ...(typeof disk?.chatThinkingMode === "string"
+          ? { chatThinkingMode: disk.chatThinkingMode }
+          : {}),
+        ...(typeof disk?.approvalMode === "string" ? { approvalMode: disk.approvalMode } : {}),
+        ...(typeof disk?.activeModel === "string" ? { activeModel: disk.activeModel } : {}),
+        ...(typeof disk?.activeProvider === "string" ? { activeProvider: disk.activeProvider } : {})
+      };
+}
+
+/** A saved chat holding `sessionId`'s transcript up to `messageId` (`forkedMessages`); `chat` then shows it. */
 export function forkSession(
   ctx: GuiRuntimeContext,
-  userMessageId: string,
+  messageId: string,
   sessionId?: string,
   chat: Pick<ShownChat, "sessionId" | "switchTo"> = windowChat(ctx)
-): { sessionId: string } {
+): { sessionId: string } & ForkDraft {
   const sourceId = sessionId?.trim() || chat.sessionId();
   const source = ctx.sessionHost.get(sourceId);
   // A fork is a saved chat: it would keep what the incognito chat may not.
@@ -86,13 +110,19 @@ export function forkSession(
   if (source) saveSessionScope(ctx, source);
   const disk = loadSessionMigrating(ctx, sourceId);
   const live = source?.store.getState();
-  const prefix = live
-    ? sliceMessagesThroughUserMessage(live.messages, userMessageId)
-    : sliceMessagesThroughUserMessage(disk?.messages ?? [], userMessageId);
+  const { messages: prefix, ...rest } = live
+    ? forkedMessages(live.messages, messageId)
+    : forkedMessages(disk?.messages ?? [], messageId);
   // Checkpoints belong to the source chat: a restore from here would find none and claim nothing changed.
   const forked = prefix.map((message) => ({ ...message, checkpointRunId: undefined }));
   const newId = randomUUID();
   const workspace = disk?.workspaceRoot ?? source?.workspaceOverride ?? ctx.workspaceRoot;
+  if (prefix.length === 0) {
+    // Nothing to copy: a new chat, stored like any other with its first message.
+    const { sessionId: emptyId } = ctx.doCreateSession(false, workspace, { unfocused: true });
+    chat.switchTo(emptyId);
+    return { sessionId: emptyId, ...rest };
+  }
   const pins = source
     ? source.pins
     : normalizeSessionPins({ chatMcpServers: disk?.chatMcpServers });
@@ -100,35 +130,13 @@ export function forkSession(
   saveSession(
     newId,
     {
-      messages: forked as Array<{
-        role: string;
-        text: string;
-        createdAt: number;
-        [key: string]: unknown;
-      }>,
+      messages: forked,
       todos: [],
       activeTodoObligationEpochId: null,
       contextEpoch: null,
       workingFolder,
       chatMcpServers: pins.chatMcpServers,
-      // The fork continues on its source chat's pick.
-      ...(live
-        ? {
-            activeModel: live.activeModel,
-            activeProvider: live.activeProvider,
-            chatThinkingMode: live.chatThinkingMode ?? null,
-            approvalMode: live.approvalMode ?? null
-          }
-        : {
-            ...(typeof disk?.chatThinkingMode === "string"
-              ? { chatThinkingMode: disk.chatThinkingMode }
-              : {}),
-            ...(typeof disk?.approvalMode === "string" ? { approvalMode: disk.approvalMode } : {}),
-            ...(typeof disk?.activeModel === "string" ? { activeModel: disk.activeModel } : {}),
-            ...(typeof disk?.activeProvider === "string"
-              ? { activeProvider: disk.activeProvider }
-              : {})
-          }),
+      ...sourcePick(live, disk),
       repoRoot: null,
       worktreePath: null,
       gitBranch: null
@@ -136,6 +144,13 @@ export function forkSession(
     ctx.settings,
     workspace
   );
+  const title =
+    disk &&
+    forkTitle(
+      disk,
+      listSessions(workspace).map((session) => session.title)
+    );
+  if (title) renameSession(newId, title);
   chat.switchTo(newId);
   // A chat without a code folder has no files to share.
   const fork = ctx.isChatMode ? undefined : ctx.sessionHost.get(newId);
@@ -144,5 +159,5 @@ export function forkSession(
     fork.store.applyNotice("chat_forked", { fromWorktree });
     saveSessionScope(ctx, fork);
   }
-  return { sessionId: newId };
+  return { sessionId: newId, ...rest };
 }

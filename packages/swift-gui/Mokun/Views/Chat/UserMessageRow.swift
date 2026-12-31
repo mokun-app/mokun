@@ -144,7 +144,7 @@ struct UserRow: View {
             }
             if showsForkAffordance {
                 Button {
-                    forkFromThisUserMessage()
+                    ChatFork.start(at: message.id, apiService: apiService, appState: appState)
                 } label: {
                     Label(MokunAction.messageFork.label, systemImage: MokunAction.messageFork.symbol)
                 }
@@ -239,7 +239,7 @@ struct UserRow: View {
 
             if showsForkAffordance {
                 Button {
-                    forkFromThisUserMessage()
+                    ChatFork.start(at: message.id, apiService: apiService, appState: appState)
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.triangle.branch")
@@ -329,25 +329,6 @@ struct UserRow: View {
             case .done: break
             case .asksAbout(let files): changedFiles = files
             case .failed(let reason): appState.showToast(reason, isError: true)
-            }
-        }
-    }
-
-    private func forkFromThisUserMessage() {
-        Task {
-            do {
-                let nextId = try await apiService.forkSession(
-                    userMessageId: message.id,
-                    sessionId: apiService.displayedSessionId
-                )
-                await MainActor.run {
-                    appState.selectedSessionId = nextId
-                    appState.dismissModal()
-                }
-            } catch {
-                await MainActor.run {
-                    appState.showToast(String(localized: "Could not fork chat — \(error.localizedDescription)"), isError: true)
-                }
             }
         }
     }

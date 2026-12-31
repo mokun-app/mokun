@@ -78,7 +78,7 @@ struct AssistantRow: View {
     }
 
     private var canFork: Bool {
-        message.offers(.fork, generating: isGenerating) && precedingUserMessage != nil
+        message.offers(.fork, generating: isGenerating)
     }
 
     private var turnCreatedFiles: [ChatCreatedFile] {
@@ -213,10 +213,10 @@ struct AssistantRow: View {
                 Button(action: regenerateResponse) {
                     Label(MokunAction.messageRegenerate.label, systemImage: MokunAction.messageRegenerate.symbol)
                 }
-            } else if canFork, let userMessageId = precedingUserMessage?.id {
+            } else if canFork {
                 Divider()
                 Button {
-                    forkFromUserMessage(userMessageId)
+                    fork()
                 } label: {
                     Label(MokunAction.messageFork.label, systemImage: MokunAction.messageFork.symbol)
                 }
@@ -319,9 +319,7 @@ struct AssistantRow: View {
                 .help(MokunAction.messageRegenerate.label)
             } else if canFork {
                 Button {
-                    if let userMessageId = precedingUserMessage?.id {
-                        forkFromUserMessage(userMessageId)
-                    }
+                    fork()
                 } label: {
                     footerIcon(MokunAction.messageFork.symbol)
                 }
@@ -411,22 +409,7 @@ struct AssistantRow: View {
         }
     }
 
-    private func forkFromUserMessage(_ userMessageId: String) {
-        Task {
-            do {
-                let nextId = try await apiService.forkSession(
-                    userMessageId: userMessageId,
-                    sessionId: apiService.displayedSessionId
-                )
-                await MainActor.run {
-                    appState.selectedSessionId = nextId
-                    appState.dismissModal()
-                }
-            } catch {
-                await MainActor.run {
-                    appState.showToast(String(localized: "Could not fork chat — \(error.localizedDescription)"), isError: true)
-                }
-            }
-        }
+    private func fork() {
+        ChatFork.start(at: message.id, apiService: apiService, appState: appState)
     }
 }
