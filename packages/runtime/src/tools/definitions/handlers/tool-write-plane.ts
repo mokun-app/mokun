@@ -23,6 +23,7 @@ import { mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { RecordBeforeWriteOptions } from "../../../checkpoints/checkpoint-manager.js";
 import { isHarnessOwnedPath } from "../../../workspace/harness-owned-paths.js";
+import { reportWorkDone } from "../../../utils/tool-call-context.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import {
   extractWritePathsFromArgs,
@@ -36,7 +37,8 @@ import {
   composeWriteResult,
   evaluateWrittenSubjects,
   isRegularFile,
-  readTextOrNull
+  readTextOrNull,
+  type WriteEvaluation
 } from "../../workspace-write/tool-write-evaluation.js";
 import { resolveValidatedWriteTarget, writeTargetRoots } from "../../artifact/write-target.js";
 import { inContextFileUnder, resolveWorkspaceGrants } from "../../sandbox-roots.js";
@@ -315,6 +317,14 @@ export class ToolWriteSession {
       for (const subject of this.executorSubjects) {
         notifyWorkspaceAgentEdit(workspaceRoot, subject.physicalRel, this.deps.sessionId ?? "");
       }
+      const compose = (evaluation: WriteEvaluation) =>
+        composeWriteResult(
+          result,
+          evaluation,
+          subjects.filter((subject) => this.showsDiffFor(subject)),
+          this.preWriteContents
+        );
+      reportWorkDone(() => compose({ rolledBack: false, suffixParts: [], followUp: [] }));
       const evaluation = await evaluateWrittenSubjects({
         workspaceRoot,
         ...(codeRepairSession ? { codeRepairSession } : {}),
@@ -329,12 +339,7 @@ export class ToolWriteSession {
         return `[tool ${this.toolName} failed: edit was rolled back]\n${evaluation.suffixParts.join("\n\n")}`;
       }
       this.recordFingerprints(result);
-      return composeWriteResult(
-        result,
-        evaluation,
-        subjects.filter((subject) => this.showsDiffFor(subject)),
-        this.preWriteContents
-      );
+      return compose(evaluation);
     } catch (error) {
       console.warn("[tool-executor] post-write diagnostics failed:", error);
       if (!rolledBack) this.recordFingerprints(result);

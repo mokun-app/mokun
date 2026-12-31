@@ -12,6 +12,7 @@ import {
   isDiagnosable,
   type PostEditDiagnosticResult
 } from "./post-edit-diagnostics.js";
+import { currentToolCallSignal } from "../utils/tool-call-context.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { DIAGNOSTIC_TEMP_PATH_RE } from "./diagnostic-temp-path.js";
 import { renderRepairReport, type RepairReport } from "./repair-report.js";
@@ -128,7 +129,8 @@ export class CodeRepairSession {
     // intermediate state of a multi-file change, and the syntax checker needs no language
     // server, so the comparison is always fresh. Type errors are reported with their delta.
     const worsened = preWriteContent !== null && post.syntaxErrorCount > baseline.syntaxErrorCount;
-    const rollbackArmed = this.rollbackArmed?.() ?? true;
+    // A stopped call has answered already: what it wrote stays as it said.
+    const rollbackArmed = !currentToolCallSignal()?.aborted && (this.rollbackArmed?.() ?? true);
     let repeat = false;
 
     if (worsened && preWriteContent !== null && rollbackArmed) {

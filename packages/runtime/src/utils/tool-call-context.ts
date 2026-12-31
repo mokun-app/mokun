@@ -106,6 +106,8 @@ export interface HandlerRefusalProbe {
   collectTargets?: CollectTargets;
   /** The workspace files a multi-file read or a static page check really opened; absent = the tool did not say. */
   openedFiles?: string[];
+  /** The answer of a call whose work is done while its follow-up checks still run. */
+  doneOutput?: () => string;
 }
 
 /** One write target the handler resolved: absolute path and its display form. */
@@ -131,6 +133,15 @@ export function reportCollectTargets(targets: CollectTargets): void {
 export function reportOpenedFiles(paths: readonly string[]): void {
   const probe = refusalScope.getStore();
   if (probe) probe.openedFiles = [...new Set(paths)];
+}
+
+/**
+ * The running call has done its work; only checks of it follow. A stop from here
+ * on answers with `output`: the change is on disk and is not reported as stopped.
+ */
+export function reportWorkDone(output: () => string): void {
+  const probe = refusalScope.getStore();
+  if (probe) probe.doneOutput = output;
 }
 
 /** Run a handler so a refusal it returns on the harness's behalf is recorded on `probe`. */

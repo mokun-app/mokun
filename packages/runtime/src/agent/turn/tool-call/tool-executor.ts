@@ -48,9 +48,10 @@ const CANCELLED_TOOL_RESULT = JSON.stringify({
  */
 export function runToolWithOptionalAbort(
   signal: AbortSignal | undefined,
-  run: () => Promise<string>
+  run: () => Promise<string>,
+  probe?: HandlerRefusalProbe
 ): Promise<string> {
-  return settleUnlessAborted(signal, run, () => CANCELLED_TOOL_RESULT);
+  return settleUnlessAborted(signal, run, () => probe?.doneOutput?.() ?? CANCELLED_TOOL_RESULT);
 }
 
 /**
@@ -128,14 +129,15 @@ function runAbortably(
   toolCall: ProviderToolCall,
   run: () => Promise<string>,
   hooks: ToolExecutionHooks | undefined,
-  signal: AbortSignal | undefined
+  signal: AbortSignal | undefined,
+  probe: HandlerRefusalProbe
 ): Promise<string> {
   // Race the tool with the run abort signal. Shell process groups are already
   // swept by cancel(); this returns a cancelled result to the model without
   // waiting on non-shell long-runners that ignore AbortSignal.
   const onProgress = hooks?.onProgress;
   return runWithToolProgress(onProgress ? (update) => onProgress(toolCall, update) : null, () =>
-    runWithToolCallSignal(signal, () => runToolWithOptionalAbort(signal, () => run()))
+    runWithToolCallSignal(signal, () => runToolWithOptionalAbort(signal, run, probe))
   );
 }
 
@@ -202,7 +204,7 @@ export async function executeToolWithMiddleware(
   try {
     // Around the whole chain: a middleware that answers in the tool's place says what kind of answer.
     const output = await runWithHandlerRefusalProbe(probe, () =>
-      runAbortably(toolCall, () => runner(executedToolCall), hooks, signal)
+      runAbortably(toolCall, () => runner(executedToolCall), hooks, signal, probe)
     );
     return reportToolOutput(toolCall, executedToolCall, {
       output,
