@@ -18,6 +18,7 @@ import { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { App } from "./app.js";
 import { parseArgs, USAGE, type StartOptions } from "./args.js";
 import { createDialogs } from "./dialogs.js";
+import { createHerdr, type Herdr } from "./herdr.js";
 import { bindKeys, createPrompt } from "./keys.js";
 import { discoverRuntime } from "./runtime/discover.js";
 import { credentialNotice } from "./runtime/health.js";
@@ -94,14 +95,18 @@ function followColors(app: App): void {
 }
 
 /** Leaves on a signal, on quit and on a crash, with the terminal as it was found. */
-function createQuit(app: App, clock: NodeJS.Timeout): () => void {
+function createQuit(
+  app: App,
+  clock: NodeJS.Timeout,
+  startedIn: string,
+  herdr: Herdr | null
+): () => void {
   let leaving = false;
-  // Read now: the folder may be gone by the time of leaving.
-  const startedIn = realpathSync(process.cwd());
   const quit = () => {
     if (leaving) return;
     leaving = true;
     clearInterval(clock);
+    herdr?.release();
     app.petWanted = false; // the screen left behind in the scrollback carries no picture
     app.tui.stop();
     // Printed once the screen is the shell's again, so that it stays.
@@ -148,7 +153,10 @@ async function open(options: StartOptions): Promise<void> {
   const clock = setInterval(() => {
     if (session.runningSince) app.refresh();
   }, FRAME_MS);
-  const quit = createQuit(app, clock);
+  // Read now: the folder may be gone by the time of leaving.
+  const startedIn = realpathSync(process.cwd());
+  const herdr = createHerdr(app, startedIn);
+  const quit = createQuit(app, clock, startedIn, herdr);
   const prompt = createPrompt(session);
   layout(session, prompt);
   bindKeys(session, prompt, quit);
@@ -162,6 +170,7 @@ async function open(options: StartOptions): Promise<void> {
   follow(session, () => {
     dialogs();
     notifier.sync();
+    herdr?.sync();
   });
   app.tui.setFocus(prompt);
   app.tui.start();
@@ -169,6 +178,7 @@ async function open(options: StartOptions): Promise<void> {
   await refreshCatalog(session);
   void greet(session).catch(() => {}); // the unnamed greeting stands
   dialogs();
+  herdr?.sync();
   if (runtime.note) app.say(runtime.note);
   // Stays until something else is said, such as the key `/connect` just set.
   const keyNotice = credentialNotice(runtime.modelCredential);

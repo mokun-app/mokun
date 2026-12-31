@@ -65,12 +65,19 @@ export function serverWatch(session: Session): () => void {
   };
 }
 
-/** The line that leads back to the chat on screen; null where there is nothing to come back to. */
-export function resumeHint(view: ChatStoreView, folder: string, cwd: string): string | null {
+/** What opens the chat on screen again; null where there is nothing to come back to. */
+export function resumeCommand(view: ChatStoreView, folder: string, cwd: string): string[] | null {
   const id = view.focusedSessionId;
   if (!id || view.incognito || !view.stream.messages.length) return null;
-  const where = folder === cwd ? "" : ` ${/\s/.test(folder) ? JSON.stringify(folder) : folder}`;
-  return `Back to this chat: mokun${where} -r ${id}`;
+  return ["mokun", ...(folder === cwd ? [] : [folder]), "-r", id];
+}
+
+/** The line that leads back to the chat on screen. */
+export function resumeHint(view: ChatStoreView, folder: string, cwd: string): string | null {
+  const command = resumeCommand(view, folder, cwd);
+  if (!command) return null;
+  const words = command.map((word) => (/\s/.test(word) ? JSON.stringify(word) : word));
+  return `Back to this chat: ${words.join(" ")}`;
 }
 
 /** Nothing was said in this chat yet. */

@@ -73,6 +73,13 @@ What the runtime asks stands in the input's place (`src/boxes.ts`), so that the 
 everything else opens over the screen. Every list takes the mouse: pointing highlights, a click
 chooses, the wheel moves.
 
+## In herdr
+
+Inside a [herdr](https://herdr.dev) pane (`HERDR_ENV=1`) `src/herdr.ts` runs `herdr pane report-agent`
+whenever the focused chat starts working, waits for the person or is ready, and `release-agent` on
+quitting. One report is on its way at a time and only the latest state follows it; a herdr that does
+not answer changes nothing.
+
 ## Look
 
 Colours are worked out from the ground and text colour the terminal reports (`src/ui/scheme.ts`)

@@ -18,3 +18,5 @@ Type `mokun` in a project folder and Code mode opens there, with the same models
 **A question that was closed.** Esc on a permission question only closes the box: the run keeps waiting, and `/answer` brings the question back. If you were typing when it appeared, just go on: the text lands in the input, and the question returns once the input is empty.
 
 **Colors.** They are worked out from your terminal's own background and text color, so they fit light and dark themes.
+
+**In herdr.** Run `mokun` in a pane of [herdr](https://herdr.dev), the multiplexer for coding agents, and herdr shows whether the chat works, waits for your answer or is ready. After a restart herdr can open the same chat again (herdr 0.9.2 or later). There is nothing to set up.
