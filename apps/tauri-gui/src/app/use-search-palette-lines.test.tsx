@@ -27,7 +27,10 @@ function setup(surface: "code" | "chat") {
   const openEditorFile = vi.fn();
   const input = {
     theme: "light",
-    chatStore: { executeRaw } as unknown as ChatStore,
+    chatStore: {
+      executeRaw,
+      getSnapshot: () => ({ stream: { workingCopyRoot: null, sessionId: null } })
+    } as unknown as ChatStore,
     view: {
       connection: "ready",
       stream: { workspaceRoot: "/Users/me/garden" }
