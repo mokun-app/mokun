@@ -378,7 +378,7 @@ describe("session persistence", () => {
     expect(listSessions("/tmp/project-b").map((s) => s.id)).not.toContain("owned-session");
   });
 
-  it("bumps updatedAt on rename so the chat rises in the sidebar", () => {
+  it("keeps a renamed chat at its place in the sidebar", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-06-30T10:00:00.000Z"));
     saveSession(
@@ -391,8 +391,7 @@ describe("session persistence", () => {
 
     vi.setSystemTime(new Date("2026-06-30T10:00:05.000Z"));
     expect(renameSession("rename-recency", "Renamed chat")).toBe(true);
-    expect(loadSession("rename-recency")?.updatedAt).toBeGreaterThan(before);
-    expect(listSessions("/tmp/project")[0]?.id).toBe("rename-recency");
+    expect(loadSession("rename-recency")?.updatedAt).toBe(before);
   });
 
   it("says so when a rename loses to a peer's write lock", () => {

@@ -219,15 +219,12 @@ export function updateSessionRecord(id: string, mutate: (data: SessionData) => b
   }
 }
 
-/** Rename a session by updating its title field on disk. */
+/** Rename a session. A name is filing, not activity: the chat keeps its place in the sidebar. */
 export function renameSession(id: string, title: string): boolean {
   const next = truncate(title.trim(), 80, "");
   if (!next) return false;
   return updateSessionRecord(id, (data) => {
     data.title = next;
-    // Deliberate: renaming counts as activity so the chat rises in the sidebar
-    // (see "bumps updatedAt on rename" in session-persistence.test.ts).
-    data.updatedAt = Date.now();
     return true;
   });
 }
