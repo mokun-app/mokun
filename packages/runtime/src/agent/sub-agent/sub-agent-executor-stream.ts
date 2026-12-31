@@ -87,12 +87,13 @@ function rejectionClass(error: unknown): string {
 export async function streamSubAgentTurn(
   config: SubAgentConfig,
   setup: SubAgentRunSetup,
-  messages: ProviderMessage[],
+  request: { messages: ProviderMessage[]; maxTokens: number },
   recovery: RecoverySpender,
   onEvent?: SubAgentEventHandler
 ): Promise<StreamedTurn | "retry" | "exhausted"> {
   const { selectedModel, enableThinking, reasoningEffort, modelProfile } = setup;
   const { useStructuredToolMode, requestTools } = setup;
+  const { messages, maxTokens } = request;
   const acc = new StreamAccumulator();
   let turnUsage: ProviderUsageReport | undefined;
 
@@ -100,6 +101,7 @@ export async function streamSubAgentTurn(
     {
       model: selectedModel,
       messages,
+      max_tokens: maxTokens,
       enable_thinking: enableThinking,
       ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       // Sub-agents always run tool/edit workloads — precise-coding sampling.

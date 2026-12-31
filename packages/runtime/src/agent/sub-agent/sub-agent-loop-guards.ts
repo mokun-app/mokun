@@ -211,11 +211,14 @@ export function buildNarratedImplementationNudge(
 
 /** A coder sub-agent returned an empty response. */
 export function buildEmptyResponseNudge(
-  servingClass: ServingClass = "local_fragile"
+  servingClass: ServingClass = "local_fragile",
+  cutAtOutputLimit = false
 ): ProviderMessage {
   return recoveryNudge(
     buildStreamRetryRecoveryMode(
-      "Your previous response was empty. Resume the assigned slice with the next concrete tool call; if you are blocked, return a brief error summary.",
+      cutAtOutputLimit
+        ? "Your previous response reached the output limit while you were still thinking, so nothing arrived. Plan briefly and make the next concrete tool call now; write a large file in several parts."
+        : "Your previous response was empty. Resume the assigned slice with the next concrete tool call; if you are blocked, return a brief error summary.",
       { forbiddenPatterns: ["another empty response"] }
     ),
     servingClass

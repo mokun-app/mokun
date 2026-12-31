@@ -46,7 +46,13 @@ async function streamTurn(chunks: ChatCompletionChunk[], cwd?: string) {
     requestTools: undefined,
     servingClass: "hosted"
   } as unknown as SubAgentRunSetup;
-  await streamSubAgentTurn(config, setup, [], new RunRecovery(), (e) => events.push(e));
+  await streamSubAgentTurn(
+    config,
+    setup,
+    { messages: [], maxTokens: 4_096 },
+    new RunRecovery(),
+    (e) => events.push(e)
+  );
   return events;
 }
 

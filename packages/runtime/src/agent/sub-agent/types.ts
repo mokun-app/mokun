@@ -141,6 +141,8 @@ export interface SubAgentConfig {
   maxTurns?: number;
   /** Dynamic prompt budget passed from the parent UI/model settings. */
   maxPromptTokens?: number;
+  /** The window the server loaded for a model; the completion budget is sized against it. */
+  getServedContextTokens?: (role: ModelRole, modelId: string) => number | undefined;
   name?: string;
   skillsContext?: string;
   parentHistorySummary?: string | undefined;

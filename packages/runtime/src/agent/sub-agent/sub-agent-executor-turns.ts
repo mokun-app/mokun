@@ -3,12 +3,9 @@ import type {
   ProviderToolCall,
   ProviderToolDefinition
 } from "../../provider/openai-compatible-gateway.js";
-import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { resolveServingModelRuntimeProfile } from "../../models/model-runtime-profile.js";
-import { getTokenEstimateCalibration } from "../../models/token-calibration.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { countTokens } from "../../utils/tokenizer.js";
 import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import {
   resolveTruncatedWriteGate,
@@ -16,7 +13,8 @@ import {
 } from "../turn/write/truncated-write-gate.js";
 import type { ProviderUsageReport } from "../turn/provider-limits/usage-ledger.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
-import { formatParentMessage, pruneSubAgentMessages } from "./sub-agent-executor-helpers.js";
+import { formatParentMessage } from "./sub-agent-executor-helpers.js";
+import { compactHistory, completionCap } from "./sub-agent-request-size.js";
 import {
   resolveTurnToolCalls,
   streamSubAgentTurn,
@@ -55,6 +53,8 @@ export interface SubAgentRunSetup {
   toolSpecTokens: number;
   maxTurns: number;
   maxOutput: number;
+  /** Completion cap a turn asks for before the window clamp, as in the main loop. */
+  desiredMaxTokens: number;
   compactTokens: number;
   servingClass: ServingClass;
   maxExploreTurns: number;
@@ -184,7 +184,13 @@ export async function driveSubAgentTurns(
     compactHistory(session, setup);
     const messages = session.messages;
 
-    const streamed = await streamSubAgentTurn(config, setup, messages, recovery, onEvent);
+    const streamed = await streamSubAgentTurn(
+      config,
+      setup,
+      { messages, maxTokens: completionCap(session, setup) },
+      recovery,
+      onEvent
+    );
     if (streamed === "retry") continue;
     if (streamed === "exhausted") {
       abortOnMalformedCalls(progress);
@@ -260,7 +266,7 @@ async function runReportTurn(
     const streamed = await streamSubAgentTurn(
       config,
       reportSetup,
-      session.messages,
+      { messages: session.messages, maxTokens: completionCap(session, reportSetup) },
       recovery,
       onEvent
     );
@@ -290,31 +296,6 @@ function enqueueInbox(session: SubAgentSession, onEvent?: SubAgentEventHandler):
   for (const message of session.inbox.splice(0)) {
     session.messages.push({ role: "user", content: formatParentMessage(message) });
     onEvent?.({ kind: "parent_message", text: message });
-  }
-}
-
-/** Keeps sub-agent requests under the parent/user budget; tool schemas count because local providers reject the whole request. */
-function compactHistory(session: SubAgentSession, setup: SubAgentRunSetup): void {
-  const KEEP_INITIAL_SUB = 4;
-  // Keep more recent turns so compaction doesn't destroy read results
-  // that the model still needs as reference while writing.
-  const KEEP_RECENT_SUB_TURNS = 8;
-  const historyTokens = Math.round(
-    session.messages.reduce(
-      (sum, m) => sum + countTokens(`${m.role}\n${messageContentText(m.content)}`),
-      setup.toolSpecTokens
-    ) * getTokenEstimateCalibration(setup.selectedModel)
-  );
-  if (
-    historyTokens > setup.compactTokens &&
-    session.messages.filter((m) => m.role === "user" || m.role === "assistant").length >
-      KEEP_INITIAL_SUB + KEEP_RECENT_SUB_TURNS + 2
-  ) {
-    session.messages = pruneSubAgentMessages(
-      session.messages,
-      KEEP_INITIAL_SUB,
-      KEEP_RECENT_SUB_TURNS
-    );
   }
 }
 

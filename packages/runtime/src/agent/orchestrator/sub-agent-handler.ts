@@ -111,6 +111,9 @@ export class SubAgentHandler {
   /** Set by bootstrap when the chat has a model catalog: a spawn may then run on another model. */
   modelServing: SubAgentModelServing | undefined;
 
+  /** The window the server loaded for a model of the chat's connection. Set by bootstrap. */
+  getServedContextTokens: SpawnSessionHost["getServedContextTokens"];
+
   /** Named agents (`.mokun/agents`, imported `.claude/agents`) — read once per conversation. */
   definitions: readonly SubAgentDefinition[] = [];
 
@@ -244,6 +247,7 @@ export class SubAgentHandler {
       modelForRole: this.modelForRole,
       prepareServingModel: this.prepareServingModel,
       maxPromptTokens: this.getMaxPromptTokens?.(),
+      getServedContextTokens: this.getServedContextTokens,
       skillsContext: this.getSkillsContext?.()
     };
   }

@@ -234,6 +234,7 @@ function createSubAgentHandler(
   }
   if (config.subAgentDefinitions) handler.definitions = config.subAgentDefinitions;
   handler.modelServing = config.subAgentModels;
+  handler.getServedContextTokens = config.getServedContextTokens;
   if (config.subAgentWorktreeMerge) {
     handler.worktreeMerge = config.subAgentWorktreeMerge;
   }

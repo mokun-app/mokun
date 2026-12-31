@@ -20,7 +20,7 @@ import {
   type SubAgentModelPick,
   type SubAgentModelServing
 } from "../sub-agent/sub-agent-model-pick.js";
-import type { ModelSelectionResult, ToolDescriptor } from "../sub-agent/types.js";
+import type { ModelSelectionResult, SubAgentConfig, ToolDescriptor } from "../sub-agent/types.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { ResolveCapabilityCall } from "./capability-call-admission.js";
 import type { SubAgentCallContext } from "./sub-agent-run-report.js";
@@ -85,6 +85,7 @@ export interface SpawnSessionHost {
   modelForRole: (role: ModelRole) => Promise<ModelSelectionResult>;
   prepareServingModel: PrepareServingModel | undefined;
   maxPromptTokens: number | undefined;
+  getServedContextTokens: SubAgentConfig["getServedContextTokens"];
   skillsContext: string | undefined;
 }
 
@@ -137,6 +138,10 @@ export function createSpawnSession(
       : {}),
     parentFileWriteGenerationsAtSpawn: new Map(context.parentFileWriteGenerations ?? []),
     ...(host.maxPromptTokens !== undefined ? { maxPromptTokens: host.maxPromptTokens } : {}),
+    // The served window is known for the chat's own connection only.
+    ...(host.getServedContextTokens && !pick
+      ? { getServedContextTokens: host.getServedContextTokens }
+      : {}),
     ...(pick ? pickServingConfig(pick, host.modelServing, host.prepareServingModel) : {}),
     ...(context.parentBrief ? { parentBrief: context.parentBrief } : {}),
     ...(host.skillsContext ? { skillsContext: host.skillsContext } : {})

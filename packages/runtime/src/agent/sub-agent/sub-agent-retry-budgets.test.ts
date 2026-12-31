@@ -316,3 +316,20 @@ describe("sub-agent — turns without text or call", () => {
     await expectStopped(times(turn, TURN_CAP), after, reason);
   });
 });
+
+describe("sub-agent — a turn the output limit ended before any output", () => {
+  const nothing: Turn = { finish: "length" };
+
+  it("is reported to the parent as cut, not as empty", async () => {
+    await expectStopped(
+      times(nothing, TURN_CAP),
+      3,
+      "turns cut at the output limit before any output"
+    );
+    await expectStopped(times({}, TURN_CAP), 3, "empty responses");
+  });
+
+  it("lets a run that then acts finish", async () => {
+    await expectFinished([nothing, nothing, read]);
+  });
+});

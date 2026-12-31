@@ -22,6 +22,7 @@ import type {
 } from "./types.js";
 import { countTokens } from "../../utils/tokenizer.js";
 import { resolveDefaultCompactionThreshold } from "../turn/history/prompt-compaction-policy.js";
+import { resolveDesiredTurnMaxTokens } from "../turn/provider-limits/provider-payload-policy.js";
 
 import { getStaticSubAgentPrompt, getDynamicSubAgentContext } from "./prompts.js";
 import { generateSubAgentName } from "../presentation/name-generator.js";
@@ -176,6 +177,24 @@ export async function runSubAgentSession(
   }
 }
 
+/** How the run thinks: what the parent asked for, as far as the model can. */
+function thinkingOfRun(
+  config: SubAgentSession["config"],
+  modelProfile: SubAgentRunSetup["modelProfile"]
+): Pick<SubAgentRunSetup, "enableThinking" | "reasoningEffort"> {
+  const thinking = config.parentBrief?.thinking;
+  const enableThinking = shouldEnableThinkingForModel(
+    modelProfile,
+    thinking?.enable_thinking ?? true
+  );
+  // A model that cannot think gets no level; "none" goes only with thinking off.
+  const reasoningEffort =
+    (thinking?.reasoning_effort === "none") === !enableThinking
+      ? thinking?.reasoning_effort
+      : undefined;
+  return { enableThinking, reasoningEffort };
+}
+
 /** Selects the model once per run; the session keeps its conversation, not its model, so a settings change applies to the next resume. */
 async function prepareSubAgentRun(session: SubAgentSession): Promise<SubAgentRunSetup> {
   const { config, toolDefinitions } = session;
@@ -193,16 +212,7 @@ async function prepareSubAgentRun(session: SubAgentSession): Promise<SubAgentRun
   );
   const modelProfile = resolveServingModelRuntimeProfile(selectedModel, servingIdentity);
 
-  const thinking = config.parentBrief?.thinking;
-  const enableThinking = shouldEnableThinkingForModel(
-    modelProfile,
-    thinking?.enable_thinking ?? true
-  );
-  // A model that cannot think gets no level; "none" goes only with thinking off.
-  const reasoningEffort =
-    (thinking?.reasoning_effort === "none") === !enableThinking
-      ? thinking?.reasoning_effort
-      : undefined;
+  const { enableThinking, reasoningEffort } = thinkingOfRun(config, modelProfile);
 
   const requestTools = toolDefinitions.length > 0 ? toolDefinitions : undefined;
   const useStructuredToolMode = Boolean(
@@ -251,6 +261,11 @@ async function prepareSubAgentRun(session: SubAgentSession): Promise<SubAgentRun
     toolSpecTokens,
     maxTurns,
     maxOutput: MAX_OUTPUT,
+    desiredMaxTokens: resolveDesiredTurnMaxTokens({
+      modelProfile,
+      offersTools: requestTools !== undefined,
+      thinking: enableThinking
+    }),
     compactTokens,
     servingClass,
     maxExploreTurns

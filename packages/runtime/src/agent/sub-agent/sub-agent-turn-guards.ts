@@ -78,6 +78,13 @@ const EMPTY_RESPONSE: RecoveryIncident = {
   remedy: "resume with the next tool call or a brief error summary"
 };
 
+const CUT_BEFORE_OUTPUT: RecoveryIncident = {
+  ...EMPTY_RESPONSE,
+  causeCode: "output_limit_before_output",
+  cause: "the output limit ended the turn before any text or tool call",
+  remedy: "act in smaller steps"
+};
+
 interface ToolFreeTurnRun {
   progress: SubAgentRunProgress;
   recovery: RunRecovery;
@@ -135,18 +142,27 @@ function isNarratedImplementation(
   );
 }
 
-/** An empty response is re-asked; repeated emptiness ends the run. */
+/**
+ * An empty response is re-asked; repeated emptiness ends the run. A provider
+ * that hides its thinking returns nothing when the output limit falls inside it:
+ * that turn is named as cut, so the retry and the parent know what to change.
+ */
 function retryEmptyTurn(
   session: SubAgentSession,
   setup: SubAgentRunSetup,
+  cut: boolean,
   run: ToolFreeTurnRun
 ): TurnStep {
   const budget = RECOVERY_BUDGETS.subAgentEmptyResponse;
-  if (spendRecovery(run.recovery, budget, EMPTY_RESPONSE).allowed) {
-    session.messages.push(buildEmptyResponseNudge(setup.servingClass));
+  if (spendRecovery(run.recovery, budget, cut ? CUT_BEFORE_OUTPUT : EMPTY_RESPONSE).allowed) {
+    session.messages.push(buildEmptyResponseNudge(setup.servingClass, cut));
     return "continue";
   }
-  return abortRun(run.progress, "subAgentEmptyResponse", "repeated empty responses");
+  return abortRun(
+    run.progress,
+    "subAgentEmptyResponse",
+    cut ? "repeated turns cut at the output limit before any output" : "repeated empty responses"
+  );
 }
 
 /** Calls whose arguments could not be repaired: re-asked within the run's malformed-call budget. */
@@ -201,7 +217,9 @@ export function settleToolCallFreeTurn(
     return "continue"; // Force another turn with the correction in context
   }
 
-  if (content.trim().length === 0) return retryEmptyTurn(session, setup, run);
+  if (content.trim().length === 0) {
+    return retryEmptyTurn(session, setup, acc.isTruncated, run);
+  }
   // Final answer — natural completion. It stays in the conversation so
   // a later message from the main agent resumes from it.
   messages.push({ role: "assistant", content });
