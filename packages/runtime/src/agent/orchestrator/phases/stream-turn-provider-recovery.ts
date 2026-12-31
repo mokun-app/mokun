@@ -19,14 +19,10 @@ import {
 } from "../../../models/system-placement-capability.js";
 import {
   canRemediateImageInputUnsupported,
-  recordLearnedVisionServingUnavailable
+  isImageTooLargeRejection
 } from "../../../models/vision-serving-capability.js";
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
-import {
-  buildProviderRetryRecoveryMode,
-  type RecoveryModeState
-} from "../../policy/recovery/recovery-mode.js";
-import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
+import { buildProviderRetryRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import {
   buildTransportRecoveryPlan,
@@ -57,6 +53,15 @@ import {
   retryRejectedModelOutput,
   type RejectedModelOutputHost
 } from "./stream-turn-rejected-output.js";
+import {
+  retryWithoutImageInput,
+  retryWithoutOversizedImages
+} from "./stream-turn-image-rejection.js";
+import {
+  retryProviderRequest,
+  type ProviderRetryHost,
+  type RejectionRetryHost
+} from "./stream-turn-provider-retry.js";
 import type { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
@@ -69,11 +74,6 @@ export interface ProviderTraceFacts {
   durationMs: number;
   usage?: ReturnType<typeof withEstimatedCost>;
 }
-
-type ProviderRetryHost = RunControlHost &
-  Pick<OrchestratorHost, "recordRecovery" | "transitionTurn">;
-
-type RejectionRetryHost = ProviderRetryHost & StreamStopHost & Pick<OrchestratorHost, "history">;
 
 type TransportFailureHost = StreamStopHost &
   RunControlHost &
@@ -171,29 +171,6 @@ async function retryAfterTransportFailure(
   return retry;
 }
 
-/** Arms the provider-retry contract, then rolls the turn back for another model call. */
-function retryProviderRequest(
-  host: ProviderRetryHost,
-  tctx: TurnContext,
-  recovery: RecoveryEvent,
-  mode: RecoveryModeState,
-  evidence: string,
-  reason: string
-): StreamTurnOutcome {
-  setStructuredRunControl(
-    host,
-    "provider-retry",
-    { kind: "recovery-mode", mode, evidence },
-    {
-      oneShot: true
-    }
-  );
-  const retry = retryAfterRecovery(recovery);
-  rollbackTurnForRecovery(tctx.loopCtx, retry);
-  host.transitionTurn("assembling", reason);
-  return retry;
-}
-
 /** Chat-template placement: learn-once escalate to leading_only, then retry the same turn. */
 function retryWithLeadingOnlySystem(
   host: RejectionRetryHost,
@@ -227,39 +204,6 @@ function retryWithLeadingOnlySystem(
     mode,
     "Mokun switched to leading-only system placement and is retrying.",
     "provider_system_placement_retry"
-  );
-}
-
-/** Vision serving: this load has no projector. Learn-once, strip images, retry text-only. */
-function retryWithoutImageInput(
-  host: RejectionRetryHost,
-  tctx: TurnContext,
-  error: unknown,
-  identity: ServingCapabilityIdentity | undefined
-): StreamTurnOutcome {
-  const { selectedModel } = tctx;
-  const recovery = spendRecovery(host, forSubject(RECOVERY_BUDGETS.visionServing, selectedModel), {
-    kind: "provider_retry",
-    subject: "image input unsupported on serving load",
-    causeCode: "provider_vision_serving",
-    cause: unknownErrorMessage(error),
-    remedy: "strip image_url blocks and retry without multimodal content"
-  });
-  if (!recovery.allowed) {
-    return stopAfterExhaustedStreamRecovery(host, tctx, { cause: "provider_rejection" });
-  }
-  recordLearnedVisionServingUnavailable(selectedModel, identity);
-  host.history.stripImageAttachmentsForTextOnlyServing();
-  const mode = buildProviderRetryRecoveryMode(
-    "The provider rejected the previous request because image input is not supported on this serving load (e.g. missing mmproj)."
-  );
-  return retryProviderRequest(
-    host,
-    tctx,
-    recovery,
-    mode,
-    "Mokun learned this load is text-only for vision, stripped image attachments, and is retrying.",
-    "provider_vision_serving_retry"
   );
 }
 
@@ -351,6 +295,7 @@ export async function recoverFromProviderError(
   if (!ctx.aborted && canRemediateImageInputUnsupported(error, selectedModel, identity)) {
     return retryWithoutImageInput(host, tctx, error, identity);
   }
+  if (isImageTooLargeRejection(error)) return retryWithoutOversizedImages(host, tctx, error);
   // Context / history pressure owns the class "request too large" — including
   // timeouts that land on a huge outbound message array. Blind transport
   // retries of the same 200-message prompt just time out again.

@@ -45,6 +45,10 @@ function providerError(message: string): Error {
 const strictSystemError = () =>
   providerError("System message must be at the beginning of the conversation");
 const imageError = () => providerError("image input is not supported by this server");
+const imageTooLargeError = () =>
+  providerError(
+    '{"error":{"message":"messages.4.content.1.image.source.base64.data: At least one of the image dimensions exceed max allowed size for many-image requests: 3000 pixels","details":{"error_code":"image_dimensions_too_large"}}}'
+  );
 const inspectionError = () => providerError("Input text data may contain inappropriate content.");
 const payloadError = () =>
   providerError(
@@ -60,7 +64,7 @@ function setup(options: { allowed: boolean; attempt?: number }) {
     commitPayloadShrinkAsDurable: vi.fn(),
     retainRecentMessagesForPayload: vi.fn(),
     shrinkMessagesForProviderPayload: vi.fn(),
-    stripImageAttachmentsForTextOnlyServing: vi.fn()
+    stripImageAttachments: vi.fn()
   };
   const host = {
     history,
@@ -111,6 +115,7 @@ describe("provider recovery with a spent budget", () => {
   const exhausted = [
     ["strict leading system placement", strictSystemError],
     ["image input unsupported", imageError],
+    ["image too large", imageTooLargeError],
     ["content inspection", inspectionError],
     ["output cap", outputCapError]
   ] as const;
@@ -204,6 +209,7 @@ describe("provider recovery with budget left", () => {
   it.each([
     ["strict leading system placement", strictSystemError, "provider_system_placement_retry"],
     ["image input unsupported", imageError, "provider_vision_serving_retry"],
+    ["image too large", imageTooLargeError, "provider_image_too_large_retry"],
     ["content inspection", inspectionError, "provider_content_inspection_retry"]
   ] as const)("retries %s as before", async (_n, make, reason) => {
     const { host, recover } = setup({ allowed: true });

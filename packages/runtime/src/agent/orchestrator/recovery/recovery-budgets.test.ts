@@ -110,6 +110,7 @@ describe("recovery budget table", () => {
       providerContentInspection: ["provider_content_inspection", 2],
       systemPlacement: ["system_placement", 1],
       visionServing: ["vision_serving", 1],
+      imageTooLarge: ["image_too_large", 1],
       compaction: ["compaction", 3],
       compactionPreflight: ["compaction:preflight", 2],
       compactionHardCut: ["compaction:hard-cut", 1],

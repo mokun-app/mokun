@@ -30,6 +30,9 @@ const visionUnavailableByServing = new Map<string, { endpoint: string; modelId: 
 const IMAGE_INPUT_UNSUPPORTED_RE =
   /image input is not supported|provide the mmproj|mmproj|multimodal.*(not supported|unavailable)|vision.*(not supported|unavailable)|does not support (?:image|vision|multimodal)/i;
 
+/** Anthropic's code and wording for a picture beyond the pixel limit of a request with many images. */
+const IMAGE_TOO_LARGE_RE = /image_dimensions_too_large|image dimensions exceed/i;
+
 const UNKNOWN_MODEL_KEY = "";
 
 function providerDiagnostics(error: unknown): {
@@ -119,6 +122,14 @@ export function isImageInputUnsupportedRejection(error: unknown): boolean {
   return IMAGE_INPUT_UNSUPPORTED_RE.test(providerErrorHaystack(error));
 }
 
+/** The provider takes images, but one in this request has too many pixels. */
+export function isImageTooLargeRejection(error: unknown): boolean {
+  return (
+    providerDiagnostics(error).status === 400 &&
+    IMAGE_TOO_LARGE_RE.test(providerErrorHaystack(error))
+  );
+}
+
 /**
  * One-shot remediation still helps: image rejection and we have not yet
  * recorded a serving denial for this model.
@@ -166,7 +177,10 @@ function contentWithoutImages(content: MessageContent[] | string | undefined): s
  * Drop `image_url` blocks from durable history so a retry cannot re-send them.
  * Returns whether any message changed.
  */
-export function stripImageUrlContentBlocks(messages: ProviderMessage[]): boolean {
+export function stripImageUrlContentBlocks(
+  messages: ProviderMessage[],
+  reason = "serving stack rejected image input (no mmproj / vision projector)"
+): boolean {
   let changed = false;
   for (let i = 0; i < messages.length; i++) {
     const message = messages[i]!;
@@ -174,7 +188,7 @@ export function stripImageUrlContentBlocks(messages: ProviderMessage[]): boolean
     if (!message.content.some((block) => block.type === "image_url")) continue;
     const text =
       contentWithoutImages(message.content) ||
-      imageOmittedNotice("serving stack rejected image input (no mmproj / vision projector)", {
+      imageOmittedNotice(reason, {
         recovery: "Screenshot paths in tool JSON remain usable as text."
       });
     messages[i] = { ...message, content: text };

@@ -53,11 +53,12 @@ export const MAX_IMAGE_SOURCE_BYTES = 64 * 1024 * 1024; // @provenance cap
  * photos: llama.cpp encodes the image mtmd chunk during a completely silent
  * prefill, and a full-resolution camera photo takes minutes there — longer
  * than the 120s provider stall timeout, so the request aborts and the model
- * answers blind. 3072px keeps screenshot text legible while cutting a
+ * answers blind. 3000px is also the longest edge Anthropic accepts once a
+ * request holds many images; it keeps screenshot text legible while cutting a
  * 16MB/5400px photo to well under 1MB and a few thousand image tokens.
- * @provenance design
+ * @provenance external
  */
-const VISION_MAX_LONG_EDGE = 3072;
+const VISION_MAX_LONG_EDGE = 3000;
 
 export interface ImageIngestionOptions {
   tempRootDir: string;

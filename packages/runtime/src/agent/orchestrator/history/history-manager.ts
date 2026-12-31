@@ -340,8 +340,8 @@ export class HistoryManager {
     markHistoryChanged(this.host);
   }
 
-  stripImageAttachmentsForTextOnlyServing(): boolean {
-    return stripImageAttachments(this.host, this.pending);
+  stripImageAttachments(reason?: string): boolean {
+    return stripImageAttachments(this.host, this.pending, reason);
   }
 
   getHistoryLength(): number {

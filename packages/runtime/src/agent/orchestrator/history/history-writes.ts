@@ -113,9 +113,10 @@ export function dropTrailingNoThinkAnchor(host: ManagedCompactionHost): boolean 
  */
 export function stripImageAttachments(
   host: ManagedCompactionHost,
-  pending: PendingAttachments
+  pending: PendingAttachments,
+  reason?: string
 ): boolean {
-  const stripped = stripImageUrlContentBlocks(host.messages);
+  const stripped = stripImageUrlContentBlocks(host.messages, reason);
   const hadPending = !pending.isEmpty;
   if (hadPending) pending.clear();
   if (!stripped && !hadPending) return false;

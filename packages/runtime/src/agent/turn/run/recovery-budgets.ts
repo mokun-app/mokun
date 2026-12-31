@@ -204,6 +204,8 @@ const DECLARED = {
   systemPlacement: { keyPrefix: "system_placement", limit: 1 },
   /** @provenance cap */
   visionServing: { keyPrefix: "vision_serving", limit: 1 },
+  /** Per turn: a later turn may open another oversized picture. @provenance cap */
+  imageTooLarge: { keyPrefix: "image_too_large", per: "turn", limit: 1 },
 
   /* Compaction. */
 
