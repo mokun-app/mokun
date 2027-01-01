@@ -126,6 +126,9 @@ final class GitCommitModel {
         }
     }
 
+    /// Something of them goes in.
+    var includesSome: Bool { ordinary.contains { selection.extent(of: $0) != .none } }
+
     private var ordinary: [String] { (files ?? []).filter { $0.sensitive != true }.map(\.path) }
 
     var canCommit: Bool {

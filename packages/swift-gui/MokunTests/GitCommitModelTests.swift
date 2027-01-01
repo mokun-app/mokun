@@ -47,10 +47,12 @@ final class GitCommitModelTests: XCTestCase {
         let model = GitCommitModel(git: git)
         await model.load()
         XCTAssertFalse(model.includesAll)
+        XCTAssertTrue(model.includesSome)
         model.includesAll = true
         XCTAssertEqual(model.chosen, ["a.txt", "notes.txt"])
         model.includesAll = false
         XCTAssertTrue(model.chosen.isEmpty)
+        XCTAssertFalse(model.includesSome)
     }
 
     func testTheCardOpensWithTheIncludedFilesAndADraft() async {

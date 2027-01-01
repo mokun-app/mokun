@@ -154,6 +154,9 @@ function CommitFiles({
               type="checkbox"
               className="cx-checkbox"
               checked={model.includesAll}
+              ref={(box) => {
+                if (box) box.indeterminate = model.includesSome && !model.includesAll;
+              }}
               onChange={model.toggleAll}
             />
             {uiText("changesReview.allFiles")}

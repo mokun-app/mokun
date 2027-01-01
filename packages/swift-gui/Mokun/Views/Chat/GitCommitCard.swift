@@ -69,7 +69,10 @@ struct GitCommitCard: View {
     /// Counts the files left out: the list scrolls, and they stand at its end.
     private func allFilesRow(leftOut: Int) -> some View {
         HStack(spacing: 8) {
-            Toggle(isOn: $model.includesAll) {
+            Toggle(
+                sources: [Binding(get: { model.includesSome }, set: { model.includesAll = $0 }), $model.includesAll],
+                isOn: \.self
+            ) {
                 Text("All files").font(MokunType.chrome(MokunType.caption, weight: .semibold))
             }
             .toggleStyle(.mokunCheckbox)

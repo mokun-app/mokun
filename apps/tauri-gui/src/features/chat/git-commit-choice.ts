@@ -86,6 +86,8 @@ export function useFileChoice(files: readonly GitCommitFile[], readHunks: GitCom
   const ordinary = files.filter((file) => !file.sensitive).map((file) => file.path);
   const includesAll = ordinary.every((path) => chosen.get(path) === "whole");
 
+  const includesSome = ordinary.some((path) => chosen.has(path));
+
   const toggleOpen = async (path: string): Promise<void> => {
     const next = new Set(open);
     const closes = next.delete(path);
@@ -118,6 +120,7 @@ export function useFileChoice(files: readonly GitCommitFile[], readHunks: GitCom
       if (found && "hunks" in found) setChosen(toggleHunk(chosen, path, id, found.hunks));
     },
     includesAll,
+    includesSome,
     toggleAll: (): void => {
       const kept = includesAll ? [] : [...chosen];
       const all = includesAll ? [] : ordinary.map((path) => [path, "whole"] as const);

@@ -55,6 +55,14 @@ describe("GitCommitCard", () => {
     expect(screen.getByRole("button", { name: "Commit 0 files" })).toBeDefined();
   });
 
+  it("marks all files as partly chosen while some are left out", async () => {
+    show();
+    const all = await screen.findByRole<HTMLInputElement>("checkbox", { name: "All files" });
+    expect([all.checked, all.indeterminate]).toEqual([false, true]);
+    fireEvent.click(all);
+    expect([all.checked, all.indeterminate]).toEqual([true, false]);
+  });
+
   it("shows the size of a file whose lines are not counted", async () => {
     const page = { path: "out/report.html", change: "added", insertions: 0, deletions: 0 } as const;
     show({ files: async () => ({ files: [{ ...page, included: true, bytes: 4_812_000 }] }) });

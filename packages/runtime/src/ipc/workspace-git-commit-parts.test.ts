@@ -171,4 +171,20 @@ describe("a commit of single hunks", () => {
     expect(brief).toContain("tide.ts +1 -1");
     expect(brief).not.toContain("somebody else");
   });
+
+  it("takes a file whole once nothing of somebody else is left in it", async () => {
+    const { root, write, deps } = repo();
+    write("tide.ts", withLines({ 2: "somebody else" }));
+    const checkpointManager = new CheckpointManager(root, "chat-1");
+    checkpointManager.beginRun("fix the table");
+    checkpointManager.recordBeforeWrite("tide.ts");
+    write("tide.ts", withLines({ 28: "the chat" }));
+    checkpointManager.recordAfterWrite("tide.ts");
+    Object.assign(deps, { checkpointManager });
+    const listed = await gitCommitFiles(deps);
+    if (!listed.success) throw new Error(listed.error);
+    expect(listed.files[0]).toMatchObject({ path: "tide.ts", included: true });
+    expect(listed.files[0]).not.toHaveProperty("otherChanges");
+    expect(listed.files[0]).not.toHaveProperty("chatHunks");
+  });
 });

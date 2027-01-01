@@ -97,19 +97,26 @@ function parseNameStatus(text: string): Map<string, GitCommitFile["change"]> {
   return changes;
 }
 
-/** Of each of `files`, the hunks that are the asking chat's alone. */
-async function chatHunks(
+interface ChatShare {
+  /** The hunks that are the asking chat's alone. */
+  own: string[];
+  /** Nothing of anybody else is left in the file. */
+  isWhole: boolean;
+}
+
+/** What of each of `files` is the asking chat's. */
+async function chatShares(
   workspaceRoot: string,
   files: readonly string[],
   history: ChatFileHistory | undefined
-): Promise<Map<string, string[]>> {
-  const rows = await mapBounded(files, COUNT_CONCURRENCY, async (file): Promise<string[]> => {
+): Promise<Map<string, ChatShare>> {
+  const rows = await mapBounded(files, COUNT_CONCURRENCY, async (file): Promise<ChatShare> => {
     const found = await loadGitCommitHunks(workspaceRoot, file, history);
-    return found.success
-      ? found.hunks.filter((hunk) => !hunk.otherChanges).map((hunk) => hunk.id)
-      : [];
+    const hunks = found.success ? found.hunks : [];
+    const own = hunks.filter((hunk) => !hunk.otherChanges).map((hunk) => hunk.id);
+    return { own, isWhole: own.length > 0 && own.length === hunks.length };
   });
-  return new Map(files.map((file, index) => [file, rows[index] ?? []]));
+  return new Map(files.map((file, index) => [file, rows[index]!]));
 }
 
 /**
@@ -148,11 +155,13 @@ async function commitFiles(
   const splitAtFirst = [...mixed].filter(
     (file) => changes.get(file) === "modified" && wanted.has(file) && !staged.has(file)
   );
-  const ofChatAlone = await chatHunks(workspaceRoot, splitAtFirst, history);
+  const shares = await chatShares(workspaceRoot, splitAtFirst, history);
+  // What was open before the chat may be gone since: then the file goes whole.
+  for (const [file, share] of shares) if (share.isWhole) mixed.delete(file);
   const tracked = [...changes].map(([file, change]): GitCommitFile => {
     const { insertions, deletions } = counts[file] ?? { insertions: 0, deletions: 0 };
     const included = inclusion(file);
-    const hunks = included.sensitive ? [] : (ofChatAlone.get(file) ?? []);
+    const hunks = mixed.has(file) && !included.sensitive ? (shares.get(file)?.own ?? []) : [];
     const divisible = change === "modified" && insertions + deletions > 0 && !included.sensitive;
     return {
       path: file,
