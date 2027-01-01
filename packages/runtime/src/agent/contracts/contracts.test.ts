@@ -247,4 +247,27 @@ struct UserCard {
       ])
     );
   });
+
+  async function findingsAfter(before: string, after: string): Promise<string[]> {
+    const root = await makeWorkspace({ "harbour/boats.py": before });
+    await ensureContractMap(root);
+    await writeFile(path.join(root, "harbour/boats.py"), after, "utf8");
+    const { findings } = await ensureContractMap(root, { changedPaths: ["harbour/boats.py"] });
+    return findings.map((finding) => `${finding.severity} ${finding.candidate}`);
+  }
+  const shape = (name: string, method = "") =>
+    `class ${name}:\n    length: int\n    berth: str\n${method}\n`;
+
+  it("leaves alone two similar shapes and repeated methods that stood before the change", async () => {
+    const enter = "\n    def __init__(self, length, berth):\n        pass\n";
+    const leave = "\n    def __init__(self, harbour, tide):\n        pass\n";
+    const before = shape("Mooring", enter) + shape("Moorings", leave);
+    expect(await findingsAfter(before, `${before}LIMIT = 3\n`)).toEqual([]);
+  });
+
+  it("reports a new shape that doubles a standing one, not one that was renamed", async () => {
+    const before = shape("Mooring");
+    expect(await findingsAfter(before, before + shape("Moorings"))).toContain("error Moorings");
+    expect(await findingsAfter(before, shape("Moorings"))).toEqual([]);
+  });
 });

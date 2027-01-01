@@ -82,13 +82,31 @@ function namingDriftFindings(
   return findings;
 }
 
+/**
+ * The contracts that stand for one thing each, by file and name: several methods of one name in a
+ * file (`__init__` of each class) cannot be matched between two scans.
+ */
+function byUniqueName<T extends { path: string; name: string }>(
+  items: readonly T[]
+): Map<string, T> {
+  const found = new Map<string, T>();
+  const repeated = new Set<string>();
+  for (const item of items) {
+    const key = `${item.path}\0${item.name}`;
+    if (found.has(key)) repeated.add(key);
+    found.set(key, item);
+  }
+  for (const key of repeated) found.delete(key);
+  return found;
+}
+
 function shapeDriftFindings(
   current: ProjectContracts,
   previousShapes: ReadonlyMap<string, ContractShape>,
   changed: ReadonlySet<string>
 ): ContractDriftFinding[] {
   const findings: ContractDriftFinding[] = [];
-  for (const shape of current.shapes) {
+  for (const shape of byUniqueName(current.shapes).values()) {
     if (changed.size > 0 && !changed.has(shape.path)) continue;
     const previousShape = previousShapes.get(`${shape.path}\0${shape.name}`);
     if (!previousShape) continue;
@@ -115,7 +133,7 @@ function signatureDriftFindings(
   changed: ReadonlySet<string>
 ): ContractDriftFinding[] {
   const findings: ContractDriftFinding[] = [];
-  for (const signature of current.signatures) {
+  for (const signature of byUniqueName(current.signatures).values()) {
     if (changed.size > 0 && !changed.has(signature.path)) continue;
     const previousSignature = previousSignatures.get(`${signature.path}\0${signature.name}`);
     if (!previousSignature) continue;
@@ -146,10 +164,16 @@ function overlappingShapeFindings(
   changed: ReadonlySet<string>
 ): ContractDriftFinding[] {
   const findings: ContractDriftFinding[] = [];
+  const keyOf = (shape: ContractShape) => `${shape.path}\0${shape.name}`;
+  const known = new Set((previous?.shapes ?? []).map(keyOf));
+  const standing = new Set(current.shapes.map(keyOf));
   for (const candidate of current.shapes) {
     if (changed.size > 0 && !changed.has(candidate.path)) continue;
+    // Two similar shapes that both stood before the change are the project's own naming.
+    if (known.has(keyOf(candidate))) continue;
     for (const canonical of previous?.shapes ?? []) {
-      if (canonical.path === candidate.path && canonical.name === candidate.name) continue;
+      // A shape that is gone was renamed, not doubled.
+      if (!standing.has(keyOf(canonical))) continue;
       const nameSimilarity = bigramDice(canonical.name, candidate.name);
       if (nameSimilarity < 0.78) continue;
       const canonicalProps = new Set(canonical.properties);
@@ -176,10 +200,8 @@ export function detectContractDrift(
 ): ContractDriftFinding[] {
   const changed = new Set(changedPaths.map((p) => normalizeRelPath(p)));
   const previousNames = new Map((previous?.symbols ?? []).map((s) => [`${s.path}\0${s.name}`, s]));
-  const previousShapes = new Map((previous?.shapes ?? []).map((s) => [`${s.path}\0${s.name}`, s]));
-  const previousSignatures = new Map(
-    (previous?.signatures ?? []).map((s) => [`${s.path}\0${s.name}`, s])
-  );
+  const previousShapes = byUniqueName(previous?.shapes ?? []);
+  const previousSignatures = byUniqueName(previous?.signatures ?? []);
   const symbols = current.symbols.filter(shouldCompareSymbol);
   const findings = [
     ...namingDriftFindings(symbols, previousNames, changed),
