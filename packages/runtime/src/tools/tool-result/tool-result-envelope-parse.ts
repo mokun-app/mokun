@@ -4,6 +4,7 @@
  * and sits below the envelope's phrase builders in the import graph.
  */
 
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type ToolResultKind = "listing" | "file" | "not_found" | "error" | "text" | "empty";
@@ -21,7 +22,7 @@ export function parseToolResultEnvelope(raw: string): ToolResultEnvelope | null 
   const trimmed = raw.trimStart();
   if (!trimmed.startsWith("{") || !trimmed.includes(ENVELOPE_MARKER)) return null;
   try {
-    const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    const parsed = JSON.parse(leadingJsonText(trimmed)) as Record<string, unknown>;
     if (typeof parsed.ok !== "boolean" || typeof parsed.kind !== "string") return null;
     return {
       ok: parsed.ok,

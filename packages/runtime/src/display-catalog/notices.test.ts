@@ -25,7 +25,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
   ],
   hook_not_run: [
     { hooks: "- UserPromptSubmit (exit 127)" },
-    "[hook could not run — its check did not happen]\n- UserPromptSubmit (exit 127)"
+    "A hook could not run, so its check did not happen\n- UserPromptSubmit (exit 127)"
   ],
   hook_blocked_prompt: [{ reason: "no secrets" }, "Project hook blocked the prompt: no secrets"],
   hook_blocked_steer: [{}, "Project hook blocked the queued message: blocked"],

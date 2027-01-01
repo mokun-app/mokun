@@ -6,6 +6,7 @@
  * refuses to run a tainted file in a later call without the user.
  */
 
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import {
   expandShellCommandSegments,
   stripLeadingEnvAssignments,
@@ -350,7 +351,10 @@ export function downloadedPathsFromToolResult(
     const written: string[] = [];
     if (typeof args.path === "string") written.push(args.path);
     try {
-      const result = JSON.parse(content) as { writtenPaths?: unknown; path?: unknown };
+      const result = JSON.parse(leadingJsonText(content)) as {
+        writtenPaths?: unknown;
+        path?: unknown;
+      };
       if (Array.isArray(result.writtenPaths)) {
         written.push(...result.writtenPaths.filter((p): p is string => typeof p === "string"));
       }

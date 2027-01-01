@@ -3,6 +3,7 @@
  * Pure functions — no bridge state — split out to keep the bridge coordinating,
  * not parsing tool output shapes.
  */
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { asScalarString } from "../../utils/unknown-record.js";
 import type { InlineWidget } from "../../contracts/store-message.js";
@@ -14,7 +15,9 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 export function extractInlineWidget(output: string): InlineWidget | undefined {
   try {
     // The inline-widget handler writes this payload; a chart still carries its compact spec.
-    const parsed = JSON.parse(output) as { inlineWidget?: InlineWidget & { chart?: unknown } };
+    const parsed = JSON.parse(leadingJsonText(output)) as {
+      inlineWidget?: InlineWidget & { chart?: unknown };
+    };
     const widget = parsed.inlineWidget;
     if (!widget || typeof widget !== "object") return undefined;
     const { kind, title } = widget;
@@ -52,7 +55,7 @@ export function extractArtifactQualityWidget(
     return undefined;
   }
   try {
-    const parsed = JSON.parse(output) as Record<string, unknown>;
+    const parsed = JSON.parse(leadingJsonText(output)) as Record<string, unknown>;
     const quality = parsed.quality as
       | {
           score?: unknown;

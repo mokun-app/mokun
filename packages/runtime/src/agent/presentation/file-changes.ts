@@ -3,6 +3,7 @@
  * with `edits[]` across files) ships one joined unified diff; this is the one place that takes it
  * apart, so a step's counts and a client's hunks never treat the call as one file.
  */
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { countUnifiedDiffStats } from "./diff-stats.js";
@@ -50,7 +51,7 @@ function reportedStats(output: string | undefined): Map<string, FileChangeStat> 
   const reported = new Map<string, FileChangeStat>();
   if (!output?.trimStart().startsWith("{")) return reported;
   try {
-    const files = (JSON.parse(output) as { files?: unknown }).files;
+    const files = (JSON.parse(leadingJsonText(output)) as { files?: unknown }).files;
     for (const file of Array.isArray(files) ? files : []) {
       if (!isRecord(file) || typeof file.path !== "string") continue;
       if (typeof file.additions !== "number" || typeof file.deletions !== "number") continue;

@@ -49,7 +49,7 @@ posix("a hook that does not complete", () => {
       "project-host"
     );
     expect(result.blocked).toBe(false);
-    expect(result.notRun?.[0]).toMatch(/timed out after 300ms.*sleep 5/);
+    expect(result.notRun?.[0]).toMatch(/sleep 5.*timed out after 0\.3 s/);
   });
 
   it("reports a crash (exit other than 0 and 2) with its stderr", async () => {

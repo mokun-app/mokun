@@ -6,6 +6,7 @@
  * rendering, the wire shows it in the client's language.
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import { resolveEffectiveArtifactToolName } from "../../../tools/artifact/artifact-actions.js";
 import { resolveEffectiveSessionToolName } from "../../../tools/session-actions.js";
 import { truncate, sanitizeTerminalOutput } from "../../../utils/text-utils.js";
@@ -53,7 +54,7 @@ interface FormatResultConfig {
 /** A JSON object body, or null when the output is not one (prose, truncated JSON). */
 function parseJsonRecord(text: string): Record<string, unknown> | null {
   try {
-    const parsed = JSON.parse(text) as unknown;
+    const parsed = JSON.parse(leadingJsonText(text)) as unknown;
     return parsed && typeof parsed === "object" && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
       : null;

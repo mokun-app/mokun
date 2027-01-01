@@ -27,6 +27,8 @@ describe("extractInlineWidget", () => {
       items: [{ title: "A", reply: "Nimm A" }]
     })!;
     expect(extractInlineWidget(output)?.items?.[0]?.reply).toBe("Nimm A");
+    const withHookText = `${output}\n\n[Project hook context]\nchecked`;
+    expect(extractInlineWidget(withHookText)?.items?.[0]?.reply).toBe("Nimm A");
     expect(
       extractInlineWidget(JSON.stringify({ inlineWidget: { kind: "radar", title: "x" } }))
     ).toBeUndefined();

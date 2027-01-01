@@ -2,6 +2,7 @@
  * Count added/removed lines from a unified diff (or a JSON payload that embeds one).
  * Matches Cursor/Claude agent chrome: green +N / red −N next to edit steps.
  */
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { isRendererOwnerTool } from "./renderer-owned-write-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
@@ -13,7 +14,7 @@ export function countUnifiedDiffStats(text: string): {
   const trimmed = text.trim();
   if (trimmed.startsWith("{")) {
     try {
-      const parsed = JSON.parse(trimmed) as {
+      const parsed = JSON.parse(leadingJsonText(trimmed)) as {
         diff?: unknown;
         additions?: unknown;
         deletions?: unknown;

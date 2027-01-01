@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +9,7 @@ import {
   saveTrustedProjectHooksJson
 } from "./project-hooks.js";
 import { makeTempDir } from "@mokun/core/test-support";
+import { attachUiDiff, extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 
 /** Mokun's global config dir for one test — where the user's hooks consent lives. */
 async function userConfigDir(): Promise<string> {
@@ -136,7 +137,7 @@ describe("ProjectHookRunner", () => {
     expect(pre.notRun).toHaveLength(2);
     expect(pre.notRun?.[0]).toContain("exit 127, command not found");
     expect(pre.notRun?.[1]).toContain("exit 126, not executable");
-    expect(pre.systemMessage).toContain("Hook could not run");
+    expect(pre.systemMessage).toContain("command not found");
 
     // The tool result carries it — the model and the transcript both see it.
     const told: string[][] = [];
@@ -155,7 +156,42 @@ describe("ProjectHookRunner", () => {
     expect(output).toContain("[hook could not run — its check did not happen]");
     // A hook that exits non-zero (a crash looks the same as exit 1) did not
     // finish its check either: surfaced, still not blocking.
-    expect(output.match(/Hook could not run/g)).toHaveLength(3);
+    expect(output.match(/^- .*exit (1|126|127)/gm)).toHaveLength(3);
     expect(output).toContain("exit 1");
+  });
+
+  it("what a hook says about an edit reaches the model, not the diff shown to the user", async () => {
+    const root = await makeTempDir("mokun-hooks-");
+    const configDir = await userConfigDir();
+    const command = 'read -r input; echo "$input" > seen.json; echo "line 3: unused name"';
+    saveTrustedProjectHooksJson(
+      configDir,
+      root,
+      JSON.stringify({
+        enabled: true,
+        hooks: {
+          PostToolUse: [
+            {
+              hooks: [
+                { type: "command", command },
+                { type: "command", command: "exit 1" }
+              ]
+            }
+          ]
+        }
+      })
+    );
+    const result = attachUiDiff('{"success":true,"additions":1}', "@@ -1 +1,2 @@\n a\n+b");
+    const run = new ProjectHookRunner(root, { configDir }).createMiddleware()(async () => result)!;
+    const output = await run({
+      id: "1",
+      type: "function",
+      function: { name: "workspace_replace", arguments: '{"path":"a.ts"}' }
+    });
+    const { clean, uiDiff } = extractUiDiff(output);
+    expect(clean).toContain("line 3: unused name");
+    expect(clean).toContain("[hook could not run");
+    expect(uiDiff).toBe("@@ -1 +1,2 @@\n a\n+b");
+    expect(await readFile(path.join(root, "seen.json"), "utf8")).not.toContain("UI_DIFF");
   });
 });

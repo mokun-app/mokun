@@ -174,10 +174,10 @@ export async function runCommandHook(
     let stderr = "";
     const timer = setTimeout(() => {
       stop();
-      const notRun = describeNotRun(hook.command, `timed out after ${timeoutMs}ms`);
+      const notRun = describeNotRun(hook.command, `timed out after ${timeoutMs / 1000} s`);
       resolve({
         blocked: false,
-        systemMessage: `Hook timed out after ${timeoutMs}ms`,
+        systemMessage: `Hook timed out after ${timeoutMs / 1000} s`,
         notRun: [notRun]
       });
     }, timeoutMs);
@@ -222,7 +222,7 @@ function describeNotRun(command: string, reason: string): string {
       ? `${command.slice(0, MAX_NOT_RUN_COMMAND_CHARS)}…`
       : command;
   const why = reason.replace(/\s+/g, " ").slice(0, MAX_NOT_RUN_REASON_CHARS);
-  return `Hook could not run (${why}): ${shown}`;
+  return `${shown} (${why})`;
 }
 
 export function appendNotRun(output: string, notRun: readonly string[] | undefined): string {

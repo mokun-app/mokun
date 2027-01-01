@@ -11,6 +11,7 @@
  * channel (`sources`).
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -89,7 +90,7 @@ function readable(citation: MessageCitation): MessageCitation {
 function parseJsonRecord(output: string): Record<string, unknown> | null {
   if (!output.trim().startsWith("{")) return null;
   try {
-    const parsed = JSON.parse(output) as unknown;
+    const parsed = JSON.parse(leadingJsonText(output)) as unknown;
     return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
   } catch (error) {
     noteSuppressedError("citations.parseJsonRecord", error, "probe");
@@ -175,7 +176,7 @@ function extractDeepResearchCitations(output: string): MessageCitation[] {
 function extractGitPrReviewCitations(output: string): MessageCitation[] {
   if (!output.trim().startsWith("{")) return [];
   try {
-    const parsed = JSON.parse(output) as Record<string, unknown>;
+    const parsed = JSON.parse(leadingJsonText(output)) as Record<string, unknown>;
     if (parsed.success !== true) return [];
     const url = typeof parsed.url === "string" ? parsed.url.trim() : "";
     if (!url || !/^https?:\/\//i.test(url)) return [];

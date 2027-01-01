@@ -6,6 +6,7 @@
  * tool failures — only structured { success:false } envelopes are.
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import { formatToon } from "./toon-formatters.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { phrase, textPhrase } from "../../../display-catalog/render-phrase.js";
@@ -18,7 +19,10 @@ export function countWebSearchHits(rawOutput: string): number | null {
   if (!trimmed) return null;
   if (trimmed.startsWith("{")) {
     try {
-      const parsed = JSON.parse(trimmed) as { success?: unknown; results?: unknown };
+      const parsed = JSON.parse(leadingJsonText(trimmed)) as {
+        success?: unknown;
+        results?: unknown;
+      };
       if (parsed.success === false) return null;
       if (Array.isArray(parsed.results)) return parsed.results.length;
     } catch (error) {
@@ -74,7 +78,7 @@ export function formatWebSearchResult(rawOutput: string): DisplayPhrase | null {
   const trimmed = rawOutput.trim();
   if (trimmed.startsWith("{")) {
     try {
-      const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+      const parsed = JSON.parse(leadingJsonText(trimmed)) as Record<string, unknown>;
       if (parsed.success === false) {
         return failurePhrase(parsed.error, "result.default_search_failed");
       }

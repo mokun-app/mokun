@@ -20,6 +20,9 @@ describe("result-evidence", () => {
         })
       )
     ).toBe("src/a.ts");
+    expect(extractResultPath('{"path":"src/a.ts"}\n\n[Project hook context]\nchecked')).toBe(
+      "src/a.ts"
+    );
     expect(extractResultPath("plain text")).toBeUndefined();
   });
 

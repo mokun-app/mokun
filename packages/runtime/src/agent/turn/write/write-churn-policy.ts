@@ -24,6 +24,7 @@
  * and `RecoveryMode` — this module owns no steering prose.
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import { createHash } from "node:crypto";
 
 import { BUILTIN_EFFECT_WITHOUT_ROW } from "../../../tools/tool-effects-unrowed.js";
@@ -84,7 +85,10 @@ export function isNoopWriteResult(content: string): boolean {
   const trimmed = content.trim();
   if (!trimmed.startsWith("{")) return false;
   try {
-    const parsed = JSON.parse(trimmed) as { additions?: unknown; deletions?: unknown };
+    const parsed = JSON.parse(leadingJsonText(trimmed)) as {
+      additions?: unknown;
+      deletions?: unknown;
+    };
     return parsed.additions === 0 && parsed.deletions === 0;
   } catch (error) {
     noteSuppressedError("write-churn-policy.isNoopWriteResult", error, "probe");

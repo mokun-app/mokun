@@ -7,6 +7,7 @@
  * user's own files are not. A call these facts cannot attribute stays neutral.
  */
 
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import path from "node:path";
 
 import {
@@ -179,7 +180,7 @@ export function shellCommandOfCall(
   }
   if (!SHELL_TASK_VIEW_TOOLS.has(toolName)) return undefined;
   try {
-    const view = JSON.parse(content) as { command?: unknown };
+    const view = JSON.parse(leadingJsonText(content)) as { command?: unknown };
     return typeof view.command === "string" ? view.command : undefined;
   } catch (error) {
     noteSuppressedError("result-origin.shellCommandOfCall", error, "probe");

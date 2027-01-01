@@ -7,6 +7,7 @@
  * verification pipeline, or `null` when nothing was written.
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-utils.js";
 import { isGreenfieldScaffoldPath } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "../../policy/anchor-recovery-policy.js";
@@ -59,7 +60,8 @@ const NOOP_REPLACE_MESSAGE =
 
 function annotateNoopReplaceResult(content: string): string {
   try {
-    const parsed = JSON.parse(content) as Record<string, unknown>;
+    const json = leadingJsonText(content);
+    const parsed = JSON.parse(json) as Record<string, unknown>;
     if (!parsed || typeof parsed !== "object") return content;
     const path = typeof parsed.path === "string" ? parsed.path : undefined;
     const envelopeJson = formatToolDiagnosticEnvelope({
@@ -76,11 +78,12 @@ function annotateNoopReplaceResult(content: string): string {
       nextAction: "change_replacement_values"
     };
     if (path) followUp.path = path;
-    return JSON.stringify({
+    const annotated = JSON.stringify({
       ...parsed,
       diagnostic: JSON.parse(envelopeJson) as unknown,
       follow_up_diagnostics: [followUp]
     });
+    return `${annotated}${content.trimStart().slice(json.length)}`;
   } catch {
     return content;
   }

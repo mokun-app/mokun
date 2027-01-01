@@ -42,7 +42,7 @@ export const NOTICES_EN: NoticeCatalog = {
     withTexts(
       a,
       ["hooks"],
-      ({ hooks }) => `[hook could not run — its check did not happen]\n${hooks}`
+      ({ hooks }) => `A hook could not run, so its check did not happen\n${hooks}`
     ),
   hook_blocked_prompt: (a) =>
     `Project hook blocked the prompt: ${textArg(a, "reason") ?? "blocked"}`,

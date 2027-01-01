@@ -31,6 +31,7 @@ import { canonicalJson } from "../../utils/canonical-json.js";
 import { SessionStartClock, type DueSessionStart } from "./session-start.js";
 import { takeHooksOffNotice } from "./hooks-off-notice.js";
 import { currentToolCallSignal } from "../../utils/tool-call-context.js";
+import { attachUiDiff, extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { LruMap } from "../../utils/lru-map.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
@@ -326,13 +327,16 @@ export class ProjectHookRunner {
         };
       }
 
-      let output: string;
+      let raw: string;
       try {
-        output = await next(toolCall);
+        raw = await next(toolCall);
       } finally {
         this.preVerdicts.delete(toolCall.id);
       }
-      output = appendContext(output, pre.additionalContext);
+      // The diff for the user ends the result: text added behind it would never reach the model.
+      const { clean, uiDiff } = extractUiDiff(raw);
+      const withDiff = (text: string): string => (uiDiff ? attachUiDiff(text, uiDiff) : text);
+      const output = appendContext(clean, pre.additionalContext);
       const event = toolExecutionFailed(output, toolCall.function.name)
         ? "PostToolUseFailure"
         : "PostToolUse";
@@ -347,12 +351,12 @@ export class ProjectHookRunner {
       const notRun = [...(pre.notRun ?? []), ...(post.notRun ?? [])];
       tell(notRun);
       if (post.blocked) {
-        return appendNotRun(
-          `${output}\n\n[hook blocked continuation: ${post.reason ?? "blocked by project hook"}]`,
-          notRun
+        const reason = post.reason ?? "blocked by project hook";
+        return withDiff(
+          appendNotRun(`${output}\n\n[hook blocked continuation: ${reason}]`, notRun)
         );
       }
-      return appendNotRun(appendContext(output, post.additionalContext), notRun);
+      return withDiff(appendNotRun(appendContext(output, post.additionalContext), notRun));
     };
   }
 

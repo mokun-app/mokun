@@ -7,6 +7,7 @@
 
 /** Resolved destination path from a JSON tool result (`path` / `outputPath` / …). */
 /** Deliverable files a JSON tool result reports as written (sidecars, .mokun/ and skill intermediates excluded). */
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { isSkillIntermediateFile } from "../../skills/skill-output-paths.js";
 import { resolveObservedWritePaths } from "../../tools/tool-effects.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -22,7 +23,7 @@ export function extractWrittenFiles(
   if (!trimmed.startsWith("{")) return undefined;
   let parsed: Record<string, unknown>;
   try {
-    parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    parsed = JSON.parse(leadingJsonText(trimmed)) as Record<string, unknown>;
   } catch (error) {
     noteSuppressedError("result-evidence.extractWrittenFiles", error, "probe");
     return undefined;
@@ -69,7 +70,7 @@ export function extractResultPath(rawOutput: string): string | undefined {
   const trimmed = rawOutput.trim();
   if (!trimmed.startsWith("{")) return undefined;
   try {
-    const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    const parsed = JSON.parse(leadingJsonText(trimmed)) as Record<string, unknown>;
     for (const key of ["path", "outputPath", "file", "filepath"] as const) {
       const value = parsed[key];
       if (typeof value === "string" && value.trim()) return value.trim();
@@ -94,7 +95,7 @@ export function widgetDetailPhraseFromOutput(rawOutput: string): DisplayPhrase |
   const trimmed = rawOutput.trim();
   if (!trimmed.startsWith("{")) return undefined;
   try {
-    const parsed = JSON.parse(trimmed) as {
+    const parsed = JSON.parse(leadingJsonText(trimmed)) as {
       inlineWidget?: { items?: unknown[]; rows?: unknown[] };
     };
     const widget = parsed.inlineWidget;
@@ -189,7 +190,7 @@ export function deliverableCheckNotes(
   if (!trimmed.startsWith("{")) return undefined;
   let parsed: Record<string, unknown>;
   try {
-    parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    parsed = JSON.parse(leadingJsonText(trimmed)) as Record<string, unknown>;
   } catch (error) {
     noteSuppressedError("result-evidence.deliverableCheckNotes", error, "probe");
     return undefined;

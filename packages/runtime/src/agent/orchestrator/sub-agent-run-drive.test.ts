@@ -72,7 +72,7 @@ describe("driveSubAgentRun SubagentStop hook", () => {
       config: { cwd: root },
       inbox: []
     } as unknown as SubAgentSession;
-    const notRun = "Hook could not run (timed out after 5000ms): ./check-report.sh";
+    const notRun = "./check-report.sh (timed out after 5 s)";
 
     const outcome = await driveSubAgentRun({
       session,

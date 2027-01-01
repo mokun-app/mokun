@@ -3,6 +3,7 @@
  * stack-bootstrap result flags and `workspace_verify_project` recorded onto QA state.
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import { parseProjectVerifyResult } from "../../../tools/project-verify-result.js";
 import {
   expandShellCommandSegments,
@@ -27,7 +28,7 @@ function isTaskLifecycleCall(tc: PostEffectContext["regularCalls"][number]): boo
 
 function taskViewCommand(content: string): string | undefined {
   try {
-    const { command } = JSON.parse(content) as { command?: unknown };
+    const { command } = JSON.parse(leadingJsonText(content)) as { command?: unknown };
     return typeof command === "string" ? command : undefined;
   } catch (error) {
     noteSuppressedError("tool-call-post-effects-signals.taskViewCommand", error, "probe");
