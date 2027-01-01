@@ -192,7 +192,7 @@ The **Changes** column of a code project has three views: **Last answer**, **Unc
 
 The card under an answer lists what the turn left behind, files a command changed included; one that came and went is not on it. To undo a single file instead, click **Review** on this **Files Changed** card: the changes open beside the chat, and each file has **Open** and **Undo**, which turns into **Redo**; the conversation stays as it is. A click on a changed line there takes a comment; all comments wait as one chip in the composer and go out with your next message, also without any text. When a later answer changes files, the open review moves on to them, unless a comment is waiting; a review of an earlier answer says so and offers **Show the latest**. In Code mode the column switches between **Last answer** and **Uncommitted**, which shows everything not committed yet and can discard a file or a single hunk. A new file that is discarded is deleted for good, and Mokun says so before. A file you discard counts as undone on the answer's card too, without **Redo**. There are no `/rewind` or `/checkpoints` commands.
 
-**Commit** on the strip above the composer opens a card with the changed files and a message Mokun has already written. What this chat changed is ticked; other open changes are listed below it, unticked, and so is a file the chat changed on top of open work that was already there (**Also holds other changes**) (files you staged yourself come before both). **All files** ticks or clears the list. Change the message if you like, then commit; the chat goes on as before.
+**Commit** on the strip above the composer opens a card with the changed files and a message Mokun has already written. What this chat changed is ticked; other open changes are listed below it, unticked, and so is a file the chat changed on top of open work that was already there (**Also changed outside this chat**) (files you staged yourself come before both). **All files** ticks or clears the list. Change the message if you like, then commit; the chat goes on as before.
 
 **Look after it** on the same strip appears once the branch has an open pull request on GitHub. The chat then fixes failing checks and works on review comments until the pull request is merged or closed; each event is a line in the chat. You choose what it does, and whether it may push without asking. Mokun never merges, and only comments of people who may write to the repository count. If a check fails again after a fix, it stops and asks you; when everything is ready to merge, you get a notification. This works while Mokun is running and needs the GitHub CLI (`gh`), signed in.
 
@@ -627,7 +627,7 @@ Where focus matters. On Tauri the frame keeps its keys, so Esc and the zoom chor
 
 ## Browser extension
 
-By default Mokun browses in its own browser pane. To let it work in tabs of your own Chrome, Edge or Brave, with the sign-ins you already have:
+By default Mokun browses in its own browser pane. When an answer changed your project's files, the pane loads your own page again by itself, unless you have typed something into it or its dev server already updates it. To let it work in tabs of your own Chrome, Edge or Brave, with the sign-ins you already have:
 
 1. Install [Mokun from the Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn). It needs Mokun 1.0.1 or newer.
 2. Start a new chat and say that Mokun should use your own browser. With the extension in several browsers, name the one you mean ("in Edge").

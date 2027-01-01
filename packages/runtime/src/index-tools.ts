@@ -235,6 +235,7 @@ export {
   browserPaneCookieJarPath
 } from "./tools/browser-pane/browser-pane-cookie-jar.js";
 export { BrowserPaneBaselines } from "./tools/browser-pane/browser-pane-baselines.js";
+export { refreshPageAfterRuns } from "./tools/browser-pane/browser-pane-edit-refresh.js";
 export { captureBaselinesOnFirstWrite } from "./tools/browser-pane/browser-pane-baseline-trigger.js";
 export { createRecentPagesStore } from "./tools/browser-pane/browser-pane-recent-pages.js";
 export { devServerOriginsOfSession } from "./tools/browser-pane/browser-pane-dev-origins.js";

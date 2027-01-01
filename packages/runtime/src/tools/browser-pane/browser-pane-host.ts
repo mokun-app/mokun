@@ -59,6 +59,7 @@ import {
   refreshPaneSession,
   shownPaneUrl
 } from "./browser-pane-host-state.js";
+import { showsStateBefore } from "./browser-pane-edit-refresh.js";
 
 const STATE_NOTIFY_INTERVAL_MS = 250; // @provenance design state-change notifications are throttled to four per second
 
@@ -290,6 +291,12 @@ export class BrowserPaneHost {
 
   reload(actor: BrowserPaneActor): Promise<BrowserPaneActionResult> {
     return this.history(actor, "reload");
+  }
+
+  /** Files of the shown page changed at `editedAt`: show them, unless the page did so itself. */
+  async refreshAfterEdit(editedAt: number): Promise<void> {
+    const page = this.life.live()?.page;
+    if (page && (await showsStateBefore(page, editedAt))) await this.reload("agent");
   }
 
   // ── pane ──────────────────────────────────────────────────────────────────

@@ -27,6 +27,7 @@ import {
   BrowserPaneBaselines,
   BrowserPaneHost,
   captureBaselinesOnFirstWrite,
+  refreshPageAfterRuns,
   sharedExtensionProbe,
   type AgentController,
   type AgentState,
@@ -229,6 +230,12 @@ function subscribeScope(
       scope.dirty = true;
     }),
     watchRunEdges(scope, state, hooks),
+    refreshPageAfterRuns({
+      sessionId: scope.sessionId,
+      store: scope.store,
+      pane: scope.browserPane,
+      checkpoints: () => scope.checkpointManager
+    }),
     watchAutosave(ctx, scope, state),
     watchContextWindowMeter(ctx, store),
     watchWaitingOnUser(scope)

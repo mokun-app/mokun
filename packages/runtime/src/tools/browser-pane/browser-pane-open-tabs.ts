@@ -5,6 +5,8 @@
  */
 
 import type { BrowserContext, Page } from "playwright";
+
+import { watchLiveSockets } from "./browser-pane-edit-refresh.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { BrowserPaneActiveView } from "./browser-pane-active-view.js";
 import type { BrowserPaneDiagnostics } from "./browser-pane-diagnostics.js";
@@ -195,6 +197,7 @@ export class BrowserPaneOpenTabs {
   private attachListeners(page: Page): void {
     const { view, prompts, loadErrors } = this.parts;
     watchPagePrompts(page, prompts);
+    watchLiveSockets(page);
     this.parts.onPage(page);
     loadErrors.track(page);
     // A background tab only keeps its strip entry current.
