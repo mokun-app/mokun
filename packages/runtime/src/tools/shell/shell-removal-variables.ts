@@ -25,12 +25,26 @@ export type NamedValue =
 const ASSIGNMENT = /^([A-Za-z_]\w*)=(.*)$/s;
 /** A template always ends in a name nobody had, so the folder is new wherever it lies. */
 const FRESH_FOLDER = /^"?\$\(mktemp -d(?: -t [\w.-]+| [\w./-]*X{3,})?\)"?$/;
-const WHOLE_REFERENCE = /^"\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})"$/;
+const WHOLE_REFERENCE = /^("?)\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})\1$/;
+/** A value no shell splits or expands, so the variable may stand without quotes. */
+const PLAIN_VALUE = /^[\w./-]+$/;
 /** Names the shell itself reads, zsh's tied arrays included: setting one changes what later words mean. */
 const SHELL_OWN = /^(?:PATH|HOME|CDPATH|IFS|ENV|BASH_ENV|ZDOTDIR|TMPDIR|path|cdpath|fpath|argv)$/;
 
 const setsShellOwn = (word: ShellWord): boolean =>
   word.role === "assign" && SHELL_OWN.test(ASSIGNMENT.exec(word.text)?.[1] ?? "PATH");
+
+/** `set -e`, `set -euo pipefail`: how the line stops, not where it is or what its words mean. */
+export function isStrictMode({ words }: ShellUnit): boolean {
+  const [name, flags, ...more] = words;
+  return (
+    name?.role === "name" &&
+    name.text === "set" &&
+    words.every((word) => !word.expands) &&
+    ((/^-[eux]+$/.test(flags?.text ?? "") && more.length === 0) ||
+      (/^-[eux]*o$/.test(flags?.text ?? "") && more.map((w) => w.text).join() === "pipefail"))
+  );
+}
 
 /** The statement only gives names of its own a value; it runs nothing and the shell reads none of them. */
 export function isPlainAssignment(unit: ShellUnit): boolean {
@@ -66,6 +80,9 @@ function setsThroughOption({ words }: ShellUnit): boolean {
   return first !== undefined && (first.expands || first.text.startsWith("-v"));
 }
 
+const endsProof = (word: ShellWord): boolean =>
+  setsShellOwn(word) || (word.role === "name" && (word.expands || ENDS_PROOF.has(word.text)));
+
 /** The names of the line whose value its text proves. */
 export function namedValues(parse: ShellParse): ReadonlyMap<string, NamedValue> {
   const named = new Map<string, NamedValue>();
@@ -73,12 +90,8 @@ export function namedValues(parse: ShellParse): ReadonlyMap<string, NamedValue> 
   const readable =
     parse.ok &&
     units.every((unit) => unit.kind !== "header" && !setsThroughOption(unit)) &&
-    !words.some(
-      (word) =>
-        (word.role === "operator" && word.text === "&") ||
-        (word.role === "name" && (word.expands || ENDS_PROOF.has(word.text))) ||
-        setsShellOwn(word)
-    );
+    !words.some((word) => word.role === "operator" && word.text === "&") &&
+    !units.some((unit) => !isStrictMode(unit) && unit.words.some(endsProof));
   if (!readable) return named;
   units.forEach((unit, at) => {
     if (!isPlainAssignment(unit) || !alwaysRunsHere(units, at)) return;
@@ -95,12 +108,14 @@ export function namedValues(parse: ShellParse): ReadonlyMap<string, NamedValue> 
   return named;
 }
 
-/** What the word stands for when it is one quoted variable and nothing else. */
+/** What the word stands for when it is one variable and nothing else. */
 export function valueOf(
   word: ShellWord,
   source: string,
   named: ReadonlyMap<string, NamedValue>
 ): NamedValue | undefined {
   const reference = WHOLE_REFERENCE.exec(source.slice(word.start, word.end));
-  return reference ? named.get(reference[1] ?? reference[2] ?? "") : undefined;
+  const value = reference ? named.get(reference[2] ?? reference[3] ?? "") : undefined;
+  if (!value || reference?.[1]) return value;
+  return value.kind === "literal" && PLAIN_VALUE.test(value.text) ? value : undefined;
 }

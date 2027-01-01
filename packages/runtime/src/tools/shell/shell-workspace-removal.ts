@@ -14,7 +14,7 @@
  *    one the parser listed (no substitution, subshell, loop, here-document, and
  *    no text another program runs);
  *  - the program is `rm` itself and every argument is a literal word, or one
- *    quoted variable the line gave a literal value (`shell-removal-variables.ts`);
+ *    variable the line gave a literal value (`shell-removal-variables.ts`);
  *  - the directory is followed through literal `cd`s. A `cd` may not have run
  *    (`||`, a missing folder), so an operand must land below the root from every
  *    directory the line could be in;
@@ -46,6 +46,7 @@ import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
 import {
   ENDS_PROOF,
   isPlainAssignment,
+  isStrictMode,
   namedValues,
   valueOf,
   type NamedValue
@@ -194,6 +195,7 @@ function removalsBelowRoot(
   const root = canonicalizeSandboxPath(path.resolve(workspaceRoot));
   let bases: string[] | null = [canonicalizeSandboxPath(path.resolve(root, cwd ?? "."))];
   for (const unit of parse.units) {
+    if (isStrictMode(unit)) continue;
     if (isPlainAssignment(unit) && unit.words.every((word) => !word.expands)) continue;
     const line = plainCommand(unit);
     const name = line && !line.name.expands ? line.name.text : "";

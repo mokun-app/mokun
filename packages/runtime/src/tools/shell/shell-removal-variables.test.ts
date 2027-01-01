@@ -14,6 +14,25 @@ describe("a removal that names its target through a variable", () => {
     ]);
   });
 
+  it("is proven under strict mode, and without quotes where the value has nothing to split", () => {
+    for (const command of [
+      'set -e\ns=.cache/site\nrm -rf "$s"; mkdir -p "$s"\nphp -S 127.0.0.1:8100 > log 2>&1 &\nsleep 1',
+      'set -euo pipefail; s=dist; rm -rf "$s"',
+      "s=dist/old; rm -rf $s"
+    ]) {
+      expect(proven(command), command).toHaveLength(1);
+    }
+    for (const command of [
+      "s='dist ..'; rm -rf $s",
+      "s='*'; rm -rf $s",
+      's=dist; set -- ..; rm -rf "$s"',
+      's=dist; set -o chaselinks; rm -rf "$s"',
+      's=dist; set +e -k; rm -rf "$s"'
+    ]) {
+      expect(proven(command), command).toEqual([]);
+    }
+  });
+
   it("is proven whatever the line does after its last rm", () => {
     expect(proven('bin=out/app; f=out/a.json; rm -f "$f"; $bin add; f=..; $bin list "$f"')).toEqual(
       ['rm -f "$f"']
