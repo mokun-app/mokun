@@ -121,4 +121,56 @@ final class WorkspaceCodeEditorTabSwitchTests: XCTestCase {
         try draw(window)
         XCTAssertEqual(clip.bounds.origin.y, 9000, accuracy: 1)
     }
+
+    /// A hidden editor column is built anew when a link opens a file: the line was asked for before.
+    func testALinkIntoAFileThatIsOpenInAHiddenColumnGoesToItsLine() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        try lines(280).write(to: root.appendingPathComponent("a.go"), atomically: true, encoding: .utf8)
+        let service = MokunAPIService.shared
+        service.pendingSwitchSessionId = nil
+        var state = try PreviewFixtures.decodeAgentState()
+        state.workspaceRoot = root.path
+        state.workingCopyRoot = nil
+        service.applyFullState(state)
+        let store = WorkspaceEditorStore()
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 760, height: 820), styleMask: [.borderless],
+            backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        // The last time the column only comes back, and the caret is where it was left.
+        for (line, asked) in [(113, true), (81, true), (81, false)] {
+            store.openFile(workspaceRoot: root.path, relativePath: "a.go", lines: asked ? line...line : nil)
+            while store.activeTab?.isLoading == true { try await Task.sleep(for: .milliseconds(5)) }
+            let host = NSHostingView(rootView: WorkspaceEditorPanel()
+                .environment(store).environment(WorkspaceExplorerStore())
+                .environment(service).environment(MokunAppState()))
+            host.sizingOptions = []
+            window.contentView = host
+            try draw(window)
+            try await Task.sleep(for: .milliseconds(50))
+            try draw(window)
+            let textView = try XCTUnwrap(host.firstDescendant(WorkspaceCodeTextView.self))
+            let commands = WorkspaceEditorCommands()
+            commands.textView = textView
+            XCTAssertEqual(
+                textView.selectedRange().location,
+                EditorTextCommands.range(of: line...line, in: textView.string).location
+            )
+            try assertCaretInSight(commands, "line \(line), asked for: \(asked)")
+            window.contentView = nil
+        }
+    }
+}
+
+private extension NSView {
+    func firstDescendant<T: NSView>(_ type: T.Type) -> T? {
+        for view in subviews {
+            if let hit = view as? T ?? view.firstDescendant(type) { return hit }
+        }
+        return nil
+    }
 }

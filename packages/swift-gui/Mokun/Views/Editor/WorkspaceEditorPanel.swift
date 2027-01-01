@@ -31,6 +31,8 @@ struct WorkspaceEditorPanel: View {
         // whatever the runtime is actually serving.
         .onAppear {
             editorStore.serve(roots)
+            // A line asked for before this column was on screen raises no change here.
+            applyPendingLineReveal()
             editorStore.refreshFromDisk()
         }
         .onChange(of: roots) { _, roots in

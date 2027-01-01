@@ -139,8 +139,9 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
                 tv.setSelectedRange(selection)
                 if switchedTab {
                     // A new file starts at its left edge, not at the old tab's offset.
-                    (tv.enclosingScrollView as? EditorScrollView)?.scrollToLeadingEdge()
-                    tv.scrollRangeToVisible(selection)
+                    let scroll = tv.enclosingScrollView as? EditorScrollView
+                    scroll?.scrollToLeadingEdge()
+                    scroll?.centerSelection()
                 }
                 isApplying = false
                 ruler?.recalculateLines()
