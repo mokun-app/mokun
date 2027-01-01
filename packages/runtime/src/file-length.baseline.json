@@ -113,7 +113,6 @@
   "packages/swift-gui/Mokun/Views/ContentView.swift": 586,
   "packages/swift-gui/Mokun/Views/Design/DesignOverviewComponents.swift": 455,
   "packages/swift-gui/Mokun/Views/Design/DesignPreviewWebView.swift": 403,
-  "packages/swift-gui/Mokun/Views/Editor/SyntaxHighlighting.swift": 409,
   "packages/swift-gui/Mokun/Views/Editor/WorkspaceEditorStore.swift": 505,
   "packages/swift-gui/Mokun/Views/Inspector/ArtifactPreviewViews.swift": 605,
   "packages/swift-gui/Mokun/Views/SessionListSupport.swift": 405,

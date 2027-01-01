@@ -21,6 +21,17 @@ final class SyntaxHighlighterTests: XCTestCase {
         XCTAssertEqual(color(text, at: 20), color(text, at: 0))
     }
 
+    func testABackslashBeforeTheClosingBacktickEndsAGoRawString() throws {
+        let code = "a := `x\\`\nfunc b() { return `y` }"
+        let text = NSAttributedString(try XCTUnwrap(SyntaxHighlighter.highlight(
+            code: code, language: "go", fontSize: 12, colorScheme: .light
+        )))
+        let keyword = (code as NSString).range(of: "func").location
+        let string = (code as NSString).range(of: "`x").location
+        XCTAssertNotEqual(color(text, at: keyword), color(text, at: string))
+        XCTAssertEqual(color(text, at: (code as NSString).range(of: "`y").location), color(text, at: string))
+    }
+
     func testRepeatedCallsReturnTheSameResult() {
         let code = "func f() { return 1 }"
         let first = SyntaxHighlighter.highlight(code: code, language: "swift", fontSize: 12, colorScheme: .dark)

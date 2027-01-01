@@ -96371,82 +96371,82 @@
         }
       }
     },
-    "Ln %lld, Col %lld" : {
+    "Ln %@, Col %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z. %1$lld, Sp. %2$lld"
+            "value" : "Z. %1$@, Sp. %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Ln %1$lld, Col %2$lld"
+            "value" : "Ln %1$@, Col %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lín. %1$lld, col. %2$lld"
+            "value" : "Lín. %1$@, col. %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ln %1$lld, col %2$lld"
+            "value" : "Ln %1$@, col %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行 %1$lld、列 %2$lld"
+            "value" : "行 %1$@、列 %2$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行 %1$lld，列 %2$lld"
+            "value" : "行 %1$@，列 %2$@"
           }
         }
       }
     },
-    "Ln %lld, Col %lld (%lld selected)" : {
+    "Ln %@, Col %@ (%lld selected)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z. %1$lld, Sp. %2$lld (%3$lld ausgewählt)"
+            "value" : "Z. %1$@, Sp. %2$@ (%3$lld ausgewählt)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Ln %1$lld, Col %2$lld (%3$lld selected)"
+            "value" : "Ln %1$@, Col %2$@ (%3$lld selected)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lín. %1$lld, col. %2$lld (%3$lld seleccionados)"
+            "value" : "Lín. %1$@, col. %2$@ (%3$lld seleccionados)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ln %1$lld, col %2$lld (%3$lld sélectionnés)"
+            "value" : "Ln %1$@, col %2$@ (%3$lld sélectionnés)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行 %1$lld、列 %2$lld（%3$lld 文字を選択）"
+            "value" : "行 %1$@、列 %2$@（%3$lld 文字を選択）"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行 %1$lld，列 %2$lld（已选择 %3$lld 个字符）"
+            "value" : "行 %1$@，列 %2$@（已选择 %3$lld 个字符）"
           }
         }
       }

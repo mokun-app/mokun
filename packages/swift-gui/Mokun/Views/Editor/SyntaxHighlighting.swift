@@ -73,57 +73,6 @@ enum SyntaxHighlighter {
     private static func typeColor(_ d: Bool) -> NSColor { resolved(MokunTheme.syntaxType, dark: d) }
     private static func decoColor(_ d: Bool) -> NSColor { resolved(MokunTheme.syntaxDecorator, dark: d) }
 
-    // ── Comment patterns ─────────────────────────────────────────────
-
-    private static func commentPatterns(for lang: String) -> [String] {
-        switch lang {
-        case "python","ruby","bash","yaml","r","dockerfile","toml","elixir","graphql":
-            return [#"#[^\n]*"#]
-        case "php":
-            return [#"/\*[\s\S]*?\*/"#, #"//[^\n]*"#, #"#[^\n]*"#]
-        case "hcl":
-            return [#"/\*[\s\S]*?\*/"#, #"//[^\n]*"#, #"#[^\n]*"#]
-        case "powershell":
-            return [#"<#[\s\S]*?#>"#, #"#[^\n]*"#]
-        case "sql","haskell":
-            return [#"--[^\n]*"#, #"/\*[\s\S]*?\*/"#]
-        case "lua":
-            return [#"--\[\[[\s\S]*?\]\]"#, #"--[^\n]*"#]
-        case "css":
-            return [#"/\*[\s\S]*?\*/"#]
-        case "scss":
-            return [#"//[^\n]*"#, #"/\*[\s\S]*?\*/"#]
-        case "html","xml":
-            return [#"<!--[\s\S]*?-->"#]
-        case "ocaml":
-            return [#"\(\*[\s\S]*?\*\)"#]
-        case "erlang":
-            return [#"%[^\n]*"#]
-        case "clojure":
-            return [#";[^\n]*"#]
-        default:
-            return [#"//[^\n]*"#, #"/\*[\s\S]*?\*/"#]
-        }
-    }
-
-    private static func stringPattern(for lang: String) -> String {
-        switch lang {
-        case "python","elixir":
-            return #""""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'"#
-        case "bash":
-            return #""(?:[^"\\]|\\.)*"|'[^']*'"#
-        case "sql","erlang","clojure","json":
-            return #""(?:[^"\\]|\\.)*""#
-        case "haskell","ocaml":
-            return #""(?:[^"\\]|\\.)*"|'(?:[^\\']|\\.)'?"#
-        case "php","ruby":
-            return #""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`"#
-        default:
-            // A single quote closes on its own line: one in plain text (JSX, a regular expression) opens nothing.
-            return #""(?:[^"\\]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`"#
-        }
-    }
-
     // ── Caches ───────────────────────────────────────────────────────
 
     /// Compiled once per pattern: `highlight` runs per streamed code-block frame

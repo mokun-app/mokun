@@ -245,8 +245,8 @@ struct EditorStatusBar: View {
                 let position = EditorTextCommands.position(in: tab.content, at: tab.selection.location)
                 Button { goToLinePresented = true } label: {
                     Text(tab.selection.length > 0
-                        ? String(localized: "Ln \(position.line), Col \(position.column) (\(tab.selection.length) selected)")
-                        : String(localized: "Ln \(position.line), Col \(position.column)"))
+                        ? String(localized: "Ln \(String(position.line)), Col \(String(position.column)) (\(tab.selection.length) selected)")
+                        : String(localized: "Ln \(String(position.line)), Col \(String(position.column))"))
                 }
                 .buttonStyle(.plain)
                 .help("Go to line… (⌃G)")
