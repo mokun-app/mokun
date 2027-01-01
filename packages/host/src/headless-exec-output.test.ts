@@ -4,7 +4,7 @@ import type { StoreMessage } from "@mokun/runtime";
 import { describe, expect, it } from "vitest";
 
 import { refusalLine, unaskedRefusals } from "./headless-exec-refusals.js";
-import { runEnding, runUsage } from "./headless-exec-result.js";
+import { commandOutcome, runEnding, runUsage } from "./headless-exec-result.js";
 import { captureStderr } from "./headless-exec-stderr.js";
 
 const toolResult = (toolCallId: string, text: string, modelText?: string): StoreMessage => ({
@@ -134,5 +134,33 @@ describe("mokun exec stderr", () => {
     captureStderr(true, loud.sink).release(false);
     loud.sink.write("[mcp] server ready\n");
     expect(loud.read()).toContain("server ready");
+  });
+});
+
+describe("mokun exec with a command outside any turn", () => {
+  const row = (id: string, extra: Partial<StoreMessage>): StoreMessage => ({
+    id,
+    order: 1,
+    role: "system",
+    createdAt: 1,
+    text: "",
+    ...extra
+  });
+  const earlier = [row("old", { noticeKind: "compaction_done" })];
+
+  it("reads how the command ended from its own notice", () => {
+    const after = (noticeKind: NonNullable<StoreMessage["noticeKind"]>) => [
+      ...earlier,
+      row("new", { noticeKind })
+    ];
+    expect(commandOutcome(earlier, after("compaction_done"))).toBe("completed");
+    expect(commandOutcome(earlier, after("compaction_failed"))).toBe("failed");
+  });
+
+  it("says nothing about a prompt that was none", () => {
+    expect(commandOutcome(earlier, earlier)).toBeUndefined();
+    const asked = row("new", { role: "user", text: "count the boats" });
+    const notice = row("newer", { noticeKind: "compaction_done" });
+    expect(commandOutcome(earlier, [...earlier, asked, notice])).toBeUndefined();
   });
 });

@@ -90,6 +90,22 @@ export function execResult(
   };
 }
 
+/**
+ * How a command that runs outside any turn (`/compact`) ended: it leaves no run outcome, only its
+ * notice. Undefined when the prompt was no such command.
+ */
+export function commandOutcome(
+  before: readonly StoreMessage[],
+  after: readonly StoreMessage[]
+): "completed" | "failed" | undefined {
+  const known = new Set(before.map((message) => message.id));
+  const produced = after.filter((message) => !known.has(message.id));
+  if (produced.some((message) => message.role !== "system")) return undefined;
+  const last = produced.findLast((message) => message.noticeKind?.startsWith("compaction_"));
+  if (!last) return undefined;
+  return last.noticeKind === "compaction_done" ? "completed" : "failed";
+}
+
 /** The result line (stream-json / json), or the final text with the refusals on stderr. */
 export function writeExecResult(
   ctx: GuiRuntimeContext,

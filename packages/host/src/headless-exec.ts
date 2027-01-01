@@ -35,7 +35,7 @@ import { claimScopeForRun } from "./gui/session-peer-sync.js";
 import type { SessionScope } from "./gui/session-scope.js";
 import type { ExecOptions } from "./headless-exec-args.js";
 import { answerAsksHeadless, type Refusal } from "./headless-exec-refusals.js";
-import { writeExecResult } from "./headless-exec-result.js";
+import { commandOutcome, writeExecResult } from "./headless-exec-result.js";
 import { captureStderr, type ExecStderr } from "./headless-exec-stderr.js";
 import { streamMessages } from "./headless-stream.js";
 
@@ -191,8 +191,10 @@ export async function runExecPrompt(
     await ctx.mcpStacks.ensure(ctx.mcpStacks.rootFor(scope));
     // Asked again: a peer may have started or finished a turn while the servers connected.
     if (!claimScopeForRun(ctx, scope)) throw new Error(RUNNING_ELSEWHERE);
+    const before = scope.store.getState().messages;
     await scope.controller.sendComposer(prompt);
-    outcome = scope.controller.lastRunOutcome();
+    outcome =
+      scope.controller.lastRunOutcome() ?? commandOutcome(before, scope.store.getState().messages);
     exitCode = execExitCode(outcome);
   } catch (error) {
     say(`[mokun exec] run failed: ${unknownErrorMessage(error)}`);
