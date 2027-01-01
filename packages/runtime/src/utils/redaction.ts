@@ -14,7 +14,6 @@ const SECRET_TEXT_PATTERNS = [
   /\b(?:glpat-|npm_|hf_)[A-Za-z0-9_-]{20,}\b/g,
   /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,
   /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/g,
-  /\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\s*=\s*[^\s]+/g,
   PRIVATE_KEY_BLOCK_RE,
   /\bhttps?:\/\/[^\s/@:]+:[^\s/@]+@/gi
 ];
@@ -55,6 +54,14 @@ function scanSplit(pattern: RegExp, text: string): [scanned: string, rest: strin
 const KEY_VALUE_TEXT_RE =
   /((?:api[_-]?key|access[_-]?key|(?:access|refresh|auth|id)[_-]?token|client[_-]?secret|secret|password|passwd|token|private[_-]?key)\\?["']?\s*[:=]\s*\\?["']?)(?![<$%{(])([^\s"'\\,;}&]{8,})/gi;
 
+/**
+ * `API_TOKEN=…` in a command, an env file or a Dockerfile: group 1 is the name, which stays so the
+ * line can still be read and used, group 2 the value. A plain variable reference and an
+ * already replaced value are not values.
+ */
+const ENV_ASSIGNMENT_RE =
+  /\b([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\s*=\s*["']?)(?!["']?(?:\$[A-Z_][A-Z0-9_]*|\$\{[A-Z_][A-Z0-9_]*\}|<SECRET(?:_\d+)?>)["']?(?:\s|$))(\S+?)(?=["']?(?:\s|$))/g;
+
 /** Every secret in free text, by the patterns above, replaced with what `replace` returns for it. */
 function replaceSecrets(input: string, replace: (secret: string) => string): string {
   let output = input;
@@ -62,6 +69,9 @@ function replaceSecrets(input: string, replace: (secret: string) => string): str
     const [scanned, rest] = scanSplit(pattern, output);
     output = scanned.replace(pattern, (match) => replace(match)) + rest;
   }
+  output = output.replace(ENV_ASSIGNMENT_RE, (_match, prefix: string, value: string) => {
+    return `${prefix}${replace(value)}`;
+  });
   output = output.replace(KEY_VALUE_TEXT_RE, (_match, prefix: string, value: string) => {
     return `${prefix}${replace(value)}`;
   });
@@ -254,19 +264,14 @@ export function findSecretPaths(value: unknown): string[] {
   return out;
 }
 
-/** True when free text holds a secret-shaped token (`SECRET_TEXT_PATTERNS`, URL secrets). */
+/** True when free text holds a secret `replaceSecrets` would replace. */
 export function textHasSecret(text: string): boolean {
-  for (const pattern of SECRET_TEXT_PATTERNS) {
-    pattern.lastIndex = 0;
-    if (pattern.test(scanSplit(pattern, text)[0])) {
-      pattern.lastIndex = 0;
-      return true;
-    }
-  }
-  KEY_VALUE_TEXT_RE.lastIndex = 0;
-  const keyValue = KEY_VALUE_TEXT_RE.test(text);
-  KEY_VALUE_TEXT_RE.lastIndex = 0;
-  return keyValue || /\b[?&](?:token|key|secret|password)=[^&#\s]+/i.test(text);
+  let found = false;
+  replaceSecrets(text, (secret) => {
+    found = true;
+    return secret;
+  });
+  return found;
 }
 
 /**

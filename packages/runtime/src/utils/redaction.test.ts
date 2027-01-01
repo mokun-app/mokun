@@ -210,6 +210,30 @@ describe("index-stable redaction and credential files", () => {
   });
 });
 
+describe("assignments of environment variables", () => {
+  const redacted = (text: string) => new ReplayRedactor().redact(text);
+
+  it("keep their name, so a stored command can still be read", () => {
+    expect(redacted("docker run -e API_TOKEN=dev-demo-123 shelf")).toBe(
+      "docker run -e API_TOKEN=<SECRET_1> shelf"
+    );
+    expect(redacted('export DB_PASSWORD="hunter two"')).not.toContain("hunter");
+    expect(redacted("SIGNING_KEY = a\"b'c,d\nPORT=80")).toBe("SIGNING_KEY = <SECRET_1>\nPORT=80");
+  });
+
+  it("are replaced whole when only part of the value has a known shape", () => {
+    expect(redacted("API_KEY=sk-abcdefghijklmnop.tail9")).not.toContain("tail9");
+  });
+
+  it("stay as they are when they name a variable or were replaced before", () => {
+    for (const text of ["API_TOKEN=$API_TOKEN", 'API_TOKEN="${CI_TOKEN}" x', "A_KEY=<SECRET_4>"]) {
+      expect(redacted(text)).toBe(text);
+      expect(textHasSecret(text)).toBe(false);
+    }
+    expect(textHasSecret("API_TOKEN=$ecret-demo")).toBe(true);
+  });
+});
+
 describe("credential file names", () => {
   it("names the files the shell sandbox closes, and lets templates through", () => {
     for (const name of [".env", ".ENV.local", "credentials", "credentials.json", "app.keystore"]) {
