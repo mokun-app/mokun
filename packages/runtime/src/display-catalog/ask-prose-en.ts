@@ -330,7 +330,7 @@ export const ASK_PROSE_EN = {
   "ask.card.scope_opens_here": "{scope}, opens {label} only here",
   "ask.card.group_prefix_more": "{first} and {count} more",
   "ask.card.always_path": "Anything inside {folder}",
-  "ask.card.always_chat": "{label}: for this chat only",
+  "ask.card.always_chat": "In this chat only: {label}",
   "ask.card.always_chat_exact": "This exact command, for this chat",
   "ask.card.help_chat_exact":
     "Allow exactly this command for this chat only. Nothing is saved; it ends with the chat.",

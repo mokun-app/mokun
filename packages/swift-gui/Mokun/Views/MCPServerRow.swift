@@ -39,6 +39,7 @@ struct McpServerRow: View {
 
     private var statusLine: String {
         if inProject && server.isOffInApp { return String(localized: "Off in the app") }
+        if server.blocked == true { return String(localized: "Blocked by you") }
         return server.signInStatus ?? server.connectFailure ?? server.transport.uppercased()
     }
 

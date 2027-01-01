@@ -56,6 +56,8 @@ export type McpServerListEntry = McpServerConfigLocal & {
   projectEnabled?: boolean;
   /** True for a project row that launches what the app's switched-off server launches: no project can turn it on. */
   offInApp?: boolean;
+  /** True for a project server the user blocked in this project; switching it on asks about it again. */
+  blocked?: boolean;
   /** True for a project server another tool's repo file declares: listed, never edited or removed here. */
   readOnly?: boolean;
   /** Project-relative path of the file behind a `readOnly` row. */

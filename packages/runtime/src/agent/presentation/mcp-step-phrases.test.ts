@@ -28,6 +28,15 @@ function presentGatewayCall(args: Record<string, unknown>, rawOutput: string) {
 }
 
 describe("MCP gateway step titles", () => {
+  it.each(["failed", "cancelled"] as const)("names the connector under a %s step", (phase) => {
+    const step = buildToolPresentation({
+      toolName: "mcp_library_renew_loan",
+      args: { name: "Ines Ferro" },
+      phase
+    });
+    expect(step.subtitle).toBe("Library · Renew Loan");
+  });
+
   it("names a proxy call from its app and inner action, never the gateway", () => {
     const presentation = presentGatewayCall(
       {

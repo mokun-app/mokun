@@ -104,6 +104,15 @@ describe("project hooks consent", () => {
     expect(computeProjectHooksHash(a)).toBe(computeProjectHooksHash(reordered));
     expect(computeProjectHooksHash(edited)).not.toBe(computeProjectHooksHash(a));
   });
+  it("keeps an approval when only the shown spelling of a matcher is added", () => {
+    const hooks = [{ type: "command" as const, command: "printf ok" }];
+    const plain = { enabled: true, hooks: { PreToolUse: [{ matcher: "shell_exec", hooks }] } };
+    const shown = {
+      enabled: true,
+      hooks: { PreToolUse: [{ matcher: "shell_exec", declaredMatcher: "Bash", hooks }] }
+    };
+    expect(computeProjectHooksHash(shown)).toBe(computeProjectHooksHash(plain));
+  });
 
   it("needs no consent when nothing would run", async () => {
     const { root, configDir } = await clonedRepo(JSON.stringify({ enabled: false, hooks: {} }));

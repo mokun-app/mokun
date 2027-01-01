@@ -55,7 +55,11 @@ function McpProjectRow({
         badge={uiText(state.projectOwned ? "mcp.rows.badgeProject" : "mcp.rows.badgeGlobal")}
         badgeFill={withAlpha(state.projectOwned ? palette.inkSecondary : palette.accent, 0.8)}
         status={{
-          text: state.offInApp ? uiText("mcp.project.offInApp") : signIn,
+          text: state.offInApp
+            ? uiText("mcp.project.offInApp")
+            : server.blocked
+              ? uiText("mcp.project.blocked")
+              : signIn,
           failure: undefined
         }}
       />

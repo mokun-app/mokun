@@ -89,6 +89,7 @@ const en = {
   project: {
     title: "In this project",
     offInApp: "Off in the app",
+    blocked: "Blocked by you",
     add: "Add for this project"
   },
   view: {
@@ -234,6 +235,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     project: {
       title: "In diesem Projekt",
       offInApp: "In der App aus",
+      blocked: "Von dir gesperrt",
       add: "Für dieses Projekt hinzufügen"
     },
     view: {
@@ -380,6 +382,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     project: {
       title: "En este proyecto",
       offInApp: "Desactivado en la app",
+      blocked: "Bloqueado por ti",
       add: "Añadir para este proyecto"
     },
     view: {
@@ -529,6 +532,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     project: {
       title: "Dans ce projet",
       offInApp: "Désactivé dans l’app",
+      blocked: "Bloqué par vous",
       add: "Ajouter pour ce projet"
     },
     view: {
@@ -668,6 +672,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     project: {
       title: "在此项目中",
       offInApp: "在应用中已关闭",
+      blocked: "已被你阻止",
       add: "为此项目添加"
     },
     view: {
@@ -802,6 +807,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     project: {
       title: "このプロジェクトで",
       offInApp: "アプリでオフ",
+      blocked: "ブロック済み",
       add: "このプロジェクト用に追加"
     },
     view: {

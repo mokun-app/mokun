@@ -275,7 +275,7 @@ describe("permission card always options", () => {
     });
     expect(view.alwaysOptions[0]).toMatchObject({
       kind: "rule",
-      label: "Install packages: for this chat only"
+      label: "In this chat only: Install packages"
     });
     expect(view.alwaysOptions[0]?.help).toContain("Nothing is saved");
   });
@@ -403,7 +403,7 @@ describe("permission card for an MCP tool", () => {
   it("offers a forced ask for this chat only, never the saved tool", () => {
     const view = card(forcedAsk);
     expect(view.alwaysOptions).toMatchObject([{ kind: "rule" }]);
-    expect(view.alwaysLabel).toBe("Pantry · Post Note: for this chat only");
+    expect(view.alwaysLabel).toBe("In this chat only: Pantry · Post Note");
   });
 
   it("renders the arguments as fields in the dialog's language", () => {

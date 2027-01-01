@@ -24,6 +24,12 @@ describe("SlashCommandMenu", () => {
     expect(onSelect).toHaveBeenCalledWith(items[0]);
   });
 
+  it("says what to write after a command that takes something", () => {
+    const row = { ...items[0]!, argumentHint: "[number]" };
+    render(<SlashCommandMenu mode="light" items={[row]} activeIndex={0} onSelect={() => {}} />);
+    expect(screen.getByRole("option").textContent).toBe("/review[number] · Find bugs");
+  });
+
   it("shows a command's name once, with what it does, under its group's heading", () => {
     render(
       <SlashCommandMenu

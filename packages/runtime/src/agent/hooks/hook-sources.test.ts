@@ -37,7 +37,16 @@ async function project() {
     runner.reload();
     return (await runner.run("Stop", {})).additionalContext?.split("\n") ?? [];
   };
-  return { shown, own, allow, turn, runner, said, edit: (value: unknown) => write(file, value) };
+  return {
+    root,
+    shown,
+    own,
+    allow,
+    turn,
+    runner,
+    said,
+    edit: (value: unknown) => write(file, value)
+  };
 }
 
 describe("the hooks page", () => {
@@ -56,6 +65,18 @@ describe("the hooks page", () => {
     });
     expect(own().hash).toBeUndefined();
     expect(await said()).toEqual(["company", "mine", "other"]);
+  });
+
+  it("shows an imported hook's matcher as its file spells it", async () => {
+    const { shown, root } = await project();
+    await mkdir(path.join(root, ".claude"));
+    const group = { matcher: "Edit|Write", hooks: [{ type: "command", command: "printf edit" }] };
+    await writeFile(
+      path.join(root, ".claude", "settings.json"),
+      JSON.stringify({ hooks: { PostToolUse: [group] } })
+    );
+    const hooks = shown().sources.flatMap((source) => source.hooks);
+    expect(hooks.find(({ command }) => command === "printf edit")?.matcher).toBe("Edit|Write");
   });
 
   it("switches one hook off and on without touching its file or its approval", async () => {

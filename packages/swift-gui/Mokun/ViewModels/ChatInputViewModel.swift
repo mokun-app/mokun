@@ -46,6 +46,12 @@ final class ChatInputViewModel {
 
     /// A list stands open above the composer.
     /// The palette is open without a row to pick: Return sends the text as it is.
+    /// The palette's rows take the arrow keys, Tab and Return. Return sends a control typed in full.
+    var commandRowsTakeKeys: Bool {
+        guard showCommandPalette, !commandSuggestions.isEmpty else { return false }
+        let picked = commandSuggestions[min(commandSelection, commandSuggestions.count - 1)]
+        return !(picked.control == true && picked.page == nil && picked.id == commandQuery)
+    }
     var saysNoCommandMatches: Bool { showCommandPalette && commandSuggestions.isEmpty }
     var showsList: Bool { showCommandPalette || showAgentPalette || showAutocomplete }
     var agentSuggestions: [AgentMentionOption] = []

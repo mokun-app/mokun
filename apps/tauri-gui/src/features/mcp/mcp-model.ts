@@ -18,6 +18,8 @@ export interface McpServerEntry {
   enabled: boolean;
   /** Held off by the app: the same launch the app switched off (wire `offInApp`). */
   offInApp?: boolean;
+  /** The user blocked this project server; switching it on asks about it again. */
+  blocked?: boolean;
   /** Project scope only: false when this project switched the server off (wire `projectEnabled`). */
   projectEnabled?: boolean;
   scope?: string;
@@ -176,6 +178,7 @@ export function readMcpServer(value: unknown): McpServerEntry | null {
     bundled: value.bundled === true,
     ...(value.readOnly === true ? { readOnly: true } : {}),
     ...(value.offInApp === true ? { offInApp: true } : {}),
+    ...(value.blocked === true ? { blocked: true } : {}),
     ...(optionalString(value.sourcePath) ? { sourcePath: value.sourcePath as string } : {}),
     ...(optionalString(value.scope) ? { scope: value.scope as string } : {}),
     ...(typeof value.connected === "boolean" ? { connected: value.connected } : {}),

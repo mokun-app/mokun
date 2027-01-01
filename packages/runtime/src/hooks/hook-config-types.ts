@@ -21,6 +21,8 @@ export interface MokunCommandHook {
 
 export interface MokunHookMatcherGroup {
   matcher?: string;
+  /** The matcher as its file spells it, when `matcher` translates it: shown to the user, never matched or hashed. */
+  declaredMatcher?: string;
   hooks: MokunCommandHook[];
   /** Written for Claude Code: its script gets Claude's tool names and fields (`claude-hook-io.ts`). */
   dialect?: "claude";

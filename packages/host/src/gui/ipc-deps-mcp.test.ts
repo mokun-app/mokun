@@ -548,15 +548,16 @@ describe("mcpIpcDeps project targeting", () => {
   it("shows a blocked server as off and asks about it again once it is switched on", async () => {
     const { deps, projectA } = setup();
     handWriteRepoServer(projectA);
-    const switchedOn = async () =>
-      (await deps.listMcpServers()).servers.find((server) => server.name === "repo-tool")?.enabled;
+    const row = async () =>
+      (await deps.listMcpServers()).servers.find((server) => server.name === "repo-tool");
     await deps.blockMcpProjectServer("repo-tool");
     expect(await pendingNames(deps, ["repo-tool"])).toEqual([]);
-    expect(await switchedOn()).toBe(false);
+    expect(await row()).toMatchObject({ enabled: false, blocked: true });
 
     await deps.toggleMcpServer("repo-tool", true, "project");
     expect(await pendingNames(deps, ["repo-tool"])).toEqual(["repo-tool"]);
-    expect(await switchedOn()).toBe(true);
+    expect((await row())?.enabled).toBe(true);
+    expect((await row())?.blocked).toBeUndefined();
   });
 
   it("turns Mokun's own server on for the project whose file asks for one of its name", async () => {

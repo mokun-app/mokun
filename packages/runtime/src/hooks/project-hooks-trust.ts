@@ -32,7 +32,8 @@ import {
 } from "../utils/trust-store-file.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import { configHookCommands, hookScriptDigests } from "./hook-script-refs.js";
-import type { MokunProjectHooksConfig } from "./hook-config-types.js";
+import type { MokunHookGroupsByEvent, MokunProjectHooksConfig } from "./hook-config-types.js";
+import { MOKUN_HOOK_EVENTS } from "./hooks-config-normalize.js";
 
 const STORE_FILE = "project-hooks-trust.json";
 /**
@@ -78,8 +79,18 @@ export function computeProjectHooksHash(
   workspaceRoot?: string
 ): string {
   const scripts = workspaceRoot ? pinnedHookScripts(config, workspaceRoot) : {};
-  const subject = Object.keys(scripts).length > 0 ? { config, scripts } : config;
-  return digestOf(subject);
+  const approved = withoutDisplayFields(config);
+  return digestOf(Object.keys(scripts).length > 0 ? { config: approved, scripts } : approved);
+}
+
+function withoutDisplayFields(config: MokunProjectHooksConfig): MokunProjectHooksConfig {
+  if (!config.hooks) return config;
+  const hooks: MokunHookGroupsByEvent = { ...config.hooks };
+  for (const event of MOKUN_HOOK_EVENTS) {
+    const groups = hooks[event];
+    if (groups) hooks[event] = groups.map(({ declaredMatcher: _shown, ...group }) => group);
+  }
+  return { ...config, hooks };
 }
 
 function digestOf(subject: unknown): string {

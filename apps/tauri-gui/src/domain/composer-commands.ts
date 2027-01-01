@@ -31,6 +31,8 @@ export interface ComposerCommandView {
   detail: string;
   /** The heading the runtime sorted the row under (`agents` for the client's own rows); none in a search. */
   group?: string;
+  /** What to write after it, as the command's author put it: `[number]`. */
+  argumentHint?: string;
   preferredTool?: string;
   artifactType?: string;
   source?: string;
@@ -53,6 +55,7 @@ function readCommand(value: unknown): ComposerCommandView | null {
     category: typeof value.category === "string" ? value.category : "Command",
     detail: typeof value.detail === "string" ? value.detail : "",
     ...(typeof value.group === "string" ? { group: value.group } : {}),
+    ...(typeof value.argumentHint === "string" ? { argumentHint: value.argumentHint } : {}),
     ...(typeof value.preferredTool === "string" ? { preferredTool: value.preferredTool } : {}),
     ...(typeof value.artifactType === "string" ? { artifactType: value.artifactType } : {}),
     ...(typeof value.source === "string" ? { source: value.source } : {}),

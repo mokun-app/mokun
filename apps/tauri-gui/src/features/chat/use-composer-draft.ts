@@ -175,8 +175,10 @@ function slashKey(
   slash: ReturnType<typeof useSlashPalette>,
   select: (command: ComposerCommandView) => void
 ): boolean {
-  // Without a row to pick, Return sends the text as it is.
+  // Without a row to pick, Return sends the text as it is, and so it does with a control typed in full.
   if (slash.items.length === 0 && event.key !== "Escape") return false;
+  const top = slash.items[slash.active];
+  if (event.key === "Enter" && top?.control && !top.opens && top.id === slash.query) return false;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     slash.move(event.key === "ArrowDown" ? 1 : -1);
   } else if (event.key === "Enter" || event.key === "Tab") {

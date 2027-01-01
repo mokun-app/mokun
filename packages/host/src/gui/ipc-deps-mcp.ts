@@ -108,7 +108,7 @@ async function projectDecisions(ctx: GuiRuntimeContext, root: string) {
     if (server.bundled)
       return granted.includes(server.name) ? { ...server, enabled: true } : server;
     return server.scope === "project" && blockedNames.has(server.name)
-      ? { ...server, enabled: false }
+      ? { ...server, enabled: false, blocked: true }
       : server;
   };
 }

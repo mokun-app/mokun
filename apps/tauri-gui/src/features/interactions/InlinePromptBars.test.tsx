@@ -285,7 +285,7 @@ describe("PermissionInlineBar", () => {
             preview: "write /data/out/a.txt",
             alwaysOptions: [
               alwaysOption("path", "/data/out", "Anything inside /data/out"),
-              alwaysOption("rule", "session-shell:x", "Install packages: for this chat only")
+              alwaysOption("rule", "session-shell:x", "In this chat only: Install packages")
             ]
           }
         })}
@@ -302,9 +302,9 @@ describe("PermissionInlineBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Always" }));
     expect(screen.getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual([
       "Anything inside /data/out",
-      "Install packages: for this chat only"
+      "In this chat only: Install packages"
     ]);
-    fireEvent.click(screen.getByText("Install packages: for this chat only"));
+    fireEvent.click(screen.getByText("In this chat only: Install packages"));
     expect(onAllowAlways).toHaveBeenCalledWith("rule");
   });
 

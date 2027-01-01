@@ -39,6 +39,7 @@ export interface HookView {
   /** Names the hook's switch. */
   id: string;
   event: string;
+  /** As the declaring file spells it. */
   matcher?: string;
   command: string;
   /** False when the user switched it off; what the main switch does is `ProjectHooksPayload.enabled`. */
@@ -77,10 +78,11 @@ function hookViews(
 ): HookView[] {
   if (config.enabled !== true) return [];
   return MOKUN_HOOK_EVENTS.flatMap((event) =>
-    (config.hooks?.[event] ?? []).flatMap(({ matcher, hooks }) =>
+    (config.hooks?.[event] ?? []).flatMap(({ matcher, declaredMatcher, hooks }) =>
       hooks.map(({ command }) => {
         const id = hookSwitchId(sourceId, event, matcher, command);
-        return { id, event, ...(matcher ? { matcher } : {}), command, on: !off.has(id) };
+        const shown = declaredMatcher ?? matcher;
+        return { id, event, ...(shown ? { matcher: shown } : {}), command, on: !off.has(id) };
       })
     )
   );

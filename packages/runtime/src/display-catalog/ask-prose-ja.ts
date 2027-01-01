@@ -337,7 +337,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.scope_opens_here": "{scope}（{label} の開放はここだけ）",
   "ask.card.group_prefix_more": "{first} とその他 {count} 件",
   "ask.card.always_path": "{folder} 内のすべて",
-  "ask.card.always_chat": "{label}：このチャットのみ",
+  "ask.card.always_chat": "このチャットのみ：{label}",
   "ask.card.always_chat_exact": "このコマンドだけ、このチャットで許可",
   "ask.card.help_chat_exact":
     "このコマンドだけをこのチャットに限り許可します。何も保存されず、チャットとともに終わります。",

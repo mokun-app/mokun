@@ -342,7 +342,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.scope_opens_here": "{scope}, abre {label} solo aquí",
   "ask.card.group_prefix_more": "{first} y {count} más",
   "ask.card.always_path": "Todo lo que esté dentro de {folder}",
-  "ask.card.always_chat": "{label}: solo en este chat",
+  "ask.card.always_chat": "Solo en este chat: {label}",
   "ask.card.always_chat_exact": "Este comando exacto, en este chat",
   "ask.card.help_chat_exact":
     "Permite exactamente este comando solo en este chat. No se guarda nada; termina con el chat.",

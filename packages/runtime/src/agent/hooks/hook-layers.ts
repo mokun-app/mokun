@@ -183,7 +183,12 @@ function translateGroup(
     return undefined;
   }
   const matcher = compileSkillHookToolMatcher(translation.match);
-  return { ...(matcher ? { matcher } : {}), hooks, dialect: "claude" };
+  return {
+    ...(matcher ? { matcher } : {}),
+    ...(matcher && declared ? { declaredMatcher: declared } : {}),
+    hooks,
+    dialect: "claude"
+  };
 }
 
 function translateClaudeHooks(raw: unknown): TranslatedClaudeHooks {

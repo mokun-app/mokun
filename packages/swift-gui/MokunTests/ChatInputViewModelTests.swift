@@ -46,6 +46,18 @@ final class ChatInputViewModelTests: XCTestCase {
         }
     }
 
+    func testAControlTypedInFullLeavesReturnToTheSend() throws {
+        let viewModel = ChatInputViewModel()
+        let wire = #"[{"id":"compact","control":true},{"id":"review"}]"#
+        let commands = try JSONDecoder().decode([ComposerSlashCommand].self, from: Data(wire.utf8))
+        viewModel.setAvailableComposerCommands(commands, surfaceMode: .code)
+        for (text, takesKeys) in [("/comp", true), ("/compact", false), ("/review", true)] {
+            viewModel.inputText = text
+            viewModel.handleTextChange(text)
+            XCTAssertEqual(viewModel.commandRowsTakeKeys, takesKeys, text)
+        }
+    }
+
     func testAPanelCommandAsksTheComposerToOpenIt() throws {
         let appState = MokunAppState()
         appState.open(try XCTUnwrap(ComposerCommandPage(wire: "model")))

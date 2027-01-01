@@ -261,7 +261,7 @@ struct ChatInputView: View {
                 onAutocompleteEvent: handleAutocompleteEvent,
                 isAutocompleteActive: viewModel.showAutocomplete && !viewModel.showAgentPalette,
                 onCommandEvent: handleCommandEvent,
-                isCommandPaletteActive: (viewModel.showCommandPalette && !viewModel.saysNoCommandMatches) || viewModel.showAgentPalette,
+                isCommandPaletteActive: viewModel.commandRowsTakeKeys || viewModel.showAgentPalette,
                 onAttachmentImport: ingestAttachmentImport,
                 placeholder: inputPlaceholder,
                 fontSize: chatFontSize,

@@ -120,14 +120,19 @@ function lookupPhrases(settledOutput: string | undefined): McpStepPhrases | unde
   };
 }
 
-/** Title (and subtitle) of a finished, successful MCP step; empty when the rail's own name already fits. */
+/**
+ * Title (and subtitle) of an MCP step; empty when the rail's own name already fits. The title of a
+ * failed or stopped step says only that, so the connector and the action stand under it.
+ */
 export function mcpStepPhrases(
   toolName: string,
   args: Record<string, unknown>,
-  settledOutput: string | undefined
+  settledOutput: string | undefined,
+  stopped = false
 ): McpStepPhrases {
   if (!isMcpStepTool(toolName)) return {};
   const title = proxyTitle(toolName, args, settledOutput);
+  if (stopped) return { subtitle: title ?? textPhrase(resolveMcpRailTitle(toolName)) };
   if (title) return { title };
   return lookupPhrases(settledOutput) ?? {};
 }

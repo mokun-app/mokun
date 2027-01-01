@@ -92,7 +92,8 @@ struct ComposerCommandPalette: View {
 
     private func row(_ command: ComposerSlashCommand) -> some View {
         let isSelected = suggestions.indices.contains(selectedIndex) && suggestions[selectedIndex].id == command.id
-        let words = command.detail.isEmpty ? command.label : command.detail
+        let words = [command.argumentHint, command.detail.isEmpty ? command.label : command.detail]
+            .compactMap { $0 }.joined(separator: " · ")
         return Button { onSelect(command) } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: "/\(command.id)")

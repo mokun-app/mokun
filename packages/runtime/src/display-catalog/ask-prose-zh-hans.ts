@@ -309,7 +309,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.scope_opens_here": "{scope}，仅在此处开放 {label}",
   "ask.card.group_prefix_more": "{first} 及另外 {count} 项",
   "ask.card.always_path": "{folder} 中的所有内容",
-  "ask.card.always_chat": "{label}：仅限此次聊天",
+  "ask.card.always_chat": "仅限此次聊天：{label}",
   "ask.card.always_chat_exact": "仅此命令，仅限此聊天",
   "ask.card.help_chat_exact": "仅在此聊天中允许这一条命令。不会保存任何内容，随聊天结束而失效。",
   "ask.card.always_on": "在 {label} 上始终允许",

@@ -955,7 +955,7 @@ describe("App", () => {
               {
                 id: "rule",
                 kind: "rule",
-                label: "Install packages: for this chat only",
+                label: "In this chat only: Install packages",
                 help: "Allow Install packages for this chat only.",
                 value: "session-shell:x"
               },

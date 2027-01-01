@@ -155,7 +155,7 @@ final class PermissionAlwaysOptionTests: XCTestCase {
         {"toolCallId":"c1","toolName":"shell_exec","reason":"run it","presentation":{
           "title":"Run this command?","subtitle":"","preview":"npm test","alwaysLabel":"Always allow",
           "alwaysOptions":[
-            {"id":"rule","kind":"rule","label":"npm: for this chat only","help":"h","value":"session-shell:x"},
+            {"id":"rule","kind":"rule","label":"In this chat only: npm","help":"h","value":"session-shell:x"},
             {"id":"prefix","kind":"prefix","label":"In this project: npm test","help":"h","value":"npm test",
              "scope":"project","group":"npm test","shortLabel":"In this project"},
             {"id":"prefix-everywhere","kind":"prefix","label":"In all projects: npm test","help":"h","value":"npm test",

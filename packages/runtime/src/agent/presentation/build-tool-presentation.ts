@@ -288,6 +288,7 @@ function collectStepFacts(input: ToolPresentationInput): StepFacts {
   const description = resolveStepDescription(toolName, args, input.argsPreview);
   const outcome = railOutcome(input.phase, input.isError);
   const stopped = outcome === "failed" || outcome === "cancelled";
+  const settledOutput = input.phase === "completed" && !stopped ? input.rawOutput : undefined;
   const describedTitle =
     description && !stopped && !input.tests ? textPhrase(description) : undefined;
   return {
@@ -310,15 +311,8 @@ function collectStepFacts(input: ToolPresentationInput): StepFacts {
       typeof input.rawOutput === "string"
         ? widgetDetailPhraseFromOutput(input.rawOutput)
         : extractWidgetDetail(args),
-    session: sessionStepPhrases(
-      toolName,
-      args,
-      input.phase === "completed" && !input.isError ? input.rawOutput : undefined
-    ),
-    mcp:
-      input.isError || input.phase === "failed"
-        ? {}
-        : mcpStepPhrases(toolName, args, input.phase === "completed" ? input.rawOutput : undefined),
+    session: sessionStepPhrases(toolName, args, settledOutput),
+    mcp: mcpStepPhrases(toolName, args, settledOutput, stopped),
     description,
     stopped,
     describedTitle,

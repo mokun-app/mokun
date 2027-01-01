@@ -44,9 +44,11 @@ function commandHandle(command: ComposerCommandView): string {
   return `${command.sigil ?? "/"}${command.id}`;
 }
 
-/** What a command does; an agent also has a title its handle does not show. */
+/** What to write after a command and what it does; an agent also has a title its handle does not show. */
 function commandWords(command: ComposerCommandView): string {
-  if (!command.sigil) return command.detail || command.label;
+  if (!command.sigil) {
+    return [command.argumentHint, command.detail || command.label].filter(Boolean).join(" · ");
+  }
   return [command.label, command.detail].filter(Boolean).join(" · ");
 }
 
