@@ -66,6 +66,15 @@ describe("reference-coherence", () => {
     }
   });
 
+  it("takes the page's own folder as the site root where only it holds the file", async () => {
+    const root = await makeTempDir("mokun-ref-root-");
+    await mkdir(path.join(root, "public"));
+    await writeFile(path.join(root, "public/style.css"), "", "utf8");
+    const htmlDir = path.join(root, "public");
+    expect(resolveHtmlLocalRef("/style.css", htmlDir, root)).toBe("public/style.css");
+    expect(resolveHtmlLocalRef("/missing.css", htmlDir, root)).toBe("missing.css");
+  });
+
   it("resolves site-root HTML script src against the workspace, not the OS root", () => {
     const root = "/Users/demo/omnitool";
     const htmlDir = path.join(root, "nested");

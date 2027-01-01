@@ -407,6 +407,23 @@ describe("isServedSource", () => {
     expect(isServedSource(ws, "src/app.ts")).toBe(false);
   });
 
+  it("is an entry that asks the project's own server for its files", async () => {
+    const ws = await project(true, []);
+    const page = '<script type="module" src="/main.js"></script>';
+    await mkdir(path.join(ws, "web"));
+    await writeFile(path.join(ws, "web/index.html"), page, "utf8");
+    expect(isServedSource(ws, "web/index.html")).toBe(false);
+
+    const scripts = JSON.stringify({ scripts: { dev: "bun --watch server/main.ts" } });
+    await writeFile(path.join(ws, "package.json"), scripts, "utf8");
+    expect(isServedSource(ws, "web/index.html")).toBe(true);
+    expect(await detectHtmlEntry(ws)).toBeNull();
+
+    await writeFile(path.join(ws, "web/main.js"), "export {};\n", "utf8");
+    expect(isServedSource(ws, "web/index.html")).toBe(false);
+    expect((await detectHtmlEntry(ws))?.htmlPath).toBe("web/index.html");
+  });
+
   it("is never true without a manifest", async () => {
     const ws = await project(false, ["templates/app/page.html"]);
     expect(isServedSource(ws, "templates/app/page.html")).toBe(false);

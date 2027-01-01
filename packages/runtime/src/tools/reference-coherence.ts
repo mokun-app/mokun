@@ -4,6 +4,7 @@
  * dangling refs" — used by workspace_integration_check (and reusable elsewhere).
  */
 
+import { existsSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { normalizeRelPath } from "../workspace/workspace-scan-utils.js";
@@ -32,6 +33,8 @@ function stripUrlSuffix(raw: string): string {
  * Site-root paths (`/js/app.js`) are static-server roots, not OS absolutes —
  * `path.resolve(htmlDir, "/js/app.js")` crawled to `/js/app.js` and then
  * `../../../../js/app.js` relative to the workspace (OmniTool node-syntax lie).
+ * The root is the workspace, or the page's own folder (`public/`) where only
+ * that one holds the file.
  */
 export function resolveHtmlLocalRef(
   raw: string,
@@ -41,9 +44,12 @@ export function resolveHtmlLocalRef(
   if (hasTemplateSyntax(raw)) return null;
   const withoutSuffix = stripUrlSuffix(raw);
   if (!withoutSuffix || isExternalOrSpecialHtmlRef(withoutSuffix)) return null;
-  const abs = withoutSuffix.startsWith("/")
-    ? path.resolve(workspaceRoot, withoutSuffix.replace(/^\/+/, ""))
-    : path.resolve(htmlDirAbs, withoutSuffix);
+  const fromRoot = withoutSuffix.startsWith("/");
+  const local = withoutSuffix.replace(/^\/+/, "");
+  const inWorkspace = path.resolve(workspaceRoot, local);
+  const besidePage = path.resolve(htmlDirAbs, local);
+  const abs =
+    fromRoot && (existsSync(inWorkspace) || !existsSync(besidePage)) ? inWorkspace : besidePage;
   const root = path.resolve(workspaceRoot);
   const resolved = path.resolve(abs);
   if (resolved !== root && !resolved.startsWith(root + path.sep)) return null;

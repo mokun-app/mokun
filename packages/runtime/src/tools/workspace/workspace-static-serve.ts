@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import {
   DEFAULT_SCAN_IGNORED_DIRS,
@@ -8,6 +8,8 @@ import {
 import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { detectWorkspaceManifest } from "../runnable-preflight.js";
+import { readPackageJsonShape } from "../project-tooling-probe.js";
+import { parseHtmlLocalRefs } from "./workspace-integration-source.js";
 
 /** Well-known static entry locations — never product/project names as logic. */
 const FIXED_HTML_ENTRY_CANDIDATES = [
@@ -35,18 +37,42 @@ export function isDiscoverableHtmlEntry(rel: string): boolean {
   return parts.length === 2 && parts[1] === "index.html" && !SKIP_HTML_ENTRY_DIRS.has(parts[0]!);
 }
 
+/** Scripts that start a server or a watcher the page is opened through. */
+const SERVER_SCRIPTS = ["dev", "start", "serve"] as const;
+
+/**
+ * A page that asks its site root for a file nobody has on disk, in a project
+ * that starts its own server: the server answers that address (`/main.js` built
+ * from `main.ts`, a mounted folder), so only it can show the page.
+ */
+function asksItsServer(workspaceRoot: string, rel: string): boolean {
+  const manifest = detectWorkspaceManifest(workspaceRoot);
+  if (manifest === null) return false;
+  if (manifest === "node") {
+    const scripts = readPackageJsonShape(workspaceRoot)?.scripts ?? {};
+    if (!SERVER_SCRIPTS.some((name) => name in scripts)) return false;
+  }
+  const page = path.join(workspaceRoot, rel);
+  if (!existsSync(page)) return false;
+  return parseHtmlLocalRefs(readFileSync(page, "utf8"), path.dirname(page), workspaceRoot).some(
+    (ref) => ref.raw.startsWith("/") && !existsSync(path.join(workspaceRoot, ref.relPath))
+  );
+}
+
 /**
  * An HTML file of a project with a manifest that no static server would find
  * as an entry: something the project's own server renders (templates, view
- * files) before a browser sees it. Served raw it is not the page it becomes, so
- * no static check may take it as a page.
+ * files) before a browser sees it; or an entry whose files only that server
+ * answers (`asksItsServer`). Served raw it is not the page it becomes, so no
+ * static check may take it as a page.
  */
 export function isServedSource(workspaceRoot: string, filePath: string): boolean {
   if (!/\.html?$/i.test(filePath)) return false;
   const resolved = resolveWorkspaceToolPath(filePath, workspaceRoot);
   if (resolved.kind === "outside") return false;
   const rel = normalizeRelPath(resolved.relative);
-  if (!rel || rel === "." || isDiscoverableHtmlEntry(rel)) return false;
+  if (!rel || rel === ".") return false;
+  if (isDiscoverableHtmlEntry(rel)) return asksItsServer(workspaceRoot, rel);
   return detectWorkspaceManifest(workspaceRoot) !== null;
 }
 
@@ -116,6 +142,8 @@ export function resolveStaticPageRoot(
  * 1. Explicit `htmlPath` when provided (absolute / relative / file:// under root)
  * 2. Fixed candidates (`index.html`, `public/`, `dist/`, `build/`)
  * 3. One-level nested `index.html` under a top-level project folder (sorted)
+ *
+ * 2 and 3 leave out a page only the project's own server can show (`isServedSource`).
  */
 export async function detectHtmlEntry(
   workspaceRoot: string,
@@ -129,7 +157,7 @@ export async function detectHtmlEntry(
   }
   for (const rel of FIXED_HTML_ENTRY_CANDIDATES) {
     const abs = path.join(workspaceRoot, rel);
-    if (existsSync(abs)) {
+    if (existsSync(abs) && !isServedSource(workspaceRoot, rel)) {
       return { htmlPath: rel, serveDir: path.dirname(abs) };
     }
   }
@@ -138,7 +166,7 @@ export async function detectHtmlEntry(
     limit: 1,
     filePattern: /^index\.html$/,
     ignoredDirs: SKIP_HTML_ENTRY_DIRS,
-    accept: isDiscoverableHtmlEntry
+    accept: (rel) => isDiscoverableHtmlEntry(rel) && !isServedSource(workspaceRoot, rel)
   });
   if (nested[0]) {
     return { htmlPath: nested[0], serveDir: path.dirname(path.join(workspaceRoot, nested[0])) };
