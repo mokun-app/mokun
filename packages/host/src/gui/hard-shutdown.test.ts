@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { hardShutdown, registerHardShutdownHook, safeErrorMessage } from "./hard-shutdown.js";
+import {
+  crashFrames,
+  hardShutdown,
+  registerHardShutdownHook,
+  safeErrorMessage
+} from "./hard-shutdown.js";
 
 describe("safeErrorMessage", () => {
   it("formats Error without stack", () => {
@@ -8,6 +13,19 @@ describe("safeErrorMessage", () => {
 
   it("stringifies non-errors", () => {
     expect(safeErrorMessage(42)).toBe("42");
+  });
+});
+
+describe("crashFrames", () => {
+  it("names where an error was raised, in a few lines", () => {
+    const frames = crashFrames(new Error("write failed\nwith a second line"));
+    expect(frames[0]).toContain("hard-shutdown.test.ts");
+    expect(frames.length).toBeLessThanOrEqual(6);
+  });
+
+  it("leaves a stack overflow and a thrown value alone", () => {
+    expect(crashFrames(new RangeError("Maximum call stack size exceeded"))).toEqual([]);
+    expect(crashFrames("gone")).toEqual([]);
   });
 });
 

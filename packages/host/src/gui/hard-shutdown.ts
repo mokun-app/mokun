@@ -14,6 +14,19 @@ export function safeErrorMessage(err: unknown): string {
   return String(err);
 }
 
+/** Frames of a crash worth a line each. @provenance cap */
+const CRASH_FRAMES = 6;
+
+/**
+ * Where an error was raised, as plain lines. None for a stack overflow: its stack is the
+ * overflow itself, and formatting it can overflow again.
+ */
+export function crashFrames(err: unknown): string[] {
+  if (!(err instanceof Error) || err instanceof RangeError) return [];
+  const frames = (err.stack ?? "").split("\n").filter((line) => line.startsWith("    at "));
+  return frames.slice(0, CRASH_FRAMES);
+}
+
 /**
  * Synchronous last-resort exit. Never passes Error objects to console.* —
  * formatting stacks inside uncaughtException / orphan handlers can recurse
@@ -54,7 +67,8 @@ export function hardShutdown(reason: string, exitCode = 1): never {
  */
 export function installCrashGuards(): void {
   process.on("uncaughtException", (err) => {
-    hardShutdown(`uncaughtException — shutting down: ${safeErrorMessage(err)}`, 1);
+    const reason = `uncaughtException — shutting down: ${safeErrorMessage(err)}`;
+    hardShutdown([reason, ...crashFrames(err)].join("\n"), 1);
   });
   process.on("unhandledRejection", (reason) => {
     console.error("[gui-server] unhandledRejection:", reason);
