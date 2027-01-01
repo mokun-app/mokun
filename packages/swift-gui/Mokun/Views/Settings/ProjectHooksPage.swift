@@ -104,7 +104,8 @@ struct ProjectHooksPage: View {
                     .help(hook.command)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if source.canSwitch {
+            // Before the user allowed them nothing here runs, so no switch reads as on.
+            if source.canSwitch, source.runs {
                 Toggle(hook.command, isOn: Binding(get: { hook.on }, set: { set(hook, on: $0) }))
                     .labelsHidden()
                     .toggleStyle(.mokunSwitch)

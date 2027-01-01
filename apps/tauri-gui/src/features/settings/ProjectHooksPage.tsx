@@ -159,7 +159,8 @@ function HookRow({
           {hook.command}
         </span>
       </div>
-      {canSwitchHooks(source) ? (
+      {/* Before the user allowed them nothing here runs, so no switch reads as on. */}
+      {allowed && canSwitchHooks(source) ? (
         <span style={{ display: "inline-flex", opacity: projectOn ? 1 : opacity.dimmed }}>
           <Switch
             mode={mode}

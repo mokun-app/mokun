@@ -70,9 +70,12 @@ describe("ProjectHooksPage", () => {
 
   it("allows one source exactly as shown", async () => {
     const actions = await page();
+    // Nothing that waits for the user looks switched on.
+    expect(screen.queryByRole("switch", { name: "./notify.sh" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Allow hooks" }));
     await waitFor(() => expect(actions.allow).toHaveBeenCalledWith("claude-1", "sha256:1"));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Allow hooks" })).toBeNull());
+    await screen.findByRole("switch", { name: "./notify.sh" });
+    expect(screen.queryByRole("button", { name: "Allow hooks" })).toBeNull();
   });
 
   it("switches one hook, then all of them", async () => {
