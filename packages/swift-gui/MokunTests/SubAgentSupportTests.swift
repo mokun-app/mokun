@@ -70,6 +70,7 @@ final class SubAgentSupportTests: XCTestCase {
         // Prose no step shows yet becomes the dialog's pending row.
         XCTAssertEqual(display.pendingActivity, "Thinking about the loop")
         XCTAssertEqual(subAgentUsageLabel(display.usage), "9.4k tokens")
+        XCTAssertEqual(subAgentUsageLabel(SubAgentRunUsage(promptTokens: 2_830_000)), "2.8M tokens")
     }
 
     func testRunRecordMarksTheStartWhateverItsText() throws {

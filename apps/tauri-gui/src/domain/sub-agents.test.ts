@@ -9,7 +9,8 @@ import {
   readSubAgentRun,
   sameSubAgents,
   subAgentElapsedLabel,
-  subAgentStepCountLabel
+  subAgentStepCountLabel,
+  subAgentTokensLabel
 } from "./sub-agents.js";
 
 function msg(id: string, order: number, text: string, role: ChatMessage["role"] = "system") {
@@ -184,5 +185,17 @@ describe("run record (runtime StoreMessage.subAgentRun)", () => {
       { ...msg("a", 3, "done", "assistant"), subAgentRun: run }
     ]);
     expect(items.map((item) => item.kind)).toEqual(["subAgent", "message", "message"]);
+  });
+});
+
+describe("subAgentTokensLabel", () => {
+  it.each([
+    [999, "999 tokens"],
+    [12_345, "12.3k tokens"],
+    [999_949, "999.9k tokens"],
+    [999_950, "1.0M tokens"],
+    [2_830_400, "2.8M tokens"]
+  ])("writes %i as %s", (tokens, label) => {
+    expect(subAgentTokensLabel(tokens)).toBe(label);
   });
 });

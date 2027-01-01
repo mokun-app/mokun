@@ -344,10 +344,17 @@ export function subAgentStepCountLabel(count: number): string {
   return uiText("subAgents.steps", { count });
 }
 
+/** `12.4k`, `2.8M`. Swift twin: `ContextUsagePresentation.compactTokens`. */
+function compactTokens(tokens: number): string {
+  // 999,950 is where one decimal would round up to "1000.0k".
+  if (tokens >= 999_950) return `${(tokens / 1_000_000).toFixed(1)}M`;
+  return tokens < 1000 ? String(tokens) : `${(tokens / 1000).toFixed(1)}k`;
+}
+
 /** `12.4k tokens` from the run's reported usage. */
 export function subAgentTokensLabel(tokens: number | null): string | null {
   if (!tokens || tokens <= 0) return null;
-  return tokens < 1000 ? `${tokens} tokens` : `${(tokens / 1000).toFixed(1)}k tokens`;
+  return `${compactTokens(tokens)} tokens`;
 }
 
 /** Swift `subAgentRunDisplay`: the run record as the row shows it. */

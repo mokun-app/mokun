@@ -203,5 +203,5 @@ func subAgentUsageLabel(_ usage: SubAgentRunUsage?) -> String? {
     let total = (usage.promptTokens ?? 0) + (usage.completionTokens ?? 0)
     guard total > 0 else { return nil }
     if total < 1_000 { return String(localized: "\(total) tokens") }
-    return String(localized: "\((Double(total) / 1_000).formatted(.number.precision(.fractionLength(1)).locale(UiFormattingLocale.current())))k tokens")
+    return String(localized: "\(ContextUsagePresentation.compactTokens(total)) tokens")
 }
