@@ -746,7 +746,11 @@ describe("IpcServer companion networking/auth", () => {
       const url = `http://127.0.0.1:${port}/api/activity`;
       expect((await fetch(url)).status).not.toBe(200);
       const res = await fetch(url, { headers: { "X-Mokun-Token": "activity-secret" } });
-      expect(await res.json()).toEqual({ busy: false, downloading: true });
+      expect(await res.json()).toEqual({
+        busy: false,
+        downloading: true,
+        running: [{ kind: "download", name: "Finch 9B" }]
+      });
     } finally {
       server.stop();
     }

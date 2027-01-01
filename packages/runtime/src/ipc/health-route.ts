@@ -1,6 +1,8 @@
 import { anySessionBusy } from "../agent/session/session-activity.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
+import type { IpcClientAuthTier } from "./method-risk-map.js";
 import type { RuntimeLifecyclePort } from "./runtime-lifecycle-port.js";
+import { runningWork } from "./running-work.js";
 import { liveSessionActivity } from "./state-snapshot.js";
 
 /** The `/health` answer every caller gets; what only some may see is added by the server. */
@@ -26,8 +28,12 @@ export function healthBody(
  * The `/api/activity` answer. `busy`: stopping this runtime now would lose something (the
  * lifetime rule's own `work`, or a chat running elsewhere that this runtime reports).
  * `tasks`: the part of it a person waits for, so a sleep guard can leave housekeeping out.
+ * `running`: what a quit ends, by name, for this computer's own clients only.
  */
-export function activityBody(deps: IpcServerDeps): Record<string, unknown> {
+export function activityBody(
+  deps: IpcServerDeps,
+  tier: IpcClientAuthTier
+): Record<string, unknown> {
   const lifecycle = deps.runtimeLifecycle;
   const work = lifecycle?.work();
   const chatBusy = anySessionBusy(liveSessionActivity(deps));
@@ -36,6 +42,7 @@ export function activityBody(deps: IpcServerDeps): Record<string, unknown> {
     busy: chatBusy || (work !== undefined && work !== "idle"),
     ...(lifecycle ? { tasks: chatBusy || lifecycle.tasks() } : {}),
     downloading: downloads.some(({ phase }) => phase === "running"),
-    ...(work ? { work } : {})
+    ...(work ? { work } : {}),
+    ...(tier === "local" ? { running: runningWork(deps) } : {})
   };
 }

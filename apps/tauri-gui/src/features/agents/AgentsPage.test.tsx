@@ -1579,8 +1579,7 @@ describe("unsaved edits", () => {
           register: (probe) => {
             probes.push(probe);
             return () => {};
-          },
-          changed: () => {}
+          }
         }}
       />
     );

@@ -65,11 +65,17 @@ describe("/api/activity", () => {
       busy: false,
       tasks: false,
       downloading: false,
-      work: "idle"
+      work: "idle",
+      running: []
     });
     for (const work of ["working", "waiting"] as const) {
       state.work = work;
-      expect(await activity()).toEqual({ busy: true, tasks: false, downloading: false, work });
+      expect(await activity()).toMatchObject({
+        busy: true,
+        tasks: false,
+        downloading: false,
+        work
+      });
     }
   });
 

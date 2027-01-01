@@ -256,6 +256,7 @@ macro_rules! native_commands {
             workspace_commands::list_recent_workspaces,
             keep_alive::set_keep_alive_workspaces,
             runtime_pool::probe_workspace_runtimes,
+            runtime_pool::busy::probe_running_work,
             runtime_pool::sleep_workspace_runtime,
             terminal_runtimes::terminal_action,
             recent_workspaces::resolve_folder_paths,

@@ -42,23 +42,16 @@ export const EMAIL_DRAFT_SAVE_DELAY_MS = 600;
 
 /** The drafts with an edit not answered by the runtime yet, each by its save. */
 const unsaved = new Set<() => Promise<unknown>>();
-const listeners = new Set<() => void>();
 
 function noteUnsaved(save: () => Promise<unknown>, pending: boolean): void {
-  if (unsaved.has(save) === pending) return;
   if (pending) unsaved.add(save);
   else unsaved.delete(save);
-  for (const listener of [...listeners]) listener();
 }
 
 /** The leave-guard probe over every mail draft: a quit waits for the last edit. */
 export const unsavedEmailDrafts = {
   isDirty: (): boolean => unsaved.size > 0,
-  flush: (): Promise<unknown> => Promise.all([...unsaved].map((save) => save())),
-  subscribe: (listener: () => void): (() => void) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }
+  flush: (): Promise<unknown> => Promise.all([...unsaved].map((save) => save()))
 };
 
 export interface EmailDraftEditor {

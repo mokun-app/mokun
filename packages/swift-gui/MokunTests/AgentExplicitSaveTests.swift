@@ -109,23 +109,38 @@ final class AgentExplicitSaveTests: XCTestCase {
     }
 
     func testQuitNamesWhatItWouldEnd() {
-        func loss(working: Bool, _ status: AgentsStatus?) -> QuitConfirmation.Loss? {
-            QuitConfirmation.loss(working: working, status: status, quitReason: nil)
+        let task = QuitConfirmation.Loss.work(running: [], outlivesWindow: true)
+        func loss(working: Bool, _ status: AgentsStatus?, running: [RunningWork] = []) -> QuitConfirmation.Loss? {
+            QuitConfirmation.loss(working: working, running: running, status: status, quitReason: nil)
         }
         XCTAssertEqual(loss(working: false, status(keepAlive: true)), .schedules)
         XCTAssertNil(loss(working: false, status(keepAlive: false)))
         XCTAssertNil(loss(working: false, nil))
-        XCTAssertEqual(loss(working: true, nil), .work)
-        XCTAssertEqual(loss(working: true, status(keepAlive: true)), .work, "the task in progress is lost for good")
+        XCTAssertEqual(loss(working: true, nil), task)
+        XCTAssertEqual(loss(working: true, status(keepAlive: true)), task, "the task in progress is lost for good")
+        let server = [RunningWork(kind: .command, name: "npm run dev")]
+        XCTAssertEqual(loss(working: false, nil, running: server), .work(running: server, outlivesWindow: false))
     }
 
     func testQuitDoesNotAskWhenTheSystemShutsDownOrLogsOut() {
         func loss(_ reason: UInt32) -> QuitConfirmation.Loss? {
-            QuitConfirmation.loss(working: true, status: status(keepAlive: true), quitReason: reason)
+            QuitConfirmation.loss(working: true, running: [], status: status(keepAlive: true), quitReason: reason)
         }
         XCTAssertNil(loss(0x7368_7574))
         XCTAssertNil(loss(0x726C_676F))
-        XCTAssertEqual(loss(0x7175_6961), .work, "a plain quit-all still asks")
+        XCTAssertNotNil(loss(0x7175_6961), "a plain quit-all still asks")
+    }
+
+    func testTheQuestionNamesWhatRuns() {
+        let answer = #"{"running":[{"kind":"chat","name":"Count bikes"},{"kind":"later","name":"x"},{"kind":"terminal","name":"vim"}]}"#
+        let rows = RunningWork.rows(activityJSON: Data(answer.utf8))
+        XCTAssertEqual(rows, [.init(kind: .chat, name: "Count bikes"), .init(kind: .terminal, name: "vim")])
+        let text = QuitConfirmation.workText(running: rows, outlivesWindow: false)
+        XCTAssertTrue(text.contains("Count bikes") && text.contains("vim"))
+        let many = (1...8).map { RunningWork(kind: .command, name: "job \($0)") }
+        XCTAssertTrue(RunningWork.list(many).hasSuffix("+3"))
+        XCTAssertFalse(RunningWork.list(many).contains("job 6"))
+        XCTAssertEqual(RunningWork.rows(activityJSON: Data("{}".utf8)), [])
     }
 
     // MARK: Runtime connection

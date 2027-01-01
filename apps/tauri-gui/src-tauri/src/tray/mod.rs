@@ -64,8 +64,8 @@ pub const ACTION_EVENT: &str = "tray-action";
 /// Quit was chosen while scheduled agents would stop: the webview asks, then calls
 /// `tray_quit` or `tray_quit_cancel`.
 pub const QUIT_REQUEST_EVENT: &str = "tray-quit-request";
-/// Quit or a window close that would end the process while editor buffers hold unsaved edits:
-/// the webview asks (payload: [`UnsavedAsk`]), then calls `tray_quit` or `tray_quit_cancel`.
+/// Quit or a window close that would end the process: the webview looks for unsaved edits and
+/// running work, and asks over either (payload: [`UnsavedAsk`]), then calls `tray_quit` or `tray_quit_cancel`.
 pub const UNSAVED_QUIT_EVENT: &str = "tray-unsaved-quit-request";
 const NOTICE_MARKER: &str = "tray-fallback-notice";
 /// How often the Windows taskbar theme is looked at: `SystemUsesLightTheme` changes without a
@@ -92,7 +92,7 @@ struct Inner {
     start_in_background: bool,
     /// The agents-stop quit question is on screen and unanswered.
     quit_asked: bool,
-    /// The webview holds unsaved editor edits (set by `tray_set_unsaved`).
+    /// The webview answers quit requests: it knows what would be lost (set by `tray_set_unsaved`).
     unsaved: bool,
     /// Requests that put the unsaved-edits question since it was last answered or the webview
     /// reported afresh.
@@ -658,9 +658,9 @@ pub async fn tray_quit_cancel(app: AppHandle) {
     inner.unsaved_unanswered = 0;
 }
 
-/// The webview reports whether editor buffers hold unsaved edits; a quit or a window close that
-/// would end the process then waits for its answer. A report that changes the value (an edit,
-/// or a reloaded webview that lost its buffers) means no question stands any more.
+/// The webview reports whether it answers quit requests; a quit or a window close that would end
+/// the process then waits for its answer. A report that changes the value (a reloaded webview)
+/// means no question stands any more.
 #[tauri::command]
 pub async fn tray_set_unsaved(app: AppHandle, unsaved: bool) {
     let state = app.state::<TrayState>();

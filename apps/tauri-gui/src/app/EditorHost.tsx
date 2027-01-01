@@ -77,7 +77,6 @@ export function EditorHost({
     () => leaveGuard.register(dirty, { scope: "workspace-editor", unsavedNames: names }),
     [leaveGuard, dirty, names]
   );
-  useEffect(() => leaveGuard.changed(), [leaveGuard, unsaved]);
 
   const current = root ?? "";
   const roots = useMemo(() => [...new Set([current, ...unsaved.keys()])], [current, unsaved]);

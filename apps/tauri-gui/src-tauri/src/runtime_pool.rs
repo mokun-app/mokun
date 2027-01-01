@@ -411,5 +411,5 @@ pub async fn sleep_workspace_runtime(
 }
 
 #[path = "runtime_busy.rs"]
-mod busy;
+pub mod busy;
 pub use busy::holds_work;

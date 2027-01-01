@@ -73,6 +73,7 @@ fn main() {
             "list_recent_workspaces",
             "set_keep_alive_workspaces",
             "probe_workspace_runtimes",
+            "probe_running_work",
             "sleep_workspace_runtime",
             "terminal_action",
             "resolve_folder_paths",

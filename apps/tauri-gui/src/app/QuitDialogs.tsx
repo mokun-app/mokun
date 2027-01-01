@@ -5,13 +5,7 @@ import { QuitDialog } from "./QuitDialog.js";
 import { UnsavedQuitDialog } from "./UnsavedQuitDialog.js";
 import type { AppModel } from "./use-app-model.js";
 
-export function QuitDialogs({
-  model,
-  workspaceRoot
-}: {
-  model: AppModel;
-  workspaceRoot: string;
-}): JSX.Element {
+export function QuitDialogs({ model }: { model: AppModel }): JSX.Element {
   const mode = model.ui.shell.theme;
   return (
     <>
@@ -19,7 +13,6 @@ export function QuitDialogs({
         mode={mode}
         unsaved={model.ui.leaveGuard.unsaved}
         activity={model.view.sessionActivity}
-        workspaceRoot={workspaceRoot}
       />
       <QuitDialog mode={mode} prompt={model.surfaces.quitPrompt} />
     </>

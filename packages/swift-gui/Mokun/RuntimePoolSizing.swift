@@ -108,14 +108,28 @@ enum RuntimeBusyProbe {
         await get("api/activity", port: port, token: token).flatMap { flag("busy", activityJSON: $0) }
     }
 
-    /// Whether the Mac should not fall asleep: a task of someone's going, or a model that is being downloaded.
-    static func needsAwake(port: Int, token: String) async -> Bool {
-        guard let data = await get("api/activity", port: port, token: token) else { return false }
-        return await needsAwake(activityJSON: data) {
-            await fetchState(port: port, token: token).flatMap { isBusy(stateJSON: $0) }
+    /// What all of `endpoints` are doing, asked side by side.
+    static func look(at endpoints: [(port: Int, token: String)]) async -> RuntimeLook {
+        await withTaskGroup(of: RuntimeLook.self) { group in
+            for endpoint in endpoints {
+                group.addTask { await look(port: endpoint.port, token: endpoint.token) }
+            }
+            var all = RuntimeLook()
+            for await one in group { all = all + one }
+            return all
         }
     }
 
+    /// What one runtime is doing; one that does not answer does nothing.
+    static func look(port: Int, token: String) async -> RuntimeLook {
+        guard let data = await get("api/activity", port: port, token: token) else { return RuntimeLook() }
+        let awake = await needsAwake(activityJSON: data) {
+            await fetchState(port: port, token: token).flatMap { isBusy(stateJSON: $0) }
+        }
+        return RuntimeLook(needsAwake: awake, running: RunningWork.rows(activityJSON: data))
+    }
+
+    /// Whether the Mac should not fall asleep: a task of someone's going, or a model that is being downloaded.
     /// The runtime's `tasks` leaves background passes (indexing, syncing) out. A runtime that sends none has only
     /// `busy`: while its `work` says `working`, the chat rows (`chatBusy`; nil: no answer) tell the two apart.
     static func needsAwake(activityJSON data: Data, chatBusy: @Sendable () async -> Bool?) async -> Bool {

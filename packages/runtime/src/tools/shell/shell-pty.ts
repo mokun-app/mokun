@@ -9,6 +9,8 @@ import { createRequire } from "node:module";
 
 export interface PtySession {
   pid: number;
+  /** The program in the foreground right now: the shell itself while it waits at its prompt. */
+  foreground?(): string;
   write(data: string): void;
   resize(cols: number, rows: number): void;
   kill(signal?: string): void;
@@ -38,6 +40,7 @@ type NodePtyModule = {
     }
   ) => {
     pid: number;
+    readonly process: string;
     write(data: string): void;
     resize(cols: number, rows: number): void;
     kill(signal?: string): void;
@@ -98,6 +101,7 @@ export function spawnPtySession(input: SpawnPtySessionInput): PtySession | null 
   });
   return {
     pid: term.pid,
+    foreground: () => term.process,
     write: (data) => term.write(data),
     resize: (cols, rows) => term.resize(Math.max(20, cols), Math.max(5, rows)),
     kill: (signal) => term.kill(signal),

@@ -98,8 +98,6 @@ describe("useEmailDraftEditor", () => {
 
   it("lets a quit wait for an edit typed just before it", async () => {
     const { result, update } = setup();
-    const changed = vi.fn();
-    const off = unsavedEmailDrafts.subscribe(changed);
     expect(unsavedEmailDrafts.isDirty()).toBe(false);
     act(() => result.current.setField("subject", "Tide table for March"));
     expect(unsavedEmailDrafts.isDirty()).toBe(true);
@@ -108,8 +106,6 @@ describe("useEmailDraftEditor", () => {
     });
     expect(update.mock.calls.map((call) => call[1].subject)).toEqual(["Tide table for March"]);
     expect(unsavedEmailDrafts.isDirty()).toBe(false);
-    expect(changed).toHaveBeenCalledTimes(2);
-    off();
   });
 
   it("flush without edits returns the presentation URL and saves nothing", async () => {

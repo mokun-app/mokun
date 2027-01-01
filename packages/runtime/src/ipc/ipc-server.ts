@@ -271,7 +271,7 @@ export class IpcServer {
     } else if (pathname === "/api/state" && req.method === "GET") {
       return this.views.answer(req, res, identity, (view) => serveViewState(view, req, res));
     } else if (pathname === "/api/activity" && req.method === "GET") {
-      answerJson(res, 200, activityBody(this.deps));
+      answerJson(res, 200, activityBody(this.deps, tier));
     } else if (pathname === "/api/action" && req.method === "POST") {
       return this.views.answer(req, res, identity, (view) =>
         handleIpcActionRequest(req, res, this.actionExecutor(req, identity, view))

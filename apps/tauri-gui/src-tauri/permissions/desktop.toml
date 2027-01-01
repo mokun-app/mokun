@@ -11,7 +11,8 @@
 #                channel to the owned runtime; no origin/token decisions from
 #                the renderer. `probe_workspace_runtimes` reads the activity of
 #                the shell's own runtimes of other workspaces (never a port or
-#                token to the renderer); `sleep_workspace_runtime` stops one of
+#                token to the renderer); `probe_running_work` the names of what a
+#                quit ends in any of them; `sleep_workspace_runtime` stops one of
 #                the shell's parked runtimes, matched by workspace, refused while
 #                a chat there runs.
 #                `speech_stream_open` / `speech_stream_cancel` forward the speech
@@ -163,6 +164,7 @@ permissions = [
   "allow-set-keep-alive-workspaces",
   "allow-probe-workspace-runtimes",
   "allow-sleep-workspace-runtime",
+  "allow-probe-running-work",
   "allow-terminal-action",
   "allow-resolve-folder-paths",
   "allow-background-chat-status",

@@ -1,4 +1,8 @@
-//! Which workspace a runtime already serves: path identity and foreground cover.
+//! Which workspace a runtime already serves: path identity and foreground cover. Where the
+//! background runtimes listen.
+
+use super::KeepAliveRuntimes;
+use crate::runtime_pool::Endpoint;
 
 /// Whether two workspace paths name the same folder: separators and trailing slashes aside, and
 /// case too for a Windows path (drive letter or UNC).
@@ -33,3 +37,29 @@ pub fn covered_by_foreground(foreground: Option<(&str, &str)>, surface: &str, pa
 #[cfg(test)]
 #[path = "keep_alive_attached_test.rs"]
 mod attached_tests;
+
+impl KeepAliveRuntimes {
+    /// Where the background code runtimes listen: the Code sidebar asks them for their chats' activity.
+    pub async fn code_endpoints(&self) -> Vec<Endpoint> {
+        self.endpoints_where(|surface| surface == "code").await
+    }
+
+    /// Every background runtime, the chat space's included.
+    pub async fn endpoints(&self) -> Vec<Endpoint> {
+        self.endpoints_where(|_| true).await
+    }
+
+    async fn endpoints_where(&self, keep: impl Fn(&str) -> bool) -> Vec<Endpoint> {
+        let inner = self.inner.lock().await;
+        inner
+            .running
+            .values()
+            .filter(|background| keep(background.surface))
+            .map(|background| Endpoint {
+                workspace: background.path.clone(),
+                port: background.process.payload().port,
+                token: background.process.payload().token.clone(),
+            })
+            .collect()
+    }
+}

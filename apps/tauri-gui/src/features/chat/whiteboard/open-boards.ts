@@ -35,12 +35,7 @@ interface Entry {
 }
 
 const entries = new Set<Entry>();
-const listeners = new Set<() => void>();
 const closing = new Map<string, Promise<void>>();
-
-function notify(): void {
-  for (const listener of [...listeners]) listener();
-}
 
 const unsaved = (entry: Entry): boolean => entry.touched || entry.saves.refused;
 
@@ -54,7 +49,6 @@ async function flushEntry(entry: Entry): Promise<void> {
   await entry.editor.flush();
   entry.touched = false;
   release(entry);
-  notify();
 }
 
 export function openBoard(path: string, editor: Editor, saves: BoardSaves): OpenBoard {
@@ -67,13 +61,10 @@ export function openBoard(path: string, editor: Editor, saves: BoardSaves): Open
       release(entry);
       if (!entries.has(entry)) unsubscribe();
     }
-    notify();
   });
   return {
     touch: () => {
-      if (entry.touched) return;
       entry.touched = true;
-      notify();
     },
     close: () => {
       entry.closed = true;
@@ -85,7 +76,6 @@ export function openBoard(path: string, editor: Editor, saves: BoardSaves): Open
           if (closing.get(entry.path) === done) closing.delete(entry.path);
         });
       closing.set(entry.path, done);
-      notify();
     }
   };
 }
@@ -98,9 +88,5 @@ export function boardClosing(path: string): Promise<void> | undefined {
 /** The leave-guard probe over every board. */
 export const openBoards = {
   isDirty: (): boolean => [...entries].some(unsaved),
-  flush: (): Promise<unknown> => Promise.all([...entries].map(flushEntry)),
-  subscribe: (listener: () => void): (() => void) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }
+  flush: (): Promise<unknown> => Promise.all([...entries].map(flushEntry))
 };

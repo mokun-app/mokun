@@ -45,6 +45,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         var reply = editorStore?.quitReply() ?? .terminateNow
         if reply == .terminateNow, let loss = QuitConfirmation.loss(
             working: runtimeManager?.workUnderWay ?? false,
+            running: runtimeManager?.runningWork ?? [],
             status: agents?.status,
             quitReason: QuitConfirmation.currentQuitReason()
         ), !QuitConfirmation.askToQuit(losing: loss) {

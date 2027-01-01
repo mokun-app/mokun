@@ -74,6 +74,18 @@ final class IOKitPowerAssertionHolder: PowerAssertionHolder {
     }
 }
 
+/// What the pooled runtimes said at one look.
+struct RuntimeLook: Equatable {
+    /// A task of someone's or a download is going: the Mac stays awake, the app stays without a window.
+    var needsAwake = false
+    /// What a quit ends, by name.
+    var running: [RunningWork] = []
+
+    static func + (lhs: RuntimeLook, rhs: RuntimeLook) -> RuntimeLook {
+        RuntimeLook(needsAwake: lhs.needsAwake || rhs.needsAwake, running: lhs.running + rhs.running)
+    }
+}
+
 /// Polls the pooled runtimes (`RuntimeBusyProbe`, the light activity read) and drives
 /// `TurnPowerState`. Polled, because a phone's chat runs in a runtime the window is not attached to.
 @MainActor
@@ -94,15 +106,18 @@ final class TurnPowerMonitor {
 
     /// Some runtime had a task or a download going at the last look.
     var sawWork: Bool { state.busy }
+    /// What ran at the last look.
+    private(set) var running: [RunningWork] = []
 
-    /// `isBusy` answers whether any runtime has something running right now.
-    func start(isBusy: @escaping @MainActor () async -> Bool) {
+    /// `look` asks every runtime what it is doing right now.
+    func start(look: @escaping @MainActor () async -> RuntimeLook) {
         guard task == nil else { return }
         task = Task { [weak self] in
             while !Task.isCancelled {
-                let busy = await isBusy()
+                let seen = await look()
                 guard !Task.isCancelled, let self else { return }
-                self.apply(busy: busy, now: Date())
+                self.running = seen.running
+                self.apply(busy: seen.needsAwake, now: Date())
                 try? await Task.sleep(for: Self.pollInterval)
             }
         }
@@ -130,4 +145,6 @@ final class TurnPowerMonitor {
 extension RuntimeManager {
     /// Quitting now would end a task or a download, in whichever project it runs.
     var workUnderWay: Bool { turnPower.sawWork }
+    /// What quitting now would end, by name.
+    var runningWork: [RunningWork] { turnPower.running }
 }

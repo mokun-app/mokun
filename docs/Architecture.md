@@ -150,7 +150,7 @@ One runtime serves each folder and mode (`code` or `chat`), so several clients w
 - **Lifetime.** A runtime is `owned` (ends with its starter) or `clients` (ends once no socket, request or work needs it). An `owned` one that its app releases (`releaseRuntime`) or that loses its starter stays as `clients` while others are connected ([`runtime-lifetime.ts`](../packages/host/src/gui/runtime-lifetime.ts)).
 - **Views.** A local client that names itself in `x-mokun-view` shows its own chat with its own state stream; without the header it shares the default view ([`ipc-views.ts`](../packages/runtime/src/ipc/ipc-views.ts)).
 - **Settings.** `patchSettings` writes only the keys it names, so clients do not overwrite each other ([`settings-patch.ts`](../packages/runtime/src/settings/settings-patch.ts)).
-- **Activity.** `GET /api/activity` says whether stopping the runtime now would lose something, without counting as use of it ([`health-route.ts`](../packages/runtime/src/ipc/health-route.ts)).
+- **Activity.** `GET /api/activity` says whether stopping the runtime now would lose something, without counting as use of it, and names what runs to clients on this computer ([`health-route.ts`](../packages/runtime/src/ipc/health-route.ts)).
 
 The full rules are in [`packages/runtime/AGENTS.md`](../packages/runtime/AGENTS.md).
 

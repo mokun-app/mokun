@@ -120,21 +120,6 @@ impl Drop for ForegroundClaim {
 }
 
 impl KeepAliveRuntimes {
-    /// Where the background code runtimes listen: the Code sidebar asks them for their chats' activity.
-    pub async fn code_endpoints(&self) -> Vec<crate::runtime_pool::Endpoint> {
-        let inner = self.inner.lock().await;
-        inner
-            .running
-            .values()
-            .filter(|background| background.surface == "code")
-            .map(|background| crate::runtime_pool::Endpoint {
-                workspace: background.path.clone(),
-                port: background.process.payload().port,
-                token: background.process.payload().token.clone(),
-            })
-            .collect()
-    }
-
     /// Port and token of the background chat-space runtime.
     pub(crate) async fn chat_space_endpoint(&self) -> Option<(u16, String)> {
         let inner = self.inner.lock().await;

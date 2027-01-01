@@ -443,7 +443,7 @@ export function appView(model: AppModel, props: AppWorkspaceProps): JSX.Element 
         />
       ) : null}
       <AgentLinkDialog mode={ui.shell.theme} link={model.surfaces.agentLink} />
-      <QuitDialogs model={model} workspaceRoot={props.workspaceRoot} />
+      <QuitDialogs model={model} />
     </ProvenanceProvider>
   );
 }

@@ -27,10 +27,9 @@ import { openBoards } from "../features/chat/whiteboard/open-boards.js";
 export interface GuardedShell {
   setShell: Dispatch<SetStateAction<AppShellState>>;
   guard: LeaveGuard;
-  /** What a quit would throw away: the files with unsaved edits, and when they change. */
+  /** What a quit would throw away: the files with unsaved edits. */
   unsaved: {
     names: () => string[];
-    subscribe: (listener: () => void) => () => void;
     /** Work a quit can still write by itself (a design edit's drafts). */
     flushable: () => boolean;
     /** Writes it, bounded; the quit asks only about what is left. */
@@ -56,10 +55,9 @@ export function useGuardedShell(
 
   // Whiteboards and mail drafts write what they hold before a quit or window close; no navigation loses them.
   useEffect(() => {
-    const leave = [openBoards, unsavedEmailDrafts].flatMap((saves) => [
-      saves.subscribe(registry.guard.changed),
+    const leave = [openBoards, unsavedEmailDrafts].map((saves) =>
       registry.guard.register(saves.isDirty, { scope: "autosave", flush: saves.flush })
-    ]);
+    );
     return () => leave.forEach((off) => off());
   }, [registry]);
 
@@ -84,7 +82,6 @@ export function useGuardedShell(
     guard: registry.guard,
     unsaved: {
       names: registry.unsavedNames,
-      subscribe: registry.subscribe,
       flushable: registry.flushable,
       flush: () => registry.flushPending()
     },

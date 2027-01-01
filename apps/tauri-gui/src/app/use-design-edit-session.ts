@@ -173,7 +173,6 @@ function useDraftsLeaveProbe(
       }),
     [guard]
   );
-  useEffect(() => guard?.changed(), [guard, hasDrafts]);
 }
 
 /** The mode a flush reads, what ending the overlay writes into, and the close of a session. */

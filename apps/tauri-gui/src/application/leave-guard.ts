@@ -36,8 +36,6 @@ export interface LeaveProbeOptions {
 export interface LeaveGuard {
   /** Registers a probe; returns the unregister. */
   register: (isDirty: () => boolean, options?: LeaveProbeOptions) => () => void;
-  /** A registered probe's answer changed (an edit, a save): the quit watch re-reads. */
-  changed: () => void;
 }
 
 export interface LeaveProbe {
@@ -60,16 +58,10 @@ export interface LeaveGuardRegistry {
   flushable: () => boolean;
   /** Writes every flushable dirty probe's work; resolves when done or after `boundMs`, whichever is first. */
   flushPending: (boundMs?: number) => Promise<void>;
-  /** Calls `listener` whenever a probe registers, unregisters or reports a change; returns the unsubscribe. */
-  subscribe: (listener: () => void) => () => void;
 }
 
 export function createLeaveGuardRegistry(): LeaveGuardRegistry {
   const probes: LeaveProbe[] = [];
-  const listeners = new Set<() => void>();
-  const notify = (): void => {
-    for (const listener of [...listeners]) listener();
-  };
   return {
     guard: {
       register: (isDirty, options) => {
@@ -81,14 +73,11 @@ export function createLeaveGuardRegistry(): LeaveGuardRegistry {
           flush: options?.flush
         };
         probes.push(probe);
-        notify();
         return () => {
           const index = probes.lastIndexOf(probe);
           if (index >= 0) probes.splice(index, 1);
-          notify();
         };
-      },
-      changed: notify
+      }
     },
     unsavedNames: () =>
       probes.flatMap((probe) =>
@@ -108,10 +97,6 @@ export function createLeaveGuardRegistry(): LeaveGuardRegistry {
       } finally {
         clearTimeout(timer);
       }
-    },
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
     },
     dirty: () => probes.some((probe) => probe.isDirty()),
     blocking: (prev, next) =>

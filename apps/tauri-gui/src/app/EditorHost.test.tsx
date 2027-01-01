@@ -111,7 +111,6 @@ describe("EditorHost", () => {
 function unsavedOf(registry: ReturnType<typeof createLeaveGuardRegistry>) {
   return {
     names: registry.unsavedNames,
-    subscribe: registry.subscribe,
     flushable: registry.flushable,
     flush: () => registry.flushPending()
   };
@@ -167,17 +166,29 @@ describe("UnsavedQuitDialog", () => {
     }
   });
 
+  it("names what runs when no chat works: a server left in the background, a terminal", async () => {
+    const { b, ask } = bridge();
+    const probe = async () => [
+      { kind: "command", name: "npm run dev" },
+      { kind: "terminal", name: "vim" },
+      { kind: "later", name: "x" }
+    ];
+    const unsaved = unsavedOf(createLeaveGuardRegistry());
+    render(<UnsavedQuitDialog mode="light" bridge={b} unsaved={unsaved} probe={probe} />);
+    await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(true));
+    act(() => ask());
+    await waitFor(() => expect(screen.getByText("Something is still running")).toBeDefined());
+    const message = screen.getByText(/npm run dev/).textContent ?? "";
+    expect(message.split("\n")).toHaveLength(3);
+    act(() => screen.getByRole("button", { name: "Quit Mokun" }).click());
+    expect(b.quit).toHaveBeenCalledOnce();
+  });
+
   it("holds a quit while a chat works, and lets it through once the work is over", async () => {
     const unsaved = unsavedOf(createLeaveGuardRegistry());
     const { b, ask } = bridge();
     const dialog = (generating: boolean) => (
-      <UnsavedQuitDialog
-        mode="light"
-        bridge={b}
-        unsaved={unsaved}
-        activity={running(generating)}
-        workspaceRoot="/a"
-      />
+      <UnsavedQuitDialog mode="light" bridge={b} unsaved={unsaved} activity={running(generating)} />
     );
     const view = render(dialog(true));
     await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(true));
@@ -189,14 +200,13 @@ describe("UnsavedQuitDialog", () => {
     expect(b.quit).not.toHaveBeenCalled();
 
     view.rerender(dialog(false));
-    await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(false));
     act(() => ask());
     await waitFor(() => expect(b.quit).toHaveBeenCalledOnce());
   });
 
-  it("tells the shell what is unsaved and asks, listing the files, when a quit comes in", async () => {
+  it("asks, listing the files that are unsaved by then, when a quit comes in", async () => {
     const registry = createLeaveGuardRegistry();
-    let names = ["a.ts"];
+    let names: string[] = [];
     registry.guard.register(() => names.length > 0, {
       scope: "workspace-editor",
       unsavedNames: () => names
@@ -204,15 +214,7 @@ describe("UnsavedQuitDialog", () => {
     const { b, ask } = bridge();
     render(<UnsavedQuitDialog mode="light" bridge={b} unsaved={unsavedOf(registry)} />);
     await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(true));
-    act(() => {
-      names = [];
-      registry.guard.changed();
-    });
-    await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(false));
     names = ["a.ts", "b.ts"];
-    await waitFor(() =>
-      expect(screen.getByRole("alertdialog", { hidden: true })).toBeDefined()
-    ).catch(() => undefined);
     act(() => ask());
     await waitFor(() => expect(screen.getByText(/a\.ts, b\.ts/)).toBeDefined());
     act(() => screen.getByRole("button", { name: "Cancel" }).click());

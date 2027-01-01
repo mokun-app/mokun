@@ -49,11 +49,9 @@ describe("createLeaveGuardRegistry", () => {
 });
 
 describe("workspace-editor probes", () => {
-  it("never block a navigation, but name their files for the quit question and announce changes", () => {
+  it("never block a navigation, but name their files for the quit question", () => {
     const registry = createLeaveGuardRegistry();
     let files = ["a.ts"];
-    const seen: number[] = [];
-    registry.subscribe(() => seen.push(registry.unsavedNames().length));
     const unregister = registry.guard.register(() => files.length > 0, {
       scope: "workspace-editor",
       unsavedNames: () => files
@@ -62,10 +60,8 @@ describe("workspace-editor probes", () => {
     expect(registry.blocking(place("chat", "/a"), place("code", "/b"))).toBeNull();
     expect(registry.unsavedNames()).toEqual(["a.ts"]);
     files = [];
-    registry.guard.changed();
     unregister();
     expect(registry.unsavedNames()).toEqual([]);
-    expect(seen).toEqual([1, 0, 0]);
   });
 
   it("leave a probe without names out of the quit question", () => {

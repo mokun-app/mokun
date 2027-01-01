@@ -5,6 +5,7 @@
  */
 
 import { isPathInsideOrSame } from "@mokun/core";
+import { SHELL_PROGRAMS } from "../../sandbox/shell/shell-string-carriers.js";
 import { isShellTaskOfSession, isShellTaskOwnedBy } from "./shell-task-owner.js";
 import { ShellTaskManager } from "./shell-task-manager.js";
 import type { ShellTask, ShellTaskOrigin, ShellTaskStatus } from "./shell-task-types.js";
@@ -102,6 +103,30 @@ export function anyShellTaskRunning(only?: "awaited"): boolean {
           !(only === "awaited" && task.backgrounded)
       )
   );
+}
+
+export interface RunningBesideChats {
+  kind: "command" | "terminal";
+  name: string;
+}
+
+/**
+ * What runs beside the chats in any workspace, oldest first: the commands a conversation left in
+ * the background, and the program in front in each of the user's terminals (a shell waiting at
+ * its prompt runs nothing).
+ */
+export function runningBesideChats(): RunningBesideChats[] {
+  return [...shellManagers.values()]
+    .flatMap((manager) => manager.list(Number.MAX_SAFE_INTEGER))
+    .filter((task) => task.status === "running")
+    .sort((a, b) => a.startedAt - b.startedAt)
+    .flatMap((task): RunningBesideChats[] => {
+      if (!task.interactive) {
+        return task.backgrounded ? [{ kind: "command", name: task.command }] : [];
+      }
+      const name = task.pty?.foreground?.() ?? task.command;
+      return name === task.command || SHELL_PROGRAMS.has(name) ? [] : [{ kind: "terminal", name }];
+    });
 }
 
 /**
