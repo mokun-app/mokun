@@ -112,6 +112,19 @@ describe("WorktreeBranchRow", () => {
     expect(field.value).toBe("My own words");
   });
 
+  it("still has what was typed when the dialog is opened again", async () => {
+    const p = row(port({}, { uncommitted: ["a.ts"] }));
+    await openMerge();
+    await waitFor(() =>
+      expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Add the greeting")
+    );
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "My own words" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await openMerge();
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("My own words");
+    expect(p.draft).toHaveBeenCalledTimes(1);
+  });
+
   it("turns into the conflict state and asks the chat to combine", async () => {
     const merge = vi.fn(async (): Promise<MergeOutcome> => ({
       kind: "refused",

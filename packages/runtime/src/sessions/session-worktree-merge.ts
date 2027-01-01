@@ -167,7 +167,9 @@ export async function projectChangesInTheWay(ref: SessionWorktreeRef): Promise<R
 
 async function runMerge(repoRoot: string, branch: string): Promise<Refusal | null> {
   try {
-    const args = ["merge", "--no-edit", "--no-autostash", `refs/heads/${branch}`];
+    // Named in full so a tag of the same name never wins; the message keeps git's usual short form.
+    const title = `Merge branch '${branch}'`;
+    const args = ["merge", "--no-autostash", "-m", title, `refs/heads/${branch}`];
     await worktreeGit(repoRoot, args, "merge", 60_000);
     return null;
   } catch (error) {

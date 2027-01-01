@@ -59,7 +59,9 @@ export function useWorktreeMerge(sessionId: string, port: WorktreeMergePort): Wo
   const [state, setState] = useState<WorktreeMergeState | null>(null);
   // Each opening counts, so a late answer never lands in a later dialog.
   const opening = useRef(0);
+  // What the user typed: it outlives a closed dialog, until the merge is made.
   const written = useRef("");
+  const writtenFor = useRef(sessionId);
   const patch = (change: Partial<WorktreeMergeState>): void =>
     setState((prev) => (prev ? { ...prev, ...change } : prev));
 
@@ -77,9 +79,11 @@ export function useWorktreeMerge(sessionId: string, port: WorktreeMergePort): Wo
 
   const open = (summary: WorktreeSummary): void => {
     opening.current += 1;
-    written.current = "";
-    setState(opened(summary));
-    if (summary.uncommitted.length > 0) void write(summary.uncommitted, opening.current);
+    if (writtenFor.current !== sessionId) written.current = "";
+    writtenFor.current = sessionId;
+    setState(opened(summary, written.current));
+    if (summary.uncommitted.length > 0 && written.current === "")
+      void write(summary.uncommitted, opening.current);
   };
   const close = (): void => {
     opening.current += 1;
@@ -106,6 +110,7 @@ export function useWorktreeMerge(sessionId: string, port: WorktreeMergePort): Wo
     const outcome = await port.merge(sessionId, commits ? state.message : undefined);
     // Said even when the dialog is gone by now: the merge was made.
     if (outcome.kind === "merged") showToast(mergedNotice(outcome), { isError: false });
+    if (outcome.kind === "merged") written.current = "";
     if (own !== opening.current) return;
     if (outcome.kind === "merged") return close();
     if (outcome.code === "conflict" && outcome.files.length > 0) {

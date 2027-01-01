@@ -69,6 +69,8 @@ final class SessionWorktreeMergeModel {
     private(set) var isWriting = false
     private(set) var isMerging = false
     var message = ""
+    /// What Mokun wrote into `message`: anything else in it is the user's and outlives the dialog.
+    private var draft = ""
     private var sessionId: String?
 
     var isPresented: Bool {
@@ -84,7 +86,10 @@ final class SessionWorktreeMergeModel {
 
     /// What the menu says beside its entry; a chat without a worktree leaves it empty.
     func load(sessionId: String, git: any SessionWorktreeMerging) async {
-        if self.sessionId != sessionId { info = nil }
+        if self.sessionId != sessionId {
+            info = nil
+            message = ""
+        }
         self.sessionId = sessionId
         let loaded = try? await git.loadSessionWorktree(sessionId: sessionId)
         guard self.sessionId == sessionId, stage == nil else { return }
@@ -94,13 +99,15 @@ final class SessionWorktreeMergeModel {
     /// Opens the dialog; a message for the uncommitted files is written meanwhile, and what the user types stays.
     func begin(git: any SessionWorktreeMerging) async {
         guard let info, info.hasWork, !isMerging else { return }
-        message = ""
+        if message == draft { message = "" }
         stage = .ask
-        guard needsMessage else { return }
+        guard needsMessage, message.isEmpty else { return }
         isWriting = true
         let written = await git.draftGitCommitMessage(paths: info.uncommitted)
         isWriting = false
-        if let written, stage == .ask, message.isEmpty { message = written }
+        guard let written, stage == .ask, message.isEmpty else { return }
+        draft = written
+        message = written
     }
 
     /// Nil when the dialog comes back with what stood in the way.
@@ -117,6 +124,7 @@ final class SessionWorktreeMergeModel {
         switch outcome {
         case .merged(let base, let worktreeRemoved):
             self.info = nil
+            message = ""
             return Report(message: Self.mergedText(base: base, worktreeRemoved: worktreeRemoved), isError: false)
         case .conflict(let files):
             stage = .conflict(files)

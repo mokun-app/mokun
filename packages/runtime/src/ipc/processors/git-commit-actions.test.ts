@@ -217,6 +217,19 @@ describe("the drafted message", () => {
     expect(brief.length).toBeLessThan(60_000);
   });
 
+  it("asks again without the examples when the reply is the title of an earlier commit", async () => {
+    const { root, write } = repo({ "tint.ts": "cold\n" });
+    write("tint.ts", "warm\n");
+    const { deps, run } = depsFor(root, { ok: true, text: "tint: first palette" });
+    run.mockResolvedValueOnce({ ok: true, text: "tint: first palette\n\nA body." });
+    run.mockResolvedValueOnce({ ok: true, text: "tint: warm it up" });
+    expect(await draftCommitMessage(deps, { paths: ["tint.ts"] })).toEqual({
+      success: true,
+      message: "tint: warm it up"
+    });
+    expect(run.mock.calls[1]![0].brief).not.toContain("tint: first palette");
+  });
+
   it("gives the reason when there is no draft", async () => {
     const { root, write } = repo({ "a.ts": "1\n" });
     const busy = depsFor(root, { ok: false, reason: "turn_running" });

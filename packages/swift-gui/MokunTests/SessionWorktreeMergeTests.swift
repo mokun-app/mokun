@@ -79,6 +79,20 @@ final class SessionWorktreeMergeTests: XCTestCase {
         XCTAssertEqual(model.message, "My words")
     }
 
+    func testKeepsTheUsersWordsWhenTheDialogIsOpenedAgain() async {
+        let git = Runtime(uncommitted: ["bed.ts"])
+        let model = await opened(git)
+        model.isPresented = false
+        git.draft = "Warn about ice"
+        await model.begin(git: git)
+        XCTAssertEqual(model.message, "Warn about ice")
+
+        model.message = "My words"
+        model.isPresented = false
+        await model.begin(git: git)
+        XCTAssertEqual(model.message, "My words")
+    }
+
     func testAConflictBringsTheDialogBackWithItsFiles() async {
         let git = Runtime()
         git.answers = [.conflict(["bed.ts"])]

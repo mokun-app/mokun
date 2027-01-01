@@ -10,6 +10,7 @@ import {
   commitGitFiles,
   commitMessageFromReply,
   gitCommitMessageBrief,
+  recentSubjects,
   gitCommitNotice,
   loadGitCommitFiles
 } from "../workspace-git-commit.js";
@@ -61,6 +62,27 @@ export async function gitCommitHunks(
   return loadGitCommitHunks(deps.agentController.workspaceRoot, file, changed);
 }
 
+async function writtenMessage(
+  deps: CommitDeps,
+  choice: Parameters<typeof gitCommitMessageBrief>[1],
+  signal?: AbortSignal
+): Promise<IpcMethodMap["draftGitCommitMessage"]["result"]> {
+  const window = deps.store.getState().maxContextTokens;
+  const brief = await gitCommitMessageBrief(deps.agentController.workspaceRoot, choice, window);
+  if (!brief) return { success: false, reason: "nothing_changed" };
+  const answer = await deps.agentController
+    .warmSideCallLane()
+    .run({ brief, replyTokens: COMMIT_MESSAGE_REPLY_TOKENS, coldToo: true }, signal);
+  if (!answer.ok) return { success: false, reason: answer.reason };
+  const message = commitMessageFromReply(answer.text);
+  return message ? { success: true, message } : { success: false, reason: "empty" };
+}
+
+async function repeatsEarlierSubject(workspaceRoot: string, message: string): Promise<boolean> {
+  const subject = message.split("\n", 1)[0]!.trim();
+  return (await recentSubjects(workspaceRoot)).split("\n").some((line) => line.trim() === subject);
+}
+
 /** `reason` only says why there is no draft; the user can always write the message. */
 export async function draftCommitMessage(
   deps: CommitDeps,
@@ -68,19 +90,12 @@ export async function draftCommitMessage(
   signal?: AbortSignal
 ): Promise<IpcMethodMap["draftGitCommitMessage"]["result"]> {
   try {
-    const window = deps.store.getState().maxContextTokens;
-    const brief = await gitCommitMessageBrief(
-      deps.agentController.workspaceRoot,
-      { paths: namedPaths(params), parts: commitPartsOf(params) },
-      window
-    );
-    if (!brief) return { success: false, reason: "nothing_changed" };
-    const answer = await deps.agentController
-      .warmSideCallLane()
-      .run({ brief, replyTokens: COMMIT_MESSAGE_REPLY_TOKENS, coldToo: true }, signal);
-    if (!answer.ok) return { success: false, reason: answer.reason };
-    const message = commitMessageFromReply(answer.text);
-    return message ? { success: true, message } : { success: false, reason: "empty" };
+    const root = deps.agentController.workspaceRoot;
+    const choice = { paths: namedPaths(params), parts: commitPartsOf(params) };
+    const draft = await writtenMessage(deps, choice, signal);
+    if (!draft.success || !(await repeatsEarlierSubject(root, draft.message))) return draft;
+    // Copied from the style examples, it describes another commit: ask again without them.
+    return await writtenMessage(deps, { ...choice, examples: false }, signal);
   } catch (error) {
     return { success: false, reason: unknownErrorMessage(error) };
   }
