@@ -11,6 +11,14 @@ export function stringField(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+/** The HTTP error status an error envelope names as its `status` or its numeric `code`. */
+export function declaredHttpStatus(envelope: Record<string, unknown> | undefined) {
+  return [envelope?.status, envelope?.code]
+    .filter((value) => typeof value === "number" || typeof value === "string")
+    .map(Number)
+    .find((value) => Number.isInteger(value) && value >= 400 && value < 600);
+}
+
 export function looksLikeJsonBlob(text: string): boolean {
   const trimmed = text.trim();
   return trimmed.startsWith("{") || trimmed.startsWith("[") || /"error"\s*:/.test(trimmed);

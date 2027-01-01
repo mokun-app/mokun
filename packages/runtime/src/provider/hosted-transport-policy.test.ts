@@ -13,6 +13,7 @@ import { requestWithGatewayRetry } from "./gateway-retry.js";
 import {
   CircuitOpenError,
   ProviderNetworkError,
+  ProviderStreamError,
   makeProviderHttpError
 } from "./openai-error-mapping.js";
 
@@ -75,6 +76,35 @@ describe("provider failure classes", () => {
     expect(isTransientRateLimit(quota429)).toBe(false);
     expect(isTransientRateLimit(makeProviderHttpError(503, "busy"))).toBe(false);
     expect(isTransientRateLimit(new ProviderNetworkError("Stream connection lost"))).toBe(false);
+  });
+
+  it("re-asks when an accepted stream breaks off without blaming the request", () => {
+    for (const envelope of [
+      undefined,
+      { code: "upstream_interrupted" },
+      { type: "server_error", code: 500 },
+      { code: "502" },
+      { code: "rate_limit_exceeded" }
+    ]) {
+      const error = new ProviderStreamError("upstream stream interrupted", envelope);
+      expect(isTransientProviderError(error), JSON.stringify(envelope)).toBe(true);
+    }
+    expect(isTransientRateLimit(new ProviderStreamError("Slow down", { code: 429 }))).toBe(true);
+  });
+
+  it("does not re-ask when the error inside the stream blames the request or the account", () => {
+    for (const envelope of [
+      { code: "invalid_prompt" },
+      { type: "invalid_request_error" },
+      { code: "context_length_exceeded" },
+      { code: "insufficient_quota" },
+      { code: 400 },
+      { code: "invalid_model_output", type: "server_error" }
+    ]) {
+      const error = new ProviderStreamError("refused", envelope);
+      expect(isTransientProviderError(error), JSON.stringify(envelope)).toBe(false);
+      expect(isProviderHealthFailure(error), JSON.stringify(envelope)).toBe(false);
+    }
   });
 
   it("feeds the circuit breaker only with failures that say something about health", () => {

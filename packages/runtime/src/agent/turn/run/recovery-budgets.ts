@@ -87,7 +87,8 @@ const DECLARED = {
   transportStream: {
     budgetKey: "transport_stream",
     limitFrom: "transportPolicy",
-    refundedByToolBatch: true
+    refundedByToolBatch: true,
+    refundedBySubAgent: "toolTurn"
   },
 
   /* Loop guards. */

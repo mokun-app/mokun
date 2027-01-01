@@ -1,7 +1,6 @@
 /**
  * Error classes and HTTP-error-to-diagnostics mapping for the OpenAI-
- * compatible provider gateway. Split out of `openai-compatible-gateway.ts`;
- * the gateway re-exports these classes so existing imports keep working.
+ * compatible provider gateway, which re-exports these classes.
  */
 
 import {
@@ -11,6 +10,7 @@ import {
   unknownErrorMessage
 } from "../utils/unknown-error.js";
 import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
+import { declaredHttpStatus, stringField } from "./provider-error-fields.js";
 import type {
   ProviderHttpError,
   ProviderRequestDiagnostics,
@@ -61,23 +61,23 @@ export function isRefusedByLocalServer(error: unknown): boolean {
 
 /**
  * An error envelope a provider sent inside an HTTP-200 stream. It carries the
- * same `{ error: { message, type, code, param } }` an HTTP error body does,
- * without the status. The protocol fields are kept so classifiers can read the
+ * same `{ error: { message, type, code, param } }` an HTTP error body does; its
+ * `status` is the one the envelope declares, if any. The protocol fields are kept so classifiers can read the
  * class the server declared (`provider-errors.ts`) instead of matching its prose.
  */
 export class ProviderStreamError extends Error {
   readonly providerCode: string | undefined;
   readonly providerType: string | undefined;
+  readonly status: number | undefined;
+  readonly wholeBody: boolean;
 
-  constructor(message: string, envelope?: Record<string, unknown>) {
+  constructor(message: string, envelope?: Record<string, unknown>, wholeBody = false) {
     super(message);
     this.name = "ProviderStreamError";
-    const field = (key: string): string | undefined => {
-      const value = envelope?.[key];
-      return typeof value === "string" && value.trim() ? value.trim() : undefined;
-    };
-    this.providerCode = field("code");
-    this.providerType = field("type");
+    this.wholeBody = wholeBody;
+    this.providerCode = stringField(envelope?.code);
+    this.providerType = stringField(envelope?.type);
+    this.status = declaredHttpStatus(envelope);
   }
 }
 

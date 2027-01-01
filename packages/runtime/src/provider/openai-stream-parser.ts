@@ -31,7 +31,8 @@ import { asRecord } from "../utils/unknown-record.js";
 function providerErrorFromSseEvent(
   eventType: string,
   eventData: unknown,
-  rawPayload: string
+  rawPayload: string,
+  wholeBody: boolean
 ): Error | undefined {
   if (!eventData || typeof eventData !== "object" || Array.isArray(eventData)) {
     if (eventType !== "error") return undefined;
@@ -57,7 +58,7 @@ function providerErrorFromSseEvent(
     (typeof errorObject?.detail === "string" ? errorObject.detail : undefined) ??
     (typeof data.message === "string" ? data.message : undefined) ??
     (isResponsesFailure ? "OpenAI Responses failed" : "Provider stream returned an error");
-  return new ProviderStreamError(message, errorObject);
+  return new ProviderStreamError(message, errorObject, wholeBody);
 }
 
 /** State threaded through `parseSseEventToChunks` across the lifetime of one stream. */
@@ -65,6 +66,8 @@ export interface SseParseState extends PromptCacheStreamState {
   firstTokenReported: boolean;
   totalCompletionTokens: number;
   openAiResponses: OpenAiResponsesStreamState;
+  /** The body is one JSON object: an error in it answers the request, no stream broke off. */
+  wholeBody: boolean;
   /** A terminal event arrived: a choice `finish_reason`, `response.completed` or llama.cpp's `stop`. */
   terminal: boolean;
 }
@@ -87,6 +90,7 @@ export function createSseParseState(): SseParseState {
     firstTokenReported: false,
     totalCompletionTokens: 0,
     openAiResponses: createOpenAiResponsesStreamState(),
+    wholeBody: false,
     terminal: false
   };
 }
@@ -273,7 +277,12 @@ export function parseSseEventToChunks(
   // Error envelopes often arrive in an HTTP-200 stream and are not completion
   // chunks. Check them before the tolerant JSON/chunk parser can ignore them.
   const parsed = parseSsePayload(payload, parsedPayload);
-  const providerError = providerErrorFromSseEvent(eventType, parsed.value, payload);
+  const providerError = providerErrorFromSseEvent(
+    eventType,
+    parsed.value,
+    payload,
+    state.wholeBody
+  );
   if (providerError) throw providerError;
 
   // A server that ignored `stream: true` answers with the whole completion.
@@ -331,6 +340,7 @@ export function* finishSseStream(
   telemetry?: StreamingTelemetryCallbacks
 ): Generator<ChatCompletionChunk> {
   for (const event of stream.end(trailingText)) {
+    state.wholeBody = event.wholeBody === true;
     yield* parseSseEventToChunks(event.eventType, event.payload, state, telemetry, event.json);
   }
   flushStreamCacheStats(state, telemetry);

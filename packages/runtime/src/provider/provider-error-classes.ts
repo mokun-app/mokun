@@ -158,3 +158,24 @@ export function isModelOutputRejection(error: unknown): boolean {
   const fields = extractProviderErrorFields(body);
   return isModelOutputRejectionCode(fields.code) || isModelOutputRejectionCode(fields.type);
 }
+
+/**
+ * Protocol classes with which a server blames the request or the account, not
+ * itself: the same request fails again however often it is sent. Read from the
+ * declared `code` / `type` only.
+ */
+const REQUEST_FAULT_CLASS_RE =
+  /invalid|unsupported|not_(?:found|supported)|too_(?:large|long)|context_length|content_(?:filter|policy)|authentication|permission|unauthorized|forbidden|billing|quota|credit/i;
+
+/**
+ * True when an error inside an accepted stream says the request itself cannot
+ * succeed. Any other one broke off an answer that was already being written
+ * (an upstream that went away, an internal error, overload), whatever the
+ * gateway in front of it calls that. A body that is only the error answers the
+ * request and is judged by the status it names.
+ */
+export function isRequestFaultInStream(error: ProviderStreamError): boolean {
+  if (error.wholeBody && error.status === undefined) return true;
+  const declared = `${error.providerCode ?? ""} ${error.providerType ?? ""}`;
+  return REQUEST_FAULT_CLASS_RE.test(declared) || isQuotaExhaustedError(error);
+}

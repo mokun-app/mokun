@@ -11,6 +11,8 @@ export type SseEvent = {
   payload: string;
   /** `JSON.parse(payload)` when the tokenizer already parsed it to find the payload's end. */
   json?: unknown;
+  /** The body was this one JSON object, not a stream. */
+  wholeBody?: true;
 };
 
 const LINE_TERMINATOR_RE = /\r\n|\n|\r/g;
@@ -46,7 +48,7 @@ export class SseEventStream {
     this.bareLines = undefined;
     const parsed = bare ? parseJson(bare) : undefined;
     if (parsed && typeof parsed.value === "object" && parsed.value !== null) {
-      events.push({ eventType: "", payload: bare!, json: parsed.value });
+      events.push({ eventType: "", payload: bare!, json: parsed.value, wholeBody: true });
     }
     return events;
   }

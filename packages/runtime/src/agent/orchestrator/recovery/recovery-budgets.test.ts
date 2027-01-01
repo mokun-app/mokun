@@ -149,6 +149,7 @@ describe("recovery budget table", () => {
 
   it("gives a sub-agent run's budgets back by what its turn did", () => {
     expect(subAgentRefundKeys("toolTurn")).toEqual([
+      "transport_stream",
       "sub_agent:reasoning_only",
       "sub_agent:empty_response"
     ]);

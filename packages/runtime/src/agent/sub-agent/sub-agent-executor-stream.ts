@@ -20,6 +20,7 @@ import {
 } from "../turn/provider-limits/usage-ledger.js";
 import { buildRejectedModelOutputNudge } from "./sub-agent-loop-guards.js";
 import type { SubAgentRunSetup } from "./sub-agent-executor-turns.js";
+import { waitOutTransportFailure } from "./sub-agent-transport-retry.js";
 import type { SubAgentConfig, SubAgentEventHandler } from "./types.js";
 import {
   spendRecovery,
@@ -80,11 +81,24 @@ function rejectionClass(error: unknown): string {
 }
 
 /**
- * Streams one provider turn. A refused model output is nudged into `messages`
- * and answered with "retry" while the run's malformed-call budget lasts, then
- * with "exhausted".
+ * Streams one provider turn, asked again after a transient provider failure. A
+ * refused model output is nudged into `messages` and answered with "retry" while
+ * the run's malformed-call budget lasts, then with "exhausted".
  */
 export async function streamSubAgentTurn(
+  ...args: Parameters<typeof streamTurnOnce>
+): ReturnType<typeof streamTurnOnce> {
+  const [config, , , recovery] = args;
+  for (;;) {
+    try {
+      return await streamTurnOnce(...args);
+    } catch (error) {
+      await waitOutTransportFailure(config, recovery, error);
+    }
+  }
+}
+
+async function streamTurnOnce(
   config: SubAgentConfig,
   setup: SubAgentRunSetup,
   request: { messages: ProviderMessage[]; maxTokens: number },

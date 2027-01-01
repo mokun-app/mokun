@@ -6,8 +6,16 @@
  * steer the wire (stalls, mid-stream turn recovery, completion caps).
  */
 
-import { CircuitOpenError, isLocalRequestFailure } from "./openai-error-mapping.js";
-import { isModelOutputRejection, isQuotaExhaustedError } from "./provider-error-classes.js";
+import {
+  CircuitOpenError,
+  isLocalRequestFailure,
+  ProviderStreamError
+} from "./openai-error-mapping.js";
+import {
+  isModelOutputRejection,
+  isQuotaExhaustedError,
+  isRequestFaultInStream
+} from "./provider-error-classes.js";
 import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import { truncate } from "../utils/text-utils.js";
 
@@ -186,7 +194,8 @@ export function extractRetryAfterMs(error: unknown): number | undefined {
 
 /**
  * Whether a failed request may be retried before any output reached the
- * caller: network failures, internal timeouts, transient HTTP statuses.
+ * caller: network failures, internal timeouts, transient HTTP statuses, an
+ * error inside an accepted stream that does not blame the request.
  * Request-layout and request-preparation errors (our own bad request) never
  * retry, and neither does a refused model output (`isModelOutputRejection`,
  * often an HTTP 500): a blind replay would resample without telling the model
@@ -201,6 +210,10 @@ export function isTransientProviderError(error: unknown): boolean {
   if (error instanceof CircuitOpenError) return true;
   if (error.name === "ProviderNetworkError" || error.name === "AbortError") return true;
   const status = (error as { status?: number }).status;
+  if (error instanceof ProviderStreamError) {
+    if (isRequestFaultInStream(error)) return false;
+    if (status === undefined) return true;
+  }
   if (typeof status !== "number" || !PROVIDER_TRANSIENT_STATUS_CODES.has(status)) return false;
   // A 429 for spent quota is the account's state, not a passing rate limit.
   return !(status === 429 && isQuotaExhaustedError(error));
@@ -235,5 +248,6 @@ export function isProviderHealthFailure(error: unknown): boolean {
   if (isTransientProviderError(error)) return true;
   if (!(error instanceof Error)) return true;
   if (isLocalRequestFailure(error) || isModelOutputRejection(error)) return false;
+  if (error instanceof ProviderStreamError) return false;
   return typeof (error as { status?: unknown }).status !== "number";
 }
