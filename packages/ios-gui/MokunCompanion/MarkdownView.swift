@@ -239,8 +239,7 @@ private struct MarkdownTable: View {
         .background(CompanionTheme.panelBackground)
         .clipShape(shape)
         .overlay(shape.stroke(CompanionTheme.borderSoft, lineWidth: 1))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { containerWidth = $0 }
+        .reportsOfferedWidth { containerWidth = $0 }
     }
 
     private func grid(layout: MarkdownTableLayout, widths: [CGFloat]) -> some View {

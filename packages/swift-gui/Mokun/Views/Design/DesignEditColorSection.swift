@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// "Color · from this page" of the edit view: the page's color tokens as swatches, "Custom…"
@@ -87,8 +88,7 @@ struct DesignEditColorSection: View {
                     ) { showsAllSwatches.toggle() }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swatchAreaWidth = $0 }
+            .reportsOfferedWidth { swatchAreaWidth = $0 }
             ColorPicker("Custom…", selection: Binding(get: { shownColor }, set: { custom($0) }), supportsOpacity: false)
                 .font(MokunType.chrome(MokunType.caption))
         }

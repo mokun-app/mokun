@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// The Change tab with nothing picked: the page. Its own controls, its colors as swatches with the full token
@@ -151,8 +152,7 @@ struct DesignPanelSwatches: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .reportsOfferedWidth { width = $0 }
     }
 }
 

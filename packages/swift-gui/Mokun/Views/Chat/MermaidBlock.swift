@@ -49,7 +49,7 @@ struct MermaidBlock: View {
             content(result)
             toolbar(result)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .reportsOfferedWidth { blockWidth = $0 }
         .background(MokunTheme.panelBackground)
         .clipShape(RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous))
         .overlay(
@@ -57,7 +57,6 @@ struct MermaidBlock: View {
                 .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1)
         )
         .onHover { isHovering = $0 }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { blockWidth = $0 }
         .background(MermaidViewportProbe { viewportHeight = $0 })
         .padding(.vertical, 6)
         .task(id: renderKey) {

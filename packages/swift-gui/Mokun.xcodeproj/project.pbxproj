@@ -1118,6 +1118,7 @@
 		1196DCC181A4E6C2A06467AB /* ChatProjectTreeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5133E012F9685E6AB6E5765A /* ChatProjectTreeTests.swift */; };
 		74BFF90170DF560B5AD05F1D /* Wave3SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */; };
 		TRCARD0000000000000000001 /* TranscriptCardSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */; };
+		COLWID0000000000000000001 /* ColumnWidthFollowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = COLWID0000000000000000002 /* ColumnWidthFollowTests.swift */; };
 		FDE0FCA27D5BF7D0C7F5AAC5 /* AgentHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */; };
 		EB199CB61E2D9EEAA9638A75 /* PointerDragTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BACE301BBA0E84ACF09C8D3 /* PointerDragTrackerTests.swift */; };
 		E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */; };
@@ -2465,6 +2466,7 @@
 		5133E012F9685E6AB6E5765A /* ChatProjectTreeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectTreeTests.swift; sourceTree = "<group>"; };
 		E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Wave3SnapshotTests.swift"; sourceTree = "<group>"; };
 		TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TranscriptCardSnapshotTests.swift"; sourceTree = "<group>"; };
+		COLWID0000000000000000002 /* ColumnWidthFollowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ColumnWidthFollowTests.swift"; sourceTree = "<group>"; };
 		774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgentHomeTests.swift"; sourceTree = "<group>"; };
 		0BACE301BBA0E84ACF09C8D3 /* PointerDragTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PointerDragTrackerTests.swift"; sourceTree = "<group>"; };
 		9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProjectReorderTests.swift"; sourceTree = "<group>"; };
@@ -3857,6 +3859,7 @@
 				5133E012F9685E6AB6E5765A /* ChatProjectTreeTests.swift */,
 				E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */,
 				TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */,
+				COLWID0000000000000000002 /* ColumnWidthFollowTests.swift */,
 				774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */,
 				0BACE301BBA0E84ACF09C8D3 /* PointerDragTrackerTests.swift */,
 				9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */,
@@ -5526,6 +5529,7 @@
 				1196DCC181A4E6C2A06467AB /* ChatProjectTreeTests.swift in Sources */,
 				74BFF90170DF560B5AD05F1D /* Wave3SnapshotTests.swift in Sources */,
 				TRCARD0000000000000000001 /* TranscriptCardSnapshotTests.swift in Sources */,
+				COLWID0000000000000000001 /* ColumnWidthFollowTests.swift in Sources */,
 				FDE0FCA27D5BF7D0C7F5AAC5 /* AgentHomeTests.swift in Sources */,
 				EB199CB61E2D9EEAA9638A75 /* PointerDragTrackerTests.swift in Sources */,
 				E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */,

@@ -42,14 +42,13 @@ struct MermaidBlock: View {
             toolbar(result)
             content(result)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .reportsOfferedWidth { blockWidth = $0 }
         .background(CompanionTheme.panelBackground)
         .clipShape(RoundedRectangle(cornerRadius: CompanionRadius.control, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: CompanionRadius.control, style: .continuous)
                 .stroke(CompanionTheme.borderSoft.opacity(CompanionOpacity.nearSolid), lineWidth: 1)
         )
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { blockWidth = $0 }
         .background(MermaidViewportProbe { viewportHeight = $0 })
         .task(id: "\(theme.json)|\(code)") { outcome = await MermaidRenderer.shared.render(code, theme: theme) }
         .fullScreenCover(item: $viewer) { request in
