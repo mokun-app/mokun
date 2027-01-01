@@ -1,8 +1,9 @@
 /**
- * Install a Claude Code plugin from a GitHub URL — without Claude Code.
+ * Install a Claude Code plugin from a GitHub URL or a marketplace — without
+ * Claude Code.
  *
- *   preview   fetch (`github-repo-fetch.ts`) → locate the plugin root → read
- *             its components and warnings → digest; nothing is written
+ *   preview   fetch and read it in a temporary folder
+ *             (`claude-plugin-stage.ts`); nothing is written
  *   install   fetch again, refuse when the digest differs from the previewed
  *             one (the repo moved since the user looked), copy into
  *             `<configDir>/plugins/<namespace>/<name>`, record provenance in
@@ -10,15 +11,15 @@
  *   uninstall remove the folder and the registry record
  *
  * Installed plugins load through `resolveEnabledClaudePlugins` like Claude
- * Code's own: skills, commands and agents read-only; hooks only after the
- * imported-hooks approval; MCP servers as pending servers.
+ * Code's own: skills, commands and agents read-only; hooks only once allowed
+ * (for every project at the install, or per project like any imported hook);
+ * MCP servers as pending servers.
  */
 
-import { cpSync, existsSync, readdirSync, realpathSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { normalizeSkillIdSegment } from "../../utils/skill-identity.js";
-import { computeSkillPackageDigest } from "../skill-hook-package-digest.js";
 import { resolveEnabledClaudePlugins } from "../claude-plugin-skills.js";
 import {
   mokunPluginsRoot,
@@ -28,13 +29,20 @@ import {
   type MokunPluginRecord,
   type MokunPluginSource
 } from "../mokun-plugin-registry.js";
+import { claudePluginChanges, type ClaudePluginChanges } from "./claude-plugin-changes.js";
+import type { MarketplaceOptions } from "./claude-marketplaces.js";
 import {
-  locateClaudePluginRoot,
   previewClaudePluginDir,
+  readClaudePluginManifest,
   type ClaudePluginLocalPreview
 } from "./claude-plugin-preview.js";
-import { fetchGitHubRepo, type FetchedGitHubRepo, type GitRunner } from "./github-repo-fetch.js";
-import { unknownErrorMessage } from "../../utils/unknown-error.js";
+import {
+  stageClaudePlugin,
+  type ClaudePluginChoice,
+  type ClaudePluginRequest,
+  type StagedPlugin
+} from "./claude-plugin-stage.js";
+import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export interface ClaudePluginPreview extends ClaudePluginLocalPreview {
   source: MokunPluginSource;
@@ -42,8 +50,20 @@ export interface ClaudePluginPreview extends ClaudePluginLocalPreview {
   digest: string;
   installPath: string;
   /** Present when this plugin is already installed by Mokun. */
-  existing?: { digest: string; installedAt: string; sameSource: boolean; unchanged: boolean };
+  existing?: {
+    digest: string;
+    installedAt: string;
+    version?: string;
+    sameSource: boolean;
+    unchanged: boolean;
+    hooksAllowed: boolean;
+    /** What installing this version over it changes. */
+    changes?: ClaudePluginChanges;
+  };
 }
+
+export type ClaudePluginPreviewAnswer =
+  { preview: ClaudePluginPreview } | { choice: ClaudePluginChoice };
 
 export interface ClaudePluginInstallResult {
   success: boolean;
@@ -56,21 +76,14 @@ export interface ClaudePluginInstallResult {
 export interface MokunPluginListEntry extends MokunPluginRecord {
   /** False when Claude Code's enabled copy of the same plugin wins. */
   active: boolean;
+  hasHooks: boolean;
 }
 
-interface PluginOptions {
-  homeDir: string;
-  git?: GitRunner;
-}
-
-interface StagedPlugin {
-  fetched: FetchedGitHubRepo;
-  pluginRoot: string;
-  preview: ClaudePluginLocalPreview;
-  digest: string;
-  source: MokunPluginSource;
-  namespace: string;
-  installPath: string;
+/** A plugin Claude Code installed and enabled; it loads in Mokun and is managed there. */
+export interface ClaudeCodePluginListEntry {
+  name: string;
+  marketplace: string;
+  version?: string;
 }
 
 function sameSource(a: MokunPluginSource, b: MokunPluginSource): boolean {
@@ -79,44 +92,6 @@ function sameSource(a: MokunPluginSource, b: MokunPluginSource): boolean {
     a.repo.toLowerCase() === b.repo.toLowerCase() &&
     a.dir === b.dir
   );
-}
-
-async function stagePlugin(url: string, options: PluginOptions): Promise<StagedPlugin> {
-  const fetched = await fetchGitHubRepo(url, {
-    tempPrefix: "mokun-plugin-",
-    ...(options.git ? { git: options.git } : {})
-  });
-  try {
-    const pluginRoot = locateClaudePluginRoot(fetched.sourceDir, fetched.dir !== "");
-    const preview = previewClaudePluginDir(pluginRoot);
-    const digest = computeSkillPackageDigest(realpathSync(pluginRoot));
-    if (!digest) throw new Error("The plugin is too large or holds links Mokun cannot pin.");
-    const dir = path.relative(fetched.cloneDir, pluginRoot).split(path.sep).join("/");
-    const namespace = normalizeSkillIdSegment(fetched.owner);
-    return {
-      fetched,
-      pluginRoot,
-      preview,
-      digest,
-      namespace,
-      installPath: path.join(
-        mokunPluginsRoot(options.homeDir),
-        namespace,
-        normalizeSkillIdSegment(preview.name)
-      ),
-      source: {
-        url,
-        owner: fetched.owner,
-        repo: fetched.repo,
-        ref: fetched.ref,
-        dir,
-        ...(fetched.commit ? { commit: fetched.commit } : {})
-      }
-    };
-  } catch (error) {
-    rmSync(fetched.cleanupDir, { recursive: true, force: true });
-    throw error;
-  }
 }
 
 function existingRecord(homeDir: string, name: string): MokunPluginRecord | undefined {
@@ -135,11 +110,32 @@ function shadowedByClaudeCode(homeDir: string, name: string): boolean {
   );
 }
 
-export async function previewClaudePluginFromUrl(
-  url: string,
-  options: PluginOptions
-): Promise<ClaudePluginPreview> {
-  const staged = await stagePlugin(url, options);
+function describeExisting(
+  existing: MokunPluginRecord,
+  staged: StagedPlugin
+): NonNullable<ClaudePluginPreview["existing"]> {
+  const unchanged = existing.digest === staged.digest;
+  const changes = unchanged
+    ? undefined
+    : claudePluginChanges(existing.installPath, staged.pluginRoot, staged.preview);
+  return {
+    digest: existing.digest,
+    installedAt: existing.installedAt,
+    ...(existing.version ? { version: existing.version } : {}),
+    sameSource: sameSource(existing.source, staged.source),
+    unchanged,
+    hooksAllowed: existing.hooksAllowed === true,
+    ...(changes ? { changes } : {})
+  };
+}
+
+export async function previewClaudePlugin(
+  request: ClaudePluginRequest,
+  options: MarketplaceOptions
+): Promise<ClaudePluginPreviewAnswer> {
+  const found = await stageClaudePlugin(request, options);
+  if ("choice" in found) return found;
+  const { staged } = found;
   try {
     const existing = existingRecord(options.homeDir, staged.preview.name);
     const warnings = [...staged.preview.warnings];
@@ -149,23 +145,15 @@ export async function previewClaudePluginFromUrl(
         message: `Claude Code already has a plugin named "${staged.preview.name}" enabled — Mokun keeps using that copy while it stays enabled.`
       });
     }
-    return {
+    const preview: ClaudePluginPreview = {
       ...staged.preview,
       warnings,
       source: staged.source,
       digest: staged.digest,
       installPath: existing?.installPath ?? staged.installPath,
-      ...(existing
-        ? {
-            existing: {
-              digest: existing.digest,
-              installedAt: existing.installedAt,
-              sameSource: sameSource(existing.source, staged.source),
-              unchanged: existing.digest === staged.digest
-            }
-          }
-        : {})
+      ...(existing ? { existing: describeExisting(existing, staged) } : {})
     };
+    return { preview };
   } finally {
     rmSync(staged.fetched.cleanupDir, { recursive: true, force: true });
   }
@@ -184,13 +172,23 @@ function replaceDirectory(from: string, to: string): void {
   renameSync(temp, to);
 }
 
-export async function installClaudePluginFromUrl(
-  input: { url: string; expectedDigest: string },
-  options: PluginOptions
+export interface ClaudePluginInstallInput extends ClaudePluginRequest {
+  expectedDigest: string;
+  /** The user allowed the hooks the preview showed, in every project. */
+  allowHooks?: boolean;
+}
+
+export async function installClaudePlugin(
+  input: ClaudePluginInstallInput,
+  options: MarketplaceOptions
 ): Promise<ClaudePluginInstallResult> {
   let staged: StagedPlugin;
   try {
-    staged = await stagePlugin(input.url, options);
+    const found = await stageClaudePlugin(input, options);
+    if ("choice" in found) {
+      return { success: false, error: "This address holds several plugins — choose one first." };
+    }
+    staged = found.staged;
   } catch (error) {
     return { success: false, error: unknownErrorMessage(error) };
   }
@@ -224,7 +222,8 @@ export async function installClaudePluginFromUrl(
       ...(staged.preview.description ? { description: staged.preview.description } : {}),
       source: staged.source,
       digest: staged.digest,
-      installedAt: new Date().toISOString()
+      installedAt: new Date().toISOString(),
+      ...(input.allowHooks && staged.preview.hooks.length > 0 ? { hooksAllowed: true } : {})
     };
     const others = readMokunPluginRegistry(options.homeDir).filter(
       (entry) => normalizeSkillIdSegment(entry.name) !== normalizeSkillIdSegment(record.name)
@@ -238,11 +237,52 @@ export async function installClaudePluginFromUrl(
   }
 }
 
+/** The user switched an installed plugin's hooks on or off for every project. */
+export function setMokunPluginHooks(
+  homeDir: string,
+  name: string,
+  allowed: boolean
+): { success: boolean; error?: string } {
+  const record = existingRecord(homeDir, name);
+  if (!record) return { success: false, error: `No Mokun-installed plugin named "${name}".` };
+  const { hooksAllowed: _before, ...rest } = record;
+  const next: MokunPluginRecord = allowed ? { ...rest, hooksAllowed: true } : rest;
+  writeMokunPluginRegistry(
+    homeDir,
+    readMokunPluginRegistry(homeDir).map((entry) => (entry.name === record.name ? next : entry))
+  );
+  return { success: true };
+}
+
 export function listMokunPlugins(homeDir: string): MokunPluginListEntry[] {
   return readMokunPluginRegistry(homeDir).map((record) => ({
     ...record,
-    active: existsSync(record.installPath) && !shadowedByClaudeCode(homeDir, record.name)
+    active: existsSync(record.installPath) && !shadowedByClaudeCode(homeDir, record.name),
+    hasHooks: installedHookCount(record.installPath) > 0
   }));
+}
+
+function installedHookCount(installPath: string): number {
+  try {
+    return previewClaudePluginDir(installPath).hooks.length;
+  } catch (error) {
+    noteSuppressedError("claude-plugin-installer.hooks", error, "probe");
+    return 0;
+  }
+}
+
+export function listClaudeCodePlugins(homeDir: string): ClaudeCodePluginListEntry[] {
+  return resolveEnabledClaudePlugins(homeDir, undefined)
+    .filter((install) => install.marketplace !== MOKUN_PLUGIN_MARKETPLACE)
+    .map(({ pluginName, marketplace, installPath }) => {
+      let version: string | undefined;
+      try {
+        ({ version } = readClaudePluginManifest(installPath));
+      } catch (error) {
+        noteSuppressedError("claude-plugin-installer.version", error, "probe");
+      }
+      return { name: pluginName, marketplace, ...(version ? { version } : {}) };
+    });
 }
 
 export function uninstallMokunPlugin(

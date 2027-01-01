@@ -1,11 +1,11 @@
 // The project's hook files as loaded and their consent.
 import {
-  IMPORTED_HOOKS_TRUST_STORE,
   pinnedHookScripts,
   resolveProjectHooksTrust,
   type ProjectHooksTrustStatus
 } from "../../hooks/project-hooks-trust.js";
 import { loadImportedClaudeHooks, loadTrustedLayerHooks } from "./hook-layers.js";
+import { judgeImportedHooks, type JudgedHookPart } from "./imported-hooks-consent.js";
 import {
   getProjectHooksPath,
   layerPaths,
@@ -26,9 +26,10 @@ export interface LoadedProjectHooks {
   trust: ProjectHooksTrustStatus;
   /** Managed + user files (outside every workspace): run without a consent record. */
   layers: MokunProjectHooksConfig[];
-  /** Imported Claude hooks — run only when `importedTrust` is `trusted`. */
+  /** Imported Claude hooks of the sources the user approved. */
   imported: MokunProjectHooksConfig;
-  importedTrust: ProjectHooksTrustStatus;
+  /** Imported sources that wait for the user's approval. */
+  importedOff: JudgedHookPart[];
   /** Script digests the consented project / imported hooks run (re-checked per run). */
   pinnedScripts: Record<string, string>;
   /** Problems already shown to the model for this load; a reload shows them again. */
@@ -55,28 +56,23 @@ export function loadHookSet(
   }
   const paths = layerPaths(options.configDir, workspaceRoot, options);
   const imported = loadImportedClaudeHooks(paths);
-  const importedTrust = resolveProjectHooksTrust(
-    options.configDir,
-    workspaceRoot,
-    imported.config,
-    IMPORTED_HOOKS_TRUST_STORE
-  );
-  if (importedTrust.state === "untrusted" || importedTrust.state === "changed") {
+  const verdict = judgeImportedHooks(options.configDir, workspaceRoot, imported);
+  const importedOff = verdict.parts.filter(({ state }) => state !== "trusted");
+  if (importedOff.length > 0) {
     console.warn(
-      `[hooks] hooks imported from ${imported.sources.join(", ")} stay off until the user approves them in Project Hooks settings`
+      `[hooks] hooks imported from ${importedOff.map(({ part }) => part.id).join(", ")} stay off until the user approves them in Project Hooks settings`
     );
   }
   const config = runnable ? onDisk : WITHHELD_CONFIG;
-  const importedConfig = importedTrust.state === "trusted" ? imported.config : WITHHELD_CONFIG;
   return {
     config,
     trust,
     layers: loadTrustedLayerHooks(paths),
-    imported: importedConfig,
-    importedTrust,
+    imported: verdict.runnable,
+    importedOff,
     pinnedScripts: {
       ...pinnedHookScripts(config, workspaceRoot),
-      ...pinnedHookScripts(importedConfig, workspaceRoot)
+      ...pinnedHookScripts(verdict.runnable, workspaceRoot)
     },
     reportedProblems: new Set()
   };

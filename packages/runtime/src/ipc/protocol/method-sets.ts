@@ -19,7 +19,12 @@ export const IPC_SKILL_METHODS = new Set<IpcMethod>([
   "previewClaudePlugin",
   "installClaudePlugin",
   "listMokunPlugins",
-  "uninstallMokunPlugin"
+  "uninstallMokunPlugin",
+  "setMokunPluginHooks",
+  "checkMokunPluginUpdates",
+  "listClaudeMarketplaces",
+  "addClaudeMarketplace",
+  "removeClaudeMarketplace"
 ]);
 
 export const IPC_MCP_METHODS = new Set<IpcMethod>([

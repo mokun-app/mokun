@@ -54,10 +54,40 @@ export interface IpcExtensionMethods {
     };
     result: unknown;
   };
-  /** Claude Code plugin from a GitHub URL (`skills/registry/claude-plugin-installer.ts`). */
-  previewClaudePlugin: { params: { url: string }; result: unknown };
-  installClaudePlugin: { params: { url: string; expectedDigest: string }; result: unknown };
-  listMokunPlugins: { params: undefined; result: { plugins: unknown[] } };
+  /**
+   * Claude Code plugin from a GitHub URL or a marketplace entry (`skills/registry/claude-plugin-installer.ts`).
+   * The preview answers with `preview`, or with `choice` when the address holds several plugins.
+   */
+  previewClaudePlugin: {
+    params: { url: string; marketplace?: string; plugin?: string };
+    result: unknown;
+  };
+  installClaudePlugin: {
+    params: {
+      url: string;
+      expectedDigest: string;
+      marketplace?: string;
+      plugin?: string;
+      /** The user allowed the previewed hooks, in every project. */
+      allowHooks?: boolean;
+    };
+    result: unknown;
+  };
+  /** `claudeCode`: plugins Claude Code installed; they load here and are managed there. */
+  listMokunPlugins: { params: undefined; result: { plugins: unknown[]; claudeCode: unknown[] } };
+  setMokunPluginHooks: {
+    params: { name: string; allowed: boolean };
+    result: { success: boolean; error?: string };
+  };
+  /** Newer versions of installed plugins; `refresh` asks GitHub again. Nothing is installed. */
+  checkMokunPluginUpdates: { params: { refresh?: boolean }; result: unknown };
+  /** Marketplaces of Claude Code and those added here (`skills/registry/claude-marketplaces.ts`). */
+  listClaudeMarketplaces: { params: undefined; result: unknown };
+  addClaudeMarketplace: { params: { url: string }; result: unknown };
+  removeClaudeMarketplace: {
+    params: { name: string };
+    result: { success: boolean; error?: string };
+  };
   uninstallMokunPlugin: { params: { name: string }; result: { success: boolean; error?: string } };
   // MCP
   // A server row carries `scope` ("global" | "project": whose config holds it) and, unless `scope: "global"`

@@ -10,13 +10,8 @@ import {
   resolveProjectHooksTrust
 } from "../../hooks/project-hooks-trust.js";
 import { configHookCommands } from "../../hooks/hook-script-refs.js";
-import {
-  layerPaths,
-  loadProjectHooks,
-  type HookLayerOverrides,
-  type MokunProjectHooksConfig
-} from "./hook-config.js";
-import { loadImportedClaudeHooks } from "./hook-layers.js";
+import { loadProjectHooks, type MokunProjectHooksConfig } from "./hook-config.js";
+import { mergeHookConfigs } from "./hook-layers.js";
 import type { LoadedProjectHooks } from "./hook-load.js";
 
 /** Which version of a project's switched-off hooks the user was told about. */
@@ -28,23 +23,16 @@ const isOff = (state: LoadedProjectHooks["trust"]["state"]): boolean =>
 /** How many hooks are off, the first time this version of them is met; otherwise undefined. */
 export function takeHooksOffNotice(
   workspaceRoot: string,
-  options: HookLayerOverrides & { configDir: string },
+  options: { configDir: string },
   loaded: LoadedProjectHooks
 ): number | undefined {
   const off: MokunProjectHooksConfig[] = [];
   if (isOff(loaded.trust.state)) off.push(loadProjectHooks(workspaceRoot));
-  if (isOff(loaded.importedTrust.state)) {
-    const imported = loadImportedClaudeHooks(layerPaths(options.configDir, workspaceRoot, options));
-    // Hooks of the user's own Claude setup are no surprise; the project's are, and approved ones that went off.
-    if (imported.fromProject || loaded.importedTrust.state === "changed") off.push(imported.config);
+  // Hooks of the user's own Claude setup are no surprise; the project's are, and approved ones that went off.
+  for (const { part, state } of loaded.importedOff) {
+    if (part.fromProject || state === "changed") off.push(part.config);
   }
-  const merged: MokunProjectHooksConfig = { enabled: true, hooks: {} };
-  for (const config of off) {
-    for (const [event, groups] of Object.entries(config.hooks ?? {})) {
-      const key = event as keyof NonNullable<typeof config.hooks>;
-      merged.hooks![key] = [...(merged.hooks![key] ?? []), ...(groups ?? [])];
-    }
-  }
+  const merged = mergeHookConfigs(off);
   if (!projectHooksNeedConsent(merged)) return undefined;
   const { configDir } = options;
   if (resolveProjectHooksTrust(configDir, workspaceRoot, merged, TOLD_STORE).state === "trusted") {

@@ -7,14 +7,20 @@
 import os from "node:os";
 
 import {
+  addClaudeMarketplace,
+  checkClaudePluginUpdates,
   exportSetupBundle,
   getMokunGlobalSkillsInstallDir,
   importSetupBundle,
-  installClaudePluginFromUrl,
+  installClaudePlugin,
+  listClaudeCodePlugins,
+  listClaudeMarketplaces,
   listMokunPlugins,
   listSetupExportCandidates,
-  previewClaudePluginFromUrl,
+  previewClaudePlugin,
   previewSetupBundle,
+  removeClaudeMarketplace,
+  setMokunPluginHooks,
   uninstallMokunPlugin,
   type IpcServerDeps,
   type SetupExportCandidates,
@@ -97,25 +103,41 @@ export function setupShareIpcDeps(
         return result;
       }
     },
-    claudePlugins: {
-      preview: (url) => previewClaudePluginFromUrl(url, { homeDir: os.homedir() }),
-      install: async (input) => {
-        const result = await installClaudePluginFromUrl(input, { homeDir: os.homedir() });
-        if (result.success && !result.unchanged) {
-          refreshPluginSkills(ctx);
-          await reloadMcp(ctx);
-        }
-        return result;
-      },
-      list: () => listMokunPlugins(os.homedir()),
-      uninstall: async (name) => {
-        const result = uninstallMokunPlugin(os.homedir(), name);
-        if (result.success) {
-          refreshPluginSkills(ctx);
-          await reloadMcp(ctx);
-        }
-        return result;
-      }
+    claudePlugins: claudePluginPort(ctx)
+  };
+}
+
+function claudePluginPort(ctx: GuiRuntimeContext): NonNullable<IpcServerDeps["claudePlugins"]> {
+  const homeDir = os.homedir();
+  const applyChange = async () => {
+    refreshPluginSkills(ctx);
+    ctx.hookRunner?.reload();
+    await reloadMcp(ctx);
+  };
+  return {
+    preview: (request) => previewClaudePlugin(request, { homeDir }),
+    install: async (input) => {
+      const result = await installClaudePlugin(input, { homeDir });
+      if (result.success && !result.unchanged) await applyChange();
+      return result;
+    },
+    list: () => ({
+      plugins: listMokunPlugins(homeDir),
+      claudeCode: listClaudeCodePlugins(homeDir)
+    }),
+    setHooks: (name, allowed) => {
+      const result = setMokunPluginHooks(homeDir, name, allowed);
+      ctx.hookRunner?.reload();
+      return result;
+    },
+    checkUpdates: (refresh) => checkClaudePluginUpdates({ homeDir, refresh }),
+    marketplaces: () => listClaudeMarketplaces(homeDir),
+    addMarketplace: (url) => addClaudeMarketplace(url, { homeDir }),
+    removeMarketplace: (name) => removeClaudeMarketplace(homeDir, name),
+    uninstall: async (name) => {
+      const result = uninstallMokunPlugin(homeDir, name);
+      if (result.success) await applyChange();
+      return result;
     }
   };
 }

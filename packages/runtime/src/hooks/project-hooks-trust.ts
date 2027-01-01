@@ -36,15 +36,17 @@ import type { MokunProjectHooksConfig } from "./hook-config-types.js";
 const STORE_FILE = "project-hooks-trust.json";
 /**
  * Consent to hooks imported read-only from Claude settings files
- * (`hook-layers.ts`) — the same rules, its own store, so approving one never
- * approves the other.
+ * and plugins (`agent/hooks/imported-hooks-consent.ts`) — its own store, so
+ * approving the project file never approves them.
  */
-export const IMPORTED_HOOKS_TRUST_STORE = "imported-hooks-trust.json";
+const IMPORTED_HOOKS_TRUST_STORE = "imported-hooks-trust.json";
 
 interface ProjectHooksTrustEntry {
   workspaceRoot: string;
   hooksHash: string;
   trustedAt: string;
+  /** Imported hooks only: the approved hash of each source. */
+  sources?: Record<string, string>;
 }
 
 interface ProjectHooksTrustStore {
@@ -76,6 +78,10 @@ export function computeProjectHooksHash(
 ): string {
   const scripts = workspaceRoot ? pinnedHookScripts(config, workspaceRoot) : {};
   const subject = Object.keys(scripts).length > 0 ? { config, scripts } : config;
+  return digestOf(subject);
+}
+
+function digestOf(subject: unknown): string {
   return `sha256:${createHash("sha256").update(canonicalJson(subject)).digest("hex")}`;
 }
 
@@ -119,7 +125,8 @@ function readStore(configDir: string, storeFile: string): ProjectHooksTrustStore
     out.trustedByWorkspace[key] = {
       workspaceRoot: entry.workspaceRoot,
       hooksHash: entry.hooksHash,
-      trustedAt: typeof entry.trustedAt === "string" ? entry.trustedAt : ""
+      trustedAt: typeof entry.trustedAt === "string" ? entry.trustedAt : "",
+      ...(entry.sources && typeof entry.sources === "object" ? { sources: entry.sources } : {})
     };
   }
   return out;
@@ -167,4 +174,47 @@ export function recordProjectHooksTrust(
   };
   writeTrustStoreFile(configDir, storeFile, store);
   return { state: "trusted", hooksHash };
+}
+
+/** What the user approved of this workspace's imported hooks. */
+export type ImportedHooksConsent = Pick<ProjectHooksTrustEntry, "hooksHash" | "sources">;
+
+/**
+ * Hash of imported hooks: each source's commands, the workspace scripts they
+ * run and, for a plugin, the digest of its files. One source hashes as itself.
+ */
+export function importedHooksHash(
+  parts: ReadonlyArray<{ config: MokunProjectHooksConfig; contentDigest?: string }>,
+  workspaceRoot: string
+): string {
+  const hashes = parts.map(({ config, contentDigest }) => {
+    const hash = computeProjectHooksHash(config, workspaceRoot);
+    return contentDigest ? digestOf({ hash, contentDigest }) : hash;
+  });
+  return hashes.length === 1 ? hashes[0]! : digestOf(hashes);
+}
+
+export function readImportedHooksConsent(
+  configDir: string,
+  workspaceRoot: string
+): ImportedHooksConsent | undefined {
+  const { key, root } = storeKey(workspaceRoot);
+  const entry = readStore(configDir, IMPORTED_HOOKS_TRUST_STORE).trustedByWorkspace[key];
+  return entry?.workspaceRoot === root ? entry : undefined;
+}
+
+/** Only a user action may call this, like {@link recordProjectHooksTrust}. */
+export function recordImportedHooksConsent(
+  configDir: string,
+  workspaceRoot: string,
+  consent: ImportedHooksConsent
+): void {
+  const store = readStore(configDir, IMPORTED_HOOKS_TRUST_STORE);
+  const { key, root } = storeKey(workspaceRoot);
+  store.trustedByWorkspace[key] = {
+    workspaceRoot: root,
+    ...consent,
+    trustedAt: new Date().toISOString()
+  };
+  writeTrustStoreFile(configDir, IMPORTED_HOOKS_TRUST_STORE, store);
 }

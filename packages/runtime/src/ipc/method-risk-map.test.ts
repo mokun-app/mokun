@@ -64,7 +64,10 @@ describe("assertIpcMethodAuthorized", () => {
       "exportSetupBundle",
       "importSetupBundle",
       "installClaudePlugin",
-      "uninstallMokunPlugin"
+      "uninstallMokunPlugin",
+      "setMokunPluginHooks",
+      "addClaudeMarketplace",
+      "removeClaudeMarketplace"
     ]) {
       expect(() => assertIpcMethodAuthorized(method, "companion")).toThrow(
         /not allowed for companion/

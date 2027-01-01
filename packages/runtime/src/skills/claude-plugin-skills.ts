@@ -34,6 +34,10 @@ export interface ClaudePluginInstall {
   installPath: string;
   scope: ClaudePluginScope;
   projectPath: string | undefined;
+  /** Digest of the installed files, for installs Mokun made itself. */
+  contentDigest?: string;
+  /** The user allowed this plugin's hooks when installing it (Mokun installs only). */
+  hooksAllowed?: boolean;
 }
 
 /** One skill root inside an enabled plugin install. */

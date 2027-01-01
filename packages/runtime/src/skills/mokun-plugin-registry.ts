@@ -36,6 +36,9 @@ export interface MokunPluginSource {
   dir: string;
   /** Commit the install was taken from, when git reported it. */
   commit?: string;
+  /** The marketplace (its name or address) and the entry it was chosen from. */
+  marketplace?: string;
+  plugin?: string;
 }
 
 export interface MokunPluginRecord {
@@ -48,6 +51,8 @@ export interface MokunPluginRecord {
   /** `sha256` hex of the installed tree (`computeSkillPackageDigest`). */
   digest: string;
   installedAt: string;
+  /** The user allowed the hooks of exactly this installed content, in every project. */
+  hooksAllowed?: boolean;
 }
 
 function configDirFor(homeDir: string): string {
@@ -83,6 +88,7 @@ function toRecord(raw: unknown): MokunPluginRecord | null {
     installPath,
     digest,
     installedAt: text(installedAt),
+    ...(raw["hooksAllowed"] === true ? { hooksAllowed: true } : {}),
     ...(typeof raw["version"] === "string" ? { version: raw["version"] } : {}),
     ...(typeof raw["description"] === "string" ? { description: raw["description"] } : {}),
     source: {
@@ -91,7 +97,9 @@ function toRecord(raw: unknown): MokunPluginRecord | null {
       repo: text(source["repo"]),
       ref: text(source["ref"]),
       dir: text(source["dir"]),
-      ...(typeof source["commit"] === "string" ? { commit: source["commit"] } : {})
+      ...(typeof source["commit"] === "string" ? { commit: source["commit"] } : {}),
+      ...(typeof source["marketplace"] === "string" ? { marketplace: source["marketplace"] } : {}),
+      ...(typeof source["plugin"] === "string" ? { plugin: source["plugin"] } : {})
     }
   };
 }
@@ -136,7 +144,9 @@ export function mokunPluginInstalls(homeDir: string): ClaudePluginInstall[] {
         marketplace: MOKUN_PLUGIN_MARKETPLACE,
         installPath,
         scope: "user" as const,
-        projectPath: undefined
+        projectPath: undefined,
+        contentDigest: record.digest,
+        ...(record.hooksAllowed ? { hooksAllowed: true } : {})
       }
     ];
   });

@@ -20,10 +20,21 @@ export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
     acknowledgedRisks: "boolean",
     "workspaceRoot?": "string"
   },
-  previewClaudePlugin: { url: "id" },
-  installClaudePlugin: { url: "id", expectedDigest: "id" },
+  previewClaudePlugin: { url: "id", "marketplace?": "string", "plugin?": "string" },
+  installClaudePlugin: {
+    url: "id",
+    expectedDigest: "id",
+    "marketplace?": "string",
+    "plugin?": "string",
+    "allowHooks?": "boolean"
+  },
   listMokunPlugins: null,
   uninstallMokunPlugin: { name: "string" },
+  setMokunPluginHooks: { name: "id", allowed: "boolean" },
+  checkMokunPluginUpdates: { "refresh?": "boolean" },
+  listClaudeMarketplaces: null,
+  addClaudeMarketplace: { url: "id" },
+  removeClaudeMarketplace: { name: "id" },
   listMcpServers: { "workspaceRoot?": "string", "scope?": ["global", "project"] },
   listMcpConnectorCatalog: { "workspaceRoot?": "string", "scope?": ["global", "project"] },
   addMcpServer: {

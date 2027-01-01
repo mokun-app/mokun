@@ -46,6 +46,8 @@ export interface RemoteRefs {
   names: Set<string>;
   /** Default branch, when the remote reported `HEAD`'s target. */
   head?: string;
+  /** The commit each name points to; `HEAD` for the default branch. */
+  commits: Map<string, string>;
 }
 
 export interface FetchedGitHubRepo {
@@ -113,6 +115,7 @@ export function parseGitHubRepoSource(input: string): GitHubRepoSource | null {
 /** Parse `git ls-remote --symref` output. */
 export function parseLsRemote(stdout: string): RemoteRefs {
   const names = new Set<string>();
+  const commits = new Map<string, string>();
   let head: string | undefined;
   for (const line of stdout.split("\n")) {
     const symref = /^ref:\s+refs\/heads\/(\S+)\s+HEAD$/.exec(line.trim());
@@ -120,10 +123,15 @@ export function parseLsRemote(stdout: string): RemoteRefs {
       head = symref[1];
       continue;
     }
-    const match = /^[0-9a-f]{40}\s+refs\/(?:heads|tags)\/(.+?)(?:\^\{\})?$/.exec(line.trim());
-    if (match?.[1]) names.add(match[1]);
+    const match = /^([0-9a-f]{40})\s+(?:(HEAD)|refs\/(?:heads|tags)\/(.+?)(?:\^\{\})?)$/.exec(
+      line.trim()
+    );
+    if (!match?.[1]) continue;
+    // An annotated tag lists its own object first, then the commit as `<tag>^{}`.
+    commits.set(match[2] ?? match[3] ?? "", match[1]);
+    if (match[3]) names.add(match[3]);
   }
-  return { names, ...(head ? { head } : {}) };
+  return { names, commits, ...(head ? { head } : {}) };
 }
 
 /**
@@ -142,6 +150,9 @@ export function resolveTreeRef(
     }
   }
   const first = segments[0] ?? "";
+  if (first === "HEAD") {
+    return { ref: refs.head ?? "", dir: segments.slice(1).join("/"), isCommit: false };
+  }
   if (COMMIT_RE.test(first)) {
     return { ref: first, dir: segments.slice(1).join("/"), isCommit: true };
   }
@@ -188,6 +199,20 @@ export function resolveRepoSubPath(cloneDir: string, subPath: string): string {
     throw new Error(`Path escapes the repository (symlink): ${subPath}`);
   }
   return lexical;
+}
+
+/** The commit `input` (a GitHub URL) points to right now, without fetching the files. */
+export async function remoteGitHubCommit(
+  input: string,
+  git: GitRunner = defaultGitRunner
+): Promise<string | undefined> {
+  const source = parseGitHubRepoSource(input);
+  if (!source) return undefined;
+  const [first = ""] = source.treeSegments;
+  if (/^[0-9a-f]{40}$/.test(first)) return first;
+  const refs = parseLsRemote(await git(["ls-remote", "--symref", source.repoUrl]));
+  const resolved = resolveTreeRef(source.treeSegments, refs);
+  return resolved ? refs.commits.get(resolved.ref || "HEAD") : undefined;
 }
 
 /** Shallow-fetch `input` (a GitHub URL) at its ref into a temp directory. */

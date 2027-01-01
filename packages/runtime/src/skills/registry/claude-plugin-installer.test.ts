@@ -6,13 +6,15 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { loadSubAgentDefinitions } from "../../agent/sub-agent/agent-definitions.js";
 import { loadCommandFiles } from "../../agent/command-files.js";
 import { loadImportedClaudeHooks } from "../../agent/hooks/hook-layers.js";
+import { describeProjectHooks } from "../../agent/hooks/project-hooks.js";
 import { discoverClaudePluginComponents } from "../claude-plugin-components.js";
 import { discoverClaudePluginSkillRoots } from "../claude-plugin-skills.js";
 import { mokunPluginsRoot, readMokunPluginRegistry } from "../mokun-plugin-registry.js";
 import {
-  installClaudePluginFromUrl,
+  installClaudePlugin,
   listMokunPlugins,
-  previewClaudePluginFromUrl,
+  previewClaudePlugin,
+  setMokunPluginHooks,
   uninstallMokunPlugin
 } from "./claude-plugin-installer.js";
 import type { GitRunner } from "./github-repo-fetch.js";
@@ -67,12 +69,18 @@ function fakeGit(repo: string): GitRunner {
   };
 }
 
+async function previewOf(url: string, options: Parameters<typeof previewClaudePlugin>[1]) {
+  const answer = await previewClaudePlugin({ url }, options);
+  if (!("preview" in answer)) throw new Error("expected one plugin");
+  return answer.preview;
+}
+
 const URL = "https://github.com/acme/kit/tree/main/plugins/kit";
 
 describe("Claude plugin install from a GitHub URL", () => {
   it("previews components and warnings without writing anything", async () => {
     const home = makeTempDirSync("mokun-plugin-home-");
-    const preview = await previewClaudePluginFromUrl(URL, {
+    const preview = await previewOf(URL, {
       homeDir: home,
       git: fakeGit(pluginRepo())
     });
@@ -108,8 +116,8 @@ describe("Claude plugin install from a GitHub URL", () => {
     const home = makeTempDirSync("mokun-plugin-home-");
     const workspaceRoot = makeTempDirSync("mokun-plugin-ws-");
     const git = fakeGit(pluginRepo());
-    const preview = await previewClaudePluginFromUrl(URL, { homeDir: home, git });
-    const installed = await installClaudePluginFromUrl(
+    const preview = await previewOf(URL, { homeDir: home, git });
+    const installed = await installClaudePlugin(
       { url: URL, expectedDigest: preview.digest },
       { homeDir: home, git }
     );
@@ -135,7 +143,7 @@ describe("Claude plugin install from a GitHub URL", () => {
     expect(hooks.sources).toEqual([path.join(installPath, "hooks", "hooks.json")]);
 
     // Re-installing the same content is a no-op.
-    const again = await installClaudePluginFromUrl(
+    const again = await installClaudePlugin(
       { url: URL, expectedDigest: preview.digest },
       { homeDir: home, git }
     );
@@ -152,7 +160,7 @@ describe("Claude plugin install from a GitHub URL", () => {
 
   it("refuses an install whose content moved since the preview", async () => {
     const home = makeTempDirSync("mokun-plugin-home-");
-    const result = await installClaudePluginFromUrl(
+    const result = await installClaudePlugin(
       { url: URL, expectedDigest: "0".repeat(64) },
       { homeDir: home, git: fakeGit(pluginRepo()) }
     );
@@ -166,11 +174,8 @@ describe("Claude plugin install from a GitHub URL", () => {
   it("yields to Claude Code's enabled copy of the same plugin", async () => {
     const home = makeTempDirSync("mokun-plugin-home-");
     const git = fakeGit(pluginRepo());
-    const preview = await previewClaudePluginFromUrl(URL, { homeDir: home, git });
-    await installClaudePluginFromUrl(
-      { url: URL, expectedDigest: preview.digest },
-      { homeDir: home, git }
-    );
+    const preview = await previewOf(URL, { homeDir: home, git });
+    await installClaudePlugin({ url: URL, expectedDigest: preview.digest }, { homeDir: home, git });
     const claudeCopy = path.join(home, ".claude", "plugins", "cache", "mp", "kit", "1.0.0");
     write(
       path.join(claudeCopy, "skills", "lint", "SKILL.md"),
@@ -188,21 +193,29 @@ describe("Claude plugin install from a GitHub URL", () => {
     expect(listMokunPlugins(home)).toEqual([
       expect.objectContaining({ name: "kit", active: false })
     ]);
-    const again = await previewClaudePluginFromUrl(URL, { homeDir: home, git });
+    const again = await previewOf(URL, { homeDir: home, git });
     expect(again.warnings.map((w) => w.code)).toContain("shadowed_by_claude_code");
     expect(again.existing).toMatchObject({ sameSource: true, unchanged: true });
   });
 
-  it("asks for the plugin directory when a repository holds several", async () => {
-    const repo = makeTempDirSync("mokun-plugin-multi-");
-    for (const name of ["a", "b"]) {
-      write(path.join(repo, name, ".claude-plugin", "plugin.json"), { name });
-    }
-    await expect(
-      previewClaudePluginFromUrl("https://github.com/acme/kit", {
-        homeDir: makeTempDirSync("mokun-plugin-home-"),
-        git: fakeGit(repo)
-      })
-    ).rejects.toThrow(/Several plugins.*a, b/);
+  it("runs the hooks allowed at the install, until the user takes that back", async () => {
+    const home = makeTempDirSync("mokun-plugin-home-");
+    const workspaceRoot = makeTempDirSync("mokun-plugin-ws-");
+    const configDir = makeTempDirSync("mokun-plugin-config-");
+    const git = fakeGit(pluginRepo());
+    const preview = await previewOf(URL, { homeDir: home, git });
+    expect(preview.hooks).toEqual([{ event: "Stop", command: "notify.sh" }]);
+    await installClaudePlugin(
+      { url: URL, expectedDigest: preview.digest, allowHooks: true },
+      { homeDir: home, git }
+    );
+    const state = () =>
+      describeProjectHooks(configDir, workspaceRoot, {
+        homeDir: home,
+        managedPath: path.join(configDir, "none.json")
+      }).imported?.trust.state;
+    expect(state()).toBe("trusted");
+    setMokunPluginHooks(home, "kit", false);
+    expect(state()).toBe("untrusted");
   });
 });

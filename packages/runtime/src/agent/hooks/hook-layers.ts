@@ -15,8 +15,8 @@
  * Claude tool names → Mokun tools, untranslatable matchers skipped; timeout
  * seconds → ms)
  * and run only after the user approved exactly that translated config — the
- * same consent rule as the project file, in its own store
- * (`IMPORTED_HOOKS_TRUST_STORE`). Mokun never writes a Claude file.
+ * same consent rule as the project file, kept per source
+ * (`imported-hooks-consent.ts`). Mokun never writes a Claude file.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -24,6 +24,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { discoverClaudePluginComponents } from "../../skills/claude-plugin-components.js";
+import type { ClaudePluginInstall } from "../../skills/claude-plugin-skills.js";
 import {
   compileSkillHookToolMatcher,
   translateSkillHookToolMatcher
@@ -195,64 +196,95 @@ function translateClaudeHooks(raw: unknown): TranslatedClaudeHooks {
   return out;
 }
 
+/** The hooks of one source; the user's approval is kept per source. */
+export interface ImportedHookPart {
+  /** What the approval is filed under: the plugin, else the file. */
+  id: string;
+  config: MokunProjectHooksConfig;
+  /** From a file inside the project, not from the user's own setup. */
+  fromProject: boolean;
+  /** Digest of the plugin files the commands run. */
+  contentDigest?: string;
+  /** Allowed for every project when the plugin was installed. */
+  allowed?: boolean;
+}
+
 export interface ImportedClaudeHooks {
   /** Translated hooks of every import file, in file order — what the user approves. */
   config: MokunProjectHooksConfig;
+  parts: ImportedHookPart[];
   /** Files that declare hooks, in the same order. */
   sources: string[];
   /** Declared hooks that do not run in Mokun. */
   skipped: SkippedClaudeHook[];
-  /** At least one comes from a file inside the project, not from the user's own setup. */
-  fromProject: boolean;
+}
+
+type HookGroups = NonNullable<MokunProjectHooksConfig["hooks"]>;
+
+/** The groups of several configs in one, in their order. */
+export function mergeHookConfigs(
+  configs: readonly MokunProjectHooksConfig[]
+): MokunProjectHooksConfig {
+  const hooks: HookGroups = {};
+  for (const config of configs) {
+    for (const [event, groups] of Object.entries(config.hooks ?? {})) {
+      const key = event as MokunHookEvent;
+      hooks[key] = [...(hooks[key] ?? []), ...(groups ?? [])];
+    }
+  }
+  return { enabled: Object.keys(hooks).length > 0, hooks };
+}
+
+/** A setup bundle's hooks are already Mokun format; they still need approval. */
+function setupBundleHooks(file: string): TranslatedClaudeHooks {
+  const raw = readJson(file);
+  const setup = raw === undefined ? undefined : normalizeHooksConfig(raw);
+  if (!setup || setup.enabled === false) return { hooks: {}, skipped: [] };
+  const known = Object.entries(setup.hooks ?? {}).filter(([event]) =>
+    (MOKUN_HOOK_EVENTS as readonly string[]).includes(event)
+  );
+  return { hooks: Object.fromEntries(known), skipped: [] };
+}
+
+/** `${CLAUDE_PLUGIN_ROOT}` comes from the env of each command. */
+function pluginHooks(config: unknown, installPath: string): TranslatedClaudeHooks {
+  const translated = translateClaudeHooks(config);
+  const env = { CLAUDE_PLUGIN_ROOT: path.resolve(installPath) };
+  for (const group of Object.values(translated.hooks).flatMap((groups) => groups ?? [])) {
+    group.hooks = group.hooks.map((hook) => ({ ...hook, env }));
+  }
+  return translated;
 }
 
 export function loadImportedClaudeHooks(input: HookLayerPaths): ImportedClaudeHooks {
-  const merged: Partial<Record<MokunHookEvent, MokunHookMatcherGroup[]>> = {};
+  const parts: ImportedHookPart[] = [];
   const sources: string[] = [];
   const skipped: SkippedClaudeHook[] = [];
-  const add = (sourcePath: string, translated: TranslatedClaudeHooks) => {
-    const events = Object.entries(translated.hooks);
-    if (events.length === 0 && translated.skipped.length === 0) return;
-    sources.push(sourcePath);
-    skipped.push(...translated.skipped);
-    for (const [event, groups] of events) {
-      const key = event as MokunHookEvent;
-      merged[key] = [...(merged[key] ?? []), ...(groups ?? [])];
-    }
+  const add = (
+    source: string,
+    { hooks, skipped: left }: TranslatedClaudeHooks,
+    plugin?: ClaudePluginInstall
+  ) => {
+    const runs = Object.keys(hooks).length > 0;
+    if (!runs && left.length === 0) return;
+    sources.push(source);
+    skipped.push(...left);
+    if (!runs) return;
+    parts.push({
+      id: plugin ? `plugin:${plugin.key}` : source,
+      config: { enabled: true, hooks },
+      fromProject: !plugin && isInside(input.workspaceRoot, source),
+      ...(plugin?.contentDigest ? { contentDigest: plugin.contentDigest } : {}),
+      ...(plugin?.hooksAllowed ? { allowed: true } : {})
+    });
   };
   for (const filePath of claudeHookImportPaths(input))
     add(filePath, translateClaudeHooks(readJson(filePath)));
-  // A setup bundle's hooks are already Mokun format; they still need approval.
   const setupFile = setupImportedHooksPath(input.configDir);
-  const setupRaw = readJson(setupFile);
-  if (setupRaw !== undefined) {
-    const setup = normalizeHooksConfig(setupRaw);
-    if (setup.enabled !== false) {
-      const hooks = Object.fromEntries(
-        Object.entries(setup.hooks ?? {}).filter(([event]) =>
-          (MOKUN_HOOK_EVENTS as readonly string[]).includes(event)
-        )
-      );
-      add(setupFile, { hooks, skipped: [] });
-    }
-  }
-  // Hooks of enabled Claude plugins: `${CLAUDE_PLUGIN_ROOT}` comes from the env.
+  add(setupFile, setupBundleHooks(setupFile));
   const home = input.homeDir ?? os.homedir();
-  for (const plugin of discoverClaudePluginComponents(home, input.workspaceRoot)) {
-    if (!plugin.hooks) continue;
-    const env = { CLAUDE_PLUGIN_ROOT: path.resolve(plugin.install.installPath) };
-    const translated = translateClaudeHooks(plugin.hooks.config);
-    for (const groups of Object.values(translated.hooks)) {
-      for (const group of groups ?? []) {
-        group.hooks = group.hooks.map((hook) => ({ ...hook, env }));
-      }
-    }
-    add(plugin.hooks.sourcePath, translated);
+  for (const { install, hooks } of discoverClaudePluginComponents(home, input.workspaceRoot)) {
+    if (hooks) add(hooks.sourcePath, pluginHooks(hooks.config, install.installPath), install);
   }
-  return {
-    config: { enabled: Object.keys(merged).length > 0, hooks: merged },
-    sources,
-    skipped,
-    fromProject: sources.some((source) => isInside(input.workspaceRoot, source))
-  };
+  return { config: mergeHookConfigs(parts.map((part) => part.config)), parts, sources, skipped };
 }

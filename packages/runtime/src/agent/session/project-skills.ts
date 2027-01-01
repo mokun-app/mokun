@@ -52,6 +52,7 @@ export interface SkillProjectHost {
 export interface SkillSystemHost extends SkillProjectHost {
   applySkillFilter: (root?: string) => void;
   bumpSkillsVersion: () => void;
+  hookRunner?: { reload(): void } | null;
   sessionHost: SkillProjectHost["sessionHost"] & {
     liveScopes(): readonly { workspaceOverride: string | null }[];
     onActivityChange(listener: () => void): () => void;
@@ -166,6 +167,8 @@ export function rediscoverProjectSkills(
 ): void {
   // Clear first: discovery results are cached for 2 s and would be stale.
   ctx.skillService.clearCache();
+  // A plugin that came, went or was allowed brings its hooks along.
+  ctx.hookRunner?.reload();
   for (const root of roots ?? ctx.skillService.knownRoots()) {
     skillsFor(ctx, root).discover();
     ctx.applySkillFilter(root);

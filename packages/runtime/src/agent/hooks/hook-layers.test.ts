@@ -113,6 +113,35 @@ describe("hook layers", () => {
   });
 });
 
+describe("approval is kept per source", () => {
+  it("keeps approved hooks running when another source appears or changes", async () => {
+    const { root, configDir, homeDir, managedPath } = await layout();
+    const overrides = { homeDir, managedPath };
+    const project = path.join(root, ".claude", "settings.json");
+    const local = path.join(root, ".claude", "settings.local.json");
+    const approve = () => {
+      const shown = describeProjectHooks(configDir, root, overrides).imported!;
+      trustImportedHooks(configDir, root, shown.trust.hooksHash!, overrides);
+    };
+    const contexts = async () => {
+      const runner = new ProjectHookRunner(root, { configDir, ...overrides });
+      return (await runner.run("PreToolUse", { tool_name: "shell_exec" })).additionalContext;
+    };
+    await writeJson(project, claudeSettings("echo project"));
+    approve();
+
+    await writeJson(local, claudeSettings("echo local"));
+    expect(describeProjectHooks(configDir, root, overrides).imported?.trust.state).toBe("changed");
+    expect(await contexts()).toBe("project");
+
+    approve();
+    expect(await contexts()).toMatch(/project[^]*local/);
+
+    await writeJson(local, claudeSettings("echo edited"));
+    expect(await contexts()).toBe("project");
+  });
+});
+
 describe("consent covers the scripts a hook runs", () => {
   it("withholds an approved imported hook once the script it calls is rewritten", async () => {
     const { root, configDir, homeDir, managedPath } = await layout();

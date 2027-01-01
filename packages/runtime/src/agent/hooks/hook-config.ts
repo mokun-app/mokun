@@ -3,7 +3,6 @@ import path from "node:path";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { normalizeHooksConfig } from "../../hooks/hooks-config-normalize.js";
 import {
-  IMPORTED_HOOKS_TRUST_STORE,
   recordProjectHooksTrust,
   resolveProjectHooksTrust,
   type ProjectHooksTrustStatus
@@ -13,6 +12,7 @@ import {
   type HookLayerPaths,
   type SkippedClaudeHook
 } from "./hook-layers.js";
+import { approveImportedHooks, judgeImportedHooks } from "./imported-hooks-consent.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type {
   HookTrustScope,
@@ -128,6 +128,7 @@ export function describeProjectHooks(
   overrides?: HookLayerOverrides
 ): ProjectHooksPayload {
   const imported = loadImportedClaudeHooks(layerPaths(configDir, workspaceRoot, overrides));
+  const verdict = judgeImportedHooks(configDir, workspaceRoot, imported);
   return {
     path: getProjectHooksPath(workspaceRoot),
     json: readProjectHooksJson(workspaceRoot),
@@ -137,12 +138,7 @@ export function describeProjectHooks(
           imported: {
             sources: imported.sources,
             json: JSON.stringify(imported.config, null, 2),
-            trust: resolveProjectHooksTrust(
-              configDir,
-              workspaceRoot,
-              imported.config,
-              IMPORTED_HOOKS_TRUST_STORE
-            ),
+            trust: verdict.trust,
             ...(imported.skipped.length > 0 ? { skipped: imported.skipped } : {})
           }
         }
@@ -162,16 +158,11 @@ export function trustImportedHooks(
   overrides?: HookLayerOverrides
 ): ProjectHooksPayload {
   const imported = loadImportedClaudeHooks(layerPaths(configDir, workspaceRoot, overrides));
-  const current = resolveProjectHooksTrust(
-    configDir,
-    workspaceRoot,
-    imported.config,
-    IMPORTED_HOOKS_TRUST_STORE
-  );
-  if (current.hooksHash !== hooksHash) {
+  const current = judgeImportedHooks(configDir, workspaceRoot, imported);
+  if (current.trust.hooksHash !== hooksHash) {
     throw new Error("The imported hooks changed since they were shown — review them again.");
   }
-  recordProjectHooksTrust(configDir, workspaceRoot, imported.config, IMPORTED_HOOKS_TRUST_STORE);
+  approveImportedHooks(configDir, workspaceRoot, current);
   return describeProjectHooks(configDir, workspaceRoot, overrides);
 }
 

@@ -27,6 +27,14 @@ export interface ClaudePluginComponentSummary {
   kind: ClaudePluginComponentKind;
   name: string;
   description?: string;
+  /** Skill folder or Markdown file, relative to the plugin. */
+  path?: string;
+}
+
+/** One command a plugin runs on an event of the agent. */
+export interface ClaudePluginHookCommand {
+  event: string;
+  command: string;
 }
 
 export interface ClaudePluginWarning {
@@ -39,6 +47,8 @@ export interface ClaudePluginWarning {
     | "symlink_escape"
     | "shadowed_by_claude_code";
   message: string;
+  /** The file or MCP server it is about. */
+  subject?: string;
 }
 
 export interface ClaudePluginLocalPreview {
@@ -46,6 +56,8 @@ export interface ClaudePluginLocalPreview {
   description?: string;
   version?: string;
   components: ClaudePluginComponentSummary[];
+  /** What the plugin's hooks run; `${CLAUDE_PLUGIN_ROOT}/` left out. */
+  hooks: ClaudePluginHookCommand[];
   warnings: ClaudePluginWarning[];
   /** Static review of every file (scripts, dangerous patterns, symlinks). */
   findings: SkillInstallReviewFinding[];
@@ -88,12 +100,11 @@ function findPluginRoots(root: string): string[] {
 }
 
 /**
- * The plugin root inside a fetched repository: `dir` itself when the URL named
- * one, else the shallowest manifest — several at that depth is ambiguous and
- * the user must name the directory.
+ * The plugin roots a fetched repository offers: `dir` itself when it is one,
+ * else the shallowest manifests — several at that depth are the user's choice.
  */
-export function locateClaudePluginRoot(repoDir: string, namedDir: boolean): string {
-  if (existsSync(path.join(repoDir, CLAUDE_PLUGIN_MANIFEST))) return repoDir;
+export function locateClaudePluginRoots(repoDir: string, namedDir: boolean): string[] {
+  if (existsSync(path.join(repoDir, CLAUDE_PLUGIN_MANIFEST))) return [repoDir];
   if (namedDir) {
     throw new Error("No .claude-plugin/plugin.json in that directory of the repository.");
   }
@@ -102,17 +113,26 @@ export function locateClaudePluginRoot(repoDir: string, namedDir: boolean): stri
     throw new Error("No .claude-plugin/plugin.json found in this repository.");
   }
   const depth = (dir: string) => path.relative(repoDir, dir).split(path.sep).length;
-  const shallow = roots.filter((dir) => depth(dir) === depth(roots[0]!));
-  if (shallow.length > 1) {
-    const listed = shallow.map((dir) => path.relative(repoDir, dir).split(path.sep).join("/"));
-    throw new Error(
-      `Several plugins in this repository (${listed.join(", ")}). Use a URL that names one, e.g. …/tree/<branch>/${listed[0]}.`
-    );
+  return roots.filter((dir) => depth(dir) === depth(roots[0]!));
+}
+
+/** Name, description and version of the plugin at `pluginRoot`. */
+export function readClaudePluginManifest(
+  pluginRoot: string
+): Pick<ClaudePluginLocalPreview, "name" | "description" | "version"> {
+  const manifest = readJson(path.join(pluginRoot, CLAUDE_PLUGIN_MANIFEST));
+  if (!isRecord(manifest)) {
+    throw new Error(".claude-plugin/plugin.json is missing or not valid JSON.");
   }
-  return roots[0]!;
+  const name = asScalarString(manifest["name"]).trim();
+  if (!name) throw new Error(".claude-plugin/plugin.json has no plugin name.");
+  const description = asScalarString(manifest["description"]);
+  const version = asScalarString(manifest["version"]);
+  return { name, ...(description ? { description } : {}), ...(version ? { version } : {}) };
 }
 
 function markdownEntries(
+  pluginRoot: string,
   dir: string | undefined,
   kind: "command" | "agent"
 ): ClaudePluginComponentSummary[] {
@@ -136,19 +156,29 @@ function markdownEntries(
         ? meta["name"]
         : path.basename(file, ".md");
     const description = typeof meta["description"] === "string" ? meta["description"] : undefined;
-    return { kind, name, ...(description ? { description } : {}) };
+    return {
+      kind,
+      name,
+      ...(description ? { description } : {}),
+      path: path.relative(pluginRoot, path.join(dir, file))
+    };
   });
 }
 
-function hookCommandCount(config: unknown): number {
+function hookCommands(config: unknown): ClaudePluginHookCommand[] {
   const hooks = isRecord(config) && isRecord(config["hooks"]) ? config["hooks"] : {};
-  let count = 0;
-  for (const groups of Object.values(hooks)) {
-    for (const group of Array.isArray(groups) ? groups : []) {
-      if (isRecord(group) && Array.isArray(group["hooks"])) count += group["hooks"].length;
-    }
-  }
-  return count;
+  return Object.entries(hooks).flatMap(([event, groups]) =>
+    (Array.isArray(groups) ? groups : [])
+      .flatMap((group) =>
+        isRecord(group) && Array.isArray(group["hooks"]) ? group["hooks"].filter(isRecord) : []
+      )
+      .map((hook) => ({
+        event,
+        command: (asScalarString(hook["command"]) || asScalarString(hook["type"]))
+          .split("${CLAUDE_PLUGIN_ROOT}/")
+          .join("")
+      }))
+  );
 }
 
 function mcpServers(config: unknown): Array<[string, Record<string, unknown>]> {
@@ -169,7 +199,12 @@ function skillComponents(pluginRoot: string): ClaudePluginComponentSummary[] {
     }
     const skillName = typeof meta["name"] === "string" ? meta["name"] : path.basename(skillDir);
     const description = typeof meta["description"] === "string" ? meta["description"] : undefined;
-    components.push({ kind: "skill", name: skillName, ...(description ? { description } : {}) });
+    components.push({
+      kind: "skill",
+      name: skillName,
+      ...(description ? { description } : {}),
+      path: path.relative(pluginRoot, skillDir)
+    });
   }
   return components;
 }
@@ -191,6 +226,7 @@ function addMcpComponents(
     });
     warnings.push({
       code: "mcp_needs_consent",
+      subject: mokunName,
       message: `MCP server "${mokunName}" waits as a pending server until you trust it.`
     });
     const hasAuthHeader =
@@ -199,20 +235,19 @@ function addMcpComponents(
     if (remote && !hasAuthHeader) {
       warnings.push({
         code: "mcp_needs_sign_in",
+        subject: mokunName,
         message: `MCP server "${mokunName}" is remote and may ask you to sign in.`
       });
     }
   }
 }
 
+const subjectOf = ({ path: file }: SkillInstallReviewFinding) => (file ? { subject: file } : {});
+
 /** Preview of the plugin at `pluginRoot` (a staged copy or an install). */
 export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPreview {
-  const manifest = readJson(path.join(pluginRoot, CLAUDE_PLUGIN_MANIFEST));
-  if (!isRecord(manifest)) {
-    throw new Error(".claude-plugin/plugin.json is missing or not valid JSON.");
-  }
-  const name = typeof manifest["name"] === "string" ? manifest["name"].trim() : "";
-  if (!name) throw new Error(".claude-plugin/plugin.json has no plugin name.");
+  const manifest = readClaudePluginManifest(pluginRoot);
+  const { name } = manifest;
   const install: ClaudePluginInstall = {
     key: `${name}@${MOKUN_PLUGIN_MARKETPLACE}`,
     pluginName: name,
@@ -223,16 +258,17 @@ export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPre
   };
   const parts = readClaudePluginComponents(install);
   const components = skillComponents(pluginRoot);
-  components.push(...markdownEntries(parts.commandsDir, "command"));
-  components.push(...markdownEntries(parts.agentsDir, "agent"));
+  components.push(...markdownEntries(pluginRoot, parts.commandsDir, "command"));
+  components.push(...markdownEntries(pluginRoot, parts.agentsDir, "agent"));
 
   const warnings: ClaudePluginWarning[] = [];
-  const hookCount = parts.hooks ? hookCommandCount(parts.hooks.config) : 0;
+  const hooks = hookCommands(parts.hooks?.config);
+  const hookCount = hooks.length;
   if (hookCount > 0) {
     components.push({ kind: "hook", name: `${hookCount} hook command(s)` });
     warnings.push({
       code: "hooks_need_approval",
-      message: `Declares ${hookCount} hook command(s). They run only after you approve the imported hooks in Settings → Hooks.`
+      message: `Declares ${hookCount} hook command(s). They run only after you allow them.`
     });
   }
   addMcpComponents(name, parts.mcp?.config, components, warnings);
@@ -247,19 +283,19 @@ export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPre
   }
   for (const finding of review.findings) {
     if (finding.code === "symlink_escape") {
-      warnings.push({ code: "symlink_escape", message: finding.message });
+      warnings.push({ code: "symlink_escape", message: finding.message, ...subjectOf(finding) });
     } else if (finding.severity === "danger") {
-      warnings.push({ code: "dangerous_pattern", message: finding.message });
+      warnings.push({
+        code: "dangerous_pattern",
+        message: finding.message,
+        ...subjectOf(finding)
+      });
     }
   }
-  const description =
-    typeof manifest["description"] === "string" ? manifest["description"] : undefined;
-  const version = typeof manifest["version"] === "string" ? manifest["version"] : undefined;
   return {
-    name,
-    ...(description ? { description } : {}),
-    ...(version ? { version } : {}),
+    ...manifest,
     components,
+    hooks,
     warnings,
     findings: review.findings
   };

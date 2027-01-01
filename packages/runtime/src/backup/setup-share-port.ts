@@ -6,10 +6,15 @@
  */
 
 import type {
+  ClaudeCodePluginListEntry,
+  ClaudePluginInstallInput,
   ClaudePluginInstallResult,
-  ClaudePluginPreview,
+  ClaudePluginPreviewAnswer,
   MokunPluginListEntry
 } from "../skills/registry/claude-plugin-installer.js";
+import type { ClaudeMarketplaceList } from "../skills/registry/claude-marketplaces.js";
+import type { ClaudePluginRequest } from "../skills/registry/claude-plugin-stage.js";
+import type { ClaudePluginUpdates } from "../skills/registry/claude-plugin-updates.js";
 import type {
   ExportSetupBundleResult,
   SetupExportCandidates,
@@ -38,8 +43,13 @@ export interface SetupSharePort {
 }
 
 export interface ClaudePluginPort {
-  preview(url: string): Promise<ClaudePluginPreview>;
-  install(input: { url: string; expectedDigest: string }): Promise<ClaudePluginInstallResult>;
-  list(): MokunPluginListEntry[];
+  preview(request: ClaudePluginRequest): Promise<ClaudePluginPreviewAnswer>;
+  install(input: ClaudePluginInstallInput): Promise<ClaudePluginInstallResult>;
+  list(): { plugins: MokunPluginListEntry[]; claudeCode: ClaudeCodePluginListEntry[] };
+  setHooks(name: string, allowed: boolean): { success: boolean; error?: string };
+  checkUpdates(refresh: boolean): Promise<ClaudePluginUpdates>;
+  marketplaces(): ClaudeMarketplaceList;
+  addMarketplace(url: string): Promise<{ name: string }>;
+  removeMarketplace(name: string): { success: boolean; error?: string };
   uninstall(name: string): Promise<{ success: boolean; error?: string }>;
 }

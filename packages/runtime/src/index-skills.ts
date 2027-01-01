@@ -50,9 +50,17 @@ export type {
   SkillInstallReviewFinding
 } from "./skills/index.js";
 export {
-  installClaudePluginFromUrl,
+  installClaudePlugin,
+  listClaudeCodePlugins,
   listMokunPlugins,
-  previewClaudePluginFromUrl,
+  previewClaudePlugin,
+  setMokunPluginHooks,
   uninstallMokunPlugin
 } from "./skills/registry/claude-plugin-installer.js";
+export {
+  addClaudeMarketplace,
+  listClaudeMarketplaces,
+  removeClaudeMarketplace
+} from "./skills/registry/claude-marketplaces.js";
+export { checkClaudePluginUpdates } from "./skills/registry/claude-plugin-updates.js";
 export type { AppConnectorState, AppStatusSnapshot } from "./app-help/app-status.js";

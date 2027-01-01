@@ -14,6 +14,7 @@ import {
 } from "../../tools/chat-tool-profiles.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { CLAUDE_PLUGIN_METHODS, handleClaudePlugin } from "./plugin-processor.js";
 import type { IpcSwitchScope } from "../../contracts/switch-wire.js";
 import { IPC_SKILL_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 
@@ -83,14 +84,11 @@ export async function handleSkillAction(
     case "getRegistrySkill":
     case "installFromRegistry":
       return { handled: true, result: await handleRegistry(deps, method, params) };
-
-    case "previewClaudePlugin":
-    case "installClaudePlugin":
-    case "listMokunPlugins":
-    case "uninstallMokunPlugin":
-      return { handled: true, result: await handleClaudePlugin(deps, method, params) };
   }
 
+  if (CLAUDE_PLUGIN_METHODS.has(method)) {
+    return { handled: true, result: await handleClaudePlugin(deps, method, params) };
+  }
   return { handled: false };
 }
 
@@ -261,33 +259,4 @@ async function handleRegistry(
     ...(workspaceRoot ? { workspaceRoot } : {}),
     acknowledgedRisks: acknowledgedRisks === true
   });
-}
-
-/** Claude Code plugins installed from a GitHub URL (`claude-plugin-installer.ts`). */
-async function handleClaudePlugin(
-  deps: Pick<IpcServerDeps, "claudePlugins">,
-  method: string,
-  params: unknown
-): Promise<unknown> {
-  const port = deps.claudePlugins;
-  if (!port) return { success: false, error: "Plugin installs are not available in this runtime" };
-  const input = (params ?? {}) as { url?: string; expectedDigest?: string; name?: string };
-  try {
-    switch (method) {
-      case "previewClaudePlugin":
-        return { success: true, preview: await port.preview(String(input.url).trim()) };
-      case "installClaudePlugin":
-        return await port.install({
-          url: String(input.url).trim(),
-          expectedDigest: String(input.expectedDigest)
-        });
-      case "listMokunPlugins":
-        return { plugins: port.list() };
-      default:
-        if (!input.name?.trim()) return { success: false, error: "Plugin name is required" };
-        return await port.uninstall(input.name.trim());
-    }
-  } catch (error) {
-    return { success: false, error: unknownErrorMessage(error) };
-  }
 }
