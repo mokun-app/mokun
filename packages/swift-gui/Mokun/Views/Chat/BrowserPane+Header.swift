@@ -117,7 +117,7 @@ extension BrowserPane {
         )
     }
 
-    /// What the page is shown as; the agent sets it, the user takes it back.
+    /// What the page is shown as; the agent and the user both set it.
     private var deviceMenu: some View {
         MokunToolbarMenu(systemImage: paneState?.emulation?.symbolName ?? "laptopcomputer.and.iphone", help: "Device") {
             deviceItems
@@ -128,11 +128,19 @@ extension BrowserPane {
     private var deviceItems: some View {
         if let emulation = paneState?.emulation {
             MokunMenuNote(text: LocalizedStringResource(stringLiteral: emulation.summary))
-            Button("Reset emulation", systemImage: "arrow.counterclockwise") {
-                store.navigate(action: "resetEmulation", sessionId: sessionId)
-            }
-        } else {
-            MokunMenuNote(text: "Shown at the pane’s size")
+        }
+        let shown = paneState?.emulation?.device
+        deviceItem("Fit window", "rectangle.dashed", "resetEmulation", isShown: paneState?.emulation == nil)
+        deviceItem("Phone", "iphone", "showPhone", isShown: shown == "mobile")
+        deviceItem("Tablet", "ipad", "showTablet", isShown: shown == "tablet")
+        deviceItem("Desktop", "macwindow", "showDesktop", isShown: false)
+    }
+
+    private func deviceItem(
+        _ title: LocalizedStringKey, _ symbol: String, _ action: String, isShown: Bool
+    ) -> some View {
+        Button(title, systemImage: isShown ? "checkmark" : symbol) {
+            store.navigate(action: action, sessionId: sessionId)
         }
     }
 

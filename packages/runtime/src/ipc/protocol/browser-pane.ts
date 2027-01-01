@@ -9,7 +9,8 @@ export interface IpcBrowserPaneMethods {
    * `tabId` from the `browserPane.tabs` scalar. `proceedUnsafe` accepts the
    * untrusted certificate shown in `browserPane.certificate` for that host and
    * opens the page (user only: the agent has no such action); `dismissWarning`
-   * closes the warning. `resetEmulation` returns the tab shown as another
+   * closes the warning. `showPhone`, `showTablet` and `showDesktop` show the
+   * tab as that device; `resetEmulation` returns the tab shown as another
    * device or color scheme (`browserPane.emulation`) to the pane's own size.
    */
   browserPaneNavigate: {
@@ -25,6 +26,9 @@ export interface IpcBrowserPaneMethods {
         | "closeTab"
         | "proceedUnsafe"
         | "dismissWarning"
+        | "showPhone"
+        | "showTablet"
+        | "showDesktop"
         | "resetEmulation";
       tabId?: string;
     };

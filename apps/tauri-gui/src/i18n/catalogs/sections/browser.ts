@@ -36,7 +36,6 @@ const en = {
     emulationTablet: "Tablet",
     emulationDark: "Dark",
     emulationLight: "Light",
-    emulationReset: "Reset emulation",
     emulationStatus: "Page shown as {{description}}"
   },
   page: {
@@ -280,7 +279,6 @@ export const browser: SectionCatalogs<typeof en> = {
       emulationTablet: "Tablet",
       emulationDark: "Dunkel",
       emulationLight: "Hell",
-      emulationReset: "Emulation zurücksetzen",
       emulationStatus: "Seite wird als {{description}} dargestellt"
     },
     page: {
@@ -525,7 +523,6 @@ export const browser: SectionCatalogs<typeof en> = {
       emulationTablet: "Tablet",
       emulationDark: "Oscuro",
       emulationLight: "Claro",
-      emulationReset: "Restablecer emulación",
       emulationStatus: "Página mostrada como {{description}}"
     },
     page: {
@@ -775,7 +772,6 @@ export const browser: SectionCatalogs<typeof en> = {
       emulationTablet: "Tablette",
       emulationDark: "Sombre",
       emulationLight: "Clair",
-      emulationReset: "Réinitialiser l’émulation",
       emulationStatus: "Page affichée en {{description}}"
     },
     page: {
@@ -1024,7 +1020,6 @@ export const browser: SectionCatalogs<typeof en> = {
       emulationTablet: "平板",
       emulationDark: "深色",
       emulationLight: "浅色",
-      emulationReset: "重置模拟",
       emulationStatus: "页面按 {{description}} 显示"
     },
     page: {
@@ -1259,7 +1254,6 @@ export const browser: SectionCatalogs<typeof en> = {
       emulationTablet: "タブレット",
       emulationDark: "ダーク",
       emulationLight: "ライト",
-      emulationReset: "エミュレーションをリセット",
       emulationStatus: "{{description}}で表示中"
     },
     page: {

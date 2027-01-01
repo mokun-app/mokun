@@ -83,7 +83,7 @@ describe("BrowserPaneInteractions.reset", () => {
         return done;
       }
     );
-    const reset = await new BrowserPaneInteractions({ act, session: () => session }).reset();
+    const reset = await new BrowserPaneInteractions({ act, session: () => session }).showAs("fit");
     expect(reset).toBe(done);
     expect(modules.emulateViewport).toHaveBeenCalledWith(session, { preset: "fit" });
     expect(outcomes).toEqual([{ ok: true, detail: "Viewport 900x600 (follows the pane)." }]);

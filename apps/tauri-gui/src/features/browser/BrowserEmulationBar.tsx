@@ -1,6 +1,6 @@
 /**
- * The strip above the page while the agent shows it as another device or color
- * scheme (`viewport` action): what is emulated, and a button that gives the
+ * The strip above the page while it is shown as another device or color
+ * scheme: what is emulated, and a button that gives the
  * pane its own size back (`browserPaneNavigate` `resetEmulation`). Absent
  * while the page follows the pane.
  */
@@ -70,9 +70,9 @@ export function BrowserEmulationBar({
       </span>
       <ToolbarButton
         mode={mode}
-        label={uiText("browser.pane.emulationReset")}
+        label={uiText("design.menus.device.fit")}
         glyph="arrow-counter-clockwise"
-        text={uiText("browser.pane.emulationReset")}
+        text={uiText("design.menus.device.fit")}
         onClick={onReset}
       />
     </div>

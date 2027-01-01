@@ -15,7 +15,11 @@ import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
 import { BrowserAddressField } from "./BrowserAddressField.js";
 import { BrowserDeviceMenu } from "./BrowserDeviceMenu.js";
-import type { BrowserNavigateParams, BrowserPanePort } from "./browser-pane-port.js";
+import type {
+  BrowserDeviceAction,
+  BrowserNavigateParams,
+  BrowserPanePort
+} from "./browser-pane-port.js";
 
 export interface BrowserNavRowProps {
   mode: Parameters<typeof ToolbarButton>[0]["mode"];
@@ -32,7 +36,7 @@ export interface BrowserNavRowProps {
   onPicking: (next: boolean) => void;
   onAreaPicking: (next: boolean) => void;
   onResetZoom: () => void;
-  onResetEmulation: () => void;
+  onShowAs: (action: BrowserDeviceAction) => void;
   /** Opens "Before / after"; the chip shows only while the runtime keeps a before. */
   onCompareBefore: () => void;
   /** Servers of this chat, for the address field's badge. */
@@ -61,7 +65,7 @@ export function BrowserNavRow({
   onPicking,
   onAreaPicking,
   onResetZoom,
-  onResetEmulation,
+  onShowAs,
   onCompareBefore,
   servers
 }: BrowserNavRowProps): JSX.Element {
@@ -160,9 +164,7 @@ export function BrowserNavRow({
               { value: "area", label: uiText("browser.chrome.pickArea"), glyph: "grid-corners" }
             ]}
           />
-          {pane.emulation ? (
-            <BrowserDeviceMenu mode={mode} emulation={pane.emulation} onReset={onResetEmulation} />
-          ) : null}
+          <BrowserDeviceMenu mode={mode} emulation={pane.emulation} onShowAs={onShowAs} />
         </>
       ) : null}
     </div>

@@ -261,7 +261,7 @@ export function BrowserPane({
               onPicking={picks.setPicking}
               onAreaPicking={picks.setAreaPicking}
               onResetZoom={() => setZoom(1)}
-              onResetEmulation={() => navigate({ action: "resetEmulation" })}
+              onShowAs={(action) => navigate({ action })}
               onCompareBefore={compareBefore.open}
               servers={launchpad.launchpad?.servers ?? NO_SERVERS}
             />

@@ -58,7 +58,7 @@ describe("BrowserPane", () => {
     expect(
       await screen.findByRole("status", { name: "Page shown as Mobile · 375×812 · Dark" })
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Reset emulation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fit window" }));
     expect(port.navigate).toHaveBeenLastCalledWith({ action: "resetEmulation" });
 
     rerender(
@@ -71,7 +71,7 @@ describe("BrowserPane", () => {
         onClose={() => {}}
       />
     );
-    expect(screen.queryByRole("button", { name: "Reset emulation" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fit window" })).toBeNull();
   });
 
   it("covers the page with the certificate warning and answers it through the port", async () => {

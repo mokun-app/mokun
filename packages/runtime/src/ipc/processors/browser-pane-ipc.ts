@@ -62,8 +62,14 @@ async function userNavigation(
     case "dismissWarning":
       host.dismissCertificate();
       return { ok: true };
+    case "showPhone":
+      return host.interactions.showAs("mobile");
+    case "showTablet":
+      return host.interactions.showAs("tablet");
+    case "showDesktop":
+      return host.interactions.showAs("desktop");
     case "resetEmulation":
-      return host.interactions.reset();
+      return host.interactions.showAs("fit");
     default:
       return url
         ? host.navigate(url, "user", options)

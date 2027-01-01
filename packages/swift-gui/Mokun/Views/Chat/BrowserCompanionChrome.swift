@@ -100,7 +100,7 @@ struct BrowserTabStrip: View {
     }
 }
 
-/// The strip above the page while the agent shows it as another device or
+/// The strip above the page while it is shown as another device or
 /// colour scheme: what is emulated, and a button that gives the pane its own
 /// size back (`browserPaneNavigate` `resetEmulation`).
 struct BrowserEmulationBar: View {
@@ -118,7 +118,7 @@ struct BrowserEmulationBar: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityLabel(String(localized: "Page shown as \(emulation.summary)"))
             MokunToolbarLabelButton(
-                title: "Reset emulation",
+                title: "Fit window",
                 systemImage: "arrow.counterclockwise",
                 action: onReset
             )

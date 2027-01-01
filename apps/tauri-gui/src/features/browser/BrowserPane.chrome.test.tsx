@@ -246,12 +246,19 @@ describe("slim header", () => {
     expect(screen.getByRole("button", { name: "Hide browser" })).toBeTruthy();
   });
 
-  it("shows the device menu only while the page is emulated and resets from it", () => {
+  it("shows the page as a phone from the device menu", () => {
+    const { port } = mount({});
+    fireEvent.click(screen.getByRole("button", { name: "Device" }));
+    fireEvent.click(screen.getByText("Phone"));
+    expect(port.navigate).toHaveBeenLastCalledWith({ action: "showPhone" });
+  });
+
+  it("names the device in the menu and goes back to the pane's size from it", () => {
     const { port } = mount({
       emulation: { device: "mobile", width: 375, height: 812, colorScheme: "dark" }
     });
     fireEvent.click(screen.getByRole("button", { name: "Device" }));
-    fireEvent.click(screen.getAllByText("Reset emulation").at(-1) as HTMLElement);
+    fireEvent.click(screen.getAllByText("Fit window").at(-1) as HTMLElement);
     expect(port.navigate).toHaveBeenLastCalledWith({ action: "resetEmulation" });
   });
 

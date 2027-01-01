@@ -212,7 +212,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       expect(await probe(shop)).toMatchObject({ width: 500 });
 
       // The user's reset button: same result, no agent caption.
-      await shop.interactions.reset();
+      await shop.interactions.showAs("fit");
       expect(shop.state()?.emulation).toBeUndefined();
       expect(await probe(shop)).toMatchObject({ width: 900 });
     }, 40_000);
@@ -222,7 +222,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       const { base, host: shop } = await openShop();
       await shop.interactions.emulate({ preset: "mobile" });
       await shop.interactions.emulate({ preset: "desktop" });
-      await shop.interactions.reset();
+      await shop.interactions.showAs("fit");
       await shop.navigate(`${base}/`, "user");
       expect(await probe(shop)).toMatchObject({ width: 900, height: 700, touchPoints: 0 });
       await frameAt(shop, 900, 700);

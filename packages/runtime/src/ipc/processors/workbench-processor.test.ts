@@ -256,18 +256,23 @@ describe("workbench processor — side tasks", () => {
     expect(host.navigate).not.toHaveBeenCalled();
   });
 
-  it("resets a tab's device emulation through browserPaneNavigate", async () => {
-    const reset = vi.fn(async () => ({ ok: true, url: "", title: "" }));
-    const host = { interactions: { reset }, navigate: vi.fn() };
+  it.each([
+    ["showPhone", "mobile"],
+    ["showTablet", "tablet"],
+    ["showDesktop", "desktop"],
+    ["resetEmulation", "fit"]
+  ])("shows the user's device choice %s as %s", async (action, preset) => {
+    const showAs = vi.fn(async () => ({ ok: true, url: "", title: "" }));
+    const host = { interactions: { showAs }, navigate: vi.fn() };
     const { deps, broadcastState } = setup();
     const withBrowser = { ...deps, getBrowserPane: () => host } as unknown as IpcServerDeps;
     const outcome = await handleWorkbenchAction(
       { deps: withBrowser, broadcastState },
       "browserPaneNavigate",
-      { action: "resetEmulation" }
+      { action }
     );
     expect(outcome).toMatchObject({ result: { success: true } });
-    expect(reset).toHaveBeenCalledTimes(1);
+    expect(showAs).toHaveBeenCalledExactlyOnceWith(preset);
     expect(host.navigate).not.toHaveBeenCalled();
   });
 

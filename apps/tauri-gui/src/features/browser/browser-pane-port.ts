@@ -22,6 +22,9 @@ import type {
   BrowserSaveFlowAnswer
 } from "../../domain/browser-pane.js";
 
+/** What the user may show the page as; `resetEmulation` is the pane's own size. */
+export type BrowserDeviceAction = "showPhone" | "showTablet" | "showDesktop" | "resetEmulation";
+
 export type BrowserNavigateParams =
   | { url: string }
   | {
@@ -32,7 +35,7 @@ export type BrowserNavigateParams =
         | "close"
         | "proceedUnsafe"
         | "dismissWarning"
-        | "resetEmulation";
+        | BrowserDeviceAction;
     }
   | { action: "newTab"; url?: string }
   | { action: "selectTab" | "closeTab"; tabId: string };

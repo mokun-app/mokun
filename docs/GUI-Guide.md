@@ -629,7 +629,7 @@ Where focus matters. On Tauri the frame keeps its keys, so Esc and the zoom chor
 
 ## Browser extension
 
-By default Mokun browses in its own browser pane. When an answer changed your project's files, the pane loads your own page again by itself, unless you have typed something into it or its dev server already updates it. To let it work in tabs of your own Chrome, Edge or Brave, with the sign-ins you already have:
+By default Mokun browses in its own browser pane. When an answer changed your project's files, the pane loads your own page again by itself, unless you have typed something into it or its dev server already updates it. The pane's device button shows the page as a phone, a tablet or a desktop; **Fit window** goes back to the pane's own size. To let it work in tabs of your own Chrome, Edge or Brave, with the sign-ins you already have:
 
 1. Install [Mokun from the Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn). It needs Mokun 1.0.1 or newer.
 2. Start a new chat and say that Mokun should use your own browser. With the extension in several browsers, name the one you mean ("in Edge").
