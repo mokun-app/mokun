@@ -76,7 +76,12 @@ export {
   type SessionExportResult,
   type SessionJsonExportInput
 } from "./sessions/session-export.js";
-export { forkedMessages, forkTitle, type ForkDraft } from "./sessions/session-fork.js";
+export {
+  forkedMessages,
+  forkFilesNote,
+  forkTitle,
+  type ForkDraft
+} from "./sessions/session-fork.js";
 export {
   restoreSessionMessages,
   restoreTodosFromSession,

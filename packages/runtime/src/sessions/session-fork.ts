@@ -50,6 +50,23 @@ export function forkedMessages<T extends ForkableMessage>(
   return { messages: messages.slice(0, index), ...messageDraft(at) };
 }
 
+/**
+ * What the model of the fork has to know about the files, which are not part of the copy:
+ * the conversation ends earlier than the work on disk, or the work lies in another folder.
+ * Undefined where both agree.
+ */
+export function forkFilesNote(
+  source: readonly ForkableMessage[],
+  kept: number,
+  fromWorktree: boolean
+): string | undefined {
+  if (fromWorktree) {
+    return "[Mokun] This chat is a copy of another one that works in its own git worktree. What was changed there is not in this folder. Read a file here before you describe or change it.";
+  }
+  if (!source.slice(kept).some((message) => message.role === "assistant")) return undefined;
+  return "[Mokun] This chat is a copy that begins at an earlier point of another one. That chat went on after this point and works in the same folder, so files and commits can hold later work that is not in this conversation. Read the files and the git log as they are now before you describe, compare or change that work.";
+}
+
 const COPY_NUMBER_RE = / \((\d+)\)$/;
 
 /**

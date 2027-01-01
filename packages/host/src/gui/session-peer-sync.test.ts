@@ -214,6 +214,18 @@ describe("the approval mode belongs to the chat", { timeout: 60_000 }, () => {
     const last = loadSession(sessionId)?.messages.at(-1);
     expect(last).toMatchObject({ noticeKind: "chat_forked", noticeArgs: { fromWorktree: false } });
     expect(shown(scope)).toEqual(["one", "answer one"]);
+    // The copy ends where the work ends: there is nothing to warn the model about.
+    expect(last?.modelText).toBeUndefined();
+  });
+
+  it("tells the model of a fork that the files hold work it does not know", () => {
+    const { ctx, scope } = savedChat();
+    scope.store.applyUserMessage("two");
+    scope.store.applyAssistantMessage("answer two");
+    const { sessionId } = ctx.doForkSession("a1", scope.sessionId);
+    const messages = loadSession(sessionId)?.messages ?? [];
+    expect(messages.map((message) => message.text)).not.toContain("answer two");
+    expect(messages.at(-1)?.modelText).toContain("later work that is not in this conversation");
   });
 
   it("leaves the screen when it is archived, and no other chat does", () => {

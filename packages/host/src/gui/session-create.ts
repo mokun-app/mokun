@@ -10,6 +10,7 @@ import {
   saveSession,
   sessionWorkingFolder,
   forkedMessages,
+  forkFilesNote,
   forkTitle,
   listSessions,
   renameSession
@@ -110,9 +111,8 @@ export function forkSession(
   if (source) saveSessionScope(ctx, source);
   const disk = loadSessionMigrating(ctx, sourceId);
   const live = source?.store.getState();
-  const { messages: prefix, ...rest } = live
-    ? forkedMessages(live.messages, messageId)
-    : forkedMessages(disk?.messages ?? [], messageId);
+  const transcript = live?.messages ?? disk?.messages ?? [];
+  const { messages: prefix, ...rest } = forkedMessages(transcript, messageId);
   // Checkpoints belong to the source chat: a restore from here would find none and claim nothing changed.
   const forked = prefix.map((message) => ({ ...message, checkpointRunId: undefined }));
   const newId = randomUUID();
@@ -156,7 +156,8 @@ export function forkSession(
   const fork = ctx.isChatMode ? undefined : ctx.sessionHost.get(newId);
   if (fork) {
     const fromWorktree = typeof boundWorktreeOf(ctx, sourceId) === "object";
-    fork.store.applyNotice("chat_forked", { fromWorktree });
+    const filesNote = forkFilesNote(transcript, prefix.length, fromWorktree);
+    fork.store.applyNotice("chat_forked", { fromWorktree }, undefined, filesNote);
     saveSessionScope(ctx, fork);
   }
   return { sessionId: newId, ...rest };
