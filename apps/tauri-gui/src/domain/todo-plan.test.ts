@@ -32,7 +32,12 @@ describe("summarizeTodoPlan", () => {
   });
 
   it("leaves a cancelled step out of the count", () => {
-    expect(summarizeTodoPlan(done)).toMatchObject({ completed: 1, total: 1, finished: true });
+    expect(summarizeTodoPlan(done)).toMatchObject({
+      counted: ["completed"],
+      completed: 1,
+      total: 1,
+      finished: true
+    });
     const dropped = done.map((todo) => ({ ...todo, status: "cancelled" as const }));
     expect(summarizeTodoPlan(dropped)).toMatchObject({ completed: 0, total: 2 });
   });

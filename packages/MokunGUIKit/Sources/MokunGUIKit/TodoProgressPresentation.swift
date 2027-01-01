@@ -11,9 +11,10 @@ import Foundation
 public struct TodoProgressPresentation: Equatable, Sendable {
     /// Effective status per item, index-aligned with the input.
     public let statuses: [String]
+    /// The statuses of the items to do, one per segment of a plan's bar: a cancelled item
+    /// counts only in a plan that was cancelled whole.
+    public let countedStatuses: [String]
     public let completedCount: Int
-    /// The items to do: a cancelled one counts only in a plan that was cancelled whole.
-    public let totalCount: Int
     /// Index of the first item shown as in progress.
     public let activeIndex: Int?
     /// Every item settled.
@@ -28,11 +29,13 @@ public struct TodoProgressPresentation: Equatable, Sendable {
         }
         statuses = effective
         completedCount = raw.filter { $0 == "completed" }.count
-        let dropped = raw.filter { $0 == "cancelled" }.count
-        totalCount = dropped == raw.count ? raw.count : raw.count - dropped
+        let kept = effective.filter { $0 != "cancelled" }
+        countedStatuses = kept.isEmpty ? effective : kept
         activeIndex = effective.firstIndex(of: "in_progress")
         allDone = settled
     }
+
+    public var totalCount: Int { countedStatuses.count }
 
     public static func isOpenWork(_ status: String) -> Bool {
         status == "pending" || status == "in_progress"

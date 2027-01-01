@@ -20,6 +20,7 @@ final class TodoProgressPresentationTests: XCTestCase {
 
     func testSettledListIsAllDone() {
         let p = TodoProgressPresentation(statuses: ["completed", "cancelled"])
+        XCTAssertEqual(p.countedStatuses, ["completed"])
         XCTAssertTrue(p.allDone)
         XCTAssertEqual(p.progressLabel, "1/1")
     }

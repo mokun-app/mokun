@@ -101,8 +101,8 @@ struct ComposerDockNotice: Identifiable, Equatable {
 /// What the plan line shows, derived once from the todos so the line, its tab
 /// and the progress bar agree.
 struct ComposerPlanSummary: Equatable {
-    /// Effective status per item (`TodoProgressPresentation`), in plan order.
-    let statuses: [String]
+    /// One per segment of the bar (`TodoProgressPresentation`), in plan order.
+    let countedStatuses: [String]
     let completed: Int
     let total: Int
     /// Every item settled.
@@ -118,7 +118,7 @@ struct ComposerPlanSummary: Equatable {
     /// `railTodoId`: the plan item the live turn's last folding group runs under, when there is one.
     init(todos: [TodoItem], railTodoId: String? = nil) {
         let progress = TodoProgressPresentation(statuses: todos.map(\.status), current: todos.map(\.isCurrent))
-        statuses = progress.statuses
+        countedStatuses = progress.countedStatuses
         completed = progress.completedCount
         total = progress.totalCount
         allDone = progress.allDone

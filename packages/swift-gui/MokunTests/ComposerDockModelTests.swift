@@ -185,14 +185,14 @@ final class ComposerPlanTests: XCTestCase {
         let summary = ComposerPlanSummary(todos: done)
         XCTAssertTrue(summary.allDone)
         XCTAssertEqual(summary.progressLabel, "3/3")
-        XCTAssertEqual(summary.statuses, ["completed", "completed", "completed"])
+        XCTAssertEqual(summary.countedStatuses, ["completed", "completed", "completed"])
         XCTAssertEqual(summary.current, "Step 2")
     }
 
     func testAnEarlierSubmitsPlanIsHistoryNotTheStepInPlay() {
         let earlier = (0..<3).map { TodoItem(id: "t\($0)", content: "Step \($0)", status: $0 == 2 ? "in_progress" : "completed", current: false) }
         let summary = ComposerPlanSummary(todos: earlier, railTodoId: "t2")
-        XCTAssertEqual(summary.statuses, ["completed", "completed", "pending"])
+        XCTAssertEqual(summary.countedStatuses, ["completed", "completed", "pending"])
         XCTAssertFalse(summary.railShowsCurrent)
         XCTAssertNil(summary.next)
         XCTAssertFalse(summary.allDone)

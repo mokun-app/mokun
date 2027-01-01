@@ -41,7 +41,7 @@ struct ComposerPlanLine: View {
                         .contentTransition(.numericText())
                         .animation(MokunMotion.standard, value: summary.progressLabel)
                     if !expanded {
-                        ComposerPlanProgressBar(statuses: summary.statuses)
+                        ComposerPlanProgressBar(statuses: summary.countedStatuses)
                         if let step = summary.lineStep {
                             if summary.lineStepIsNext {
                                 Text(String(localized: "plan.next"))

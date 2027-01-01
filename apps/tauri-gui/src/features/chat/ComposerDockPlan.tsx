@@ -208,7 +208,7 @@ function ComposerDockPlan({
           >
             {counter}
           </span>
-          <SegmentBar mode={mode} statuses={plan.statuses} />
+          <SegmentBar mode={mode} statuses={plan.counted} />
           <span
             style={{
               position: "relative",

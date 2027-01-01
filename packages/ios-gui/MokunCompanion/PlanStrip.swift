@@ -6,6 +6,8 @@ import SwiftUI
 struct PlanSummary: Equatable {
     /// Effective status per item (`TodoProgressPresentation`), in plan order.
     let statuses: [String]
+    /// One per segment of the bar.
+    let countedStatuses: [String]
     let completed: Int
     let total: Int
     /// Every item settled.
@@ -16,6 +18,7 @@ struct PlanSummary: Equatable {
     init(todos: [CompanionTodo]) {
         let progress = todos.progress
         statuses = progress.statuses
+        countedStatuses = progress.countedStatuses
         completed = progress.completedCount
         total = progress.totalCount
         allDone = progress.allDone
@@ -68,7 +71,7 @@ struct PlanStrip: View {
                     .monospacedDigit()
                     .foregroundStyle(summary.allDone ? CompanionTheme.success : CompanionTheme.inkSecondary)
                     .contentTransition(.numericText())
-                PlanSegments(statuses: summary.statuses)
+                PlanSegments(statuses: summary.countedStatuses)
                 if !summary.allDone, let step = summary.current, !step.isEmpty {
                     Text(step)
                         .companionFont(CompanionTheme.chrome(CompanionType.label))
@@ -141,7 +144,7 @@ struct PlanSheet: View {
                             .companionFont(CompanionTheme.chrome(CompanionType.label, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(CompanionTheme.inkSecondary)
-                        PlanSegments(statuses: summary.statuses)
+                        PlanSegments(statuses: summary.countedStatuses)
                     }
                     VStack(alignment: .leading, spacing: CompanionSpace.s4) {
                         ForEach(Array(todos.enumerated()), id: \.element.id) { index, todo in
