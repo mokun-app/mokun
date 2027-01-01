@@ -5,6 +5,7 @@
  * re-reads the runtime catalog.
  */
 
+import { requestComposerFocus } from "../features/shell/composer-focus.js";
 import { useCallback } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import {
@@ -44,12 +45,12 @@ async function forkChat(chatStore: ChatStore, messageId: string): Promise<boolea
 export function useSessionCommands(chatStore: ChatStore, view: ShellChatView, chatTree: boolean) {
   const { sessions, setSessions, refreshSessions } = useSessionCatalogs(chatStore, view, chatTree);
 
-  // `switchSession` is focus: a running chat keeps running in the
-  // background, so selection is never refused.
+  // A running chat keeps running in the background, so selection is never refused.
   const selectSession = useCallback(
     async (id: string): Promise<void> => {
       if (await chatStore.execute("switchSession", { id })) {
         setSessions((prev) => sessionSelected(prev, id));
+        requestComposerFocus();
         await refreshSessions();
       }
     },

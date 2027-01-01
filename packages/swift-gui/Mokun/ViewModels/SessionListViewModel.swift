@@ -254,7 +254,7 @@ final class SessionListViewModel {
         inbox.leave(for: chat, text: text, uploaded: uploaded, missingIds: missing, mayHaveArrived: unanswered)
     }
 
-    /// Keyboard focus goes to the new chat's composer; asked again one turn later, because a closing
+    /// Keyboard focus goes to the opened chat's composer; asked again one turn later, because a closing
     /// sheet hands focus back to its trigger after the first ask.
     private static func focusComposer() {
         NotificationCenter.default.post(name: .mokunFocusChatComposer, object: nil)
@@ -306,9 +306,8 @@ final class SessionListViewModel {
         return uploaded
     }
 
-    /// Selecting a chat focuses it on the runtime — at any time. Focus never
-    /// cancels: a chat that is still generating keeps running in the background
-    /// and its row shows that through `sessionActivity`.
+    /// Selecting a chat focuses it on the runtime, at any time: a chat that is still
+    /// generating keeps running in the background (its row shows `sessionActivity`).
     func openSession(id: String, apiService: MokunAPIService, appState: MokunAppState) {
         Self.focusSession(id: id, apiService: apiService, appState: appState)
     }
@@ -341,6 +340,7 @@ final class SessionListViewModel {
         appState.selectedSessionId = id
         appState.dismissModal()
         appState.showChat()
+        focusComposer()
         guard id != focusedId else { return }
         Task {
             var failure: String?
