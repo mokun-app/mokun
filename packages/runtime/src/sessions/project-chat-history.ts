@@ -149,7 +149,7 @@ export async function searchProjectChats(input: {
   for (const hit of hits) {
     const session = byId.get(hit.sessionId);
     if (!session) continue;
-    const preview = hit.snippet.replace(/\s+/g, " ").trim();
+    const preview = hit.snippet;
     summaries.push({
       id: session.id,
       title: session.title ?? "Untitled chat",

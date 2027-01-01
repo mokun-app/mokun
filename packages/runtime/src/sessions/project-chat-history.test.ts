@@ -207,7 +207,7 @@ describe("project chat history", () => {
     const root = workspace("project-search");
     threeChats(root);
     const search = vi.fn<ProjectChatSearch>(async () => [
-      { sessionId: "pricing", snippet: "We settled on\n three price tiers." },
+      { sessionId: "pricing", snippet: "We settled on three price tiers." },
       { sessionId: "active", snippet: "never offered" },
       { sessionId: "foreign", snippet: "not a chat of this project" }
     ]);

@@ -95,6 +95,10 @@ export const SESSION_SEMANTIC_MIN_SCORE = 0.7;
 const searchedText = (message: SearchedMessage): string =>
   withoutInputMarks(authoredAnswerText(message));
 
+/** One line: lists show a hit in a single row, which a line break would cut before the match. */
+const snippetOf = (passage: string): string =>
+  truncate(passage.replace(/\s+/g, " ").trim(), SNIPPET_CHARS, "");
+
 /** Split conversational messages into embeddable chunks. */
 export function chunkMessages(messages: SearchedMessage[]): string[] {
   const chunks: string[] = [];
@@ -203,7 +207,7 @@ export class SessionSearchService {
         semantic.push({
           sessionId: session.id,
           title: session.title ?? "Untitled",
-          snippet: truncate(bestText, SNIPPET_CHARS, ""),
+          snippet: snippetOf(bestText),
           score: best,
           matchType: "semantic"
         });
@@ -254,7 +258,7 @@ export class SessionSearchService {
         return {
           sessionId: session.id,
           title: title || "Untitled",
-          snippet: message.raw.slice(start, start + SNIPPET_CHARS).trim(),
+          snippet: snippetOf(message.raw.slice(start)),
           score: 0.3,
           matchType: "lexical"
         };

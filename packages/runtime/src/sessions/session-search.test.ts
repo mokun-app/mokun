@@ -170,7 +170,7 @@ describe("SessionSearchService", () => {
       embed: async () => null
     });
     const [hit] = await service.search("ferries");
-    expect(hit?.snippet).toBe("Count the ferries\n\none ferry");
+    expect(hit?.snippet).toBe("Count the ferries one ferry");
     expect(service.previewOf(chat)).not.toContain("stdin");
     service.dispose();
   });
