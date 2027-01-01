@@ -180,7 +180,10 @@ export function listClaudeMarketplaces(homeDir: string): ClaudeMarketplaceList {
       ? [{ ...catalog, origin, ...(home ? { repo: `${home.owner}/${home.repo}` } : {}) }]
       : [];
   });
-  marketplaces.sort((a, b) => a.name.localeCompare(b.name));
+  // The reviewed list leads; the open one, by far the longest, does not bury what the user added.
+  const rank = (name: string) =>
+    name === DEFAULT_MARKETPLACES[0]?.name ? 0 : name === DEFAULT_MARKETPLACES[1]?.name ? 2 : 1;
+  marketplaces.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
   return { marketplaces, suggested: missingDefaults(homeDir) };
 }
 

@@ -138,8 +138,8 @@ describe("marketplaces", () => {
 
     const { marketplaces, suggested } = listClaudeMarketplaces(options.homeDir);
     expect(marketplaces.map(({ name, origin, repo }) => [name, origin, repo])).toEqual([
-      ["acme-tools", "mokun", "acme/tools"],
-      ["claude-plugins-official", "claude-code", "zoo/official"]
+      ["claude-plugins-official", "claude-code", "zoo/official"],
+      ["acme-tools", "mokun", "acme/tools"]
     ]);
     expect(suggested.map(({ name }) => name)).toEqual(["claude-community"]);
     expect(removeClaudeMarketplace(options.homeDir, "claude-plugins-official").success).toBe(false);
@@ -164,7 +164,12 @@ describe("marketplaces", () => {
     expect(suggested.map(({ name }) => name)).toContain("claude-community");
 
     await addClaudeMarketplace("anthropics/claude-plugins-community", options);
-    expect(names()).toEqual(["claude-community"]);
+    write(path.join(hub.repo("acme/tools"), ".claude-plugin", "marketplace.json"), {
+      name: "orchard-tools",
+      plugins: [{ name: "kit", source: "./kit" }]
+    });
+    await addClaudeMarketplace(ADDRESS, options);
+    expect(names()).toEqual(["orchard-tools", "claude-community"]);
   });
 
   it("refuses a repository without a plugin list and a name that is taken", async () => {
