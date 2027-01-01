@@ -5,6 +5,7 @@ import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { chatChanges, giveBackComments } from "../application/changes-review.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { CommandOutcome } from "../application/command-outcome.js";
+import { composerDraftOf, keepComposerDraft } from "../application/composer-drafts.js";
 import { currentToast, dismissToast } from "../application/toast-store.js";
 import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
 import { useTranscriptCommands } from "./use-transcript-commands.js";
@@ -114,6 +115,19 @@ describe("useTranscriptCommands", () => {
       isError: true
     });
     showToast.mockRestore();
+  });
+
+  it("takes the returned message out of the composer on Undo, unless it was changed", async () => {
+    const executeRaw = vi.fn(async () => answered({ success: true, draft: "Make it blue" }));
+    const { result } = setup(undefined, { executeRaw });
+    await result.current.rewindActions.onRewind("run-1");
+    expect(composerDraftOf("s1")).toBe("Make it blue");
+    await result.current.rewindActions.onUndoRewind();
+    expect(composerDraftOf("s1")).toBe("");
+    keepComposerDraft("s1", "Make it blue and wider");
+    await result.current.rewindActions.onUndoRewind();
+    expect(composerDraftOf("s1")).toBe("Make it blue and wider");
+    keepComposerDraft("s1", "");
   });
 
   describe("a restore over files something else changed", () => {

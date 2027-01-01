@@ -80,13 +80,18 @@ extension MokunAPIService {
     }
 
     /// Takes the last restore back, files and conversation.
+    /// The message is in the chat again, so the composer lets it go.
     func undoRewind(onChanged: ChangedFilesAnswer? = nil) async -> CheckpointRestoreOutcome {
-        await restore(
+        let chat = displayedSessionId
+        return await restore(
             method: "undoRewind",
             params: [:],
             onChanged: onChanged,
             fallback: String(localized: "The restore could not be undone.")
-        )
+        ) { answer in
+            guard let chat, let draft = answer["draft"] as? String else { return }
+            ComposerUnsentInbox.shared.withdraw(from: chat, text: draft)
+        }
     }
 
     /// Undoes one file of a run; the rest of the turn and the conversation stay.

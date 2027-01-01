@@ -34,7 +34,10 @@ extension ChatInputView {
                 ingestAttachmentImport(imported)
             }
             .onChange(of: referenceInbox.revision) { _, _ in adoptComposerReferences() }
-            .onChange(of: ComposerUnsentInbox.shared.revision) { _, _ in composer.takeUnsent() }
+            .onChange(of: ComposerUnsentInbox.shared.revision) { _, _ in
+                composer.takeUnsent()
+                composer.dropWithdrawn()
+            }
             .onChange(of: unconfirmedMessageArrived, initial: true) { _, arrived in
                 if arrived { composer.confirmArrival() }
             }

@@ -93,6 +93,8 @@ export interface IpcGenerationMethods {
       filesRestored?: number;
       /** Files that could not be put back, each with its reason. */
       errors?: string[];
+      /** The message that is in the chat again: a composer that still holds exactly this lets it go. */
+      draft?: string;
     };
   };
   /** Undoes one file of a run; `redo` puts an undone one back, addressed by the same path. */

@@ -261,6 +261,22 @@ final class ComposerDraftStateTests: XCTestCase {
         XCTAssertNil(inbox.take(for: "new"), "handed over once")
     }
 
+    func testAMessageThatIsInTheChatAgainLeavesTheFieldUnlessItWasChanged() {
+        let inbox = ComposerUnsentInbox()
+        let state = ComposerDraftState(unsent: inbox)
+        _ = state.show("a")
+        inbox.leave(for: "a", text: "Make it blue", uploaded: [])
+        state.takeUnsent()
+        inbox.withdraw(from: "a", text: "Make it blue")
+        state.dropWithdrawn(from: inbox)
+        XCTAssertEqual(state.model.inputText, "")
+
+        state.model.inputText = "Make it blue and wider"
+        inbox.withdraw(from: "a", text: "Make it blue")
+        state.dropWithdrawn(from: inbox)
+        XCTAssertEqual(state.model.inputText, "Make it blue and wider")
+    }
+
     func testAComposerAlreadyOnTheNewChatTakesTheUnsentMessage() {
         let inbox = ComposerUnsentInbox()
         let state = ComposerDraftState(unsent: inbox)

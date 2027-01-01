@@ -19,6 +19,8 @@ interface CutConversation {
   restoreHistory: () => void;
   /** False when the cut turns changed no file: then only the conversation comes back. */
   filesRestored: boolean;
+  /** The message the restore put back into the composer. */
+  draft?: string;
 }
 
 interface PendingUndo extends CutConversation {
@@ -70,6 +72,7 @@ export function undoRewind(
   return {
     success: true,
     filesRestored: undone?.restored.length ?? 0,
+    ...(pending.draft ? { draft: pending.draft } : {}),
     ...(undone?.errors.length ? { errors: undone.errors } : {})
   };
 }

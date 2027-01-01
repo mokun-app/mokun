@@ -1,5 +1,5 @@
 /**
- * After a run that changed files, the pane shows the project's own page as it is
+ * After a run that changed files, or a restore of them, the pane shows the project's own page as it is
  * now. A plain server never tells a page that its files changed, so the page a run
  * just improved would go on showing the old state beside "done".
  *
@@ -73,20 +73,31 @@ export interface EditRefreshDeps {
   checkpoints: () => RunFiles;
 }
 
+/** Load the shown page again when it is the project's own and older than the edit. */
+export async function refreshOwnPage(
+  shown: { sessionId: string; workspaceRoot: string; pane: EditRefreshDeps["pane"] },
+  lastEdit: () => number | undefined
+): Promise<void> {
+  try {
+    if (!shown.pane.isOpen()) return;
+    const origins = devServerOriginsOfSession(shown.workspaceRoot, shown.sessionId);
+    if (!isDevServerUrl(shown.pane.state()?.url, origins)) return;
+    const editedAt = lastEdit();
+    if (editedAt !== undefined) await shown.pane.refreshAfterEdit(editedAt);
+  } catch (error) {
+    noteSuppressedError("browser-pane-edit-refresh.refreshOwnPage", error, "best-effort");
+  }
+}
+
 /** Refresh the shown page at the end of each run that changed files; returns the way to stop. */
 export function refreshPageAfterRuns(deps: EditRefreshDeps): () => void {
   let running = deps.store.getState().generating;
   const ended = async (): Promise<void> => {
-    try {
-      if (!deps.pane.isOpen()) return;
-      const checkpoints = deps.checkpoints();
-      const origins = devServerOriginsOfSession(checkpoints.workspaceRoot, deps.sessionId);
-      if (!isDevServerUrl(deps.pane.state()?.url, origins)) return;
-      const editedAt = lastEditOfRun(checkpoints);
-      if (editedAt !== undefined) await deps.pane.refreshAfterEdit(editedAt);
-    } catch (error) {
-      noteSuppressedError("browser-pane-edit-refresh.ended", error, "best-effort");
-    }
+    const checkpoints = deps.checkpoints();
+    await refreshOwnPage(
+      { sessionId: deps.sessionId, workspaceRoot: checkpoints.workspaceRoot, pane: deps.pane },
+      () => lastEditOfRun(checkpoints)
+    );
   };
   return deps.store.subscribe(({ generating }) => {
     if (running && !generating) void ended();

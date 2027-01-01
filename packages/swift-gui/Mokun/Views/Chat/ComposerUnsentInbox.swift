@@ -19,6 +19,7 @@ final class ComposerUnsentInbox {
     /// Bumps whenever a message waits; a composer already on that chat takes it on change.
     private(set) var revision = 0
     @ObservationIgnored private var waiting: [String: Message] = [:]
+    @ObservationIgnored private var withdrawn: [String: String] = [:]
 
     /// `uploaded` are the files the chat already took; those the runtime reports as gone are left out.
     func leave(
@@ -41,8 +42,29 @@ final class ComposerUnsentInbox {
         revision += 1
     }
 
+    /// Takes a returned text back: it is in the chat again.
+    func withdraw(from chat: String, text: String) {
+        waiting[chat] = nil
+        withdrawn[chat] = text
+        revision += 1
+    }
+
+    /// Handed over once.
+    func takeWithdrawn(for chat: String) -> String? {
+        withdrawn.removeValue(forKey: chat)
+    }
+
     /// Handed over once.
     func take(for chat: String) -> Message? {
         waiting.removeValue(forKey: chat)
+    }
+}
+
+extension ComposerDraftState {
+    /// Empties the field when it still holds exactly the text its chat has again.
+    func dropWithdrawn(from inbox: ComposerUnsentInbox = .shared) {
+        guard let sessionId, let text = inbox.takeWithdrawn(for: sessionId),
+              editingMessageId == nil, model.inputText == text else { return }
+        model.inputText = ""
     }
 }

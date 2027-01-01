@@ -76,6 +76,11 @@ export function handBackDraft(sessionId: string | null, text: string): void {
   putDraft(sessionId, next);
 }
 
+/** Lets a handed-back text go again, when its chat's draft is still exactly that. */
+export function takeBackDraft(sessionId: string | null, text: string): void {
+  if (composerDraftOf(sessionId) === text) putDraft(sessionId, "");
+}
+
 function putDraft(sessionId: string | null, text: string): void {
   keepComposerDraft(sessionId, text);
   for (const listener of listeners) listener(sessionId, text);

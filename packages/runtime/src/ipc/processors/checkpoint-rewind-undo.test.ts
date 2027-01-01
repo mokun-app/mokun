@@ -10,6 +10,12 @@ import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { rewindTo } from "./checkpoint-rewind-actions.js";
 import { rewindUndoRow, undoRewind } from "./checkpoint-rewind-undo.js";
+import { handleGenerationAction } from "./generation-processor.js";
+
+vi.mock("../../tools/browser-pane/browser-pane-dev-origins.js", async (original) => ({
+  ...(await original<typeof import("../../tools/browser-pane/browser-pane-dev-origins.js")>()),
+  devServerOriginsOfSession: () => ["http://loopback:8099"]
+}));
 
 let file = "";
 let store: AgentStore;
@@ -58,12 +64,37 @@ describe("undoing a restored checkpoint", () => {
     expect(texts()).toEqual([]);
     expect(readFileSync(file, "utf8")).toBe("original");
 
-    expect(undoRewind(deps, undefined)).toMatchObject({ success: true, filesRestored: 1 });
+    expect(undoRewind(deps, undefined)).toMatchObject({
+      success: true,
+      filesRestored: 1,
+      draft: "Rewrite the plan"
+    });
 
     expect(texts()).toEqual(["Rewrite the plan", "Done."]);
     expect(readFileSync(file, "utf8")).toBe("by agent");
     expect(restoreHistory).toHaveBeenCalledOnce();
     expect(undoRewind(deps, undefined).success).toBe(false);
+  });
+
+  it("has the shown project page follow the files, both ways", async () => {
+    const refreshAfterEdit = vi.fn(async () => undefined);
+    const pane = {
+      isOpen: () => true,
+      state: () => ({ url: "http://127.0.0.1:8099/" }),
+      refreshAfterEdit
+    };
+    const context = {
+      deps: { ...deps, getBrowserPane: () => pane } as unknown as IpcServerDeps,
+      broadcastState: vi.fn()
+    };
+    await handleGenerationAction(context, "previewRewind", { runId: run });
+    expect(refreshAfterEdit).not.toHaveBeenCalled();
+    await handleGenerationAction(context, "rewindTo", { runId: run });
+    expect(refreshAfterEdit).toHaveBeenCalledTimes(1);
+    await handleGenerationAction(context, "undoRewind", undefined);
+    expect(refreshAfterEdit).toHaveBeenCalledTimes(2);
+    await handleGenerationAction(context, "undoRewind", undefined);
+    expect(refreshAfterEdit).toHaveBeenCalledTimes(2);
   });
 
   it("is offered on the restore's notice until the next message", () => {

@@ -15,6 +15,8 @@ import {
   resentOrigin,
   type EditUserMessageParams
 } from "./edit-user-message.js";
+import { refreshOwnPage } from "../../tools/browser-pane/browser-pane-edit-refresh.js";
+import { asRecordOrEmpty } from "../../utils/unknown-record.js";
 import { releaseAfterRun } from "./generation-attachments.js";
 import {
   previewRewind,
@@ -72,9 +74,14 @@ export async function handleGenerationAction(
       return { handled: true, result: steerComposerQueue(deps, params) };
 
     case "rewindTo":
-    case "previewRewind":
     case "undoRewind":
-    case "revertCheckpointFile":
+    case "revertCheckpointFile": {
+      const result = checkpointAction(deps, method, params);
+      showRestoredPage(deps, result);
+      return { handled: true, result };
+    }
+
+    case "previewRewind":
     case "undoneCheckpointFiles":
       return { handled: true, result: checkpointAction(deps, method, params) };
 
@@ -134,6 +141,15 @@ function checkpointAction(
     case "undoneCheckpointFiles":
       return undoneCheckpointFiles(deps, params as { runId: string });
   }
+}
+
+/** The pane shows the project's page as the restore left it. */
+function showRestoredPage(deps: IpcServerDeps, result: unknown): void {
+  const pane = deps.getBrowserPane?.();
+  const manager = deps.checkpointManager;
+  if (!pane || !manager || asRecordOrEmpty(result).success !== true) return;
+  const { sessionId } = deps.store.getState();
+  void refreshOwnPage({ sessionId, workspaceRoot: manager.workspaceRoot, pane }, Date.now);
 }
 
 function setApprovalMode(context: GenerationProcessorContext, params: unknown): unknown {

@@ -188,21 +188,23 @@ export function rewindTo(
   }
   const conversationRewound = messageIndex >= 0;
 
+  const rewoundTo = state.messages[messageIndex];
+  const draft = rewoundTo ? messageDraft(rewoundTo) : {};
   noticeRestoredFiles(deps.store, restored, conversationRewound);
   if (restoreHistory && restored.undoable) {
     offerRewindUndo(deps.store, {
       messages: state.messages,
       restoreHistory,
-      filesRestored: restored.runsUndone > 0
+      filesRestored: restored.runsUndone > 0,
+      ...draft
     });
   }
   // The files are restored already; a chat that came back whole would describe changes long undone.
   if (conversationRewound) deps.persistSession?.();
 
-  const rewoundTo = state.messages[messageIndex];
   return {
     ...restored,
     conversationRewound,
-    ...(rewoundTo ? messageDraft(rewoundTo) : {})
+    ...draft
   };
 }

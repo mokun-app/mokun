@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef } from "react";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { ChatStore } from "../application/chat-store.js";
-import { handBackDraft } from "../application/composer-drafts.js";
+import { handBackDraft, takeBackDraft } from "../application/composer-drafts.js";
 import { commandOutcomeOf, type CommandOutcome } from "../application/command-outcome.js";
 import type { UndoneRunFiles } from "../application/changes-review.js";
 import { readStrings } from "../domain/agents.js";
@@ -75,10 +75,13 @@ function useRewindActions(chatStore: ChatStore, restoring: Restoring): RewindAct
   );
 
   const undoRewind = useCallback(async (): Promise<void> => {
+    const chat = chatStore.getSnapshot().focusedSessionId;
     const outcome = await restoring(false, (onChanged) =>
       chatStore.executeRaw("undoRewind", onChanged)
     );
     if (outcome?.kind === "refused") toastReason(outcome);
+    const answer = outcome?.kind === "done" && isRecord(outcome.result) ? outcome.result : {};
+    if (typeof answer.draft === "string") takeBackDraft(chat, answer.draft);
   }, [chatStore, restoring]);
 
   return useMemo(
