@@ -217,6 +217,21 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       expect(await probe(shop)).toMatchObject({ width: 900 });
     }, 40_000);
 
+    it("keeps following the pane after a reset, through a reload and a resize", async () => {
+      if (!(await loadPlaywrightModule())) return;
+      const { base, host: shop } = await openShop();
+      await shop.interactions.emulate({ preset: "mobile" });
+      await shop.interactions.emulate({ preset: "desktop" });
+      await shop.interactions.reset();
+      await shop.navigate(`${base}/`, "user");
+      expect(await probe(shop)).toMatchObject({ width: 900, height: 700, touchPoints: 0 });
+      await frameAt(shop, 900, 700);
+
+      await shop.resize({ width: 640, height: 500, deviceScaleFactor: 1 });
+      await shop.navigate(`${base}/`, "user");
+      expect(await probe(shop)).toMatchObject({ width: 640, height: 500 });
+    }, 40_000);
+
     it("keeps a zoomed capture from undoing the mobile render, and gives each tab its own emulation", async () => {
       if (!(await loadPlaywrightModule())) return;
       const { base, host: shop } = await openShop();

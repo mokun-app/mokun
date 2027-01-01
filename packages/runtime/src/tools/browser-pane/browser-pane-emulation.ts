@@ -184,8 +184,11 @@ export function zoomedViewport(size: BrowserPaneViewport, zoom: number): Browser
   };
 }
 
-/** Sessions whose metrics override this module scaled for a zoom (it needs undoing at 100 %). */
-const zoomApplied = new WeakSet<CDPSession>();
+/**
+ * Sessions this module gave a metrics override. The page applies it again on a reload, over the size
+ * Playwright set since, so from then on it is sent with every size the page gets.
+ */
+const holdsMetrics = new WeakSet<CDPSession>();
 
 export interface DeviceOverrideBase {
   /** The size and scale the page has without emulation: the pane's. */
@@ -231,18 +234,15 @@ export async function applyDeviceOverride(
       userAgentMetadata: agent.metadata
     });
     touchEmulated.add(cdp);
-    if (zoom === 1) zoomApplied.delete(cdp);
-    else zoomApplied.add(cdp);
+    holdsMetrics.add(cdp);
     return;
   }
-  const leavingTouch = touchEmulated.delete(cdp);
-  const leavingZoom = zoom === 1 && zoomApplied.delete(cdp);
-  if (zoom !== 1) zoomApplied.add(cdp);
-  if (leavingTouch) {
+  if (touchEmulated.delete(cdp)) {
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
     await cdp.send("Emulation.setUserAgentOverride", { userAgent: "" });
   }
-  if (leavingTouch || leavingZoom || zoom !== 1 || scale !== base.contextScaleFactor) {
+  if (holdsMetrics.has(cdp) || zoom !== 1 || scale !== base.contextScaleFactor) {
+    holdsMetrics.add(cdp);
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       ...size,
       deviceScaleFactor: scale,
