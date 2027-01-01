@@ -340,6 +340,7 @@ export function mountWhiteboardEditor(
       unsubscribe();
       resize?.disconnect();
       workshop.dispose();
+      comments.dispose();
       context.stopCamera();
       shadow.replaceChildren();
     }

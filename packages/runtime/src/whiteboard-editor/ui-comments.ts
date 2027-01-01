@@ -201,6 +201,11 @@ export class CommentsUI {
     if (this.card) this.flushText(this.card.id, this.card.field.value);
   }
 
+  /** A closed editor writes nothing: its owner flushed before, and the board is gone. */
+  dispose(): void {
+    window.clearTimeout(this.textTimer);
+  }
+
   private scheduleText(id: string, text: string): void {
     window.clearTimeout(this.textTimer);
     this.textTimer = window.setTimeout(

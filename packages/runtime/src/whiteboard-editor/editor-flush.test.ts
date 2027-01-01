@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
@@ -12,6 +12,7 @@ afterEach(() => {
   editor?.destroy();
   editor = undefined;
   document.body.replaceChildren();
+  vi.useRealTimers();
 });
 
 function mount(answer: () => Promise<SaveResult> = async () => ({ ok: true })) {
@@ -71,6 +72,20 @@ describe("flushing before the editor goes", () => {
     field.dispatchEvent(new Event("input"));
     await editor.flush();
     expect(saved.at(-1)?.comments?.[0]?.text).toBe("move this up");
+  });
+
+  it("leaves no write waiting once the editor is gone", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { editor, shadow, press } = mount();
+    press("a", { metaKey: true });
+    shadow.querySelector(".wb-pin")!.dispatchEvent(new Event("pointerdown"));
+    const before = vi.getTimerCount();
+    const field = shadow.querySelector<HTMLTextAreaElement>(".wb-card textarea")!;
+    field.value = "too late";
+    field.dispatchEvent(new Event("input"));
+    expect(vi.getTimerCount()).toBe(before + 1);
+    editor.destroy();
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(before);
   });
 
   it("gives up on a host that refuses, and does nothing once the editor is gone", async () => {
