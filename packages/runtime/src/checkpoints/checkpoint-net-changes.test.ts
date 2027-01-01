@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -56,6 +56,19 @@ describe("what a run left behind", () => {
       others: []
     });
     expect(manager.undoneFiles(run).discarded).toEqual([]);
+  });
+
+  it("lists a file once after its folder moved out and a link took its place", () => {
+    const run = manager.beginRun("a second draft");
+    mkdirSync(at("draft"));
+    agentWrite("draft/notes.md", lines(3));
+    const outside = path.join(makeTempDirSync("mokun-net-moved-"), "draft");
+    renameSync(at("draft"), outside);
+    symlinkSync(outside, at("draft"));
+
+    const net = manager.netChanges(run, ["draft/notes.md"]);
+    expect(net?.named.map((change) => change.path)).toEqual(["draft/notes.md"]);
+    expect(net?.others).toEqual([]);
   });
 
   it("lists what a command changed and no step names", () => {

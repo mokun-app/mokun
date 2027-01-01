@@ -105,9 +105,10 @@ export function runNetChanges(
   const named: RunNetChange[] = [];
   for (const asked of listed) {
     const located = paths.locate(asked, manifest.roots ?? []);
-    const key = located.status === "tracked" ? space.keyOf(located.entryPath) : undefined;
-    const entry = key === undefined ? undefined : waiting.get(key);
-    if (key === undefined || !entry) continue;
+    // A folder the run turned into a link out of the project still holds the entry under its old name.
+    const key = space.keyOf(located.status === "tracked" ? located.entryPath : asked);
+    const entry = waiting.get(key);
+    if (!entry) continue;
     waiting.delete(key);
     named.push({ path: asked, ...netChange(entry, space, cache, deadline) });
   }
