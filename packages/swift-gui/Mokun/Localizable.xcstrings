@@ -54787,7 +54787,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La commande a échoué"
+            "value" : "Échec de la commande"
           }
         },
         "ja" : {
