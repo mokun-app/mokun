@@ -106,7 +106,7 @@ struct TurnFilesChangedCard: View {
 
     private func fileRow(_ file: TurnFilesChangedFile) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: WorkspaceFileTreeBuilder.fileIcon(for: file.displayName))
+            Image(systemName: WorkspaceFileTreeBuilder.fileIcon(for: (file.path as NSString).lastPathComponent))
                 .font(MokunType.glyph(MokunIconSize.control, weight: .semibold))
                 .foregroundStyle(FileKindTint.color(forFileName: file.displayName))
                 .frame(width: 18, alignment: .center)

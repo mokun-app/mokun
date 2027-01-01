@@ -34,10 +34,18 @@ export function withDiffCounts(steps: readonly TurnStepSnapshot[]): TurnStepSnap
   });
 }
 
-function displayNameForPath(path: string): string {
-  const normalized = path.replace(/\\/g, "/");
-  const parts = normalized.split("/").filter(Boolean);
-  return parts[parts.length - 1] ?? path;
+/** Each path's file name, with as many folders before it as tell it from the others of that name. */
+function displayNames(paths: readonly string[]): string[] {
+  const split = paths.map((path) => path.split(/[\\/]/).filter(Boolean));
+  const tail = (parts: readonly string[], length: number) => parts.slice(-length).join("/");
+  return split.map((parts, index) => {
+    const others = split.filter((other, at) => at !== index && other.at(-1) === parts.at(-1));
+    let length = 1;
+    while (length < parts.length && others.some((o) => tail(o, length) === tail(parts, length))) {
+      length += 1;
+    }
+    return tail(parts, length) || paths[index]!;
+  });
 }
 
 /** The files a write step changed: one per entry of a multi-file call, else the step's own path. */
@@ -74,9 +82,10 @@ export function buildFilesChangedSummary(
 }
 
 function summaryOf(changes: readonly FileChangeStat[]): TurnFilesChangedSummary {
-  const files = changes.map(({ path, additions, deletions }) => ({
+  const names = displayNames(changes.map(({ path }) => path));
+  const files = changes.map(({ path, additions, deletions }, index) => ({
     path,
-    displayName: displayNameForPath(path),
+    displayName: names[index]!,
     additions,
     deletions
   }));

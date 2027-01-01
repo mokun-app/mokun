@@ -94,6 +94,37 @@ describe("buildFilesChangedSummary for a multi-file write", () => {
   });
 });
 
+describe("files of the same name", () => {
+  it("carry as many folders as tell them apart, the others none", () => {
+    const write = { icon: "write", toolName: "workspace_replace", additions: 1 } as const;
+    const paths = [
+      "src/boats/mod.rs",
+      "src/tides/mod.rs",
+      "src/main.rs",
+      "a/x/lib.rs",
+      "b/x/lib.rs"
+    ];
+    const summary = buildFilesChangedSummary(
+      paths.map((targetPath) => step({ ...write, targetPath }))
+    );
+    expect(summary?.files.map((file) => file.displayName)).toEqual([
+      "boats/mod.rs",
+      "tides/mod.rs",
+      "main.rs",
+      "a/x/lib.rs",
+      "b/x/lib.rs"
+    ]);
+  });
+
+  it("keep their whole path when one ends like the other", () => {
+    const write = { icon: "write", toolName: "workspace_replace", additions: 1 } as const;
+    const summary = buildFilesChangedSummary(
+      ["mod.rs", "src/mod.rs"].map((targetPath) => step({ ...write, targetPath }))
+    );
+    expect(summary?.files.map((file) => file.displayName)).toEqual(["mod.rs", "src/mod.rs"]);
+  });
+});
+
 describe("a chat's scratch", () => {
   it("is no changed file of the project", () => {
     const write = { icon: "write", toolName: "workspace_create", additions: 3 } as const;
