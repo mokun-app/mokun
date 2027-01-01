@@ -48,13 +48,7 @@ struct GitCommitCard: View {
                 messageField
                 VStack(alignment: .leading, spacing: 0) {
                     if files.count > 1 {
-                        Toggle(isOn: $model.includesAll) {
-                            Text("All files")
-                                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
-                                .foregroundStyle(MokunTheme.inkMuted)
-                        }
-                        .toggleStyle(.mokunCheckbox)
-                        .frame(height: GitCommitFileRow.height)
+                        allFilesRow(leftOut: files.count - model.chosen.count)
                     }
                     fileList(files)
                 }
@@ -67,6 +61,22 @@ struct GitCommitCard: View {
                 notice(String(localized: "Reading the changes…"))
             }
         }
+    }
+
+    /// Counts the files left out: the list scrolls, and they stand at its end.
+    private func allFilesRow(leftOut: Int) -> some View {
+        HStack(spacing: 8) {
+            Toggle(isOn: $model.includesAll) {
+                Text("All files").font(MokunType.chrome(MokunType.caption, weight: .semibold))
+            }
+            .toggleStyle(.mokunCheckbox)
+            Spacer(minLength: 0)
+            if leftOut > 0 {
+                Text("\(leftOut) not included").font(MokunType.chrome(MokunType.caption))
+            }
+        }
+        .foregroundStyle(MokunTheme.inkMuted)
+        .frame(height: GitCommitFileRow.height)
     }
 
     private var messageField: some View {

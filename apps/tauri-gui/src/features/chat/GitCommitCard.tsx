@@ -121,27 +121,42 @@ function CommitFiles({
   model,
   files
 }: Pick<BodyProps, "mode" | "model"> & { files: readonly GitCommitFile[] }): JSX.Element {
+  // The list scrolls, and the files left out stand at its end.
+  const leftOut = files.length - model.chosen.length;
   return (
     <div>
       {files.length > 1 ? (
-        <label
+        <div
           style={{
             display: "flex",
             alignItems: "center",
+            justifyContent: "space-between",
             gap: 8,
             height: FILE_ROW_HEIGHT,
-            ...sizeStyle("caption", "semibold"),
+            ...sizeStyle("caption"),
             color: paletteFor(mode).inkMuted
           }}
         >
-          <input
-            type="checkbox"
-            className="cx-checkbox"
-            checked={model.includesAll}
-            onChange={model.toggleAll}
-          />
-          {uiText("changesReview.allFiles")}
-        </label>
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              ...sizeStyle("caption", "semibold")
+            }}
+          >
+            <input
+              type="checkbox"
+              className="cx-checkbox"
+              checked={model.includesAll}
+              onChange={model.toggleAll}
+            />
+            {uiText("changesReview.allFiles")}
+          </label>
+          {leftOut > 0 ? (
+            <span>{uiText("changesReview.notIncluded", { count: leftOut })}</span>
+          ) : null}
+        </div>
       ) : null}
       <ul
         style={{

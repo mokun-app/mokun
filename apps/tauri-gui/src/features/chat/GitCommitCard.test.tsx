@@ -51,6 +51,13 @@ describe("GitCommitCard", () => {
     expect(screen.getByRole("button", { name: "Commit 0 files" })).toBeDefined();
   });
 
+  it("says how many files stay out while some do", async () => {
+    show();
+    expect(await screen.findByText("1 not included")).toBeDefined();
+    fireEvent.click(screen.getByRole("checkbox", { name: /\.env\.local/ }));
+    expect(screen.queryByText(/not included/)).toBeNull();
+  });
+
   it("keeps what the user types while the message is being written", async () => {
     let finish: (text: string) => void = () => {};
     show({ draft: () => new Promise((resolve) => (finish = resolve)) });
