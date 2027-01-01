@@ -4,7 +4,7 @@ import type { StoreMessage } from "@mokun/runtime";
 import { describe, expect, it } from "vitest";
 
 import { refusalLine, unaskedRefusals } from "./headless-exec-refusals.js";
-import { runUsage } from "./headless-exec-result.js";
+import { runEnding, runUsage } from "./headless-exec-result.js";
 import { captureStderr } from "./headless-exec-stderr.js";
 
 const toolResult = (toolCallId: string, text: string, modelText?: string): StoreMessage => ({
@@ -61,6 +61,29 @@ describe("mokun exec usage", () => {
       cached_tokens: 0
     });
     expect(runUsage({})).toEqual({});
+  });
+});
+
+describe("mokun exec ending", () => {
+  const said = (role: StoreMessage["role"], text: string, isError = false): StoreMessage => ({
+    id: text,
+    order: 1,
+    role,
+    createdAt: 1,
+    text,
+    ...(isError ? { isError } : {})
+  });
+  const failure = said("system", "Error: The provider took too long to answer.", true);
+
+  it("names why a failed run ended, and no answer where it gave none", () => {
+    expect(runEnding([said("user", "count the boats"), failure], 2)).toEqual({
+      error: failure.text
+    });
+  });
+
+  it("gives the last answer and no error once the run completed", () => {
+    const answer = said("assistant", "3 boats");
+    expect(runEnding([failure, said("assistant", "Looking"), answer], 0)).toEqual({ answer });
   });
 });
 

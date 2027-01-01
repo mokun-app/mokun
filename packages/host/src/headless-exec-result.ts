@@ -42,6 +42,22 @@ function newMessages(run: FinishedRun): StoreMessage[] {
   return run.scope.store.getState().messages.filter((message) => !known.has(message.id));
 }
 
+/**
+ * What a run said at its end, read from its own messages alone: a continued chat holds the
+ * answers of earlier runs, and a run that failed before it answered has none to give.
+ */
+export function runEnding(
+  produced: readonly StoreMessage[],
+  exitCode: number
+): { answer?: StoreMessage; error?: string } {
+  const answer = produced.findLast((message) => message.role === "assistant");
+  const failure = produced.findLast((message) => message.isError && message.role !== "tool");
+  return {
+    ...(answer ? { answer } : {}),
+    ...(exitCode !== 0 && failure ? { error: failure.text } : {})
+  };
+}
+
 export function execResult(
   ctx: GuiRuntimeContext,
   run: FinishedRun,
@@ -49,7 +65,7 @@ export function execResult(
 ): Record<string, unknown> & { result: string } {
   const { scope, exitCode, outcome, startedAt, before } = run;
   const state = scope.store.getState();
-  const answer = [...state.messages].reverse().find((message) => message.role === "assistant");
+  const { answer, error } = runEnding(newMessages(run), exitCode);
   const { provider, model } = mainPickOf(ctx, scope.store);
   const ledger = state.usageLedger !== before.usageLedger ? state.usageLedger : undefined;
   const usage = ledger ? runUsage(ledger.thisSubmit) : {};
@@ -60,6 +76,7 @@ export function execResult(
     session_id: scope.sessionId,
     duration_ms: Date.now() - startedAt,
     result: answer ? scriptText(answer, scope.controller.workspaceRoot) : "",
+    ...(error ? { error } : {}),
     ...(provider ? { provider } : {}),
     ...(model ? { model } : {}),
     ...(Object.keys(usage).length > 0 ? { usage } : {}),
@@ -80,6 +97,6 @@ export function writeExecResult(
   if (options.outputFormat !== "text") return io.write(result);
   process.stdout.write(`${result.result.trim()}\n`);
   if (refusals.length > 0) io.say(refusalLine(refusals));
-  const failure = produced.findLast((message) => message.isError && message.role !== "tool");
-  if (run.exitCode !== 0 && failure) io.say(`[mokun exec] ${failure.text}`);
+  const { error } = runEnding(produced, run.exitCode);
+  if (error) io.say(`[mokun exec] ${error}`);
 }
