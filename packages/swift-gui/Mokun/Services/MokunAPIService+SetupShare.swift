@@ -94,48 +94,6 @@ struct SetupImportResult: Decodable, Sendable {
     let error: String?
 }
 
-struct ClaudePluginComponent: Decodable, Hashable, Sendable {
-    let kind: String
-    let name: String
-    let description: String?
-}
-
-struct ClaudePluginWarning: Decodable, Hashable, Sendable {
-    let code: String
-    let message: String
-}
-
-struct ClaudePluginSource: Decodable, Hashable, Sendable {
-    let url: String
-    let owner: String
-    let repo: String
-    let ref: String
-    let dir: String
-    let commit: String?
-}
-
-struct ClaudePluginPreview: Decodable, Sendable {
-    struct Existing: Decodable, Sendable { let unchanged: Bool; let sameSource: Bool }
-    let name: String
-    let description: String?
-    let version: String?
-    let source: ClaudePluginSource
-    let digest: String
-    let components: [ClaudePluginComponent]
-    let warnings: [ClaudePluginWarning]
-    let existing: Existing?
-}
-
-struct MokunPlugin: Decodable, Identifiable, Hashable, Sendable {
-    let name: String
-    let version: String?
-    let description: String?
-    let source: ClaudePluginSource
-    let installedAt: String
-    let active: Bool
-    var id: String { name }
-}
-
 /// The settings port — injected so the view models are testable without IPC.
 @MainActor
 protocol SetupSharing: AnyObject {
@@ -152,10 +110,6 @@ protocol SetupSharing: AnyObject {
         skip: [String],
         replace: [String]
     ) async throws -> SetupImportResult
-    func previewClaudePlugin(url: String) async throws -> ClaudePluginPreview
-    func installClaudePlugin(url: String, expectedDigest: String) async throws -> (success: Bool, error: String?)
-    func mokunPlugins() async throws -> [MokunPlugin]
-    func uninstallMokunPlugin(name: String) async throws -> (success: Bool, error: String?)
 }
 
 enum SetupShareError: LocalizedError {
@@ -215,30 +169,5 @@ extension MokunAPIService: SetupSharing {
             "skip": skip,
             "replace": replace
         ])
-    }
-
-    func previewClaudePlugin(url: String) async throws -> ClaudePluginPreview {
-        try await setupPayload("previewClaudePlugin", ["url": url], key: "preview")
-    }
-
-    func installClaudePlugin(url: String, expectedDigest: String) async throws -> (success: Bool, error: String?) {
-        let raw = try await performActionRaw(
-            method: "installClaudePlugin",
-            params: ["url": url, "expectedDigest": expectedDigest],
-            timeout: Self.longRunningActionTimeout
-        ) as? [String: Any] ?? [:]
-        return (raw["success"] as? Bool ?? false, raw["error"] as? String)
-    }
-
-    func mokunPlugins() async throws -> [MokunPlugin] {
-        try await setupPayload("listMokunPlugins", [:], key: "plugins")
-    }
-
-    func uninstallMokunPlugin(name: String) async throws -> (success: Bool, error: String?) {
-        let raw = try await performActionRaw(
-            method: "uninstallMokunPlugin",
-            params: ["name": name]
-        ) as? [String: Any] ?? [:]
-        return (raw["success"] as? Bool ?? false, raw["error"] as? String)
     }
 }

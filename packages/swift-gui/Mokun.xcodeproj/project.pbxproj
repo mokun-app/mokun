@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D1F5C0100180 /* Models/MokunModels+ClaudePlugins.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100181 /* Models/MokunModels+ClaudePlugins.swift */; };
+		D1F5C0100170 /* ClaudeMarketplaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100171 /* ClaudeMarketplaceViews.swift */; };
+		D1F5C0100160 /* ClaudePluginSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100161 /* ClaudePluginSheet.swift */; };
+		D1F5C0100150 /* ClaudePluginsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100151 /* ClaudePluginsViewModel.swift */; };
+		D1F5C0100140 /* Services/MokunAPIService+ClaudePlugins.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100141 /* Services/MokunAPIService+ClaudePlugins.swift */; };
 		C0DF03000000000000000000 /* StartComposerBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE03000000000000000000 /* StartComposerBlock.swift */; };
 		C0DF02000000000000000000 /* ChatInputView+Start.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE02000000000000000000 /* ChatInputView+Start.swift */; };
 		C0DF01000000000000000000 /* ComposerStart.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE01000000000000000000 /* ComposerStart.swift */; };
@@ -1371,6 +1376,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D1F5C0100181 /* Models/MokunModels+ClaudePlugins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ClaudePlugins.swift"; sourceTree = "<group>"; };
+		D1F5C0100171 /* ClaudeMarketplaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeMarketplaceViews.swift; sourceTree = "<group>"; };
+		D1F5C0100161 /* ClaudePluginSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudePluginSheet.swift; sourceTree = "<group>"; };
+		D1F5C0100151 /* ClaudePluginsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudePluginsViewModel.swift; sourceTree = "<group>"; };
+		D1F5C0100141 /* Services/MokunAPIService+ClaudePlugins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ClaudePlugins.swift"; sourceTree = "<group>"; };
 		C0DE03000000000000000000 /* StartComposerBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartComposerBlock.swift; sourceTree = "<group>"; };
 		C0DE02000000000000000000 /* ChatInputView+Start.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatInputView+Start.swift"; sourceTree = "<group>"; };
 		C0DE01000000000000000000 /* ComposerStart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ComposerStart.swift"; sourceTree = "<group>"; };
@@ -2827,6 +2837,7 @@
 				SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */,
 				18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */,
 				SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */,
+				D1F5C0100181 /* Models/MokunModels+ClaudePlugins.swift */,
 				STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */,
 				SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */,
 				SPLSTPROV002 /* Models/MokunModels+Providers.swift */,
@@ -2981,6 +2992,7 @@
 				APIMCPCAT011 /* Services/MokunAPIService+MCPCatalog.swift */,
 				APIERROR011 /* Services/APIError.swift */,
 				C8F24D4DFBEE8684B719D207 /* Services/MokunAPIService+SetupShare.swift */,
+				D1F5C0100141 /* Services/MokunAPIService+ClaudePlugins.swift */,
 				FOLDIDXA011 /* Services/MokunAPIService+FolderIndex.swift */,
 				FOLDTRA011 /* Services/MokunAPIService+FolderTranscription.swift */,
 				SHELLTASK0002 /* Services/MokunAPIService+ShellTasks.swift */,
@@ -3157,6 +3169,8 @@
 				ABC1234567951 /* SkillDetailView.swift */,
 				SKILLREG0002 /* SkillRegistryBrowseView.swift */,
 				FF22154838914CEC510AB011 /* ClaudePluginsPanel.swift */,
+				D1F5C0100171 /* ClaudeMarketplaceViews.swift */,
+				D1F5C0100161 /* ClaudePluginSheet.swift */,
 				SKREGDETSH002 /* SkillRegistryDetailSheet.swift */,
 				APPMGMTPERM02 /* AppManagementPermissionView.swift */,
 				ABC1234567913 /* ProjectDocSyncSettings.swift */,
@@ -4146,6 +4160,7 @@
 				OFFPACKM011 /* OfficePackSettingsModel.swift */,
 				ACTTOOLM011 /* ActiveToolsSettingsModel.swift */,
 				853CB38113927A9661880B6A /* ShareSetupViewModel.swift */,
+				D1F5C0100151 /* ClaudePluginsViewModel.swift */,
 				PRMRULESV011 /* PermissionRulesSettingsModel.swift */,
 				STGRNTVM0002 /* StandingGrantsModel.swift */,
 				SHSECVMD0002 /* ShellSecurityModel.swift */,
@@ -4695,6 +4710,7 @@
 				SPLSTSESS001 /* Models/MokunModels+SessionSummary.swift in Sources */,
 				854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */,
 				SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */,
+				D1F5C0100180 /* Models/MokunModels+ClaudePlugins.swift in Sources */,
 				STGRNTMD0001 /* Models/MokunModels+StandingGrants.swift in Sources */,
 				SHSECMDL0001 /* Models/MokunModels+ShellSecurity.swift in Sources */,
 				SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */,
@@ -5317,9 +5333,13 @@
 				APIMCPCAT001 /* Services/MokunAPIService+MCPCatalog.swift in Sources */,
 				APIERROR001 /* Services/APIError.swift in Sources */,
 				44E8271D9D64FC3AD4D69AB5 /* ClaudePluginsPanel.swift in Sources */,
+				D1F5C0100170 /* ClaudeMarketplaceViews.swift in Sources */,
+				D1F5C0100160 /* ClaudePluginSheet.swift in Sources */,
 				F4FA8FE745803C6E37831021 /* ShareSetupSettingsSection.swift in Sources */,
 				4EEBBED951D78D6BADEAAD70 /* ShareSetupViewModel.swift in Sources */,
+				D1F5C0100150 /* ClaudePluginsViewModel.swift in Sources */,
 				83EDF65A4BBC099310EA27F2 /* Services/MokunAPIService+SetupShare.swift in Sources */,
+				D1F5C0100140 /* Services/MokunAPIService+ClaudePlugins.swift in Sources */,
 				FOLDIDXA001 /* Services/MokunAPIService+FolderIndex.swift in Sources */,
 				FOLDTRA001 /* Services/MokunAPIService+FolderTranscription.swift in Sources */,
 				SHELLTASK0001 /* Services/MokunAPIService+ShellTasks.swift in Sources */,

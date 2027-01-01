@@ -1,161 +1,231 @@
 import SwiftUI
 
-/// Skills → Plugins: install a Claude Code plugin from a GitHub URL without
-/// Claude Code. Preview first (components + warnings), install only on confirm.
-/// Plugins Claude Code installed itself keep loading as before.
+/// Skills → Plugins: what is installed, what the marketplaces offer, and one field that searches them or takes
+/// a GitHub address. Everything opens in a sheet first; nothing is installed from a row.
 struct ClaudePluginsPanel: View {
     @Environment(MokunAPIService.self) private var api
     @Environment(MokunAppState.self) private var appState
-    @State private var model = ClaudePluginsViewModel()
+    @State private var model: ClaudePluginsViewModel
+
+    init(model: ClaudePluginsViewModel = ClaudePluginsViewModel()) {
+        _model = State(initialValue: model)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            urlRow
-            if let failure = model.failure {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 10) {
+                SettingsSearchField(prompt: String(localized: "Search plugins or paste a GitHub address"), text: $model.query) {
+                    if model.isWorking { MokunSpinner(size: .mini) }
+                }
+                .onSubmit { if let address = model.address { model.open(address, api: api) } }
+                ClaudeMarketplaceMenu(model: model)
+            }
+            if let failure = model.failure, model.opened == nil, !model.isAddingMarketplace {
                 Text(failure)
                     .font(MokunType.chrome(MokunType.bodySmall))
                     .foregroundStyle(MokunTheme.danger)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let preview = model.preview {
-                previewCard(preview)
-            }
-            installedList
+            if !model.isSearching, !model.installed.isEmpty || !model.claudeCode.isEmpty { installedSection }
+            if model.hasLoaded { offers }
         }
         .task { model.load(api) }
         .onDisappear { model.cancelPendingWork() }
-    }
-
-    private var urlRow: some View {
-        HStack(spacing: 8) {
-            TextField("https://github.com/owner/repo/tree/main/plugins/name", text: $model.url)
-                .textFieldStyle(.plain)
-                .settingsTextFieldChrome()
-                .onSubmit { model.previewPlugin(api) }
-            Button("Preview") { model.previewPlugin(api) }
-                .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
-                .disabled(model.isWorking || model.trimmedURL.isEmpty)
-            if model.isWorking { MokunSpinner() }
+        .mokunSheet(item: $model.opened, onDismiss: model.clearFailure) { opened in
+            ClaudePluginSheet(opened: opened, model: model)
+        }
+        .mokunSheet(isPresented: $model.isAddingMarketplace, onDismiss: model.clearFailure) {
+            ClaudeMarketplaceAddSheet(model: model)
         }
     }
 
-    private func previewCard(_ preview: ClaudePluginPreview) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(preview.name)
-                    .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
-                    .foregroundStyle(MokunTheme.ink)
-                if let version = preview.version {
-                    Text(version)
-                        .font(MokunType.chrome(MokunType.caption))
-                        .foregroundStyle(MokunTheme.inkMuted)
+    private var installedSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Installed").mokunSectionTitle()
+            ClaudePluginRows {
+                ForEach(model.installed) { plugin in
+                    installedRow(plugin)
+                    if plugin != model.installed.last || !model.claudeCode.isEmpty { MokunDivider(strength: .section) }
                 }
+                ForEach(model.claudeCode, id: \.self) { plugin in
+                    ClaudePluginRow(
+                        title: plugin.name,
+                        detail: Self.line(plugin.version, String(localized: "installed in Claude Code"))
+                    ) { EmptyView() }
+                    if plugin != model.claudeCode.last { MokunDivider(strength: .section) }
+                }
+            }
+        }
+    }
+
+    private func installedRow(_ plugin: MokunPlugin) -> some View {
+        ClaudePluginRow(
+            title: plugin.name,
+            detail: plugin.active
+                ? Self.line(plugin.version, plugin.source.place)
+                : String(localized: "Claude Code's copy of this plugin is used instead")
+        ) {
+            if let update = model.updates[plugin.name] {
+                let isOpening = model.opening == plugin.source.request
+                Button(update.version.map { String(localized: "Update to \($0)") } ?? String(localized: "Update")) {
+                    model.open(plugin.source.request, api: api)
+                }
+                .buttonStyle(MokunPrimaryButtonStyle(size: .compact))
+                .disabled(isOpening)
+            }
+            MokunToolbarMenu(help: "Actions for \(plugin.name)") {
+                if plugin.hasHooks {
+                    let allowed = plugin.hooksAllowed == true
+                    Section {
+                        Button(allowed ? String(localized: "Stop its hooks") : String(localized: "Allow its hooks in every project")) {
+                            model.setHooks(plugin, allowed: !allowed, api: api)
+                        }
+                    }
+                }
+                Button("Uninstall", role: .destructive) { model.uninstall(plugin, api: api, appState: appState) }
+            }
+            .disabled(model.isWorking)
+        }
+    }
+
+    @ViewBuilder private var offers: some View {
+        let rows = model.rows
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text(heading).mokunSectionTitle()
                 Spacer(minLength: 8)
-                Text(Self.sourceLine(preview.source))
-                    .font(MokunType.chrome(MokunType.caption))
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            if let description = preview.description {
-                Text(description)
-                    .font(MokunType.chrome(MokunType.body))
-                    .foregroundStyle(MokunTheme.inkSecondary)
-            }
-            ForEach(preview.components, id: \.self) { component in
-                Label("\(Self.kindLabel(component.kind)): \(component.name)", systemImage: Self.kindIcon(component.kind))
-                    .font(MokunType.chrome(MokunType.body))
-                    .foregroundStyle(MokunTheme.ink)
-            }
-            ForEach(preview.warnings, id: \.self) { warning in
-                Label(warning.message, systemImage: "exclamationmark.triangle")
-                    .font(MokunType.chrome(MokunType.bodySmall))
-                    .foregroundStyle(MokunTheme.warning)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 8) {
-                Spacer()
-                Button("Cancel") { model.clearPreview() }
-                    .buttonStyle(MokunSecondaryButtonStyle())
-                Button(preview.existing?.unchanged == true ? String(localized: "Already installed") : String(localized: "Install plugin")) {
-                    model.install(api, appState: appState)
+                if model.canKeepChoice, let choice = model.choice {
+                    Button("Keep as marketplace") { model.addMarketplace(url: choice.url, api: api) }
+                        .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                        .disabled(model.isWorking)
                 }
-                .buttonStyle(MokunPrimaryButtonStyle())
-                .disabled(model.isWorking || preview.existing?.unchanged == true)
             }
-            .mokunActionRow()
+            if let address = model.address {
+                ClaudePluginRows {
+                    ClaudePluginRow(title: address.url, detail: nil) { viewButton(address) }
+                }
+            } else if rows.isEmpty {
+                noOffers
+            } else {
+                Text("Plugins come from third parties. Mokun has not checked them, so look at one before you install it.")
+                    .font(MokunType.chrome(MokunType.bodySmall))
+                    .foregroundStyle(MokunTheme.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                ClaudePluginRows {
+                    ForEach(rows) { row in
+                        offerRow(row)
+                        if row.id != rows.last?.id { MokunDivider(strength: .section) }
+                    }
+                }
+            }
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
-                .fill(MokunTheme.panelBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
-                        .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1)
-                )
-        )
     }
 
-    @ViewBuilder
-    private var installedList: some View {
-        if model.plugins.isEmpty {
+    private var heading: String {
+        if let choice = model.choice { return String(localized: "\(choice.plugins.count) plugins at \(choice.repo)") }
+        return model.isSearching ? String(localized: "Results") : String(localized: "Discover")
+    }
+
+    @ViewBuilder private var noOffers: some View {
+        if model.isSearching {
+            Text("No plugin matches. Paste a GitHub address to install from there.")
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkMuted)
+        } else if model.isLooking {
+            MokunSpinner()
+        } else {
             MokunEmptyState(
                 systemImage: "puzzlepiece.extension",
-                title: "No plugins installed by Mokun",
-                text: "Paste a GitHub link to a Claude Code plugin above. Plugins you installed in Claude Code load on their own."
+                title: "No marketplace yet",
+                text: "A marketplace is a list of plugins on GitHub."
             )
-        } else {
-            ForEach(model.plugins) { plugin in
-                HStack(spacing: 10) {
-                    MokunIconTile(systemImage: "puzzlepiece.extension")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(plugin.name + (plugin.version.map { " \($0)" } ?? ""))
-                            .font(MokunType.chrome(MokunType.body, weight: .semibold))
-                            .foregroundStyle(MokunTheme.ink)
-                        Text(plugin.active ? Self.sourceLine(plugin.source) : String(localized: "Claude Code's copy of this plugin is used instead"))
-                            .font(MokunType.chrome(MokunType.bodySmall))
-                            .foregroundStyle(MokunTheme.inkMuted)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    Spacer(minLength: 8)
-                    Button {
-                        model.uninstall(plugin, api: api, appState: appState)
-                    } label: {
-                        Text("Uninstall").foregroundStyle(MokunTheme.danger)
-                    }
-                    .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
-                    .disabled(model.isWorking)
-                }
+            Button("Add marketplace…") { model.isAddingMarketplace = true }
+                .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func offerRow(_ row: ClaudePluginsViewModel.OfferRow) -> some View {
+        ClaudePluginRow(
+            title: row.offer.title,
+            tag: Self.line(row.offer.category, row.marketplace),
+            detail: row.offer.description
+        ) {
+            if row.isInstalled {
+                state(String(localized: "Installed"))
+            } else if let request = row.request {
+                viewButton(request)
+            } else {
+                state(String(localized: "Only in Claude Code"))
             }
         }
     }
 
-    static func sourceLine(_ source: ClaudePluginSource) -> String {
-        let at = source.commit.map { String($0.prefix(7)) } ?? source.ref
-        let dir = source.dir.isEmpty ? "" : "/\(source.dir)"
-        return "\(source.owner)/\(source.repo)\(dir) @ \(at)"
+    private func viewButton(_ request: ClaudePluginRequest) -> some View {
+        Button("View") { model.open(request, api: api) }
+            .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            .opacity(model.opening == request ? 0 : 1)
+            .overlay { if model.opening == request { MokunSpinner(size: .mini) } }
+            .disabled(model.opening != nil)
     }
 
-    static func kindLabel(_ kind: String) -> String {
-        switch kind {
-        case "skill": return String(localized: "Skill", comment: "Plugin component kind")
-        case "command": return String(localized: "Command", comment: "Plugin component kind")
-        case "agent": return String(localized: "Sub-agent", comment: "Plugin component kind")
-        case "hook": return String(localized: "Hooks", comment: "Plugin component kind")
-        case "mcp": return String(localized: "MCP server", comment: "Plugin component kind")
-        default: return String(localized: "Component", comment: "Plugin component kind of a type this app version does not know")
-        }
+    private func state(_ text: String) -> some View {
+        Text(text).font(MokunType.chrome(MokunType.bodySmall)).foregroundStyle(MokunTheme.inkMuted)
     }
 
-    static func kindIcon(_ kind: String) -> String {
-        switch kind {
-        case "skill": return MokunSymbol.skill
-        case "command": return "slash.circle"
-        case "agent": return "person.crop.circle"
-        case "hook": return "bolt"
-        case "mcp": return "server.rack"
-        default: return "puzzlepiece.extension"
+    /// What there is of both, with a dot between.
+    static func line(_ first: String?, _ second: String?) -> String {
+        [first, second].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+/// The card around a list of plugins; its rows are built as they scroll in.
+private struct ClaudePluginRows<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
+        LazyVStack(spacing: 0, content: content)
+            .background(shape.fill(MokunTheme.panelBackground))
+            .overlay(shape.stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1))
+    }
+}
+
+private struct ClaudePluginRow<Trailing: View>: View {
+    let title: String
+    var tag = ""
+    let detail: String?
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            MokunIconTile(systemImage: "puzzlepiece.extension")
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(title)
+                        .font(MokunType.chrome(MokunType.body, weight: .semibold))
+                        .foregroundStyle(MokunTheme.ink)
+                        .truncationMode(.middle)
+                    if !tag.isEmpty {
+                        Text(tag)
+                            .font(MokunType.chrome(MokunType.bodySmall))
+                            .foregroundStyle(MokunTheme.inkMuted)
+                    }
+                }
+                .lineLimit(1)
+                if let detail, !detail.isEmpty {
+                    Text(detail)
+                        .font(MokunType.chrome(MokunType.bodySmall))
+                        .foregroundStyle(MokunTheme.inkSecondary)
+                        .lineLimit(1)
+                        .help(detail)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing()
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .contain)
     }
 }

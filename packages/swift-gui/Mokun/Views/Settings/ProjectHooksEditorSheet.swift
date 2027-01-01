@@ -105,7 +105,7 @@ struct ProjectHooksEditorSheet: View {
                 }
             }
             .settingsCardRole(.note)
-            settingsNote(String(localized: "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here."))
+            settingsNote(String(localized: "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here."))
     }
 }
 
@@ -177,7 +177,7 @@ private struct ImportedClaudeHooksBlock: View {
                 }
             }
 
-            settingsNote(String(localized: "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. Any change turns them off until you approve again."))
+            settingsNote(String(localized: "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. What is new or changed stays off until you approve it."))
         }
     }
 

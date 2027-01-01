@@ -176,7 +176,7 @@ final class SettingsViewModelTests: XCTestCase {
 
         let changed = try XCTUnwrap(try decode(#"{"path":"p","json":"{}","imported":{"sources":[],"json":"{}","trust":{"state":"changed","hooksHash":"h"}}}"#).imported)
         XCTAssertTrue(changed.needsApproval)
-        XCTAssertEqual(changed.trustNote?.hasPrefix("Changed since you approved them"), true)
+        XCTAssertEqual(changed.trustNote?.hasPrefix("Some are new or changed"), true)
 
         let trusted = try XCTUnwrap(try decode(#"{"path":"p","json":"{}","imported":{"sources":["s"],"json":"{}","trust":{"state":"trusted","hooksHash":"h"}}}"#).imported)
         XCTAssertTrue(trusted.isTrusted)

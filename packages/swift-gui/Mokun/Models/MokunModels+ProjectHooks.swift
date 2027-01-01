@@ -104,7 +104,7 @@ struct ImportedProjectHooks: Codable, Equatable {
         case "untrusted":
             return String(localized: "Not approved — these imported hooks do not run. Review the commands, then approve them.")
         case "changed":
-            return String(localized: "Changed since you approved them — imported hooks are off. Review the commands, then approve.")
+            return String(localized: "Some are new or changed since you approved them. Those do not run until you approve.")
         default:
             return nil
         }
@@ -134,7 +134,9 @@ struct ProjectHookEntry: Equatable, Identifiable {
         return commands.enumerated().map { ProjectHookEntry(id: $0.offset, event: $0.element.0, command: $0.element.1) }
     }
 
-    var moment: String { Moment(rawValue: event)?.title ?? event }
+    var moment: String { Self.moment(of: event) }
+
+    static func moment(of event: String) -> String { Moment(rawValue: event)?.title ?? event }
 
     private enum Moment: String, CaseIterable {
         case sessionStart = "SessionStart"
@@ -143,7 +145,11 @@ struct ProjectHookEntry: Equatable, Identifiable {
         case postToolUse = "PostToolUse"
         case postToolUseFailure = "PostToolUseFailure"
         case postToolBatch = "PostToolBatch"
+        case preCompact = "PreCompact"
+        case notification = "Notification"
+        case subagentStop = "SubagentStop"
         case stop = "Stop"
+        case sessionEnd = "SessionEnd"
 
         var title: String {
             switch self {
@@ -153,7 +159,11 @@ struct ProjectHookEntry: Equatable, Identifiable {
             case .postToolUse: return String(localized: "After a tool has run")
             case .postToolUseFailure: return String(localized: "After a tool has failed")
             case .postToolBatch: return String(localized: "After several tools have run")
+            case .preCompact: return String(localized: "Before a long chat is summarized")
+            case .notification: return String(localized: "When Mokun needs you")
+            case .subagentStop: return String(localized: "When a sub-agent is finished")
             case .stop: return String(localized: "When an answer is finished")
+            case .sessionEnd: return String(localized: "When a chat ends")
             }
         }
     }

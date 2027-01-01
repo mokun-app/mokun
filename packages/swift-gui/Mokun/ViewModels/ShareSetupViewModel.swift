@@ -152,68 +152,6 @@ final class ShareSetupViewModel {
     }
 }
 
-/// Skills → Plugins: install a Claude Code plugin from a GitHub URL (preview first).
-@MainActor
-@Observable
-final class ClaudePluginsViewModel {
-    var url = ""
-    private(set) var preview: ClaudePluginPreview?
-    private(set) var plugins: [MokunPlugin] = []
-    private(set) var isWorking = false
-    private(set) var failure: String?
-    private let runner = SetupRunner()
-
-    var trimmedURL: String { url.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    func load(_ api: SetupSharing) {
-        run { self.plugins = try await api.mokunPlugins() }
-    }
-
-    func previewPlugin(_ api: SetupSharing) {
-        let target = trimmedURL
-        guard !target.isEmpty else { return }
-        preview = nil
-        run { self.preview = try await api.previewClaudePlugin(url: target) }
-    }
-
-    /// Only after the preview: the install refuses content that moved since then.
-    func install(_ api: SetupSharing, appState: MokunAppState) {
-        guard let preview else { return }
-        let target = trimmedURL
-        run {
-            let result = try await api.installClaudePlugin(url: target, expectedDigest: preview.digest)
-            guard result.success else { throw SetupShareError.failed(result.error ?? String(localized: "Install failed")) }
-            self.preview = nil
-            self.url = ""
-            self.plugins = try await api.mokunPlugins()
-            appState.showToast(String(localized: "Installed plugin \(preview.name)"), isError: false)
-        }
-    }
-
-    func uninstall(_ plugin: MokunPlugin, api: SetupSharing, appState: MokunAppState) {
-        run {
-            let result = try await api.uninstallMokunPlugin(name: plugin.name)
-            guard result.success else { throw SetupShareError.failed(result.error ?? String(localized: "Uninstall failed")) }
-            self.plugins = try await api.mokunPlugins()
-            appState.showToast(String(localized: "Removed plugin \(plugin.name)"), isError: false)
-        }
-    }
-
-    func clearPreview() {
-        preview = nil
-        failure = nil
-    }
-
-    func cancelPendingWork() {
-        runner.cancel()
-        isWorking = false
-    }
-
-    private func run(_ body: @escaping @MainActor () async throws -> Void) {
-        runner.run(body, working: { [weak self] in self?.isWorking = $0 }, failure: { [weak self] in self?.failure = $0 })
-    }
-}
-
 /// Runs a view model's setup calls one after another: an import or install is never cancelled by the next
 /// read, and `working` stays true until the last queued call ended.
 @MainActor

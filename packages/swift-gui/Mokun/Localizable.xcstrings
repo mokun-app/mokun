@@ -1330,6 +1330,40 @@
         }
       }
     },
+    "%@ may ask you to sign in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verlangt eventuell eine Anmeldung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ puede pedirte que inicies sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ peut vous demander de vous connecter."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ではサインインを求められることがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 可能会要求你登录。"
+          }
+        }
+      }
+    },
     "A check fails" : {
       "localizations" : {
         "de" : {
@@ -1360,6 +1394,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "检查失败"
+          }
+        }
+      }
+    },
+    "A list of plugins on GitHub. Nothing is installed until you choose it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Liste von Plugins auf GitHub. Installiert wird nur, was du auswählst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista de plugins en GitHub. Solo se instala lo que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une liste de plugins sur GitHub. Rien n’est installé tant que vous ne l’avez pas choisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 上のプラグインの一覧です。選ぶまで何もインストールされません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 上的插件列表。在你选择之前不会安装任何内容。"
+          }
+        }
+      }
+    },
+    "A marketplace is a list of plugins on GitHub." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Marktplatz ist eine Liste von Plugins auf GitHub."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un marketplace es una lista de plugins en GitHub."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un marketplace est une liste de plugins sur GitHub."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マーケットプレイスは GitHub 上のプラグインの一覧です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "市场是 GitHub 上的插件列表。"
           }
         }
       }
@@ -1428,6 +1530,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将用一个新提交撤销“%@”。原提交仍保留在历史记录中。"
+          }
+        }
+      }
+    },
+    "A plugin of this name is installed from another address. Uninstall it first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Plugin mit diesem Namen ist von einer anderen Adresse installiert. Deinstalliere es zuerst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay un plugin con este nombre instalado desde otra dirección. Desinstálalo primero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plugin de ce nom est installé depuis une autre adresse. Désinstallez-le d’abord."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ名前のプラグインが別のアドレスからインストールされています。先にアンインストールしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同名插件已从另一个地址安装。请先卸载它。"
           }
         }
       }
@@ -1637,6 +1773,40 @@
         }
       }
     },
+    "Actions for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen für %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions pour %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の操作"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的操作"
+          }
+        }
+      }
+    },
     "Active on this Mac" : {
       "localizations" : {
         "de" : {
@@ -1735,6 +1905,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加评论"
+          }
+        }
+      }
+    },
+    "Add marketplace…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marktplatz hinzufügen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir marketplace…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un marketplace…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マーケットプレイスを追加…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加市场…"
+          }
+        }
+      }
+    },
+    "Add marketplace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marktplatz hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir marketplace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un marketplace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マーケットプレイスを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加市场"
           }
         }
       }
@@ -2041,6 +2279,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部文件，例如上传到网站主机"
+          }
+        }
+      }
+    },
+    "All marketplaces" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Marktplätze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los marketplaces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les marketplaces"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのマーケットプレイス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有市场"
+          }
+        }
+      }
+    },
+    "Allow its hooks in every project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Hooks in jedem Projekt erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir sus hooks en todos los proyectos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser ses hooks dans tous les projets"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのプロジェクトでフックを許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所有项目中允许其钩子"
+          }
+        }
+      }
+    },
+    "Allow hooks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hooks erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir hooks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les hooks"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フックを許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许钩子"
           }
         }
       }
@@ -2760,6 +3100,40 @@
         }
       }
     },
+    "Before a long chat is summarized" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor ein langer Chat zusammengefasst wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de resumir un chat largo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant le résumé d’une longue discussion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長いチャットを要約する前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长对话被总结之前"
+          }
+        }
+      }
+    },
     "Before a tool runs" : {
       "localizations" : {
         "de" : {
@@ -2896,6 +3270,40 @@
         }
       }
     },
+    "By %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成元：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 %@ 提供"
+          }
+        }
+      }
+    },
     "Canceling out the extra terms…" : {
       "localizations" : {
         "de" : {
@@ -2994,6 +3402,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自上次在此聊天中编辑后，已在外部更改："
+          }
+        }
+      }
+    },
+    "Changed. They stay off until you allow them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert. Sie bleiben aus, bis du sie erlaubst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Han cambiado. Siguen desactivados hasta que los permitas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiés. Ils restent désactivés jusqu’à ce que vous les autorisiez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更されました。許可するまでオフのままです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改。在你允许之前保持关闭。"
           }
         }
       }
@@ -5295,6 +5737,40 @@
         }
       }
     },
+    "Could not check %@ for a new version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ließ sich nicht auf eine neue Version prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar si hay una versión nueva de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier s’il existe une nouvelle version de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の新しいバージョンを確認できませんでした"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查 %@ 是否有新版本"
+          }
+        }
+      }
+    },
     "Could not create the worktree: %@" : {
       "localizations" : {
         "de" : {
@@ -5935,6 +6411,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "放弃工作树…"
+          }
+        }
+      }
+    },
+    "Discover" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entdecken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descubrir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つける"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发现"
           }
         }
       }
@@ -7029,6 +7539,40 @@
         }
       }
     },
+    "from Claude Code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aus Claude Code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de Claude Code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de Claude Code"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code から"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Claude Code"
+          }
+        }
+      }
+    },
     "Git does not know who you are yet. Set user.name and user.email in git, then commit again." : {
       "localizations" : {
         "de" : {
@@ -7093,6 +7637,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Git 还不知道你是谁。请在 Git 中设置 user.name 和 user.email，然后重试。"
+          }
+        }
+      }
+    },
+    "GitHub address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub-Adresse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección de GitHub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse GitHub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub のアドレス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 地址"
           }
         }
       }
@@ -7813,6 +8391,40 @@
         }
       }
     },
+    "installed in Claude Code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Claude Code installiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "instalado en Claude Code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installé dans Claude Code"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code でインストール済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Claude Code 中安装"
+          }
+        }
+      }
+    },
     "Internet" : {
       "comment" : "A server commands may reach from the sandbox",
       "localizations" : {
@@ -7980,6 +8592,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它从不合并。只有对仓库有写入权限的人的评论才算数。如果修复后检查再次失败，它会停下来询问你。"
+          }
+        }
+      }
+    },
+    "Keep as marketplace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Marktplatz behalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar como marketplace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder comme marketplace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マーケットプレイスとして保存"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留为市场"
           }
         }
       }
@@ -9174,6 +9820,306 @@
         }
       }
     },
+    "%lld plugins" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Plugin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Plugins"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plugin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plugins"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de plugins"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plugin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plugins"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de plugins"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plugin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plugins"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のプラグイン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个插件"
+          }
+        }
+      }
+    },
+    "%lld plugins at %@" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Plugin bei %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Plugins bei %2$@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld plugin at %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld plugins at %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld de plugins en %2$@"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld plugin en %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld plugins en %2$@"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld de plugins dans %2$@"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld plugin dans %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld plugins dans %2$@"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ のプラグイン %1$lld 個"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 中的 %1$lld 个插件"
+          }
+        }
+      }
+    },
+    "%lld files contain commands worth a look" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei enthält Befehle, die einen Blick wert sind"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien enthalten Befehle, die einen Blick wert sind"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file contains commands worth a look"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files contain commands worth a look"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de archivos contienen comandos que conviene revisar"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld archivo contiene comandos que conviene revisar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld archivos contienen comandos que conviene revisar"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de fichiers contiennent des commandes à vérifier"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fichier contient des commandes à vérifier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fichiers contiennent des commandes à vérifier"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のファイルに確認したいコマンドがあります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个文件包含值得查看的命令"
+          }
+        }
+      }
+    },
     "Local servers" : {
       "localizations" : {
         "de" : {
@@ -9340,6 +10286,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟进 #%lld"
+          }
+        }
+      }
+    },
+    "Look for new plugins" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach neuen Plugins suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar plugins nuevos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher de nouveaux plugins"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいプラグインを確認"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找新插件"
           }
         }
       }
@@ -9612,6 +10592,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "地图"
+          }
+        }
+      }
+    },
+    "Marketplace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marktplatz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marketplace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marketplace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マーケットプレイス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "市场"
+          }
+        }
+      }
+    },
+    "MCP servers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-Server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidores MCP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveurs MCP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP サーバ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 服务器"
           }
         }
       }
@@ -10729,6 +11777,74 @@
         }
       }
     },
+    "No marketplace yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Marktplatz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ningún marketplace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun marketplace pour l’instant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マーケットプレイスはまだありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有市场"
+          }
+        }
+      }
+    },
+    "No plugin matches. Paste a GitHub address to install from there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Plugin passt. Füge eine GitHub-Adresse ein, um von dort zu installieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún plugin coincide. Pega una dirección de GitHub para instalar desde allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun plugin ne correspond. Collez une adresse GitHub pour installer depuis celle-ci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致するプラグインがありません。GitHub のアドレスを貼り付けると、そこからインストールできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的插件。粘贴 GitHub 地址即可从那里安装。"
+          }
+        }
+      }
+    },
     "Not available here. Commands have full access." : {
       "localizations" : {
         "de" : {
@@ -10963,6 +12079,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未找到"
+          }
+        }
+      }
+    },
+    "Nothing in this plugin works in Mokun." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts in diesem Plugin funktioniert in Mokun."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de este plugin funciona en Mokun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien dans ce plugin ne fonctionne dans Mokun."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプラグインには Mokun で動作するものがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此插件中没有可在 Mokun 中使用的内容。"
           }
         }
       }
@@ -11339,6 +12489,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 GitHub 上"
+          }
+        }
+      }
+    },
+    "Only in Claude Code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in Claude Code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en Claude Code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement dans Claude Code"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code のみ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 Claude Code"
           }
         }
       }
@@ -12055,6 +13239,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在把步骤写得一目了然…"
+          }
+        }
+      }
+    },
+    "Plugins come from third parties. Mokun has not checked them, so look at one before you install it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugins stammen von Dritten. Mokun hat sie nicht geprüft; sieh dir eines an, bevor du es installierst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los plugins son de terceros. Mokun no los ha revisado; échale un vistazo a cada uno antes de instalarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les plugins viennent de tiers et Mokun ne les a pas vérifiés. Regardez leur contenu avant de les installer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラグインは第三者が提供しています。Mokun は内容を確認していないため、インストールする前に中身を確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插件来自第三方，Mokun 未对其进行检查。安装前请先查看内容。"
           }
         }
       }
@@ -13727,6 +14945,40 @@
         }
       }
     },
+    "Search plugins or paste a GitHub address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugins suchen oder eine GitHub-Adresse einfügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca plugins o pega una dirección de GitHub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher des plugins ou coller une adresse GitHub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラグインを検索、または GitHub のアドレスを貼り付け"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索插件或粘贴 GitHub 地址"
+          }
+        }
+      }
+    },
     "Security audits" : {
       "localizations" : {
         "de" : {
@@ -14545,6 +15797,40 @@
         }
       }
     },
+    "Some are new or changed since you approved them. Those do not run until you approve." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige sind neu oder seit deiner Freigabe geändert. Die laufen erst, wenn du sie freigibst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos son nuevos o han cambiado desde que los aprobaste. Esos no se ejecutan hasta que los apruebes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains sont nouveaux ou modifiés depuis votre approbation. Ceux-là ne s’exécutent pas tant que vous ne les approuvez pas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認後に追加または変更されたものがあります。それらは承認するまで実行されません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中一些是新的，或在你批准后有更改。这些在你批准之前不会运行。"
+          }
+        }
+      }
+    },
     "Someone comments" : {
       "localizations" : {
         "de" : {
@@ -14925,6 +16211,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从你的最后一次提交开始，在单独的分支上工作。你的文件保持不变"
+          }
+        }
+      }
+    },
+    "Stop its hooks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Hooks abschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar sus hooks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver ses hooks"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フックを停止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停用其钩子"
           }
         }
       }
@@ -15664,6 +16984,40 @@
         }
       }
     },
+    "The lists and your plugins are up to date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Listen und deine Plugins sind aktuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las listas y tus plugins están al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les listes et vos plugins sont à jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧とプラグインは最新です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表和你的插件均为最新"
+          }
+        }
+      }
+    },
     "The message’s files stay in the old chat. Attach them again if you need them." : {
       "localizations" : {
         "de" : {
@@ -15937,6 +17291,74 @@
         }
       }
     },
+    "They run with your permissions, in every project. A changed version asks again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie laufen mit deinen Rechten, in jedem Projekt. Eine geänderte Fassung fragt erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecutan con tus permisos en todos los proyectos. Una versión cambiada vuelve a preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils s’exécutent avec vos droits, dans tous les projets. Une version modifiée redemande votre accord."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご自身の権限で、すべてのプロジェクトで実行されます。変更された版では再度確認します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们以你的权限在所有项目中运行。更改后的版本会再次询问。"
+          }
+        }
+      }
+    },
+    "They start only after you trust them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie starten erst, wenn du ihnen vertraust."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se inician cuando confías en ellos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils ne démarrent qu’une fois que vous leur faites confiance."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼するまで起動しません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你信任后才会启动。"
+          }
+        }
+      }
+    },
     "This chat has changed no project files since this message." : {
       "localizations" : {
         "de" : {
@@ -16069,6 +17491,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法显示此笔记本。"
+          }
+        }
+      }
+    },
+    "This plugin links to files outside its own folder, so Mokun does not install it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Plugin verweist auf Dateien außerhalb seines Ordners, deshalb installiert Mokun es nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plugin enlaza a archivos fuera de su carpeta, así que Mokun no lo instala."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce plugin renvoie à des fichiers hors de son dossier, Mokun ne l’installe donc pas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプラグインは自身のフォルダ外のファイルにリンクしているため、Mokun ではインストールできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此插件链接到其文件夹之外的文件，因此 Mokun 不会安装它。"
           }
         }
       }
@@ -16957,6 +18413,176 @@
         }
       }
     },
+    "Update" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        }
+      }
+    },
+    "Update %@?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aktualisieren?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Actualizar %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour %@ ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を更新しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新 %@？"
+          }
+        }
+      }
+    },
+    "Update %@ to %@?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ auf %2$@ aktualisieren?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Actualizar %1$@ a %2$@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer %1$@ à la version %2$@ ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ を %2$@ に更新しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %1$@ 更新到 %2$@？"
+          }
+        }
+      }
+    },
+    "Update to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à la version %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に更新"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新到 %@"
+          }
+        }
+      }
+    },
+    "Updated plugin %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugin %@ aktualisiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugin %@ actualizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugin %@ mis à jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラグイン %@ を更新しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更新插件 %@"
+          }
+        }
+      }
+    },
     "Updates" : {
       "localizations" : {
         "de" : {
@@ -17604,6 +19230,40 @@
         }
       }
     },
+    "When a chat ends" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn ein Chat endet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al terminar un chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand une discussion se termine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットが終了したとき"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当对话结束时"
+          }
+        }
+      }
+    },
     "When a chat starts" : {
       "localizations" : {
         "de" : {
@@ -17638,6 +19298,40 @@
         }
       }
     },
+    "When a sub-agent is finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn ein Sub-Agent fertig ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando termina un subagente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand un sous-agent a terminé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブエージェントが完了したとき"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当子智能体完成时"
+          }
+        }
+      }
+    },
     "When an answer is finished" : {
       "localizations" : {
         "de" : {
@@ -17668,6 +19362,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回答完成时"
+          }
+        }
+      }
+    },
+    "When Mokun needs you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Mokun dich braucht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando Mokun te necesita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand Mokun a besoin de vous"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun が対応を待っているとき"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 Mokun 需要你时"
           }
         }
       }
@@ -48681,40 +50409,6 @@
         }
       }
     },
-    "Changed since you approved them — imported hooks are off. Review the commands, then approve." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seit der Freigabe geändert – importierte Hooks sind aus. Prüfe die Befehle und gib sie dann frei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambiaron desde que los aprobaste: los hooks importados están desactivados. Revisa los comandos y luego apruébalos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifiés depuis votre approbation — les hooks importés sont désactivés. Vérifiez les commandes, puis approuvez-les."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "承認後に変更されたため、読み込んだフックはオフです。コマンドを確認してから承認してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "批准后已更改——导入的钩子已关闭。请检查命令后再批准。"
-          }
-        }
-      }
-    },
     "Changes" : {
       "localizations" : {
         "de" : {
@@ -56435,41 +58129,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
-          }
-        }
-      }
-    },
-    "Component" : {
-      "comment" : "Plugin component kind of a type this app version does not know",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Komponente"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Componente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Composant"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コンポーネント"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "组件"
           }
         }
       }
@@ -86168,40 +87827,6 @@
         }
       }
     },
-    "https://github.com/owner/repo/tree/main/plugins/name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://github.com/owner/repo/tree/main/plugins/name"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://github.com/owner/repo/tree/main/plugins/name"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://github.com/owner/repo/tree/main/plugins/name"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://github.com/owner/repo/tree/main/plugins/name"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://github.com/owner/repo/tree/main/plugins/name"
-          }
-        }
-      }
-    },
     "Hugging Face cannot be reached." : {
       "localizations" : {
         "de" : {
@@ -90981,40 +92606,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安装范围"
-          }
-        }
-      }
-    },
-    "Install plugin" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plugin installieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instalar plugin"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installer le plugin"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プラグインをインストール"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安装插件"
           }
         }
       }
@@ -108201,40 +109792,6 @@
         }
       }
     },
-    "No plugins installed by Mokun" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine von Mokun installierten Plugins"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun no ha instalado ningún plugin"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun plugin installé par Mokun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun でインストールしたプラグインはありません"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂无由 Mokun 安装的插件"
-          }
-        }
-      }
-    },
     "No preview" : {
       "localizations" : {
         "de" : {
@@ -116736,40 +118293,6 @@
         }
       }
     },
-    "Paste a GitHub link to a Claude Code plugin above. Plugins you installed in Claude Code load on their own." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge oben einen GitHub-Link zu einem Claude-Code-Plugin ein. In Claude Code installierte Plugins werden automatisch geladen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pega arriba un enlace de GitHub a un plugin de Claude Code. Los plugins instalados en Claude Code se cargan solos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collez ci-dessus un lien GitHub vers un plugin Claude Code. Les plugins installés dans Claude Code se chargent d’eux-mêmes."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上に Claude Code プラグインの GitHub リンクを貼り付けてください。Claude Code でインストールしたプラグインは自動的に読み込まれます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在上方粘贴 Claude Code 插件的 GitHub 链接。在 Claude Code 中安装的插件会自动加载。"
-          }
-        }
-      }
-    },
     "Paste a valid MCP server JSON first." : {
       "localizations" : {
         "de" : {
@@ -122835,36 +124358,36 @@
         }
       }
     },
-    "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. Any change turns them off until you approve again." : {
+    "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. What is new or changed stays off until you approve it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus den Claude-Code-Einstellungen gelesen und auf Mokun-Tool-Namen übertragen. Bearbeite sie in diesen Dateien; Mokun schreibt sie nie. Jede Änderung schaltet sie ab, bis du sie erneut freigibst."
+            "value" : "Aus den Claude-Code-Einstellungen gelesen und auf Mokun-Tool-Namen übertragen. Bearbeite sie in diesen Dateien; Mokun schreibt sie nie. Was neu oder geändert ist, bleibt aus, bis du es freigibst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leídos de los ajustes de Claude Code y traducidos a nombres de herramientas de Mokun. Edítalos en esos archivos; Mokun nunca los escribe. Cualquier cambio los desactiva hasta que vuelvas a aprobarlos."
+            "value" : "Leídos de los ajustes de Claude Code y traducidos a nombres de herramientas de Mokun. Edítalos en esos archivos; Mokun nunca los escribe. Lo nuevo o modificado permanece desactivado hasta que lo apruebes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lus depuis les réglages de Claude Code et convertis en noms d’outils Mokun. Modifiez-les dans ces fichiers ; Mokun ne les écrit jamais. Toute modification les désactive jusqu’à une nouvelle approbation."
+            "value" : "Lus depuis les réglages de Claude Code et convertis en noms d’outils Mokun. Modifiez-les dans ces fichiers ; Mokun ne les écrit jamais. Ce qui est nouveau ou modifié reste désactivé jusqu’à votre approbation."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code の設定から読み込み、Mokun のツール名に変換したものです。編集はそれらのファイルで行ってください。Mokun が書き込むことはありません。変更があると、再度承認するまでオフになります。"
+            "value" : "Claude Code の設定から読み込み、Mokun のツール名に変換したものです。編集はそれらのファイルで行ってください。Mokun が書き込むことはありません。追加または変更されたものは、承認するまでオフのままです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。任何更改都会将其关闭，直到你再次批准。"
+            "value" : "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。新增或更改的内容在你批准之前保持关闭。"
           }
         }
       }
@@ -147749,36 +149272,36 @@
         }
       }
     },
-    "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here." : {
+    "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unterstützte Ereignisse: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Tool-Ereignisse unterstützen Matcher-Werte wie shell_exec, workspace_write oder shell_exec|shell_start. Exit-Code 2 blockiert; JSON auf stdout kann decision/block oder additionalContext zurückgeben. Hooks führen Shell-Befehle mit deiner vollständigen Umgebung aus, daher bleibt eine Hooks-Datei aus einem geklonten Repo oder aus einer Agent-Änderung aus, bis du sie hier speicherst."
+            "value" : "Unterstützte Ereignisse: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool-Ereignisse unterstützen Matcher-Werte wie shell_exec, workspace_write oder shell_exec|shell_start. Exit-Code 2 blockiert; JSON auf stdout kann decision/block oder additionalContext zurückgeben. Hooks führen Shell-Befehle mit deiner vollständigen Umgebung aus, daher bleibt eine Hooks-Datei aus einem geklonten Repo oder aus einer Agent-Änderung aus, bis du sie hier speicherst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eventos admitidos: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Los eventos de herramientas admiten valores de matcher como shell_exec, workspace_write o shell_exec|shell_start. El código de salida 2 bloquea; el JSON de stdout puede devolver decision/block o additionalContext. Los hooks ejecutan comandos de shell con todo tu entorno, así que un archivo de hooks de un repositorio clonado o de una edición del agente permanece desactivado hasta que lo guardes aquí."
+            "value" : "Eventos admitidos: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Los eventos de herramientas admiten valores de matcher como shell_exec, workspace_write o shell_exec|shell_start. El código de salida 2 bloquea; el JSON de stdout puede devolver decision/block o additionalContext. Los hooks ejecutan comandos de shell con todo tu entorno, así que un archivo de hooks de un repositorio clonado o de una edición del agente permanece desactivado hasta que lo guardes aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Événements pris en charge : SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Les événements d’outils acceptent des valeurs de matcher comme shell_exec, workspace_write ou shell_exec|shell_start. Le code de sortie 2 bloque ; le JSON sur stdout peut renvoyer decision/block ou additionalContext. Les hooks exécutent des commandes shell avec tout votre environnement : un fichier de hooks issu d’un dépôt cloné ou d’une modification de l’agent reste donc désactivé jusqu’à ce que vous l’enregistriez ici."
+            "value" : "Événements pris en charge : SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Les événements d’outils acceptent des valeurs de matcher comme shell_exec, workspace_write ou shell_exec|shell_start. Le code de sortie 2 bloque ; le JSON sur stdout peut renvoyer decision/block ou additionalContext. Les hooks exécutent des commandes shell avec tout votre environnement : un fichier de hooks issu d’un dépôt cloné ou d’une modification de l’agent reste donc désactivé jusqu’à ce que vous l’enregistriez ici."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "対応イベント：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop。ツールイベントでは shell_exec、workspace_write、shell_exec|shell_start などのマッチャー値を使えます。終了コード 2 でブロックし、stdout の JSON で decision/block または additionalContext を返せます。フックはお使いの環境でそのままシェルコマンドを実行するため、クローンしたリポジトリやエージェントの編集によるフックファイルは、ここで保存するまでオフのままです。"
+            "value" : "対応イベント：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。ツールイベントでは shell_exec、workspace_write、shell_exec|shell_start などのマッチャー値を使えます。終了コード 2 でブロックし、stdout の JSON で decision/block または additionalContext を返せます。フックはお使いの環境でそのままシェルコマンドを実行するため、クローンしたリポジトリやエージェントの編集によるフックファイルは、ここで保存するまでオフのままです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支持的事件：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop。工具事件支持 shell_exec、workspace_write 或 shell_exec|shell_start 等匹配值。退出码 2 表示阻止；stdout 中的 JSON 可以返回 decision/block 或 additionalContext。钩子会以你的完整环境运行 Shell 命令，因此来自克隆仓库或智能体编辑的钩子文件在你于此处保存之前保持关闭。"
+            "value" : "支持的事件：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。工具事件支持 shell_exec、workspace_write 或 shell_exec|shell_start 等匹配值。退出码 2 表示阻止；stdout 中的 JSON 可以返回 decision/block 或 additionalContext。钩子会以你的完整环境运行 Shell 命令，因此来自克隆仓库或智能体编辑的钩子文件在你于此处保存之前保持关闭。"
           }
         }
       }
