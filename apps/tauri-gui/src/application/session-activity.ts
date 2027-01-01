@@ -33,6 +33,13 @@ export interface SessionActivityView {
 
 export type SessionActivityMap = Readonly<Record<string, SessionActivityView>>;
 
+/** Some chat is mid-run, or its run waits for the user: stopping the runtime now loses it. */
+export function anyChatWorking(activity: SessionActivityMap): boolean {
+  return Object.values(activity).some(
+    (row) => row.generating || row.pendingPermission || row.pendingUserInput
+  );
+}
+
 export const EMPTY_SESSION_ACTIVITY: SessionActivityMap = Object.freeze({});
 
 /** The badge a session row renders: the presentation of the runtime's `status` word. */

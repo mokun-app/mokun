@@ -23,8 +23,7 @@ import { AlertDialog } from "../ui/primitives/AlertDialog.js";
 import { SurfaceTransition } from "../features/shell/SurfaceTransition.js";
 import { WindowTitleBar } from "../features/shell/WindowTitleBar.js";
 import { AppDialogs } from "./AppDialogs.js";
-import { QuitDialog } from "./QuitDialog.js";
-import { UnsavedQuitDialog } from "./UnsavedQuitDialog.js";
+import { QuitDialogs } from "./QuitDialogs.js";
 import { settingsSurfaceOf } from "../application/shell-modal.js";
 import { AppShellModal } from "./AppShellModal.js";
 import { chatCanvasNode } from "./chat-canvas-node.js";
@@ -444,8 +443,7 @@ export function appView(model: AppModel, props: AppWorkspaceProps): JSX.Element 
         />
       ) : null}
       <AgentLinkDialog mode={ui.shell.theme} link={model.surfaces.agentLink} />
-      <UnsavedQuitDialog mode={ui.shell.theme} unsaved={ui.leaveGuard.unsaved} />
-      <QuitDialog mode={ui.shell.theme} prompt={model.surfaces.quitPrompt} />
+      <QuitDialogs model={model} workspaceRoot={props.workspaceRoot} />
     </ProvenanceProvider>
   );
 }

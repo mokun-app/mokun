@@ -9838,6 +9838,40 @@
         }
       }
     },
+    "Mokun is still working" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun arbeitet noch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun sigue trabajando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun travaille encore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun はまだ作業中です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 仍在工作"
+          }
+        }
+      }
+    },
     "Mokun is still working here. Put it to sleep when it is done." : {
       "localizations" : {
         "de" : {
@@ -11953,6 +11987,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在把重点放到最前面…"
+          }
+        }
+      }
+    },
+    "Quitting stops the task in progress. If you only close the window, it goes on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Beenden bricht die laufende Aufgabe ab. Wenn du nur das Fenster schließt, läuft sie weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al salir se detiene la tarea en curso. Si solo cierras la ventana, continúa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter arrête la tâche en cours. Si vous fermez seulement la fenêtre, elle continue."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了すると実行中のタスクが停止します。ウインドウを閉じるだけなら続行されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出会停止正在进行的任务。如果只关闭窗口，任务会继续运行。"
           }
         }
       }

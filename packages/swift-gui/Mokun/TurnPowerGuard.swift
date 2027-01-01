@@ -18,10 +18,13 @@ struct TurnPowerState: Equatable {
     static let releaseGrace: TimeInterval = 15
 
     private(set) var holding = false
+    /// What the last look at the runtimes found, without the grace.
+    private(set) var busy = false
     private var lastBusy: Date?
 
     /// `busy`: some runtime has a task going or parked on an ask, or downloads a model. Returns the change to make, if any.
     mutating func observe(busy: Bool, now: Date) -> TurnPowerAction? {
+        self.busy = busy
         if busy {
             lastBusy = now
             guard !holding else { return nil }
@@ -36,7 +39,7 @@ struct TurnPowerState: Equatable {
 
     /// App quit or the monitor stopping: let go at once.
     mutating func shutDown() -> TurnPowerAction? {
-        defer { holding = false; lastBusy = nil }
+        defer { holding = false; busy = false; lastBusy = nil }
         return holding ? .release : nil
     }
 }
@@ -89,6 +92,9 @@ final class TurnPowerMonitor {
 
     var isHolding: Bool { state.holding }
 
+    /// Some runtime had a task or a download going at the last look.
+    var sawWork: Bool { state.busy }
+
     /// `isBusy` answers whether any runtime has something running right now.
     func start(isBusy: @escaping @MainActor () async -> Bool) {
         guard task == nil else { return }
@@ -119,4 +125,9 @@ final class TurnPowerMonitor {
         case nil: break
         }
     }
+}
+
+extension RuntimeManager {
+    /// Quitting now would end a task or a download, in whichever project it runs.
+    var workUnderWay: Bool { turnPower.sawWork }
 }

@@ -43,8 +43,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         var reply = editorStore?.quitReply() ?? .terminateNow
-        if reply == .terminateNow, AgentQuitConfirmation.isNeeded(status: agents?.status, quitReason: AgentQuitConfirmation.currentQuitReason()),
-           !AgentQuitConfirmation.askToQuit() {
+        if reply == .terminateNow, let loss = QuitConfirmation.loss(
+            working: runtimeManager?.workUnderWay ?? false,
+            status: agents?.status,
+            quitReason: QuitConfirmation.currentQuitReason()
+        ), !QuitConfirmation.askToQuit(losing: loss) {
             reply = .terminateCancel
         }
         // The quit stands and an edit still owes its file a write: quit once it is written, or the wait ran out.
@@ -69,9 +72,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         // Quit when the last window closes, so the runtime dies via applicationWillTerminate
-        // — except while an agent has a schedule or folder trigger: then the app stays in the
-        // menu bar and the chat runtime keeps planning.
-        return !(runtimeManager?.agentsKeepAlive ?? false)
+        // — except while an agent has a schedule or folder trigger (the app stays in the menu
+        // bar and the chat runtime keeps planning) or a task runs (it goes on; the Dock icon
+        // brings the window back).
+        guard let runtimeManager else { return true }
+        return !(runtimeManager.agentsKeepAlive || runtimeManager.workUnderWay)
     }
 
     /// `mokun://agent/run?…` from another app, or an `.mcpb` file from the Finder: handled here so no

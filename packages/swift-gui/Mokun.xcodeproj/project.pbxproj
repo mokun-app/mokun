@@ -421,7 +421,7 @@
 		MOKUNPLIST001 /* App/MokunPanelList.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNPLIST002 /* App/MokunPanelList.swift */; };
 		MOKUND4A01 /* App/MokunAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A02 /* App/MokunAppDelegate.swift */; };
 		9E21CC84877F176B93B9B7F9 /* App/PendingWrites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428ABB31A0D2222E882380B3 /* App/PendingWrites.swift */; };
-		M2A10X /* App/AgentQuitConfirmation.swift in Sources */ = {isa = PBXBuildFile; fileRef = M2A09X /* App/AgentQuitConfirmation.swift */; };
+		M2A10X /* App/QuitConfirmation.swift in Sources */ = {isa = PBXBuildFile; fileRef = M2A09X /* App/QuitConfirmation.swift */; };
 		MOKUND4A11 /* App/MokunAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A12 /* App/MokunAppState.swift */; };
 		MOKUND4A21 /* App/MokunShellModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A22 /* App/MokunShellModal.swift */; };
 		MOKUND4A31 /* App/MokunWindowChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A32 /* App/MokunWindowChrome.swift */; };
@@ -1769,7 +1769,7 @@
 		MOKUNPLIST002 /* App/MokunPanelList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunPanelList.swift; sourceTree = "<group>"; };
 		MOKUND4A02 /* App/MokunAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunAppDelegate.swift; sourceTree = "<group>"; };
 		428ABB31A0D2222E882380B3 /* App/PendingWrites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/PendingWrites.swift; sourceTree = "<group>"; };
-		M2A09X /* App/AgentQuitConfirmation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/AgentQuitConfirmation.swift; sourceTree = "<group>"; };
+		M2A09X /* App/QuitConfirmation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/QuitConfirmation.swift; sourceTree = "<group>"; };
 		MOKUND4A12 /* App/MokunAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunAppState.swift; sourceTree = "<group>"; };
 		MOKUND4A22 /* App/MokunShellModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunShellModal.swift; sourceTree = "<group>"; };
 		MOKUND4A32 /* App/MokunWindowChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunWindowChrome.swift; sourceTree = "<group>"; };
@@ -2778,7 +2778,7 @@
 				MOKUND4A12 /* App/MokunAppState.swift */,
 				MOKUND4A02 /* App/MokunAppDelegate.swift */,
 				428ABB31A0D2222E882380B3 /* App/PendingWrites.swift */,
-				M2A09X /* App/AgentQuitConfirmation.swift */,
+				M2A09X /* App/QuitConfirmation.swift */,
 				W2A11YFS0002 /* App/MokunFixedShortcuts.swift */,
 				MOKUNLAYERCANVAS2 /* App/MokunLayerCanvas.swift */,
 				MOKUNSKELETON2 /* App/MokunSkeleton.swift */,
@@ -4596,7 +4596,7 @@
 				MOKUND4A11 /* App/MokunAppState.swift in Sources */,
 				MOKUND4A01 /* App/MokunAppDelegate.swift in Sources */,
 				9E21CC84877F176B93B9B7F9 /* App/PendingWrites.swift in Sources */,
-				M2A10X /* App/AgentQuitConfirmation.swift in Sources */,
+				M2A10X /* App/QuitConfirmation.swift in Sources */,
 				W2A11YFS0001 /* App/MokunFixedShortcuts.swift in Sources */,
 				MOKUNLAYERCANVAS1 /* App/MokunLayerCanvas.swift in Sources */,
 				MOKUNSKELETON1 /* App/MokunSkeleton.swift in Sources */,

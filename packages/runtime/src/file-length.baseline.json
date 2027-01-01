@@ -9,7 +9,7 @@
   "apps/tauri-gui/src-tauri/src/runtime_pool.rs": 416,
   "apps/tauri-gui/src-tauri/src/sidecar.rs": 562,
   "apps/tauri-gui/src-tauri/src/tray/mod.rs": 685,
-  "apps/tauri-gui/src/app/app-view.tsx": 452,
+  "apps/tauri-gui/src/app/app-view.tsx": 450,
   "apps/tauri-gui/src/app/chat-pane-node.tsx": 548,
   "apps/tauri-gui/src/app/use-agents-commands.ts": 411,
   "apps/tauri-gui/src/app/use-native-shell-wiring.ts": 409,

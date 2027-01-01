@@ -1,11 +1,15 @@
 /**
- * "Quit with unsaved changes?": the question the shell puts before a quit or window close while
- * editor buffers hold edits (`tray_set_unsaved`, `tray-unsaved-quit-request`). It names the
- * files, like the Mac's quit alert, and answers the shell with `tray_quit` or `tray_quit_cancel`.
+ * The question the shell puts before a quit or window close while editor buffers hold edits or a
+ * task runs (`tray_set_unsaved`, `tray-unsaved-quit-request`). It names what would be lost, like the
+ * Mac's quit alerts, and answers the shell with `tray_quit` or `tray_quit_cancel`.
  */
 
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
+import {
+  EMPTY_SESSION_ACTIVITY,
+  type SessionActivityMap
+} from "../application/session-activity.js";
 import { createUnsavedBridge, trayBridgeAvailable } from "../infrastructure/tauri/tray-bridge.js";
 import type { UnsavedAsk, UnsavedBridge } from "../infrastructure/tauri/tray-bridge.js";
 import { uiText } from "../i18n/ui-text.js";
@@ -13,6 +17,7 @@ import { currentUiPlatform } from "../ui/ui-platform.js";
 import { AlertDialog } from "../ui/primitives/AlertDialog.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { GuardedShell } from "./use-guarded-shell.js";
+import { useWorkUnderWay } from "./use-work-under-way.js";
 
 /** Names shown before "+N more" (Swift `WorkspaceEditorStore.namedFilesLimit`). @provenance contract */
 const NAMED_FILES_LIMIT = 5;
@@ -50,52 +55,89 @@ export function unsavedQuitMessage(
   return agentsStop ? `${message}\n\n${uiText("tray.quitTitle")}` : message;
 }
 
-type Asked = UnsavedAsk & { names: string[] };
+/** What the quit would lose, as found when the shell asked. */
+type Asked = UnsavedAsk & { names: string[]; unsaved: boolean; working: boolean };
+
+/** Without unsaved edits the running task leads, and the agents that stop follow. */
+function askedTexts(asked: Asked): { title: string; message: string; quit: string } {
+  const word = quitWord();
+  const working = uiText(
+    asked.restart ? "editor.quitDialog.workingRestart" : `editor.quitDialog.working${word}`
+  );
+  if (asked.unsaved) {
+    const message = unsavedQuitMessage(asked.names, asked.agentsStop, asked.restart);
+    return {
+      title: asked.restart
+        ? uiText("editor.quitDialog.restartTitle")
+        : uiText(`editor.quitDialog.title${word}`),
+      message: asked.working ? `${message}\n\n${working}` : message,
+      quit: asked.restart ? uiText("app.update.restart") : uiText(`editor.quitDialog.quit${word}`)
+    };
+  }
+  const quit = asked.restart
+    ? uiText("app.update.restart")
+    : uiText(word === "Windows" ? "tray.exit" : "tray.quit");
+  if (!asked.working) {
+    return { title: uiText("tray.quitTitle"), message: uiText("tray.quitMessage"), quit };
+  }
+  return {
+    title: uiText("editor.quitDialog.workingTitle"),
+    message: asked.agentsStop ? `${working}\n\n${uiText("tray.quitTitle")}` : working,
+    quit
+  };
+}
 
 /**
  * The shell asks to quit: pending design drafts are written first. What is left decides: nothing
- * (no buffers, no agents to stop) quits at once, otherwise the dialog asks as before.
+ * (no buffers, no task, no agents to stop) quits at once, otherwise the dialog asks.
  */
 async function settleQuit(
   bridge: UnsavedBridge,
   unsaved: GuardedShell["unsaved"],
+  recheckWork: () => Promise<boolean>,
   request: UnsavedAsk,
   ask: (asked: Asked) => void
 ): Promise<void> {
-  await unsaved.flush();
+  const [working] = await Promise.all([recheckWork(), unsaved.flush()]);
   const names = unsaved.names();
-  if (names.length === 0 && !request.agentsStop && !unsaved.flushable()) {
+  const holdsEdits = names.length > 0 || unsaved.flushable();
+  if (!holdsEdits && !working && !request.agentsStop) {
     await bridge.quit().catch(() => undefined);
     return;
   }
-  ask({ ...request, names });
+  ask({ ...request, names, unsaved: holdsEdits, working });
 }
 
 export function UnsavedQuitDialog({
   mode,
   unsaved,
+  activity = EMPTY_SESSION_ACTIVITY,
+  workspaceRoot = "",
   bridge = trayBridgeAvailable() ? createUnsavedBridge() : null
 }: {
   mode: ThemeMode;
   unsaved: GuardedShell["unsaved"];
+  activity?: SessionActivityMap;
+  workspaceRoot?: string;
   bridge?: UnsavedBridge | null;
 }): JSX.Element | null {
   const [asked, setAsked] = useState<Asked | null>(null);
+  const { working, recheck } = useWorkUnderWay(activity, workspaceRoot);
   useEffect(() => {
     if (!bridge) return undefined;
     const sync = (): void =>
       void bridge
-        .setUnsaved(unsaved.names().length > 0 || unsaved.flushable())
+        .setUnsaved(working || unsaved.names().length > 0 || unsaved.flushable())
         .catch(() => undefined);
     sync();
     return unsaved.subscribe(sync);
-  }, [bridge, unsaved]);
+  }, [bridge, unsaved, working]);
   useEffect(() => {
     if (!bridge) return undefined;
     let stop: (() => void) | null = null;
     let disposed = false;
     void bridge
-      .onQuitRequest((request) => void settleQuit(bridge, unsaved, request, setAsked))
+      .onQuitRequest((request) => void settleQuit(bridge, unsaved, recheck, request, setAsked))
       .then((unlisten) => {
         if (disposed) unlisten();
         else stop = unlisten;
@@ -105,21 +147,18 @@ export function UnsavedQuitDialog({
       disposed = true;
       stop?.();
     };
-  }, [bridge, unsaved]);
+  }, [bridge, unsaved, recheck]);
   if (!bridge || asked === null) return null;
   const answer = (quit: boolean): void => {
     setAsked(null);
     void (quit ? bridge.quit() : bridge.cancelQuit()).catch(() => undefined);
   };
+  const texts = askedTexts(asked);
   return (
     <AlertDialog
       mode={mode}
-      title={
-        asked.restart
-          ? uiText("editor.quitDialog.restartTitle")
-          : uiText(`editor.quitDialog.title${quitWord()}`)
-      }
-      message={unsavedQuitMessage(asked.names, asked.agentsStop, asked.restart)}
+      title={texts.title}
+      message={texts.message}
       onDismiss={() => answer(false)}
       actions={[
         {
@@ -128,9 +167,7 @@ export function UnsavedQuitDialog({
           onSelect: () => answer(false)
         },
         {
-          label: asked.restart
-            ? uiText("app.update.restart")
-            : uiText(`editor.quitDialog.quit${quitWord()}`),
+          label: texts.quit,
           role: "destructive",
           actionId: "editor.discard",
           onSelect: () => answer(true)

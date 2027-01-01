@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { droppedOrder, steppedIds } from "../../application/project-order.js";
-import type { SessionActivityMap } from "../../application/session-activity.js";
+import { anyChatWorking, type SessionActivityMap } from "../../application/session-activity.js";
 import type { SessionSummary } from "../../application/session-store.js";
 import { CODE_EXPANDED_KEY } from "../../application/chat-project-expanded.js";
 import { platformCopy, type DesktopPlatform } from "../../domain/capabilities.js";
@@ -288,9 +288,7 @@ export function CodeProjectTree(props: CodeProjectTreeProps): JSX.Element | null
   }, [openId, setExpanded]);
   const [menu, setMenu] = useState<{ node: CodeProjectNode; x: number; y: number } | null>(null);
 
-  const activeIsWorking = Object.values(config.liveActivity).some(
-    (row) => row.generating || row.pendingPermission || row.pendingUserInput
-  );
+  const activeIsWorking = anyChatWorking(config.liveActivity);
   const cut = cutOff(
     nodes,
     VISIBLE_PROJECT_LIMIT,

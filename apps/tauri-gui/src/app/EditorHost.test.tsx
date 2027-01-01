@@ -6,6 +6,7 @@ import { createLeaveGuardRegistry } from "../application/leave-guard.js";
 import type { EditorHandle } from "../features/editor/editor-adapter.js";
 import type { EditorFileIO } from "../features/editor/editor-file-io.js";
 import { EditorHost } from "./EditorHost.js";
+import type { SessionActivityMap } from "../application/session-activity.js";
 import { UnsavedQuitDialog } from "./UnsavedQuitDialog.js";
 import type { UnsavedBridge } from "../infrastructure/tauri/tray-bridge.js";
 
@@ -153,6 +154,44 @@ describe("UnsavedQuitDialog", () => {
     expect(screen.getByText(/restarts to install the update.*a\.ts/)).toBeDefined();
     act(() => screen.getByRole("button", { name: "Restart" }).click());
     expect(b.quit).toHaveBeenCalledOnce();
+  });
+
+  const running = (generating: boolean): SessionActivityMap => ({
+    "chat-1": {
+      status: generating ? "running" : "idle",
+      generating,
+      phase: "idle",
+      pendingPermission: false,
+      pendingUserInput: false,
+      error: null
+    }
+  });
+
+  it("holds a quit while a chat works, and lets it through once the work is over", async () => {
+    const unsaved = unsavedOf(createLeaveGuardRegistry());
+    const { b, ask } = bridge();
+    const dialog = (generating: boolean) => (
+      <UnsavedQuitDialog
+        mode="light"
+        bridge={b}
+        unsaved={unsaved}
+        activity={running(generating)}
+        workspaceRoot="/a"
+      />
+    );
+    const view = render(dialog(true));
+    await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(true));
+    act(() => ask());
+    await waitFor(() => expect(screen.getByText("Mokun is still working")).toBeDefined());
+    expect(screen.queryByText(/not saved/)).toBeNull();
+    act(() => screen.getByRole("button", { name: "Cancel" }).click());
+    expect(b.cancelQuit).toHaveBeenCalledOnce();
+    expect(b.quit).not.toHaveBeenCalled();
+
+    view.rerender(dialog(false));
+    await waitFor(() => expect(b.setUnsaved).toHaveBeenLastCalledWith(false));
+    act(() => ask());
+    await waitFor(() => expect(b.quit).toHaveBeenCalledOnce());
   });
 
   it("tells the shell what is unsaved and asks, listing the files, when a quit comes in", async () => {

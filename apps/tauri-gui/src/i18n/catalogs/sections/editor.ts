@@ -108,6 +108,10 @@ const en = {
     save: "Save"
   },
   quitDialog: {
+    workingTitle: "Mokun is still working",
+    working: "Quitting stops the task in progress.",
+    workingWindows: "Exiting stops the task in progress.",
+    workingRestart: "Restarting stops the task in progress.",
     title: "Quit with unsaved changes?",
     message: "These files have edits that are not saved: {{names}}. Quitting throws them away.",
     messageNoNames: "These files have edits that are not saved. Quitting throws them away.",
@@ -250,6 +254,10 @@ export const editor: SectionCatalogs<typeof en> = {
       save: "Speichern"
     },
     quitDialog: {
+      workingTitle: "Mokun arbeitet noch",
+      working: "Beim Beenden bricht die laufende Aufgabe ab.",
+      workingWindows: "Beim Beenden bricht die laufende Aufgabe ab.",
+      workingRestart: "Beim Neustart bricht die laufende Aufgabe ab.",
       title: "Mit nicht gespeicherten Änderungen beenden?",
       message:
         "Diese Dateien haben nicht gespeicherte Änderungen: {{names}}. Beim Beenden gehen sie verloren.",
@@ -393,6 +401,10 @@ export const editor: SectionCatalogs<typeof en> = {
       save: "Guardar"
     },
     quitDialog: {
+      workingTitle: "Mokun sigue trabajando",
+      working: "Al salir se detiene la tarea en curso.",
+      workingWindows: "Al salir se detiene la tarea en curso.",
+      workingRestart: "Al reiniciar se detiene la tarea en curso.",
       title: "¿Salir con cambios sin guardar?",
       message: "Estos archivos tienen cambios sin guardar: {{names}}. Al salir se perderán.",
       messageNoNames: "Hay cambios sin guardar. Al salir se perderán.",
@@ -535,6 +547,10 @@ export const editor: SectionCatalogs<typeof en> = {
       save: "Enregistrer"
     },
     quitDialog: {
+      workingTitle: "Mokun travaille encore",
+      working: "Quitter arrête la tâche en cours.",
+      workingWindows: "Quitter arrête la tâche en cours.",
+      workingRestart: "Redémarrer arrête la tâche en cours.",
       title: "Quitter avec des modifications non enregistrées ?",
       message:
         "Ces fichiers contiennent des modifications non enregistrées : {{names}}. Quitter les supprime.",
@@ -666,6 +682,10 @@ export const editor: SectionCatalogs<typeof en> = {
       save: "保存"
     },
     quitDialog: {
+      workingTitle: "Mokun 仍在工作",
+      working: "退出会停止正在进行的任务。",
+      workingWindows: "退出会停止正在进行的任务。",
+      workingRestart: "重新启动会停止正在进行的任务。",
       title: "要在有未保存的更改时退出吗？",
       message: "以下文件有未保存的编辑：{{names}}。退出将丢弃这些编辑。",
       messageNoNames: "有未保存的编辑。退出将丢弃这些编辑。",
@@ -799,6 +819,10 @@ export const editor: SectionCatalogs<typeof en> = {
       save: "保存"
     },
     quitDialog: {
+      workingTitle: "Mokun はまだ作業中です",
+      working: "終了すると実行中のタスクが停止します。",
+      workingWindows: "終了すると実行中のタスクが停止します。",
+      workingRestart: "再起動すると実行中のタスクが停止します。",
       title: "未保存の変更があるまま終了しますか？",
       message: "次のファイルに未保存の編集があります：{{names}}。終了すると破棄されます。",
       messageNoNames: "未保存の編集があります。終了すると破棄されます。",

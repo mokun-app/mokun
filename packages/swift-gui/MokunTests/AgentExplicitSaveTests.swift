@@ -108,16 +108,24 @@ final class AgentExplicitSaveTests: XCTestCase {
         AgentsStatus(waiting: [], nextRuns: [], keepAlive: keepAlive)
     }
 
-    func testQuitAsksOnlyWhileAgentsKeepTheAppAlive() {
-        XCTAssertTrue(AgentQuitConfirmation.isNeeded(status: status(keepAlive: true), quitReason: nil))
-        XCTAssertFalse(AgentQuitConfirmation.isNeeded(status: status(keepAlive: false), quitReason: nil))
-        XCTAssertFalse(AgentQuitConfirmation.isNeeded(status: nil, quitReason: nil))
+    func testQuitNamesWhatItWouldEnd() {
+        func loss(working: Bool, _ status: AgentsStatus?) -> QuitConfirmation.Loss? {
+            QuitConfirmation.loss(working: working, status: status, quitReason: nil)
+        }
+        XCTAssertEqual(loss(working: false, status(keepAlive: true)), .schedules)
+        XCTAssertNil(loss(working: false, status(keepAlive: false)))
+        XCTAssertNil(loss(working: false, nil))
+        XCTAssertEqual(loss(working: true, nil), .work)
+        XCTAssertEqual(loss(working: true, status(keepAlive: true)), .work, "the task in progress is lost for good")
     }
 
     func testQuitDoesNotAskWhenTheSystemShutsDownOrLogsOut() {
-        XCTAssertFalse(AgentQuitConfirmation.isNeeded(status: status(keepAlive: true), quitReason: 0x7368_7574))
-        XCTAssertFalse(AgentQuitConfirmation.isNeeded(status: status(keepAlive: true), quitReason: 0x726C_676F))
-        XCTAssertTrue(AgentQuitConfirmation.isNeeded(status: status(keepAlive: true), quitReason: 0x7175_6961), "a plain quit-all still asks")
+        func loss(_ reason: UInt32) -> QuitConfirmation.Loss? {
+            QuitConfirmation.loss(working: true, status: status(keepAlive: true), quitReason: reason)
+        }
+        XCTAssertNil(loss(0x7368_7574))
+        XCTAssertNil(loss(0x726C_676F))
+        XCTAssertEqual(loss(0x7175_6961), .work, "a plain quit-all still asks")
     }
 
     // MARK: Runtime connection

@@ -71,6 +71,7 @@ final class TurnPowerGuardTests: XCTestCase {
         var state = TurnPowerState()
         _ = state.observe(busy: true, now: t0)
         XCTAssertNil(state.observe(busy: false, now: t0.addingTimeInterval(TurnPowerState.releaseGrace - 1)))
+        XCTAssertFalse(state.busy, "the work itself is over while the assertion still holds")
         XCTAssertEqual(state.observe(busy: false, now: t0.addingTimeInterval(TurnPowerState.releaseGrace)), .release)
         XCTAssertFalse(state.holding)
     }
