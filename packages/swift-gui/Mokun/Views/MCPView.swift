@@ -17,9 +17,7 @@ struct MCPView: View {
 
             if !mcpProjectTrust.pendingServers.isEmpty {
                 McpProjectTrustNotice(pendingCount: mcpProjectTrust.pendingServers.count) {
-                    if let first = mcpProjectTrust.pendingServers.first {
-                        mcpProjectTrust.present(first)
-                    }
+                    mcpProjectTrust.review()
                 }
                 .padding(.horizontal, ShellModalMetrics.contentInset)
                 .padding(.top, 10)

@@ -1,7 +1,8 @@
 /**
  * Project MCP trust queue: load on connect, review one server at a time.
  * Matches Swift `McpProjectTrustViewModel`: banner first (`autoPresent: false`),
- * explicit Review presents the dialog; Not now / dismiss snoozes the head.
+ * explicit Review asks about one server after the other; Not now leaves one
+ * for later and asks about the next, closing the dialog ends the round.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -20,14 +21,21 @@ export interface PendingMcpQueue {
   presented: PendingMcpServer | null;
   busy: boolean;
   error: string | null;
-  /** Open the first pending server in the review dialog. */
+  /** Ask about every pending server, one after the other. */
   present: () => void;
   trust: (name: string) => Promise<void>;
   block: (name: string) => Promise<void>;
   /** Close the dialog without a verdict (keeps the server in the banner queue). */
   dismissPresentation: () => void;
-  /** Snooze the head of the queue for this session (Swift Not now). */
+  /** Leave the presented server for later and ask about the next one (Swift Not now). */
   dismiss: () => void;
+}
+
+function nextAsked(
+  pending: readonly PendingMcpServer[],
+  deferred: ReadonlySet<string> | null
+): PendingMcpServer | null {
+  return (deferred && pending.find((server) => !deferred.has(server.name))) ?? null;
 }
 
 export function usePendingMcp(
@@ -37,7 +45,9 @@ export function usePendingMcp(
   missingServerNames: readonly string[]
 ): PendingMcpQueue {
   const [pending, setPending] = useState<PendingMcpServer[]>([]);
-  const [presented, setPresented] = useState<PendingMcpServer | null>(null);
+  /** Servers answered "Not now" in this round; null while no round runs. */
+  const [deferred, setDeferred] = useState<ReadonlySet<string> | null>(null);
+  const presented = nextAsked(pending, deferred);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,9 +64,6 @@ export function usePendingMcp(
       .map((entry) => readPendingMcpServer(entry))
       .filter((entry): entry is PendingMcpServer => entry !== null);
     setPending(next);
-    setPresented((current) =>
-      current && next.some((server) => server.name === current.name) ? current : null
-    );
     setError(null);
   }, [chatStore]);
 
@@ -90,7 +97,6 @@ export function usePendingMcp(
           return;
         }
         setPending((prev) => prev.filter((server) => server.name !== name));
-        setPresented(null);
         await load();
       } finally {
         setBusy(false);
@@ -100,8 +106,9 @@ export function usePendingMcp(
   );
 
   const present = useCallback((): void => {
-    setPresented((current) => current ?? pending[0] ?? null);
-  }, [pending]);
+    setError(null);
+    setDeferred(new Set());
+  }, []);
 
   return {
     pending,
@@ -111,10 +118,10 @@ export function usePendingMcp(
     present,
     trust: (name) => mutate("trustMcpProjectServer", name),
     block: (name) => mutate("blockMcpProjectServer", name),
-    dismissPresentation: () => setPresented(null),
+    dismissPresentation: () => setDeferred(null),
     dismiss: () => {
-      setPresented(null);
-      setPending((prev) => prev.slice(1));
+      setError(null);
+      if (presented) setDeferred((current) => new Set(current).add(presented.name));
     }
   };
 }

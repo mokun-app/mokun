@@ -331,7 +331,10 @@ export function applyProjectTrustGate(
     },
     // A withheld repo server did not replace anything — its merge warning would name the wrong winner.
     warnings: buildResult.warnings.filter((warning) => !withheld.has(warning.serverName)),
-    pendingServers: pending,
+    // What the user can decide comes before a name only the repository can change.
+    pendingServers: pending.sort(
+      (a, b) => Number(a.reservedName === true) - Number(b.reservedName === true)
+    ),
     trustedRepoNames
   };
 }

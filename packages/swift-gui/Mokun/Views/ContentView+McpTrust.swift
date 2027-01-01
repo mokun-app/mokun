@@ -25,7 +25,7 @@ extension ContentView {
                 )
             },
             onNotNow: {
-                mcpProjectTrust.dismissPresented(workspaceRoot: apiService.scope?.workspaceRoot)
+                mcpProjectTrust.deferPresented(workspaceRoot: apiService.scope?.workspaceRoot)
             }
         )
     }

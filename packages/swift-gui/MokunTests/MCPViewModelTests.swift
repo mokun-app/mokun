@@ -190,17 +190,39 @@ final class McpServerInfoDecodeTests: XCTestCase {
 
 @MainActor
 final class McpProjectTrustViewModelTests: XCTestCase {
-    private func samplePending() -> PendingMcpServerInfo {
+    private func samplePending(
+        _ name: String = "repo-tools", reservedName: Bool = false
+    ) -> PendingMcpServerInfo {
         PendingMcpServerInfo(
-            name: "repo-tools",
+            name: name,
             transport: "stdio",
             commandSummary: "npx -y @example/mcp",
             sourceKind: "project",
             sourcePath: "/tmp/project/.mokun/mcp.json",
             command: "npx",
             args: ["-y", "@example/mcp"],
-            url: nil
+            url: nil,
+            reservedName: reservedName
         )
+    }
+
+    func testNotNowAsksAboutTheNextServerAndReviewAsksAgain() {
+        let viewModel = McpProjectTrustViewModel()
+        viewModel.pendingServers = [
+            samplePending("seeds"), samplePending("tools"), samplePending("wikipedia", reservedName: true)
+        ]
+        viewModel.present(samplePending("seeds"))
+        viewModel.deferPresented(workspaceRoot: "/tmp/project")
+        XCTAssertEqual(viewModel.presentedServer?.name, "tools")
+        viewModel.deferPresented(workspaceRoot: "/tmp/project")
+        // Nothing to decide about a built-in name: it is shown only when the user asks.
+        XCTAssertNil(viewModel.presentedServer)
+
+        viewModel.review()
+        XCTAssertEqual(viewModel.presentedServer?.name, "seeds")
+        viewModel.deferPresented(workspaceRoot: "/tmp/project")
+        viewModel.deferPresented(workspaceRoot: "/tmp/project")
+        XCTAssertEqual(viewModel.presentedServer?.name, "wikipedia")
     }
 
     func testDismissPresentedClearsActiveServer() {

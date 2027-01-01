@@ -15,6 +15,10 @@ final class McpProjectTrustViewModel {
     @ObservationIgnored private let mutations = SerialTaskQueue()
     private var runningMutations = 0
     private var skippedAutoPresentWorkspace: String?
+    /// Servers answered "Not now" since the last review began: the next one is asked instead.
+    private var deferredNames: Set<String> = []
+    /// The user opened the questions themself, so a server that can only be blocked is shown too.
+    private var isReviewing = false
 
     func cancelPendingWork() {
         refreshSlot.cancel()
@@ -72,10 +76,8 @@ final class McpProjectTrustViewModel {
 
             if autoPresent,
                presentedServer == nil,
-               skippedAutoPresentWorkspace != workspaceRoot,
-               let first = loaded.first {
-                presentedServer = first
-                mutationError = nil
+               skippedAutoPresentWorkspace != workspaceRoot {
+                presentNext()
             }
         } catch {
             NSLog("[McpProjectTrust] refresh failed: %@", String(describing: error))
@@ -87,8 +89,31 @@ final class McpProjectTrustViewModel {
         mutationError = nil
     }
 
+    /// Asks about every pending server, one after the other.
+    func review() {
+        deferredNames = []
+        skippedAutoPresentWorkspace = nil
+        isReviewing = true
+        presentNext()
+    }
+
+    /// "Not now" leaves this server for later and asks about the next one.
+    func deferPresented(workspaceRoot: String?) {
+        if let presentedServer { deferredNames.insert(presentedServer.name) }
+        presentNext()
+        if presentedServer == nil { dismissPresented(workspaceRoot: workspaceRoot) }
+    }
+
+    private func presentNext() {
+        presentedServer = pendingServers.first { server in
+            !deferredNames.contains(server.name) && (isReviewing || !server.reservedName)
+        }
+        mutationError = nil
+    }
+
     func dismissPresented(workspaceRoot: String?) {
         presentedServer = nil
+        isReviewing = false
         if let workspaceRoot, !workspaceRoot.isEmpty {
             skippedAutoPresentWorkspace = workspaceRoot
         }
@@ -96,6 +121,8 @@ final class McpProjectTrustViewModel {
 
     func noteWorkspaceChanged(_ workspaceRoot: String?) {
         skippedAutoPresentWorkspace = nil
+        deferredNames = []
+        isReviewing = false
         if workspaceRoot?.isEmpty != false {
             pendingServers = []
             presentedServer = nil
