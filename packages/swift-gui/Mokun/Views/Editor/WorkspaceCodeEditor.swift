@@ -72,6 +72,8 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
 
         context.coordinator.textView = tv
         tv.onAddToChat = onAddToChat
+        // Going to a line reports a selection, which a view update may not do.
+        tv.onEnterWindow = { [commands] in Task { commands.revealAwaited() } }
         context.coordinator.ruler = ruler
         commands.textView = tv
         context.coordinator.configure(for: self, force: true)
@@ -83,6 +85,7 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
         context.coordinator.textView?.onAddToChat = onAddToChat
         commands.textView = context.coordinator.textView
         context.coordinator.configure(for: self, force: false)
+        Task { [commands] in commands.revealAwaited() }
     }
 
     @MainActor
@@ -126,6 +129,7 @@ struct WorkspaceCodeEditor: NSViewRepresentable {
                 if reloadedSameTab { undoManagers[editor.tabId]?.removeAllActions() }
                 isApplying = true
                 tv.string = editor.text
+                tv.tabId = editor.tabId
                 applyBaseAttributes(tv)
                 highlight(tv, editor: editor)
                 let length = (editor.text as NSString).length

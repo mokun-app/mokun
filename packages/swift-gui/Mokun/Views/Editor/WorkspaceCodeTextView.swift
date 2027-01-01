@@ -1,42 +1,4 @@
 import AppKit
-import SwiftUI
-
-/// Commands the editor chrome sends into the live text view (toolbar buttons,
-/// menu shortcuts, quick-open line jumps). The panel owns one; the
-/// representable attaches its text view.
-@MainActor
-final class WorkspaceEditorCommands {
-    weak var textView: WorkspaceCodeTextView?
-
-    func focus() {
-        guard let textView else { return }
-        textView.window?.makeFirstResponder(textView)
-    }
-
-    /// One line gets the caret, several are selected.
-    func reveal(_ lines: ClosedRange<Int>) {
-        guard let textView else { return }
-        let range = EditorTextCommands.range(of: lines, in: textView.string)
-        textView.setSelectedRange(range)
-        textView.scrollRangeToVisible(range)
-        textView.centerSelectionInVisibleArea(nil)
-        focus()
-    }
-
-    func showFind(replace: Bool = false) {
-        guard let textView else { return }
-        focus()
-        let item = NSMenuItem()
-        item.tag = replace
-            ? Int(NSTextFinder.Action.showReplaceInterface.rawValue)
-            : Int(NSTextFinder.Action.showFindInterface.rawValue)
-        textView.performTextFinderAction(item)
-    }
-
-    func toggleComment() { textView?.toggleLineComment() }
-    func indent() { textView?.shiftSelectedLines(outdent: false) }
-    func outdent() { textView?.shiftSelectedLines(outdent: true) }
-}
 
 /// Code text view: smart newline/tab, comment toggle, bracket pairing and a
 /// current-line highlight. TextKit 1 so the line-number ruler can read line
@@ -44,8 +6,16 @@ final class WorkspaceEditorCommands {
 final class WorkspaceCodeTextView: NSTextView {
     var indentation: EditorTextCommands.Indentation = .defaultSpaces
     var language = "plaintext"
+    /// The tab whose text is shown.
+    var tabId: String?
+    var onEnterWindow: () -> Void = {}
     var currentLineColor: NSColor = .clear
     var onAddToChat: () -> Void = {}
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { onEnterWindow() }
+    }
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = super.menu(for: event)
@@ -216,6 +186,25 @@ final class WorkspaceCodeTextView: NSTextView {
 /// the view sits there (first layout, gutter growing a digit).
 final class EditorScrollView: NSScrollView {
     private var pinnedLeadingInset: CGFloat = 0
+    private var centered: (selection: NSRange, offset: CGFloat)?
+
+    /// Brings the selection to the middle and keeps it there while the view
+    /// changes its size (a column still opening), until the caret or the text moves.
+    func centerSelection() {
+        guard let textView = documentView as? NSTextView else { return }
+        textView.scrollRangeToVisible(textView.selectedRange())
+        textView.centerSelectionInVisibleArea(nil)
+        centered = (textView.selectedRange(), contentView.bounds.origin.y)
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let holds = centered.map {
+            $0.selection == (documentView as? NSTextView)?.selectedRange()
+                && abs($0.offset - contentView.bounds.origin.y) < 0.5
+        } ?? false
+        super.setFrameSize(newSize)
+        if holds { centerSelection() }
+    }
 
     override func tile() {
         let wasAtLeadingEdge = abs(contentView.bounds.origin.x + pinnedLeadingInset) < 0.5
@@ -243,7 +232,7 @@ final class EditorScrollView: NSScrollView {
 /// its chrome must not bleed into the tab bar above.
 final class EditorLineNumberRuler: NSRulerView {
     private var lineStartIndex = LineStartIndex()
-    private nonisolated(unsafe) var storageObserver: NSObjectProtocol?
+    private nonisolated(unsafe) var editObservers: [NSObjectProtocol] = []
     var numberColor: NSColor = .secondaryLabelColor
     var currentNumberColor: NSColor = .labelColor
     var backgroundColor: NSColor = .textBackgroundColor
@@ -257,15 +246,18 @@ final class EditorLineNumberRuler: NSRulerView {
     }
 
     deinit {
-        if let storageObserver { NotificationCenter.default.removeObserver(storageObserver) }
+        editObservers.forEach(NotificationCenter.default.removeObserver)
     }
 
     /// Patches the line index from the storage's edit, so typing in a large file
     /// costs the lines after the caret, not a rescan of the buffer. Attribute-only
-    /// edits (highlighting) change no line.
+    /// edits (highlighting) change no line. The width waits for the finished edit:
+    /// a new one lays the text out at once, and while the storage still processes
+    /// the edit the layout manager holds the replaced text.
     private func observeEdits(of textView: NSTextView) {
         guard let storage = textView.textStorage else { return }
-        storageObserver = NotificationCenter.default.addObserver(
+        let center = NotificationCenter.default
+        let patched = center.addObserver(
             forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: nil
         ) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -274,9 +266,13 @@ final class EditorLineNumberRuler: NSRulerView {
                 let edited = storage.editedRange
                 let replaced = NSRange(location: edited.location, length: edited.length - storage.changeInLength)
                 self.lineStartIndex.applyEdit(replaced: replaced, newLength: edited.length, in: storage.string as NSString)
-                self.updateThickness()
+                self.needsDisplay = true
             }
         }
+        let finished = center.addObserver(
+            forName: NSText.didChangeNotification, object: textView, queue: nil
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.updateThickness() } }
+        editObservers = [patched, finished]
     }
 
     @available(*, unavailable)

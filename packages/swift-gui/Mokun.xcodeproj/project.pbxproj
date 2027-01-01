@@ -1250,8 +1250,10 @@
 		W2CDA /* ChildDraftsPatchPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2CDB /* ChildDraftsPatchPathTests.swift */; };
 		W2DTA /* DeckThumbnailObservationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2DTB /* DeckThumbnailObservationTests.swift */; };
 		W2HLA /* HighlightLimitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2HLB /* HighlightLimitTests.swift */; };
+		WCETSWA /* WorkspaceCodeEditorTabSwitchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = WCETSWB /* WorkspaceCodeEditorTabSwitchTests.swift */; };
 		W2IPA /* InspectorProcessCancellationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2IPB /* InspectorProcessCancellationTests.swift */; };
 		W2LIA /* LineStartIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2LIB /* LineStartIndex.swift */; };
+		WEDCMDA /* WorkspaceEditorCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = WEDCMDB /* WorkspaceEditorCommands.swift */; };
 		W2LTA /* LineStartIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2LTB /* LineStartIndexTests.swift */; };
 		W2OTA /* ChatOutlineRowTableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2OTB /* ChatOutlineRowTableTests.swift */; };
 		W2PERFRAIL01 /* ChatTurnRail.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2PERFRAIL02 /* ChatTurnRail.swift */; };
@@ -2598,8 +2600,10 @@
 		W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFootnotesTests.swift; sourceTree = "<group>"; };
 		W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLimitsFormatTests.swift; sourceTree = "<group>"; };
 		W2HLB /* HighlightLimitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightLimitTests.swift; sourceTree = "<group>"; };
+		WCETSWB /* WorkspaceCodeEditorTabSwitchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceCodeEditorTabSwitchTests.swift; sourceTree = "<group>"; };
 		W2IPB /* InspectorProcessCancellationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorProcessCancellationTests.swift; sourceTree = "<group>"; };
 		W2LIB /* LineStartIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineStartIndex.swift; sourceTree = "<group>"; };
+		WEDCMDB /* WorkspaceEditorCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorCommands.swift; sourceTree = "<group>"; };
 		W2LTB /* LineStartIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineStartIndexTests.swift; sourceTree = "<group>"; };
 		W2OTB /* ChatOutlineRowTableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOutlineRowTableTests.swift; sourceTree = "<group>"; };
 		W2PERFRAIL02 /* ChatTurnRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTurnRail.swift; sourceTree = "<group>"; };
@@ -3535,6 +3539,7 @@
 				EXPLED000204 /* EditorChromeViews.swift */,
 				EXPLED000203 /* WorkspaceCodeTextView.swift */,
 				W2LIB /* LineStartIndex.swift */,
+				WEDCMDB /* WorkspaceEditorCommands.swift */,
 				EXPLED000202 /* WorkspaceEditorTab.swift */,
 				EXPLED000201 /* EditorTextCommands.swift */,
 			);
@@ -3786,6 +3791,7 @@
 				W2DTB /* DeckThumbnailObservationTests.swift */,
 				W2OTB /* ChatOutlineRowTableTests.swift */,
 				W2HLB /* HighlightLimitTests.swift */,
+				WCETSWB /* WorkspaceCodeEditorTabSwitchTests.swift */,
 				W2LTB /* LineStartIndexTests.swift */,
 				W2IPB /* InspectorProcessCancellationTests.swift */,
 				W2SSB /* SessionSearchCacheTests.swift */,
@@ -5291,6 +5297,7 @@
 				EXPLED000104 /* EditorChromeViews.swift in Sources */,
 				EXPLED000103 /* WorkspaceCodeTextView.swift in Sources */,
 				W2LIA /* LineStartIndex.swift in Sources */,
+				WEDCMDA /* WorkspaceEditorCommands.swift in Sources */,
 				EXPLED000102 /* WorkspaceEditorTab.swift in Sources */,
 				EXPLED000101 /* EditorTextCommands.swift in Sources */,
 				AGNTMODEL0001 /* Models/MokunModels+Agents.swift in Sources */,
@@ -5650,6 +5657,7 @@
 				W2DTA /* DeckThumbnailObservationTests.swift in Sources */,
 				W2OTA /* ChatOutlineRowTableTests.swift in Sources */,
 				W2HLA /* HighlightLimitTests.swift in Sources */,
+				WCETSWA /* WorkspaceCodeEditorTabSwitchTests.swift in Sources */,
 				W2LTA /* LineStartIndexTests.swift in Sources */,
 				W2IPA /* InspectorProcessCancellationTests.swift in Sources */,
 				W2SSA /* SessionSearchCacheTests.swift in Sources */,

@@ -341,11 +341,7 @@ struct WorkspaceEditorPanel: View {
         guard let tab = editorStore.activeTab, !tab.isLoading,
               let lines = editorStore.consumeLineReveal(for: tab.id) else { return }
         if tab.viewMode == .preview { editorStore.setViewMode(.code, for: tab.id) }
-        // Let the text view receive the loaded buffer first.
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(30))
-            commands.reveal(lines)
-        }
+        commands.reveal(lines, in: tab.id)
     }
 
     private func requestReload(_ tab: WorkspaceEditorTab) {
