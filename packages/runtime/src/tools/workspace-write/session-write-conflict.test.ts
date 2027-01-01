@@ -4,6 +4,7 @@ import {
   findCrossSessionWriteConflicts,
   formatCrossSessionWriteWarning,
   listLiveSessionPeers,
+  noteSessionRunEnded,
   noteSessionRunStarted,
   normalizeRepoRelativePath,
   noteSessionFileWrite,
@@ -75,6 +76,19 @@ describe("session-write-conflict", () => {
       { sessionId: "session-b", paths: ["src/a.ts", "src/b.ts"] }
     ]);
     expect(listLiveSessionPeers("unregistered")).toEqual([]);
+  });
+
+  it("drops a chat whose run is over: what it changed is the project as it is", () => {
+    for (const sessionId of ["session-a", "session-b"]) {
+      registerActiveSessionWriteScope({ sessionId, repoRoot: repo, effectiveRoot: repo });
+    }
+    const write = { repoRoot: repo, effectiveRoot: repo, filePath: "src/a.ts" };
+    noteSessionRunStarted("session-b");
+    noteSessionFileWrite({ sessionId: "session-b", ...write });
+    expect(findCrossSessionWriteConflicts({ sessionId: "session-a", ...write })).toHaveLength(1);
+    noteSessionRunEnded("session-b");
+    expect(listLiveSessionPeers("session-a")).toEqual([]);
+    expect(findCrossSessionWriteConflicts({ sessionId: "session-a", ...write })).toEqual([]);
   });
 
   it("ignores conflicts across different repositories", () => {

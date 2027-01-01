@@ -20,8 +20,8 @@ interface ActiveSessionWrites {
   effectiveRoot: string;
   /** Repo-relative path → sequence number of this session's latest write to it. */
   paths: Map<string, number>;
-  /** The session started a run; an opened but unused chat never does. */
-  ran: boolean;
+  /** A run of the session is going on: an idle chat changes nothing, whatever it changed before. */
+  running: boolean;
 }
 
 const activeSessions = new Map<string, ActiveSessionWrites>();
@@ -45,14 +45,20 @@ export function registerActiveSessionWriteScope(input: {
     repoRoot: repoKey(input.repoRoot),
     effectiveRoot: path.resolve(input.effectiveRoot),
     paths: existing?.paths ?? new Map<string, number>(),
-    ran: existing?.ran ?? false
+    running: existing?.running ?? false
   });
 }
 
 /** Called when a session's run starts: from then on its peers are told about it. */
 export function noteSessionRunStarted(sessionId: string): void {
   const entry = activeSessions.get(sessionId.trim());
-  if (entry) entry.ran = true;
+  if (entry) entry.running = true;
+}
+
+/** Called when the run ends, however it ended. */
+export function noteSessionRunEnded(sessionId: string): void {
+  const entry = activeSessions.get(sessionId.trim());
+  if (entry) entry.running = false;
 }
 
 export function unregisterActiveSessionWriteScope(sessionId: string): void {
@@ -111,6 +117,8 @@ export function findCrossSessionWriteConflicts(input: {
   for (const entry of activeSessions.values()) {
     if (entry.sessionId === selfId) continue;
     if (entry.repoRoot !== repo) continue;
+    // In one checkout an idle chat's work is simply the file as it is; in another it still waits to be merged.
+    if (!entry.running && entry.effectiveRoot === path.resolve(input.effectiveRoot)) continue;
     if (entry.paths.has(rel)) {
       conflicts.push({ path: rel, otherSessionId: entry.sessionId });
     }
@@ -163,8 +171,8 @@ export interface LiveSessionPeer {
 }
 
 /**
- * The other live sessions that work in `sessionId`'s own checkout: registered
- * and started a run. Sessions in another worktree of the same repository are
+ * The other sessions that work in `sessionId`'s own checkout right now: registered,
+ * with a run going on. Sessions in another worktree of the same repository are
  * left out: their files are not on this disk.
  */
 export function listLiveSessionPeers(sessionId: string): LiveSessionPeer[] {
@@ -173,7 +181,7 @@ export function listLiveSessionPeers(sessionId: string): LiveSessionPeer[] {
   const peers: LiveSessionPeer[] = [];
   for (const entry of activeSessions.values()) {
     if (entry.sessionId === self.sessionId || entry.repoRoot !== self.repoRoot) continue;
-    if (entry.effectiveRoot !== self.effectiveRoot || !entry.ran) continue;
+    if (entry.effectiveRoot !== self.effectiveRoot || !entry.running) continue;
     const paths = [...entry.paths.entries()].sort((a, b) => a[1] - b[1]).map(([rel]) => rel);
     peers.push({ sessionId: entry.sessionId, paths });
   }

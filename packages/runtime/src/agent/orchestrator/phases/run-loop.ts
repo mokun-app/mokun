@@ -40,6 +40,7 @@ import {
   bootstrapSubmitLoop
 } from "./run-loop-bootstrap.js";
 import type { RunLoopPhaseHost } from "./phase-hosts.js";
+import { noteSessionRunEnded } from "../../../tools/workspace-write/session-write-conflict.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type FailedRunHost = Pick<
@@ -47,7 +48,7 @@ type FailedRunHost = Pick<
   "emitTurnEndedToClient" | "eventEmitter" | "id" | "setStatus" | "transitionTurn" | "turnState"
 >;
 
-type RunStateHost = Pick<OrchestratorHost, "activeRunControls"> &
+type RunStateHost = Pick<OrchestratorHost, "activeRunControls" | "sessionId"> &
   RunHandleHost<"clearControlCanary" | "detachLoopCtx" | "holdAbort" | "releaseAbort">;
 
 type RunTraceHost = Pick<OrchestratorHost, "traceRecorder"> &
@@ -120,6 +121,7 @@ function settleFailedRun(host: FailedRunHost, draft: string, error: unknown): vo
 
 /** Per-run host state that must not outlive the run (the next send is refused while it is set). */
 function releaseRunState(host: RunStateHost): void {
+  noteSessionRunEnded(host.sessionId);
   host.run.detachLoopCtx();
   host.activeRunControls.clear();
   host.run.clearControlCanary();
