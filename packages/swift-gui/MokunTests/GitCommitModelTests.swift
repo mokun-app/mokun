@@ -110,6 +110,25 @@ final class GitCommitModelTests: XCTestCase {
         XCTAssertTrue(model.isDrafted)
     }
 
+    func testMokunsMessageFollowsTheFilesAndTheUsersStays() async {
+        let git = FakeGit()
+        git.draft = "Blend colours"
+        git.files = [file("a.txt"), file("b.txt")]
+        let model = GitCommitModel(git: git, choicePause: .zero)
+        await model.load()
+        git.draft = "Blend one colour"
+        model.setWhole("b.txt", false)
+        await model.settle()
+        XCTAssertEqual(git.drafted.last, ["a.txt"])
+        XCTAssertEqual(model.message, "Blend one colour")
+
+        model.message = "Mine"
+        model.setWhole("b.txt", true)
+        await model.settle()
+        XCTAssertEqual(git.drafted.count, 2)
+        XCTAssertEqual(model.message, "Mine")
+    }
+
     func testTextTypedDuringTheDraftStays() async {
         let git = FakeGit()
         git.draft = "Mokun's words"

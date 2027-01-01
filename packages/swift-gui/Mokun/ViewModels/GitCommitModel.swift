@@ -97,12 +97,18 @@ final class GitCommitModel {
     private(set) var isWriting = false
     private(set) var isCommitting = false
     private var draft: String?
+    /// What the draft describes.
+    private var draftedChoice: GitCommitChoice?
     var notice: String?
     @ObservationIgnored private let git: any GitCommitting
     @ObservationIgnored private var work: Task<Void, Never>?
 
-    init(git: any GitCommitting) {
+    /// How long the files stay as they are before the message follows them.
+    @ObservationIgnored private let choicePause: Duration
+
+    init(git: any GitCommitting, choicePause: Duration = .milliseconds(700)) {
         self.git = git
+        self.choicePause = choicePause
     }
 
     /// The message in the field is Mokun's, untouched.
@@ -123,6 +129,7 @@ final class GitCommitModel {
         get { ordinary.allSatisfy { selection.extent(of: $0) == .whole } }
         set {
             if newValue { ordinary.forEach { selection.setWhole($0, true) } } else { selection = GitCommitSelection() }
+            followChoice()
         }
     }
 
@@ -148,10 +155,25 @@ final class GitCommitModel {
         }
     }
 
-    func setWhole(_ path: String, _ included: Bool) { selection.setWhole(path, included) }
+    func setWhole(_ path: String, _ included: Bool) {
+        selection.setWhole(path, included)
+        followChoice()
+    }
 
     func toggleHunk(_ id: String, of path: String) {
         selection.toggleHunk(id, of: path, offered: (hunks[path] ?? []).map(\.id))
+        followChoice()
+    }
+
+    /// Mokun's own message follows the files: once the ticking pauses it is written for what is chosen now.
+    /// A message the user touched stays, and one being written looks at the choice itself.
+    private func followChoice() {
+        guard isDrafted, !isWriting, !isCommitting else { return }
+        start { model in
+            guard (try? await Task.sleep(for: model.choicePause)) != nil,
+                  model.isDrafted, model.choice != model.draftedChoice else { return }
+            await model.write()
+        }
     }
 
     /// Opens or closes a file's row; its hunks are read the first time.
@@ -184,6 +206,7 @@ final class GitCommitModel {
         guard !Task.isCancelled, message == before else { return }
         if let written {
             draft = written
+            draftedChoice = asked
             message = written
         } else {
             notice = String(localized: "Mokun could not write a message right now. You can write it yourself.")
@@ -217,6 +240,9 @@ final class GitCommitModel {
             await action(self)
         }
     }
+
+    /// Waits for the work that is going on.
+    func settle() async { await work?.value }
 
     func cancelPendingWork() {
         work?.cancel()

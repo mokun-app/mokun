@@ -102,6 +102,19 @@ describe("GitCommitCard", () => {
     await waitFor(() => expect(field()).toHaveProperty("value", "For one file"));
   });
 
+  it("writes Mokun's message again for other files, and leaves the user's alone", async () => {
+    const { port } = show();
+    await screen.findByText("Message, written by Mokun");
+    fireEvent.click(screen.getByRole("checkbox", { name: /zoom\.ts/ }));
+    await waitFor(() => expect(port.draft).toHaveBeenCalledTimes(2), { timeout: 2000 });
+    expect(port.draft).toHaveBeenLastCalledWith({ paths: ["src/color.ts"], parts: [] });
+    await screen.findByText("Message, written by Mokun");
+    fireEvent.change(field(), { target: { value: "Mine" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /zoom\.ts/ }));
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(port.draft).toHaveBeenCalledTimes(2);
+  });
+
   it("leaves the field to the user when no message could be written", async () => {
     show({ draft: async () => null });
     expect(await screen.findByText(/could not write a message/)).toBeDefined();

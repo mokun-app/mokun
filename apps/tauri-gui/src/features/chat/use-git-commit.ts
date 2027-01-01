@@ -41,20 +41,28 @@ export interface GitCommitPort {
   commit: (choice: GitCommitChoice, message: string) => Promise<GitCommitOutcome>;
 }
 
+interface CommitDraft {
+  text: string;
+  /** What the message is about. */
+  choice: GitCommitChoice;
+}
+
 /** The message field: Mokun's draft until the user changes it. */
 function useCommitMessage() {
   const [message, setMessage] = useState("");
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<CommitDraft | null>(null);
   const written = useRef("");
   const edit = (text: string): void => {
     written.current = text;
     setMessage(text);
   };
-  const adopt = (text: string): void => {
-    setDraft(text);
-    edit(text);
+  const adopt = (next: CommitDraft): void => {
+    setDraft(next);
+    edit(next.text);
   };
-  return { message, drafted: draft !== null && message === draft, written, edit, adopt };
+  /** What Mokun's message is about, while it stands untouched. */
+  const described = draft !== null && message === draft.text ? draft.choice : null;
+  return { message, described, written, edit, adopt };
 }
 
 function refusalText({ reason, identityMissing }: { reason: string; identityMissing?: boolean }) {
@@ -72,11 +80,13 @@ async function draftFor(
   port: GitCommitPort,
   choice: GitCommitChoice,
   wanted: () => GitCommitChoice | null
-): Promise<string | null> {
+): Promise<CommitDraft | null> {
   const text = await port.draft(choice).catch(() => null);
   const now = wanted();
   return now === null || now.paths.length === 0 || sameChoice(now, choice)
-    ? text
+    ? text === null
+      ? null
+      : { text, choice }
     : draftFor(port, now, wanted);
 }
 
@@ -92,11 +102,33 @@ async function readFiles(port: GitCommitPort) {
   return port.files().catch(() => ({ reason: uiText("changesReview.readFailed") }));
 }
 
+/**
+ * How long the files stay as they are before Mokun's own message follows them.
+ * @provenance design
+ */
+const CHOICE_PAUSE_MS = 700;
+
+/** Mokun's own message follows the files: once the ticking pauses it is written for what is chosen now. */
+function useMessageFollowsChoice(
+  chosen: GitCommitChoice,
+  described: GitCommitChoice | null,
+  write: (choice: GitCommitChoice) => Promise<void>
+): void {
+  const latestWrite = useLatest(write);
+  const stale = described !== null && chosen.paths.length > 0 && !sameChoice(chosen, described);
+  const key = JSON.stringify(chosen);
+  useEffect(() => {
+    if (!stale) return;
+    const timer = setTimeout(() => void latestWrite.current(chosen), CHOICE_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [stale, key]);
+}
+
 export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
   const [files, setFiles] = useState<readonly GitCommitFile[] | null>(null);
   const choice = useFileChoice(files ?? [], port.hunks);
   const { chosen } = choice;
-  const { message, drafted, written, edit, adopt } = useCommitMessage();
+  const { message, described, written, edit, adopt } = useCommitMessage();
   const [busy, setBusy] = useState<"writing" | "committing" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const closed = useRef(false);
@@ -110,13 +142,14 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     const before = written.current;
     const wanted = (): GitCommitChoice | null =>
       closed.current || written.current !== before ? null : latest.current;
-    const text = await draftFor(port, asked, wanted);
+    const draft = await draftFor(port, asked, wanted);
     if (closed.current) return;
     setBusy(null);
     if (written.current !== before) return;
-    if (text === null) setNotice(uiText("changesReview.writeFailed"));
-    else adopt(text);
+    if (draft === null) setNotice(uiText("changesReview.writeFailed"));
+    else adopt(draft);
   };
+  useMessageFollowsChoice(chosen, busy === null ? described : null, write);
 
   useEffect(() => {
     closed.current = false;
@@ -158,7 +191,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     ...choice,
     message,
     /** The message in the field is Mokun's, untouched. */
-    drafted,
+    drafted: described !== null,
     busy,
     notice,
     canCommit,
