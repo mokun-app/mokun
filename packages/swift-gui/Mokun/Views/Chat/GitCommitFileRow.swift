@@ -22,6 +22,11 @@ struct GitCommitFileRow: View {
                         .font(MokunType.chrome(MokunType.badge, weight: .semibold))
                         .foregroundStyle(MokunTheme.inkMuted)
                 }
+                if let bytes = file.bytes {
+                    Text(verbatim: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
+                        .font(MokunType.chrome(MokunType.caption))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                }
                 DiffStatBadges(
                     additions: file.insertions, deletions: file.deletions,
                     font: MokunType.mono(MokunType.monoCaption, weight: .medium)

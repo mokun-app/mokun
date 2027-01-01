@@ -16,6 +16,8 @@ export interface GitCommitFile {
   change: "added" | "modified" | "deleted";
   insertions: number;
   deletions: number;
+  /** Its size, for a file whose lines are not counted. */
+  bytes?: number;
   /** Part of the commit unless the user says otherwise. */
   included: boolean;
   /** It may hold credentials, so choosing all files leaves it out. */

@@ -1,6 +1,7 @@
 /** A file of the commit card: whether it goes in, and opened its places with a tick each. */
 
 import type { JSX } from "react";
+import { formatDataSize } from "../../domain/folder-index-presentation.js";
 import { basename, parentPath } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
@@ -62,6 +63,7 @@ export function GitCommitFileRow({
             {uiText(`changesReview.${file.change}`)}
           </span>
         )}
+        {file.bytes ? <span>{formatDataSize(file.bytes)}</span> : null}
         <DiffStatBadges mode={mode} additions={file.insertions} deletions={file.deletions} />
       </div>
       {open ? <FileHunks mode={mode} file={file} model={model} /> : null}

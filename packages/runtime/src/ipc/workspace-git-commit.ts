@@ -5,6 +5,7 @@
  * named files against the changed ones are the same.
  */
 
+import { lstat } from "node:fs/promises";
 import path from "node:path";
 
 import { readChangedFiles } from "../tools/git/git-changed-files.js";
@@ -39,6 +40,8 @@ export interface GitCommitFile {
   change: "added" | "modified" | "deleted";
   insertions: number;
   deletions: number;
+  /** Its size, for a file whose lines are not counted: a picture, or one too long to read. */
+  bytes?: number;
   /** Part of the commit unless the user says otherwise. */
   included: boolean;
   /** It may hold credentials, so choosing all files leaves it out. */
@@ -171,7 +174,19 @@ async function commitFiles(
   // The chat's own files that start unticked stay in sight, right below the ticked ones.
   const rank = (file: GitCommitFile) =>
     file.included || file.chatHunks ? 0 : file.otherChanges ? 1 : 2;
-  return [...tracked, ...untracked].sort((a, b) => rank(a) - rank(b) || (a.path < b.path ? -1 : 1));
+  const rows = await mapBounded([...tracked, ...untracked], COUNT_CONCURRENCY, (file) =>
+    withSize(workspaceRoot, file)
+  );
+  return rows.sort((a, b) => rank(a) - rank(b) || (a.path < b.path ? -1 : 1));
+}
+
+async function withSize(workspaceRoot: string, file: GitCommitFile): Promise<GitCommitFile> {
+  if (file.change === "deleted" || file.insertions + file.deletions > 0) return file;
+  const bytes = await lstat(path.join(workspaceRoot, file.path)).then(
+    (info) => info.size,
+    () => 0
+  );
+  return bytes > 0 ? { ...file, bytes } : file;
 }
 
 /** `chatFiles`: what the asking chat changed, relative to the folder; `history`: their earlier states. */

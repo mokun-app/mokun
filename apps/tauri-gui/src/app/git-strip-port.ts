@@ -21,6 +21,7 @@ function readFile(raw: unknown): GitCommitFile[] {
       insertions: typeof insertions === "number" ? insertions : 0,
       deletions: typeof deletions === "number" ? deletions : 0,
       included: included === true,
+      ...(typeof raw.bytes === "number" ? { bytes: raw.bytes } : {}),
       ...(raw.sensitive === true ? { sensitive: true } : {}),
       ...(raw.otherChanges === true ? { otherChanges: true } : {}),
       ...(raw.divisible === true ? { divisible: true } : {}),

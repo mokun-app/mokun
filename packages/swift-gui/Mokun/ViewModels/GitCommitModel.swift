@@ -11,6 +11,8 @@ struct GitCommitFile: Decodable, Equatable, Identifiable {
     let change: Change
     let insertions: Int
     let deletions: Int
+    /// Its size, for a file whose lines are not counted.
+    var bytes: Int64?
     /// Part of the commit unless the user says otherwise.
     let included: Bool
     /// It may hold credentials, so choosing all files leaves it out.

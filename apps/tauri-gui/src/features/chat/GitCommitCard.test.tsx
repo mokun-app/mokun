@@ -55,6 +55,12 @@ describe("GitCommitCard", () => {
     expect(screen.getByRole("button", { name: "Commit 0 files" })).toBeDefined();
   });
 
+  it("shows the size of a file whose lines are not counted", async () => {
+    const page = { path: "out/report.html", change: "added", insertions: 0, deletions: 0 } as const;
+    show({ files: async () => ({ files: [{ ...page, included: true, bytes: 4_812_000 }] }) });
+    expect(await screen.findByText("4.8 MB")).toBeDefined();
+  });
+
   it("says how many files stay out while some do", async () => {
     show();
     expect(await screen.findByText("1 not included")).toBeDefined();
