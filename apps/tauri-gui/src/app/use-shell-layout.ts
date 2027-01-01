@@ -18,7 +18,6 @@ import {
 import {
   persistInspectorMode,
   persistSidebarMode,
-  shellColumnWidthSet,
   shellCompanion,
   shellCompanionFocusSet,
   shellInspectorKeptBesideSettled,
@@ -28,7 +27,11 @@ import {
   type AppShellState,
   type ShellInspectorMode
 } from "../application/app-shell-store.js";
-import { persistShellWidth, type ShellColumn } from "../application/shell-widths.js";
+import {
+  persistShellWidth,
+  shellColumnWidthSet,
+  type ShellColumn
+} from "../application/shell-widths.js";
 import {
   inspectorOpensAsPeek,
   inspectorPeekSettled,
@@ -155,10 +158,10 @@ export function useShellLayout(
   });
 
   const resizeFor = useCallback(
-    (column: ShellColumn) => ({
+    (column: ShellColumn, room?: number) => ({
       onCommit: (width: number | null) => {
-        persistShellWidth(column, width);
-        setShell((prev) => shellColumnWidthSet(prev, column, width));
+        persistShellWidth(column, width, undefined, room);
+        setShell((prev) => shellColumnWidthSet(prev, column, width, room));
       }
     }),
     [setShell]
@@ -186,7 +189,7 @@ export function useShellLayout(
           value: layout.companion.companionWidth,
           min: companionMinWidth(companion),
           max: layout.middleWidth - m.companionChatMinWidth,
-          ...resizeFor(companionWidthColumn(shell, companion))
+          ...resizeFor(companionWidthColumn(shell, companion), layout.middleWidth)
         };
 
   const setCompanionFocus = useCallback(

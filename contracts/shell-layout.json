@@ -1126,6 +1126,82 @@
       }
     },
     {
+      "name": "a browser width chosen with more room yields by share",
+      "input": {
+        "windowWidth": 1920,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 900,
+        "inspectorBesideCompanion": false,
+        "companionRoom": 1648
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 1328,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 603,
+          "companionWidth": 725,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "a browser width chosen with less room stays as chosen",
+      "input": {
+        "windowWidth": 1920,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 900,
+        "inspectorBesideCompanion": false,
+        "companionRoom": 1000
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 1328,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 428,
+          "companionWidth": 900,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
       "name": "13-inch editor keeps the explorer inspector",
       "input": {
         "windowWidth": 1470,

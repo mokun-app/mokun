@@ -29,6 +29,8 @@ enum MokunDefaultsKey {
     static let workspaceEditorSplitWidth = "workspaceEditorSplitWidth"
     static let browserSplitWidth = "browserSplitWidth"
     static let changesSplitWidth = "changesSplitWidth"
+    /// The room chat and companion shared when the width under `key` was chosen.
+    static func splitRoom(_ key: String) -> String { key + "Room" }
     static let bottomTerminalVisible = "bottomTerminalVisible"
     static let terminalPanelHeight = "terminalPanelHeight"
     static let inspectorMode = "inspectorMode"
@@ -115,10 +117,6 @@ enum MokunDefaultsKey {
         static let chatDiffPrefersSideBySide = true
         static let shellSidebarWidth = Double(MainShellLayout.sidebarWidthRange.standard)
         static let shellInspectorWidth = Double(MainShellLayout.inspectorWidthRange.standard)
-        static let chatCanvasSplitWidth = Double(ShellCompanion.canvas.standardWidth)
-        static let workspaceEditorSplitWidth = Double(ShellCompanion.editor.standardWidth)
-        static let browserSplitWidth = Double(ShellCompanion.browser.standardWidth)
-        static let changesSplitWidth = Double(ShellCompanion.changes.standardWidth)
         static let bottomTerminalVisible = false
         static let terminalPanelHeight: Double = 240
         static let designNotesVisible = true

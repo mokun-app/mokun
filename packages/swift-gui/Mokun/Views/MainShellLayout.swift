@@ -55,6 +55,7 @@ struct MainShellLayout: Equatable {
         inspectorWidth: CGFloat = inspectorWidthRange.standard,
         companion: ShellCompanion = .none,
         companionWidth: CGFloat? = nil,
+        companionRoom: CGFloat? = nil,
         companionExpanded: Bool = false,
         companionFocus: ShellCompanionFocus = .companion,
         inspectorBesideCompanion: Bool = false,
@@ -122,7 +123,9 @@ struct MainShellLayout: Equatable {
 
         let companionLayout: ShellCompanionLayout
         if allowsSplit, !companionExpanded {
-            let preferred = companionWidth ?? companion.standardWidth
+            // A width chosen with more room yields by share, so the chat is not left at its minimum.
+            let share = companionRoom.map { $0 > middleWidth ? middleWidth / $0 : 1 } ?? 1
+            let preferred = ((companionWidth ?? companion.standardWidth) * share).rounded()
             let companionColumn = min(
                 max(preferred, companion.minimumWidth),
                 middleWidth - companionChatMinWidth

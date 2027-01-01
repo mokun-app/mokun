@@ -1205,6 +1205,7 @@
 		VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMDIFFAPPLY2 /* DiffApplyViewModel.swift */; };
 		B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */; };
 		BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F72088FE99839DC49130 /* GitCommitModel.swift */; };
+		D1F5C0100050 /* CompanionSplitWidths.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100051 /* CompanionSplitWidths.swift */; };
 		B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */; };
 		B9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */; };
 		B9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift */; };
@@ -1248,6 +1249,7 @@
 		W2B4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */; };
 		W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */; };
 		D1F5C0100040 /* DiffSyntaxColorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100041 /* DiffSyntaxColorsTests.swift */; };
+		D1F5C0100060 /* CompanionSplitWidthsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100061 /* CompanionSplitWidthsTests.swift */; };
 		COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */; };
 		W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */; };
 		W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */; };
@@ -2559,6 +2561,7 @@
 		VMDIFFAPPLY2 /* DiffApplyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModel.swift; sourceTree = "<group>"; };
 		F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextSearch.swift; sourceTree = "<group>"; };
 		FF64F72088FE99839DC49130 /* GitCommitModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitModel.swift; sourceTree = "<group>"; };
+		D1F5C0100051 /* CompanionSplitWidths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSplitWidths.swift; sourceTree = "<group>"; };
 		F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStore.swift; sourceTree = "<group>"; };
 		F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceChangesModel.swift; sourceTree = "<group>"; };
 		F9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommitHistoryModel.swift; sourceTree = "<group>"; };
@@ -2604,6 +2607,7 @@
 		W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoContentCleaningTests.swift; sourceTree = "<group>"; };
 		W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDiffParsingTests.swift; sourceTree = "<group>"; };
 		D1F5C0100041 /* DiffSyntaxColorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffSyntaxColorsTests.swift; sourceTree = "<group>"; };
+		D1F5C0100061 /* CompanionSplitWidthsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSplitWidthsTests.swift; sourceTree = "<group>"; };
 		COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerIndexAndCatalogTests.swift; sourceTree = "<group>"; };
 		W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFootnotesTests.swift; sourceTree = "<group>"; };
 		W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLimitsFormatTests.swift; sourceTree = "<group>"; };
@@ -3818,6 +3822,7 @@
 				W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */,
 				W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */,
 				D1F5C0100041 /* DiffSyntaxColorsTests.swift */,
+				D1F5C0100061 /* CompanionSplitWidthsTests.swift */,
 				COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */,
 				W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */,
 				W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */,
@@ -4135,6 +4140,7 @@
 				VMDIFFAPPLY2 /* DiffApplyViewModel.swift */,
 				F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */,
 				FF64F72088FE99839DC49130 /* GitCommitModel.swift */,
+				D1F5C0100051 /* CompanionSplitWidths.swift */,
 				F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */,
 				F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */,
 				F9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift */,
@@ -4770,6 +4776,7 @@
 				VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */,
 				B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */,
 				BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */,
+				D1F5C0100050 /* CompanionSplitWidths.swift in Sources */,
 				B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */,
 				B9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift in Sources */,
 				B9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift in Sources */,
@@ -5688,6 +5695,7 @@
 				W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */,
 				W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */,
 				D1F5C0100040 /* DiffSyntaxColorsTests.swift in Sources */,
+				D1F5C0100060 /* CompanionSplitWidthsTests.swift in Sources */,
 				COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */,
 				W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */,
 				W2B35AC2AA6232D552B3D46 /* WaitUntil.swift in Sources */,

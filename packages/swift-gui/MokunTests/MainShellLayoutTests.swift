@@ -28,6 +28,7 @@ final class MainShellLayoutTests: XCTestCase {
         let inspectorWidth: Double
         let companion: String
         let companionWidth: Double?
+        let companionRoom: Double?
         let companionExpanded: Bool
         let companionFocus: String
         let inspectorBesideCompanion: Bool
@@ -127,6 +128,7 @@ final class MainShellLayoutTests: XCTestCase {
                 inspectorWidth: input.inspectorWidth,
                 companion: try XCTUnwrap(ShellCompanion(rawValue: input.companion), item.name),
                 companionWidth: input.companionWidth.map { CGFloat($0) },
+                companionRoom: input.companionRoom.map { CGFloat($0) },
                 companionExpanded: input.companionExpanded,
                 companionFocus: try XCTUnwrap(ShellCompanionFocus(rawValue: input.companionFocus), item.name),
                 inspectorBesideCompanion: input.inspectorBesideCompanion,

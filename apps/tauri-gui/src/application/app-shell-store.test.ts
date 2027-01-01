@@ -17,7 +17,6 @@ import {
   shellCanvasSessionSelected,
   shellBrowserExpandedSet,
   shellBrowserSet,
-  shellColumnWidthSet,
   shellCompanion,
   shellCompanionFocusSet,
   shellEditorSet,
@@ -28,7 +27,7 @@ import {
   shellSurfaceSelected,
   shellThemeSet
 } from "./app-shell-store.js";
-import { persistShellWidth, readPersistedWidths } from "./shell-widths.js";
+import { persistShellWidth, readPersistedWidths, shellColumnWidthSet } from "./shell-widths.js";
 import {
   shellProjectPresented,
   shellSettingsLanded,
@@ -120,6 +119,21 @@ describe("app-shell-store", () => {
     expect(storage.getItem("mokun.canvasSplitWidth")).toBeNull();
     storage.setItem("mokun.inspectorWidth", '"wide"');
     expect(readPersistedWidths(storage).inspector).toBeNull();
+  });
+
+  it("keeps the room a companion's width was dragged in, and hands it to the resolver", () => {
+    const storage = memoryStorage();
+    persistShellWidth("browser", 900, storage, 1648.4);
+    expect(initialAppShell(storage).rooms).toEqual({ browser: 1648 });
+    const dragged = shellColumnWidthSet(INITIAL_APP_SHELL, "canvas", 900, 1648);
+    const open = shellCanvasOpened(shellSurfaceSelected(dragged, "chat"), "s1");
+    expect(shellLayoutInput(open, 1920)).toMatchObject({
+      companionWidth: 900,
+      companionRoom: 1648
+    });
+    expect(shellColumnWidthSet(open, "canvas", null).rooms).toEqual({});
+    persistShellWidth("browser", null, storage);
+    expect(initialAppShell(storage).rooms).toEqual({});
   });
 
   it("presents dialogs and ignores repeats by reference", () => {

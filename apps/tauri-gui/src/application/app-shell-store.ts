@@ -17,7 +17,12 @@ import {
 } from "./design-shell.js";
 import { designSidebarMode } from "./design-page-panel.js";
 import { shellChangesOpen } from "./shell-changes.js";
-import { readPersistedWidths, type ShellColumn } from "./shell-widths.js";
+import {
+  DEFAULT_WIDTHS,
+  readPersistedRooms,
+  readPersistedWidths,
+  type ShellWidths
+} from "./shell-widths.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { ShellModal } from "./shell-modal.js";
 import type { ProjectHomeSections } from "./project-home.js";
@@ -137,7 +142,9 @@ export interface AppShellState {
   /** The chat whose changes stand open beside it (`shell-changes.ts`). */
   changesChat: string | null;
   /** User-dragged widths; null = the SHELL_METRICS default. */
-  widths: Record<ShellColumn, number | null>;
+  widths: ShellWidths["widths"];
+  /** The room chat and companion shared when a companion's width was dragged. */
+  rooms: ShellWidths["rooms"];
   /**
    * A draft for the next chat composer on screen (Design → Continue in Code);
    * the composer takes it once. Session-scoped, never persisted.
@@ -172,15 +179,8 @@ export const INITIAL_APP_SHELL: AppShellState = {
   companionFocus: "companion",
   inspectorKeptBeside: null,
   changesChat: null,
-  widths: {
-    sidebar: null,
-    inspector: null,
-    canvas: null,
-    editor: null,
-    browser: null,
-    designPreview: null,
-    changes: null
-  },
+  widths: DEFAULT_WIDTHS,
+  rooms: {},
   composerSeed: null
 };
 
@@ -398,16 +398,6 @@ export function shellCompanionFocusSet(
   return { ...state, companionFocus };
 }
 
-export function shellColumnWidthSet(
-  state: AppShellState,
-  column: ShellColumn,
-  width: number | null
-): AppShellState {
-  const next = width === null ? null : Math.round(width);
-  if (state.widths[column] === next) return state;
-  return { ...state, widths: { ...state.widths, [column]: next } };
-}
-
 /**
  * The side surface beside the chat. The editor belongs to the code surface
  * (Swift `ChatView` editor split); the Canvas serves both — the chat's pages
@@ -446,11 +436,10 @@ export function shellLayoutInput(
   chatOpen = true
 ): ShellLayoutInput {
   const companion = shellCompanion(state);
-  const companionWidth =
-    companion === "none"
-      ? null
-      : (state.widths[companionWidthColumn(state, companion)] ??
-        designPreviewWidth(state, companion));
+  const column = companion === "none" ? null : companionWidthColumn(state, companion);
+  const dragged = column && state.widths[column];
+  const companionWidth = dragged ?? designPreviewWidth(state, companion);
+  const companionRoom = column && dragged ? state.rooms[column] : undefined;
   const panels = shellPanelModes(state);
   return {
     windowWidth,
@@ -468,6 +457,7 @@ export function shellLayoutInput(
     ...(state.widths.inspector !== null ? { inspectorWidth: state.widths.inspector } : {}),
     companion,
     ...(companionWidth !== null ? { companionWidth } : {}),
+    ...(companionRoom !== undefined ? { companionRoom } : {}),
     companionExpanded:
       (companion === "canvas" && state.canvasExpanded) ||
       (companion === "browser" && state.browserExpanded),
@@ -602,6 +592,7 @@ export function initialAppShell(storage: StorageLike | null = defaultStorage()):
     designProjectId,
     chatProjectRoot: readPersistedChatProjectLaunch(storage),
     widths: readPersistedWidths(storage),
+    rooms: readPersistedRooms(storage),
     ...launchIntentShell(intent, 0)
   };
 }

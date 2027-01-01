@@ -30,10 +30,7 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(MokunDefaultsKey.shellSidebarWidth) private var sidebarWidthStored = MokunDefaultsKey.Default.shellSidebarWidth
     @AppStorage(MokunDefaultsKey.shellInspectorWidth) private var inspectorWidthStored = MokunDefaultsKey.Default.shellInspectorWidth
-    @AppStorage(MokunDefaultsKey.chatCanvasSplitWidth) private var canvasSplitWidthStored = MokunDefaultsKey.Default.chatCanvasSplitWidth
-    @AppStorage(MokunDefaultsKey.workspaceEditorSplitWidth) private var editorSplitWidthStored = MokunDefaultsKey.Default.workspaceEditorSplitWidth
-    @AppStorage(MokunDefaultsKey.browserSplitWidth) private var browserSplitWidthStored = MokunDefaultsKey.Default.browserSplitWidth
-    @AppStorage(MokunDefaultsKey.changesSplitWidth) private var changesSplitWidthStored = MokunDefaultsKey.Default.changesSplitWidth
+    @State private var splitWidths = CompanionSplitWidths()
     @AppStorage(MokunDefaultsKey.bottomTerminalVisible) var isTerminalVisible = MokunDefaultsKey.Default.bottomTerminalVisible
 
     var body: some View {
@@ -256,7 +253,8 @@ struct ContentView: View {
             companion: companion,
             companionWidth: DesignTabStore.previewCompanionWidth(
                 previewOpen: isDesignPreviewOpen, companion: companion, dragged: designStore.previewWidth
-            ) ?? CGFloat(companionWidthStored(for: companion)),
+            ) ?? splitWidths.chosen(for: companion).map { CGFloat($0.width) },
+            companionRoom: isDesignPreviewOpen ? nil : splitWidths.chosen(for: companion)?.room.map { CGFloat($0) },
             companionExpanded: isCompanionExpanded(companion),
             companionFocus: appState.companionFocus,
             inspectorBesideCompanion: besideCompanion
@@ -272,15 +270,6 @@ struct ContentView: View {
         case .canvas: return canvasStore.isExpanded(for: sessionId)
         case .browser: return isDesignPreviewOpen ? designStore.preview.isExpanded : browserStore.isExpanded(for: sessionId)
         case .editor, .changes, .none: return false
-        }
-    }
-
-    private func companionWidthStored(for companion: ShellCompanion) -> Double {
-        switch companion {
-        case .editor: return editorSplitWidthStored
-        case .browser: return browserSplitWidthStored
-        case .changes: return changesSplitWidthStored
-        case .canvas, .none: return canvasSplitWidthStored
         }
     }
 
@@ -373,7 +362,7 @@ struct ContentView: View {
                             isShown: showsCanvas && split.showsCompanion,
                             handle: showsCanvas && split.presentation == .split
                                 ? ShellColumnResizeHandle(
-                                    width: $canvasSplitWidthStored,
+                                    width: splitWidths.binding(.canvas, in: shellLayout),
                                     minimum: ShellCompanion.canvas.minimumWidth,
                                     maximum: shellLayout.companionDragMaximum(for: .canvas),
                                     standard: ShellCompanion.canvas.standardWidth,
@@ -396,20 +385,20 @@ struct ContentView: View {
                         BrowserCompanionColumn(
                             shellLayout: shellLayout,
                             height: proxy.size.height,
-                            width: $browserSplitWidthStored
+                            width: splitWidths.binding(.browser, in: shellLayout)
                         )
                     } else if companion == .editor {
                         EditorCompanionColumn(
                             shellLayout: shellLayout,
                             height: proxy.size.height,
-                            width: $editorSplitWidthStored
+                            width: splitWidths.binding(.editor, in: shellLayout)
                         )
                     }
                     if companion == .changes {
                         ChangesCompanionColumn(
                             shellLayout: shellLayout,
                             height: proxy.size.height,
-                            width: $changesSplitWidthStored
+                            width: splitWidths.binding(.changes, in: shellLayout)
                         )
                     }
                 }

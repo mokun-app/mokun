@@ -47,6 +47,8 @@ export interface ShellLayoutInput {
   /** Side surface inside the chat detail. Pass "none" outside the chat view. */
   companion?: ShellCompanion;
   companionWidth?: number;
+  /** The room chat and companion shared when that width was chosen. */
+  companionRoom?: number;
   /** User asked for the companion to fill the detail (full screen). */
   companionExpanded?: boolean;
   /** Which pane the exclusive (too narrow to split) presentation shows. */
@@ -165,6 +167,21 @@ export function companionDefaultWidth(companion: ShellCompanion): number {
   return SHELL_METRICS.canvasDefaultWidth;
 }
 
+/** The companion's column beside the chat. A width chosen with more room yields by share, so the
+ * chat is not left at its minimum. */
+function splitCompanionWidth(
+  input: ShellLayoutInput,
+  companion: Exclude<ShellCompanion, "none">,
+  middleWidth: number
+): number {
+  const share = Math.min(1, middleWidth / (input.companionRoom ?? middleWidth));
+  return clamp(
+    Math.round((input.companionWidth ?? companionDefaultWidth(companion)) * share),
+    companionMinWidth(companion),
+    middleWidth - SHELL_METRICS.companionChatMinWidth
+  );
+}
+
 export function resolveShellLayout(input: ShellLayoutInput): ShellLayout {
   const m = SHELL_METRICS;
   const width = Math.max(0, input.windowWidth);
@@ -253,11 +270,7 @@ export function resolveShellLayout(input: ShellLayoutInput): ShellLayout {
   };
 
   if (allowsSplit && input.companionExpanded !== true) {
-    const companionWidth = clamp(
-      input.companionWidth ?? companionDefaultWidth(companion),
-      minCompanion,
-      middleWidth - m.companionChatMinWidth
-    );
+    const companionWidth = splitCompanionWidth(input, companion, middleWidth);
     return {
       ...base,
       companion: {
