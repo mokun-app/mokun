@@ -55,8 +55,10 @@ export function applyTodoListResult(
   // was env-broken, and the open-work gate then held finished runs on them
   bridge.store.applyTodoUpdate(todos);
   const done = todos.filter((t) => t.status === "completed").length;
-  const summary = phrase("result.todos_updated", { done, total: todos.length });
-  return { text: `Updated todo list (${done}/${todos.length} done)`, phrase: summary };
+  const dropped = todos.filter((t) => t.status === "cancelled").length;
+  const total = dropped === todos.length ? dropped : todos.length - dropped;
+  const summary = phrase("result.todos_updated", { done, total });
+  return { text: `Updated todo list (${done}/${total} done)`, phrase: summary };
 }
 
 /** The airlock's summary (or the todo update's, or the formatter's) with the phrase behind it. */

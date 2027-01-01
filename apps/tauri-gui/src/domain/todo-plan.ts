@@ -13,6 +13,7 @@ import {
 export interface TodoPlanSummary {
   statuses: TodoStatus[];
   completed: number;
+  /** The steps to do: a cancelled one counts only in a plan that was cancelled whole. */
   total: number;
   /** Every step settled. */
   finished: boolean;
@@ -32,10 +33,11 @@ export function summarizeTodoPlan(todos: ReadonlyArray<TodoItemView>): TodoPlanS
     currentIndex < 0
       ? undefined
       : todos.find((_, i) => i > currentIndex && statuses[i] === "pending");
+  const dropped = todos.filter((todo) => todo.status === "cancelled").length;
   return {
     statuses,
     completed: todos.filter((todo) => todo.status === "completed").length,
-    total: todos.length,
+    total: todos.length === dropped ? dropped : todos.length - dropped,
     finished:
       todos.length > 0 &&
       todos.every((todo) => todo.status !== "pending" && todo.status !== "in_progress"),

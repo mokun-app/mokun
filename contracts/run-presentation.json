@@ -765,16 +765,29 @@
       }
     },
     {
-      "name": "a cancelled item is settled",
+      "name": "a cancelled item is settled and no longer counts",
       "statuses": ["completed", "cancelled"],
       "current": null,
       "expect": {
         "statuses": ["completed", "cancelled"],
         "completedCount": 1,
+        "totalCount": 1,
+        "activeIndex": null,
+        "allDone": true,
+        "progressLabel": "1/1"
+      }
+    },
+    {
+      "name": "a plan cancelled whole keeps its count",
+      "statuses": ["cancelled", "cancelled"],
+      "current": null,
+      "expect": {
+        "statuses": ["cancelled", "cancelled"],
+        "completedCount": 0,
         "totalCount": 2,
         "activeIndex": null,
         "allDone": true,
-        "progressLabel": "1/2"
+        "progressLabel": "0/2"
       }
     },
     {

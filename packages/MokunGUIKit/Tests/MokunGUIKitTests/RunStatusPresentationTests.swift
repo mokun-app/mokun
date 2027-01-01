@@ -5,7 +5,7 @@ final class TodoProgressPresentationTests: XCTestCase {
     func testListCountsCompletedAndFindsActiveItem() {
         let p = TodoProgressPresentation(statuses: ["completed", "in_progress", "pending", "cancelled"])
         XCTAssertEqual(p.statuses, ["completed", "in_progress", "pending", "cancelled"])
-        XCTAssertEqual(p.progressLabel, "1/4")
+        XCTAssertEqual(p.progressLabel, "1/3")
         XCTAssertEqual(p.activeIndex, 1)
         XCTAssertFalse(p.allDone)
     }
@@ -21,7 +21,7 @@ final class TodoProgressPresentationTests: XCTestCase {
     func testSettledListIsAllDone() {
         let p = TodoProgressPresentation(statuses: ["completed", "cancelled"])
         XCTAssertTrue(p.allDone)
-        XCTAssertEqual(p.progressLabel, "1/2")
+        XCTAssertEqual(p.progressLabel, "1/1")
     }
 
     func testEmptyListIsNeverDone() {
