@@ -54,23 +54,6 @@ case "$IDENTITY" in
 esac
 if [[ -n "${MOKUN_SIGN_KEYCHAIN:-}" ]]; then FLAGS+=(--keychain "$MOKUN_SIGN_KEYCHAIN"); fi
 
-# Mach-O (thin, either endianness) or a fat header whose arch count is small
-# (a Java class file shares 0xcafebabe).
-is_macho() {
-  local head
-  head="$(od -An -tx1 -N8 "$1" 2>/dev/null | tr -d ' \n')"
-  case "${head:0:8}" in
-    feedface | feedfacf | cefaedfe | cffaedfe) return 0 ;;
-    cafebabe | bebafeca)
-      local count
-      if [[ "${head:0:8}" == cafebabe ]]; then count=$((16#${head:8:8})); else count=$((16#${head:14:2}${head:12:2}${head:10:2}${head:8:2})); fi
-      [[ $count -ge 1 && $count -le 8 ]]
-      return
-      ;;
-  esac
-  return 1
-}
-
 sign() {
   local path="$1" entitlements="${2:-}"
   local cmd=(codesign "${FLAGS[@]}")
@@ -92,14 +75,7 @@ find "$APP/Contents" -type d \( -name "*.app" -o -name "*.framework" -o -name "*
   while IFS= read -r -d '' dir; do
     printf '%s\t%s\t%s\n' "$(awk -F/ '{print NF}' <<<"$dir")" bundle "$dir"
   done >>"$LIST"
-find "$APP/Contents" -type f -size +4c -print0 |
-  while IFS= read -r -d '' file; do
-    if is_macho "$file"; then
-      kind=lib
-      if [[ -x "$file" && "$file" != *.dylib && "$file" != *.so && "$file" != *.node ]]; then kind=exec; fi
-      printf '%s\t%s\t%s\n' "$(awk -F/ '{print NF}' <<<"$file")" "$kind" "$file"
-    fi
-  done >>"$LIST"
+node "$ROOT/scripts/lib/list-macho-files.mjs" "$APP/Contents" >>"$LIST"
 
 COUNT=0
 while IFS=$'\t' read -r _ kind path; do
