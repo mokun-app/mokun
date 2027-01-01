@@ -48,6 +48,30 @@ describe("launchpad", () => {
     ).not.toHaveProperty("taskId");
   });
 
+  it("says why a script ended right away", async () => {
+    const shellRoot = project({
+      taken: "node serve.js",
+      quiet: 'node -e "process.exit(3)"',
+      build: 'node -e "0"'
+    });
+    writeFileSync(
+      path.join(shellRoot, "serve.js"),
+      'const net = require("node:net");\n' +
+        'const first = net.createServer().listen(0, "127.0.0.1", () =>\n' +
+        '  net.createServer().listen(first.address().port, "127.0.0.1"));\n'
+    );
+    const scope = { shellRoot, sessionId: "chat-1" };
+    const [taken, quiet, build] = await Promise.all(
+      ["taken", "quiet", "build"].map((name) => startProjectScript(scope, name))
+    );
+    expect(taken).toMatchObject({
+      success: false,
+      error: expect.stringMatching(/^npm run taken: .*EADDRINUSE.*127\.0\.0\.1:\d+$/)
+    });
+    expect(quiet).toEqual({ success: false, error: "npm run quiet ended right away." });
+    expect(build).toMatchObject({ success: true });
+  });
+
   it("refuses a name the project does not have", async () => {
     const shellRoot = project({ dev: "vite" });
     expect(await startProjectScript({ shellRoot, sessionId: "s" }, "rm -rf /")).toMatchObject({

@@ -7,6 +7,7 @@
  */
 
 import { getShellManager } from "../../shell/shell-task-registry.js";
+import { isFailureLine } from "../../failure-lines.js";
 import { handleShellTool } from "./shell-tool-handlers.js";
 import { runWithShellTaskOwner } from "../../shell/shell-task-owner.js";
 import { listProjectScripts, type ProjectScript } from "../../project-tooling-probe.js";
@@ -85,6 +86,18 @@ export type StartScriptResult =
   | { success: true; taskId: string; command: string; alreadyRunning?: true }
   | { success: false; error: string };
 
+/** `SomeError: what happened`, the form most runtimes report an uncaught error in. */
+const NAMED_ERROR_LINE = /^\s*[\w.]*(?:error|exception)\w*(?:\s*\[[^\]]*\])?:\s*\S/i;
+
+/** The line of the output that names the failure says more than an exit code. */
+function whyItEnded(command: string, ended: Record<string, unknown>): string {
+  const output = typeof ended.output_tail === "string" ? ended.output_tail : "";
+  const lines = output.split("\n");
+  const named = lines.find((line) => NAMED_ERROR_LINE.test(line));
+  const reason = (named ?? lines.find(isFailureLine))?.trim();
+  return reason ? `${command}: ${reason}` : `${command} ended right away.`;
+}
+
 /**
  * Start `command` as a background task of this chat through the `shell_start`
  * path (sandbox, package policies, the chat's task owner), so the ports it
@@ -116,10 +129,10 @@ async function startChatTask(
     // A refusal is plain text: it is the reason.
     return { success: false, error: raw?.trim() || "The script could not be started." };
   }
-  // A script that already ended still has its task and log: the chat shows why.
   if (!isRecord(parsed) || typeof parsed.task_id !== "string") {
     return { success: false, error: "The script could not be started." };
   }
+  if (parsed.success === false) return { success: false, error: whyItEnded(command, parsed) };
   return { success: true, taskId: parsed.task_id, command };
 }
 

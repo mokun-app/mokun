@@ -135,7 +135,11 @@ describe("restarting a task of the chat", () => {
     const terminal = startTask(root, "chat-1", ["hi"], undefined, "inspector");
     await settled(root, crashed.id);
     const scope = { shellRoot: root, sessionId: "chat-1" };
-    expect(await restartChatTask(scope, crashed.id)).toMatchObject({ success: true });
+    // It ran again and crashed again.
+    expect(await restartChatTask(scope, crashed.id)).toMatchObject({
+      success: false,
+      error: expect.stringMatching(/ended right away\.$/)
+    });
     expect(await restartChatTask(scope, foreign.id)).toMatchObject({ success: false });
     expect(await restartChatTask(scope, terminal.id)).toMatchObject({ success: false });
     expect(await restartChatTask(scope, "missing")).toMatchObject({ success: false });
