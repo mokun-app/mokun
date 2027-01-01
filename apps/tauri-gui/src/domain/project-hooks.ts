@@ -108,9 +108,19 @@ const MOMENTS = [
   "PostToolUse",
   "PostToolUseFailure",
   "PostToolBatch",
-  "Stop"
+  "PreCompact",
+  "Notification",
+  "SubagentStop",
+  "Stop",
+  "SessionEnd"
 ] as const;
 type Moment = (typeof MOMENTS)[number];
+
+/** When a hook of `event` runs, in words; the event's own name when Mokun does not know it. */
+export function hookMoment(event: string): string {
+  const known = MOMENTS.find((moment) => moment === event);
+  return known ? uiText(`shellSecurity.hooks.moment.${known}`) : event;
+}
 
 /** One command of a hooks file, with the moment it runs. */
 export interface ProjectHookEntry {
@@ -144,12 +154,8 @@ export function projectHookEntries(json: string): ProjectHookEntry[] {
   const others = Object.keys(events)
     .filter((event) => !MOMENTS.includes(event as Moment))
     .sort();
-  const titled = [
-    ...known.map((event) => [event, uiText(`shellSecurity.hooks.moment.${event}`)] as const),
-    ...others.map((event) => [event, event] as const)
-  ];
-  return titled.flatMap(([event, moment]) =>
-    commandsOf(events[event]).map((command) => ({ moment, command }))
+  return [...known, ...others].flatMap((event) =>
+    commandsOf(events[event]).map((command) => ({ moment: hookMoment(event), command }))
   );
 }
 

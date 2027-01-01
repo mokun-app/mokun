@@ -150,7 +150,11 @@ const en = {
       PostToolUse: "After a tool has run",
       PostToolUseFailure: "After a tool has failed",
       PostToolBatch: "After several tools have run",
-      Stop: "When an answer is finished"
+      Stop: "When an answer is finished",
+      PreCompact: "Before a long chat is summarized",
+      Notification: "When Mokun needs you",
+      SubagentStop: "When a sub-agent is finished",
+      SessionEnd: "When a chat ends"
     }
   }
 } as const;
@@ -305,7 +309,11 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
         PostToolUse: "Nachdem ein Tool gelaufen ist",
         PostToolUseFailure: "Nachdem ein Tool fehlgeschlagen ist",
         PostToolBatch: "Nachdem mehrere Tools gelaufen sind",
-        Stop: "Wenn eine Antwort fertig ist"
+        Stop: "Wenn eine Antwort fertig ist",
+        PreCompact: "Bevor ein langer Chat zusammengefasst wird",
+        Notification: "Wenn Mokun dich braucht",
+        SubagentStop: "Wenn ein Sub-Agent fertig ist",
+        SessionEnd: "Wenn ein Chat endet"
       }
     }
   },
@@ -462,7 +470,11 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
         PostToolUse: "Después de usar una herramienta",
         PostToolUseFailure: "Después de que falle una herramienta",
         PostToolBatch: "Después de usar varias herramientas",
-        Stop: "Al terminar una respuesta"
+        Stop: "Al terminar una respuesta",
+        PreCompact: "Antes de resumir un chat largo",
+        Notification: "Cuando Mokun te necesita",
+        SubagentStop: "Cuando termina un subagente",
+        SessionEnd: "Al terminar un chat"
       }
     }
   },
@@ -619,7 +631,11 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
         PostToolUse: "Après l’exécution d’un outil",
         PostToolUseFailure: "Après l’échec d’un outil",
         PostToolBatch: "Après l’exécution de plusieurs outils",
-        Stop: "Quand une réponse est terminée"
+        Stop: "Quand une réponse est terminée",
+        PreCompact: "Avant le résumé d’une longue discussion",
+        Notification: "Quand Mokun a besoin de vous",
+        SubagentStop: "Quand un sous-agent a terminé",
+        SessionEnd: "Quand une discussion se termine"
       }
     }
   },
@@ -765,7 +781,11 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
         PostToolUse: "工具运行后",
         PostToolUseFailure: "工具失败后",
         PostToolBatch: "多个工具运行后",
-        Stop: "回答完成时"
+        Stop: "回答完成时",
+        PreCompact: "长对话被总结之前",
+        Notification: "当 Mokun 需要你时",
+        SubagentStop: "当子智能体完成时",
+        SessionEnd: "当对话结束时"
       }
     }
   },
@@ -916,7 +936,11 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
         PostToolUse: "ツールの実行後",
         PostToolUseFailure: "ツールが失敗した後",
         PostToolBatch: "複数のツールの実行後",
-        Stop: "回答の完了時"
+        Stop: "回答の完了時",
+        PreCompact: "長いチャットを要約する前",
+        Notification: "Mokun が対応を待っているとき",
+        SubagentStop: "サブエージェントが完了したとき",
+        SessionEnd: "チャットが終了したとき"
       }
     }
   }

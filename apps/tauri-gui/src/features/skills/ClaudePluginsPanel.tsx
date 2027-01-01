@@ -1,37 +1,279 @@
 /**
- * Skills → Plugins (Swift `ClaudePluginsPanel`): install a Claude Code plugin
- * from a GitHub URL without Claude Code. Preview first (components +
- * warnings from the runtime), install only on confirm; Mokun-installed plugins
- * can be uninstalled here. Everything goes through the canonical IPC methods
- * (`previewClaudePlugin` / `installClaudePlugin` / `listMokunPlugins` /
- * `uninstallMokunPlugin`) — no paths cross the bridge.
+ * Skills → Plugins (Swift `ClaudePluginsPanel`): what is installed, what the marketplaces offer, and one
+ * field that searches them or takes a GitHub address. Everything opens in a dialog first; nothing is
+ * installed from a row.
  */
 
-import { useCallback, useEffect, useState, type JSX } from "react";
+import { useState, type JSX } from "react";
 import {
-  paletteFor,
-  radii,
-  withAlpha,
-  type ThemeMode,
-  sizeStyle,
-  inkStyle
-} from "../../ui/theme/tokens.js";
+  dotted,
+  type InstalledPlugin,
+  type OfferRow,
+  type PluginRequest
+} from "../../domain/claude-plugins.js";
+import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
-import {
-  readActionError,
-  readMokunPlugins,
-  readPluginPreview,
-  type MokunPluginEntry,
-  type PluginPreview
-} from "../../domain/setup-share.js";
-import { unknownErrorMessage } from "../../domain/unknown-error.js";
-import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
-import { TextField } from "../../ui/primitives/TextField.js";
+import { ContextMenu, type MenuEntry } from "../../ui/primitives/Menu.js";
+import { SectionTitle } from "../../ui/primitives/SectionTitle.js";
+import { Spinner } from "../../ui/primitives/Spinner.js";
+import { SearchField } from "../../ui/primitives/TextField.js";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
+import { inkStyle, paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
+import { ClaudePluginDialog } from "./ClaudePluginDialog.js";
+import { AddMarketplaceDialog, MarketplaceMenu } from "./ClaudeMarketplaces.js";
+import { PluginRow, PluginRows } from "./ClaudePluginRows.js";
+import { useClaudePlugins, type ClaudePlugins, type PluginCall } from "./use-claude-plugins.js";
 
-/** `chatStore.executeRaw` reduced to the result value (throws on transport errors). */
-export type PluginCall = (method: string, params?: unknown) => Promise<unknown>;
+function InstalledActions({
+  mode,
+  plugin,
+  model
+}: {
+  mode: ThemeMode;
+  plugin: InstalledPlugin;
+  model: ClaudePlugins;
+}): JSX.Element {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const label = uiText("skills.plugins.actions", { name: plugin.name });
+  const { name, hooksAllowed } = plugin;
+  const entries: MenuEntry[] = [
+    ...(plugin.hasHooks
+      ? ([
+          {
+            kind: "item",
+            id: "hooks",
+            label: uiText(
+              hooksAllowed ? "skills.plugins.stopHooks" : "skills.plugins.allowItsHooks"
+            ),
+            onSelect: () => model.setHooks(name, !hooksAllowed)
+          },
+          { kind: "separator", id: "line" }
+        ] satisfies MenuEntry[])
+      : []),
+    {
+      kind: "item",
+      id: "uninstall",
+      label: uiText("skills.plugins.uninstall"),
+      destructive: true,
+      onSelect: () => model.uninstall(name)
+    }
+  ];
+  return (
+    <>
+      <ToolbarButton
+        mode={mode}
+        label={label}
+        glyph="dots-three"
+        disabled={model.busy}
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          setAt(at ? null : { x: box.left, y: box.bottom + 4 });
+        }}
+      />
+      {at ? (
+        <ContextMenu
+          mode={mode}
+          label={label}
+          x={at.x}
+          y={at.y}
+          entries={entries}
+          onClose={() => setAt(null)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function InstalledSection({
+  mode,
+  model
+}: {
+  mode: ThemeMode;
+  model: ClaudePlugins;
+}): JSX.Element | null {
+  const { plugins = [], claudeCode = [] } = model.lists ?? {};
+  if (model.query.trim() || plugins.length + claudeCode.length === 0) return null;
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <SectionTitle mode={mode}>{uiText("skills.panel.installed")}</SectionTitle>
+      <PluginRows mode={mode} label={uiText("skills.plugins.installedLabel")}>
+        {plugins.map((plugin) => {
+          const update = model.updates.get(plugin.name);
+          return (
+            <PluginRow
+              key={plugin.name}
+              mode={mode}
+              title={plugin.name}
+              detail={
+                plugin.active
+                  ? dotted(plugin.version, plugin.source.place)
+                  : uiText("skills.plugins.shadowed")
+              }
+            >
+              {update === undefined ? null : (
+                <Button
+                  mode={mode}
+                  variant="primary"
+                  size="compact"
+                  disabled={model.opening !== null}
+                  onClick={() => model.open(plugin.source.request)}
+                >
+                  {update
+                    ? uiText("skills.plugins.updateTo", { version: update })
+                    : uiText("skills.plugins.update")}
+                </Button>
+              )}
+              <InstalledActions mode={mode} plugin={plugin} model={model} />
+            </PluginRow>
+          );
+        })}
+        {claudeCode.map((plugin) => (
+          <PluginRow
+            key={`${plugin.marketplace}/${plugin.name}`}
+            mode={mode}
+            title={plugin.name}
+            detail={dotted(plugin.version, uiText("skills.plugins.inClaudeCode"))}
+          />
+        ))}
+      </PluginRows>
+    </section>
+  );
+}
+
+function ViewButton({
+  mode,
+  request,
+  model
+}: {
+  mode: ThemeMode;
+  request: PluginRequest;
+  model: ClaudePlugins;
+}): JSX.Element {
+  const { opening } = model;
+  const isOpening = opening?.url === request.url && opening.plugin === request.plugin;
+  return (
+    <Button
+      mode={mode}
+      size="compact"
+      disabled={opening !== null}
+      onClick={() => model.open(request)}
+    >
+      {isOpening ? <Spinner /> : null}
+      {uiText("skills.plugins.view")}
+    </Button>
+  );
+}
+
+function OfferLine({
+  mode,
+  row,
+  model
+}: {
+  mode: ThemeMode;
+  row: OfferRow;
+  model: ClaudePlugins;
+}): JSX.Element {
+  const { offer, request } = row;
+  const { plugins = [], claudeCode = [] } = model.lists ?? {};
+  const isInstalled = [...plugins, ...claudeCode].some(({ name }) => name === offer.name);
+  const state = uiText(isInstalled ? "skills.panel.installed" : "skills.plugins.onlyClaudeCode");
+  return (
+    <PluginRow
+      mode={mode}
+      title={offer.displayName ?? offer.name}
+      tag={dotted(offer.category, row.marketplace)}
+      detail={offer.description}
+    >
+      {request && !isInstalled ? (
+        <ViewButton mode={mode} request={request} model={model} />
+      ) : (
+        <span style={{ ...inkStyle(paletteFor(mode).inkMuted, "bodySmall"), flexShrink: 0 }}>
+          {state}
+        </span>
+      )}
+    </PluginRow>
+  );
+}
+
+function NoOffers({ mode, model }: { mode: ThemeMode; model: ClaudePlugins }): JSX.Element {
+  if (model.query.trim()) {
+    return (
+      <span style={inkStyle(paletteFor(mode).inkMuted, "body")}>
+        {uiText("skills.plugins.noMatch")}
+      </span>
+    );
+  }
+  if (model.looking) return <Spinner />;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+      <EmptyState
+        mode={mode}
+        glyph="puzzle-piece"
+        title={uiText("skills.plugins.noMarketplace")}
+        text={uiText("skills.plugins.noMarketplaceText")}
+      />
+      <Button mode={mode} size="medium" onClick={() => model.setAdding(true)}>
+        {uiText("skills.plugins.add")}
+      </Button>
+    </div>
+  );
+}
+
+function Offers({ mode, model }: { mode: ThemeMode; model: ClaudePlugins }): JSX.Element {
+  const { choice, address, rows } = model;
+  const isKept = model.lists?.marketplaces.some(
+    ({ repo }) => repo?.toLowerCase() === choice?.repo.toLowerCase()
+  );
+  const heading = choice
+    ? uiText("skills.plugins.countAt", { count: choice.plugins.length, place: choice.repo })
+    : uiText(model.query.trim() ? "skills.plugins.results" : "skills.plugins.discover");
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <SectionTitle mode={mode} style={{ flex: 1 }}>
+          {heading}
+        </SectionTitle>
+        {choice?.marketplace && !isKept ? (
+          <Button
+            mode={mode}
+            size="compact"
+            disabled={model.busy}
+            onClick={() => model.addMarketplace(choice.url)}
+          >
+            {uiText("skills.plugins.keep")}
+          </Button>
+        ) : null}
+      </div>
+      {address ? (
+        <PluginRows mode={mode} label={heading}>
+          <PluginRow mode={mode} title={address.url}>
+            <ViewButton mode={mode} request={address} model={model} />
+          </PluginRow>
+        </PluginRows>
+      ) : rows.length === 0 ? (
+        <NoOffers mode={mode} model={model} />
+      ) : (
+        <>
+          <span style={inkStyle(paletteFor(mode).inkMuted, "bodySmall")}>
+            {uiText("skills.plugins.thirdParty")}
+          </span>
+          <PluginRows key={`${model.marketplace}/${model.query}`} mode={mode} label={heading}>
+            {rows.map((row) => (
+              <OfferLine
+                key={`${row.marketplace}/${row.offer.name}`}
+                mode={mode}
+                row={row}
+                model={model}
+              />
+            ))}
+          </PluginRows>
+        </>
+      )}
+    </section>
+  );
+}
 
 export function ClaudePluginsPanel({
   mode,
@@ -40,198 +282,35 @@ export function ClaudePluginsPanel({
   mode: ThemeMode;
   call: PluginCall;
 }): JSX.Element {
-  const palette = paletteFor(mode);
-  const [url, setUrl] = useState("");
-  const [preview, setPreview] = useState<PluginPreview | null>(null);
-  const [plugins, setPlugins] = useState<MokunPluginEntry[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const run = useCallback(async (work: () => Promise<void>): Promise<void> => {
-    setBusy(true);
-    setError(null);
-    try {
-      await work();
-    } catch (err) {
-      setError(unknownErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  const reload = useCallback(
-    () => run(async () => setPlugins(readMokunPlugins(await call("listMokunPlugins")))),
-    [call, run]
-  );
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const target = url.trim();
-  const previewPlugin = (): Promise<void> =>
-    run(async () => {
-      setPreview(null);
-      const raw = await call("previewClaudePlugin", { url: target });
-      const failure = readActionError(raw, uiText("skills.plugins.previewFailed"));
-      if (failure) throw new Error(failure);
-      setPreview(readPluginPreview(raw));
-    });
-
-  const install = (): Promise<void> =>
-    run(async () => {
-      if (!preview) return;
-      const raw = await call("installClaudePlugin", {
-        url: target,
-        expectedDigest: preview.digest
-      });
-      const failure = readActionError(raw, uiText("skills.plugins.installFailed"));
-      if (failure) throw new Error(failure);
-      setPreview(null);
-      setUrl("");
-      setPlugins(readMokunPlugins(await call("listMokunPlugins")));
-    });
-
-  const uninstall = (name: string): Promise<void> =>
-    run(async () => {
-      const raw = await call("uninstallMokunPlugin", { name });
-      const failure = readActionError(raw, uiText("skills.plugins.uninstallFailed"));
-      if (failure) throw new Error(failure);
-      setPlugins(readMokunPlugins(await call("listMokunPlugins")));
-    });
-
-  const card = {
-    display: "flex",
-    flexDirection: "column" as const,
-    gap: 8,
-    padding: 14,
-    borderRadius: radii.card,
-    background: palette.panelBackground,
-    border: `1px solid ${withAlpha(palette.borderSoft, 0.9)}`
-  };
-
+  const model = useClaudePlugins(call);
+  const { opened, adding, address } = model;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <TextField
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <SearchField
           mode={mode}
-          size="large"
-          aria-label={uiText("skills.plugins.urlLabel")}
-          placeholder="https://github.com/owner/repo/tree/main/plugins/name"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
+          aria-label={uiText("skills.plugins.search")}
+          placeholder={uiText("skills.plugins.search")}
+          value={model.query}
+          onChange={(event) => model.setQuery(event.target.value)}
+          onClear={() => model.setQuery("")}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && target) void previewPlugin();
+            if (event.key === "Enter" && address) model.open(address);
           }}
+          trailing={model.busy ? <Spinner /> : null}
           style={{ flex: 1 }}
         />
-        <Button
-          mode={mode}
-          variant="secondary"
-          disabled={busy || !target}
-          onClick={() => void previewPlugin()}
-        >
-          {uiText("skills.plugins.preview")}
-        </Button>
+        <MarketplaceMenu mode={mode} model={model} />
       </div>
-
-      {error ? <InlineError mode={mode}>{error}</InlineError> : null}
-
-      {preview ? (
-        <section
-          aria-label={uiText("skills.plugins.pluginLabel", { name: preview.name })}
-          style={card}
-        >
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <strong style={inkStyle(palette.ink, "sectionTitle")}>{preview.name}</strong>
-            {preview.version ? (
-              <span style={inkStyle(palette.inkMuted, "bodySmall")}>{preview.version}</span>
-            ) : null}
-            <span style={{ flex: 1 }} />
-            <span style={inkStyle(palette.inkMuted, "bodySmall")}>{preview.sourceLine}</span>
-          </div>
-          {preview.description ? (
-            <span style={inkStyle(palette.inkSecondary, "body")}>{preview.description}</span>
-          ) : null}
-          <ul
-            aria-label={uiText("skills.plugins.components")}
-            style={{ margin: 0, paddingInlineStart: 20, color: palette.ink, ...sizeStyle("body") }}
-          >
-            {preview.components.map((component) => (
-              <li key={`${component.kind}:${component.name}`}>
-                {component.kind}: {component.name}
-              </li>
-            ))}
-          </ul>
-          {preview.warnings.map((warning) => (
-            <span key={warning} style={inkStyle(palette.warning, "bodySmall")}>
-              {warning}
-            </span>
-          ))}
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button mode={mode} disabled={busy} onClick={() => setPreview(null)}>
-              {uiText("skills.plugins.cancel")}
-            </Button>
-            <Button
-              mode={mode}
-              variant="primary"
-              disabled={busy || preview.alreadyInstalled}
-              onClick={() => void install()}
-            >
-              {uiText(
-                preview.alreadyInstalled
-                  ? "skills.plugins.alreadyInstalled"
-                  : "skills.plugins.install"
-              )}
-            </Button>
-          </div>
-        </section>
+      {model.error && !opened && !adding ? (
+        <InlineError mode={mode}>{model.error}</InlineError>
       ) : null}
-
-      {plugins.length === 0 ? (
-        <EmptyState
-          mode={mode}
-          glyph="puzzle-piece"
-          title={uiText("skills.plugins.emptyTitle")}
-          text={uiText("skills.plugins.emptyText")}
-        />
-      ) : (
-        <ul
-          aria-label={uiText("skills.plugins.installedLabel")}
-          style={{
-            listStyle: "none",
-            margin: 0,
-            padding: 0,
-            display: "flex",
-            flexDirection: "column",
-            gap: 8
-          }}
-        >
-          {plugins.map((plugin) => (
-            <li key={plugin.name} style={{ ...card, flexDirection: "row", alignItems: "center" }}>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 }}
-              >
-                <strong style={inkStyle(palette.ink, "body")}>
-                  {plugin.name}
-                  {plugin.version ? ` ${plugin.version}` : ""}
-                </strong>
-                <span style={inkStyle(palette.inkMuted, "bodySmall")}>
-                  {plugin.active ? plugin.sourceLine : uiText("skills.plugins.shadowed")}
-                </span>
-              </div>
-              <Button
-                mode={mode}
-                variant="danger"
-                disabled={busy}
-                onClick={() => void uninstall(plugin.name)}
-              >
-                {uiText("skills.plugins.uninstall")}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <InstalledSection mode={mode} model={model} />
+      {model.lists ? <Offers mode={mode} model={model} /> : null}
+      {opened ? (
+        <ClaudePluginDialog key={opened.preview.digest} mode={mode} opened={opened} model={model} />
+      ) : null}
+      {adding ? <AddMarketplaceDialog mode={mode} model={model} /> : null}
     </div>
   );
 }

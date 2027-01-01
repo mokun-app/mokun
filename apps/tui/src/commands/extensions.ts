@@ -3,6 +3,7 @@
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
 import { facts, factsOr } from "../ui/facts.js";
+import { plugins } from "./plugins.js";
 import { records, str } from "./values.js";
 
 /** Room for facts inside a box; the box wraps again when it is narrower. @provenance design */
@@ -135,54 +136,6 @@ async function pendingMcp(app: App): Promise<void> {
         );
       }
     }))
-  });
-}
-
-async function plugins(app: App): Promise<void> {
-  const all = records(await app.call("listMokunPlugins"), "plugins");
-  app.list({
-    title: "Plugins",
-    empty: "No plugins · ctrl+n to add",
-    items: all.map((plugin) => ({ label: str(plugin.name), detail: str(plugin.description) })),
-    keys: [
-      {
-        key: "ctrl+n",
-        label: "add",
-        always: true,
-        run: () =>
-          app.ask("Plugin address", [], (url) =>
-            app.attempt(async () => {
-              const preview = (await app.call("previewClaudePlugin", { url })) as {
-                digest?: unknown;
-              };
-              app.confirm("Install plugin", facts(preview, DETAIL_WIDTH).slice(0, 12), () =>
-                app.attempt(
-                  () =>
-                    app.call("installClaudePlugin", {
-                      url,
-                      expectedDigest: original(preview).digest
-                    }),
-                  "Installed"
-                )
-              );
-            })
-          )
-      },
-      {
-        key: "ctrl+d",
-        label: "remove",
-        run: (_item, index) => {
-          const plugin = all[index];
-          app.closeAll();
-          if (plugin) {
-            app.attempt(
-              () => app.call("uninstallMokunPlugin", { name: original(plugin).name }),
-              "Removed"
-            );
-          }
-        }
-      }
-    ]
   });
 }
 

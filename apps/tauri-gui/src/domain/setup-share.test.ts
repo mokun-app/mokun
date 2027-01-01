@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   defaultSetupSelection,
   readActionError,
-  readMokunPlugins,
-  readPluginPreview,
   readSecretFindings,
   readSetupCandidates,
   readSetupPreview,
@@ -89,33 +87,7 @@ describe("setup-share wire readers", () => {
     );
   });
 
-  it("reads plugin previews and installs with their source line", () => {
-    const source = {
-      owner: "acme",
-      repo: "kit",
-      ref: "main",
-      dir: "plugins/kit",
-      commit: "abcdef1234"
-    };
-    const preview = readPluginPreview({
-      success: true,
-      preview: {
-        name: "kit",
-        digest: "d",
-        source,
-        components: [{ kind: "skill", name: "lint" }],
-        warnings: [{ code: "hooks_need_approval", message: "Approve hooks" }],
-        existing: { unchanged: true, sameSource: true }
-      }
-    });
-    expect(preview).toMatchObject({
-      sourceLine: "acme/kit/plugins/kit @ abcdef1",
-      warnings: ["Approve hooks"],
-      alreadyInstalled: true
-    });
-    expect(readMokunPlugins({ plugins: [{ name: "kit", source, active: false }] })).toEqual([
-      { name: "kit", sourceLine: "acme/kit/plugins/kit @ abcdef1", active: false }
-    ]);
+  it("reads the error of a failed call", () => {
     expect(readActionError({ success: false, error: "nope" }, "x")).toBe("nope");
     expect(readActionError({ plugins: [] }, "x")).toBeNull();
   });

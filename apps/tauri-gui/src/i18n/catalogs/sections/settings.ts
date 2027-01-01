@@ -716,7 +716,7 @@ const en = {
     noteUntrusted:
       "Not approved — these imported hooks do not run. Review the commands, then approve them.",
     noteChanged:
-      "Changed since you approved them — imported hooks are off. Review the commands, then approve.",
+      "Some are new or changed since you approved them. Those do not run until you approve.",
     approved: "Approved",
     changed: "Changed",
     notApproved: "Not approved",
@@ -726,7 +726,7 @@ const en = {
     approveHint: "Allow exactly these commands to run in this project",
     approving: "Approving",
     approve: "Approve imported hooks",
-    note: "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. Any change turns them off until you approve again."
+    note: "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. What is new or changed stays off until you approve it."
   },
   index: {
     loadError: "The index status is not available — connect to the Mokun runtime.",
@@ -850,7 +850,7 @@ const en = {
     save: "Save",
     jsonLabel: "Project hooks JSON",
     insertTemplate: "Insert template",
-    note: "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here."
+    note: "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here."
   },
   projectIndex: {
     rebuilt_one: "Project index rebuilt ({{count}} project)",
@@ -1699,7 +1699,7 @@ export const settings: SectionCatalogs<typeof en> = {
       noteUntrusted:
         "Nicht freigegeben – diese importierten Hooks laufen nicht. Prüfe die Befehle und gib sie dann frei.",
       noteChanged:
-        "Seit der Freigabe geändert – importierte Hooks sind aus. Prüfe die Befehle und gib sie dann frei.",
+        "Einige sind neu oder seit deiner Freigabe geändert. Die laufen erst, wenn du sie freigibst.",
       approved: "Freigegeben",
       changed: "Geändert",
       notApproved: "Nicht freigegeben",
@@ -1709,7 +1709,7 @@ export const settings: SectionCatalogs<typeof en> = {
       approveHint: "Genau diese Befehle in diesem Projekt ausführen lassen",
       approving: "Wird freigegeben",
       approve: "Importierte Hooks freigeben",
-      note: "Aus den Claude-Code-Einstellungen gelesen und auf Mokun-Tool-Namen übertragen. Bearbeite sie in diesen Dateien; Mokun schreibt sie nie. Jede Änderung schaltet sie ab, bis du sie erneut freigibst."
+      note: "Aus den Claude-Code-Einstellungen gelesen und auf Mokun-Tool-Namen übertragen. Bearbeite sie in diesen Dateien; Mokun schreibt sie nie. Was neu oder geändert ist, bleibt aus, bis du es freigibst."
     },
     index: {
       loadError: "Der Indexstatus ist nicht verfügbar – verbinde dich mit der Mokun-Runtime.",
@@ -1834,7 +1834,7 @@ export const settings: SectionCatalogs<typeof en> = {
       save: "Speichern",
       jsonLabel: "JSON der Projekt-Hooks",
       insertTemplate: "Vorlage einfügen",
-      note: "Unterstützte Ereignisse: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Tool-Ereignisse unterstützen Matcher-Werte wie shell_exec, workspace_write oder shell_exec|shell_start. Exit-Code 2 blockiert; JSON auf stdout kann decision/block oder additionalContext zurückgeben. Hooks führen Shell-Befehle mit deiner vollständigen Umgebung aus, daher bleibt eine Hooks-Datei aus einem geklonten Repo oder aus einer Agent-Änderung aus, bis du sie hier speicherst."
+      note: "Unterstützte Ereignisse: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool-Ereignisse unterstützen Matcher-Werte wie shell_exec, workspace_write oder shell_exec|shell_start. Exit-Code 2 blockiert; JSON auf stdout kann decision/block oder additionalContext zurückgeben. Hooks führen Shell-Befehle mit deiner vollständigen Umgebung aus, daher bleibt eine Hooks-Datei aus einem geklonten Repo oder aus einer Agent-Änderung aus, bis du sie hier speicherst."
     },
     projectIndex: {
       rebuilt_one: "Projektindex neu aufgebaut ({{count}} Projekt)",
@@ -2682,7 +2682,7 @@ export const settings: SectionCatalogs<typeof en> = {
       noteUntrusted:
         "Sin aprobar: estos hooks importados no se ejecutan. Revisa los comandos y luego apruébalos.",
       noteChanged:
-        "Cambiaron desde que los aprobaste: los hooks importados están desactivados. Revisa los comandos y luego apruébalos.",
+        "Algunos son nuevos o han cambiado desde que los aprobaste. Esos no se ejecutan hasta que los apruebes.",
       approved: "Aprobados",
       changed: "Modificados",
       notApproved: "Sin aprobar",
@@ -2692,7 +2692,7 @@ export const settings: SectionCatalogs<typeof en> = {
       approveHint: "Permitir que exactamente estos comandos se ejecuten en este proyecto",
       approving: "Aprobando",
       approve: "Aprobar hooks importados",
-      note: "Leídos de los ajustes de Claude Code y traducidos a nombres de herramientas de Mokun. Edítalos en esos archivos; Mokun nunca los escribe. Cualquier cambio los desactiva hasta que vuelvas a aprobarlos."
+      note: "Leídos de los ajustes de Claude Code y traducidos a nombres de herramientas de Mokun. Edítalos en esos archivos; Mokun nunca los escribe. Lo nuevo o modificado permanece desactivado hasta que lo apruebes."
     },
     index: {
       loadError: "El estado del índice no está disponible: conéctate al runtime de Mokun.",
@@ -2820,7 +2820,7 @@ export const settings: SectionCatalogs<typeof en> = {
       save: "Guardar",
       jsonLabel: "JSON de los hooks del proyecto",
       insertTemplate: "Insertar plantilla",
-      note: "Eventos admitidos: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Los eventos de herramientas admiten valores de matcher como shell_exec, workspace_write o shell_exec|shell_start. El código de salida 2 bloquea; el JSON de stdout puede devolver decision/block o additionalContext. Los hooks ejecutan comandos de shell con todo tu entorno, así que un archivo de hooks de un repositorio clonado o de una edición del agente permanece desactivado hasta que lo guardes aquí."
+      note: "Eventos admitidos: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Los eventos de herramientas admiten valores de matcher como shell_exec, workspace_write o shell_exec|shell_start. El código de salida 2 bloquea; el JSON de stdout puede devolver decision/block o additionalContext. Los hooks ejecutan comandos de shell con todo tu entorno, así que un archivo de hooks de un repositorio clonado o de una edición del agente permanece desactivado hasta que lo guardes aquí."
     },
     projectIndex: {
       rebuilt_one: "Índice de proyectos reconstruido ({{count}} proyecto)",
@@ -3674,7 +3674,7 @@ export const settings: SectionCatalogs<typeof en> = {
       noteUntrusted:
         "Non approuvés — ces hooks importés ne s’exécutent pas. Vérifiez les commandes, puis approuvez-les.",
       noteChanged:
-        "Modifiés depuis votre approbation — les hooks importés sont désactivés. Vérifiez les commandes, puis approuvez-les.",
+        "Certains sont nouveaux ou modifiés depuis votre approbation. Ceux-là ne s’exécutent pas tant que vous ne les approuvez pas.",
       approved: "Approuvés",
       changed: "Modifiés",
       notApproved: "Non approuvés",
@@ -3684,7 +3684,7 @@ export const settings: SectionCatalogs<typeof en> = {
       approveHint: "Autoriser exactement ces commandes à s’exécuter dans ce projet",
       approving: "Approbation…",
       approve: "Approuver les hooks importés",
-      note: "Lus depuis les paramètres de Claude Code et convertis en noms d’outils Mokun. Modifiez-les dans ces fichiers ; Mokun ne les écrit jamais. Toute modification les désactive jusqu’à une nouvelle approbation."
+      note: "Lus depuis les paramètres de Claude Code et convertis en noms d’outils Mokun. Modifiez-les dans ces fichiers ; Mokun ne les écrit jamais. Ce qui est nouveau ou modifié reste désactivé jusqu’à votre approbation."
     },
     index: {
       loadError: "L’état de l’index n’est pas disponible — connectez-vous au runtime Mokun.",
@@ -3813,7 +3813,7 @@ export const settings: SectionCatalogs<typeof en> = {
       save: "Enregistrer",
       jsonLabel: "JSON des hooks du projet",
       insertTemplate: "Insérer un modèle",
-      note: "Événements pris en charge : SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop. Les événements d’outils acceptent des valeurs de matcher comme shell_exec, workspace_write ou shell_exec|shell_start. Le code de sortie 2 bloque ; le JSON sur stdout peut renvoyer decision/block ou additionalContext. Les hooks exécutent des commandes shell avec tout votre environnement : un fichier de hooks issu d’un dépôt cloné ou d’une modification de l’agent reste donc désactivé jusqu’à ce que vous l’enregistriez ici."
+      note: "Événements pris en charge : SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Les événements d’outils acceptent des valeurs de matcher comme shell_exec, workspace_write ou shell_exec|shell_start. Le code de sortie 2 bloque ; le JSON sur stdout peut renvoyer decision/block ou additionalContext. Les hooks exécutent des commandes shell avec tout votre environnement : un fichier de hooks issu d’un dépôt cloné ou d’une modification de l’agent reste donc désactivé jusqu’à ce que vous l’enregistriez ici."
     },
     projectIndex: {
       rebuilt_one: "Index des projets reconstruit ({{count}} projet)",
@@ -4632,7 +4632,7 @@ export const settings: SectionCatalogs<typeof en> = {
     },
     importedHooks: {
       noteUntrusted: "未批准——这些导入的钩子不会运行。请检查命令后再批准。",
-      noteChanged: "批准后已更改——导入的钩子已关闭。请检查命令后再批准。",
+      noteChanged: "其中一些是新的，或在你批准后有更改。这些在你批准之前不会运行。",
       approved: "已批准",
       changed: "已更改",
       notApproved: "未批准",
@@ -4642,7 +4642,7 @@ export const settings: SectionCatalogs<typeof en> = {
       approveHint: "仅允许这些命令在此项目中运行",
       approving: "正在批准",
       approve: "批准导入的钩子",
-      note: "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。任何更改都会将其关闭，直到你再次批准。"
+      note: "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。新增或更改的内容在你批准之前保持关闭。"
     },
     index: {
       loadError: "索引状态不可用——请连接到 Mokun 运行时。",
@@ -4760,7 +4760,7 @@ export const settings: SectionCatalogs<typeof en> = {
       save: "保存",
       jsonLabel: "项目钩子 JSON",
       insertTemplate: "插入模板",
-      note: "支持的事件：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop。工具事件支持 shell_exec、workspace_write 或 shell_exec|shell_start 等匹配值。退出码 2 表示阻止；stdout 中的 JSON 可以返回 decision/block 或 additionalContext。钩子会以你的完整环境运行 Shell 命令，因此来自克隆仓库或智能体编辑的钩子文件在你于此处保存之前保持关闭。"
+      note: "支持的事件：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。工具事件支持 shell_exec、workspace_write 或 shell_exec|shell_start 等匹配值。退出码 2 表示阻止；stdout 中的 JSON 可以返回 decision/block 或 additionalContext。钩子会以你的完整环境运行 Shell 命令，因此来自克隆仓库或智能体编辑的钩子文件在你于此处保存之前保持关闭。"
     },
     projectIndex: {
       rebuilt_other: "项目索引已重建（{{count}} 个项目）",
@@ -5597,7 +5597,7 @@ export const settings: SectionCatalogs<typeof en> = {
       noteUntrusted:
         "未承認のため、読み込んだフックは実行されません。コマンドを確認してから承認してください。",
       noteChanged:
-        "承認後に変更されたため、読み込んだフックはオフです。コマンドを確認してから承認してください。",
+        "承認後に追加または変更されたものがあります。それらは承認するまで実行されません。",
       approved: "承認済み",
       changed: "変更あり",
       notApproved: "未承認",
@@ -5607,7 +5607,7 @@ export const settings: SectionCatalogs<typeof en> = {
       approveHint: "このプロジェクトで、これらのコマンドだけ実行を許可",
       approving: "承認中",
       approve: "読み込んだフックを承認",
-      note: "Claude Code の設定から読み込み、Mokun のツール名に変換したものです。編集はそれらのファイルで行ってください。Mokun が書き込むことはありません。変更があると、再度承認するまでオフになります。"
+      note: "Claude Code の設定から読み込み、Mokun のツール名に変換したものです。編集はそれらのファイルで行ってください。Mokun が書き込むことはありません。追加または変更されたものは、承認するまでオフのままです。"
     },
     index: {
       loadError: "インデックスの状態を取得できません。Mokun ランタイムに接続してください。",
@@ -5729,7 +5729,7 @@ export const settings: SectionCatalogs<typeof en> = {
       save: "保存",
       jsonLabel: "プロジェクトのフックの JSON",
       insertTemplate: "テンプレートを挿入",
-      note: "対応イベント：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop。ツールイベントでは shell_exec、workspace_write、shell_exec|shell_start などのマッチャー値を使えます。終了コード 2 でブロックし、stdout の JSON で decision/block または additionalContext を返せます。フックはお使いの環境でそのままシェルコマンドを実行するため、クローンしたリポジトリやエージェントの編集によるフックファイルは、ここで保存するまでオフのままです。"
+      note: "対応イベント：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。ツールイベントでは shell_exec、workspace_write、shell_exec|shell_start などのマッチャー値を使えます。終了コード 2 でブロックし、stdout の JSON で decision/block または additionalContext を返せます。フックはお使いの環境でそのままシェルコマンドを実行するため、クローンしたリポジトリやエージェントの編集によるフックファイルは、ここで保存するまでオフのままです。"
     },
     projectIndex: {
       rebuilt_other: "プロジェクトのインデックスを再構築しました（{{count}} 件）",

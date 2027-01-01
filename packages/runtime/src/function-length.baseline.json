@@ -384,7 +384,6 @@
   "apps/tauri-gui/src/features/shell/WorkspaceSwitcher.tsx#WorkspaceSwitcher": 109,
   "apps/tauri-gui/src/features/shell/WorkspaceSwitcherPopovers.tsx#ChatSwitcherContent": 83,
   "apps/tauri-gui/src/features/shell/WorkspaceSwitcherPopovers.tsx#IdentityRow": 93,
-  "apps/tauri-gui/src/features/skills/ClaudePluginsPanel.tsx#ClaudePluginsPanel": 202,
   "apps/tauri-gui/src/features/skills/SkillDetailView.tsx#SkillDetailView": 222,
   "apps/tauri-gui/src/features/skills/SkillFileBrowser.tsx#SkillFileViewer": 106,
   "apps/tauri-gui/src/features/skills/SkillImportPanel.tsx#SkillImportPanel": 84,

@@ -48,24 +48,6 @@ export interface SetupPreview {
   items: SetupPreviewItem[];
 }
 
-export interface PluginPreview {
-  name: string;
-  version?: string;
-  description?: string;
-  digest: string;
-  sourceLine: string;
-  components: Array<{ kind: string; name: string }>;
-  warnings: string[];
-  alreadyInstalled: boolean;
-}
-
-export interface MokunPluginEntry {
-  name: string;
-  version?: string;
-  sourceLine: string;
-  active: boolean;
-}
-
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const names = (value: unknown): string[] =>
@@ -184,48 +166,6 @@ export function setupImportSummary(raw: unknown): { ok: boolean; message: string
     });
   }
   return { ok: errors.length === 0, message };
-}
-
-function sourceLine(source: unknown): string {
-  if (!isRecord(source)) return "";
-  const at = text(source.commit).slice(0, 7) || text(source.ref);
-  const dir = text(source.dir) ? `/${text(source.dir)}` : "";
-  return `${text(source.owner)}/${text(source.repo)}${dir}${at ? ` @ ${at}` : ""}`;
-}
-
-export function readPluginPreview(raw: unknown): PluginPreview | null {
-  const preview = isRecord(raw) && isRecord(raw.preview) ? raw.preview : null;
-  if (!preview || !text(preview.name) || !text(preview.digest)) return null;
-  return {
-    name: text(preview.name),
-    ...(text(preview.version) ? { version: text(preview.version) } : {}),
-    ...(text(preview.description) ? { description: text(preview.description) } : {}),
-    digest: text(preview.digest),
-    sourceLine: sourceLine(preview.source),
-    components: list(preview.components).flatMap((entry) =>
-      isRecord(entry) ? [{ kind: text(entry.kind), name: text(entry.name) }] : []
-    ),
-    warnings: list(preview.warnings).flatMap((entry) =>
-      isRecord(entry) && text(entry.message) ? [text(entry.message)] : []
-    ),
-    alreadyInstalled: isRecord(preview.existing) && preview.existing.unchanged === true
-  };
-}
-
-export function readMokunPlugins(raw: unknown): MokunPluginEntry[] {
-  const record = isRecord(raw) ? raw : {};
-  return list(record.plugins).flatMap((entry) =>
-    isRecord(entry) && text(entry.name)
-      ? [
-          {
-            name: text(entry.name),
-            ...(text(entry.version) ? { version: text(entry.version) } : {}),
-            sourceLine: sourceLine(entry.source),
-            active: entry.active !== false
-          }
-        ]
-      : []
-  );
 }
 
 /** `{ success: false, error }` envelopes from the setup/plugin methods. */
