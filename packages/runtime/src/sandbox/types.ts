@@ -55,6 +55,8 @@ export interface ShellContainment {
 export interface ReadClosure {
   closed: readonly string[];
   open: readonly string[];
+  /** Closed folders above an opened root whose entry names stay readable: a tool climbs through them. */
+  listed?: readonly string[];
 }
 
 export interface ShellSpawnPlan {

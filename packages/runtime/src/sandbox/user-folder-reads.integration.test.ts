@@ -98,6 +98,28 @@ describe.skipIf(process.platform !== "darwin" || !existsSync("/usr/bin/sandbox-e
       );
     });
 
+    it("lists the folders above the project, which script runners climb, and opens nothing in them", () => {
+      const { root, project, input } = home();
+      const list = (target: string) =>
+        spawnSync(
+          "/usr/bin/sandbox-exec",
+          ["-p", buildSeatbeltProfile(input()), "/bin/ls", target],
+          {
+            cwd: project,
+            encoding: "utf8"
+          }
+        );
+      expect(list(path.join(root, "code")).stdout).toBe("mono\nother\n");
+      expect(list(path.join(root, "code", "other")).status).not.toBe(0);
+      const workspaceFile = write(path.join(root, "code", "go.work"), "go 1.21");
+      const note = write(path.join(root, "code", "note.txt"), "private");
+      const token = write(path.join(root, "code", ".npmrc"), "//registry/:_authToken=x");
+      expect(cat(input(), workspaceFile).stdout).toBe("go 1.21");
+      expect(cat(input(), note).status).not.toBe(0);
+      expect(cat(input(), token).status).not.toBe(0);
+      expect(list(path.join(root, "Documents")).status).not.toBe(0);
+    });
+
     it("keeps a credential file closed inside a folder the user opened", () => {
       const { root, input } = home();
       const env = write(path.join(root, "code", "other", ".env"), "TOKEN=x");

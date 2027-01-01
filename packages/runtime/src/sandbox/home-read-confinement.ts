@@ -26,10 +26,59 @@ import { credentialStorePaths } from "../workspace/credential-stores.js";
 import { escapeSeatbeltPath } from "./network-policy.js";
 
 /**
+ * What a toolchain looks for in every folder above a project. It gives up at one it can see but not
+ * read: measured for bun, pnpm, prettier, go, cargo, pytest, uv and bundler. Left out on purpose are
+ * the files that may hold a token (`.npmrc`, `nuget.config`, `.env`).
+ */
+export const CLIMBED_PROJECT_ENTRIES = [
+  "node_modules",
+  "package.json",
+  "tsconfig.json",
+  "jsconfig.json",
+  "pnpm-workspace.yaml",
+  "nx.json",
+  "turbo.json",
+  "lerna.json",
+  "biome.json",
+  "eslint.config.js",
+  "eslint.config.mjs",
+  ".prettierrc",
+  ".editorconfig",
+  "go.mod",
+  "go.sum",
+  "go.work",
+  "go.work.sum",
+  "Cargo.toml",
+  "Cargo.lock",
+  ".cargo/config.toml",
+  "rust-toolchain.toml",
+  "rustfmt.toml",
+  "clippy.toml",
+  "pyproject.toml",
+  "uv.toml",
+  "uv.lock",
+  "ruff.toml",
+  "pytest.ini",
+  "setup.cfg",
+  "tox.ini",
+  ".python-version",
+  ".venv",
+  "Gemfile",
+  "Gemfile.lock",
+  ".ruby-version",
+  "pom.xml",
+  "settings.gradle",
+  "settings.gradle.kts",
+  "Directory.Build.props",
+  "Directory.Build.targets",
+  "Directory.Packages.props",
+  "global.json"
+] as const;
+
+/**
  * Home-relative places a sandboxed toolchain reads: git's identity and ignore
  * rules, language toolchains and version managers, package and build caches,
- * and the manifests a bundler looks for in every folder above a project (it
- * stops at one it can see but not read).
+ * and what it looks for in every folder above a project.
  * Measured with git, node/npm/pnpm/bun, cargo/rustc, go, uv and python: all
  * start and build with only these (and their `PATH` directories) open.
  */
@@ -92,9 +141,7 @@ export const HOME_READABLE_ENTRIES = [
   "anaconda3",
   "miniforge3",
   "mambaforge",
-  "node_modules",
-  "package.json",
-  "tsconfig.json"
+  ...CLIMBED_PROJECT_ENTRIES
 ] as const;
 
 /** `~/Library/Application Support` children that toolchains read (macOS). */

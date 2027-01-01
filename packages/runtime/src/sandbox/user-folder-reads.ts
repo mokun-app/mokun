@@ -21,7 +21,7 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import { canonicalizeSandboxPath, resolveSandboxTempPaths } from "./cache-paths.js";
 import { commandPaths } from "./command-path-segments.js";
 import { linkedWorktreeCommonDir } from "./git-protected-paths.js";
-import { homeReadableRoots } from "./home-read-confinement.js";
+import { CLIMBED_PROJECT_ENTRIES, homeReadableRoots } from "./home-read-confinement.js";
 import type { ReadClosure, ShellSandboxProfileInput } from "./types.js";
 
 /** Children of `~/Library` that hold the user's synced documents (macOS). */
@@ -144,10 +144,33 @@ export function userFolderReadRules(input: OpenedBy, place: UserFolderPlace = {}
   const closed = [...new Set(userFolders(home, platform, place.list ?? listDirectory))].filter(
     (target) => !open.some((root) => isPathInsideRoot(root, target))
   );
-  return {
-    closed,
-    open: [...new Set(open)].filter((root) => closed.some((dir) => isPathInsideRoot(dir, root)))
-  };
+  const reopened = [...new Set(open)].filter((root) =>
+    closed.some((dir) => isPathInsideRoot(dir, root))
+  );
+  const listed = foldersOnTheWay(closed, reopened);
+  const climbed = listed
+    .flatMap((dir) => CLIMBED_PROJECT_ENTRIES.map((name) => path.join(dir, name)))
+    .filter((target) => existsSync(target))
+    .map(canonicalizeSandboxPath)
+    .filter((target) => !reopened.some((root) => isPathInsideRoot(root, target)));
+  return { closed, open: [...new Set([...reopened, ...climbed])], listed };
+}
+
+/**
+ * The closed folders above the opened roots. A bundler or script runner lists every folder above the
+ * project on its way up and gives up at one it cannot list (bun refuses to start), so their entry
+ * names stay readable; of what the entries hold only `CLIMBED_PROJECT_ENTRIES` is.
+ */
+function foldersOnTheWay(closed: readonly string[], open: readonly string[]): string[] {
+  const way = new Set<string>();
+  for (const root of open) {
+    let at = path.dirname(root);
+    while (closed.some((dir) => isPathInsideRoot(dir, at))) {
+      way.add(at);
+      at = path.dirname(at);
+    }
+  }
+  return [...way];
 }
 
 /** Whether `closure` keeps `target` (where it really is) from the shell. */

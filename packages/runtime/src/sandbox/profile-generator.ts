@@ -191,12 +191,16 @@ function buildReadConfinementRules(
  * still works. The secret and credential rules come later and win over the roots
  * opened again here.
  */
-function buildReadClosureRules({ closed, open }: ReadClosure): string[] {
-  const rule = (verdict: "allow" | "deny", target: string) =>
-    `(${verdict} file-read-data (subpath ${escapeSeatbeltPath(target)}))`;
+function buildReadClosureRules({ closed, open, listed = [] }: ReadClosure): string[] {
+  const rule = (
+    verdict: "allow" | "deny",
+    target: string,
+    reach: "subpath" | "literal" = "subpath"
+  ) => `(${verdict} file-read-data (${reach} ${escapeSeatbeltPath(target)}))`;
   return [
     ...closed.map((target) => rule("deny", target)),
-    ...open.map((target) => rule("allow", target))
+    ...open.map((target) => rule("allow", target)),
+    ...listed.map((target) => rule("allow", target, "literal"))
   ];
 }
 
