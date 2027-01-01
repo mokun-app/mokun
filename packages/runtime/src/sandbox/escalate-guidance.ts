@@ -224,7 +224,7 @@ function nestedSandboxNote(
   output: string | undefined
 ): string {
   if (helper !== "sandbox-exec" || !output || !NESTED_SANDBOX_DENIAL.test(output)) return "";
-  return `The program tried to start its own macOS sandbox, which cannot run inside this one; no escalate needed: run it again with its switch for that (SwiftPM: \`swift build ${SWIFT_IN_SANDBOX_FLAG}\`, the same for \`swift test\` and \`swift run\`). The shell stays contained. `;
+  return `The program tried to start its own macOS sandbox, which cannot run inside this one; no escalate needed: run it again with its switch for that (SwiftPM: \`swift build ${SWIFT_IN_SANDBOX_FLAG}\`, the same for \`swift test\` and \`swift run\`). The shell stays contained. Only your own calls need the switch: the user's terminal does not, so keep it out of the project's scripts and docs. `;
 }
 
 /**
