@@ -32,7 +32,7 @@ enum SyntaxHighlighter {
         case "ts","tsx":                  return "typescript"
         case "py","python3":              return "python"
         case "sh","shell","zsh","fish":   return "bash"
-        case "c++","c_cpp":               return "cpp"
+        case "c++","c_cpp","cc","cxx","h","hh","hpp": return "cpp"
         case "rb":                        return "ruby"
         case "rs":                        return "rust"
         case "kt":                        return "kotlin"

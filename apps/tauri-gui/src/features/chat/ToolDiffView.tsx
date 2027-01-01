@@ -23,6 +23,7 @@ import { useChatAppearancePrefs } from "./use-chat-appearance-prefs.js";
 import {
   DIFF_WINDOW_ROWS,
   layoutLength,
+  diffTargetPath,
   parseUnifiedDiff,
   windowRowCounts,
   type DiffHunk,
@@ -35,9 +36,12 @@ import {
   commentLines,
   type LineCommenting
 } from "./ChangeLineComments.js";
+import { DiffHunkHeader, type HunkDiscard } from "./DiffHunkHeader.js";
+import { SyntaxRuns } from "./SyntaxRuns.js";
+import { useDiffSyntax, type DiffSide } from "./use-diff-syntax.js";
 import { DiffLayoutToggle, usePreferSideBySide } from "./DiffLayoutToggle.js";
+import type { SyntaxRun } from "../editor/editor-highlight.js";
 import { useElementWidth } from "./use-element-width.js";
-import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 
 /**
  * Two columns need this much width (`ToolDiffMetrics.sideBySideMinWidth`).
@@ -70,6 +74,7 @@ function tonesFor(mode: ThemeMode): Tones {
 
 function Cell({
   line,
+  runs,
   target,
   commenting,
   tones,
@@ -77,6 +82,7 @@ function Cell({
   divider
 }: {
   line: DiffLine | null;
+  runs: SyntaxRun[] | undefined;
   /** The line a comment made here lands on. */
   target: DiffLine | null;
   commenting: LineCommenting | undefined;
@@ -108,7 +114,7 @@ function Cell({
         style={{
           flex: 1,
           minWidth: 0,
-          color: tones.ink(line),
+          color: runs ? palette.ink : tones.ink(line),
           whiteSpace: "pre-wrap",
           overflowWrap: "anywhere",
           display: "-webkit-box",
@@ -117,66 +123,33 @@ function Cell({
           overflow: "hidden"
         }}
       >
-        {line?.text ?? ""}
+        <SyntaxRuns runs={runs} text={line?.text ?? ""} />
       </span>
     </div>
   );
 }
 
-/** Two columns while side by side, a list otherwise (`rectangle.split.2x1` / `list.bullet`). */
-function HeaderBand({
-  mode,
-  text,
-  discard
-}: {
-  mode: ThemeMode;
-  text: string;
-  discard?: HunkDiscard | undefined;
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        padding: "6px 8px",
-        background: withAlpha(palette.panelMuted, opacity.dimmed),
-        color: withAlpha(palette.accent, opacity.nearSolid),
-        fontWeight: weights.medium,
-        overflowWrap: "anywhere"
-      }}
-    >
-      <span style={{ flex: 1, minWidth: 0 }}>{text}</span>
-      {discard ? (
-        <ToolbarButton
-          mode={mode}
-          label={discard.label}
-          glyph="arrow-u-up-left"
-          onClick={discard.run}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-/** A hunk's own way back, drawn in its header. */
-export interface HunkDiscard {
-  label: string;
-  run: () => void;
-}
-
 interface HunkProps {
   hunk: DiffHunk;
   rows: number;
+  path: string | undefined;
   mode: ThemeMode;
   tones: Tones;
   commenting: LineCommenting | undefined;
   discard: HunkDiscard | undefined;
 }
 
-function SideBySideHunk({ hunk, rows, mode, tones, commenting, discard }: HunkProps): JSX.Element {
+function SideBySideHunk({
+  hunk,
+  rows,
+  path,
+  mode,
+  tones,
+  commenting,
+  discard
+}: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
+  const syntax = useDiffSyntax(hunk, rows, path, mode);
   const title = (text: string): JSX.Element => (
     <div
       style={{
@@ -193,17 +166,31 @@ function SideBySideHunk({ hunk, rows, mode, tones, commenting, discard }: HunkPr
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
       <div style={{ gridColumn: "1 / -1" }}>
-        <HeaderBand mode={mode} text={hunk.header} discard={discard} />
+        <DiffHunkHeader mode={mode} text={hunk.header} discard={discard} />
       </div>
       {title(uiText("chat.tool.before"))}
       {title(uiText("chat.tool.after"))}
       {hunk.rows.slice(0, rows).map((row, index) => {
         const cell = { commenting, tones, mode };
         const context = row.before?.kind === "context" ? (row.after ?? row.before) : null;
+        const runs = (side: DiffSide): SyntaxRun[] | undefined =>
+          row[side] ? syntax(row[side], side) : undefined;
         return (
           <div key={index} style={{ display: "contents" }}>
-            <Cell line={row.before} target={context ?? row.before} divider={true} {...cell} />
-            <Cell line={row.after} target={row.after} divider={false} {...cell} />
+            <Cell
+              line={row.before}
+              runs={runs("before")}
+              target={context ?? row.before}
+              divider={true}
+              {...cell}
+            />
+            <Cell
+              line={row.after}
+              runs={runs("after")}
+              target={row.after}
+              divider={false}
+              {...cell}
+            />
             <div style={{ gridColumn: "1 / -1" }}>
               <LineComments mode={mode} commenting={commenting} lines={commentLines(row)} />
             </div>
@@ -214,11 +201,20 @@ function SideBySideHunk({ hunk, rows, mode, tones, commenting, discard }: HunkPr
   );
 }
 
-function UnifiedHunk({ hunk, rows, mode, tones, commenting, discard }: HunkProps): JSX.Element {
+function UnifiedHunk({
+  hunk,
+  rows,
+  path,
+  mode,
+  tones,
+  commenting,
+  discard
+}: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
+  const syntax = useDiffSyntax(hunk, rows, path, mode);
   return (
     <div>
-      <HeaderBand mode={mode} text={hunk.header} discard={discard} />
+      <DiffHunkHeader mode={mode} text={hunk.header} discard={discard} />
       {hunk.unified.slice(0, rows).map((line, index) => (
         <div key={index}>
           <div
@@ -255,12 +251,12 @@ function UnifiedHunk({ hunk, rows, mode, tones, commenting, discard }: HunkProps
               style={{
                 flex: 1,
                 minWidth: 0,
-                color: tones.ink(line),
+                color: syntax(line) ? palette.ink : tones.ink(line),
                 whiteSpace: "pre-wrap",
                 overflowWrap: "anywhere"
               }}
             >
-              {line.text}
+              <SyntaxRuns runs={syntax(line)} text={line.text} />
             </span>
           </div>
           <LineComments mode={mode} commenting={commenting} lines={[line]} />
@@ -295,19 +291,24 @@ function ShowMore({
   );
 }
 
-export function ToolDiffView({
-  mode,
-  diff,
-  commenting,
-  hunkDiscard
-}: {
+interface ToolDiffViewProps {
   mode: ThemeMode;
   diff: string;
+  /** The file the diff is of, where its text has no file header. */
+  path?: string | undefined;
   /** Present: a click on a line comments it. */
   commenting?: LineCommenting | undefined;
   /** Present: each hunk can be discarded, named by its place in the diff. */
   hunkDiscard?: ((index: number) => HunkDiscard) | undefined;
-}): JSX.Element | null {
+}
+
+export function ToolDiffView({
+  mode,
+  diff,
+  path,
+  commenting,
+  hunkDiscard
+}: ToolDiffViewProps): JSX.Element | null {
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
   const hunks = useMemo(() => parseUnifiedDiff(diff), [diff]);
@@ -324,6 +325,7 @@ export function ToolDiffView({
   const hunkProps = (hunk: DiffHunk, index: number): HunkProps => ({
     hunk,
     rows: counts[index] ?? 0,
+    path: path ?? diffTargetPath(diff),
     mode,
     tones,
     commenting,

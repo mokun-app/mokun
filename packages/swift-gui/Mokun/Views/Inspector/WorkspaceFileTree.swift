@@ -136,7 +136,8 @@ enum WorkspaceFileTreeBuilder {
         default:
             if (relativePath as NSString).lastPathComponent.lowercased() == "dockerfile" { return "dockerfile" }
             if (relativePath as NSString).lastPathComponent.lowercased() == "makefile" { return "bash" }
-            return "plaintext"
+            let named = SyntaxHighlighter.normalize(ext)
+            return SyntaxHighlighter.supportedLanguages.contains(named) ? named : "plaintext"
         }
     }
 

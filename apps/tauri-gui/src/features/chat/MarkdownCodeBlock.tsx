@@ -22,6 +22,7 @@ import {
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { PreScope, ProseContext } from "./MarkdownBlocks.js";
 import { CrossFade } from "./CrossFade.js";
+import { SyntaxRuns } from "./SyntaxRuns.js";
 import { uiText } from "../../i18n/ui-text.js";
 import type { SyntaxRun } from "../editor/editor-highlight.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
@@ -124,18 +125,7 @@ export function MarkdownCodeBlock({
       >
         {runs ? (
           <code style={{ fontFamily: fontStacks.mono, fontSize: proseMatchedSize(chatFontSize) }}>
-            {runs.map((run, index) => (
-              <span
-                key={index}
-                style={{
-                  color: run.color,
-                  fontStyle: run.italic ? "italic" : undefined,
-                  fontWeight: run.bold ? weights.bold : undefined
-                }}
-              >
-                {run.text}
-              </span>
-            ))}
+            <SyntaxRuns runs={runs} text={source} />
           </code>
         ) : (
           <PreScope>{children}</PreScope>

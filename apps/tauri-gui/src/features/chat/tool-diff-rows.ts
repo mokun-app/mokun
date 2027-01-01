@@ -142,6 +142,11 @@ function headerPath(line: string): string {
   return line.slice(4).split("\t")[0]!.trim();
 }
 
+/** The file a diff's first header names; undefined for bare hunks. */
+export function diffTargetPath(diff: string): string | undefined {
+  return splitDiffByFile(diff)[0]?.path;
+}
+
 /** A file header is `--- x`, `+++ y`, `@@`: a hunk line always carries a sign or a space first. */
 function startsFile(lines: readonly string[], at: number): boolean {
   return (

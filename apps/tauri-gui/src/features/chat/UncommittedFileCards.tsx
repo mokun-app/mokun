@@ -94,6 +94,7 @@ function UncommittedCard(
         <ToolDiffView
           mode={mode}
           diff={file.patch}
+          path={file.path}
           commenting={commenting ? { chat: commenting.chat, path: file.path } : undefined}
           hunkDiscard={hunkDiscard}
         />

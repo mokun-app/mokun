@@ -193,7 +193,7 @@ function CommitFileCard({ mode, file }: { mode: ThemeMode; file: HistoryFile }):
       }
     >
       {file.patch.includes("\n@@") ? (
-        <ToolDiffView mode={mode} diff={file.patch} />
+        <ToolDiffView mode={mode} diff={file.patch} path={file.path} />
       ) : (
         <span style={{ ...sizeStyle("caption"), color: paletteFor(mode).inkMuted }}>
           {uiText(file.tooLarge ? "commitHistory.tooLarge" : "inspector.changes.noHunksDetail")}

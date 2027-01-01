@@ -292,6 +292,7 @@
 		CHAT000000009 /* FileAutocomplete.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHAT000000019 /* FileAutocomplete.swift */; };
 		CHAT000000010 /* BufferedStreamingPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHAT000000021 /* BufferedStreamingPresenter.swift */; };
 		CHAT000000031 /* ToolDiffPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHAT000000032 /* ToolDiffPreview.swift */; };
+		D1F5C0100031 /* DiffSyntaxColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100032 /* DiffSyntaxColors.swift */; };
 		CHAT000000035 /* BottomTerminalPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHAT000000036 /* BottomTerminalPanel.swift */; };
 		CHATANCHORPB1 /* ChatRowAnchorProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATANCHORPB2 /* ChatRowAnchorProbe.swift */; };
 		CHATAPPRMODE1 /* ChatApprovalModeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATAPPRMODE2 /* ChatApprovalModeViews.swift */; };
@@ -1246,6 +1247,7 @@
 		W2B35AC2AA6232D552B3D46 /* WaitUntil.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */; };
 		W2B4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */; };
 		W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */; };
+		D1F5C0100040 /* DiffSyntaxColorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100041 /* DiffSyntaxColorsTests.swift */; };
 		COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */; };
 		W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */; };
 		W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */; };
@@ -1644,6 +1646,7 @@
 		CHAT000000019 /* FileAutocomplete.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileAutocomplete.swift; sourceTree = "<group>"; };
 		CHAT000000021 /* BufferedStreamingPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BufferedStreamingPresenter.swift; sourceTree = "<group>"; };
 		CHAT000000032 /* ToolDiffPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDiffPreview.swift; sourceTree = "<group>"; };
+		D1F5C0100032 /* DiffSyntaxColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffSyntaxColors.swift; sourceTree = "<group>"; };
 		CHAT000000036 /* BottomTerminalPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomTerminalPanel.swift; sourceTree = "<group>"; };
 		CHATANCHORPB2 /* ChatRowAnchorProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRowAnchorProbe.swift; sourceTree = "<group>"; };
 		CHATAPPRMODE2 /* ChatApprovalModeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatApprovalModeViews.swift; sourceTree = "<group>"; };
@@ -2600,6 +2603,7 @@
 		W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitUntil.swift; sourceTree = "<group>"; };
 		W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoContentCleaningTests.swift; sourceTree = "<group>"; };
 		W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDiffParsingTests.swift; sourceTree = "<group>"; };
+		D1F5C0100041 /* DiffSyntaxColorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffSyntaxColorsTests.swift; sourceTree = "<group>"; };
 		COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerIndexAndCatalogTests.swift; sourceTree = "<group>"; };
 		W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFootnotesTests.swift; sourceTree = "<group>"; };
 		W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLimitsFormatTests.swift; sourceTree = "<group>"; };
@@ -3438,6 +3442,7 @@
 				STRMFRZ11 /* StreamFreezeBuffer.swift */,
 				STRMPREP11 /* StreamTextPreparer.swift */,
 				CHAT000000032 /* ToolDiffPreview.swift */,
+				D1F5C0100032 /* DiffSyntaxColors.swift */,
 				DIFFSTAT002 /* DiffStatsPlane.swift */,
 				TOOLIMGPRV02 /* ToolImagePreview.swift */,
 				STEPCHKLST02 /* StepChecksList.swift */,
@@ -3812,6 +3817,7 @@
 				W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */,
 				W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */,
 				W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */,
+				D1F5C0100041 /* DiffSyntaxColorsTests.swift */,
 				COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */,
 				W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */,
 				W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */,
@@ -5125,6 +5131,7 @@
 				STRMFRZ01 /* StreamFreezeBuffer.swift in Sources */,
 				STRMPREP01 /* StreamTextPreparer.swift in Sources */,
 				CHAT000000031 /* ToolDiffPreview.swift in Sources */,
+				D1F5C0100031 /* DiffSyntaxColors.swift in Sources */,
 				DIFFSTAT001 /* DiffStatsPlane.swift in Sources */,
 				TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */,
 				STEPCHKLST01 /* StepChecksList.swift in Sources */,
@@ -5680,6 +5687,7 @@
 				W2B4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift in Sources */,
 				W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */,
 				W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */,
+				D1F5C0100040 /* DiffSyntaxColorsTests.swift in Sources */,
 				COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */,
 				W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */,
 				W2B35AC2AA6232D552B3D46 /* WaitUntil.swift in Sources */,

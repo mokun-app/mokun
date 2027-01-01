@@ -73,7 +73,7 @@ function AnswerDiff({
   path: string;
 }): JSX.Element {
   const diff = model.diffs[path];
-  if (diff) return <ToolDiffView mode={mode} diff={diff} commenting={{ chat, path }} />;
+  if (diff) return <ToolDiffView mode={mode} diff={diff} path={path} commenting={{ chat, path }} />;
   return (
     <span style={{ ...sizeStyle("caption"), color: paletteFor(mode).inkMuted }}>
       {uiText(model.hydrating ? "chat.filesChanged.loadingDiffs" : "chat.canvas.noChangesToShow")}

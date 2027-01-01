@@ -19,6 +19,7 @@ struct ToolDiffPreview: View {
     /// Below this the two columns cannot both fit, so unified is used regardless.
     private var sideBySideFits: Bool { availableWidth >= ToolDiffMetrics.sideBySideMinWidth }
     private var usesSideBySide: Bool { prefersSideBySide && sideBySideFits }
+    private var language: String { WorkspaceFileTreeBuilder.language(for: preview.path) }
     private var columnWidth: CGFloat {
         guard availableWidth > 0 else { return ToolDiffMetrics.fallbackColumnWidth }
         return max(ToolDiffMetrics.minColumnWidth, floor((availableWidth - 16) / 2))
@@ -60,7 +61,7 @@ struct ToolDiffPreview: View {
                             if rowCounts[index] > 0 {
                                 ToolDiffHunkView(
                                     hunk: preview.hunks[index], rowCount: rowCounts[index], columnWidth: columnWidth,
-                                    lineLimit: truncatesLongLines ? 2 : nil)
+                                    lineLimit: truncatesLongLines ? 2 : nil, language: language)
                             }
                         }
                     }
@@ -70,7 +71,8 @@ struct ToolDiffPreview: View {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(preview.hunks.indices, id: \.self) { index in
                             if rowCounts[index] > 0 {
-                                ToolDiffUnifiedHunkView(hunk: preview.hunks[index], rowCount: rowCounts[index])
+                                ToolDiffUnifiedHunkView(
+                                    hunk: preview.hunks[index], rowCount: rowCounts[index], language: language)
                             }
                         }
                     }
@@ -141,7 +143,9 @@ enum ToolDiffMetrics {
 private struct ToolDiffUnifiedHunkView: View {
     let hunk: ToolDiffHunk
     let rowCount: Int
+    let language: String
     @Environment(\.chatFontSize) private var fontSize
+    @State private var colors = DiffSyntaxColors()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -160,7 +164,7 @@ private struct ToolDiffUnifiedHunkView: View {
                         .foregroundStyle(foreground(entry.line))
                         .frame(width: 8, alignment: .leading)
 
-                    Text(entry.line.text)
+                    (colors.text(entry.line).map { Text($0) } ?? Text(entry.line.text))
                         .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
                         .foregroundStyle(foreground(entry.line))
                         .fixedSize(horizontal: false, vertical: true)
@@ -179,6 +183,7 @@ private struct ToolDiffUnifiedHunkView: View {
             RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous)
                 .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8)
         )
+        .diffSyntaxColors($colors, rows: Array(hunk.rows.prefix(rowCount)), language: language)
     }
 
     private func background(_ line: ToolDiffLine) -> Color {
@@ -203,7 +208,9 @@ private struct ToolDiffHunkView: View {
     let rowCount: Int
     let columnWidth: CGFloat
     let lineLimit: Int?
+    let language: String
     @Environment(\.chatFontSize) private var fontSize
+    @State private var colors = DiffSyntaxColors()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -216,9 +223,9 @@ private struct ToolDiffHunkView: View {
 
             ForEach(hunk.rows.prefix(rowCount)) { row in
                 HStack(spacing: 0) {
-                    ToolDiffCell(line: row.before, side: .before, columnWidth: columnWidth, lineLimit: lineLimit)
+                    ToolDiffCell(line: row.before, colored: row.before.flatMap { colors.text($0, side: .before) }, side: .before, columnWidth: columnWidth, lineLimit: lineLimit)
                         .changeCommentTarget(row.commentLine(at: row.before))
-                    ToolDiffCell(line: row.after, side: .after, columnWidth: columnWidth, lineLimit: lineLimit)
+                    ToolDiffCell(line: row.after, colored: row.after.flatMap { colors.text($0, side: .after) }, side: .after, columnWidth: columnWidth, lineLimit: lineLimit)
                         .changeCommentTarget(row.after)
                 }
                 ChangeCommentSlot(lines: row.commentLines)
@@ -229,6 +236,7 @@ private struct ToolDiffHunkView: View {
             RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous)
                 .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8)
         )
+        .diffSyntaxColors($colors, rows: Array(hunk.rows.prefix(rowCount)), language: language)
     }
 
     private func columnTitle(_ text: String) -> some View {
@@ -243,13 +251,9 @@ private struct ToolDiffHunkView: View {
 }
 
 private struct ToolDiffCell: View {
-    enum Side {
-        case before
-        case after
-    }
-
     let line: ToolDiffLine?
-    let side: Side
+    let colored: AttributedString?
+    let side: DiffSyntaxColors.Side
     let columnWidth: CGFloat
     let lineLimit: Int?
     @Environment(\.chatFontSize) private var fontSize
@@ -261,7 +265,7 @@ private struct ToolDiffCell: View {
                 .foregroundStyle(MokunTheme.inkMuted)
                 .frame(width: 34, alignment: .trailing)
 
-            Text(line?.text ?? "")
+            (colored.map { Text($0) } ?? Text(line?.text ?? ""))
                 .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
                 .foregroundStyle(foreground)
                 .lineLimit(lineLimit)
