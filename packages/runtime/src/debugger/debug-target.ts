@@ -136,7 +136,7 @@ function nativeTarget(request: DebugLaunchRequest, probe: DebugTargetProbe): Deb
     process.platform === "darwin" ? "xcode-select --install" : "install LLVM's lldb package";
   if (!request.program || !probe.isExecutable(request.program)) {
     return {
-      error: `${request.program ?? "program"} is not an executable. Compile the program with debug information first (-g, a debug build) and name the binary; Python and Go sources are started directly.`
+      error: `${request.program ?? "program"} is not an executable. Python and Go sources are started directly; a compiled language needs its binary with debug information (-g, a debug build). For any other language, run its own debugger from the shell.`
     };
   }
   const adapter = probe.findAppleTool("lldb-dap") ?? probe.findTool("lldb-dap");

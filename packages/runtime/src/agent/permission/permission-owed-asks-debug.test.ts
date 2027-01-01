@@ -10,6 +10,7 @@ import { createPermissionMiddleware } from "./permission-middleware.js";
 import { type PermissionController } from "./permission-ask-types.js";
 
 const sandbox = vi.hoisted(() => ({ mode: "prefer", active: true }));
+const missing = vi.hoisted(() => new Set<string>());
 
 vi.mock("../../sandbox/sandbox-runtime-config.js", async (importActual) => ({
   ...(await importActual<typeof import("../../sandbox/sandbox-runtime-config.js")>()),
@@ -20,8 +21,14 @@ vi.mock("../../sandbox/sandbox-platform.js", async (importActual) => ({
   isOsShellSandboxActive: () => sandbox.active
 }));
 
+vi.mock("../../platform/user-tool-env.js", async (importActual) => ({
+  ...(await importActual<typeof import("../../platform/user-tool-env.js")>()),
+  findUserTool: (name: string) => (missing.has(name) ? null : `/opt/tools/${name}`)
+}));
+
 const root = makeTempDirSync("debug-ask-");
-for (const name of ["plan.py", "main.go", "beds"]) writeFileSync(path.join(root, name), "");
+for (const name of ["plan.py", "main.go", "beds", "fares.test.js"])
+  writeFileSync(path.join(root, name), "");
 chmodSync(path.join(root, "beds"), 0o755);
 
 async function runWith(args: Record<string, unknown>, answer = true) {
@@ -49,7 +56,10 @@ async function runWith(args: Record<string, unknown>, answer = true) {
 }
 
 describe("starting a program in the debugger", () => {
-  beforeEach(() => Object.assign(sandbox, { mode: "prefer", active: true }));
+  beforeEach(() => {
+    Object.assign(sandbox, { mode: "prefer", active: true });
+    missing.clear();
+  });
 
   it.each(["beds", "main.go"])(
     "asks before %s runs outside the sandbox, even under an allow-all rule",
@@ -80,7 +90,10 @@ describe("starting a program in the debugger", () => {
 
   it("asks once per start: neither for a step nor for one the handler refuses", async () => {
     expect((await runWith({ action: "step" })).ask).not.toHaveBeenCalled();
-    expect((await runWith({ action: "launch", program: "gone" })).ask).not.toHaveBeenCalled();
+    missing.add("dlv");
+    for (const program of ["gone", "fares.test.js", "main.go"]) {
+      expect((await runWith({ action: "launch", program })).ask, program).not.toHaveBeenCalled();
+    }
   });
 
   it("asks nothing when the user turned the sandbox off", async () => {

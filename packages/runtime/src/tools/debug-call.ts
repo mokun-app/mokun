@@ -8,6 +8,7 @@ import path from "node:path";
 import {
   debugAdapterFor,
   leavesSandbox,
+  resolveDebugTarget,
   type DebugLaunchRequest
 } from "../debugger/debug-target.js";
 import type { DebugBreakpoint, DebugMove } from "../debugger/debug-session.js";
@@ -85,7 +86,8 @@ export function debugLaunchLeavesSandbox(
   workspaceRoot: string
 ): boolean {
   try {
-    return debugStartNeedsApproval(debugLaunchOf(args, workspaceRoot));
+    const request = debugLaunchOf(args, workspaceRoot);
+    return !("error" in resolveDebugTarget(request)) && debugStartNeedsApproval(request);
   } catch (error) {
     noteSuppressedError("debug-call.launch", error, "probe");
     return false;
