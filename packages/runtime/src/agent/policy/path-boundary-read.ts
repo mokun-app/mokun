@@ -48,8 +48,8 @@ export function refusedReadRefusal(toolName: string, target: string): PolicyRefu
   return {
     code: "refused_read",
     body:
-      `\`${toolName}\` did not run: it names \`${target}\`, and the user declined opening it ` +
-      "for reading in this chat. Do not reach it another way. Continue without it, or tell the user " +
+      `\`${toolName}\` did not run: it names \`${target}\`, and opening it for ` +
+      "reading in this chat was not approved. Do not reach it another way. Continue without it, or tell the user " +
       "what you need from it and why."
   };
 }

@@ -100,8 +100,8 @@ export function refusedNetworkRefusal(hosts: readonly string[]): PolicyRefusal {
   return {
     code: "refused_network",
     body:
-      `The command did not run: it needs the network (${hosts.map(hostLabel).join(", ")}), and the ` +
-      "user declined opening it. Do not reach it another way or ask again before the user writes. " +
+      `The command did not run: it needs the network (${hosts.map(hostLabel).join(", ")}), and ` +
+      "opening it was not approved. Do not reach it another way or ask again before the user writes. " +
       "Continue without it, or tell the user what you need from it and why."
   };
 }
