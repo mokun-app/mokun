@@ -293,7 +293,15 @@ export class ProjectHookRunner {
     return this.preVerdicts.get(toolCallId)?.ask;
   }
 
-  createMiddleware(): ToolMiddleware {
+  /** `onNotRun` hears each problem once per middleware; the model reads it at every call. */
+  createMiddleware(onNotRun?: (problems: string[]) => void): ToolMiddleware {
+    const told = new Set<string>();
+    const tell = (problems: readonly string[]): void => {
+      const fresh = [...new Set(problems)].filter((problem) => !told.has(problem));
+      if (fresh.length === 0) return;
+      fresh.forEach((problem) => told.add(problem));
+      onNotRun?.(fresh);
+    };
     return (next) => async (toolCall) => {
       let pre = this.preVerdicts.get(toolCall.id);
       if (!pre) {
@@ -302,6 +310,7 @@ export class ProjectHookRunner {
         // re-validated here, so it is not applied.
         const fallback = await this.run("PreToolUse", toolInput(this.workspaceRoot, toolCall));
         if (fallback.blocked) {
+          tell(fallback.notRun ?? []);
           return renderBlockedRefusal({
             code: "pre_tool_use_hook",
             body: preToolUseBlockBody(toolCall.function.name, {
@@ -336,6 +345,7 @@ export class ProjectHookRunner {
         currentToolCallSignal()
       );
       const notRun = [...(pre.notRun ?? []), ...(post.notRun ?? [])];
+      tell(notRun);
       if (post.blocked) {
         return appendNotRun(
           `${output}\n\n[hook blocked continuation: ${post.reason ?? "blocked by project hook"}]`,

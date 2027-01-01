@@ -139,12 +139,18 @@ describe("ProjectHookRunner", () => {
     expect(pre.systemMessage).toContain("Hook could not run");
 
     // The tool result carries it — the model and the transcript both see it.
-    const run = runner.createMiddleware()(async () => "tool ok")!;
-    const output = await run({
-      id: "1",
-      type: "function",
+    const told: string[][] = [];
+    const run = runner.createMiddleware((problems) => told.push(problems))(async () => "tool ok")!;
+    const callOf = (id: string) => ({
+      id,
+      type: "function" as const,
       function: { name: "workspace_read", arguments: "{}" }
     });
+    const output = await run(callOf("1"));
+    // The user hears each problem once, however many calls meet it.
+    await run(callOf("2"));
+    expect(told).toHaveLength(1);
+    expect(told[0]).toHaveLength(3);
     expect(output).toContain("tool ok");
     expect(output).toContain("[hook could not run — its check did not happen]");
     // A hook that exits non-zero (a crash looks the same as exit 1) did not

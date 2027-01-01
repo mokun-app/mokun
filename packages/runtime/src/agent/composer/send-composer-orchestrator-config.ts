@@ -19,7 +19,8 @@ import { resolveLiveProviderContext } from "../../models/serving-class.js";
 import { isThinkingDemotedForSubmit, thinkingConfigForSession } from "../thinking-mode-config.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 import { hookContextOf } from "./hook-context.js";
-import { formatHookList } from "../hooks/project-hooks.js";
+import { formatHookList, type ProjectHookRunner } from "../hooks/project-hooks.js";
+import type { ToolMiddleware } from "../tool-middleware.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 import { applyLiveSystemPrompt, type LiveSystemPromptHost } from "./send-composer-live-prompt.js";
 import type { OrchestratorTurnInput } from "./send-composer-turn-input.js";
@@ -159,7 +160,14 @@ function servingLimitsPart(host: DepsHost): ConfigPart {
   };
 }
 
-function skillAndSubAgentPart(host: CapabilityHost): ConfigPart {
+/** Hooks around tools. The model reads a failed one in the tool's result; the user sees a notice. */
+function toolHooksOf({ store }: DepsStoreHost, hookRunner: ProjectHookRunner): ToolMiddleware {
+  return hookRunner.createMiddleware((problems) =>
+    store.applyNotice("hook_not_run", { hooks: formatHookList(problems) })
+  );
+}
+
+function skillAndSubAgentPart(host: CapabilityHost & DepsStoreHost): ConfigPart {
   return {
     // `call_mcp_tool` runs as its inner MCP tool (hybrid MCP route).
     resolveCapabilityCall: (call: ProviderToolCall) => admitMcpCapabilityCall(host, call),
@@ -176,7 +184,7 @@ function skillAndSubAgentPart(host: CapabilityHost): ConfigPart {
     middlewares: [
       // Outermost: a simulated write must not reach hooks or the permission dialog.
       ...(host.deps.getDryRun ? [createDryRunMiddleware(host.deps.getDryRun)] : []),
-      ...(host.deps.hookRunner ? [host.deps.hookRunner.createMiddleware()] : [])
+      ...(host.deps.hookRunner ? [toolHooksOf(host, host.deps.hookRunner)] : [])
     ],
     ...(host.deps.subAgentDefinitions
       ? { subAgentDefinitions: host.deps.subAgentDefinitions }
