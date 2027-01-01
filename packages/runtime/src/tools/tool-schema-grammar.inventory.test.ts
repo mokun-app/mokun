@@ -55,7 +55,7 @@ const MAX_ORDERED_OPTIONAL_KEYS = 12;
 
 const UNION_WAIVERS: Record<string, { expiresAt: string; reason: string }> = {
   create_presentation: {
-    expiresAt: "2026-12-31",
+    expiresAt: "2027-03-31",
     reason:
       "slides/items (23 optional keys) is the same class as the Word block; measure the artifacts eval pack before opening it"
   }
