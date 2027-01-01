@@ -2,7 +2,7 @@
  * The Python lint check: ruff over the written files or the project.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -14,6 +14,15 @@ import {
   unavailableCheck,
   type LintCheckResult
 } from "./check-common.js";
+
+/** Whether the project set ruff up; without that a missing ruff leaves nothing of its own unchecked. */
+function configuresRuff(workspaceRoot: string): boolean {
+  if (["ruff.toml", ".ruff.toml"].some((name) => existsSync(path.join(workspaceRoot, name)))) {
+    return true;
+  }
+  const pyproject = path.join(workspaceRoot, "pyproject.toml");
+  return existsSync(pyproject) && /^\s*\[tool\.ruff\b/m.test(readFileSync(pyproject, "utf8"));
+}
 
 export async function runPythonLint(
   workspaceRoot: string,
@@ -48,6 +57,9 @@ export async function runPythonLint(
         durationMs: 0
       };
     }
-    return unavailableCheck("python-lint", "ruff", ruffOutcome);
+    return {
+      ...unavailableCheck("python-lint", "ruff", ruffOutcome),
+      ...(ruffOutcome.timedOut || configuresRuff(workspaceRoot) ? {} : { notApplicable: true })
+    };
   });
 }

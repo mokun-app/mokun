@@ -47,7 +47,9 @@ export function downloadsPackages(command: string): boolean {
     const program = segmentCommandWord(segment);
     const words = shellWords(segment).map((word) => word.text);
     const args = words.slice(words.findIndex((word) => word.endsWith(program)) + 1);
-    if (isPackageManagerInstallSegment(segment)) return !runsProjectScript(program, args);
+    if (isPackageManagerInstallSegment(segment)) {
+      return !args.includes("--offline") && !runsProjectScript(program, args);
+    }
     if (!FETCH_CLIENTS.has(program) && !(program === "git" && args.includes("clone"))) return false;
     return args.some(
       (word) => /^https?:\/\//i.test(word) && isRegistryHostAllowed(hostOf(word) ?? "")
