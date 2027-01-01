@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import {
@@ -7,6 +7,7 @@ import {
   killAllShellTasks,
   peekShellManager
 } from "../tools/shell/shell-task-registry.js";
+import { handleShellTool } from "../tools/definitions/handlers/shell-tool-handlers.js";
 import { isPtyAvailable } from "../tools/shell/shell-pty.js";
 import { renderTerminalText } from "../tools/shell/terminal-text.js";
 import {
@@ -14,6 +15,7 @@ import {
   listInspectorShellTasks,
   readInspectorShellTask,
   resizeInspectorShellTask,
+  shellTaskRoots,
   startInspectorShellTask,
   writeInspectorShellTask
 } from "./inspector-shell-tasks.js";
@@ -218,6 +220,37 @@ describe("inspector-shell-tasks", () => {
       owner
     });
     expect(listInspectorShellTasks([workspaceRoot]).tasks?.[0]?.sessionId).toBe("chat-1");
+  });
+
+  it("lists what another chat runs in a worktree of the same repository, also after its removal", async () => {
+    workspaceRoot = makeTempDirSync("mokun-inspector-shell-");
+    const elsewhere = makeTempDirSync("mokun-inspector-elsewhere-");
+    const worktree = path.join(makeTempDirSync("mokun-inspector-worktree-"), "wt");
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: workspaceRoot });
+    git("init", "-q");
+    const author = ["-c", "user.name=Nia", "-c", "user.email=nia@example.com"];
+    git(...author, "commit", "-q", "--allow-empty", "-m", "start");
+    git("worktree", "add", "-q", worktree);
+    const start = (root: string) =>
+      getShellManager(root).start("sleep 30", 60_000, { origin: "start", pty: false }).id;
+    const beside = start(worktree);
+    const other = start(elsewhere);
+    const ids = () =>
+      listInspectorShellTasks(shellTaskRoots({ workspaceRoot })).tasks?.map((task) => task.taskId);
+    try {
+      expect(ids()).toEqual([beside]);
+      const listed = await handleShellTool("shell_list", workspaceRoot, {});
+      expect(JSON.parse(listed!)).toMatchObject({
+        tasks: [],
+        running_in_other_worktrees: [{ command: "sleep 30", cwd: worktree }]
+      });
+      git("worktree", "remove", "--force", worktree);
+      expect(ids()).toEqual([beside]);
+      expect(killInspectorShellTask(shellTaskRoots({ workspaceRoot }), beside).success).toBe(true);
+    } finally {
+      getShellManager(worktree).kill(beside);
+      getShellManager(elsewhere).kill(other);
+    }
   });
 
   it("leaves out a command the model waits for", () => {

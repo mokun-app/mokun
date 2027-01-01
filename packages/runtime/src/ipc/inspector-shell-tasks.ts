@@ -7,7 +7,11 @@
  */
 
 import { type ShellTaskManager } from "../tools/shell/shell-task-manager.js";
-import { getShellManager, peekShellManager } from "../tools/shell/shell-task-registry.js";
+import {
+  getShellManager,
+  peekShellManager,
+  shellRootsOfProject
+} from "../tools/shell/shell-task-registry.js";
 import { toShellTaskView } from "../tools/definitions/handlers/shell/shell-task-view.js";
 import { readShellOutputWindow } from "../tools/shell/shell-output-window.js";
 import type { ShellTaskOrigin } from "../tools/shell/shell-task-types.js";
@@ -112,12 +116,12 @@ export function listInspectorShellTasks(
   }
 }
 
-/** The user's terminal root first, then the roots the focused chat runs its shells in. */
+/** The user's terminal root first, then the focused chat's, then the project's other worktrees. */
 export function shellTaskRoots(deps: {
   workspaceRoot: string;
   shellTaskRoots?: () => readonly string[];
 }): string[] {
-  return [...new Set([deps.workspaceRoot, ...(deps.shellTaskRoots?.() ?? [])])];
+  return shellRootsOfProject([deps.workspaceRoot, ...(deps.shellTaskRoots?.() ?? [])]);
 }
 
 /** Where a per-task call looks: the one root, or every root the panel may show. */

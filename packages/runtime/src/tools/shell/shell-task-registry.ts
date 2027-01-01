@@ -4,7 +4,11 @@
  * end or a removed checkout kills.
  */
 
+import path from "node:path";
+
 import { isPathInsideOrSame } from "@mokun/core";
+import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
+import { linkedWorktreeCommonDir } from "../../sandbox/git-protected-paths.js";
 import { SHELL_PROGRAMS } from "../../sandbox/shell/shell-string-carriers.js";
 import { isShellTaskOfSession, isShellTaskOwnedBy } from "./shell-task-owner.js";
 import { ShellTaskManager } from "./shell-task-manager.js";
@@ -28,7 +32,30 @@ export function getShellManager(workspaceRoot: string): ShellTaskManager {
   if (existing) return existing;
   const manager = new ShellTaskManager(workspaceRoot);
   shellManagers.set(workspaceRoot, manager);
+  repositoryOf(workspaceRoot);
   return manager;
+}
+
+const repositories = new Map<string, string>();
+
+/** The git dir a folder and its linked worktrees share. Kept: a removed worktree's tasks still belong to it. */
+function repositoryOf(workspaceRoot: string): string {
+  const known = repositories.get(workspaceRoot);
+  if (known) return known;
+  const own = path.join(canonicalizeSandboxPath(workspaceRoot), ".git");
+  const repository = linkedWorktreeCommonDir(workspaceRoot) ?? own;
+  repositories.set(workspaceRoot, repository);
+  return repository;
+}
+
+/**
+ * `roots` and every other checkout of the same repositories that has run a command: chats of one
+ * project work in its folder and in worktrees beside it, and what runs there is one list.
+ */
+export function shellRootsOfProject(roots: readonly string[]): string[] {
+  const wanted = new Set(roots.map(repositoryOf));
+  const beside = [...shellManagers.keys()].filter((root) => wanted.has(repositoryOf(root)));
+  return [...new Set([...roots, ...beside])];
 }
 
 /**

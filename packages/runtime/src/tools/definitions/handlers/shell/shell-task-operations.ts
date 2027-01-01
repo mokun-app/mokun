@@ -3,7 +3,7 @@
 import { sandboxHintContextFor } from "../../../shell/shell-sandbox-hint.js";
 import { appendOsSandboxHint } from "../../../shell/shell-sandbox-hint.js";
 import { guardShellStdinPackagePolicies } from "./shell-policies.js";
-import { getShellManager } from "../../../shell/shell-task-registry.js";
+import { getShellManager, shellRootsOfProject } from "../../../shell/shell-task-registry.js";
 import { refuseAsHarness } from "../../../../utils/tool-call-context.js";
 import { toShellTaskView } from "./shell-task-view.js";
 import { readModelShellWindow } from "../../../shell/terminal-text.js";
@@ -127,5 +127,28 @@ export function runShellList(workspaceRoot: string, args: Record<string, unknown
     .filter((t) => t.origin !== "inspector")
     .slice(0, limit)
     .map((t) => toShellTaskView(t));
-  return JSON.stringify({ success: true, tasks });
+  const beside = runningInOtherWorktrees(workspaceRoot);
+  return JSON.stringify({
+    success: true,
+    tasks,
+    ...(beside.length > 0
+      ? {
+          running_in_other_worktrees: beside,
+          note: "Other chats of this project started these in their own worktrees; only the user can stop them from here, under Background."
+        }
+      : {})
+  });
+}
+
+/** What other chats of the project run in the background, so "nothing is running" is never said of it. */
+function runningInOtherWorktrees(workspaceRoot: string) {
+  return shellRootsOfProject([workspaceRoot])
+    .filter((root) => root !== workspaceRoot)
+    .flatMap((root) => getShellManager(root).list(Number.MAX_SAFE_INTEGER))
+    .filter((t) => t.status === "running" && t.backgrounded && t.origin !== "inspector")
+    .map((t) => ({
+      command: t.command,
+      cwd: t.cwd,
+      started_at: new Date(t.startedAt).toISOString()
+    }));
 }
