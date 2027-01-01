@@ -194,6 +194,13 @@ export const NOTICES_ES: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_still_running: (a) =>
+    withTexts(
+      a,
+      ["commands"],
+      ({ commands }) =>
+        `Sigue en ejecución desde entonces: ${commands}. Es posible que no funcione con los archivos restaurados hasta que se vuelva a iniciar.`
+    ),
   checkpoint_kept: (a) =>
     withTexts(
       a,

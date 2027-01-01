@@ -199,6 +199,13 @@ export const NOTICES_FR: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_still_running: (a) =>
+    withTexts(
+      a,
+      ["commands"],
+      ({ commands }) =>
+        `Toujours en cours depuis\u00a0: ${commands}. Cela peut ne pas fonctionner avec les fichiers restaurés avant un redémarrage.`
+    ),
   checkpoint_kept: (a) =>
     withTexts(
       a,

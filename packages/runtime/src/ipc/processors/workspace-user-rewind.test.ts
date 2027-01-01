@@ -7,6 +7,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AgentStore } from "../../agent/store/agent-store.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { recentCheckpointWrites } from "../../checkpoints/checkpoint-recent-writes.js";
+import {
+  getShellManager,
+  killAllShellTasksForWorkspace
+} from "../../tools/shell/shell-task-registry.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleCanvasAction } from "./canvas-processor.js";
 import { handleGenerationAction } from "./generation-processor.js";
@@ -229,8 +233,7 @@ describe("a file the user changed after the agent", () => {
 });
 
 describe("what the chat is told after a rewind", () => {
-  async function rewindInChat(runId: string) {
-    const store = new AgentStore();
+  async function rewindInChat(runId: string, store = new AgentStore()) {
     const action = await handleGenerationAction(
       {
         deps: {
@@ -279,6 +282,30 @@ describe("what the chat is told after a rewind", () => {
 
     expect(notices).toEqual([
       ["checkpoint_restored", "⏪ Checkpoint restored — no file changes to undo."]
+    ]);
+  });
+
+  it("names what the undone part started and left running, and only that", async () => {
+    const store = new AgentStore();
+    const shell = getShellManager(root);
+    const start = (command: string, sessionId: string) =>
+      shell.start(command, 0, {
+        escalate: true,
+        owner: { orchestrator: {}, submit: {}, sessionId }
+      });
+    const { sessionId } = store.getState();
+    start("sleep 61", sessionId).startedAt -= 60_000;
+    const run = manager.beginRun("agent");
+    agentWrite("agent.txt", "by agent");
+    start("sleep 62", sessionId);
+    start("sleep 63", "another-chat");
+
+    const { notices } = await rewindInChat(run, store);
+    killAllShellTasksForWorkspace(root);
+
+    expect(notices).toEqual([
+      ["checkpoint_restored", restored],
+      ["checkpoint_still_running", expect.stringContaining(": sleep 62. ")]
     ]);
   });
 

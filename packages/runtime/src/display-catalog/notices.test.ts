@@ -110,6 +110,10 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
     { keptFiles: "src/notes.txt; todo.md" },
     "Your newer changes were kept in: src/notes.txt; todo.md"
   ],
+  checkpoint_still_running: [
+    { commands: "npm run dev" },
+    "Still running since then: npm run dev. It may not work with the restored files until it is started again."
+  ],
   command_unavailable: [{ command: "deploy" }, "Command /deploy is no longer available."],
   mcp_prompt_unavailable: [
     { command: "gh__review" },

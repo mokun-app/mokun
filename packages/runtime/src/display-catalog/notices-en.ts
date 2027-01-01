@@ -175,6 +175,13 @@ export const NOTICES_EN: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_still_running: (a) =>
+    withTexts(
+      a,
+      ["commands"],
+      ({ commands }) =>
+        `Still running since then: ${commands}. It may not work with the restored files until it is started again.`
+    ),
   checkpoint_kept: (a) =>
     withTexts(a, ["keptFiles"], ({ keptFiles }) => `Your newer changes were kept in: ${keptFiles}`),
   command_unavailable: (a) =>

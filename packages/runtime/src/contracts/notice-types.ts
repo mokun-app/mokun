@@ -133,6 +133,8 @@ export type NoticeArgsByKind = {
   };
   /** Files a rewind left alone because the user changed them later; `keptFiles` is "; "-joined. */
   checkpoint_kept: { keptFiles: string };
+  /** Programs the undone part of the chat started and a rewind did not stop; `commands` is "; "-joined. */
+  checkpoint_still_running: { commands: string };
   command_unavailable: { command: string };
   mcp_prompt_unavailable: { command: string };
   mcp_prompt_failed: FailureViewArgs & { command: string; error: string };

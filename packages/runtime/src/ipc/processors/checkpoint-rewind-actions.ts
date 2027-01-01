@@ -9,6 +9,7 @@ import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
 import { filesCommittedSince } from "../workspace-git-committed.js";
 import { messageDraft } from "../../sessions/session-fork.js";
+import { backgroundCommandsSince } from "../../tools/shell/shell-task-registry.js";
 import { offerRewindUndo } from "./checkpoint-rewind-undo.js";
 
 export type RewindParams = IpcGenerationMethods["rewindTo"]["params"];
@@ -94,11 +95,25 @@ export function restoreCheckpointFiles(
   };
 }
 
+/**
+ * Commands the part of the chat from `runId` on left running. Read before the restore, which drops
+ * the run: a server started for the undone files goes on with files that are not there any more.
+ */
+export function commandsStartedSince(
+  manager: CheckpointManagerPort,
+  store: IpcServerDeps["store"],
+  runId: string
+): string[] {
+  const since = manager.listRuns().find((run) => run.runId === runId)?.startedAt;
+  return since === undefined ? [] : backgroundCommandsSince(store.getState().sessionId, since);
+}
+
 /** Tells the chat what a restore did and what it left alone. */
 export function noticeRestoredFiles(
   store: IpcServerDeps["store"],
   restored: RestoredFiles,
-  conversationRewound: boolean
+  conversationRewound: boolean,
+  stillRunning: readonly string[] = []
 ): void {
   const { errors, kept } = restored;
   store.applyNotice("checkpoint_restored", {
@@ -110,6 +125,9 @@ export function noticeRestoredFiles(
     shellRan: restored.shellRan
   });
   if (kept.length > 0) store.applyNotice("checkpoint_kept", { keptFiles: kept.join("; ") });
+  if (restored.filesChanged > 0 && stillRunning.length > 0) {
+    store.applyNotice("checkpoint_still_running", { commands: stillRunning.join("; ") });
+  }
 }
 
 /** What a restore would put back, for the question the client asks first. */
@@ -145,6 +163,7 @@ export function rewindTo(
     return { success: false, reason: "generation in progress — stop it first" };
   }
 
+  const stillRunning = commandsStartedSince(manager, deps.store, runId);
   const restored = restoreCheckpointFiles(manager, runId, onChanged);
   if (!restored.success) return restored;
 
@@ -172,7 +191,7 @@ export function rewindTo(
   }
   const conversationRewound = messageIndex >= 0;
 
-  noticeRestoredFiles(deps.store, restored, conversationRewound);
+  noticeRestoredFiles(deps.store, restored, conversationRewound, stillRunning);
   if (restoreHistory && restored.undoable) {
     offerRewindUndo(deps.store, {
       messages: state.messages,

@@ -187,6 +187,13 @@ export const NOTICES_DE: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_still_running: (a) =>
+    withTexts(
+      a,
+      ["commands"],
+      ({ commands }) =>
+        `Läuft seitdem weiter: ${commands}. Mit den zurückgesetzten Dateien funktioniert das eventuell erst nach einem Neustart.`
+    ),
   checkpoint_kept: (a) =>
     withTexts(
       a,

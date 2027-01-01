@@ -184,6 +184,13 @@ export const NOTICES_JA: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_still_running: (a) =>
+    withTexts(
+      a,
+      ["commands"],
+      ({ commands }) =>
+        `その後も実行中：${commands}。復元したファイルで正しく動かすには、再起動が必要な場合があります。`
+    ),
   checkpoint_kept: (a) =>
     withTexts(
       a,

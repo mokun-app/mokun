@@ -76,6 +76,16 @@ export function listRunningShellTasks(
     .map(({ id, command, status, origin }) => ({ id, command, status, origin }));
 }
 
+/** What a conversation started at or after `since` and still runs in the background, oldest first. */
+export function backgroundCommandsSince(sessionId: string, since: number): string[] {
+  return [...shellManagers.values()]
+    .flatMap((manager) => manager.list(Number.MAX_SAFE_INTEGER))
+    .filter((task) => task.status === "running" && task.backgrounded && task.startedAt >= since)
+    .filter((task) => isShellTaskOfSession(task, sessionId))
+    .sort((a, b) => a.startedAt - b.startedAt)
+    .map((task) => task.command);
+}
+
 /**
  * Whether any workspace has a command running that a conversation started. The user's
  * inspector terminal does not count: it belongs to the client that shows it. `awaited`:
