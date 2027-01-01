@@ -36,7 +36,7 @@ export interface ComposerBarProps {
   /** Single-flight folder pick; absent when the host cannot pick one. */
   pickFolder: (() => void) | undefined;
   /** No model selected: the chip invites a choice; each request opens the picker. */
-  modelPrompt: { missing: boolean; openRequest: number };
+  modelPrompt: { missing: boolean; openRequest: number; contextRequest: number };
   onInsertCommand: (() => void) | undefined;
   onInsertFileReference: (() => void) | undefined;
   send: {
@@ -46,6 +46,12 @@ export interface ComposerBarProps {
     onSend: () => void;
     onStop: () => void;
   };
+}
+
+/** The palette's `/compact` control: the runtime queues it until a running turn ends. */
+function compact({ commands, onSend }: ComposerProps): void {
+  const commandHint = commands?.find((command) => command.id === "compact");
+  void onSend("/compact", commandHint ? { commandHint } : undefined);
 }
 
 export function ComposerBar({
@@ -63,11 +69,6 @@ export function ComposerBar({
   const { mode } = props;
   const variants = props.thinkingVariants ?? [];
   const approval = offeredApproval(props, profile, controls);
-  // The palette's `/compact` control: the runtime queues it until a running turn ends.
-  const compact = () => {
-    const commandHint = props.commands?.find((command) => command.id === "compact");
-    void props.onSend("/compact", commandHint ? { commandHint } : undefined);
-  };
   return (
     <div className="cx-composer-bar">
       {profile.addEntry === "attach" ? (
@@ -131,7 +132,8 @@ export function ComposerBar({
           contextBreakdown={props.contextBreakdown ?? null}
           cacheHitRatio={props.cacheHitRatio ?? null}
           generating={props.generating}
-          onCompact={compact}
+          onCompact={() => compact(props)}
+          openRequest={modelPrompt.contextRequest}
         />
       ) : null}
       {profile.dictation && dictation ? (

@@ -10,7 +10,7 @@
   "apps/tauri-gui/src-tauri/src/sidecar.rs": 562,
   "apps/tauri-gui/src-tauri/src/tray/mod.rs": 685,
   "apps/tauri-gui/src/app/app-view.tsx": 446,
-  "apps/tauri-gui/src/app/chat-pane-node.tsx": 536,
+  "apps/tauri-gui/src/app/chat-pane-node.tsx": 535,
   "apps/tauri-gui/src/app/use-agents-commands.ts": 411,
   "apps/tauri-gui/src/app/use-native-shell-wiring.ts": 407,
   "apps/tauri-gui/src/app/workbench-actions.ts": 400,

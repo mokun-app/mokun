@@ -113,6 +113,12 @@ export const CATALOG_COPY_ES: CatalogCopy = {
   commands: {
     compact: { label: "Compactar", detail: "Resumir ahora el contexto anterior" },
     goal: { label: "Objetivo", detail: "No parar a preguntar hasta terminar la tarea" },
+    clear: { label: "Chat nuevo", detail: "Empezar un chat nuevo; este sigue en la lista" },
+    resume: { label: "Reanudar", detail: "Buscar un chat anterior y continuarlo" },
+    model: { label: "Modelo", detail: "Elegir el modelo y cuánto razona" },
+    context: { label: "Contexto", detail: "Qué llena la ventana de contexto, tokens usados" },
+    memory: { label: "Memoria", detail: "Ver y editar lo que Mokun recuerda" },
+    agents: { label: "Agentes", detail: "Ver, añadir y editar agentes y automatizaciones" },
     hooks: { label: "Hooks", detail: "Ver, permitir y activar lo que aquí se ejecuta solo" },
     mcp: { label: "Conectores", detail: "Ver, añadir y activar conectores MCP" },
     skills: { label: "Skills", detail: "Ver, añadir y activar skills y plugins" },

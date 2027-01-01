@@ -29,6 +29,7 @@ import type { AppCommands } from "./use-app-commands.js";
 import { useAppDialogs } from "./use-app-dialogs.js";
 import type { useAppWorkbench } from "./use-app-workbench.js";
 import { useComposerCommands } from "./use-chat-runtime.js";
+import { openComposerPage } from "./open-composer-page.js";
 import { useStartComposerPort } from "./start-composer-port.js";
 import { useDestinationSurface } from "./use-destination-surface.js";
 import type { DesignSurface } from "./use-design-surface.js";
@@ -214,7 +215,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
     composerCommands,
     capabilities,
     presentSettings: dialogs.presentSettings,
-    presentCustomize: dialogs.presentCustomize
+    openPage: (page) => openComposerPage(page, { commands, dialogs, destinations })
   });
   // Projects / Library pages in the chat column's place (Chat tab only).
   const settingsCategories = useSettingsCategoryIds(capabilities);

@@ -6,6 +6,12 @@ Type `/` in the composer. Built-in commands (from `packages/runtime/src/agent/co
 | -------------- | -------- | ---------------------------------------------------------------------------------------------------- |
 | `/compact`     | Session  | Summarize older context into a bridge now                                                            |
 | `/goal`        | Session  | Do not stop to ask until the task is finished                                                        |
+| `/clear`       | Session  | Starts a new chat; the one you leave stays in the list                                               |
+| `/resume`      | Session  | Opens the search over your chats                                                                     |
+| `/model`       | Session  | Opens the model and thinking picker                                                                  |
+| `/context`     | Session  | Shows what fills the context window                                                                  |
+| `/memory`      | Session  | Opens Memory                                                                                         |
+| `/agents`      | Session  | Opens Agents                                                                                         |
 | `/hooks`       | Session  | Opens Hooks (code)                                                                                   |
 | `/mcp`         | Session  | Opens Connectors                                                                                     |
 | `/skills`      | Session  | Opens Skills                                                                                         |

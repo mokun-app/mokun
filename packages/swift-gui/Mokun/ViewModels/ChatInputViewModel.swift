@@ -73,8 +73,8 @@ final class ChatInputViewModel {
         return ComposerPlaceholders.pool(surface: surface, topic: topic).randomElement() ?? placeholder(for: mode)
     }
 
-    /// Opens a page of the project, for the commands that have one; nil before the composer is on screen.
-    @ObservationIgnored var openPage: ((CustomizePane) -> Void)?
+    /// Opens a part of the app, for the commands that have one; nil before the composer is on screen.
+    @ObservationIgnored var openPage: ((ComposerCommandPage) -> Void)?
 
     var activeComposerCommand: ComposerSlashCommand? {
         ComposerSlashCommand.leadingCommand(in: inputText, commands: availableComposerCommands)

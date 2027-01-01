@@ -113,6 +113,15 @@ export const CATALOG_COPY_JA: CatalogCopy = {
   commands: {
     compact: { label: "圧縮", detail: "古いコンテキストを今すぐ要約" },
     goal: { label: "目標", detail: "タスクが完了するまで確認を挟まずに続行" },
+    clear: {
+      label: "新しいチャット",
+      detail: "新しいチャットを開始（このチャットは一覧に残ります）"
+    },
+    resume: { label: "再開", detail: "以前のチャットを探して続ける" },
+    model: { label: "モデル", detail: "モデルと思考の深さを選ぶ" },
+    context: { label: "コンテキスト", detail: "コンテキストの内訳と使用トークン" },
+    memory: { label: "メモリ", detail: "Mokun が覚えている内容の確認と編集" },
+    agents: { label: "エージェント", detail: "エージェントと自動化の確認、追加、編集" },
     hooks: { label: "フック", detail: "ここで自動実行されるものの確認、許可、切り替え" },
     mcp: { label: "コネクタ", detail: "MCP コネクタの確認、追加、切り替え" },
     skills: { label: "スキル", detail: "スキルとプラグインの確認、追加、切り替え" },

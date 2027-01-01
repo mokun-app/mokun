@@ -5,6 +5,7 @@ import type {
   ComposerCommandPage,
   ComposerCommandSurface
 } from "../contracts/composer-command-hint.js";
+import { PAGE_COMMANDS } from "./composer-page-commands.js";
 
 export interface ParsedComposerAction {
   type: "message" | "clear" | "compact";
@@ -36,11 +37,9 @@ export interface ComposerCommandDefinition {
   surfaces?: readonly ComposerCommandSurface[];
   /** Harness control — listed in the palette, executed outside the model turn. */
   control?: boolean;
-  /** Opens this page of the client; always a control. */
+  /** Opens this part of the client; always a control. */
   opens?: ComposerCommandPage;
 }
-
-const OPENS_A_PAGE = "Opens a page of the app. Not a model instruction.";
 
 export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   {
@@ -61,48 +60,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     instruction:
       "Harness pin (/goal): continue until the task is done. The runtime already set untilDonePinned — do not yield with open work."
   },
-  {
-    id: "hooks",
-    iconKey: "command",
-    label: "Hooks",
-    category: "Session",
-    detail: "See, allow and switch what runs on its own here",
-    surfaces: ["code"],
-    control: true,
-    opens: "hooks",
-    instruction: OPENS_A_PAGE
-  },
-  {
-    id: "mcp",
-    iconKey: "connection",
-    label: "Connectors",
-    category: "Session",
-    detail: "See, add and switch MCP connectors",
-    control: true,
-    opens: "mcp",
-    instruction: OPENS_A_PAGE
-  },
-  {
-    id: "skills",
-    iconKey: "skill",
-    label: "Skills",
-    category: "Session",
-    detail: "See, add and switch skills and plugins",
-    control: true,
-    opens: "skills",
-    instruction: OPENS_A_PAGE
-  },
-  {
-    id: "permissions",
-    iconKey: "security",
-    label: "Permissions",
-    category: "Session",
-    detail: "What runs without asking, rules and sandbox",
-    surfaces: ["code"],
-    control: true,
-    opens: "security",
-    instruction: OPENS_A_PAGE
-  },
+  ...PAGE_COMMANDS,
   {
     id: "dashboard",
     iconKey: "chart",

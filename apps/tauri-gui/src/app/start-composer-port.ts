@@ -8,9 +8,8 @@
 import { openProviderPane } from "../features/providers/provider-pane-intent.js";
 import { useEffect } from "react";
 import { cacheStartCatalog, readStartCatalog } from "../application/start-catalog-cache.js";
-import type { CustomizePaneId } from "../application/shell-modal.js";
 import type { ClientCapabilities } from "../domain/capabilities.js";
-import type { ComposerCommandView } from "../domain/composer-commands.js";
+import type { ComposerCommandPage, ComposerCommandView } from "../domain/composer-commands.js";
 import type { StartComposerPort } from "../features/chat/StartComposer.js";
 import {
   desktopBridgeAvailable,
@@ -52,7 +51,7 @@ export function startComposerPort(input: {
   composerCommands: ComposerCommandView[];
   capabilities: ClientCapabilities;
   presentSettings: (category?: string) => void;
-  presentCustomize: (pane?: CustomizePaneId | null) => void;
+  openPage: (page: ComposerCommandPage) => void;
 }): StartComposerPort {
   const { commands, composerState, actions } = input;
   return {
@@ -66,7 +65,7 @@ export function startComposerPort(input: {
     onOpenProviders: () => openProviderPane(input.presentSettings, { kind: "allModels" }),
     onLoadSkills: () => loadSkillChoices(actions.skillsActions),
     onLoadMcpServers: () => loadMcpChoices(actions.mcpActions),
-    onOpenPage: input.presentCustomize,
+    onOpenPage: input.openPage,
     pickAttachments: nativeAttachmentPicker(),
     commands: input.composerCommands,
     capabilities: input.capabilities

@@ -153,17 +153,20 @@ Pasted text of any length stays in the text field; pasted files and pictures bec
 
 Type `/` at the start of the composer for the command palette. It starts with the three commands you used last, then Mokun's own, with those for code first in Code mode, then your skills. Keep typing to search the names; descriptions are searched only when no name matches. Examples:
 
-| Command                                                                       | Use for                                        |
-| ----------------------------------------------------------------------------- | ---------------------------------------------- |
-| `/dashboard` `/planner` `/tracker` `/whiteboard`                              | Specialized artifacts                          |
-| `/artifact` `/prototype`                                                      | General HTML pages and apps                    |
-| `/report`                                                                     | A designed report page (chat)                  |
-| `/widget` `/table`                                                            | Compact inline chat widgets                    |
-| `/research` `/summarize` `/compare` `/explain`                                | Analysis                                       |
-| `/debug` `/fix` `/test` `/verify` `/review` `/security` `/refactor` `/commit` | Code workflows (Code mode)                     |
-| `/plan` `/handoff` `/goal`                                                    | Planning and long runs                         |
-| `/compact`                                                                    | Summarize the conversation now to free context |
-| `/hooks` `/mcp` `/skills` `/permissions`                                      | Open that page of the project; nothing is sent |
+| Command                                                                       | Use for                                                 |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `/dashboard` `/planner` `/tracker` `/whiteboard`                              | Specialized artifacts                                   |
+| `/artifact` `/prototype`                                                      | General HTML pages and apps                             |
+| `/report`                                                                     | A designed report page (chat)                           |
+| `/widget` `/table`                                                            | Compact inline chat widgets                             |
+| `/research` `/summarize` `/compare` `/explain`                                | Analysis                                                |
+| `/debug` `/fix` `/test` `/verify` `/review` `/security` `/refactor` `/commit` | Code workflows (Code mode)                              |
+| `/plan` `/handoff` `/goal`                                                    | Planning and long runs                                  |
+| `/compact`                                                                    | Summarize the conversation now to free context          |
+| `/clear`                                                                      | A new chat; the one you leave stays in the list         |
+| `/resume`                                                                     | Search your chats and go on with one                    |
+| `/model` `/context`                                                           | Open the model picker, or what fills the context window |
+| `/hooks` `/mcp` `/skills` `/permissions` `/memory` `/agents`                  | Open that page; nothing is sent                         |
 
 Commands add intent to your message; they do not switch modes. The palette also lists skills, [your own command files](Features.md#your-own-slash-commands) (`.mokun/commands`) and MCP prompts (`/mcp__<server>__<prompt>`). Mokun also recognizes plain-language artifact requests ("build a dashboard…") and steers them to the matching artifact family.
 

@@ -251,7 +251,7 @@ struct MokunMenuCommands: Commands {
 
             Button("Choose a model") {
                 appState.dismissModal()
-                appState.modelPickerRequest += 1
+                appState.composerPanels.model += 1
             }
             .applyHotKey(.chooseModel)
             .disabled(!apiService.isConnected)

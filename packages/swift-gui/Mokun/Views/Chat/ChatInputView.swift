@@ -107,7 +107,7 @@ struct ChatInputView: View {
     func chooseModel() {
         switch ComposerNoModel.place(hasChoices: !modelPickerGroups.isEmpty) {
         case .providers: appState.presentSettings(.providers)
-        case .modelPicker: appState.modelPickerRequest += 1
+        case .modelPicker: appState.composerPanels.model += 1
         }
     }
 

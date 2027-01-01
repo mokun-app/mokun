@@ -1,15 +1,18 @@
 /**
- * What the composer does when there is no model to send with, or when a refused send names its fix:
- * open the model picker, or Providers when no model exists to pick.
+ * The composer's own panels on request: `/model` and `/context` open them, and the model picker also
+ * opens when there is no model to send with or a refused send names it as the fix (Providers when no
+ * model exists to pick).
  */
 
 import { useState } from "react";
 import type { ProviderRemedy } from "../../domain/failure-notice.js";
 import { modelIsMissing } from "./composer-send-state.js";
+import type { ComposerCommandPage } from "../../domain/composer-commands.js";
 import type { ComposerProps } from "./composer-types.js";
 
 export function useComposerModelRequest(props: ComposerProps, ready: boolean) {
   const [request, setRequest] = useState(0);
+  const [contextRequest, setContextRequest] = useState(0);
   const missing = modelIsMissing({
     ready,
     canChoose: Boolean(props.onSelectModel || props.onOpenProviders),
@@ -26,8 +29,19 @@ export function useComposerModelRequest(props: ComposerProps, ready: boolean) {
     else if (props.onOpenProviders) props.onOpenProviders();
     else openPicker();
   };
+  const { onOpenPage } = props;
+  const openPage = (page: ComposerCommandPage): void => {
+    if (page === "model") chooseModel();
+    else if (page === "context") setContextRequest((n) => n + 1);
+    else onOpenPage?.(page);
+  };
   return {
+    openPage: onOpenPage && openPage,
     draft: { onNeedModel: missing ? chooseModel : undefined, onRemedy },
-    prompt: { missing, openRequest: request + (props.modelPickerRequest ?? 0) }
+    prompt: {
+      missing,
+      openRequest: request + (props.modelPickerRequest ?? 0),
+      contextRequest
+    }
   };
 }

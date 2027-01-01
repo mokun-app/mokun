@@ -29,7 +29,6 @@ import { composerSurfaceControls } from "../domain/composer-affordances.js";
 import { composerSendOptions, type ComposerCommandView } from "../domain/composer-commands.js";
 import type { ClientCapabilities } from "../domain/capabilities.js";
 import type { FolderTranscriptionPort } from "../domain/folder-transcription.js";
-import type { CustomizePaneId } from "../application/shell-modal.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { ChatView } from "../features/chat/ChatView.js";
 import { runStateActions } from "./run-state-actions.js";
@@ -109,7 +108,7 @@ export interface ChatPaneInput {
   bottomTerminalOpen: boolean;
   closeBottomTerminal: () => void;
   presentSettings: (category?: string) => void;
-  presentCustomize: (pane?: CustomizePaneId | null) => void;
+  openPage: ComposerProps["onOpenPage"];
   /** Serve a chat project (an `@agent` run chat can live in another one). */
   openChatProject: (root: string, name: string) => void;
   /** Opens an agent's editor on the Agents page (a run chat's trigger link). */
@@ -370,7 +369,7 @@ function composerExtrasOf(
     modeSlot: input.composerModeSlot ?? input.worktreeStart.slot,
     suggestions: input.composerSuggestions,
     capabilities: input.capabilities,
-    onOpenPage: input.presentCustomize,
+    onOpenPage: input.openPage,
     asleep: input.view.asleep === true,
     onSearchFiles: input.workspaceFiles.searchMentions,
     onShowChanges: input.changes.show,

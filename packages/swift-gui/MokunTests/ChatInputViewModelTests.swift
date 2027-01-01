@@ -24,7 +24,7 @@ final class ChatInputViewModelTests: XCTestCase {
 
     func testACommandWithAPageOpensItAndLeavesNothingToSend() throws {
         let viewModel = ChatInputViewModel()
-        var opened: [CustomizePane] = []
+        var opened: [ComposerCommandPage] = []
         viewModel.openPage = { opened.append($0) }
         let wire = #"[{"id":"hooks","opens":"hooks"},{"id":"later","opens":"someday"}]"#
         let commands = try JSONDecoder().decode([ComposerSlashCommand].self, from: Data(wire.utf8))
@@ -33,17 +33,25 @@ final class ChatInputViewModelTests: XCTestCase {
         viewModel.inputText = "/hoo"
         viewModel.handleTextChange(viewModel.inputText)
         viewModel.handleCommandEvent(.tabOrEnter)
-        XCTAssertEqual(opened, [.hooks])
+        XCTAssertEqual(opened, [.pane(.hooks)])
         XCTAssertEqual(viewModel.inputText, "")
 
         viewModel.inputText = "/hooks "
         XCTAssertTrue(viewModel.openTypedPage())
-        XCTAssertEqual(opened, [.hooks, .hooks])
+        XCTAssertEqual(opened, [.pane(.hooks), .pane(.hooks)])
 
         for text in ["/hooks are slow, why?", "/later", "hooks"] {
             viewModel.inputText = text
             XCTAssertFalse(viewModel.openTypedPage(), text)
         }
+    }
+
+    func testAPanelCommandAsksTheComposerToOpenIt() throws {
+        let appState = MokunAppState()
+        appState.open(try XCTUnwrap(ComposerCommandPage(wire: "model")))
+        appState.open(try XCTUnwrap(ComposerCommandPage(wire: "context")))
+        XCTAssertEqual(appState.composerPanels.model, 1)
+        XCTAssertEqual(appState.composerPanels.context, 1)
     }
 
     func testCommandPaletteDismissesAfterCompletedCommand() {

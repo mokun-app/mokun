@@ -73,6 +73,9 @@ struct ComposerContextRing: View {
     let showsTokenCounts: Bool
 
     @State private var isFactsOpen = false
+    /// False for the invisible copies the bar is measured with (`ComposerTierMeter`): only the one on screen opens.
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(MokunAppState.self) private var appState
 
     private var ratio: Double {
         status.maxContextTokens > 0 ? Double(status.contextTokens) / Double(status.maxContextTokens) : 0
@@ -101,6 +104,7 @@ struct ComposerContextRing: View {
         .popover(isPresented: $isFactsOpen, arrowEdge: .top) {
             ComposerContextPopover(status: status)
         }
+        .onChange(of: appState.composerPanels.context) { _, _ in if isEnabled { isFactsOpen = true } }
     }
 
     @ViewBuilder

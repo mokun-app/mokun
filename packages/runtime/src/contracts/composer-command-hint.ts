@@ -1,7 +1,20 @@
 export type ComposerCommandSurface = "chat" | "code";
 
-/** A settings page of the open project that a command opens. */
-export type ComposerCommandPage = "hooks" | "mcp" | "skills" | "security";
+/**
+ * What a command opens in the client: a settings page of the open project, the agents page,
+ * the search over all chats, a new chat, or the composer's own model and context panels.
+ */
+export type ComposerCommandPage =
+  | "hooks"
+  | "mcp"
+  | "skills"
+  | "security"
+  | "memory"
+  | "agents"
+  | "find-chat"
+  | "new-chat"
+  | "model"
+  | "context";
 
 /** The closed set of palette icon keys (`contracts/composer-command-icons.json`). */
 export const COMPOSER_COMMAND_ICONS = [

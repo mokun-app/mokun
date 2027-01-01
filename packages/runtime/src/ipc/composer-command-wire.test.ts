@@ -70,7 +70,16 @@ describe("listComposerCommands on the wire", () => {
   it("offers the commands that open a page only to a client that can open one", async () => {
     const pages = async (params: unknown) =>
       (await listed(params)).commands.filter((row) => "opens" in row).map((row) => row.id);
-    expect(await pages({ pages: true })).toEqual(["mcp", "skills"]);
+    expect(await pages({ pages: true })).toEqual([
+      "clear",
+      "resume",
+      "model",
+      "context",
+      "memory",
+      "agents",
+      "mcp",
+      "skills"
+    ]);
     expect(await pages({})).toEqual([]);
   });
 

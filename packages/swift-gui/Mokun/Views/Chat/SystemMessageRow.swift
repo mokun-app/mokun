@@ -28,7 +28,7 @@ enum ProviderFailureRemedy: String, Equatable {
     func perform(in appState: MokunAppState) {
         switch self {
         case .openProviders: appState.presentSettings(.providers)
-        case .pickModel: appState.modelPickerRequest += 1
+        case .pickModel: appState.composerPanels.model += 1
         }
     }
 }

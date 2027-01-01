@@ -116,6 +116,18 @@ export const CATALOG_COPY_FR: CatalogCopy = {
       label: "Objectif",
       detail: "Continuer sans vous interrompre jusqu’à la fin de la tâche"
     },
+    clear: {
+      label: "Nouveau chat",
+      detail: "Commencer un nouveau chat ; celui-ci reste dans la liste"
+    },
+    resume: { label: "Reprendre", detail: "Retrouver un ancien chat et le poursuivre" },
+    model: { label: "Modèle", detail: "Choisir le modèle et son niveau de réflexion" },
+    context: {
+      label: "Contexte",
+      detail: "Ce qui remplit la fenêtre de contexte, tokens utilisés"
+    },
+    memory: { label: "Mémoire", detail: "Voir et modifier ce que Mokun retient" },
+    agents: { label: "Agents", detail: "Voir, ajouter et modifier agents et automatisations" },
     hooks: { label: "Hooks", detail: "Voir, autoriser et activer ce qui s’exécute seul ici" },
     mcp: { label: "Connecteurs", detail: "Voir, ajouter et activer des connecteurs MCP" },
     skills: { label: "Skills", detail: "Voir, ajouter et activer des skills et des plugins" },

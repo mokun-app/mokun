@@ -49,7 +49,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     let reason: String?
     /// The heading the runtime sorted the command under; nil in a search, which has none.
     var group: String?
-    /// Opens this page of the project instead of leading a message (runtime `opens`).
+    /// Opens this part of the app instead of leading a message (runtime `opens`).
     var opens: String?
     /// Surfaces where this command is offered. Empty/nil means both chat and code.
     let surfaces: [String]?
@@ -114,15 +114,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     }
 
     /// Nil for a page this build does not have: the command then stays text.
-    var page: CustomizePane? {
-        switch opens {
-        case "hooks": return .hooks
-        case "mcp": return .mcp
-        case "skills": return .skills
-        case "security": return .security
-        default: return nil
-        }
-    }
+    var page: ComposerCommandPage? { opens.flatMap(ComposerCommandPage.init(wire:)) }
 
     var hint: ComposerCommandHint {
         ComposerCommandHint(

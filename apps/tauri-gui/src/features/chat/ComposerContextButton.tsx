@@ -5,7 +5,7 @@
  * guessed window size (warning).
  */
 
-import { useState, type JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
   fontStacks,
@@ -25,6 +25,21 @@ import { ComposerPopoverAnchor } from "./ComposerPopover.js";
 import { uiText } from "../../i18n/ui-text.js";
 import type { ContextBreakdown } from "../../domain/context-breakdown.js";
 
+interface ComposerContextButtonProps {
+  mode: ThemeMode;
+  meter: ContextMeterInput;
+  /** False hides the numbers on the ring; the button and its popover stay. */
+  showTokenCounts: boolean;
+  usageLedger?: unknown;
+  contextBreakdown?: ContextBreakdown | null | undefined;
+  cacheHitRatio?: number | null | undefined;
+  generating?: boolean;
+  /** Sends `/compact`; the popover closes after it. */
+  onCompact?: (() => void) | undefined;
+  /** Each new number opens the popover (`/context`). */
+  openRequest?: number;
+}
+
 export function ComposerContextButton({
   mode,
   meter,
@@ -33,20 +48,13 @@ export function ComposerContextButton({
   contextBreakdown,
   cacheHitRatio,
   generating,
-  onCompact
-}: {
-  mode: ThemeMode;
-  meter: ContextMeterInput;
-  /** False hides the numbers on the ring; the button and its popover stay. */
-  showTokenCounts: boolean;
-  usageLedger?: unknown;
-  contextBreakdown?: ContextBreakdown | null;
-  cacheHitRatio?: number | null;
-  generating?: boolean;
-  /** Sends `/compact`; the popover closes after it. */
-  onCompact?: (() => void) | undefined;
-}): JSX.Element {
+  onCompact,
+  openRequest = 0
+}: ComposerContextButtonProps): JSX.Element {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (openRequest > 0) setOpen(true);
+  }, [openRequest]);
   const palette = paletteFor(mode);
   const detail = showTokenCounts ? contextMeterLabel(meter) : null;
   const label = detail ?? uiText("chat.overview.context");

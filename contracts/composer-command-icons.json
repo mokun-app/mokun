@@ -46,6 +46,42 @@
       "surfaces": ["chat", "code"]
     },
     {
+      "id": "clear",
+      "iconKey": "command",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "resume",
+      "iconKey": "continue",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "model",
+      "iconKey": "tools",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "context",
+      "iconKey": "chart",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "memory",
+      "iconKey": "summary",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "agents",
+      "iconKey": "command",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
       "id": "hooks",
       "iconKey": "command",
       "category": "Session",

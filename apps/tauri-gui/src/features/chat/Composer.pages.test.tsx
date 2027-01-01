@@ -7,6 +7,7 @@ import { Composer } from "./Composer.js";
 const commands = readComposerCommands({
   commands: [
     { id: "hooks", label: "Hooks", opens: "hooks", control: true },
+    { id: "context", label: "Context", opens: "context", control: true },
     { id: "later", label: "Later", opens: "someday" }
   ]
 });
@@ -46,12 +47,22 @@ describe("a command that opens a page", () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
+  it("opens the composer's own context panel itself", () => {
+    const { field, type, enter, onSend, onOpenPage } = show();
+    type("/context");
+    enter();
+    expect(screen.getByRole("dialog", { name: "Context" })).toBeTruthy();
+    expect(field.value).toBe("");
+    expect(onOpenPage).not.toHaveBeenCalled();
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
   it("sends a text that goes on after the command, and one for a page it does not know", () => {
     const { type, enter, onSend, onOpenPage } = show();
     type("/hooks are slow, why?");
     enter();
     expect(onSend).toHaveBeenCalledTimes(1);
     expect(onOpenPage).not.toHaveBeenCalled();
-    expect(commands[1]).not.toHaveProperty("opens");
+    expect(commands[2]).not.toHaveProperty("opens");
   });
 });

@@ -68,7 +68,7 @@ struct ComposerModelThinkingChip: View {
             .help(help)
             .accessibilityLabel(help)
             .popover(isPresented: $isOpen, arrowEdge: .top) { popover }
-            .onChange(of: appState.modelPickerRequest) { _, _ in if isEnabled { isOpen = true } }
+            .onChange(of: appState.composerPanels.model) { _, _ in if isEnabled { isOpen = true } }
             .onChange(of: isOpen) { _, open in if open { apiService.revalidateProviderCatalogs() } }
     }
 

@@ -257,7 +257,7 @@ export function Composer(props: ComposerProps): JSX.Element {
     sessionId: props.sessionId ?? null,
     onSend: planDock.send,
     onSearchFiles: props.onSearchFiles,
-    onOpenPage: props.onOpenPage,
+    onOpenPage: model.openPage,
     inputRef,
     editing: props.editing,
     ...fieldKeys(props, offeredApproval(props, profile, controls), stopping ? undefined : stop)

@@ -146,7 +146,7 @@ function chatColumnNode(
                     openAgentEditor: destinations.commands.openAgentEditor,
                     openProjectHome: destinations.commands.openProjectHome,
                     presentSettings: dialogs.presentSettings,
-                    presentCustomize: dialogs.presentCustomize,
+                    openPage: surfaces.startComposer.onOpenPage,
                     ...inspectorReveals(model)
                   })
                 )}

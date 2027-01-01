@@ -61,8 +61,8 @@ final class MokunAppState {
     var settingsPage: SettingsDestination? = nil
     /// Where the Providers pane lands when it shows (all models, one provider, the Add-provider sheet); it takes it once.
     var providersTarget: ProvidersTarget? = nil
-    /// Bumped to ask the composer's model chip to open its picker (sending with no model leads there).
-    var modelPickerRequest = 0
+    /// Asks the composer to open one of its panels (sending with no model leads to the model picker).
+    var composerPanels = ComposerPanelRequests()
     var selectedSessionId: String? = nil
     /// A code chat of a sleeping workspace is open read-only while that workspace's runtime starts; its name.
     var startingWorkspaceName: String?

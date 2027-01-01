@@ -468,6 +468,7 @@
 		MOKUNW3TM01 /* App/MokunTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNW3TM02 /* App/MokunTiming.swift */; };
 		COLLAPSEMAP01 /* CollapseStepMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = COLLAPSEMAP11 /* CollapseStepMapping.swift */; };
 		COMPOSERCMD1 /* ComposerSlashCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPOSERCMD2 /* ComposerSlashCommand.swift */; };
+		D1F5C0100200 /* ComposerCommandPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100201 /* ComposerCommandPage.swift */; };
 		CRA0001A /* Services/ChatRuntimeAgents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CRA0001B /* Services/ChatRuntimeAgents.swift */; };
 		CRA0002A /* ChatRuntimeAgentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CRA0002B /* ChatRuntimeAgentsTests.swift */; };
 		CRINBOX01A /* ComposerReferenceInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = CRINBOX01B /* ComposerReferenceInbox.swift */; };
@@ -1838,6 +1839,7 @@
 		MOKUNW3TM02 /* App/MokunTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunTiming.swift; sourceTree = "<group>"; };
 		COLLAPSEMAP11 /* CollapseStepMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollapseStepMapping.swift; sourceTree = "<group>"; };
 		COMPOSERCMD2 /* ComposerSlashCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerSlashCommand.swift; sourceTree = "<group>"; };
+		D1F5C0100201 /* ComposerCommandPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerCommandPage.swift; sourceTree = "<group>"; };
 		CRA0001B /* Services/ChatRuntimeAgents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ChatRuntimeAgents.swift; sourceTree = "<group>"; };
 		CRA0002B /* ChatRuntimeAgentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRuntimeAgentsTests.swift; sourceTree = "<group>"; };
 		CRINBOX01B /* ComposerReferenceInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerReferenceInbox.swift; sourceTree = "<group>"; };
@@ -3280,6 +3282,7 @@
 				CHATTEXTEDIT2 /* ChatTextEditor.swift */,
 				COMPOSERTXTEDIT2 /* ComposerTextEdit.swift */,
 				COMPOSERCMD2 /* ComposerSlashCommand.swift */,
+				D1F5C0100201 /* ComposerCommandPage.swift */,
 				L1C3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift */,
 				CMPXREF00015 /* ChatInputView+Dock.swift */,
 				C0DE02000000000000000000 /* ChatInputView+Start.swift */,
@@ -5053,6 +5056,7 @@
 				CHATTEXTEDIT1 /* ChatTextEditor.swift in Sources */,
 				COMPOSERTXTEDIT1 /* ComposerTextEdit.swift in Sources */,
 				COMPOSERCMD1 /* ComposerSlashCommand.swift in Sources */,
+				D1F5C0100200 /* ComposerCommandPage.swift in Sources */,
 				L1B3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift in Sources */,
 				CMPXBLD00015 /* ChatInputView+Dock.swift in Sources */,
 				C0DF02000000000000000000 /* ChatInputView+Start.swift in Sources */,

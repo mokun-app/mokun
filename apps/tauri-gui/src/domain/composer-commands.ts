@@ -9,8 +9,19 @@ import { isRecord } from "./is-record.js";
 
 export type ComposerSurface = "chat" | "code";
 
-/** The project pages a command can open (runtime `ComposerCommandPage`). */
-const PAGES = ["hooks", "mcp", "skills", "security"] as const;
+/** What a command can open (runtime `ComposerCommandPage`). */
+const PAGES = [
+  "hooks",
+  "mcp",
+  "skills",
+  "security",
+  "memory",
+  "agents",
+  "find-chat",
+  "new-chat",
+  "model",
+  "context"
+] as const;
 export type ComposerCommandPage = (typeof PAGES)[number];
 
 export interface ComposerCommandView {

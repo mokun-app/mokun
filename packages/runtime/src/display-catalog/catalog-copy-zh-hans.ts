@@ -113,6 +113,12 @@ export const CATALOG_COPY_ZH_HANS: CatalogCopy = {
   commands: {
     compact: { label: "压缩", detail: "立即将较早的上下文总结为摘要" },
     goal: { label: "目标", detail: "任务完成前持续执行，不中途询问" },
+    clear: { label: "新对话", detail: "开始新对话，当前对话保留在列表中" },
+    resume: { label: "继续对话", detail: "查找之前的对话并继续" },
+    model: { label: "模型", detail: "选择模型及其思考程度" },
+    context: { label: "上下文", detail: "上下文窗口的内容和已用 token" },
+    memory: { label: "记忆", detail: "查看和编辑 Mokun 记住的内容" },
+    agents: { label: "智能体", detail: "查看、添加和编辑智能体与自动化" },
     hooks: { label: "钩子", detail: "查看、允许和开关此处自动运行的内容" },
     mcp: { label: "连接器", detail: "查看、添加和开关 MCP 连接器" },
     skills: { label: "技能", detail: "查看、添加和开关技能与插件" },
