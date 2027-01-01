@@ -33,6 +33,8 @@ export interface InspectorShellTaskListItem {
   /** The user pressed stop; a stop without it came from the agent or the system. */
   stoppedByUser?: true;
   pty: boolean;
+  /** The chat whose agent (or sub-agent) started it. */
+  sessionId?: string;
   /** The user's own login shell (a terminal tab), not background work. */
   interactive: boolean;
 }
@@ -100,6 +102,7 @@ export function listInspectorShellTasks(
         ...(task.exitCode !== undefined ? { exitCode: task.exitCode ?? null } : {}),
         ...(task.signal ? { signal: task.signal } : {}),
         ...(task.stoppedByUser ? { stoppedByUser: true } : {}),
+        ...(task.owner?.sessionId ? { sessionId: task.owner.sessionId } : {}),
         pty: task.transport === "pty",
         interactive: task.interactive === true
       }));

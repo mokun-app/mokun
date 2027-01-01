@@ -117,6 +117,8 @@ struct InspectorShellTaskItem: Equatable, Identifiable, Sendable {
     let pty: Bool
     /// The user pressed stop; a stop without it came from the agent or the system.
     var stoppedByUser = false
+    /// The chat whose agent started it.
+    var sessionId: String?
 
     var id: String { taskId }
     var isRunning: Bool { status == "running" }
@@ -210,7 +212,8 @@ extension InspectorShellActionSending {
                 exitCode: task["exitCode"] as? Int,
                 signal: task["signal"] as? String,
                 pty: task["pty"] as? Bool ?? false,
-                stoppedByUser: task["stoppedByUser"] as? Bool ?? false
+                stoppedByUser: task["stoppedByUser"] as? Bool ?? false,
+                sessionId: task["sessionId"] as? String
             )
         }
     }

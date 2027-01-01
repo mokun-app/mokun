@@ -209,6 +209,17 @@ describe("inspector-shell-tasks", () => {
     expect(onlyInspector.tasks?.map((task) => task.taskId)).toEqual([terminal.taskId!]);
   });
 
+  it("says which chat started a command", () => {
+    workspaceRoot = makeTempDirSync("mokun-inspector-shell-");
+    const owner = { orchestrator: {}, submit: {}, sessionId: "chat-1" };
+    getShellManager(workspaceRoot).start("sleep 30", 60_000, {
+      origin: "start",
+      pty: false,
+      owner
+    });
+    expect(listInspectorShellTasks([workspaceRoot]).tasks?.[0]?.sessionId).toBe("chat-1");
+  });
+
   it("leaves out a command the model waits for", () => {
     workspaceRoot = makeTempDirSync("mokun-inspector-shell-");
     const manager = getShellManager(workspaceRoot);

@@ -37,6 +37,8 @@ struct InspectorBackgroundPanel: View {
 
 /// A forgotten dev server must be visible and stoppable without the terminal lane.
 private struct BackgroundTasksSection: View {
+    @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
     @Bindable var model: BackgroundTasksModel
     @AppStorage(MokunDefaultsKey.inspectorFinishedTasksCollapsed) private var finishedCollapsed = MokunDefaultsKey.Default.inspectorFinishedTasksCollapsed
 
@@ -75,9 +77,16 @@ private struct BackgroundTasksSection: View {
         .padding(14)
     }
 
+    /// The chat a command belongs to, unless it is the open one.
+    private func otherChatTitle(of task: InspectorShellTaskItem) -> String? {
+        guard let id = task.sessionId, id != appState.selectedSessionId else { return nil }
+        return apiService.cachedSessions?.first { $0.id == id }?.title
+    }
+
     private func row(_ task: InspectorShellTaskItem) -> some View {
         BackgroundTaskRow(
             task: task,
+            chatTitle: otherChatTitle(of: task),
             uptime: { model.uptime(for: task, now: $0) },
             isOpen: model.openTaskId == task.taskId,
             output: model.openOutput,
@@ -89,6 +98,7 @@ private struct BackgroundTasksSection: View {
 
 private struct BackgroundTaskRow: View {
     let task: InspectorShellTaskItem
+    let chatTitle: String?
     let uptime: (Date) -> String?
     let isOpen: Bool
     let output: String?
@@ -179,6 +189,13 @@ private struct BackgroundTaskRow: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
+
+                if let chatTitle {
+                    Text(verbatim: chatTitle)
+                        .font(MokunType.chrome(MokunType.badge, weight: .medium))
+                        .foregroundStyle(MokunTheme.inkSecondary)
+                        .lineLimit(1)
+                }
 
                 HStack(spacing: 6) {
                     Text(task.statusLabel)

@@ -20,10 +20,9 @@ import {
   type ChatOverviewPanelProps
 } from "../features/inspector/ChatOverviewPanel.js";
 import { AgentsPanel } from "../features/inspector/AgentsPanel.js";
-import { RunLogPanel } from "../features/inspector/RunLogPanel.js";
+import { useInspectorBackground } from "./use-inspector-background.js";
 import {
   runningTaskCount,
-  useBackgroundTasks,
   type BackgroundTasks
 } from "../features/inspector/use-background-tasks.js";
 import { hasUnseenArtifacts, type InspectorState } from "../application/inspector-store.js";
@@ -31,7 +30,6 @@ import {
   enabledInspectorPanels,
   resolveInspectorPanel,
   backgroundSlotAvailable,
-  sessionHasShellWork,
   type InspectorPanel,
   type InspectorTabAvailability
 } from "../application/inspector-slots.js";
@@ -166,21 +164,6 @@ function useGitStatusByPath(files: ReadonlyArray<{ path: string; status: string 
   return useMemo(() => Object.fromEntries(files.map((file) => [file.path, file.status])), [files]);
 }
 
-/**
- * Only a visible inspector surface that can offer the slot polls: Code always, Chat once the
- * transcript ran shell work, and only once the runtime connection is ready.
- */
-function useInspectorBackground(input: ShellNodesInput) {
-  const { view, surface } = input;
-  return useBackgroundTasks(
-    input.inspectorCommands.shellTaskApi,
-    `${view.stream.workspaceRoot ?? ""}|${view.focusedSessionId ?? ""}`,
-    view.connection === "ready" &&
-      input.inspectorVisible &&
-      (surface === "code" || sessionHasShellWork(view.stream.messages))
-  );
-}
-
 /** The Code surface's Folder tab: the workspace explorer under its branch row. */
 function explorerPanel(p: {
   input: ShellNodesInput;
@@ -256,7 +239,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
   const folderPanel = useFolderPanel(input, actions);
   const gitStatusByPath = useGitStatusByPath(inspector.gitFiles);
 
-  const background = useInspectorBackground(input);
+  const { background, backgroundPanel } = useInspectorBackground(input);
   const { availability, unread, badges } = useSlotFacts(
     input,
     inspector,
@@ -303,7 +286,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
               onSelect={actions.selectSubAgent}
             />
           ),
-          runlog: <RunLogPanel mode={theme} background={background} />
+          runlog: backgroundPanel
         }}
       />
     ),
@@ -338,7 +321,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
       input.inspectorCommands.workspaceChanges.loading,
       input.uncommitted.shownFile,
       messages,
-      background
+      backgroundPanel
     ]
   );
   return { inspector: inspectorNode, rail };

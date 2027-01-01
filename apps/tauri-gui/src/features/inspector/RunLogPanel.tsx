@@ -134,10 +134,14 @@ function TaskFacts({ mode, task }: { mode: ThemeMode; task: BackgroundTaskItem }
   );
 }
 
+/** The title of a chat other than the open one; null for the open chat, which needs no naming. */
+export type OtherChatTitle = (sessionId: string) => string | null;
+
 /** The row's own button: the command and its facts; a click opens the output below. */
 function TaskToggle(props: {
   mode: ThemeMode;
   task: BackgroundTaskItem;
+  chatTitle: string | null;
   open: boolean;
   onToggle: () => void;
 }): JSX.Element {
@@ -173,6 +177,21 @@ function TaskToggle(props: {
         >
           {task.command}
         </span>
+        {props.chatTitle ? (
+          <span
+            style={{
+              display: "block",
+              marginTop: 4,
+              ...sizeStyle("badge"),
+              color: palette.inkSecondary,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap"
+            }}
+          >
+            {props.chatTitle}
+          </span>
+        ) : null}
         <TaskFacts mode={mode} task={task} />
       </span>
       <span style={{ color: palette.inkMuted, paddingTop: 2 }}>
@@ -185,10 +204,12 @@ function TaskToggle(props: {
 function BackgroundTaskRow({
   mode,
   task,
+  chatTitle,
   background
 }: {
   mode: ThemeMode;
   task: BackgroundTaskItem;
+  chatTitle: string | null;
   background: BackgroundTasks;
 }): JSX.Element {
   const palette = paletteFor(mode);
@@ -203,7 +224,13 @@ function BackgroundTaskRow({
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-        <TaskToggle mode={mode} task={task} open={open} onToggle={() => setOpen(!open)} />
+        <TaskToggle
+          mode={mode}
+          task={task}
+          chatTitle={chatTitle}
+          open={open}
+          onToggle={() => setOpen(!open)}
+        />
         {task.status === "running" ? (
           <button
             type="button"
@@ -224,9 +251,11 @@ function BackgroundTaskRow({
 /** The polled tasks as two sections: the running ones under a plain header, the finished ones behind a collapsible one. */
 function BackgroundTaskSections({
   mode,
+  otherChatTitle,
   background
 }: {
   mode: ThemeMode;
+  otherChatTitle: OtherChatTitle;
   background: BackgroundTasks;
 }): JSX.Element {
   const [finishedOpen, setFinishedOpen] = useState(true);
@@ -235,7 +264,13 @@ function BackgroundTaskSections({
   const rows = (tasks: BackgroundTaskItem[]): JSX.Element => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {tasks.map((task) => (
-        <BackgroundTaskRow key={task.taskId} mode={mode} task={task} background={background} />
+        <BackgroundTaskRow
+          key={task.taskId}
+          mode={mode}
+          task={task}
+          chatTitle={task.sessionId === null ? null : otherChatTitle(task.sessionId)}
+          background={background}
+        />
       ))}
     </div>
   );
@@ -273,10 +308,17 @@ export interface RunLogPanelProps {
   mode: ThemeMode;
   /** The polled background tasks (`useBackgroundTasks`). */
   background?: BackgroundTasks;
+  otherChatTitle?: OtherChatTitle;
 }
 
+const NO_TITLE: OtherChatTitle = () => null;
+
 /** The Background slot (Swift `InspectorBackgroundPanel`): what the agent runs in the background; foreground commands are inline in the transcript. */
-export function RunLogPanel({ mode, background = NO_TASKS }: RunLogPanelProps): JSX.Element {
+export function RunLogPanel({
+  mode,
+  background = NO_TASKS,
+  otherChatTitle = NO_TITLE
+}: RunLogPanelProps): JSX.Element {
   const palette = paletteFor(mode);
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}>
@@ -291,7 +333,11 @@ export function RunLogPanel({ mode, background = NO_TASKS }: RunLogPanelProps): 
       ) : null}
       {background.tasks.length > 0 ? (
         <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <BackgroundTaskSections mode={mode} background={background} />
+          <BackgroundTaskSections
+            mode={mode}
+            otherChatTitle={otherChatTitle}
+            background={background}
+          />
         </div>
       ) : background.error ? null : (
         <EmptyState

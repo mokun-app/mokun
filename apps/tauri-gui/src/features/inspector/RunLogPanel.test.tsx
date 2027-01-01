@@ -6,6 +6,7 @@ import type { BackgroundTaskItem } from "../../domain/background-task.js";
 import { RunLogPanel } from "./RunLogPanel.js";
 import { Inspector } from "./Inspector.js";
 import {
+  NO_TASKS,
   runningTaskCount,
   useBackgroundTasks,
   type BackgroundTaskApi
@@ -35,6 +36,7 @@ function backgroundTask(overrides: Partial<BackgroundTaskItem> = {}): Background
     signal: null,
     pty: false,
     stoppedByUser: false,
+    sessionId: null,
     ...overrides
   };
 }
@@ -71,6 +73,22 @@ describe("RunLogPanel background tasks", () => {
     expect(screen.getByText("pid 4242")).toBeDefined();
     expect(screen.getByText("2 running")).toBeDefined();
     expect(screen.queryByText("No background commands")).toBeNull();
+  });
+
+  it("names the chat of a command from another chat only", () => {
+    const background = {
+      ...NO_TASKS,
+      tasks: [
+        backgroundTask({ sessionId: "open" }),
+        backgroundTask({ taskId: "m2", command: "npm run docs", sessionId: "other" })
+      ]
+    };
+    const titleOf = (id: string) => (id === "other" ? "Write the manual" : null);
+    render(<RunLogPanel mode="light" background={background} otherChatTitle={titleOf} />);
+    expect(screen.getAllByText("Write the manual")).toHaveLength(1);
+    expect(screen.getByText("Write the manual").parentElement?.textContent).toContain(
+      "npm run docs"
+    );
   });
 
   it("opens and closes what a task printed", async () => {

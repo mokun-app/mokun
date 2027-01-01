@@ -59,6 +59,8 @@ export interface IpcInspectorMethods extends IpcGitMethods {
         pid?: number;
         exitCode?: number | null;
         signal?: string | null;
+        /** The chat whose agent started it. */
+        sessionId?: string;
         pty: boolean;
         interactive: boolean;
       }>;
