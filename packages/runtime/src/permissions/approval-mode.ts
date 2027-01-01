@@ -77,7 +77,7 @@ export function planModeRefusal(
     ? "runs project code or writes state"
     : "changes the workspace";
   return (
-    `[plan mode] ${toolName} ${effect} and is not run while the user reviews a plan. ` +
+    `[permission denied: plan mode] ${toolName} ${effect} and is not run while the user reviews a plan. ` +
     "Investigate with read-only tools, then reply with the plan; the user approves it to switch to an edit mode. " +
     REFUSED_NEXT_STEP
   );

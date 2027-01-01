@@ -15,7 +15,7 @@ import {
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import { arbitrateControlSet } from "./control-arbitration.js";
 import {
-  isCommandingSignal,
+  isCommandingControl,
   runControlWriteBytes,
   type ServedControl
 } from "./run-control-delivery.js";
@@ -246,7 +246,7 @@ function serveSelectedControls(host: RunControlHost, selected: RankedControls): 
     served.push({
       key,
       message: entry.message,
-      commanding: isCommandingSignal(entry.signal?.kind)
+      commanding: isCommandingControl(entry)
     });
     servedKeys.push(key);
     recordRunControlLifecycle(host, "render", key, entry.signal?.kind, undefined, {

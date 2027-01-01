@@ -66,6 +66,21 @@ async function announce(
 }
 
 describe("collectAndAnnounceWrites observed paths", () => {
+  it("books nothing for a call the harness refused, whatever its words", async () => {
+    const loopCtx = new LoopTurnContext();
+    const { ctx } = makeCtx(loopCtx);
+    const edit = call("1", "workspace_replace", { path: "src/tides.ts" });
+    Object.assign(ctx, {
+      regularCalls: [edit],
+      results: [
+        { id: "1", name: "workspace_replace", content: "Not while planning.", harnessRefusal: true }
+      ]
+    });
+    bookObservedToolWrites(ctx);
+    await collectAndAnnounceWrites(ctx);
+    expect([...loopCtx.files.filesModifiedThisSession.keys()]).toEqual([]);
+  });
+
   it("records both ends of workspace_move", async () => {
     const loopCtx = new LoopTurnContext();
     const { ctx } = makeCtx(loopCtx);

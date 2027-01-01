@@ -111,6 +111,7 @@ export function applyRunControl(
   const entry = makeRunControlEntry({ kind: "control", content, source: "run-control" }, signal);
   if (options?.oneShot) entry.oneShot = true;
   if (options?.ttlTurns !== undefined) entry.ttlTurns = options.ttlTurns;
+  if (options?.everyMessage) entry.everyMessage = true;
   if (options?.isResolved) entry.isResolved = options.isResolved;
   // Map#set does not refresh insertion order for an existing key. Remove the
   // old entry first so ties in serve-time arbitration really go to the newest

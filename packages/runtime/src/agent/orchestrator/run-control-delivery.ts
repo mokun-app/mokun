@@ -37,7 +37,7 @@ export interface ServedControl {
   /** Stable identity across turns (run-control key or tail slot). */
   key: string;
   message: ProviderMessage;
-  /** Tells the model what to do (refreshed while active) vs informational context. */
+  /** Tells the model what to do or which mode holds (refreshed while active) vs informational context. */
   commanding: boolean;
 }
 
@@ -139,7 +139,7 @@ export function controlWriteBytes(host: ControlDeliveryHost, control: ServedCont
 }
 
 /** Families that tell the model what to do next — refreshed while they stay active. */
-export function isCommandingSignal(kind: ControlSignalKind | undefined): boolean {
+function isCommandingSignal(kind: ControlSignalKind | undefined): boolean {
   return (
     kind === "safety_block" ||
     kind === "recovery" ||
@@ -148,16 +148,23 @@ export function isCommandingSignal(kind: ControlSignalKind | undefined): boolean
   );
 }
 
+/** Whether delivery treats a control as commanding: by its family, or because it states a mode. */
+export function isCommandingControl(
+  entry: Pick<RunControlEntry, "signal" | "everyMessage">
+): boolean {
+  return entry.everyMessage === true || isCommandingSignal(entry.signal?.kind);
+}
+
 /** `controlWriteBytes` of a run-control entry, as the byte-budget clamp charges it. */
 export function runControlWriteBytes(
   host: ControlDeliveryHost,
   key: string,
-  entry: Pick<RunControlEntry, "message" | "signal">
+  entry: Pick<RunControlEntry, "message" | "signal" | "everyMessage">
 ): number {
   return controlWriteBytes(host, {
     key,
     message: entry.message,
-    commanding: isCommandingSignal(entry.signal?.kind)
+    commanding: isCommandingControl(entry)
   });
 }
 

@@ -85,9 +85,7 @@ describe("checkpointed delete, move and revert", () => {
       /harness_owned_path/
     );
     const planned = build({ ask, root, mode: "plan" })(async () => "ran")!;
-    expect(await planned(call("workspace_delete", { path: "src/old.ts" }))).toMatch(
-      /\[plan mode\]/
-    );
+    expect(await planned(call("workspace_delete", { path: "src/old.ts" }))).toMatch(/plan mode\]/);
     expect(ask).toHaveBeenCalledTimes(1);
   });
 
@@ -133,11 +131,11 @@ describe("plan mode and shell", () => {
       "git commit -am x",
       "npx tsc --noEmit"
     ]) {
-      expect(shell(command), command).toMatch(/\[plan mode\]/);
+      expect(shell(command), command).toMatch(/plan mode\]/);
     }
     expect(planModeRefusal("plan", "shell_start", '{"command":"tail -f app.log"}')).toBeUndefined();
     expect(planModeRefusal("plan", "shell_start", '{"command":"npm run dev"}')).toMatch(
-      /\[plan mode\]/
+      /plan mode\]/
     );
   });
 

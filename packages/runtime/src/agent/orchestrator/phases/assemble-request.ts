@@ -184,7 +184,10 @@ export function refreshTurnRunControls(
     clearRunControl(host, "session-context");
   }
   if (host.owner.getApprovalMode?.() === "plan") {
-    host.setRunControl("plan-mode", PLAN_MODE_NOTICE, { family: "informational_note" });
+    host.setRunControl("plan-mode", PLAN_MODE_NOTICE, {
+      family: "informational_note",
+      everyMessage: true
+    });
   } else {
     clearRunControl(host, "plan-mode");
   }

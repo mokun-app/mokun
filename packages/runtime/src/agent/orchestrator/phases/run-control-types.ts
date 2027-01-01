@@ -24,6 +24,8 @@ export interface RunControlEntry {
   signal?: import("../control-arbitration.js").ControlSignal;
   oneShot?: boolean;
   ttlTurns?: number;
+  /** See `RunControlOptions.everyMessage`. */
+  everyMessage?: boolean;
   timesServed: number;
   /**
    * Turns this entry has been *eligible* to serve (survived arbitration).

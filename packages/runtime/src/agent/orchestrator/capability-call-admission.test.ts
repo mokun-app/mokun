@@ -139,7 +139,7 @@ describe("permission identity of an admitted call", () => {
     const { calls } = admitCapabilityCalls([wrapperCall()], resolver([]), () => true);
     expect(await permission("ask")(calls[0]!)).toBe("ran");
     expect(asked).toEqual([inner.name]);
-    expect(await permission("plan")(calls[0]!)).toMatch(/^\[plan mode\]/);
+    expect(await permission("plan")(calls[0]!)).toMatch(/plan mode\]/);
   });
 });
 

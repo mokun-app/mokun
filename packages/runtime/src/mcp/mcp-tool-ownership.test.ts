@@ -66,6 +66,6 @@ describe("createMcpToolOwnership", () => {
     );
     const run = middleware(async () => "ran")!;
     expect(await run(call("mcp_docs_search"))).toBe("ran");
-    expect(await run(call("mcp_github_x"))).toMatch(/^\[plan mode\]/);
+    expect(await run(call("mcp_github_x"))).toMatch(/plan mode\]/);
   });
 });

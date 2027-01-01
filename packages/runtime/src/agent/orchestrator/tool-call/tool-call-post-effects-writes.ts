@@ -140,7 +140,7 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
     }
     if (!WRITE_TOOLS.has(tc.function.name)) continue;
     const res = ctx.results[index];
-    if (res && isToolError(res.content) && !isPartialReplaceCommit(res.content)) continue;
+    if (writeDidNotLand(res)) continue;
     if (res && isNoopWriteResult(res.content)) continue;
     const args = parseNormalizedToolArguments(tc.function.arguments, {
       toolName: tc.function.name
@@ -156,6 +156,13 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
   return verdict;
 }
 
+/** The call never reached its tool, or the tool failed without landing a part of its edits. */
+function writeDidNotLand(res: PostEffectContext["results"][number] | undefined): boolean {
+  if (!res) return false;
+  if (callNeverRan(res) || res.unrun) return true;
+  return isToolError(res.content) && !isPartialReplaceCommit(res.content);
+}
+
 /** Paths a call changed on disk; none for a failed, partial-less or no-op call. */
 function landedWritePaths(
   tc: PostEffectContext["regularCalls"][number],
@@ -163,7 +170,7 @@ function landedWritePaths(
 ): string[] | null {
   // Call-aware: selector frontdoors (web_fetch mode:"collect") write per call.
   if (!toolCallWritesFiles(tc.function.name, tc.function.arguments)) return null;
-  if (res && isToolError(res.content) && !isPartialReplaceCommit(res.content)) return null;
+  if (writeDidNotLand(res)) return null;
   if (res && isNoopWriteResult(res.content)) return null;
   return resolveObservedWritePaths({
     toolName: tc.function.name,
@@ -240,7 +247,7 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
     // Call-aware: selector frontdoors (web_fetch mode:"collect") write per call.
     if (!toolCallWritesFiles(tc.function.name, tc.function.arguments)) continue;
     const partialCommit = Boolean(res && isPartialReplaceCommit(res.content));
-    if (res && isToolError(res.content) && !partialCommit) continue;
+    if (writeDidNotLand(res)) continue;
     try {
       // Changed nothing, whichever tool: not a write, so it never notches the
       // repetition rings below. A handler's own `unchanged` result already says so.

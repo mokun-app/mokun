@@ -38,6 +38,12 @@ export interface RunControlOptions {
   oneShot?: boolean;
   ttlTurns?: number;
   /**
+   * A mode the chat is in: written again with each user message while it lasts,
+   * so its absence from a message means the mode is off. Delivery only; the
+   * family still decides arbitration.
+   */
+  everyMessage?: boolean;
+  /**
    * Arbitration family. Declare it for every reusable control family —
    * inferring it from the marker is the fallback for text that has not been
    * classified yet, and guessing it from prose can demote a recovery into
