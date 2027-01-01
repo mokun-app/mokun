@@ -45,8 +45,8 @@ describe("Tauri MCP calls never carry workspaceRoot", () => {
       expect(calls.some(([m]) => m === "getPendingMcpProjectServers")).toBe(true)
     );
     await act(async () => {
-      await pending.result.current.trust("a");
-      await pending.result.current.block("b");
+      await pending.result.current.start(["a"]);
+      await pending.result.current.block(["b"]);
     });
 
     expect(calls.length).toBeGreaterThanOrEqual(11);

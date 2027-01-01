@@ -206,40 +206,31 @@ final class McpProjectTrustViewModelTests: XCTestCase {
         )
     }
 
-    func testNotNowAsksAboutTheNextServerAndReviewAsksAgain() {
+    func testAsksOnceAboutEveryServerOfAProject() {
         let viewModel = McpProjectTrustViewModel()
-        viewModel.pendingServers = [
-            samplePending("seeds"), samplePending("tools"), samplePending("wikipedia", reservedName: true)
-        ]
-        viewModel.present(samplePending("seeds"))
-        viewModel.deferPresented(workspaceRoot: "/tmp/project")
-        XCTAssertEqual(viewModel.presentedServer?.name, "tools")
-        viewModel.deferPresented(workspaceRoot: "/tmp/project")
-        // Nothing to decide about a built-in name: it is shown only when the user asks.
-        XCTAssertNil(viewModel.presentedServer)
+        let waiting = [samplePending("seeds"), samplePending("wikipedia", reservedName: true)]
+        viewModel.show(waiting, workspaceRoot: "/tmp/project")
+        XCTAssertTrue(viewModel.isPresented)
 
+        viewModel.dismiss(workspaceRoot: "/tmp/project")
+        viewModel.show(waiting, workspaceRoot: "/tmp/project")
+        XCTAssertFalse(viewModel.isPresented)
+        XCTAssertEqual(viewModel.pendingServers.count, 2)
         viewModel.review()
-        XCTAssertEqual(viewModel.presentedServer?.name, "seeds")
-        viewModel.deferPresented(workspaceRoot: "/tmp/project")
-        viewModel.deferPresented(workspaceRoot: "/tmp/project")
-        XCTAssertEqual(viewModel.presentedServer?.name, "wikipedia")
+        XCTAssertTrue(viewModel.isPresented)
+
+        viewModel.dismiss(workspaceRoot: "/tmp/project")
+        viewModel.noteWorkspaceChanged("/tmp/other")
+        viewModel.show(waiting, workspaceRoot: "/tmp/other")
+        XCTAssertTrue(viewModel.isPresented)
     }
 
-    func testDismissPresentedClearsActiveServer() {
+    func testClosesWhenNothingWaitsAnyMore() {
         let viewModel = McpProjectTrustViewModel()
-        let server = samplePending()
-        viewModel.present(server)
-        viewModel.dismissPresented(workspaceRoot: "/tmp/project")
-        XCTAssertNil(viewModel.presentedServer)
-    }
-
-    func testNoteWorkspaceChangedClearsStateWithoutRoot() {
-        let viewModel = McpProjectTrustViewModel()
-        viewModel.pendingServers = [samplePending()]
-        viewModel.present(samplePending())
+        viewModel.show([samplePending()], workspaceRoot: "/tmp/project")
         viewModel.noteWorkspaceChanged(nil)
         XCTAssertTrue(viewModel.pendingServers.isEmpty)
-        XCTAssertNil(viewModel.presentedServer)
+        XCTAssertFalse(viewModel.isPresented)
     }
 }
 
@@ -265,8 +256,6 @@ final class PendingMcpServerInfoDecodeTests: XCTestCase {
         XCTAssertEqual(pending.count, 1)
         XCTAssertEqual(pending[0].name, "repo-tools")
         XCTAssertEqual(pending[0].commandSummary, "npx -y @example/mcp")
-        XCTAssertEqual(pending[0].sourceKindLabel, "Project config")
-        XCTAssertEqual(pending[0].transportLabel, "Local (stdio)")
         XCTAssertFalse(pending[0].replacesGlobal)
     }
 
@@ -284,12 +273,13 @@ final class PendingMcpServerInfoDecodeTests: XCTestCase {
         )
         let pending = try PendingMcpServerInfo.decodeList(fromIpcResult: result)
         XCTAssertEqual(pending.map(\.name), ["github", "search", "wikipedia"])
-        XCTAssertEqual(pending.map(\.transportLabel), ["Local (stdio)", "Remote (HTTP)", "Local (stdio)"])
         XCTAssertEqual(pending.map(\.replacesGlobal), [true, false, false])
         XCTAssertEqual(pending.map(\.reservedName), [false, false, true])
-        XCTAssertEqual(pending.map(\.isFragmentSource), [false, true, true])
         XCTAssertTrue(pending.allSatisfy { $0.launchDigest?.count == 64 })
-        XCTAssertEqual(pending[0].commandSummary, "npx github-mcp · env: GITHUB_TOKEN, NODE_OPTIONS")
+        XCTAssertEqual(pending[0].startLine, "npx github-mcp · env: GITHUB_TOKEN, NODE_OPTIONS")
+        XCTAssertEqual(
+            PendingMcpServerInfo.declaringFiles(of: pending), ["/ws/.mokun/mcp.d/search.json", "/ws/.mokun/mcp.json"]
+        )
     }
 
     func testDecodePendingServerThatReplacesGlobal() throws {

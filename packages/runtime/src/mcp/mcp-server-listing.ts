@@ -11,6 +11,7 @@ import { mcpServerLaunchDigest, withGlobalSwitches } from "./project-trust.js";
 import { withoutClientSecret } from "./mcp-server-edit.js";
 import type { McpServerConfigLocal, McpServerListEntry } from "./mcp-server-manager.js";
 
+/** One row per name; a repo entry named like a built-in server never runs, so the built-in row stands. */
 export function composeMcpServerList(
   {
     appServers,
@@ -63,7 +64,10 @@ export function composeMcpServerList(
     ...offInApp(server)
   }));
   const byName = new Map<string, McpServerListEntry>();
-  for (const server of [...global, ...foreignRows, ...projectRows]) byName.set(server.name, server);
+  const repoRows = [...foreignRows, ...projectRows].filter(
+    (server) => !(isBundledMcpName(server.name) && appByName.has(server.name))
+  );
+  for (const server of [...global, ...repoRows]) byName.set(server.name, server);
   const all = [...byName.values()];
   if (!surface) return all;
   return all.filter(

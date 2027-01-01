@@ -18,6 +18,7 @@ export {
   mcpServerLaunchDigest,
   readProjectMcpTrust,
   trustProjectMcpServer,
+  unblockProjectMcpServer,
   summarizeMcpServerCommand,
   toPendingMcpServerWire,
   withGlobalSwitches,

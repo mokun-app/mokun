@@ -10,35 +10,29 @@ import type { ThemeMode } from "../ui/theme/tokens.js";
 import { McpTrustDialog } from "../features/interactions/McpTrustDialog.js";
 import type { PendingMcpQueue } from "./use-pending-mcp.js";
 import { ToastHost } from "../ui/primitives/ToastHost.js";
-import type { DesktopPlatform } from "../domain/capabilities.js";
 import { SpeechConsentDialog } from "../features/talk/SpeechConsentDialog.js";
 import { useReadAloudFailureToast } from "../features/talk/use-read-aloud-failure-toast.js";
 
 export interface AppDialogsProps {
   mode: ThemeMode;
   mcpQueue: PendingMcpQueue;
-  platform: DesktopPlatform;
 }
 
-export function AppDialogs({ mode, mcpQueue, platform }: AppDialogsProps): ReactElement {
-  const presented = mcpQueue.presented;
+export function AppDialogs({ mode, mcpQueue }: AppDialogsProps): ReactElement {
   useReadAloudFailureToast();
   return (
     <>
       <ToastHost mode={mode} />
       <SpeechConsentDialog mode={mode} />
-      {presented ? (
+      {mcpQueue.presented ? (
         <McpTrustDialog
-          key={presented.name}
           mode={mode}
-          server={presented}
+          servers={mcpQueue.pending}
           busy={mcpQueue.busy}
           error={mcpQueue.error}
-          onTrust={() => void mcpQueue.trust(presented.name)}
-          onBlock={() => void mcpQueue.block(presented.name)}
-          onNotNow={mcpQueue.dismiss}
-          onClose={mcpQueue.dismissPresentation}
-          platform={platform}
+          onStart={(names) => void mcpQueue.start(names)}
+          onBlock={(names) => void mcpQueue.block(names)}
+          onClose={mcpQueue.dismiss}
         />
       ) : null}
     </>

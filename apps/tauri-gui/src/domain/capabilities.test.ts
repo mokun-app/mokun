@@ -39,8 +39,7 @@ describe("resolveClientCapabilities", () => {
     expect(resolveClientCapabilities("linux").revealInFileManagerLabel).toBe("Show in Files");
     expect(platformCopy("linux")).toEqual({
       revealInFileManager: "Show in Files",
-      thisDevice: "this computer",
-      myDevice: "my computer"
+      thisDevice: "this computer"
     });
   });
 

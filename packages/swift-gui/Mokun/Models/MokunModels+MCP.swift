@@ -241,32 +241,28 @@ struct PendingMcpServerInfo: Codable, Identifiable, Hashable {
     let url: String?
     /// A global server of this name launches differently; it keeps running until this one is trusted.
     let replacesGlobal: Bool
-    /// Named like a built-in server: it can only be blocked, never trusted.
+    /// Named like a built-in server: approving runs Mokun's own one in this project.
     let reservedName: Bool
     /// Echoed on trust so the runtime approves only the launch this dialog showed.
     let launchDigest: String?
+    /// Tools whose declaration changed since the user allowed the server; empty for one not yet allowed.
+    let toolSurfaceChanged: [String]
 
     var id: String { name }
 
-    var isFragmentSource: Bool { sourceKind == "fragment" }
-
-    var sourceKindLabel: String {
-        isFragmentSource ? String(localized: "Config fragment") : String(localized: "Project config")
+    /// What approving lets run: the command or address, or the tools that changed since the last approval.
+    var startLine: String {
+        toolSurfaceChanged.isEmpty ? commandSummary : toolSurfaceChanged.joined(separator: ", ")
     }
 
-    var transportLabel: String {
-        switch transport {
-        case "stdio":
-            return String(localized: "Local (stdio)")
-        case "streamable-http", "sse":
-            return String(localized: "Remote (HTTP)")
-        default:
-            return String(localized: "Unknown transport")
-        }
+    /// The files that declare these servers, each once.
+    static func declaringFiles(of servers: [PendingMcpServerInfo]) -> [String] {
+        Set(servers.filter(\.toolSurfaceChanged.isEmpty).map(\.sourcePath)).sorted()
     }
 
     private enum CodingKeys: String, CodingKey {
         case server, sourceKind, sourcePath, commandSummary, replacesGlobal, reservedName, launchDigest
+        case toolSurfaceChanged
     }
 
     private struct ServerPayload: Codable {
@@ -288,7 +284,8 @@ struct PendingMcpServerInfo: Codable, Identifiable, Hashable {
         url: String?,
         replacesGlobal: Bool = false,
         reservedName: Bool = false,
-        launchDigest: String? = nil
+        launchDigest: String? = nil,
+        toolSurfaceChanged: [String] = []
     ) {
         self.name = name
         self.transport = transport
@@ -301,6 +298,7 @@ struct PendingMcpServerInfo: Codable, Identifiable, Hashable {
         self.replacesGlobal = replacesGlobal
         self.reservedName = reservedName
         self.launchDigest = launchDigest
+        self.toolSurfaceChanged = toolSurfaceChanged
     }
 
     init(from decoder: Decoder) throws {
@@ -311,6 +309,7 @@ struct PendingMcpServerInfo: Codable, Identifiable, Hashable {
         replacesGlobal = try container.decodeIfPresent(Bool.self, forKey: .replacesGlobal) ?? false
         reservedName = try container.decodeIfPresent(Bool.self, forKey: .reservedName) ?? false
         launchDigest = try container.decodeIfPresent(String.self, forKey: .launchDigest)
+        toolSurfaceChanged = try container.decodeIfPresent([String].self, forKey: .toolSurfaceChanged) ?? []
         let server = try container.decode(ServerPayload.self, forKey: .server)
         name = server.name
         transport = server.transport
@@ -327,6 +326,7 @@ struct PendingMcpServerInfo: Codable, Identifiable, Hashable {
         try container.encode(replacesGlobal, forKey: .replacesGlobal)
         try container.encode(reservedName, forKey: .reservedName)
         try container.encodeIfPresent(launchDigest, forKey: .launchDigest)
+        try container.encode(toolSurfaceChanged, forKey: .toolSurfaceChanged)
         try container.encode(
             ServerPayload(
                 name: name,

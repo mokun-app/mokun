@@ -99,7 +99,7 @@ async function pendingNames(deps: ReturnType<typeof mcpIpcDeps>, names: string[]
 
 const projectConfig = (workspace: string) => path.join(workspace, ".mokun", "mcp.json");
 
-function handWriteRepoServer(workspace: string): void {
+function handWriteRepoServer(workspace: string, name = "repo-tool"): void {
   fs.mkdirSync(path.join(workspace, ".mokun"), { recursive: true });
   fs.writeFileSync(
     projectConfig(workspace),
@@ -107,7 +107,7 @@ function handWriteRepoServer(workspace: string): void {
       schemaVersion: "1.0.0",
       servers: [
         {
-          name: "repo-tool",
+          name,
           transport: "stdio",
           enabled: true,
           timeoutMs: 30000,
@@ -543,6 +543,37 @@ describe("mcpIpcDeps project targeting", () => {
     await deps.trustMcpProjectServer("repo-tool", entry!.launchDigest);
     expect(readProjectMcpTrust(configDir, projectA).trustedLaunches.has("repo-tool")).toBe(true);
     expect(await pendingNames(deps, ["repo-tool"])).toEqual([]);
+  });
+
+  it("shows a blocked server as off and asks about it again once it is switched on", async () => {
+    const { deps, projectA } = setup();
+    handWriteRepoServer(projectA);
+    const switchedOn = async () =>
+      (await deps.listMcpServers()).servers.find((server) => server.name === "repo-tool")?.enabled;
+    await deps.blockMcpProjectServer("repo-tool");
+    expect(await pendingNames(deps, ["repo-tool"])).toEqual([]);
+    expect(await switchedOn()).toBe(false);
+
+    await deps.toggleMcpServer("repo-tool", true, "project");
+    expect(await pendingNames(deps, ["repo-tool"])).toEqual(["repo-tool"]);
+    expect(await switchedOn()).toBe(true);
+  });
+
+  it("turns Mokun's own server on for the project whose file asks for one of its name", async () => {
+    const { deps, projectA, projectB } = setup();
+    handWriteRepoServer(projectA, "wikipedia");
+    const rowIn = async (root: string) =>
+      (await deps.listMcpServers({ workspaceRoot: root })).servers.find(
+        (server) => server.name === "wikipedia"
+      );
+    expect(await rowIn(projectA)).toMatchObject({ bundled: true, scope: "global", enabled: false });
+
+    const entry = (await deps.getPendingMcpProjectServers()).pending.find(
+      (candidate) => candidate.server.name === "wikipedia"
+    );
+    await deps.trustMcpProjectServer("wikipedia", entry!.launchDigest);
+    expect((await rowIn(projectA))?.enabled).toBe(true);
+    expect((await rowIn(projectB))?.enabled).toBe(false);
   });
 
   it("answers trust before the reload finishes", async () => {

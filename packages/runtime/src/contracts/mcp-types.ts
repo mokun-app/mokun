@@ -96,6 +96,8 @@ export interface McpBuildResult {
   pendingServers?: PendingMcpServer[];
   /** Repo-sourced servers the user approved for this workspace: the only ones that may run in it. */
   trustedRepoNames?: string[];
+  /** Built-in servers the user switched on for this workspace because its repo asks for one of the name. */
+  grantedBuiltins?: string[];
   /** Config files that exist but yielded no source (mid-write, invalid JSON): their servers are absent, not removed. */
   unreadable?: string[];
 }

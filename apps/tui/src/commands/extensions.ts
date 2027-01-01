@@ -114,6 +114,14 @@ async function mcp(app: App): Promise<void> {
   });
 }
 
+/** A project cannot replace a built-in server: saying yes runs Mokun's own one here. */
+function startQuestion(server: Record<string, unknown>): string {
+  const name = str(server.name);
+  return original(server).reservedName === true
+    ? `Start Mokun's own “${name}” in this project?`
+    : `Start “${name}” from this project?`;
+}
+
 async function pendingMcp(app: App): Promise<void> {
   const pending = records(await app.call("getPendingMcpProjectServers"), "pending");
   app.list({
@@ -124,7 +132,7 @@ async function pendingMcp(app: App): Promise<void> {
       detail: facts(server, DETAIL_WIDTH).join("\n"),
       run: () => {
         app.closeAll();
-        app.confirm("Trust server", [`Start “${str(server.name)}” from this project?`], () =>
+        app.confirm("Trust server", [startQuestion(server)], () =>
           app.attempt(
             () =>
               app.call("trustMcpProjectServer", {

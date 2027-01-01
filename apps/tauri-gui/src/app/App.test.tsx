@@ -708,10 +708,10 @@ describe("App", () => {
     openCustomizePane("MCP");
     expect(await screen.findByText("Project connectors need trust")).toBeDefined();
     fireEvent.click(screen.getByLabelText("Review pending connectors"));
-    expect(await screen.findByText("Trust project connector?")).toBeDefined();
+    expect(await screen.findByText("Start this project’s connectors?")).toBeDefined();
     expect(screen.getByText("npx github-mcp")).toBeDefined();
-    fireEvent.click(screen.getByLabelText(/I understand this connector can run commands/));
-    fireEvent.click(screen.getByText("Trust connector"));
+    fireEvent.click(screen.getByLabelText("gh"));
+    fireEvent.click(screen.getByText("Start 1 connector"));
     await waitFor(() =>
       expect(
         transport.methodsCalled("trustMcpProjectServer").filter((action) => {
@@ -724,7 +724,7 @@ describe("App", () => {
       name: "gh",
       launchDigest: "digest-gh"
     });
-    await waitFor(() => expect(screen.queryByText("Trust project connector?")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Start this project’s connectors?")).toBeNull());
   });
 
   it("resolves permission prompts with verdicts", async () => {

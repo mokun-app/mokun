@@ -1,8 +1,7 @@
 /**
- * Project MCP trust queue: load on connect, review one server at a time.
- * Matches Swift `McpProjectTrustViewModel`: banner first (`autoPresent: false`),
- * explicit Review asks about one server after the other; Not now leaves one
- * for later and asks about the next, closing the dialog ends the round.
+ * The connectors of the open project that wait for a decision: load on connect,
+ * ask about all of them in one dialog. Banner first, Review opens the dialog.
+ * Matches Swift `McpProjectTrustViewModel`.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -15,27 +14,19 @@ import {
 import { uiText } from "../i18n/ui-text.js";
 
 export interface PendingMcpQueue {
-  /** Servers still awaiting a trust/block verdict. */
+  /** Servers still awaiting a decision. */
   pending: PendingMcpServer[];
-  /** Explicitly presented server (Swift `presentedServer`) — drives the dialog. */
-  presented: PendingMcpServer | null;
+  /** The dialog about them is open. */
+  presented: boolean;
   busy: boolean;
   error: string | null;
-  /** Ask about every pending server, one after the other. */
   present: () => void;
-  trust: (name: string) => Promise<void>;
-  block: (name: string) => Promise<void>;
-  /** Close the dialog without a verdict (keeps the server in the banner queue). */
-  dismissPresentation: () => void;
-  /** Leave the presented server for later and ask about the next one (Swift Not now). */
+  /** Starts these and closes the dialog; the others keep waiting. */
+  start: (names: string[]) => Promise<void>;
+  /** Blocks these; the dialog stays for the rest. */
+  block: (names: string[]) => Promise<void>;
+  /** Close the dialog without a decision: every server keeps waiting. */
   dismiss: () => void;
-}
-
-function nextAsked(
-  pending: readonly PendingMcpServer[],
-  deferred: ReadonlySet<string> | null
-): PendingMcpServer | null {
-  return (deferred && pending.find((server) => !deferred.has(server.name))) ?? null;
 }
 
 export function usePendingMcp(
@@ -45,9 +36,7 @@ export function usePendingMcp(
   missingServerNames: readonly string[]
 ): PendingMcpQueue {
   const [pending, setPending] = useState<PendingMcpServer[]>([]);
-  /** Servers answered "Not now" in this round; null while no round runs. */
-  const [deferred, setDeferred] = useState<ReadonlySet<string> | null>(null);
-  const presented = nextAsked(pending, deferred);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +53,6 @@ export function usePendingMcp(
       .map((entry) => readPendingMcpServer(entry))
       .filter((entry): entry is PendingMcpServer => entry !== null);
     setPending(next);
-    setError(null);
   }, [chatStore]);
 
   const missingKey = missingServerNames.join("\n");
@@ -74,54 +62,56 @@ export function usePendingMcp(
     }
   }, [ready, load, missingKey]);
 
-  const mutate = useCallback(
+  const decide = useCallback(
     async (
       method: "trustMcpProjectServer" | "blockMcpProjectServer",
-      name: string
-    ): Promise<void> => {
+      names: string[]
+    ): Promise<boolean> => {
+      const starts = method === "trustMcpProjectServer";
       setBusy(true);
       setError(null);
       try {
-        // Trust echoes the digest of the launch the dialog showed (runtime re-checks it).
-        const launchDigest = pending.find((server) => server.name === name)?.launchDigest;
-        const outcome = await chatStore.command(
-          method,
-          method === "trustMcpProjectServer" ? { name, launchDigest } : { name }
-        );
-        if (outcome.kind === "refused") {
-          setError(
-            method === "trustMcpProjectServer"
-              ? uiText("interactions.errors.trustMcp", { name })
-              : uiText("interactions.errors.blockMcp", { name })
+        for (const name of names) {
+          // Trust echoes the digest of the launch the dialog showed (runtime re-checks it).
+          const launchDigest = pending.find((server) => server.name === name)?.launchDigest;
+          const outcome = await chatStore.command(
+            method,
+            starts ? { name, launchDigest } : { name }
           );
-          return;
+          if (outcome.kind === "refused") {
+            setError(
+              uiText(starts ? "interactions.errors.trustMcp" : "interactions.errors.blockMcp", {
+                name
+              })
+            );
+            return false;
+          }
+          setPending((prev) => prev.filter((server) => server.name !== name));
         }
-        setPending((prev) => prev.filter((server) => server.name !== name));
-        await load();
+        return true;
       } finally {
+        await load();
         setBusy(false);
       }
     },
     [chatStore, load, pending]
   );
 
-  const present = useCallback((): void => {
-    setError(null);
-    setDeferred(new Set());
-  }, []);
-
   return {
     pending,
-    presented,
+    presented: open && pending.length > 0,
     busy,
     error,
-    present,
-    trust: (name) => mutate("trustMcpProjectServer", name),
-    block: (name) => mutate("blockMcpProjectServer", name),
-    dismissPresentation: () => setDeferred(null),
-    dismiss: () => {
+    present: () => {
       setError(null);
-      if (presented) setDeferred((current) => new Set(current).add(presented.name));
-    }
+      setOpen(true);
+    },
+    start: async (names) => {
+      if (await decide("trustMcpProjectServer", names)) setOpen(false);
+    },
+    block: async (names) => {
+      await decide("blockMcpProjectServer", names);
+    },
+    dismiss: () => setOpen(false)
   };
 }

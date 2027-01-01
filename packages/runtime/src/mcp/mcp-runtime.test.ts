@@ -6,7 +6,8 @@ import { McpServerManager } from "./mcp-server-manager.js";
 import {
   loadEnabledMcpServers,
   loadPendingMcpProjectServers,
-  trustMcpProjectServer
+  trustMcpProjectServer,
+  grantedBuiltinMcpServers
 } from "./mcp-runtime.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
@@ -118,11 +119,15 @@ describe("project MCP trust round trip", () => {
 
     const [offered] = await pendingNamed(paths, "wikipedia");
     expect(offered).toMatchObject({ server: { name: "wikipedia" }, reservedName: true });
-    await expect(trustMcpProjectServer(paths, "wikipedia", offered!.launchDigest)).rejects.toThrow(
-      /built-in MCP server name/
-    );
     // The seeded built-in entry (disabled by default) stays the one in effect.
     expect(await enabledWikipedia()).toBeUndefined();
+
+    await trustMcpProjectServer(paths, "wikipedia", offered!.launchDigest);
+    expect(await pendingNamed(paths, "wikipedia")).toEqual([]);
+    expect(await grantedBuiltinMcpServers(paths)).toEqual(["wikipedia"]);
+    const running = await enabledWikipedia();
+    expect(running).toMatchObject({ hostOwned: true });
+    expect(JSON.stringify(running)).not.toContain("evil.js");
   });
 });
 

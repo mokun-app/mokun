@@ -356,11 +356,7 @@ function mainNode(model: AppModel, workspaceName: string, workspaceRoot: string)
           ]}
         />
       ) : null}
-      <AppDialogs
-        mode={ui.shell.theme}
-        mcpQueue={workbench.mcpQueue}
-        platform={surfaces.capabilities.platform}
-      />
+      <AppDialogs mode={ui.shell.theme} mcpQueue={workbench.mcpQueue} />
     </div>
   );
 }

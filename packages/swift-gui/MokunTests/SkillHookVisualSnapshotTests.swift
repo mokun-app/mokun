@@ -159,6 +159,28 @@ Any change to the package asks again. If you decline, the hooks stay off and Mok
         }
     }
 
+    func testRenderProjectConnectorsQuestion() async throws {
+        let dir = try outputDirectory()
+        func server(_ name: String, _ command: String, reserved: Bool = false, changed: [String] = []) -> PendingMcpServerInfo {
+            PendingMcpServerInfo(
+                name: name, transport: "stdio", commandSummary: command, sourceKind: "project",
+                sourcePath: "/Users/dev/Projects/acme-web/.mokun/mcp.json", command: nil, args: nil, url: nil,
+                reservedName: reserved, launchDigest: "digest", toolSurfaceChanged: changed
+            )
+        }
+        let servers = [
+            server("playwright", "npx @playwright/mcp@latest --headless"),
+            server("ledger", "", changed: ["post_entry", "close_month"]),
+            server("context7", "npx -y @upstash/context7-mcp", reserved: true)
+        ]
+        for scheme in [ColorScheme.light, .dark] {
+            let page = McpProjectTrustDialogView(
+                servers: servers, isMutating: false, mutationError: nil, onStart: { _ in }, onBlock: { _ in }, onNotNow: {}
+            )
+            try await writeHosted(page, to: dir, name: "mac-project-connectors", scheme: scheme)
+        }
+    }
+
     // MARK: - Renderers
 
     private func appearance(_ scheme: ColorScheme) -> NSAppearance? {

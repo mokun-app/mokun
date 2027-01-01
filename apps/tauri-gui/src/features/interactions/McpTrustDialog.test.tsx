@@ -22,190 +22,98 @@ const contract = JSON.parse(
 
 const server = {
   name: "gh",
-  transportLabel: "Local (stdio)",
   commandSummary: "npx github-mcp",
-  sourceKindLabel: "Project config",
   sourcePath: "/ws/.mokun/mcp.json",
   replacesGlobal: false,
   reservedName: false,
-  launchDigest: "digest-gh",
+  launchDigest: "digest-gh" as string | null,
   toolSurfaceChanged: [] as string[]
 };
 
+function show(servers: (typeof server)[], error: string | null = null) {
+  const calls = { onStart: vi.fn(), onBlock: vi.fn(), onClose: vi.fn() };
+  render(<McpTrustDialog mode="light" servers={servers} busy={false} error={error} {...calls} />);
+  return calls;
+}
+
+const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
+
 describe("McpTrustDialog", () => {
-  it("gates trust behind risk acknowledgment", () => {
-    const onTrust = vi.fn();
-    render(
-      <McpTrustDialog
-        mode="light"
-        server={server}
-        busy={false}
-        error={null}
-        onTrust={onTrust}
-        onBlock={() => {}}
-        onNotNow={() => {}}
-        onClose={() => {}}
-      />
-    );
-    expect(screen.getByText("Trust project connector?")).toBeDefined();
-    expect(screen.getByText("npx github-mcp")).toBeDefined();
-    const trust = screen.getByText("Trust connector");
-    expect((trust as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText(/I understand this connector can run commands/));
-    expect((screen.getByText("Trust connector") as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(screen.getByText("Trust connector"));
-    expect(onTrust).toHaveBeenCalledTimes(1);
+  it("starts only what was ticked, and nothing is ticked beforehand", () => {
+    const calls = show([server, { ...server, name: "seeds" }, { ...server, name: "tools" }]);
+    expect(button("Start connectors").disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("gh"));
+    fireEvent.click(screen.getByLabelText("tools"));
+    fireEvent.click(button("Start 2 connectors"));
+    expect(calls.onStart).toHaveBeenCalledWith(["gh", "tools"]);
+    fireEvent.click(button("Block unticked"));
+    expect(calls.onBlock).toHaveBeenCalledWith(["seeds"]);
+    expect(screen.getAllByText("/ws/.mokun/mcp.json")).toHaveLength(1);
   });
 
-  it("offers block and defer paths plus error display", () => {
-    const onBlock = vi.fn();
-    const onNotNow = vi.fn();
-    const onClose = vi.fn();
-    render(
-      <McpTrustDialog
-        mode="dark"
-        server={server}
-        busy={false}
-        error="Trust failed"
-        onTrust={() => {}}
-        onBlock={onBlock}
-        onNotNow={onNotNow}
-        onClose={onClose}
-      />
-    );
+  it("closes without a decision and shows an error", () => {
+    const calls = show([server], "Trust failed");
     expect(screen.getByRole("alert").textContent).toContain("Trust failed");
-    fireEvent.click(screen.getByText("Block for project"));
-    expect(onBlock).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText("Not now"));
-    expect(onNotNow).toHaveBeenCalledTimes(1);
-    // × / Escape close without a verdict — the server stays queued.
-    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("dialog", { name: "Trust project connector?" })).toBeDefined();
+    fireEvent.click(button("Not now"));
+    fireEvent.click(button("Close dialog"));
+    expect(calls.onClose).toHaveBeenCalledTimes(2);
   });
 
   it("decodes the runtime pending-trust wire (contracts/mcp-pending-trust-wire.json)", () => {
+    const common = {
+      replacesGlobal: false,
+      reservedName: false,
+      launchDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
+      toolSurfaceChanged: []
+    };
     expect(contract.pending.map(readPendingMcpServer)).toEqual([
       {
+        ...common,
         name: "github",
-        transportLabel: "Local (stdio)",
         commandSummary: "npx github-mcp · env: GITHUB_TOKEN, NODE_OPTIONS",
-        sourceKindLabel: "Project config",
         sourcePath: "/ws/.mokun/mcp.json",
-        replacesGlobal: true,
-        reservedName: false,
-        launchDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
-        toolSurfaceChanged: []
+        replacesGlobal: true
       },
       {
+        ...common,
         name: "search",
-        transportLabel: "Remote (HTTP)",
         commandSummary: "https://mcp.example.com/search · headers: Authorization",
-        sourceKindLabel: "Config fragment",
-        sourcePath: "/ws/.mokun/mcp.d/search.json",
-        replacesGlobal: false,
-        reservedName: false,
-        launchDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
-        toolSurfaceChanged: []
+        sourcePath: "/ws/.mokun/mcp.d/search.json"
       },
       {
+        ...common,
         name: "wikipedia",
-        transportLabel: "Local (stdio)",
         commandSummary: "node wiki.js",
-        sourceKindLabel: "Config fragment",
         sourcePath: "/ws/.mokun/mcp.d/search.json",
-        replacesGlobal: false,
-        reservedName: true,
-        launchDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
-        toolSurfaceChanged: []
+        reservedName: true
       }
     ]);
   });
 
   it("reads pending servers leniently but never without a name", () => {
-    expect(
-      readPendingMcpServer({ server: { name: "s", transport: "stdio" } })?.commandSummary
-    ).toBe("Details unavailable");
-    expect(readPendingMcpServer({ server: { name: "s" } })?.transportLabel).toBe(
-      "Unknown transport"
+    expect(readPendingMcpServer({ server: { name: "s" } })?.commandSummary).toBe(
+      "Details unavailable"
     );
     expect(readPendingMcpServer({ server: { transport: "stdio" } })).toBeNull();
     expect(readPendingMcpServer({ name: "flat" })).toBeNull();
     expect(readPendingMcpServer(null)).toBeNull();
   });
 
-  it("says when the repo server would replace a differently launching global one", () => {
-    const shadowing = readPendingMcpServer(contract.pending[0]);
-    expect(shadowing?.replacesGlobal).toBe(true);
-    render(
-      <McpTrustDialog
-        mode="light"
-        server={shadowing!}
-        busy={false}
-        error={null}
-        onTrust={() => {}}
-        onBlock={() => {}}
-        onNotNow={() => {}}
-        onClose={() => {}}
-      />
-    );
-    expect(screen.getByText(/keeps running yours/)).toBeDefined();
+  it("cannot tick a server whose launch the runtime did not name", () => {
+    show([{ ...server, launchDigest: null }]);
+    expect((screen.getByLabelText("gh") as HTMLInputElement).disabled).toBe(true);
   });
 
-  it("offers no trust for a server named like a built-in one", () => {
-    const reserved = readPendingMcpServer(contract.pending[2]);
-    expect(reserved?.reservedName).toBe(true);
-    render(
-      <McpTrustDialog
-        mode="light"
-        server={reserved!}
-        busy={false}
-        error={null}
-        onTrust={() => {}}
-        onBlock={() => {}}
-        onNotNow={() => {}}
-        onClose={() => {}}
-      />
-    );
-    expect(screen.getByText(/cannot replace a built-in connector/)).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Trust connector" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Block for project" })).toBeDefined();
-  });
-});
-
-describe("McpTrustDialog for a server whose tools changed", () => {
-  const changed = readPendingMcpServer({
-    server: { name: "docs", transport: "stdio", command: "node" },
-    sourceKind: "project",
-    sourcePath: "tools/list",
-    commandSummary: "tools changed since you relied on this server: fetch_page, search_docs",
-    launchDigest: "digest-docs",
-    toolSurfaceChanged: ["fetch_page", "search_docs", ""]
-  });
-
-  it("reads the changed tool names off the pending entry", () => {
-    expect(changed?.toolSurfaceChanged).toEqual(["fetch_page", "search_docs"]);
-  });
-
-  it("names the tools instead of the repo-server wording", () => {
-    render(
-      <McpTrustDialog
-        mode="light"
-        server={changed!}
-        busy={false}
-        error={null}
-        onTrust={() => {}}
-        onBlock={() => {}}
-        onNotNow={() => {}}
-        onClose={() => {}}
-      />
-    );
-    expect(screen.getByRole("dialog", { name: "Allow changed connector tools?" })).toBeDefined();
-    expect(screen.getByText(/changed these tools since you allowed it/)).toBeDefined();
-    expect(screen.getByText("Changed tools")).toBeDefined();
-    expect(screen.getByText("fetch_page, search_docs")).toBeDefined();
-    expect(screen.getByText("Allow changed tools")).toBeDefined();
-    expect(screen.queryByText(/This workspace defines/)).toBeNull();
-    expect(screen.queryByText("tools/list")).toBeNull();
+  it("names what is special about a row", () => {
+    show([
+      { ...server, name: "shared", replacesGlobal: true },
+      { ...server, name: "wikipedia", reservedName: true, commandSummary: "node wiki.js" },
+      { ...server, name: "ledger", toolSurfaceChanged: ["post_entry", "close_month"] }
+    ]);
+    expect(screen.getByText(/Replaces your connector/)).toBeDefined();
+    expect(screen.getByText(/uses Mokun’s own version/)).toBeDefined();
+    // The repository's command never runs for a built-in name.
+    expect(screen.queryByText("node wiki.js")).toBeNull();
+    expect(screen.getByText("post_entry, close_month")).toBeDefined();
   });
 });

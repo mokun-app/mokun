@@ -60,8 +60,6 @@ export interface ClientCapabilities {
 export interface PlatformCopy {
   revealInFileManager: string;
   thisDevice: string;
-  /** First person, for sentences like "access data on my Mac". */
-  myDevice: string;
 }
 
 /**
@@ -74,20 +72,17 @@ export function platformCopy(platform: DesktopPlatform): PlatformCopy {
     case "windows":
       return {
         revealInFileManager: uiText("app.domain.platform.revealWindows"),
-        thisDevice: uiText("app.domain.platform.deviceWindows"),
-        myDevice: uiText("app.domain.platform.myDeviceWindows")
+        thisDevice: uiText("app.domain.platform.deviceWindows")
       };
     case "linux":
       return {
         revealInFileManager: uiText("app.domain.platform.revealLinux"),
-        thisDevice: uiText("app.domain.platform.deviceLinux"),
-        myDevice: uiText("app.domain.platform.myDeviceLinux")
+        thisDevice: uiText("app.domain.platform.deviceLinux")
       };
     default:
       return {
         revealInFileManager: uiText("app.domain.platform.revealMac"),
-        thisDevice: uiText("app.domain.platform.deviceMac"),
-        myDevice: uiText("app.domain.platform.myDeviceMac")
+        thisDevice: uiText("app.domain.platform.deviceMac")
       };
   }
 }

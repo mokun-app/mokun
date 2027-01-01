@@ -1,34 +1,42 @@
 import SwiftUI
 
+/// One question about every connector the open project wants to start: nothing is ticked beforehand.
 struct McpProjectTrustDialogView: View {
-    let server: PendingMcpServerInfo
+    let servers: [PendingMcpServerInfo]
     let isMutating: Bool
     let mutationError: String?
-    let onTrust: () -> Void
-    let onBlock: () -> Void
+    let onStart: ([PendingMcpServerInfo]) -> Void
+    let onBlock: ([PendingMcpServerInfo]) -> Void
     let onNotNow: () -> Void
 
-    @State private var acknowledgedRisks = false
+    @State private var ticked: Set<String> = []
+
+    private var chosen: [PendingMcpServerInfo] { servers.filter { ticked.contains($0.name) } }
+    private var unticked: [PendingMcpServerInfo] { servers.filter { !ticked.contains($0.name) } }
 
     var body: some View {
         SettingsSheetScaffold(
             systemImage: "exclamationmark.shield",
             tint: MokunTheme.warning,
-            title: String(localized: "Trust custom connector?"),
-            subtitle: server.name
+            title: String(localized: "Start this project's connectors?")
         ) {
-            overview
-            commandCard
-            sourceCard
-            riskCard
+            Text("They run on your Mac with your permissions. Tick the ones you know; a change to what one starts asks again.")
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
 
-            if !server.reservedName {
-                Toggle(isOn: $acknowledgedRisks) {
-                    Text("I understand this connector can run commands and access data on my Mac")
-                        .font(MokunType.chrome(MokunType.body, weight: .medium))
-                        .foregroundStyle(MokunTheme.ink)
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(servers) { server in
+                    McpProjectTrustRow(server: server, isTicked: tick(server.name))
+                        .disabled(isMutating || server.launchDigest == nil)
                 }
-                .toggleStyle(.mokunRow)
+            }
+
+            ForEach(PendingMcpServerInfo.declaringFiles(of: servers), id: \.self) { path in
+                Label(path, systemImage: "doc.text")
+                    .font(MokunType.chrome(MokunType.bodySmall))
+                    .foregroundStyle(MokunTheme.inkMuted)
+                    .textSelection(.enabled)
             }
 
             if let mutationError {
@@ -41,81 +49,22 @@ struct McpProjectTrustDialogView: View {
         }
     }
 
-    private var overview: some View {
-        Text(explanation)
-        .font(MokunType.chrome(MokunType.body))
-        .foregroundStyle(MokunTheme.inkSecondary)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var explanation: String {
-        if server.reservedName {
-            return String(localized: "This project defines a custom connector named like one of Mokun's built-in connectors. A project cannot replace a built-in connector, so Mokun will not start it. Rename it in the repository, or block it for this project.")
-        }
-        if server.replacesGlobal {
-            return String(localized: "This project defines a custom connector with the same name as one for all your chats, but it launches differently. Mokun keeps running the one for all your chats until you trust this one. Trust applies to this project and exactly this launch; any change asks again.")
-        }
-        return String(localized: "This project defines a custom connector that Mokun will not start until you trust it. Trust applies to this project and exactly this launch; any change asks again.")
-    }
-
-    private var commandCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            fieldLabel(server.transportLabel, systemImage: "terminal")
-            Text(server.commandSummary)
-                .font(MokunType.mono(MokunType.bodySmall))
-                .foregroundStyle(MokunTheme.ink)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .background(
-                    MokunTheme.panelMuted.opacity(MokunOpacity.dimmed),
-                    in: RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-                        .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.strong), lineWidth: 1)
-                )
-        }
-    }
-
-    private var sourceCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            fieldLabel(server.sourceKindLabel, systemImage: "doc.text")
-            Text(server.sourcePath)
-                .font(MokunType.chrome(MokunType.bodySmall))
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .textSelection(.enabled)
-        }
-    }
-
-    private func fieldLabel(_ title: String, systemImage: String) -> some View {
-        Label {
-            Text(title).font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-        } icon: {
-            MokunSymbolImage(name: systemImage, pointSize: MokunIconSize.inline, weight: .semibold)
-        }
-        .foregroundStyle(MokunTheme.inkMuted)
-    }
-
-    private var riskCard: some View {
-        MokunNoticeCard(tone: .warning, title: String(localized: "Security"), systemImage: "exclamationmark.shield") {
-            Text("Custom connectors (MCP servers) can run subprocesses, read files, and call network services with your user permissions. Only trust connectors from sources you recognize. Blocking hides this connector for the current project.")
-            .font(MokunType.chrome(MokunType.body))
-            .foregroundStyle(MokunTheme.inkSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-        }
+    private func tick(_ name: String) -> Binding<Bool> {
+        Binding(
+            get: { ticked.contains(name) },
+            set: { isOn in if isOn { ticked.insert(name) } else { ticked.remove(name) } }
+        )
     }
 
     @ViewBuilder
     private var footer: some View {
         Button {
-            acknowledgedRisks = false
-            onBlock()
+            onBlock(unticked)
         } label: {
-            Text("Block for project").foregroundStyle(MokunTheme.danger)
+            Text("Block unticked").foregroundStyle(MokunTheme.danger)
         }
         .buttonStyle(MokunSecondaryButtonStyle())
-        .disabled(isMutating)
+        .disabled(isMutating || unticked.isEmpty)
 
         Spacer()
 
@@ -124,14 +73,56 @@ struct McpProjectTrustDialogView: View {
             .keyboardShortcut(.cancelAction)
             .disabled(isMutating)
 
-        if !server.reservedName {
-            Button(isMutating ? String(localized: "Working…") : String(localized: "Trust connector")) {
-                onTrust()
-            }
+        Button(startTitle) { onStart(chosen) }
             .buttonStyle(MokunPrimaryButtonStyle())
-            .disabled(!acknowledgedRisks || isMutating || server.launchDigest == nil)
+            .disabled(isMutating || chosen.isEmpty)
             .keyboardShortcut(.defaultAction)
+    }
+
+    private var startTitle: String {
+        if isMutating { return String(localized: "Working…") }
+        return chosen.isEmpty
+            ? String(localized: "Start connectors")
+            : String(localized: "Start \(chosen.count) connectors")
+    }
+}
+
+/// Name, what it starts and, where there is something to know, one line about it.
+private struct McpProjectTrustRow: View {
+    let server: PendingMcpServerInfo
+    @Binding var isTicked: Bool
+
+    var body: some View {
+        Toggle(isOn: $isTicked) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: server.name)
+                    .font(MokunType.chrome(MokunType.body, weight: .medium))
+                    .foregroundStyle(MokunTheme.ink)
+                if let note {
+                    Text(note)
+                        .font(MokunType.chrome(MokunType.bodySmall))
+                        .foregroundStyle(MokunTheme.inkSecondary)
+                }
+                // The repository's command never runs for a built-in name.
+                if !server.reservedName {
+                    Text(verbatim: server.startLine)
+                        .font(MokunType.mono(MokunType.monoCaption))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .toggleStyle(.mokunCheckbox)
+    }
+
+    private var note: String? {
+        if !server.toolSurfaceChanged.isEmpty {
+            return String(localized: "These tools changed since you allowed it and stay off until you tick it:")
+        }
+        if server.reservedName { return String(localized: "Built into Mokun: uses Mokun's own version") }
+        if server.replacesGlobal { return String(localized: "Replaces your connector of the same name in this project") }
+        return nil
     }
 }
 

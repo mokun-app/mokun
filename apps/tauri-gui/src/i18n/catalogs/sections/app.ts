@@ -860,10 +860,7 @@ const en = {
       revealLinux: "Show in Files",
       deviceLinux: "this computer",
       revealMac: "Reveal in Finder",
-      deviceMac: "this Mac",
-      myDeviceWindows: "my PC",
-      myDeviceLinux: "my computer",
-      myDeviceMac: "my Mac"
+      deviceMac: "this Mac"
     },
     queue: {
       afterRun: "Runs after the current task",
@@ -1815,10 +1812,7 @@ export const app: SectionCatalogs<typeof en> = {
         revealLinux: "In Dateien anzeigen",
         deviceLinux: "diesem Computer",
         revealMac: "Im Finder anzeigen",
-        deviceMac: "diesem Mac",
-        myDeviceWindows: "meinem PC",
-        myDeviceLinux: "meinem Computer",
-        myDeviceMac: "meinem Mac"
+        deviceMac: "diesem Mac"
       },
       queue: {
         afterRun: "Läuft nach der aktuellen Aufgabe",
@@ -2787,10 +2781,7 @@ export const app: SectionCatalogs<typeof en> = {
         revealLinux: "Mostrar en Archivos",
         deviceLinux: "este equipo",
         revealMac: "Mostrar en el Finder",
-        deviceMac: "este Mac",
-        myDeviceWindows: "mi PC",
-        myDeviceLinux: "mi equipo",
-        myDeviceMac: "mi Mac"
+        deviceMac: "este Mac"
       },
       queue: {
         afterRun: "Se ejecuta después de la tarea actual",
@@ -3771,10 +3762,7 @@ export const app: SectionCatalogs<typeof en> = {
         revealLinux: "Afficher dans Fichiers",
         deviceLinux: "cet ordinateur",
         revealMac: "Afficher dans le Finder",
-        deviceMac: "ce Mac",
-        myDeviceWindows: "mon PC",
-        myDeviceLinux: "mon ordinateur",
-        myDeviceMac: "mon Mac"
+        deviceMac: "ce Mac"
       },
       queue: {
         afterRun: "S’exécute après la tâche en cours",
@@ -4699,10 +4687,7 @@ export const app: SectionCatalogs<typeof en> = {
         revealLinux: "在“文件”中显示",
         deviceLinux: "这台电脑",
         revealMac: "在访达中显示",
-        deviceMac: "这台 Mac",
-        myDeviceWindows: "我的 PC",
-        myDeviceLinux: "我的计算机",
-        myDeviceMac: "我的 Mac"
+        deviceMac: "这台 Mac"
       },
       queue: {
         afterRun: "在当前任务之后运行",
@@ -5621,10 +5606,7 @@ export const app: SectionCatalogs<typeof en> = {
         revealLinux: "ファイルで表示",
         deviceLinux: "このコンピュータ",
         revealMac: "Finder で表示",
-        deviceMac: "この Mac",
-        myDeviceWindows: "PC",
-        myDeviceLinux: "コンピュータ",
-        myDeviceMac: "Mac"
+        deviceMac: "この Mac"
       },
       queue: {
         afterRun: "現在のタスクの後に実行",

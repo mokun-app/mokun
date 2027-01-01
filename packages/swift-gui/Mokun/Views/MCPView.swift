@@ -263,11 +263,7 @@ struct MCPView: View {
 
 
     private func refreshPendingTrust() {
-        mcpProjectTrust.refresh(
-            apiService: apiService,
-            workspaceRoot: apiService.scope?.workspaceRoot,
-            autoPresent: true
-        )
+        mcpProjectTrust.refresh(apiService: apiService, workspaceRoot: apiService.scope?.workspaceRoot)
     }
 
     /// One scope (global / project) as a floating card of rows with inset hairlines.

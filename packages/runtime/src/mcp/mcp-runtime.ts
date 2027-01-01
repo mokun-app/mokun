@@ -125,7 +125,8 @@ export async function loadPendingMcpProjectServers(
 /**
  * Approves a pending repo server for this workspace — only the launch the user
  * reviewed (`launchDigest` from the pending list): if the repo file changed
- * since, nothing is approved and the dialog shows the new version.
+ * since, nothing is approved and the dialog shows the new version. For a built-in
+ * name it is the host's own server that runs here, never the repo's.
  */
 export async function trustMcpProjectServer(
   paths: McpRuntimePaths,
@@ -142,15 +143,15 @@ export async function trustMcpProjectServer(
   if (!pending) {
     throw new Error(`No pending MCP server to trust: ${serverName}`);
   }
-  if (pending.reservedName) {
-    throw new Error(
-      `"${serverName}" is a built-in MCP server name; a project server cannot use it.`
-    );
-  }
   if (toPendingMcpServerWire(pending).launchDigest !== launchDigest) {
     throw new Error(`MCP server "${serverName}" changed since you reviewed it. Review it again.`);
   }
   trustProjectMcpServer(paths.configDir, paths.workspaceRoot, pending.server);
+}
+
+/** Built-in servers the user switched on for this workspace only (`applyProjectTrustGate`). */
+export async function grantedBuiltinMcpServers(paths: McpRuntimePaths): Promise<string[]> {
+  return (await createOnboardingService(paths).build()).grantedBuiltins ?? [];
 }
 
 export function blockMcpProjectServerEntry(paths: McpRuntimePaths, serverName: string): void {

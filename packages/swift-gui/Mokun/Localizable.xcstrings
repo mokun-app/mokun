@@ -3168,6 +3168,40 @@
         }
       }
     },
+    "Block unticked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angehakte blockieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear los no marcados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquer les non cochés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックのないものをブロック"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏蔽未勾选的"
+          }
+        }
+      }
+    },
     "Bring back the files and messages this restore took away" : {
       "localizations" : {
         "de" : {
@@ -3266,6 +3300,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在制作页面"
+          }
+        }
+      }
+    },
+    "Built into Mokun: uses Mokun's own version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Mokun eingebaut: nutzt Mokuns eigene Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integrado en Mokun: usa la versión propia de Mokun"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intégré à Mokun : utilise la version de Mokun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun に内蔵：Mokun 独自のバージョンを使用します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 内置：使用 Mokun 自带的版本"
           }
         }
       }
@@ -13892,6 +13960,40 @@
         }
       }
     },
+    "Replaces your connector of the same name in this project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzt in diesem Projekt deinen gleichnamigen Connector"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustituye en este proyecto a tu conector del mismo nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplace dans ce projet votre connecteur du même nom"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトでは同じ名前の自分のコネクタを置き換えます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此项目中替换你的同名连接器"
+          }
+        }
+      }
+    },
     "Re-running to be sure it is not luck…" : {
       "localizations" : {
         "de" : {
@@ -16105,6 +16207,186 @@
         }
       }
     },
+    "Start connectors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectors starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar conectores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer les connecteurs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コネクタを起動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动连接器"
+          }
+        }
+      }
+    },
+    "Start %lld connectors" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Connector starten"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Connectors starten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Start %lld connector"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Start %lld connectors"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Iniciar %lld de conectores"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Iniciar %lld conector"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Iniciar %lld conectores"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Démarrer %lld de connecteurs"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Démarrer %lld connecteur"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Démarrer %lld connecteurs"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 件のコネクタを起動"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "启动 %lld 个连接器"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Start this project's connectors?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectors dieses Projekts starten?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Iniciar los conectores de este proyecto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer les connecteurs de ce projet ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトのコネクタを起動しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动此项目的连接器？"
+          }
+        }
+      }
+    },
     "Started by another Mokun client" : {
       "localizations" : {
         "de" : {
@@ -17459,6 +17741,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在你允许之前不会运行。"
+          }
+        }
+      }
+    },
+    "These tools changed since you allowed it and stay off until you tick it:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Tools haben sich seit deiner Freigabe geändert und bleiben aus, bis du ihn anhakst:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas herramientas cambiaron desde que lo permitiste y seguirán desactivadas hasta que lo marques:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces outils ont changé depuis votre autorisation et restent désactivés tant que vous ne le cochez pas :"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のツールは許可後に変更されました。チェックを入れるまでオフのままです："
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些工具在你允许之后发生了变化，勾选前保持关闭："
+          }
+        }
+      }
+    },
+    "They run on your Mac with your permissions. Tick the ones you know; a change to what one starts asks again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie laufen auf deinem Mac mit deinen Rechten. Hake die an, die du kennst. Ändert sich, was einer startet, fragt Mokun erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecutan en tu Mac con tus permisos. Marca los que conozcas; si cambia lo que inicia alguno, Mokun vuelve a preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils s’exécutent sur votre Mac avec vos autorisations. Cochez ceux que vous connaissez. Si ce que l’un d’eux démarre change, Mokun redemande."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コネクタは Mac 上で、自分と同じ権限で動作します。知っているものにチェックを入れてください。起動する内容が変わると、Mokun が再度確認します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们会以你的权限在你的 Mac 上运行。请勾选你了解的连接器；启动内容发生变化时，Mokun 会再次询问。"
           }
         }
       }
@@ -47380,40 +47730,6 @@
         }
       }
     },
-    "Block for project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für Projekt blockieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquear en el proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquer pour le projet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクトでブロック"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在项目中屏蔽"
-          }
-        }
-      }
-    },
     "Block npm install scripts" : {
       "localizations" : {
         "de" : {
@@ -47478,40 +47794,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已阻止"
-          }
-        }
-      }
-    },
-    "Blocked custom connector “%@” for this project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigener Connector „%@“ für dieses Projekt blockiert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conector personalizado «%@» bloqueado en este proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecteur personnalisé « %@ » bloqué pour ce projet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトでカスタムコネクタ「%@」をブロックしました"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已在此项目中屏蔽自定义连接器“%@”"
           }
         }
       }
@@ -58374,40 +58656,6 @@
         }
       }
     },
-    "Config fragment" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konfigurationsfragment"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragmento de configuración"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragment de configuration"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定フラグメント"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "配置片段"
-          }
-        }
-      }
-    },
     "Conflicts with reserved shortcut %@." : {
       "localizations" : {
         "de" : {
@@ -67394,40 +67642,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定义 %lld"
-          }
-        }
-      }
-    },
-    "Custom connectors (MCP servers) can run subprocesses, read files, and call network services with your user permissions. Only trust connectors from sources you recognize. Blocking hides this connector for the current project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Connectors (MCP-Server) können Unterprozesse starten, Dateien lesen und Netzwerkdienste mit deinen Benutzerrechten aufrufen. Vertraue nur Connectors aus Quellen, die du kennst. Blockieren blendet diesen Connector für das aktuelle Projekt aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los conectores personalizados (servidores MCP) pueden ejecutar subprocesos, leer archivos y llamar a servicios de red con tus permisos de usuario. Confía solo en conectores de fuentes que conozcas. Bloquear oculta este conector en el proyecto actual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les connecteurs personnalisés (serveurs MCP) peuvent lancer des sous-processus, lire des fichiers et appeler des services réseau avec vos autorisations d’utilisateur. Ne faites confiance qu’aux connecteurs provenant de sources que vous connaissez. Le blocage masque ce connecteur pour le projet actuel."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カスタムコネクタ（MCP サーバ）は、ユーザ権限でサブプロセスの実行、ファイルの読み取り、ネットワークサービスの呼び出しができます。信頼できる提供元のコネクタだけを使用してください。ブロックすると、現在のプロジェクトでこのコネクタが非表示になります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自定义连接器（MCP 服务器）可以用你的用户权限运行子进程、读取文件并调用网络服务。只信任来源可靠的连接器。屏蔽会在当前项目中隐藏此连接器。"
           }
         }
       }
@@ -88068,40 +88282,6 @@
         }
       }
     },
-    "I understand this connector can run commands and access data on my Mac" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mir ist klar, dass dieser Connector Befehle ausführen und auf Daten auf meinem Mac zugreifen kann"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entiendo que este conector puede ejecutar comandos y acceder a datos de mi Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je comprends que ce connecteur peut exécuter des commandes et accéder aux données de mon Mac"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このコネクタが Mac 上でコマンドを実行し、データにアクセスできることを理解しました"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我了解此连接器可以在我的 Mac 上运行命令并访问数据"
-          }
-        }
-      }
-    },
     "I work as …" : {
       "comment" : "Starter line for the about-you text",
       "localizations" : {
@@ -99685,40 +99865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本地"
-          }
-        }
-      }
-    },
-    "Local (stdio)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal (stdio)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local (stdio)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local (stdio)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカル（stdio）"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地（stdio）"
           }
         }
       }
@@ -121894,40 +122040,6 @@
         }
       }
     },
-    "Project config" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektkonfiguration"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración del proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuration du projet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクト設定"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "项目配置"
-          }
-        }
-      }
-    },
     "Project connectors need trust" : {
       "localizations" : {
         "de" : {
@@ -127126,40 +127238,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "远程"
-          }
-        }
-      }
-    },
-    "Remote (HTTP)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entfernt (HTTP)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remoto (HTTP)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distant (HTTP)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リモート（HTTP）"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "远程（HTTP）"
           }
         }
       }
@@ -136699,40 +136777,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分区选项"
-          }
-        }
-      }
-    },
-    "Security" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sicherheit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguridad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sécurité"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セキュリティ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安全"
           }
         }
       }
@@ -161253,108 +161297,6 @@
         }
       }
     },
-    "This project defines a custom connector named like one of Mokun's built-in connectors. A project cannot replace a built-in connector, so Mokun will not start it. Rename it in the repository, or block it for this project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Projekt definiert einen eigenen Connector, der wie einer der integrierten Connectors von Mokun heißt. Ein Projekt kann keinen integrierten Connector ersetzen, deshalb startet Mokun ihn nicht. Benenne ihn im Repository um oder blockiere ihn für dieses Projekt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este proyecto define un conector personalizado con el mismo nombre que uno de los conectores integrados de Mokun. Un proyecto no puede sustituir un conector integrado, así que Mokun no lo iniciará. Cámbiale el nombre en el repositorio o bloquéalo en este proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce projet définit un connecteur personnalisé portant le même nom qu’un des connecteurs intégrés de Mokun. Un projet ne peut pas remplacer un connecteur intégré ; Mokun ne le démarrera donc pas. Renommez-le dans le dépôt ou bloquez-le pour ce projet."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトは、Mokun の組み込みコネクタと同じ名前のカスタムコネクタを定義しています。プロジェクトは組み込みコネクタを置き換えられないため、Mokun は起動しません。リポジトリで名前を変更するか、このプロジェクトでブロックしてください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此项目定义了一个与 Mokun 内置连接器同名的自定义连接器。项目无法替换内置连接器，因此 Mokun 不会启动它。请在仓库中重命名，或在此项目中屏蔽它。"
-          }
-        }
-      }
-    },
-    "This project defines a custom connector that Mokun will not start until you trust it. Trust applies to this project and exactly this launch; any change asks again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Projekt definiert einen eigenen Connector, den Mokun erst startet, wenn du ihm vertraust. Das Vertrauen gilt für dieses Projekt und genau diesen Start; jede Änderung fragt erneut."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este proyecto define un conector personalizado que Mokun no iniciará hasta que confíes en él. La confianza se aplica a este proyecto y exactamente a este arranque; cualquier cambio vuelve a preguntar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce projet définit un connecteur personnalisé que Mokun ne démarrera pas tant que vous ne lui faites pas confiance. La confiance vaut pour ce projet et exactement ce lancement ; toute modification redemande."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトはカスタムコネクタを定義しています。信頼するまで Mokun は起動しません。信頼はこのプロジェクトとこの起動内容にのみ適用され、変更があると再度確認します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此项目定义了一个自定义连接器，在你信任它之前 Mokun 不会启动。信任仅适用于此项目和这一次的启动方式；任何更改都会再次询问。"
-          }
-        }
-      }
-    },
-    "This project defines a custom connector with the same name as one for all your chats, but it launches differently. Mokun keeps running the one for all your chats until you trust this one. Trust applies to this project and exactly this launch; any change asks again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Projekt definiert einen eigenen Connector mit demselben Namen wie einer für alle deine Chats, der aber anders startet. Mokun nutzt weiter den für alle Chats, bis du diesem vertraust. Das Vertrauen gilt für dieses Projekt und genau diesen Start; jede Änderung fragt erneut."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este proyecto define un conector personalizado con el mismo nombre que uno de todos tus chats, pero se inicia de otra forma. Mokun sigue usando el de todos los chats hasta que confíes en este. La confianza se aplica a este proyecto y exactamente a este arranque; cualquier cambio vuelve a preguntar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce projet définit un connecteur personnalisé portant le même nom qu’un connecteur de tous vos chats, mais lancé différemment. Mokun continue d’utiliser celui de tous les chats jusqu’à ce que vous fassiez confiance à celui-ci. La confiance vaut pour ce projet et exactement ce lancement ; toute modification redemande."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトは、すべてのチャット用コネクタと同じ名前で起動方法が異なるカスタムコネクタを定義しています。これを信頼するまで、Mokun はすべてのチャット用のものを使い続けます。信頼はこのプロジェクトとこの起動内容にのみ適用され、変更があると再度確認します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此项目定义了一个与你所有聊天共用的连接器同名、但启动方式不同的自定义连接器。在你信任它之前，Mokun 会继续使用所有聊天共用的那个。信任仅适用于此项目和这一次的启动方式；任何更改都会再次询问。"
-          }
-        }
-      }
-    },
     "This project is already being deleted." : {
       "localizations" : {
         "de" : {
@@ -163756,74 +163698,6 @@
         }
       }
     },
-    "Trust connector" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connector vertrauen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confiar en el conector"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faire confiance au connecteur"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コネクタを信頼"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "信任连接器"
-          }
-        }
-      }
-    },
-    "Trust custom connector?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigenem Connector vertrauen?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Confiar en el conector personalizado?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faire confiance au connecteur personnalisé ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カスタムコネクタを信頼しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "信任自定义连接器？"
-          }
-        }
-      }
-    },
     "Trust this automation" : {
       "localizations" : {
         "de" : {
@@ -163888,40 +163762,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请先信任此自动化，再更改它的可用范围。"
-          }
-        }
-      }
-    },
-    "Trusted custom connector “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigener Connector „%@“ vertraut"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conector personalizado «%@» marcado como de confianza"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecteur personnalisé « %@ » approuvé"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カスタムコネクタ「%@」を信頼しました"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已信任自定义连接器“%@”"
           }
         }
       }
@@ -165523,40 +165363,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知错误"
-          }
-        }
-      }
-    },
-    "Unknown transport" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unbekannter Transport"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transporte desconocido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transport inconnu"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不明なトランスポート"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未知传输方式"
           }
         }
       }

@@ -98,6 +98,26 @@ export function blockProjectMcpServer(
   recordProjectDecision(configDir, workspaceRoot, serverName, { block: true });
 }
 
+/** Lifts a block: the server is pending again, never started by this. False when it was not blocked. */
+export function unblockProjectMcpServer(
+  configDir: string,
+  workspaceRoot: string,
+  serverName: string
+): boolean {
+  const store = readMcpTrustStore(configDir);
+  const key = workspaceTrustKey(workspaceRoot);
+  const blocked = store.blockedByWorkspace?.[key] ?? [];
+  if (!blocked.includes(serverName)) return false;
+  writeMcpTrustStore(configDir, {
+    ...store,
+    blockedByWorkspace: {
+      ...store.blockedByWorkspace,
+      [key]: blocked.filter((name) => name !== serverName)
+    }
+  });
+  return true;
+}
+
 /**
  * Approves one repo server for this workspace only, bound to its launch: any
  * later change to what it runs makes it pending again. The global config is not
@@ -264,9 +284,9 @@ export function withGlobalSwitches<T extends NormalizedMcpServer>(
  * Trust is keyed by what runs, never by the name alone. A withheld server that
  * shadows a global one falls back to the global version; blocked names are
  * withheld silently, the rest are offered as pending. Reserved names (the
- * host's built-in servers) can never be taken over by a repo — they are offered
- * only so the user learns why the server does not start. A repo entry that
- * needed no approval runs under the global one's switches (`withGlobalSwitches`).
+ * host's built-in servers) can never be taken over by a repo: approving one
+ * runs the host's own server in this workspace, also where the app has it
+ * switched off. A repo entry that needed no approval runs under the global one's switches (`withGlobalSwitches`).
  */
 export function applyProjectTrustGate(
   buildResult: McpBuildResult,
@@ -293,6 +313,7 @@ export function applyProjectTrustGate(
 
   const pending: PendingMcpServer[] = [];
   const trustedRepoNames: string[] = [];
+  const grantedBuiltins: string[] = [];
   /** Withheld name → the global server that runs instead, if any. */
   const withheld = new Map<string, McpServerConfig | undefined>();
   for (const [name, { server, source }] of winnerByName) {
@@ -301,12 +322,14 @@ export function applyProjectTrustGate(
     const global = globalByName.get(name);
     if (global && mcpServerLaunchDigest(global, options.workspaceRoot) === digest) continue;
     const reservedName = reserved.has(name);
-    if (!reservedName && !blocked.has(name) && trustedLaunches.get(name) === digest) {
+    const approved = !blocked.has(name) && trustedLaunches.get(name) === digest;
+    if (approved && !reservedName) {
       trustedRepoNames.push(name);
       continue;
     }
     withheld.set(name, global);
-    if (blocked.has(name)) continue;
+    if (approved) grantedBuiltins.push(name);
+    if (approved || blocked.has(name)) continue;
     pending.push({
       server,
       sourceKind: source.kind,
@@ -320,6 +343,7 @@ export function applyProjectTrustGate(
 
   const effectiveServers = buildResult.effective.servers.flatMap((server) => {
     const running = withheld.has(server.name) ? withheld.get(server.name) : server;
+    if (running && grantedBuiltins.includes(server.name)) return [{ ...running, enabled: true }];
     return running ? [withGlobalSwitches(running, globalByName.get(server.name))] : [];
   });
 
@@ -335,7 +359,8 @@ export function applyProjectTrustGate(
     pendingServers: pending.sort(
       (a, b) => Number(a.reservedName === true) - Number(b.reservedName === true)
     ),
-    trustedRepoNames
+    trustedRepoNames,
+    grantedBuiltins
   };
 }
 

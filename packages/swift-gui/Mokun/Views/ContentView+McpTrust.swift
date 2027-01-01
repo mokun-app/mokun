@@ -1,53 +1,35 @@
 import SwiftUI
 
-/// The project-trust sheet for an MCP server the open project declares: trust, block or decide later.
+/// The sheet about the connectors the open project declares: start some, block some or decide later.
 extension ContentView {
-    @ViewBuilder
-    func mcpTrustSheet(for server: PendingMcpServerInfo) -> some View {
+    var mcpTrustSheet: some View {
         McpProjectTrustDialogView(
-            server: server,
+            servers: mcpProjectTrust.pendingServers,
             isMutating: mcpProjectTrust.isMutating,
             mutationError: mcpProjectTrust.mutationError,
-            onTrust: {
-                mcpProjectTrust.trust(
-                    server: server,
-                    apiService: apiService,
-                    appState: appState,
-                    workspaceRoot: apiService.scope?.workspaceRoot
-                )
-            },
-            onBlock: {
-                mcpProjectTrust.block(
-                    server: server,
-                    apiService: apiService,
-                    appState: appState,
-                    workspaceRoot: apiService.scope?.workspaceRoot
-                )
-            },
-            onNotNow: {
-                mcpProjectTrust.deferPresented(workspaceRoot: apiService.scope?.workspaceRoot)
-            }
+            onStart: { decideMcpTrust(.start, for: $0) },
+            onBlock: { decideMcpTrust(.block, for: $0) },
+            onNotNow: { mcpProjectTrust.dismiss(workspaceRoot: apiService.scope?.workspaceRoot) }
         )
     }
 
-    var mcpTrustSheetBinding: Binding<PendingMcpServerInfo?> {
+    private func decideMcpTrust(_ decision: McpProjectTrustViewModel.Decision, for servers: [PendingMcpServerInfo]) {
+        mcpProjectTrust.decide(
+            decision,
+            for: servers,
+            apiService: apiService,
+            workspaceRoot: apiService.scope?.workspaceRoot
+        )
+    }
+
+    var mcpTrustSheetBinding: Binding<Bool> {
         Binding(
-            get: { mcpProjectTrust.presentedServer },
-            set: { newValue in
-                if newValue == nil {
-                    mcpProjectTrust.dismissPresented(workspaceRoot: apiService.scope?.workspaceRoot)
-                } else if let newValue {
-                    mcpProjectTrust.present(newValue)
-                }
-            }
+            get: { mcpProjectTrust.isPresented },
+            set: { if !$0 { mcpProjectTrust.dismiss(workspaceRoot: apiService.scope?.workspaceRoot) } }
         )
     }
 
     func refreshMcpProjectTrust() {
-        mcpProjectTrust.refresh(
-            apiService: apiService,
-            workspaceRoot: apiService.scope?.workspaceRoot,
-            autoPresent: true
-        )
+        mcpProjectTrust.refresh(apiService: apiService, workspaceRoot: apiService.scope?.workspaceRoot)
     }
 }

@@ -51,8 +51,8 @@ struct ContentView: View {
         .mokunSheet(isPresented: $appManagementPermission.isPresented) {
             AppManagementPermissionSheet(model: appManagementPermission)
         }
-        .mokunSheet(item: mcpTrustSheetBinding) { server in
-            mcpTrustSheet(for: server)
+        .mokunSheet(isPresented: mcpTrustSheetBinding) {
+            mcpTrustSheet
         }
         // The one "Open in Design" dialog: every entry (Canvas, file cards, workspace, explorer) sets the request.
         .mokunSheet(item: $designStore.openInDesignRequest) { request in

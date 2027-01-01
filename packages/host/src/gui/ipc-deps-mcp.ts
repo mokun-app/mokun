@@ -4,7 +4,9 @@ import {
   mergeMcpAllowedTools,
   loadMcpAllowedTools,
   saveMcpAllowedTools,
+  readProjectMcpTrust,
   trustProjectMcpServer,
+  unblockProjectMcpServer,
   type IpcServerDeps
 } from "@mokun/runtime";
 import { buildMcpAppHost } from "./mcp-app-host-wiring.js";
@@ -14,6 +16,7 @@ import { managedChatProjectRoot } from "@mokun/runtime";
 import type { McpStack } from "@mokun/runtime";
 import {
   blockMcpProjectServerEntry,
+  grantedBuiltinMcpServers,
   loadPendingMcpProjectServers,
   mcpOAuthStorageDir,
   trustMcpProjectServer
@@ -97,6 +100,19 @@ function trustTypedMcpServers(
   }
 }
 
+/** A row as this project's trust decisions leave it: a built-in it was given is on, a blocked server off. */
+async function projectDecisions(ctx: GuiRuntimeContext, root: string) {
+  const granted = await grantedBuiltinMcpServers(mcpScopeFor(ctx, root));
+  const { blockedNames } = readProjectMcpTrust(ctx.configDir, root);
+  return <T extends McpServerListEntry>(server: T): T => {
+    if (server.bundled)
+      return granted.includes(server.name) ? { ...server, enabled: true } : server;
+    return server.scope === "project" && blockedNames.has(server.name)
+      ? { ...server, enabled: false }
+      : server;
+  };
+}
+
 async function listMcpServers(ctx: GuiRuntimeContext, options: ListMcpOptions) {
   const global = options?.scope === "global";
   const stack = await acquireMcpTarget(ctx, global ? undefined : options?.workspaceRoot);
@@ -105,8 +121,10 @@ async function listMcpServers(ctx: GuiRuntimeContext, options: ListMcpOptions) {
     .listServers(mcpSurface(ctx), global ? "global" : undefined);
   const health = stack.bridge.getHealth();
   const off = global ? [] : projectDisabled(ctx, stack.root).mcpServers;
+  const decided = global ? null : await projectDecisions(ctx, stack.root);
   return {
-    servers: attachMcpToolInventory(servers, stack.tools).map((server) => {
+    servers: attachMcpToolInventory(servers, stack.tools).map((listed) => {
+      const server = decided ? decided(listed) : listed;
       const projectEnabled = !off.includes(server.name);
       const reason = health.signInReason(server.name);
       const needsSignIn = health.listAwaitingAuthorization().includes(server.name);
@@ -211,6 +229,10 @@ async function toggleMcpServer(
   // A server another tool's repo file declares is not the project's to write.
   const owner = entry?.readOnly ? undefined : entry?.scope;
   const level = scope ?? (workspaceRoot || entry?.readOnly ? "project" : undefined);
+  // Switching a blocked server on takes the block back: it is asked about again, not started.
+  if (enabled && level !== "global" && entry?.scope === "project") {
+    unblockProjectMcpServer(ctx.configDir, target, name);
+  }
   if (level === "project" && owner !== "project") {
     if (!enabled && !entry) throw new Error(`MCP server not found: ${name}`);
     setProjectDisabled(ctx, target, "projectDisabledMcpServers", name, !enabled);

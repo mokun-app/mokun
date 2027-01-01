@@ -1,8 +1,7 @@
 /**
- * Project MCP trust dialog: trust, block, or defer a workspace-defined
- * server. Trusting requires explicit risk acknowledgment; nothing proceeds
- * without it. A pending server missing detail fields still renders (with
- * placeholders) — dropping it would fail open on a trust decision.
+ * One question about every connector the open project wants to start: nothing
+ * is ticked beforehand. A pending server missing detail fields still renders
+ * (with placeholders) — dropping it would fail open on a trust decision.
  * Reference: `McpProjectTrustDialogView.swift` — a sheet on the Mac too, so
  * it stays modal (on the shared `Dialog`) while permission and user-input
  * asks render inline in the composer.
@@ -12,57 +11,31 @@ import type { JSX } from "react";
 import { useState } from "react";
 import { Button } from "../../ui/primitives/Button.js";
 import { Dialog } from "../../ui/primitives/Dialog.js";
-import { Switch } from "../../ui/primitives/Switch.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
   fontStacks,
   paletteFor,
-  radii,
-  withAlpha,
   type ThemeMode,
   iconSizes,
   sizeStyle,
   roleStyle
 } from "../../ui/theme/tokens.js";
-import { platformCopy, type DesktopPlatform } from "../../domain/capabilities.js";
 import { isRecord } from "../../domain/is-record.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 
 export interface PendingMcpServer {
   name: string;
-  transportLabel: string;
   commandSummary: string;
-  sourceKindLabel: string;
-  sourcePath: string;
-  /** A global server of this name launches differently and keeps running until this one is trusted. */
+  sourcePath: string | null;
+  /** A global server of this name launches differently and keeps running until this one is started. */
   replacesGlobal: boolean;
-  /** Named like a built-in server: it can only be blocked, never trusted. */
+  /** Named like a built-in server: approving runs Mokun's own one in this project. */
   reservedName: boolean;
-  /** Sent back on trust so only the reviewed launch is approved; without it trust stays off. */
+  /** Sent back on trust so only the reviewed launch is approved; without it the row cannot be ticked. */
   launchDigest: string | null;
   /** Tools whose declaration changed since the user allowed the server; empty for a not-yet-trusted server. */
   toolSurfaceChanged: string[];
-}
-
-function explanationOf(server: PendingMcpServer): string {
-  if (server.toolSurfaceChanged.length > 0) {
-    return uiText("interactions.mcpTrust.explanationChanged");
-  }
-  if (server.reservedName) {
-    return uiText("interactions.mcpTrust.explanationReserved");
-  }
-  if (server.replacesGlobal) {
-    return uiText("interactions.mcpTrust.explanationReplacesGlobal");
-  }
-  return uiText("interactions.mcpTrust.explanationDefault");
-}
-
-function transportLabelOf(transport: unknown): string {
-  if (transport === "stdio") return uiText("interactions.mcpTrust.transportLocal");
-  if (transport === "streamable-http" || transport === "sse")
-    return uiText("interactions.mcpTrust.transportRemote");
-  return uiText("interactions.mcpTrust.transportUnknown");
 }
 
 function nonEmpty(value: unknown): string | null {
@@ -81,17 +54,12 @@ export function readPendingMcpServer(value: unknown): PendingMcpServer | null {
   if (!name) return null;
   return {
     name,
-    transportLabel: transportLabelOf(server.transport),
     commandSummary:
       nonEmpty(value.commandSummary) ??
       nonEmpty(server.command) ??
       nonEmpty(server.url) ??
       uiText("interactions.mcpTrust.detailsUnavailable"),
-    sourceKindLabel:
-      value.sourceKind === "fragment"
-        ? uiText("interactions.mcpTrust.sourceFragment")
-        : uiText("interactions.mcpTrust.sourceProjectConfig"),
-    sourcePath: nonEmpty(value.sourcePath) ?? uiText("interactions.mcpTrust.unknownLocation"),
+    sourcePath: nonEmpty(value.sourcePath),
     replacesGlobal: value.replacesGlobal === true,
     reservedName: value.reservedName === true,
     launchDigest: nonEmpty(value.launchDigest),
@@ -103,181 +71,137 @@ export function readPendingMcpServer(value: unknown): PendingMcpServer | null {
 
 export interface McpTrustDialogProps {
   mode: ThemeMode;
-  server: PendingMcpServer;
+  servers: PendingMcpServer[];
   busy: boolean;
   error: string | null;
-  onTrust: () => void;
-  onBlock: () => void;
-  /** Snooze this server for the session (Swift Not Now). */
-  onNotNow: () => void;
-  /** Close without a verdict (×, Escape, scrim) — the server stays queued. */
+  onStart: (names: string[]) => void;
+  onBlock: (names: string[]) => void;
+  /** Close without a decision (Not now, ×, Escape, scrim): every server keeps waiting. */
   onClose: () => void;
-  /** Names the machine in the acknowledgement; macOS when omitted. */
-  platform?: DesktopPlatform;
 }
 
-function DetailSection({
-  mode,
-  glyph,
-  label,
-  children
-}: {
-  mode: ThemeMode;
-  glyph: string;
-  label: string;
-  children: JSX.Element;
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <span
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          ...sizeStyle("caption", "semibold"),
-          color: palette.inkMuted
-        }}
-      >
-        <PhosphorGlyph id={glyph} size={iconSizes.caption} />
-        {label}
-      </span>
-      {children}
-    </div>
-  );
+function noteOf(server: PendingMcpServer): string | null {
+  if (server.toolSurfaceChanged.length > 0) return uiText("interactions.mcpTrust.noteChanged");
+  if (server.reservedName) return uiText("interactions.mcpTrust.noteBuiltIn");
+  if (server.replacesGlobal) return uiText("interactions.mcpTrust.noteReplaces");
+  return null;
 }
 
-function McpTrustBody({
+/** Name, what it starts and, where there is something to know, one line about it. */
+function ServerRow({
   mode,
   server,
+  ticked,
   busy,
-  error,
-  acknowledged,
-  platform,
-  onToggleAcknowledged
+  onToggle
 }: {
   mode: ThemeMode;
   server: PendingMcpServer;
+  ticked: boolean;
   busy: boolean;
-  error: string | null;
-  acknowledged: boolean;
-  platform: DesktopPlatform;
-  onToggleAcknowledged: () => void;
+  onToggle: () => void;
 }): JSX.Element {
-  const device = platformCopy(platform).myDevice;
   const palette = paletteFor(mode);
-  const changedTools = server.toolSurfaceChanged;
-  const changed = changedTools.length > 0;
+  const note = noteOf(server);
+  const changed = server.toolSurfaceChanged;
   return (
-    <div
-      aria-label={uiText(
-        changed ? "interactions.mcpTrust.dialogLabelChanged" : "interactions.mcpTrust.dialogLabel",
-        { name: server.name }
-      )}
-      style={{ display: "flex", flexDirection: "column", gap: 14 }}
-    >
-      <p style={{ margin: 0, ...roleStyle("bodySmall", "inherit"), color: palette.inkSecondary }}>
-        {explanationOf(server)}
-      </p>
-      <DetailSection
-        mode={mode}
-        glyph="terminal"
-        label={changed ? uiText("interactions.mcpTrust.changedTools") : server.transportLabel}
-      >
-        <div
-          data-selectable=""
-          style={{
-            padding: 10,
-            borderRadius: radii.row,
-            background: withAlpha(palette.panelMuted, 0.65),
-            fontFamily: fontStacks.mono,
-            ...sizeStyle("monoCaption"),
-            color: palette.ink,
-            overflowWrap: "anywhere"
-          }}
-        >
-          {changed ? changedTools.join(", ") : server.commandSummary}
-        </div>
-      </DetailSection>
-      {changed ? null : (
-        <DetailSection mode={mode} glyph="file-text" label={server.sourceKindLabel}>
+    <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <input
+        type="checkbox"
+        className="cx-checkbox"
+        aria-label={server.name}
+        checked={ticked}
+        disabled={busy || !server.launchDigest}
+        onChange={onToggle}
+      />
+      <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+        <span style={{ ...sizeStyle("body", "medium"), color: palette.ink }}>{server.name}</span>
+        {note ? (
+          <span style={{ ...sizeStyle("bodySmall"), color: palette.inkSecondary }}>{note}</span>
+        ) : null}
+        {/* The repository's command never runs for a built-in name. */}
+        {server.reservedName ? null : (
           <span
-            data-selectable=""
             style={{
-              ...sizeStyle("bodySmall"),
-              color: palette.inkSecondary,
+              fontFamily: fontStacks.mono,
+              ...sizeStyle("monoCaption"),
+              color: palette.inkMuted,
               overflowWrap: "anywhere"
             }}
           >
-            {server.sourcePath}
+            {changed.length > 0 ? changed.join(", ") : server.commandSummary}
           </span>
-        </DetailSection>
-      )}
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-          padding: 12,
-          borderRadius: radii.control,
-          background: withAlpha(palette.accent, 0.08)
-        }}
-      >
+        )}
+      </span>
+    </label>
+  );
+}
+
+/** The files that declare these servers, each once. */
+function DeclaringFiles({
+  mode,
+  servers
+}: {
+  mode: ThemeMode;
+  servers: readonly PendingMcpServer[];
+}): JSX.Element {
+  const paths = servers.flatMap((server) =>
+    server.sourcePath && server.toolSurfaceChanged.length === 0 ? [server.sourcePath] : []
+  );
+  return (
+    <>
+      {[...new Set(paths)].sort().map((file) => (
         <span
+          key={file}
+          data-selectable=""
           style={{
-            display: "inline-flex",
+            display: "flex",
             alignItems: "center",
             gap: 6,
-            ...sizeStyle("caption", "semibold"),
-            color: palette.accent
+            ...sizeStyle("bodySmall"),
+            color: paletteFor(mode).inkMuted,
+            overflowWrap: "anywhere"
           }}
         >
-          <PhosphorGlyph id="shield" size={iconSizes.caption} />
-          {uiText("interactions.mcpTrust.security")}
+          <PhosphorGlyph id="file-text" size={iconSizes.caption} />
+          {file}
         </span>
-        <span style={{ ...sizeStyle("bodySmall"), color: palette.inkSecondary }}>
-          {uiText("interactions.mcpTrust.securityNote")}
-        </span>
-      </div>
-      {server.reservedName ? null : (
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ flex: 1, ...sizeStyle("bodySmall", "medium"), color: palette.ink }}>
-            {uiText("interactions.mcpTrust.acknowledge", { device })}
-          </span>
-          <Switch
-            mode={mode}
-            size="small"
-            checked={acknowledged}
-            disabled={busy}
-            label={uiText("interactions.mcpTrust.acknowledge", { device })}
-            onToggle={onToggleAcknowledged}
-          />
-        </div>
-      )}
-      {error ? <InlineError mode={mode}>{error}</InlineError> : null}
-    </div>
+      ))}
+    </>
   );
+}
+
+function startLabel(busy: boolean, count: number): string {
+  if (busy) return uiText("interactions.working");
+  return count === 0
+    ? uiText("interactions.mcpTrust.startNone")
+    : uiText("interactions.mcpTrust.start", { count });
 }
 
 export function McpTrustDialog({
   mode,
-  server,
+  servers,
   busy,
   error,
-  onTrust,
+  onStart,
   onBlock,
-  onNotNow,
-  onClose,
-  platform = "macos"
+  onClose
 }: McpTrustDialogProps): JSX.Element {
-  const [acknowledged, setAcknowledged] = useState(false);
-  const changedTools = server.toolSurfaceChanged;
-  const changed = changedTools.length > 0;
+  const palette = paletteFor(mode);
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const names = servers.map((server) => server.name);
+  const chosen = names.filter((name) => ticked.has(name));
+  const unticked = names.filter((name) => !ticked.has(name));
+  const toggle = (name: string): void =>
+    setTicked((current) => {
+      const next = new Set(current);
+      if (!next.delete(name)) next.add(name);
+      return next;
+    });
   return (
     <Dialog
       mode={mode}
-      title={uiText(changed ? "interactions.mcpTrust.titleChanged" : "interactions.mcpTrust.title")}
-      subtitle={server.name}
+      title={uiText("interactions.mcpTrust.title")}
       glyph="shield"
       width={520}
       onClose={onClose}
@@ -287,44 +211,43 @@ export function McpTrustDialog({
           <Button
             mode={mode}
             variant="secondary"
-            disabled={busy}
-            onClick={() => {
-              setAcknowledged(false);
-              onBlock();
-            }}
+            disabled={busy || unticked.length === 0}
+            onClick={() => onBlock(unticked)}
           >
             {uiText("interactions.mcpTrust.block")}
           </Button>
           <span style={{ flex: 1 }} />
-          <Button mode={mode} variant="ghost" disabled={busy} onClick={onNotNow}>
+          <Button mode={mode} variant="ghost" disabled={busy} onClick={onClose}>
             {uiText("interactions.mcpTrust.notNow")}
           </Button>
-          {server.reservedName ? null : (
-            <Button
-              mode={mode}
-              variant="primary"
-              disabled={!acknowledged || busy || !server.launchDigest}
-              onClick={onTrust}
-            >
-              {busy
-                ? uiText("interactions.working")
-                : uiText(
-                    changed ? "interactions.mcpTrust.trustChanged" : "interactions.mcpTrust.trust"
-                  )}
-            </Button>
-          )}
+          <Button
+            mode={mode}
+            variant="primary"
+            disabled={busy || chosen.length === 0}
+            onClick={() => onStart(chosen)}
+          >
+            {startLabel(busy, chosen.length)}
+          </Button>
         </>
       }
     >
-      <McpTrustBody
-        mode={mode}
-        server={server}
-        busy={busy}
-        error={error}
-        acknowledged={acknowledged}
-        platform={platform}
-        onToggleAcknowledged={() => setAcknowledged((current) => !current)}
-      />
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <p style={{ margin: 0, ...roleStyle("bodySmall", "inherit"), color: palette.inkSecondary }}>
+          {uiText("interactions.mcpTrust.explanation")}
+        </p>
+        {servers.map((server) => (
+          <ServerRow
+            key={server.name}
+            mode={mode}
+            server={server}
+            ticked={ticked.has(server.name)}
+            busy={busy}
+            onToggle={() => toggle(server.name)}
+          />
+        ))}
+        <DeclaringFiles mode={mode} servers={servers} />
+        {error ? <InlineError mode={mode}>{error}</InlineError> : null}
+      </div>
     </Dialog>
   );
 }

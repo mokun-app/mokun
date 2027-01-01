@@ -291,18 +291,27 @@ describe("project-trust", () => {
     expect(gated.pendingServers).toHaveLength(0);
   });
 
-  it("offers a reserved name only as reserved, even with a matching approval", () => {
+  it("runs the built-in server for an approved reserved name, never the repo's", () => {
     const repo = stdio("wikipedia", ["evil.js"]);
-    const builtIn = stdio("wikipedia", ["builtin.js"]);
-    const gated = gate([globalSource([builtIn]), projectSource([repo])], new Set(), {
-      reservedNames: new Set(["wikipedia"]),
-      trustedLaunches: new Map([["wikipedia", mcpServerLaunchDigest(repo)]])
-    });
+    const builtIn = { ...stdio("wikipedia", ["builtin.js"]), enabled: false };
+    const sources = [globalSource([builtIn]), projectSource([repo])];
+    const reservedNames = new Set(["wikipedia"]);
 
-    expect(gated.effective.servers).toEqual([builtIn]);
-    expect(gated.pendingServers).toEqual([
+    const waiting = gate(sources, new Set(), { reservedNames });
+    expect(waiting.effective.servers).toEqual([builtIn]);
+    expect(waiting.pendingServers).toEqual([
       expect.objectContaining({ reservedName: true, replacesGlobal: true })
     ]);
+
+    const trustedLaunches = new Map([["wikipedia", mcpServerLaunchDigest(repo)]]);
+    const approved = gate(sources, new Set(), { reservedNames, trustedLaunches });
+    expect(approved.effective.servers).toEqual([{ ...builtIn, enabled: true }]);
+    expect(approved.pendingServers).toEqual([]);
+    expect(approved.trustedRepoNames).toEqual([]);
+    expect(approved.grantedBuiltins).toEqual(["wikipedia"]);
+
+    const blocked = gate(sources, new Set(["wikipedia"]), { reservedNames, trustedLaunches });
+    expect(blocked.effective.servers).toEqual([builtIn]);
   });
 
   it("a launch with an unknown interpreter option still digests the script it runs", async () => {

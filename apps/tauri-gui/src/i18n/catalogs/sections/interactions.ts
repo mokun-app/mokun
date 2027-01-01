@@ -5,34 +5,18 @@ const en = {
   dismiss: "Dismiss",
   dismissError: "Dismiss error",
   mcpTrust: {
-    explanationReserved:
-      "This project defines a connector named like one of Mokun’s built-in connectors. A project cannot replace a built-in connector, so Mokun will not start it. Rename it in the repository, or block it for this project.",
-    explanationReplacesGlobal:
-      "This project defines a connector with the same name as one you set up for all chats, but it launches differently. Mokun keeps running yours until you trust this one. Trust applies to this project and exactly this launch; any change asks again.",
-    explanationDefault:
-      "This project defines a custom connector (MCP server) that Mokun will not start until you trust it. Trust applies to this project and exactly this launch; any change asks again.",
-    transportLocal: "Local (stdio)",
-    transportRemote: "Remote (HTTP)",
-    transportUnknown: "Unknown transport",
+    title: "Start this project’s connectors?",
+    explanation:
+      "They run on this computer with your permissions. Tick the ones you know; a change to what one starts asks again.",
     detailsUnavailable: "Details unavailable",
-    sourceFragment: "Config fragment",
-    sourceProjectConfig: "Project config",
-    unknownLocation: "Unknown location",
-    title: "Trust project connector?",
-    block: "Block for project",
+    noteChanged: "These tools changed since you allowed it and stay off until you tick it:",
+    noteBuiltIn: "Built into Mokun: uses Mokun’s own version",
+    noteReplaces: "Replaces your connector of the same name in this project",
+    block: "Block unticked",
     notNow: "Not now",
-    trust: "Trust connector",
-    titleChanged: "Allow changed connector tools?",
-    explanationChanged:
-      "This connector changed these tools since you allowed it. Mokun keeps them off until you approve the new versions. Approval applies to exactly these declarations; any further change asks again.",
-    changedTools: "Changed tools",
-    trustChanged: "Allow changed tools",
-    dialogLabelChanged: "Review changed tools of connector {{name}}",
-    dialogLabel: "Trust connector {{name}}",
-    security: "Security",
-    securityNote:
-      "Custom connectors can run subprocesses, read files, and call network services with your user permissions. Only trust connectors from sources you recognize. Blocking hides this connector for the current project.",
-    acknowledge: "I understand this connector can run commands and access data on {{device}}"
+    startNone: "Start connectors",
+    start_one: "Start {{count}} connector",
+    start_other: "Start {{count}} connectors"
   },
   permission: {
     label: "Permission for {{tool}}",
@@ -81,35 +65,19 @@ export const interactions: SectionCatalogs<typeof en> = {
     dismiss: "Ausblenden",
     dismissError: "Fehler ausblenden",
     mcpTrust: {
-      explanationReserved:
-        "Dieses Projekt definiert einen Connector mit dem Namen eines integrierten Mokun-Connectors. Ein Projekt kann einen integrierten Connector nicht ersetzen, daher startet Mokun ihn nicht. Benenne ihn im Repository um oder blockiere ihn für dieses Projekt.",
-      explanationReplacesGlobal:
-        "Dieses Projekt definiert einen Connector mit demselben Namen wie einer, den du für alle Chats eingerichtet hast, der aber anders gestartet wird. Mokun verwendet weiter deinen, bis du diesem Connector vertraust. Das Vertrauen gilt für dieses Projekt und genau diesen Startbefehl; jede Änderung wird erneut abgefragt.",
-      explanationDefault:
-        "Dieses Projekt definiert einen eigenen Connector (MCP-Server), den Mokun erst startet, wenn du ihm vertraust. Das Vertrauen gilt für dieses Projekt und genau diesen Startbefehl; jede Änderung wird erneut abgefragt.",
-      transportLocal: "Lokal (stdio)",
-      transportRemote: "Entfernt (HTTP)",
-      transportUnknown: "Unbekannter Transport",
+      title: "Connectors dieses Projekts starten?",
+      explanation:
+        "Sie laufen auf diesem Computer mit deinen Rechten. Hake die an, die du kennst. Ändert sich, was einer startet, fragt Mokun erneut.",
       detailsUnavailable: "Keine Details verfügbar",
-      sourceFragment: "Konfigurationsfragment",
-      sourceProjectConfig: "Projektkonfiguration",
-      unknownLocation: "Unbekannter Ort",
-      title: "Projekt-Connector vertrauen?",
-      block: "Für Projekt blockieren",
+      noteChanged:
+        "Diese Tools haben sich seit deiner Freigabe geändert und bleiben aus, bis du ihn anhakst:",
+      noteBuiltIn: "In Mokun eingebaut: nutzt Mokuns eigene Version",
+      noteReplaces: "Ersetzt in diesem Projekt deinen gleichnamigen Connector",
+      block: "Nicht angehakte blockieren",
       notNow: "Nicht jetzt",
-      trust: "Connector vertrauen",
-      titleChanged: "Geänderte Connector-Tools erlauben?",
-      explanationChanged:
-        "Dieser Connector hat diese Tools geändert, seit du ihn erlaubt hast. Mokun lässt sie ausgeschaltet, bis du die neuen Versionen freigibst. Die Freigabe gilt für genau diese Deklarationen; jede weitere Änderung wird erneut abgefragt.",
-      changedTools: "Geänderte Tools",
-      trustChanged: "Geänderte Tools erlauben",
-      dialogLabelChanged: "Geänderte Tools des Connectors {{name}} prüfen",
-      dialogLabel: "Connector {{name}} vertrauen",
-      security: "Sicherheit",
-      securityNote:
-        "Eigene Connectors können Unterprozesse starten, Dateien lesen und Netzwerkdienste mit deinen Benutzerrechten aufrufen. Vertraue nur Connectors aus Quellen, die du kennst. Blockieren blendet diesen Connector für das aktuelle Projekt aus.",
-      acknowledge:
-        "Mir ist klar, dass dieser Connector Befehle ausführen und auf Daten auf {{device}} zugreifen kann"
+      startNone: "Connectors starten",
+      start_one: "{{count}} Connector starten",
+      start_other: "{{count}} Connectors starten"
     },
     permission: {
       label: "Berechtigung für {{tool}}",
@@ -157,35 +125,20 @@ export const interactions: SectionCatalogs<typeof en> = {
     dismiss: "Descartar",
     dismissError: "Descartar error",
     mcpTrust: {
-      explanationReserved:
-        "Este proyecto define un conector con el nombre de uno de los conectores integrados de Mokun. Un proyecto no puede sustituir un conector integrado, así que Mokun no lo iniciará. Cámbiale el nombre en el repositorio o bloquéalo para este proyecto.",
-      explanationReplacesGlobal:
-        "Este proyecto define un conector con el mismo nombre que uno que configuraste para todos los chats, pero se inicia de otra forma. Mokun seguirá usando el tuyo hasta que confíes en este. La confianza se aplica a este proyecto y exactamente a este inicio; cualquier cambio volverá a preguntarse.",
-      explanationDefault:
-        "Este proyecto define un conector personalizado (servidor MCP) que Mokun no iniciará hasta que confíes en él. La confianza se aplica a este proyecto y exactamente a este inicio; cualquier cambio volverá a preguntarse.",
-      transportLocal: "Local (stdio)",
-      transportRemote: "Remoto (HTTP)",
-      transportUnknown: "Transporte desconocido",
+      title: "¿Iniciar los conectores de este proyecto?",
+      explanation:
+        "Se ejecutan en este equipo con tus permisos. Marca los que conozcas; si cambia lo que inicia alguno, Mokun vuelve a preguntar.",
       detailsUnavailable: "Detalles no disponibles",
-      sourceFragment: "Fragmento de configuración",
-      sourceProjectConfig: "Configuración del proyecto",
-      unknownLocation: "Ubicación desconocida",
-      title: "¿Confiar en el conector del proyecto?",
-      block: "Bloquear en el proyecto",
+      noteChanged:
+        "Estas herramientas cambiaron desde que lo permitiste y seguirán desactivadas hasta que lo marques:",
+      noteBuiltIn: "Integrado en Mokun: usa la versión propia de Mokun",
+      noteReplaces: "Sustituye en este proyecto a tu conector del mismo nombre",
+      block: "Bloquear los no marcados",
       notNow: "Ahora no",
-      trust: "Confiar en el conector",
-      titleChanged: "¿Permitir las herramientas modificadas del conector?",
-      explanationChanged:
-        "Este conector cambió estas herramientas desde que lo permitiste. Mokun las mantiene desactivadas hasta que apruebes las versiones nuevas. La aprobación vale para exactamente estas declaraciones; cualquier otro cambio vuelve a preguntar.",
-      changedTools: "Herramientas modificadas",
-      trustChanged: "Permitir herramientas modificadas",
-      dialogLabelChanged: "Revisar las herramientas modificadas del conector {{name}}",
-      dialogLabel: "Confiar en el conector {{name}}",
-      security: "Seguridad",
-      securityNote:
-        "Los conectores personalizados pueden ejecutar subprocesos, leer archivos y llamar a servicios de red con tus permisos de usuario. Confía solo en conectores de fuentes que conozcas. Bloquear oculta este conector en el proyecto actual.",
-      acknowledge:
-        "Entiendo que este conector puede ejecutar comandos y acceder a datos de {{device}}"
+      startNone: "Iniciar conectores",
+      start_one: "Iniciar {{count}} conector",
+      start_many: "Iniciar {{count}} de conectores",
+      start_other: "Iniciar {{count}} conectores"
     },
     permission: {
       label: "Permiso para {{tool}}",
@@ -235,35 +188,20 @@ export const interactions: SectionCatalogs<typeof en> = {
     dismiss: "Ignorer",
     dismissError: "Ignorer l’erreur",
     mcpTrust: {
-      explanationReserved:
-        "Ce projet définit un connecteur portant le nom de l’un des connecteurs intégrés de Mokun. Un projet ne peut pas remplacer un connecteur intégré, Mokun ne le démarrera donc pas. Renommez-le dans le dépôt ou bloquez-le pour ce projet.",
-      explanationReplacesGlobal:
-        "Ce projet définit un connecteur qui porte le même nom qu’un connecteur que vous avez configuré pour tous les chats, mais qui se lance différemment. Mokun continue d’utiliser le vôtre tant que vous n’approuvez pas celui-ci. L’approbation vaut pour ce projet et exactement ce lancement ; toute modification sera de nouveau soumise.",
-      explanationDefault:
-        "Ce projet définit un connecteur personnalisé (serveur MCP) que Mokun ne démarrera pas tant que vous ne l’aurez pas approuvé. L’approbation vaut pour ce projet et exactement ce lancement ; toute modification sera de nouveau soumise.",
-      transportLocal: "Local (stdio)",
-      transportRemote: "Distant (HTTP)",
-      transportUnknown: "Transport inconnu",
+      title: "Démarrer les connecteurs de ce projet ?",
+      explanation:
+        "Ils s’exécutent sur cet ordinateur avec vos autorisations. Cochez ceux que vous connaissez. Si ce que l’un d’eux démarre change, Mokun redemande.",
       detailsUnavailable: "Détails indisponibles",
-      sourceFragment: "Fragment de configuration",
-      sourceProjectConfig: "Configuration du projet",
-      unknownLocation: "Emplacement inconnu",
-      title: "Faire confiance au connecteur du projet ?",
-      block: "Bloquer pour le projet",
+      noteChanged:
+        "Ces outils ont changé depuis votre autorisation et restent désactivés tant que vous ne le cochez pas :",
+      noteBuiltIn: "Intégré à Mokun : utilise la version de Mokun",
+      noteReplaces: "Remplace dans ce projet votre connecteur du même nom",
+      block: "Bloquer les non cochés",
       notNow: "Plus tard",
-      trust: "Approuver le connecteur",
-      titleChanged: "Autoriser les outils modifiés du connecteur ?",
-      explanationChanged:
-        "Ce connecteur a modifié ces outils depuis que vous l’avez autorisé. Mokun les laisse désactivés jusqu’à ce que vous approuviez les nouvelles versions. L’approbation s’applique exactement à ces déclarations ; toute nouvelle modification redemande votre accord.",
-      changedTools: "Outils modifiés",
-      trustChanged: "Autoriser les outils modifiés",
-      dialogLabelChanged: "Examiner les outils modifiés du connecteur {{name}}",
-      dialogLabel: "Approuver le connecteur {{name}}",
-      security: "Sécurité",
-      securityNote:
-        "Les connecteurs personnalisés peuvent lancer des sous-processus, lire des fichiers et appeler des services réseau avec vos autorisations d’utilisateur. Ne faites confiance qu’aux connecteurs provenant de sources que vous connaissez. Le blocage masque ce connecteur pour le projet actuel.",
-      acknowledge:
-        "Je comprends que ce connecteur peut exécuter des commandes et accéder aux données de {{device}}"
+      startNone: "Démarrer les connecteurs",
+      start_one: "Démarrer {{count}} connecteur",
+      start_many: "Démarrer {{count}} de connecteurs",
+      start_other: "Démarrer {{count}} connecteurs"
     },
     permission: {
       label: "Autorisation pour {{tool}}",
@@ -313,34 +251,17 @@ export const interactions: SectionCatalogs<typeof en> = {
     dismiss: "关闭",
     dismissError: "关闭错误",
     mcpTrust: {
-      explanationReserved:
-        "此项目定义的连接器与 Mokun 某个内置连接器同名。项目不能替换内置连接器，因此 Mokun 不会启动它。请在仓库中将其重命名，或在此项目中屏蔽它。",
-      explanationReplacesGlobal:
-        "此项目定义的连接器与你为所有聊天设置的某个连接器同名，但启动方式不同。在你信任此连接器之前，Mokun 会继续使用你设置的那个。信任仅适用于此项目和这一启动方式；任何更改都会再次询问。",
-      explanationDefault:
-        "此项目定义了一个自定义连接器（MCP 服务器），在你信任它之前 Mokun 不会启动它。信任仅适用于此项目和这一启动方式；任何更改都会再次询问。",
-      transportLocal: "本地（stdio）",
-      transportRemote: "远程（HTTP）",
-      transportUnknown: "未知传输方式",
+      title: "启动此项目的连接器？",
+      explanation:
+        "它们会以你的权限在这台计算机上运行。请勾选你了解的连接器；启动内容发生变化时，Mokun 会再次询问。",
       detailsUnavailable: "暂无详细信息",
-      sourceFragment: "配置片段",
-      sourceProjectConfig: "项目配置",
-      unknownLocation: "未知位置",
-      title: "要信任这个项目的连接器吗？",
-      block: "在项目中屏蔽",
+      noteChanged: "这些工具在你允许之后发生了变化，勾选前保持关闭：",
+      noteBuiltIn: "Mokun 内置：使用 Mokun 自带的版本",
+      noteReplaces: "在此项目中替换你的同名连接器",
+      block: "屏蔽未勾选的",
       notNow: "以后再说",
-      trust: "信任连接器",
-      titleChanged: "允许连接器已更改的工具吗？",
-      explanationChanged:
-        "自你允许以来，此连接器更改了这些工具。在你批准新版本之前，Mokun 会让它们保持关闭。批准只适用于这些声明；之后再有更改会再次询问。",
-      changedTools: "已更改的工具",
-      trustChanged: "允许已更改的工具",
-      dialogLabelChanged: "审核连接器 {{name}} 的已更改工具",
-      dialogLabel: "信任连接器 {{name}}",
-      security: "安全",
-      securityNote:
-        "自定义连接器可以用你的用户权限运行子进程、读取文件并调用网络服务。只信任来源可靠的连接器。屏蔽会在当前项目中隐藏此连接器。",
-      acknowledge: "我了解此连接器可以在{{device}}上运行命令并访问数据"
+      startNone: "启动连接器",
+      start_other: "启动 {{count}} 个连接器"
     },
     permission: {
       label: "{{tool}} 的权限",
@@ -386,35 +307,17 @@ export const interactions: SectionCatalogs<typeof en> = {
     dismiss: "閉じる",
     dismissError: "エラーを閉じる",
     mcpTrust: {
-      explanationReserved:
-        "このプロジェクトは、Mokun の組み込みコネクタと同じ名前のコネクタを定義しています。プロジェクトは組み込みコネクタを置き換えられないため、Mokun はこのコネクタを起動しません。リポジトリで名前を変更するか、このプロジェクトでブロックしてください。",
-      explanationReplacesGlobal:
-        "このプロジェクトは、すべてのチャット用に設定したコネクタと同じ名前のコネクタを定義していますが、起動方法が異なります。このコネクタを信頼するまで、Mokun は設定済みのものを使い続けます。信頼はこのプロジェクトとこの起動内容にのみ適用され、変更があると再度確認します。",
-      explanationDefault:
-        "このプロジェクトはカスタムコネクタ（MCP サーバ）を定義しています。信頼するまで Mokun はこのコネクタを起動しません。信頼はこのプロジェクトとこの起動内容にのみ適用され、変更があると再度確認します。",
-      transportLocal: "ローカル（stdio）",
-      transportRemote: "リモート（HTTP）",
-      transportUnknown: "不明なトランスポート",
+      title: "このプロジェクトのコネクタを起動しますか？",
+      explanation:
+        "コネクタはこのコンピュータ上で、自分と同じ権限で動作します。知っているものにチェックを入れてください。起動する内容が変わると、Mokun が再度確認します。",
       detailsUnavailable: "詳細はありません",
-      sourceFragment: "設定フラグメント",
-      sourceProjectConfig: "プロジェクト設定",
-      unknownLocation: "不明な場所",
-      title: "プロジェクトのコネクタを信頼しますか？",
-      block: "プロジェクトでブロック",
+      noteChanged: "次のツールは許可後に変更されました。チェックを入れるまでオフのままです：",
+      noteBuiltIn: "Mokun に内蔵：Mokun 独自のバージョンを使用します",
+      noteReplaces: "このプロジェクトでは同じ名前の自分のコネクタを置き換えます",
+      block: "チェックのないものをブロック",
       notNow: "後で",
-      trust: "コネクタを信頼",
-      titleChanged: "変更されたコネクタのツールを許可しますか？",
-      explanationChanged:
-        "このコネクタは、許可した後にこれらのツールを変更しました。新しいバージョンを承認するまで、Mokun はこれらを無効のままにします。承認はこの宣言内容にのみ適用され、さらに変更があれば再度確認します。",
-      changedTools: "変更されたツール",
-      trustChanged: "変更されたツールを許可",
-      dialogLabelChanged: "コネクタ {{name}} の変更されたツールを確認",
-      dialogLabel: "コネクタ {{name}} を信頼",
-      security: "セキュリティ",
-      securityNote:
-        "カスタムコネクタは、ユーザ権限でサブプロセスの実行、ファイルの読み取り、ネットワークサービスの呼び出しができます。信頼できる提供元のコネクタだけを使用してください。ブロックすると、現在のプロジェクトでこのコネクタが非表示になります。",
-      acknowledge:
-        "このコネクタが{{device}}上でコマンドを実行し、データにアクセスできることを理解しました"
+      startNone: "コネクタを起動",
+      start_other: "{{count}} 件のコネクタを起動"
     },
     permission: {
       label: "{{tool}} の許可",
