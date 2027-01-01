@@ -99,7 +99,7 @@ export const STEP_TITLES_ACTION_FR: StepActionTitleTable = {
   couldnt_search_images: "Impossible de rechercher des images",
   couldnt_collect_pages: "Impossible de collecter les pages",
   couldnt_scrape_page: "Impossible de lire le contenu de la page",
-  couldnt_finish_command: "Impossible de terminer la commande",
+  couldnt_finish_command: "La commande a échoué",
   couldnt_start_task: "Impossible de lancer la tâche",
   couldnt_wait_for_task: "Impossible d’attendre la fin de la tâche",
   couldnt_read_task_output: "Impossible de lire la sortie de la tâche",

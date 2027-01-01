@@ -203,12 +203,7 @@ describe("failed and cancelled titles", () => {
       "Änderungen konnten nicht gespeichert werden"
     ],
     ["git", { action: "push" }, "Couldn’t publish changes", "Veröffentlichen fehlgeschlagen"],
-    [
-      "shell_exec",
-      { command: "make" },
-      "Couldn’t finish the command",
-      "Befehl konnte nicht abgeschlossen werden"
-    ]
+    ["shell_exec", { command: "make" }, "The command failed", "Befehl fehlgeschlagen"]
   ])("%s %j fails as %s / %s", (tool, args, en, de) => {
     const step = stoppedTitle(tool, args, "failed");
     expect(step.title).toBe(en);

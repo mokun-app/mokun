@@ -9,7 +9,7 @@ describe("Reveal", () => {
   it("is as wide as its box, however long a line inside it is", () => {
     const { container } = render(
       <Reveal open>
-        <span style={{ whiteSpace: "nowrap" }}>Couldn’t finish the command</span>
+        <span style={{ whiteSpace: "nowrap" }}>The command failed</span>
       </Reveal>
     );
     const root = container.querySelector<HTMLElement>(".cx-reveal");

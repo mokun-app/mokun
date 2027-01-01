@@ -97,7 +97,7 @@ export const STEP_TITLES_ACTION_EN = {
   couldnt_search_images: "Couldn’t search for images",
   couldnt_collect_pages: "Couldn’t collect the pages",
   couldnt_scrape_page: "Couldn’t read the page content",
-  couldnt_finish_command: "Couldn’t finish the command",
+  couldnt_finish_command: "The command failed",
   couldnt_start_task: "Couldn’t start the task",
   couldnt_wait_for_task: "Couldn’t wait for the task to finish",
   couldnt_read_task_output: "Couldn’t read the task output",

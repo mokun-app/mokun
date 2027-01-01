@@ -104,7 +104,7 @@
     },
     {
       "name": "a failed row shows its reason as the detail and no outcome",
-      "title": "Couldn’t finish the command",
+      "title": "The command failed",
       "detail": "missing script: build",
       "programs": ["npm"],
       "outcome": "exit 1",

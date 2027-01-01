@@ -99,7 +99,7 @@ export const STEP_TITLES_ACTION_JA: StepActionTitleTable = {
   couldnt_search_images: "画像を検索できませんでした",
   couldnt_collect_pages: "ページを収集できませんでした",
   couldnt_scrape_page: "ページの内容を読み取れませんでした",
-  couldnt_finish_command: "コマンドを完了できませんでした",
+  couldnt_finish_command: "コマンドが失敗しました",
   couldnt_start_task: "タスクを開始できませんでした",
   couldnt_wait_for_task: "タスクの完了を待てませんでした",
   couldnt_read_task_output: "タスクの出力を読み取れませんでした",

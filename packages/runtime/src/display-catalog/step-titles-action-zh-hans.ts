@@ -99,7 +99,7 @@ export const STEP_TITLES_ACTION_ZH_HANS: StepActionTitleTable = {
   couldnt_search_images: "无法搜索图片",
   couldnt_collect_pages: "无法收集页面",
   couldnt_scrape_page: "无法读取页面内容",
-  couldnt_finish_command: "无法完成命令",
+  couldnt_finish_command: "命令失败",
   couldnt_start_task: "无法启动任务",
   couldnt_wait_for_task: "无法等待任务完成",
   couldnt_read_task_output: "无法读取任务输出",

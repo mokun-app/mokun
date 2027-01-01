@@ -588,7 +588,7 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
         edit.deletions = 2
         edit.countsInDiff = true
         let failed = TurnStepSnapshot(
-            id: "o7", kind: .tool, phase: .failed, title: "Couldn't finish the command", summary: "",
+            id: "o7", kind: .tool, phase: .failed, title: "The command failed", summary: "",
             subtitle: "Runs the planner tests", icon: .terminal, reasoning: nil, toolCallId: "o7", toolName: "shell_exec",
             argsPreview: nil, targetPath: nil, startedAt: 1_000, completedAt: 5_000
         )
