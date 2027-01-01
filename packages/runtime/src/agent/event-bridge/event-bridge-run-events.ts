@@ -154,6 +154,9 @@ export function handleBridgeEvent(bridge: AgentEventBridge, event: AnyAgentEvent
     case "tool_progress":
       handleToolProgressEvent(bridge, event);
       break;
+    case "harness_check":
+      bridge.syncLiveTurnPresentation(bridge.liveTurnTracker.showHarnessCheck(event.progress));
+      break;
     case "tool_result":
       handleToolResultEvent(bridge, event);
       break;

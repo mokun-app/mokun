@@ -5,6 +5,7 @@
  * don't need to re-thread every field individually.
  */
 
+import type { HarnessCheckSink } from "../../harness-check-progress.js";
 import type { ReplayTraceRecorder } from "../../trace/trace-recorder.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
@@ -95,6 +96,8 @@ export interface PostToolEffectsSink {
   ): void;
   /** Retire a recovery run-control once its condition has cleared. */
   retireRunControl?(key: RunControlKey): void;
+  /** What the harness's own checks do, for the live rail; a sub-agent has none. */
+  showHarnessCheck?: HarnessCheckSink;
 }
 
 export interface ApplyRegularToolPostEffectsOptions {

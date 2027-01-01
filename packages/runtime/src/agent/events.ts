@@ -38,6 +38,7 @@ export type AgentEventType =
   | "child_added"
   | "child_progress"
   | "child_finished"
+  | "harness_check"
   | "tool_call"
   | "tool_progress"
   | "tool_result"
@@ -121,6 +122,12 @@ export interface ToolProgressAgentEvent extends AgentEvent {
   toolName: string;
   toolCallId: string;
   progress: import("../display-catalog/tool-progress.js").ToolProgressUpdate;
+}
+
+/** A check the harness runs on its own takes time (`harness-check-progress.ts`); null once it is over. */
+export interface HarnessCheckAgentEvent extends AgentEvent {
+  type: "harness_check";
+  progress: import("../display-catalog/tool-progress.js").ToolProgressUpdate | null;
 }
 
 /** Emitted when an individual tool call finishes execution. */
@@ -285,6 +292,7 @@ export type AnyAgentEvent =
   | TurnEndedAgentEvent
   | StreamTelemetryAgentEvent
   | CompactionActivityAgentEvent
+  | HarnessCheckAgentEvent
   | ContextCompactedAgentEvent;
 
 // ---------------------------------------------------------------------------

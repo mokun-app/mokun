@@ -5,6 +5,7 @@
  * hold Done.
  */
 
+import { harnessCheckEvents } from "../../harness-check-progress.js";
 import { readFile } from "node:fs/promises";
 import {
   presentChangedFiles,
@@ -130,7 +131,8 @@ async function runFinalAutoVerify(
     sliceRequiresBrowser: sliceRequiresBrowserVerification(loopCtx.plan.slicePlanState),
     attributionHost: host,
     baselineMemo: loopCtx.baselineMemo,
-    abortSignal: tctx.abortSignal
+    abortSignal: tctx.abortSignal,
+    onProgress: harnessCheckEvents(host)
   });
   if (autoReport.aborted) {
     // Standard abort completion: commits the deferred answer + cancel summary.

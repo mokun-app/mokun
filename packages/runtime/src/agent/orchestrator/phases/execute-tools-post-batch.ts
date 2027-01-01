@@ -6,6 +6,7 @@
  * overall phase spine.
  */
 
+import { harnessCheckEvents } from "../../harness-check-progress.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { applyRegularToolPostEffects } from "../tool-call/tool-call-post-effects.js";
 import {
@@ -160,7 +161,8 @@ async function resolveProfileForRole(
   return profile;
 }
 
-type PostEffectsSinkHost = RunControlHost & Pick<OrchestratorHost, "history" | "setRunControl">;
+type PostEffectsSinkHost = RunControlHost &
+  Pick<OrchestratorHost, "eventEmitter" | "history" | "id" | "setRunControl">;
 
 /** Where the post-effects write: history notices, run controls. */
 function buildPostEffectsSink(host: PostEffectsSinkHost): PostToolEffectsSink {
@@ -170,7 +172,8 @@ function buildPostEffectsSink(host: PostEffectsSinkHost): PostToolEffectsSink {
     },
     addStructuredControl: (key, state, options) =>
       setStructuredRunControl(host, key, state, options),
-    retireRunControl: (key) => retireRecoveryRunControl(host, key)
+    retireRunControl: (key) => retireRecoveryRunControl(host, key),
+    showHarnessCheck: harnessCheckEvents(host)
   };
 }
 

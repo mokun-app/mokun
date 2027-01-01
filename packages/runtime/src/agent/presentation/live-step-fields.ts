@@ -93,3 +93,19 @@ export function withResolvedTarget(
   const { resolvedPath: _prior, resolvedAccess: _priorAccess, ...rest } = step;
   return target ? { ...rest, resolvedPath: target.path, resolvedAccess: target.access } : rest;
 }
+
+/** The running call already names this file. */
+export function resolvesTo(step: TurnStepSnapshot, target: StepTarget | undefined): boolean {
+  return step.resolvedPath === target?.path && step.resolvedAccess === target?.access;
+}
+
+/** The step with `fields` laid over it; undefined when there is no step or nothing changes. */
+export function withChangedFields(
+  step: TurnStepSnapshot | undefined,
+  fields: Partial<TurnStepSnapshot>
+): TurnStepSnapshot | undefined {
+  const changed = Object.entries(fields).some(
+    ([key, value]) => step?.[key as keyof TurnStepSnapshot] !== value
+  );
+  return step && changed ? { ...step, ...fields } : undefined;
+}

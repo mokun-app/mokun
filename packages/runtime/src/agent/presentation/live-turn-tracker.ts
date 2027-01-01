@@ -16,9 +16,15 @@ import type {
 } from "../../contracts/presentation-types.js";
 import type { TurnGroup } from "../../contracts/turn-group-types.js";
 import type { ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
+import { harnessCheckStep } from "./harness-check-step.js";
 import { answerStep, seededRail } from "./live-step-builders.js";
 import { ThoughtEpisodes } from "./thought-episodes.js";
-import { withResolvedTarget, withoutArgumentStream } from "./live-step-fields.js";
+import {
+  resolvesTo,
+  withChangedFields,
+  withResolvedTarget,
+  withoutArgumentStream
+} from "./live-step-fields.js";
 import { PlanStamps, type PlanProgress } from "./plan-stamps.js";
 import { toolCallWritesTodoList } from "../../tools/tool-effects.js";
 import {
@@ -61,6 +67,8 @@ export class LiveTurnTracker {
   private lastFilesChanged: TurnFilesChangedSummary | undefined;
   private lastGroups: TurnGroup[] | undefined;
   private readonly plan: PlanStamps;
+  /** Shown behind the steps while it runs; a finished turn never holds it. */
+  private harnessCheck: TurnStepSnapshot | undefined;
 
   /**
    * @param transcriptSeed the open user turn as transcript items. A tracker
@@ -102,6 +110,7 @@ export class LiveTurnTracker {
     this.steps = [];
     this.lastFilesChanged = undefined;
     this.lastGroups = undefined;
+    this.harnessCheck = undefined;
     this.plan.begin();
     this.thinkingStepId = null;
     this.thoughts.clear();
@@ -112,11 +121,8 @@ export class LiveTurnTracker {
 
   clear(): LiveTurnPresentation | null {
     if (!this.turnId) return null;
-    const snapshot: LiveTurnPresentation = {
-      turnId: this.turnId,
-      steps: [...this.steps],
-      startedAt: this.startedAt
-    };
+    const { turnId, startedAt } = this;
+    const snapshot: LiveTurnPresentation = { turnId, steps: [...this.steps], startedAt };
     this.reset();
     this.turnId = "";
     this.startedAt = 0;
@@ -131,7 +137,8 @@ export class LiveTurnTracker {
     // this one — the rail then visibly changes text the moment a turn ends.
     // Stamped on the tracker's own steps so an unchanged step keeps its identity between snapshots.
     this.steps = withDiffCounts(this.steps);
-    const collapse = turnCollapseFields(this.steps);
+    const shown = this.harnessCheck ? [...this.steps, this.harnessCheck] : this.steps;
+    const collapse = turnCollapseFields(shown);
     const filesChanged = reuseFilesChangedSummary(
       this.lastFilesChanged,
       buildFilesChangedSummary(this.steps)
@@ -141,13 +148,19 @@ export class LiveTurnTracker {
     this.lastGroups = groups;
     return {
       turnId: this.turnId,
-      steps: foldBrowserSteps(this.steps),
+      steps: foldBrowserSteps(shown),
       startedAt: this.startedAt,
       ...this.designStage?.(this.steps),
       ...collapse,
       ...(groups ? { groups } : {}),
       ...(filesChanged ? { filesChanged } : {})
     };
+  }
+
+  /** What the harness's own check does now; null when it is over. */
+  showHarnessCheck(progress: ToolProgressUpdate | null): LiveTurnPresentation | null {
+    this.harnessCheck = progress ? harnessCheckStep(this.harnessCheck, progress) : undefined;
+    return this.getPresentation();
   }
 
   /** True while any tool step is still in flight (blocks late reasoning revival). */
@@ -279,13 +292,7 @@ export class LiveTurnTracker {
   setResolvedPath(toolCallId: string, target: StepTarget | undefined): boolean {
     const index = this.indexOfCall(toolCallId);
     const current = this.steps[index];
-    if (
-      !current ||
-      current.phase !== "running" ||
-      (current.resolvedPath === target?.path && current.resolvedAccess === target?.access)
-    ) {
-      return false;
-    }
+    if (current?.phase !== "running" || resolvesTo(current, target)) return false;
     this.steps[index] = withResolvedTarget(current, target);
     return true;
   }
@@ -296,13 +303,9 @@ export class LiveTurnTracker {
     fields: Pick<TurnStepSnapshot, "subAgentId" | "browser">
   ): boolean {
     const index = this.indexOfCall(toolCallId);
-    const current = this.steps[index];
-    const changed = Object.entries(fields).some(
-      ([key, value]) => current?.[key as keyof typeof fields] !== value
-    );
-    if (!current || !changed) return false;
-    this.steps[index] = { ...current, ...fields };
-    return true;
+    const changed = withChangedFields(this.steps[index], fields);
+    if (changed) this.steps[index] = changed;
+    return changed !== undefined;
   }
 
   /** The call's arguments are complete and the tool starts: drop the "Writing · N KB" line. */
@@ -348,9 +351,8 @@ export class LiveTurnTracker {
   }
 
   cancelInFlightTools(summary: string): string[] {
-    const trimmed = summary.trim();
     return settleInFlightSteps(this.steps, "cancelled", (rebuilt) =>
-      cancelledStepFields(rebuilt, trimmed)
+      cancelledStepFields(rebuilt, summary.trim())
     );
   }
 
@@ -361,9 +363,8 @@ export class LiveTurnTracker {
    * phrase behind `summary`, shown in each client's language.
    */
   failInFlightTools(summary: string, copy?: DisplayPhrase): string[] {
-    const trimmed = summary.trim();
     return settleInFlightSteps(this.steps, "failed", (rebuilt) =>
-      failedStepFields(rebuilt, trimmed, copy)
+      failedStepFields(rebuilt, summary.trim(), copy)
     );
   }
 

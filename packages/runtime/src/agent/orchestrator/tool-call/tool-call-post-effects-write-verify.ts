@@ -164,6 +164,7 @@ function runAutoVerify(
     ),
     ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
     ...(ctx.parentId ? { parentId: ctx.parentId } : {}),
+    ...(ctx.sink.showHarnessCheck ? { onProgress: ctx.sink.showHarnessCheck } : {}),
     ...(ctx.abortSignal ? { abortSignal: ctx.abortSignal } : {})
   });
 }

@@ -56,6 +56,8 @@ export type CompletionGateHost = RunControlHost &
   RecoveryObligationGateOptions["host"] &
   Pick<
     OrchestratorHost,
+    | "eventEmitter"
+    | "id"
     | "preRunTree"
     | "recordRecovery"
     | "registry"

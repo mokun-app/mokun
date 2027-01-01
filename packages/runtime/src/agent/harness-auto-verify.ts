@@ -24,6 +24,7 @@ import {
   type AttributionHost,
   type BaselineMemo
 } from "./turn/run/done-check-baseline.js";
+import { withShownCheckProgress, type HarnessCheckSink } from "./harness-check-progress.js";
 import { toError } from "../utils/unknown-error.js";
 import { executeCheck, attributeFinalFailure } from "./harness-auto-check-run.js";
 import { reportOf } from "./harness-auto-verify-report.js";
@@ -199,10 +200,18 @@ export interface HarnessAutoVerifyOptions {
   attributionHost?: AttributionHost;
   /** The run's baseline outcomes: later milestones and the final tier reuse them. */
   baselineMemo?: BaselineMemo;
+  /** Hears what the checks do once they take time. */
+  onProgress?: HarnessCheckSink;
 }
 
 /** Run verification checks in-process and return a compact report for local LLMs. */
-export async function runHarnessAutoVerification(
+export function runHarnessAutoVerification(
+  options: HarnessAutoVerifyOptions
+): Promise<HarnessAutoVerifyReport> {
+  return withShownCheckProgress(options.onProgress, () => runPlannedChecks(options));
+}
+
+async function runPlannedChecks(
   options: HarnessAutoVerifyOptions
 ): Promise<HarnessAutoVerifyReport> {
   if (options.abortSignal?.aborted) return abortedReport(options.milestone);
