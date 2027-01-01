@@ -21,6 +21,7 @@ public object DestructiveActions {
         "explorer.delete",
         "editor.discard",
         "changes.discard",
+        "commit.undo",
         "browser.signOut",
         "mcp.server.delete",
         "memory.delete",

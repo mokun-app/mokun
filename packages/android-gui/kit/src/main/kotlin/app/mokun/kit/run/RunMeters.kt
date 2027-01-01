@@ -8,6 +8,7 @@ import kotlin.math.min
 public data class TodoProgress(
     val statuses: List<String>,
     val completedCount: Int,
+    /** Without the cancelled items, unless the whole plan was cancelled. */
     val totalCount: Int,
     val activeIndex: Int?,
     val allDone: Boolean,
@@ -21,7 +22,7 @@ public data class TodoProgress(
             return TodoProgress(
                 statuses = effective,
                 completedCount = raw.count { it == "completed" },
-                totalCount = raw.size,
+                totalCount = raw.count { it != "cancelled" }.takeIf { it > 0 } ?: raw.size,
                 activeIndex = effective.indexOf("in_progress").takeIf { it >= 0 },
                 allDone = raw.isNotEmpty() && raw.none(::isOpenWork),
             )

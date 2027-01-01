@@ -83,14 +83,15 @@ public object RailBeats {
     }
 
     /**
-     * Whether `later` is the call that made the failed step good: the same tool on the same file. A step
-     * without a tool name, or either without a target path, matches.
+     * Whether `later` is the call that made the failed step good: the same tool, or for two explore icons
+     * any tool, on the same file. A step without a tool name, or either without a target path, matches.
      */
     internal fun retries(failed: RailStep, later: RailStep): Boolean {
         val name = failed.toolName
         val laterName = later.toolName
         if (name == null || laterName == null) return true
-        if (name != laterName) return false
+        val lookups = failed.icon in exploreIcons && later.icon in exploreIcons
+        if (name != laterName && !lookups) return false
         val path = failed.targetPath
         val laterPath = later.targetPath
         if (path.isNullOrEmpty() || laterPath.isNullOrEmpty()) return true
