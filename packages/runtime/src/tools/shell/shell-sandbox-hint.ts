@@ -10,6 +10,7 @@ import { sandboxDenialFacts } from "../../sandbox/denial-targets.js";
 import { refusedHostsHint } from "../../sandbox/escalate-guidance.js";
 import { unreadableUserPath } from "../../sandbox/user-folder-reads.js";
 import { inSandboxSwitchNote } from "../../sandbox/in-sandbox-switches.js";
+import { processViewNote } from "../../sandbox/process-view-note.js";
 import type {
   ReadOnlyDocument,
   SandboxWidening,
@@ -137,8 +138,9 @@ export function appendOsSandboxHint(
   // rides on every result of the command, a running or killed one included.
   const hangNote = inSandboxSwitchNote(context.containment.helper, context.command);
   if (hangNote && !output.includes(hangNote)) return `${output.trimEnd()}\n\n${hangNote}`;
+  const viewNote = processViewNote(context.containment.helper, context.command);
   if (context.failed !== true) {
-    const note = refusedHostsNote(context);
+    const note = [refusedHostsNote(context), viewNote].filter(Boolean).join("\n\n");
     return note ? `${output.trimEnd()}\n\n${note}` : output;
   }
   const placeholder = storePlaceholderNote(hintSource);
@@ -155,7 +157,7 @@ export function appendOsSandboxHint(
     !showsSandboxDenial(context.containment, hintSource) &&
     !refusedByProxyDuringRun(context)
   )
-    return output;
+    return viewNote ? `${output.trimEnd()}\n\n${viewNote}` : output;
   const facts = noteSandboxDenial(context, hintSource);
   const hint = sandboxEscalateHint(context.containment.helper, {
     ...context,
