@@ -136,6 +136,7 @@ export const IPC_WORKSPACE_INSPECTOR_METHODS = new Set<IpcMethod>([
   "readWorkspaceFile",
   "renderDocumentPreview",
   "readTablePreview",
+  "readNotebookPreview",
   "fileChangePreview",
   "readMediaTranscript",
   "searchWorkspaceFiles",

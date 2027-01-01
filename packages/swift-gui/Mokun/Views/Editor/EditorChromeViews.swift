@@ -289,6 +289,7 @@ struct EditorStatusBar: View {
     private var languageLabel: String {
         switch tab.kind {
         case .image: return String(localized: "Image")
+        case .document: return (tab.relativePath as NSString).pathExtension.uppercased()
         case .binary: return String(localized: "Binary")
         case .tooLarge: return String(localized: "Large file")
         case .text:

@@ -273,6 +273,8 @@
 		CANVASRENDER1 /* CanvasRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CANVASRENDER2 /* CanvasRenderer.swift */; };
 		CANVASSTORE1 /* ChatCanvasStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CANVASSTORE2 /* ChatCanvasStore.swift */; };
 		CANVASVIEWS1 /* ChatCanvasRendererViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CANVASVIEWS2 /* ChatCanvasRendererViews.swift */; };
+		D1F5C0100090 /* CanvasNotebookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100091 /* CanvasNotebookView.swift */; };
+		D1F5C0100092 /* CanvasTableGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100093 /* CanvasTableGrid.swift */; };
 		CATTINTST0B /* CategoricalTintsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CATTINTST0F /* CategoricalTintsTests.swift */; };
 		CCFSCAN00001 /* ChatCreatedFileScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFSCAN00002 /* ChatCreatedFileScan.swift */; };
 		CDHO01 /* CodeDesignHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDHO02 /* CodeDesignHandoff.swift */; };
@@ -1251,6 +1253,7 @@
 		W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */; };
 		D1F5C0100040 /* DiffSyntaxColorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100041 /* DiffSyntaxColorsTests.swift */; };
 		D1F5C0100060 /* CompanionSplitWidthsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100061 /* CompanionSplitWidthsTests.swift */; };
+		D1F5C0100080 /* EditorFilePreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100081 /* EditorFilePreviewTests.swift */; };
 		COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */; };
 		W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */; };
 		W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */; };
@@ -1630,6 +1633,8 @@
 		CANVASRENDER2 /* CanvasRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasRenderer.swift; sourceTree = "<group>"; };
 		CANVASSTORE2 /* ChatCanvasStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasStore.swift; sourceTree = "<group>"; };
 		CANVASVIEWS2 /* ChatCanvasRendererViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasRendererViews.swift; sourceTree = "<group>"; };
+		D1F5C0100091 /* CanvasNotebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasNotebookView.swift; sourceTree = "<group>"; };
+		D1F5C0100093 /* CanvasTableGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasTableGrid.swift; sourceTree = "<group>"; };
 		CATTINTST0F /* CategoricalTintsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoricalTintsTests.swift; sourceTree = "<group>"; };
 		CCFSCAN00002 /* ChatCreatedFileScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCreatedFileScan.swift; sourceTree = "<group>"; };
 		CDHO02 /* CodeDesignHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeDesignHandoff.swift; sourceTree = "<group>"; };
@@ -2610,6 +2615,7 @@
 		W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDiffParsingTests.swift; sourceTree = "<group>"; };
 		D1F5C0100041 /* DiffSyntaxColorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffSyntaxColorsTests.swift; sourceTree = "<group>"; };
 		D1F5C0100061 /* CompanionSplitWidthsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSplitWidthsTests.swift; sourceTree = "<group>"; };
+		D1F5C0100081 /* EditorFilePreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorFilePreviewTests.swift; sourceTree = "<group>"; };
 		COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerIndexAndCatalogTests.swift; sourceTree = "<group>"; };
 		W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFootnotesTests.swift; sourceTree = "<group>"; };
 		W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLimitsFormatTests.swift; sourceTree = "<group>"; };
@@ -3316,6 +3322,8 @@
 				DHND08 /* ChatOpenInDesignChip.swift */,
 				CANVASCHROME2 /* ChatCanvasChrome.swift */,
 				CANVASVIEWS2 /* ChatCanvasRendererViews.swift */,
+				D1F5C0100091 /* CanvasNotebookView.swift */,
+				D1F5C0100093 /* CanvasTableGrid.swift */,
 				CANVASRENDER2 /* CanvasRenderer.swift */,
 				CANVASSTORE2 /* ChatCanvasStore.swift */,
 				P14CVBTN2 /* ChatCanvasExportButton.swift */,
@@ -3826,6 +3834,7 @@
 				W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */,
 				D1F5C0100041 /* DiffSyntaxColorsTests.swift */,
 				D1F5C0100061 /* CompanionSplitWidthsTests.swift */,
+				D1F5C0100081 /* EditorFilePreviewTests.swift */,
 				COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */,
 				W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */,
 				W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */,
@@ -5187,6 +5196,8 @@
 				DHND07 /* ChatOpenInDesignChip.swift in Sources */,
 				CANVASCHROME1 /* ChatCanvasChrome.swift in Sources */,
 				CANVASVIEWS1 /* ChatCanvasRendererViews.swift in Sources */,
+				D1F5C0100090 /* CanvasNotebookView.swift in Sources */,
+				D1F5C0100092 /* CanvasTableGrid.swift in Sources */,
 				CANVASRENDER1 /* CanvasRenderer.swift in Sources */,
 				CANVASSTORE1 /* ChatCanvasStore.swift in Sources */,
 				P14CVBTN1 /* ChatCanvasExportButton.swift in Sources */,
@@ -5700,6 +5711,7 @@
 				W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */,
 				D1F5C0100040 /* DiffSyntaxColorsTests.swift in Sources */,
 				D1F5C0100060 /* CompanionSplitWidthsTests.swift in Sources */,
+				D1F5C0100080 /* EditorFilePreviewTests.swift in Sources */,
 				COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */,
 				W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */,
 				W2B35AC2AA6232D552B3D46 /* WaitUntil.swift in Sources */,

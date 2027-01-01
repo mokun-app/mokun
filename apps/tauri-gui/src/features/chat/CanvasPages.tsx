@@ -11,7 +11,8 @@ export const CANVAS_PAGE_WINDOW = 4;
 
 export type RenderDocumentPages = (
   path: string,
-  pages: readonly number[]
+  /** 1-based; absent: the first three. */
+  pages?: readonly number[]
 ) => Promise<OfficePreviewView>;
 
 type PagesState =

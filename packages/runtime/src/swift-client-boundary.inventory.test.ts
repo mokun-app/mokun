@@ -262,6 +262,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "App/MokunControls+ButtonStyles.swift": "button gloss highlight",
       "Views/Design/DesignGeneratingCanvas.swift": "generating canvas light and mask",
       "Views/Design/DesignBlueprintGrid.swift": "alpha mask",
+      "Views/Chat/CanvasNotebookView.swift": "ground of a plot drawn for a white page",
       "Views/Design/DesignImportDialog.swift": "progress sheen highlight",
       "Views/Editor/EditorPreviewViews.swift": "image transparency checkerboard"
     };
@@ -314,7 +315,8 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Chat/AssistantMessageRow.swift": 2,
       "Views/Chat/BrowserPane+Header.swift": 3,
       "Views/Chat/ChatCanvasChrome.swift": 1,
-      "Views/Chat/ChatCanvasRendererViews.swift": 5,
+      "Views/Chat/CanvasTableGrid.swift": 1,
+      "Views/Chat/ChatCanvasRendererViews.swift": 4,
       "Views/Chat/ChatComposerSurfacePickers.swift": 1,
       "Views/Chat/ChatOutlineRowViews.swift": 1,
       "Views/Chat/CompactionDividerRow.swift": 1,
@@ -377,7 +379,8 @@ describe("Swift client boundary inventory (Phase 2)", () => {
         reason: "table body, fades through scrollEdgeFade (wheel stays with the chat)"
       },
       "Views/Chat/MermaidBlock.swift": { count: 1, reason: "diagram with drag-pan and own fade" },
-      "Views/Chat/ChatCanvasRendererViews.swift": { count: 2, reason: "2D table / image canvas" },
+      "Views/Chat/CanvasTableGrid.swift": { count: 1, reason: "2D table" },
+      "Views/Chat/ChatCanvasRendererViews.swift": { count: 1, reason: "2D image canvas" },
       "Views/Chat/ChatCanvasChrome.swift": { count: 1, reason: "2D canvas page" },
       "Views/Design/DesignPreviewPane.swift": { count: 1, reason: "2D design preview" },
       "Views/Inspector/ArtifactPreviewViews.swift": { count: 1, reason: "2D artifact preview" },

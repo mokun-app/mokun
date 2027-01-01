@@ -48,7 +48,7 @@ function useInspectorActions(input: ShellNodesInput) {
     selectSubAgent: inspectorCommands.selectSubAgent,
     selectArtifact: inspectorCommands.selectArtifact,
     markArtifactsSeen: inspectorCommands.markArtifactsSeen,
-    renderDocumentPages: inspectorCommands.renderDocumentPages,
+    renderDocumentPages: inspectorCommands.canvasReaders.pages,
     promoteArtifact: (path: string) => void inspectorCommands.promoteArtifact(path),
     removeLibraryEntry: (path: string) => void inspectorCommands.removeLibraryEntry(path),
     showUncommittedFile: input.uncommitted.column.openUncommitted,

@@ -373,7 +373,8 @@ final class WorkspaceEditorStore {
     /// What one read of a file found; produced off the main actor.
     private struct DiskRead: Sendable {
         enum Outcome: Sendable {
-            case image(missing: Bool)
+            /// Nothing to load here: its viewer reads the file.
+            case rendered(missing: Bool)
             case tooLarge
             case binary
             case text(String)
@@ -391,9 +392,8 @@ final class WorkspaceEditorStore {
             DiskRead(size: size, modified: attributes?[.modificationDate] as? Date, outcome: outcome)
         }
 
-        if WorkspaceFileTreeBuilder.isImageFile(relativePath),
-           (relativePath as NSString).pathExtension.lowercased() != "svg" {
-            return read(.image(missing: !FileManager.default.fileExists(atPath: path)))
+        if WorkspaceEditorTab.kind(for: relativePath) != .text {
+            return read(.rendered(missing: !FileManager.default.fileExists(atPath: path)))
         }
         guard FileManager.default.fileExists(atPath: path) else { return read(.failed(String(localized: "File not found."))) }
         if let size, size > maxEditableBytes { return read(.tooLarge) }
@@ -419,9 +419,9 @@ final class WorkspaceEditorStore {
         let modified = read.modified
 
         switch read.outcome {
-        case .image(let missing):
+        case .rendered(let missing):
             finishLoad(tabId: tabId) { tab in
-                tab.kind = .image
+                tab.kind = WorkspaceEditorTab.kind(for: relativePath)
                 tab.viewMode = .preview
                 tab.fileSize = size
                 tab.loadedModificationDate = modified

@@ -70,6 +70,7 @@ const REVIEWED_EXCEPTIONS: ReadonlySet<string> = new Set([
   "commitGitFiles.paths",
   "renderDocumentPreview.path",
   "readTablePreview.path",
+  "readNotebookPreview.path",
   "fileChangePreview.path",
   "readMediaTranscript.path",
   "readSkillFile.relativePath",

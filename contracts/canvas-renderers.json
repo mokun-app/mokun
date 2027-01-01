@@ -1,5 +1,5 @@
 {
-  "$comment": "Which renderer the chat Canvas uses for a file, by extension (case-insensitive). Swift CanvasRenderer (CanvasRendererContractTests) and Tauri canvasRendererFor (canvas-renderer.test.ts) reproduce every list and case; the runtime checks that `office` and `table` together cover OFFICE_RENDER_EXTENSIONS (spreadsheets read as tables through readTablePreview). `source` covers every other extension the shared artifact kind table files under text or code, plus `sourceExtras`. `audio` / `video` are the formats both clients play (AVKit, the webviews); their transcript comes from the cache only (readMediaTranscript). `systemOpen` is what a path the model may have written can hand to the system's default program, the list of the Mac's `FileLinkOpenPolicy.systemExtensions`. `programs` are what a system runs rather than shows: never launched, not even from the project explorer or editor. Both bind the Linux / Windows shell (Rust `file_open.rs`, Tauri canOpenOutsideApp). Change both resolvers and this file together.",
+  "$comment": "Which renderer the chat Canvas uses for a file, by extension (case-insensitive). Swift CanvasRenderer (CanvasRendererContractTests) and Tauri canvasRendererFor (canvas-renderer.test.ts) reproduce every list and case; the runtime checks that `office` and `table` together cover OFFICE_RENDER_EXTENSIONS (spreadsheets read as tables through readTablePreview); `notebook` reads through readNotebookPreview. `source` covers every other extension the shared artifact kind table files under text or code, plus `sourceExtras`. `audio` / `video` are the formats both clients play (AVKit, the webviews); their transcript comes from the cache only (readMediaTranscript). `systemOpen` is what a path the model may have written can hand to the system's default program, the list of the Mac's `FileLinkOpenPolicy.systemExtensions`. `programs` are what a system runs rather than shows: never launched, not even from the project explorer or editor. Both bind the Linux / Windows shell (Rust `file_open.rs`, Tauri canOpenOutsideApp). Change both resolvers and this file together.",
   "systemOpen": [
     "png",
     "jpg",
@@ -64,6 +64,7 @@
     "pdf": ["pdf"],
     "office": ["docx", "docm", "doc", "rtf", "odt", "pptx", "pptm", "ppt", "odp", "xlsm"],
     "table": ["csv", "tsv", "xlsx", "xls", "ods"],
+    "notebook": ["ipynb"],
     "audio": ["mp3", "m4a", "aac", "wav", "flac"],
     "video": ["mp4", "m4v", "mov"]
   },
@@ -86,6 +87,7 @@
     { "path": "artifacts/notes.txt", "renderer": "source" },
     { "path": "artifacts/data.json", "renderer": "source" },
     { "path": "artifacts/rows.csv", "renderer": "table" },
+    { "path": "artifacts/tides.ipynb", "renderer": "notebook" },
     { "path": "uploads/export.TSV", "renderer": "table" },
     { "path": "artifacts/macros.xlsm", "renderer": "office" },
     { "path": "artifacts/archive.zip", "renderer": null },

@@ -1,3 +1,4 @@
+import MokunGUIKit
 import Foundation
 
 /// How a tab's file is presented.
@@ -6,6 +7,8 @@ enum WorkspaceEditorTabKind: Equatable {
     case text
     /// Rendered image (PNG, JPEG, SVG, …); SVG can also switch to code.
     case image
+    /// Shown by a Canvas renderer only (PDF, Office, spreadsheet, audio, video).
+    case document
     /// Not decodable as text — offered to the external app instead.
     case binary
     /// Too large to load into the editor.
@@ -80,8 +83,27 @@ struct WorkspaceEditorTab: Identifiable, Equatable {
     var isDirty: Bool { kind == .text && content != savedContent }
     var isEditable: Bool { kind == .text && !isLoading && loadError == nil }
 
+    /// The Canvas renderer that shows this file beside or instead of the code editor.
+    var fileRenderer: CanvasRenderer? { Self.fileRenderer(for: relativePath) }
+
+    static func fileRenderer(for path: String) -> CanvasRenderer? {
+        guard let renderer = CanvasRenderer.resolve(path: path) else { return nil }
+        return [.pdf, .office, .table, .notebook, .audio, .video].contains(renderer) ? renderer : nil
+    }
+
+    /// Text too: these open rendered and switch to code.
+    private static let renderedText: Set<String> = ["csv", "tsv", "ipynb"]
+
+    /// What a file is before it is read; a `.text` one may still turn out binary or too large.
+    static func kind(for path: String) -> WorkspaceEditorTabKind {
+        let ext = (path as NSString).pathExtension.lowercased()
+        if WorkspaceFileTreeBuilder.isImageFile(path) { return ext == "svg" ? .text : .image }
+        return fileRenderer(for: path) == nil || renderedText.contains(ext) ? .text : .document
+    }
+
     /// Modes this file offers; a single mode means no switcher.
     var availableViewModes: [WorkspaceEditorViewMode] {
+        if fileRenderer != nil { return Self.kind(for: relativePath) == .document ? [.preview] : [.preview, .code] }
         if WorkspaceFileTreeBuilder.isMarkdownFile(relativePath) { return [.code, .split, .preview] }
         if (relativePath as NSString).pathExtension.lowercased() == "svg" { return [.preview, .code] }
         return [.code]
@@ -100,6 +122,7 @@ struct WorkspaceEditorTab: Identifiable, Equatable {
         pinned: Bool
     ) -> WorkspaceEditorTab {
         let isImage = WorkspaceFileTreeBuilder.isImageFile(relativePath)
+        let opensRendered = isImage || fileRenderer(for: relativePath) != nil
         return WorkspaceEditorTab(
             workspaceRoot: workspaceRoot,
             relativePath: relativePath,
@@ -113,7 +136,7 @@ struct WorkspaceEditorTab: Identifiable, Equatable {
             loadedModificationDate: nil,
             fileSize: nil,
             isPinned: pinned,
-            viewMode: isImage ? .preview : .code,
+            viewMode: opensRendered ? .preview : .code,
             diskState: .inSync,
             indentation: .defaultSpaces,
             lineEnding: .lf,

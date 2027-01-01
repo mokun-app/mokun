@@ -5,7 +5,7 @@
  * refused / failed files, and the empty state.
  */
 
-import type { JSX, MutableRefObject } from "react";
+import type { JSX, MutableRefObject, ReactNode } from "react";
 import { artifactSizeLabel } from "../../domain/artifact-kind.js";
 import { basename } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -21,9 +21,13 @@ export interface EditorBodyProps {
   containerRef: MutableRefObject<HTMLDivElement | null>;
   active: EditorTab | null;
   view: EditorViewMode;
+  /** The active text has a preview. */
+  previewable: boolean;
   presentation: FilePresentation;
   previewText: string;
   previewSrc: string | null;
+  /** The active file's viewer, for a `rendered` presentation. */
+  fileView?: ReactNode;
   onOpenExternal?: (() => void) | undefined;
   emptyHint: string;
   onQuickOpen?: (() => void) | undefined;
@@ -82,21 +86,70 @@ function placeholder(
   }
 }
 
+function FileView({ mode, children }: { mode: ThemeMode; children: ReactNode }): JSX.Element {
+  return (
+    <div
+      style={{
+        height: "100%",
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        background: paletteFor(mode).panelBackground
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function NoFile({
+  mode,
+  hint,
+  onQuickOpen
+}: {
+  mode: ThemeMode;
+  hint: string;
+  onQuickOpen: (() => void) | undefined;
+}): JSX.Element {
+  return (
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 4,
+        padding: 24
+      }}
+    >
+      <EmptyState mode={mode} glyph="file-text" title={uiText("editor.empty")} text={hint} />
+      {onQuickOpen ? (
+        <Button mode={mode} variant="secondary" onClick={onQuickOpen}>
+          {uiText("editor.goToFile")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 export function EditorBody({
   mode,
   containerRef,
   active,
   view,
+  previewable,
   presentation,
   previewText,
   previewSrc,
+  fileView,
   onOpenExternal,
   emptyHint,
   onQuickOpen
 }: EditorBodyProps): JSX.Element {
   const palette = paletteFor(mode);
   const text = active?.content.kind === "text";
-  const previewable = text && (presentation === "markdown" || presentation === "svg");
+  const unreadable = active?.content.kind === "binary" || active?.content.kind === "too-large";
   const showCode = text && (!previewable || view !== "preview");
   const showPreview = previewable && view !== "code";
   const image = active?.content.kind === "image" ? active.content : null;
@@ -124,7 +177,9 @@ export function EditorBody({
               view === "split" ? `1px solid ${withAlpha(palette.borderSoft, 0.75)}` : "none"
           }}
         >
-          {presentation === "markdown" ? (
+          {presentation === "rendered" ? (
+            <FileView mode={mode}>{fileView}</FileView>
+          ) : presentation === "markdown" ? (
             <MarkdownPreview mode={mode} text={previewText} />
           ) : (
             <ImagePreview
@@ -149,33 +204,15 @@ export function EditorBody({
         </div>
       ) : null}
       {active && !text && !image ? (
-        <div style={{ flex: 1, minWidth: 0 }}>{placeholder(mode, active, onOpenExternal)}</div>
-      ) : null}
-      {!active ? (
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 4,
-            padding: 24
-          }}
-        >
-          <EmptyState
-            mode={mode}
-            glyph="file-text"
-            title={uiText("editor.empty")}
-            text={emptyHint}
-          />
-          {onQuickOpen ? (
-            <Button mode={mode} variant="secondary" onClick={onQuickOpen}>
-              {uiText("editor.goToFile")}
-            </Button>
-          ) : null}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {unreadable && fileView ? (
+            <FileView mode={mode}>{fileView}</FileView>
+          ) : (
+            placeholder(mode, active, onOpenExternal)
+          )}
         </div>
       ) : null}
+      {active ? null : <NoFile mode={mode} hint={emptyHint} onQuickOpen={onQuickOpen} />}
     </div>
   );
 }

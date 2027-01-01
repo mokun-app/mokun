@@ -185,7 +185,7 @@ function clip(text: string, max: number): string {
   return truncate(text.trimEnd(), max, "…");
 }
 
-function joinText(value: unknown): string {
+export function joinText(value: unknown): string {
   if (typeof value === "string") return value;
   if (Array.isArray(value)) return value.filter((part) => typeof part === "string").join("");
   return "";

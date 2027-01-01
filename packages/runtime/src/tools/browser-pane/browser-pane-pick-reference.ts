@@ -6,6 +6,7 @@
  * element itself is validated in `browser-pane-picked-element.ts`.
  */
 
+import { fenced } from "../../utils/markdown-fence.js";
 import type { AttachmentReference } from "../../attachments/attachment-types.js";
 import {
   clipChars,
@@ -67,13 +68,6 @@ export function pickedElementName(element: PickedElement, fallback?: string): st
   const shown = shownText(element);
   const named = chipLabel(shown ? clipChars(shown, NAME_IN_LABEL_MAX_CHARS) : (fallback ?? ""));
   return named || pickedElementLabel(element);
-}
-
-/** A backtick fence longer than any run inside `body`. */
-export function fenced(body: string, info = ""): string {
-  const longestRun = Math.max(0, ...(body.match(/`+/g) ?? []).map((run) => run.length));
-  const fence = "`".repeat(Math.max(3, longestRun + 1));
-  return `${fence}${info}\n${body}\n${fence}`;
 }
 
 export function inlineCode(value: string): string {

@@ -5,8 +5,8 @@
  * text read-only in the editor's CodeMirror, PDFs and Office files as the
  * runtime's page images, loaded window by window. Every body re-reads its file
  * when `revision` changes (listing mtime + Reload). One module per body:
- * `CanvasTextBody`, `CanvasPages`, `CanvasTable`, `CanvasChanges`,
- * `CanvasMedia`.
+ * `CanvasTextBody`, `CanvasPages`, `CanvasTable`, `CanvasNotebook`,
+ * `CanvasChanges`, `CanvasMedia`.
  */
 
 import type { JSX } from "react";
@@ -16,6 +16,8 @@ import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import type { ArtifactPreviewLoader } from "../inspector/ArtifactPreview.js";
 import { uiText } from "../../i18n/ui-text.js";
+import type { ReadMediaTranscript } from "./CanvasMedia.js";
+import { CanvasNotebook, type ReadNotebookPreview } from "./CanvasNotebook.js";
 import { CanvasPages, type RenderDocumentPages } from "./CanvasPages.js";
 import { CanvasTable, type ReadTablePreview } from "./CanvasTable.js";
 
@@ -24,8 +26,16 @@ const CanvasTextFile = lazyPane(async () => (await import("./CanvasTextBody.js")
 
 export type CanvasFileRenderer = Extract<
   CanvasRenderer,
-  "markdown" | "source" | "pdf" | "office" | "table"
+  "markdown" | "source" | "pdf" | "office" | "table" | "notebook"
 >;
+
+/** The runtime's reading of a file; one that is absent leaves that view out. */
+export interface CanvasReaders {
+  pages: RenderDocumentPages;
+  table: ReadTablePreview;
+  notebook: ReadNotebookPreview;
+  transcript: ReadMediaTranscript;
+}
 
 export function CanvasFileBody({
   mode,
@@ -34,8 +44,7 @@ export function CanvasFileBody({
   renderer,
   revision,
   loader,
-  renderPages,
-  readTable
+  readers
 }: {
   mode: ThemeMode;
   sessionId: string | null;
@@ -43,12 +52,18 @@ export function CanvasFileBody({
   renderer: CanvasFileRenderer;
   revision: number;
   loader: ArtifactPreviewLoader | null;
-  renderPages: RenderDocumentPages | null;
-  readTable: ReadTablePreview | null;
+  readers: Partial<CanvasReaders>;
 }): JSX.Element {
+  if (renderer === "notebook") {
+    return readers.notebook ? (
+      <CanvasNotebook mode={mode} path={relativePath} read={readers.notebook} revision={revision} />
+    ) : (
+      <EmptyState mode={mode} glyph="file" title={uiText("chat.canvas.previewUnavailable")} />
+    );
+  }
   if (renderer === "table") {
-    return readTable ? (
-      <CanvasTable mode={mode} path={relativePath} read={readTable} revision={revision} />
+    return readers.table ? (
+      <CanvasTable mode={mode} path={relativePath} read={readers.table} revision={revision} />
     ) : (
       <EmptyState
         mode={mode}
@@ -59,8 +74,8 @@ export function CanvasFileBody({
     );
   }
   if (renderer === "pdf" || renderer === "office") {
-    return renderPages ? (
-      <CanvasPages mode={mode} path={relativePath} render={renderPages} revision={revision} />
+    return readers.pages ? (
+      <CanvasPages mode={mode} path={relativePath} render={readers.pages} revision={revision} />
     ) : (
       <EmptyState
         mode={mode}

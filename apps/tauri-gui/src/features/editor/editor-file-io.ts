@@ -4,13 +4,20 @@
  * runtime IPC), plus the open-request shape the explorer / Quick Open send.
  */
 
+export interface ReadRefusal {
+  ok: false;
+  error: string;
+  reason?: string;
+  sizeBytes?: number;
+  modifiedAtMs?: number;
+}
+
 export type ReadFileOutcome =
-  | { ok: true; content: string; modifiedAtMs: number; sizeBytes?: number }
-  | { ok: false; error: string; sizeBytes?: number };
+  { ok: true; content: string; modifiedAtMs: number; sizeBytes?: number } | ReadRefusal;
 
 export type ReadBinaryOutcome =
   | { ok: true; contentBase64: string; mimeType: string; modifiedAtMs: number; sizeBytes: number }
-  | { ok: false; error: string; sizeBytes?: number };
+  | ReadRefusal;
 
 export type WriteFileOutcome =
   { ok: true; modifiedAtMs?: number } | { ok: false; conflict?: boolean; error?: string };

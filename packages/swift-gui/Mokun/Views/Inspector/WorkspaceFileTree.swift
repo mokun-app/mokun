@@ -146,11 +146,6 @@ enum WorkspaceFileTreeBuilder {
         guard FileManager.default.fileExists(atPath: absolutePath, isDirectory: &isDir), !isDir.boolValue else {
             return false
         }
-        if let attrs = try? FileManager.default.attributesOfItem(atPath: absolutePath),
-           let size = attrs[.size] as? NSNumber,
-           size.intValue > 2_000_000 {
-            return false
-        }
         if let handle = FileHandle(forReadingAtPath: absolutePath) {
             defer { try? handle.close() }
             let sample = handle.readData(ofLength: 8192)

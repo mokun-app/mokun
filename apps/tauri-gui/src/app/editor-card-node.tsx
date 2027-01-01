@@ -1,5 +1,7 @@
 import type { JSX } from "react";
 import { BACK_CARD_PADDING, shellCardStyle } from "../features/shell/MainShell.js";
+import { mediaStreamPort } from "./chat-canvas-node.js";
+import { editorFileView } from "./editor-file-view.js";
 import { EditorHost } from "./EditorHost.js";
 import type { AppModel } from "./use-app-model.js";
 
@@ -35,6 +37,14 @@ export function editorCardNode(model: AppModel): JSX.Element {
             active: shellLayout.companion === "editor",
             mode: shell.theme,
             platform: surfaces.capabilities.platform,
+            renderFile: (path, revision) =>
+              editorFileView({
+                mode: shell.theme,
+                path,
+                revision,
+                readers: inspectorCommands.canvasReaders,
+                stream: mediaStreamPort() ?? null
+              }),
             ...workbench.workspaceFiles.editorProps
           }}
         />

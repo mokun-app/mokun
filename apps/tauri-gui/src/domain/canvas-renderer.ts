@@ -9,7 +9,16 @@
 import { artifactKindOf } from "./artifact-kind.js";
 
 export type CanvasRenderer =
-  "html" | "markdown" | "image" | "pdf" | "office" | "table" | "audio" | "video" | "source";
+  | "html"
+  | "markdown"
+  | "image"
+  | "pdf"
+  | "office"
+  | "table"
+  | "notebook"
+  | "audio"
+  | "video"
+  | "source";
 
 /** Renderers chosen by extension; other text / code files read as `source`. */
 export const CANVAS_RENDERER_EXTENSIONS: Readonly<
@@ -23,6 +32,8 @@ export const CANVAS_RENDERER_EXTENSIONS: Readonly<
   office: ["docx", "docm", "doc", "rtf", "odt", "pptx", "pptm", "ppt", "odp", "xlsm"],
   // The document plane's tables (`readTablePreview`).
   table: ["csv", "tsv", "xlsx", "xls", "ods"],
+  // Cells and outputs as the runtime reads them (`readNotebookPreview`).
+  notebook: ["ipynb"],
   // What both clients play (AVKit on the Mac, the webviews here).
   audio: ["mp3", "m4a", "aac", "wav", "flac"],
   video: ["mp4", "m4v", "mov"]

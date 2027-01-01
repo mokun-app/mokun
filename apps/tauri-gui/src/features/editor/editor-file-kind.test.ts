@@ -21,6 +21,14 @@ describe("filePresentation", () => {
     expect(supportsPreview("markdown")).toBe(true);
     expect(supportsPreview("text")).toBe(false);
   });
+
+  it("opens what the Canvas can show rendered", () => {
+    for (const path of ["rows.CSV", "tides.ipynb", "report.pdf", "brief.docx", "clip.mp4"])
+      expect(filePresentation(path)).toBe("rendered");
+    expect(filePresentation("page.html")).toBe("text");
+    expect(defaultViewMode("rendered")).toBe("preview");
+    expect(supportsPreview("rendered")).toBe(true);
+  });
 });
 
 describe("classifyReadFailure", () => {

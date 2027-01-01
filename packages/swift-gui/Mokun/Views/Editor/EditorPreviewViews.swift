@@ -19,6 +19,23 @@ struct EditorMarkdownPreview: View {
     }
 }
 
+/// A file the Canvas can show (table, notebook, PDF, Office, audio, video), by the same renderer.
+struct EditorFilePreview: View {
+    let path: String
+    let renderer: CanvasRenderer
+    /// The file's modification date: a rewrite on disk changes it, which re-reads the file.
+    let revision: Date?
+
+    var body: some View {
+        CanvasFileBody(
+            artifact: InspectorArtifact(id: path, path: path, source: "", origin: .generated),
+            renderer: renderer,
+            contentRevision: Int((revision?.timeIntervalSince1970 ?? 0) * 1000)
+        )
+        .id(path)
+    }
+}
+
 /// Image files (and the SVG preview mode): fitted to the pane and following its size until
 /// the user zooms (pinch, mouse wheel, ⌘ + scroll, double-click toggles fit / 100 %);
 /// checkerboard behind transparency, pixel size, file size and zoom in the corner.

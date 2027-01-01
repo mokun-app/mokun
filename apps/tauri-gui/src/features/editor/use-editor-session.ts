@@ -19,7 +19,8 @@ import {
   classifyReadFailure,
   defaultViewMode,
   filePresentation,
-  imageDataUrl
+  imageDataUrl,
+  refusedTab
 } from "./editor-file-kind.js";
 import { useRevisionRefresh } from "./use-revision-refresh.js";
 import { detectEol, detectIndentation } from "./editor-status.js";
@@ -32,6 +33,7 @@ import {
   openTab,
   pinTab,
   renameTabs,
+  showCode,
   updateTab,
   type EditorTab,
   type EditorViewMode,
@@ -115,25 +117,13 @@ export function useEditorSession({
           });
           return;
         }
-        const kind = classifyReadFailure(result);
-        patch(path, {
-          content:
-            kind === "too-large"
-              ? { kind: "too-large", sizeBytes: result.sizeBytes ?? null }
-              : { kind: "error", message: result.error }
-        });
+        patch(path, refusedTab(result));
         return;
       }
       const result = await fileIO.readFile(path, { maxBytes: MAX_READ_MAX_BYTES });
       if (!alive()) return;
       if (!result.ok) {
-        const kind = classifyReadFailure(result);
-        patch(path, {
-          content:
-            kind === "too-large" || kind === "binary"
-              ? { kind, sizeBytes: result.sizeBytes ?? null }
-              : { kind: "error", message: result.error }
-        });
+        patch(path, refusedTab(result));
         return;
       }
       const init = textInit(path, result.content);
@@ -172,7 +162,9 @@ export function useEditorSession({
       ? { path: openRequest.path, reveal: openRequest.reveal }
       : null;
     open(openRequest.path, openRequest.pinned);
-  }, [openRequest, open]);
+    // A line is in the text, not in the rendered view.
+    if (openRequest.reveal) setTabs((prev) => showCode(prev, openRequest.path));
+  }, [openRequest, open, setTabs]);
 
   // Show the active text document in the engine (created from its load).
   const active = findTab(tabs, tabs.activePath);
@@ -287,8 +279,11 @@ export function useEditorSession({
 
   const refresh = useCallback(async (): Promise<void> => {
     for (const tab of tabsRef.current.tabs) {
-      if (tab.content.kind !== "text") continue;
       const path = tab.path;
+      if (tab.content.kind !== "text") {
+        if (filePresentation(path) === "rendered") await load(path);
+        continue;
+      }
       const result = await fileIO.readFile(path, { maxBytes: MAX_READ_MAX_BYTES });
       const current = findTab(tabsRef.current, path);
       if (!current || current.content.kind !== "text") continue;
@@ -313,7 +308,7 @@ export function useEditorSession({
       diskText.current.set(path, result.content);
       patch(path, { modifiedAtMs: result.modifiedAtMs, disk: "synced" });
     }
-  }, [fileIO, handleRef, patch, setTabs]);
+  }, [fileIO, handleRef, load, patch, setTabs]);
 
   useRevisionRefresh(filesRevision, suspended, refresh);
 

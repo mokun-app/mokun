@@ -878,6 +878,9 @@ const en = {
       failedReason: "Could not send it now: {{reason}}",
       failed: "Could not send the message now."
     },
+    notebook: {
+      unreadable: "This notebook cannot be shown."
+    },
     table: {
       none: "No table",
       noTable: "This file holds no table.",
@@ -1829,6 +1832,9 @@ export const app: SectionCatalogs<typeof en> = {
         notFound: "Diese Nachricht ist nicht mehr in der Warteschlange.",
         failedReason: "Nicht berücksichtigt: {{reason}}",
         failed: "Die Nachricht konnte nicht jetzt berücksichtigt werden."
+      },
+      notebook: {
+        unreadable: "Dieses Notizbuch lässt sich nicht anzeigen."
       },
       table: {
         none: "Keine Tabelle",
@@ -2798,6 +2804,9 @@ export const app: SectionCatalogs<typeof en> = {
         notFound: "Ese mensaje ya salió de la cola.",
         failedReason: "No se pudo enviar ya el mensaje: {{reason}}",
         failed: "No se pudo enviar ya el mensaje."
+      },
+      notebook: {
+        unreadable: "Este cuaderno no se puede mostrar."
       },
       table: {
         none: "Sin tabla",
@@ -3782,6 +3791,9 @@ export const app: SectionCatalogs<typeof en> = {
         failedReason: "Impossible d’envoyer maintenant : {{reason}}",
         failed: "Impossible d’envoyer le message maintenant."
       },
+      notebook: {
+        unreadable: "Ce carnet ne peut pas être affiché."
+      },
       table: {
         none: "Aucun tableau",
         noTable: "Ce fichier ne contient aucun tableau.",
@@ -4705,6 +4717,9 @@ export const app: SectionCatalogs<typeof en> = {
         failedReason: "无法立即发送：{{reason}}",
         failed: "无法立即发送该消息。"
       },
+      notebook: {
+        unreadable: "无法显示此笔记本。"
+      },
       table: {
         none: "无表格",
         noTable: "此文件不包含表格。",
@@ -5623,6 +5638,9 @@ export const app: SectionCatalogs<typeof en> = {
         notFound: "そのメッセージはすでに送信待ちから外れています。",
         failedReason: "今すぐ送信できませんでした：{{reason}}",
         failed: "メッセージを今すぐ送信できませんでした。"
+      },
+      notebook: {
+        unreadable: "このノートは表示できません。"
       },
       table: {
         none: "表なし",

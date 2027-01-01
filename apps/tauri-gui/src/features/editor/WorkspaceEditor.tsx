@@ -33,10 +33,11 @@ import {
   type EditorHandle
 } from "./editor-adapter.js";
 import { EditorBanner, EditorBreadcrumb, EditorStatusBar } from "./EditorChrome.js";
-import { filePresentation, supportsPreview, svgDataUrl } from "./editor-file-kind.js";
+import { svgDataUrl } from "./editor-file-kind.js";
 import { EditorBody } from "./EditorBody.js";
 import { EditorHeader } from "./EditorHeader.js";
 import { useEditorActions } from "./use-editor-actions.js";
+import { useEditorPreview, type RenderFile } from "./use-editor-preview.js";
 import { closeTargets, cycleTab } from "./editor-tabs.js";
 import type { EditorFileIO, EditorOpenRequest } from "./editor-file-io.js";
 import { useHideOnLastTabClosed, useUnsavedReport } from "./use-editor-reports.js";
@@ -64,6 +65,7 @@ export interface WorkspaceEditorProps {
   onActivePathChange?: (path: string | null) => void;
   /** Reveals a workspace-relative path in the explorer. */
   onRevealInExplorer?: (path: string) => void;
+  renderFile?: RenderFile | undefined;
   /** Opens an absolute path with the OS default app. */
   onOpenExternal?: (absolutePath: string) => void;
   /** Shows an absolute path in the OS file manager. */
@@ -116,6 +118,7 @@ export function WorkspaceEditor({
   platform = "linux",
   onActivePathChange,
   onRevealInExplorer,
+  renderFile,
   onOpenExternal,
   onRevealInOs,
   onQuickOpen,
@@ -181,23 +184,17 @@ export function WorkspaceEditor({
   useEffect(() => onActivePathChange?.(activePath), [activePath, onActivePathChange]);
   useHideOnLastTabClosed(tabs.tabs.length, onClose);
 
-  const presentation = activePath ? filePresentation(activePath) : "text";
-  const previewable = supportsPreview(presentation) && active?.content.kind === "text";
-  const view = previewable ? (active?.view ?? "code") : "code";
-  const [previewText, setPreviewText] = useState("");
-  useEffect(() => {
-    if (!previewable || view === "code" || !activePath) return;
-    const timer = window.setTimeout(
-      () => setPreviewText(innerHandle.current?.getContent(activePath) ?? ""),
-      120
-    );
-    return () => window.clearTimeout(timer);
-  }, [previewable, view, activePath, docVersion, active?.content.kind]);
-
   const closeShortcut = shortcutLabel({ key: "W", mods: ["mod"] }, platform);
   const absolute = (path: string): string | null =>
     workspaceRoot ? explorerAbsolutePath(workspaceRoot, path) : null;
   const shown = activePath ? absolute(activePath) : null;
+  const { presentation, previewable, view, previewText, fileView } = useEditorPreview({
+    active,
+    absolutePath: shown,
+    handle: innerHandle,
+    docVersion,
+    renderFile
+  });
   const openExternal = onOpenExternal && shown ? () => onOpenExternal(shown) : undefined;
 
   const actions = useEditorActions({
@@ -346,9 +343,11 @@ export function WorkspaceEditor({
         containerRef={containerRef}
         active={active ?? null}
         view={view}
+        previewable={previewable}
         presentation={presentation}
         previewText={previewText}
         previewSrc={presentation === "svg" ? svgDataUrl(previewText) : null}
+        fileView={fileView}
         onOpenExternal={openExternal}
         emptyHint={uiText("editor.emptyHint", {
           shortcut: shortcutLabel(APP_SHORTCUTS.quickOpen, platform)

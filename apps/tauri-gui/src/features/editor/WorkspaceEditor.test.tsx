@@ -63,6 +63,7 @@ function setup(initial: Record<string, string>, overrides: Partial<EditorFileIO>
       onActivePathChange={onActivePathChange}
       onOpenExternal={onOpenExternal}
       onRevealInExplorer={onRevealInExplorer}
+      renderFile={(path, at) => <p>{`viewer ${path} @${at}`}</p>}
     />
   );
   const view = render(ui());
@@ -93,6 +94,41 @@ async function shown(text: string): Promise<void> {
 }
 
 describe("WorkspaceEditor", () => {
+  it("shows a table in its viewer, a search hit in its text, and follows the file", async () => {
+    const ed = setup({ "rows.csv": "a,b\n1,2\n" });
+    ed.open("rows.csv");
+    expect(await screen.findByText("viewer /w/rows.csv @10")).toBeDefined();
+    ed.disk.files.set("rows.csv", { content: "a,b\n3,4\n", mtime: 20 });
+    ed.bumpRevision();
+    expect(await screen.findByText("viewer /w/rows.csv @20")).toBeDefined();
+    ed.open("rows.csv", true, { line: 2 });
+    await shown("3,4");
+    expect(screen.queryByText(/^viewer/)).toBeNull();
+  });
+
+  it("shows a file that is no text in its viewer, and re-reads it when it moved", async () => {
+    let modifiedAtMs = 5;
+    const ed = setup(
+      {},
+      {
+        readFile: async () => ({
+          ok: false as const,
+          error: "Not a text file: report.pdf",
+          reason: "not_text_file",
+          sizeBytes: 9,
+          modifiedAtMs
+        })
+      }
+    );
+    ed.open("report.pdf");
+    expect(await screen.findByText("viewer /w/report.pdf @5")).toBeDefined();
+    modifiedAtMs = 6;
+    ed.bumpRevision();
+    expect(await screen.findByText("viewer /w/report.pdf @6")).toBeDefined();
+    ed.open("data.bin");
+    await waitFor(() => expect(screen.queryByText(/^viewer/)).toBeNull());
+  });
+
   it("reveals the requested line on open and again for an already open file", async () => {
     const ed = setup({ "a.ts": "one\ntwo\nthree\nfour\n" });
     const status = () => screen.getByRole("status", { name: "Editor status" }).textContent ?? "";

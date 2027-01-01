@@ -75,7 +75,7 @@ const DESKTOP_MEDIA_STREAM: NonNullable<ChatCanvasPaneProps["mediaStream"]> = {
 };
 
 /** Canvas recordings stream through Rust (`media_stream.rs`); none without the shell. One stable port. */
-function mediaStreamPort(): ChatCanvasPaneProps["mediaStream"] {
+export function mediaStreamPort(): ChatCanvasPaneProps["mediaStream"] {
   return desktopBridgeAvailable() ? DESKTOP_MEDIA_STREAM : undefined;
 }
 
@@ -211,10 +211,8 @@ function ChatCanvasHost(input: ChatCanvasNodeInput): ReactNode {
         relativePath={input.path}
         loader={input.loader}
         whiteboard={input.whiteboard}
-        renderPages={inspectorCommands.renderDocumentPages}
-        readTable={inspectorCommands.readTablePreview}
+        readers={inspectorCommands.canvasReaders}
         readChanges={inspectorCommands.fileChangePreview}
-        readTranscript={inspectorCommands.readMediaTranscript}
         mediaStream={mediaStreamPort()}
         diskPath={
           pinned?.absolutePath ??

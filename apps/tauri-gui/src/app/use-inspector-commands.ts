@@ -11,6 +11,8 @@ import { terminalTabsFor } from "./terminal-lane.js";
 import type { TerminalTabStore } from "../features/inspector/terminal-store.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MokunSurfaceMode, ExecuteOutcome } from "@mokun/runtime/ipc/browser";
+import type { CanvasReaders } from "../features/chat/CanvasFileBody.js";
+import { useCanvasReaders } from "./use-canvas-readers.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import { isRecord } from "../domain/is-record.js";
 import {
@@ -36,10 +38,7 @@ import {
   type ChatFilesListing
 } from "../application/artifact-catalog.js";
 import { chatFileIO, type WorkspaceFileIO } from "./workspace-file-io.js";
-import { readOfficePreview, type OfficePreviewView } from "../domain/office-preview.js";
-import { readTablePreviewResult, type TablePreviewView } from "../domain/table-preview.js";
 import { readFileChangeResult, type FileChangeView } from "../domain/file-change.js";
-import { readMediaTranscriptResult, type MediaTranscriptView } from "../domain/media-transcript.js";
 import { shellTaskApiFor } from "./shell-task-api.js";
 import type { BackgroundTaskApi } from "../features/inspector/use-background-tasks.js";
 import { uiText } from "../i18n/ui-text.js";
@@ -80,12 +79,9 @@ export interface InspectorCommands {
   promoteArtifact: (path: string) => Promise<void>;
   /** Removes a `library/…` entry (the UI confirms first), then reloads the listing. */
   removeLibraryEntry: (path: string) => Promise<void>;
-  /** The runtime's rendered first pages of a Word / Excel / PowerPoint file. */
-  renderDocumentPages: (path: string, pages?: readonly number[]) => Promise<OfficePreviewView>;
-  readTablePreview: (path: string) => Promise<TablePreviewView>;
+  canvasReaders: CanvasReaders;
   /** `runId`: what that checkpoint run changed, whatever later ones did to the file. */
   fileChangePreview: (path: string, runId?: string) => Promise<FileChangeView>;
-  readMediaTranscript: (path: string) => Promise<MediaTranscriptView>;
   /** The background-task panel's calls to the runtime in front. */
   shellTaskApi: BackgroundTaskApi;
   /** The terminal drawer's tabs and shells, kept across project and mode switches. */
@@ -203,37 +199,7 @@ export function useInspectorCommands(
   );
   const markArtifactsSeen = useCallback(() => setInspector((prev) => artifactsSeen(prev)), []);
 
-  // Office files and PDFs as page images (`renderDocumentPreview`); the
-  // inspector shows the first pages, the Canvas pages through the rest.
-  const renderDocumentPages = useCallback(
-    async (path: string, pages: readonly number[] = [1, 2, 3]): Promise<OfficePreviewView> => {
-      const sessionId = focusedSession.current;
-      const outcome = await chatStore.executeRaw("renderDocumentPreview", {
-        path,
-        ...(sessionId ? { sessionId } : {}),
-        images: [...pages]
-      });
-      return outcome.kind === "ok"
-        ? readOfficePreview(outcome.result)
-        : { kind: "error", message: outcome.message };
-    },
-    [chatStore]
-  );
-
-  // Canvas media view transcript (`readMediaTranscript`, cache only).
-  const readMediaTranscript = useCallback(
-    async (path: string): Promise<MediaTranscriptView> => {
-      const sessionId = focusedSession.current;
-      const outcome = await chatStore.executeRaw("readMediaTranscript", {
-        path,
-        ...(sessionId ? { sessionId } : {})
-      });
-      return outcome.kind === "ok"
-        ? readMediaTranscriptResult(outcome.result)
-        : { kind: "error", message: outcome.message };
-    },
-    [chatStore]
-  );
+  const canvasReaders = useCanvasReaders(chatStore, focusedSession);
 
   const fileChangePreview = useCallback(
     async (path: string, runId?: string): Promise<FileChangeView> => {
@@ -250,21 +216,6 @@ export function useInspectorCommands(
     [chatStore]
   );
 
-  // CSV / spreadsheets as tables for the Canvas (`readTablePreview`).
-  const readTablePreview = useCallback(
-    async (path: string): Promise<TablePreviewView> => {
-      const sessionId = focusedSession.current;
-      const outcome = await chatStore.executeRaw("readTablePreview", {
-        path,
-        ...(sessionId ? { sessionId } : {})
-      });
-      return outcome.kind === "ok"
-        ? readTablePreviewResult(outcome.result)
-        : { kind: "error", message: outcome.message };
-    },
-    [chatStore]
-  );
-
   return {
     inspector,
     workspaceChanges,
@@ -273,10 +224,8 @@ export function useInspectorCommands(
     markArtifactsSeen,
     promoteArtifact,
     removeLibraryEntry,
-    renderDocumentPages,
-    readTablePreview,
+    canvasReaders,
     fileChangePreview,
-    readMediaTranscript,
     shellTaskApi,
     terminalTabs: terminalTabsFor(chatStore),
     editorFileIO,

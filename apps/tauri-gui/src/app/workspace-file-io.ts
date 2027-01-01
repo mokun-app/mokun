@@ -25,6 +25,7 @@ export interface WorkspaceReadFailure {
   error: string;
   reason?: string;
   sizeBytes?: number;
+  modifiedAtMs?: number;
 }
 
 export type WorkspaceReadOutcome =
@@ -103,10 +104,13 @@ function failure(
   return outcome.kind === "ok" ? fallback : outcome.message;
 }
 
-function sizeOf(result: unknown): { sizeBytes?: number } {
-  return isRecord(result) && typeof result.sizeBytes === "number"
-    ? { sizeBytes: result.sizeBytes }
-    : {};
+function sizeOf(result: unknown): { sizeBytes?: number; modifiedAtMs?: number } {
+  if (!isRecord(result)) return {};
+  const { sizeBytes, modifiedAtMs } = result;
+  return {
+    ...(typeof sizeBytes === "number" ? { sizeBytes } : {}),
+    ...(typeof modifiedAtMs === "number" ? { modifiedAtMs } : {})
+  };
 }
 
 function readFailure(

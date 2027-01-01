@@ -13,6 +13,7 @@ public enum CanvasRenderer: String, CaseIterable, Sendable {
     case pdf
     case office
     case table
+    case notebook
     case audio
     case video
     case source
@@ -28,6 +29,8 @@ public enum CanvasRenderer: String, CaseIterable, Sendable {
         .office: ["docx", "docm", "doc", "rtf", "odt", "pptx", "pptm", "ppt", "odp", "xlsm"],
         // The document plane's tables (`readTablePreview`).
         .table: ["csv", "tsv", "xlsx", "xls", "ods"],
+        // Cells and outputs as the runtime reads them (`readNotebookPreview`).
+        .notebook: ["ipynb"],
         // What both clients play (AVKit here, the webviews in Tauri).
         .audio: ["mp3", "m4a", "aac", "wav", "flac"],
         .video: ["mp4", "m4v", "mov"]

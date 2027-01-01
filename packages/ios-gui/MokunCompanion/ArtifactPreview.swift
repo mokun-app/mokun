@@ -21,7 +21,7 @@ enum ArtifactPreviewKind: Equatable {
         case .html: return .web
         case .image: return (path as NSString).pathExtension.lowercased() == "svg" ? .web : .quickLook
         case .markdown: return .markdown
-        case .source: return .text
+        case .source, .notebook: return .text
         case .pdf, .office, .table, .audio, .video, nil: return .quickLook
         }
     }

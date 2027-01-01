@@ -24,7 +24,8 @@ import {
 } from "./browser-pane-devtools.js";
 import type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
-import { chipLabel, fenced, inlineCode } from "./browser-pane-pick-reference.js";
+import { fenced } from "../../utils/markdown-fence.js";
+import { chipLabel, inlineCode } from "./browser-pane-pick-reference.js";
 import { clipChars, collapse } from "./browser-pane-picked-element.js";
 
 /**

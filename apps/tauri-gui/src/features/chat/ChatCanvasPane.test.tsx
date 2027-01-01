@@ -214,7 +214,7 @@ describe("ChatCanvasPane", () => {
 
   it("pages a PDF through the runtime, window by window", async () => {
     const page = (n: number) => ({ page: n, src: `data:image/png;base64,${n}` });
-    const renderPages = vi.fn(async (_path: string, pages: readonly number[]) => ({
+    const renderPages = vi.fn(async (_path: string, pages: readonly number[] = []) => ({
       kind: "pages" as const,
       pages: 6,
       engine: "pdf",
@@ -226,7 +226,7 @@ describe("ChatCanvasPane", () => {
         sessionId="s1"
         relativePath="uploads/contract.pdf"
         loader={null}
-        renderPages={renderPages}
+        readers={{ pages: renderPages }}
         onClose={() => {}}
       />
     );
@@ -253,7 +253,7 @@ describe("ChatCanvasPane", () => {
         sessionId="s1"
         relativePath="artifacts/budget.xlsx"
         loader={null}
-        readTable={readTable}
+        readers={{ table: readTable }}
         onClose={() => {}}
       />
     );
@@ -288,7 +288,7 @@ describe("ChatCanvasPane", () => {
         sessionId="s1"
         relativePath="artifacts/plan.csv"
         loader={null}
-        readTable={async () => ({ kind: "error" as const, message: "x" })}
+        readers={{ table: async () => ({ kind: "error" as const, message: "x" }) }}
         readChanges={readChanges}
         onClose={() => {}}
       />
@@ -603,7 +603,7 @@ describe("ChatCanvasPane", () => {
         diskPath="/data/chats/s1/uploads/meeting.m4a"
         loader={null}
         mediaStream={stream}
-        readTranscript={readTranscript}
+        readers={{ transcript: readTranscript }}
         onClose={() => {}}
       />
     );

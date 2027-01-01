@@ -17,6 +17,7 @@ import { resolveExplorerRoot, type WorkspaceFileRoot } from "../explorer-root.js
 import { renderDocumentPreview } from "../document-preview.js";
 import { fileChangePreview, runFileChangePreview } from "../file-change-preview.js";
 import { readMediaTranscript } from "../media-transcript.js";
+import { readNotebookPreview } from "../notebook-preview.js";
 import { readTablePreview } from "../table-preview.js";
 import { resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
 
@@ -175,18 +176,26 @@ export async function documentPreview(
   );
 }
 
-export async function tablePreview(
-  deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
-  params: unknown
-) {
-  const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
-  if (!filePath?.trim()) return PATH_REQUIRED;
-  return await readTablePreview(
-    deps.workspaceRoot,
-    chatPreviewPath(deps, filePath.trim(), sessionId),
-    deps.getPreviewRoots?.(sessionId) ?? []
-  );
+type PreviewReader<T> = (root: string, path: string, roots: readonly string[]) => Promise<T>;
+
+/** Reads the file an action names, wherever the chat may look. */
+function previewWith<T>(read: PreviewReader<T>) {
+  return async (
+    deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
+    params: unknown
+  ) => {
+    const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
+    if (!filePath?.trim()) return PATH_REQUIRED;
+    return await read(
+      deps.workspaceRoot,
+      chatPreviewPath(deps, filePath.trim(), sessionId),
+      deps.getPreviewRoots?.(sessionId) ?? []
+    );
+  };
 }
+
+export const tablePreview = previewWith(readTablePreview);
+export const notebookPreview = previewWith(readNotebookPreview);
 
 export async function changePreview(
   deps: Pick<

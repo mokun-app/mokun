@@ -198,6 +198,22 @@ export interface IpcInspectorMethods extends IpcGitMethods {
     };
   };
   /**
+   * A Jupyter notebook as blocks from top to bottom: text and code cells as Markdown, printed
+   * output, errors, pictures. `leftOut`: pictures too large for one answer.
+   */
+  readNotebookPreview: {
+    params: { path: string; sessionId?: string };
+    result: {
+      success: boolean;
+      blocks?: Array<
+        | { kind: "markdown" | "output" | "error"; text: string }
+        | { kind: "image"; mimeType: string; base64: string }
+      >;
+      leftOut?: number;
+      error?: string;
+    };
+  };
+  /**
    * What the agent changed in a file in this chat: a unified diff between the
    * state before the newest checkpoint run that touched it and the file now
    * (text as is, Office / PDF as the document plane's text). `created`: the

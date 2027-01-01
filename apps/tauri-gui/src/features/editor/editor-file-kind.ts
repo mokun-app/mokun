@@ -1,15 +1,21 @@
 /**
  * How the editor presents a path: text (optionally with a Markdown / SVG
- * live preview), an image preview, or an informative placeholder for files
+ * live preview), an image preview, a Canvas viewer
+ * (tables, notebooks, PDF, Office, media), or an informative placeholder for files
  * the runtime refuses as text (binary / over the cap). Image classes reuse
  * the artifact-kind owner; only browser-renderable formats get a preview.
  */
 
 import { artifactKindOf } from "../../domain/artifact-kind.js";
+import { canvasRendererFor } from "../../domain/canvas-renderer.js";
 import { extensionOf } from "../../domain/workspace-path.js";
-import type { EditorViewMode } from "./editor-tabs.js";
+import type { ReadRefusal } from "./editor-file-io.js";
+import type { EditorTab, EditorViewMode } from "./editor-tabs.js";
 
-export type FilePresentation = "markdown" | "svg" | "image" | "text";
+export type FilePresentation = "markdown" | "svg" | "image" | "rendered" | "text";
+
+/** Canvas renderers that show a file beside or instead of its text. */
+const RENDERED = new Set(["pdf", "office", "table", "notebook", "audio", "video"]);
 
 /** Formats WebView2 / WebKitGTK render in `<img>` (HEIC/TIFF/RAW do not). */
 const RENDERABLE_IMAGES = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif"]);
@@ -19,16 +25,16 @@ export function filePresentation(path: string): FilePresentation {
   if (ext === "svg") return "svg";
   if (ext === "md" || ext === "markdown" || ext === "mdx") return "markdown";
   if (artifactKindOf(path) === "image" && RENDERABLE_IMAGES.has(ext)) return "image";
-  return "text";
+  return RENDERED.has(canvasRendererFor(path) ?? "") ? "rendered" : "text";
 }
 
-/** Initial view: SVG opens rendered; Markdown opens as source like VS Code. */
+/** Initial view: SVG, tables and notebooks open rendered; Markdown opens as source like VS Code. */
 export function defaultViewMode(presentation: FilePresentation): EditorViewMode {
-  return presentation === "svg" ? "preview" : "code";
+  return presentation === "svg" || presentation === "rendered" ? "preview" : "code";
 }
 
 export function supportsPreview(presentation: FilePresentation): boolean {
-  return presentation === "markdown" || presentation === "svg";
+  return presentation !== "image" && presentation !== "text";
 }
 
 export type ReadFailureKind = "too-large" | "binary" | "missing" | "error";
@@ -52,6 +58,18 @@ export function classifyReadFailure(refusal: {
     return "binary";
   }
   return "error";
+}
+
+/** What a tab shows when its file was not read as text or picture. */
+export function refusedTab(result: ReadRefusal): Pick<EditorTab, "content" | "modifiedAtMs"> {
+  const kind = classifyReadFailure(result);
+  return {
+    content:
+      kind === "too-large" || kind === "binary"
+        ? { kind, sizeBytes: result.sizeBytes ?? null }
+        : { kind: "error", message: result.error },
+    modifiedAtMs: result.modifiedAtMs ?? 0
+  };
 }
 
 export function imageDataUrl(base64: string, mimeType: string): string {

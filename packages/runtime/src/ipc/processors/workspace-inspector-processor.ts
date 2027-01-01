@@ -15,6 +15,7 @@ import {
   readShellTask,
   resizeShellTask,
   startShellTask,
+  notebookPreview,
   tablePreview,
   writeShellTask,
   writeWorkspaceFileAction
@@ -51,6 +52,7 @@ const INSPECTOR_ACTIONS: Record<string, InspectorAction> = {
   revertGitCommit: revertCommitForUser,
   renderDocumentPreview: documentPreview,
   readTablePreview: tablePreview,
+  readNotebookPreview: notebookPreview,
   fileChangePreview: changePreview,
   readMediaTranscript: mediaTranscript,
   writeWorkspaceFile: writeWorkspaceFileAction

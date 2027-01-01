@@ -241,6 +241,9 @@ struct WorkspaceEditorPanel: View {
         if tab.isLoading {
             InspectorLoadingState(text: String(localized: "Loading \(tab.fileName)…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if tab.viewMode == .preview, tab.loadError == nil || tab.isBinary,
+                  let renderer = tab.fileRenderer, let path = tab.absolutePath {
+            EditorFilePreview(path: path, renderer: renderer, revision: tab.loadedModificationDate)
         } else if tab.kind == .binary || tab.kind == .tooLarge {
             EditorUnsupportedFileView(tab: tab)
         } else if tab.kind == .image {

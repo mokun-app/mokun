@@ -114,6 +114,13 @@ export function updateTab(state: TabsState, path: string, patch: Partial<EditorT
   return changed ? { ...state, tabs } : state;
 }
 
+/** Leaves a tab's full preview for its text; a split view already shows it. */
+export function showCode(state: TabsState, path: string): TabsState {
+  return findTab(state, path)?.view === "preview"
+    ? updateTab(state, path, { view: "code" })
+    : state;
+}
+
 export type CloseScope = "self" | "others" | "right" | "saved" | "all";
 
 /** Paths a tab close command affects (relative to `path`). */

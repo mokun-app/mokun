@@ -62,7 +62,14 @@ export type ReadWorkspaceFileResult =
       modifiedAtMs: number;
       truncated: false;
     }
-  | { success: false; error: string; reason?: ReadWorkspaceFileRefusal; sizeBytes?: number };
+  | {
+      success: false;
+      error: string;
+      reason?: ReadWorkspaceFileRefusal;
+      sizeBytes?: number;
+      /** Of a file that exists but is too large or no text: a viewer re-reads when it moves. */
+      modifiedAtMs?: number;
+    };
 
 /** The refusals a client treats differently; it branches on these, never on the `error` text. */
 export type ReadWorkspaceFileRefusal = "file_not_found" | "not_text_file";
@@ -208,7 +215,12 @@ export function readWorkspaceFile(
   if (!stat.isFile()) return { success: false, error: `Not a file: ${resolved.rel}` };
   if (stat.size > cap) {
     const mb = (stat.size / (1024 * 1024)).toFixed(1);
-    return { success: false, error: `File too large (${mb}MB)`, sizeBytes: stat.size };
+    return {
+      success: false,
+      error: `File too large (${mb}MB)`,
+      sizeBytes: stat.size,
+      modifiedAtMs: stat.mtimeMs
+    };
   }
 
   let buffer: Buffer;
@@ -235,7 +247,8 @@ export function readWorkspaceFile(
       success: false,
       error: `Not a text file: ${resolved.rel}`,
       reason: "not_text_file",
-      sizeBytes: stat.size
+      sizeBytes: stat.size,
+      modifiedAtMs: stat.mtimeMs
     };
   }
   return {

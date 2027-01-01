@@ -34,10 +34,8 @@ import {
   type CanvasRenderer
 } from "../../domain/canvas-renderer.js";
 import { CanvasChanges, type ReadFileChange } from "./CanvasChanges.js";
-import { CanvasFileBody, type CanvasFileRenderer } from "./CanvasFileBody.js";
-import { CanvasMedia, type MediaStreamPort, type ReadMediaTranscript } from "./CanvasMedia.js";
-import type { RenderDocumentPages } from "./CanvasPages.js";
-import type { ReadTablePreview } from "./CanvasTable.js";
+import { CanvasFileBody, type CanvasFileRenderer, type CanvasReaders } from "./CanvasFileBody.js";
+import { CanvasMedia, type MediaStreamPort } from "./CanvasMedia.js";
 import { artifactRouteRef, isAbsoluteLocalPath } from "../../application/artifact-catalog.js";
 import {
   driftBadge,
@@ -97,18 +95,14 @@ export interface ChatCanvasPaneProps {
   loader: ArtifactPreviewLoader | null;
   /** Runtime actions for the board editor; absent → static preview only. */
   whiteboard?: WhiteboardHostDeps | undefined;
-  /** PDF / Office pages (`renderDocumentPreview`); absent → no paged preview. */
-  renderPages?: RenderDocumentPages | undefined;
-  /** CSV / spreadsheet tables (`readTablePreview`); absent → no table view. */
-  readTable?: ReadTablePreview | undefined;
+  /** Pages, tables, notebooks, transcripts from the runtime; a missing one leaves that view out. */
+  readers?: Partial<CanvasReaders> | undefined;
   /** "What changed" (`fileChangePreview`); absent → no Changes button. */
   readChanges?: ReadFileChange | undefined;
   /** On-disk path of the pinned file (the listing's), for the media player. */
   diskPath?: string | null;
   /** Staged media URLs (`stageMediaStream`); absent → no playback. */
   mediaStream?: MediaStreamPort | undefined;
-  /** Recording transcripts (`readMediaTranscript`, cache only). */
-  readTranscript?: ReadMediaTranscript | undefined;
   /** Every file this chat's canvas can show, in catalog order; several → a title menu and "N of M". */
   canvasFiles?: ReadonlyArray<CanvasFile> | undefined;
   /** Pins another of `canvasFiles`. */
@@ -155,12 +149,10 @@ export function ChatCanvasPane({
   relativePath,
   loader,
   whiteboard,
-  renderPages,
-  readTable,
+  readers = {},
   readChanges,
   diskPath = null,
   mediaStream,
-  readTranscript,
   canvasFiles = [],
   onOpenFile,
   missing = false,
@@ -374,12 +366,10 @@ export function ChatCanvasPane({
             relativePath={relativePath}
             loader={loader}
             whiteboard={whiteboard}
-            renderPages={renderPages}
-            readTable={readTable}
+            readers={readers}
             readChanges={readChanges}
             diskPath={diskPath}
             mediaStream={mediaStream}
-            readTranscript={readTranscript}
             revision={revision}
             missing={missing}
             showingChanges={showingChanges}
@@ -405,12 +395,10 @@ type CanvasBodyProps = Pick<
   | "relativePath"
   | "loader"
   | "whiteboard"
-  | "renderPages"
-  | "readTable"
+  | "readers"
   | "readChanges"
   | "diskPath"
   | "mediaStream"
-  | "readTranscript"
 > & {
   revision: number;
   missing: boolean;
@@ -431,12 +419,10 @@ function CanvasBody({
   relativePath,
   loader,
   whiteboard,
-  renderPages,
-  readTable,
+  readers = {},
   readChanges,
   diskPath = null,
   mediaStream,
-  readTranscript,
   revision,
   missing,
   showingChanges,
@@ -468,7 +454,7 @@ function CanvasBody({
       diskPath={diskPath}
       isVideo={renderer === "video"}
       stream={mediaStream ?? null}
-      readTranscript={readTranscript ?? null}
+      readTranscript={readers.transcript ?? null}
     />
   ) : relativePath && fileBody ? (
     <CanvasFileBody
@@ -478,8 +464,7 @@ function CanvasBody({
       renderer={fileBody}
       revision={revision}
       loader={loader}
-      renderPages={renderPages ?? null}
-      readTable={readTable ?? null}
+      readers={readers}
     />
   ) : relativePath ? (
     <>
@@ -513,7 +498,8 @@ function canHoldBoard(relativePath: string | null): relativePath is string {
 
 const RENDERER_LABELS: Partial<Record<CanvasRenderer, string>> = {
   markdown: uiText("chat.canvas.markdown"),
-  table: uiText("chat.canvas.table")
+  table: uiText("chat.canvas.table"),
+  notebook: uiText("chat.canvas.notebook")
 };
 
 /** The header's kind line under the file name. */
