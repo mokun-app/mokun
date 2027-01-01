@@ -27,10 +27,30 @@ struct GitCommitFile: Decodable, Equatable, Identifiable {
     var id: String { path }
 }
 
+/// Why a commit cannot finish the merge yet (runtime `tools/git/git-unfinished-merge.ts`).
+struct UnfinishedMerge: Equatable {
+    /// Chosen files that still hold the marks between the two versions.
+    let conflicts: [String]
+    /// Files of the merge the commit would leave out.
+    let leftOut: [String]
+
+    init(_ raw: [String: Any]) {
+        conflicts = raw["conflicts"] as? [String] ?? []
+        leftOut = raw["leftOut"] as? [String] ?? []
+    }
+
+    var text: String {
+        conflicts.isEmpty
+            ? String(localized: "The merge goes into one commit with all its files. Still to be selected: \(leftOut.formatted(.list(type: .and, width: .narrow))).")
+            : String(localized: "Both versions are still in \(conflicts.formatted(.list(type: .and, width: .narrow))). Decide there what stays, then commit.")
+    }
+}
+
 enum GitCommitOutcome: Equatable {
     case committed
     /// Git knows no author; the user sets one in git.
     case identityMissing
+    case unfinishedMerge(UnfinishedMerge)
     case failed(String)
 }
 
@@ -77,6 +97,7 @@ extension MokunAPIService: GitCommitting {
             let result = raw as? [String: Any] ?? [:]
             if result["success"] as? Bool == true { return .committed }
             if result["identityMissing"] as? Bool == true { return .identityMissing }
+            if let merge = result["unfinishedMerge"] as? [String: Any] { return .unfinishedMerge(UnfinishedMerge(merge)) }
             return .failed(result["error"] as? String ?? String(localized: "The commit failed."))
         } catch {
             return .failed(error.localizedDescription)
@@ -224,6 +245,7 @@ final class GitCommitModel {
         case .committed: return true
         case .identityMissing:
             notice = Self.identityMissingText
+        case .unfinishedMerge(let merge): notice = merge.text
         case .failed(let reason): notice = reason
         }
         return false

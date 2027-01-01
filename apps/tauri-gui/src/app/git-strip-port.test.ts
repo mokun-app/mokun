@@ -52,6 +52,10 @@ describe("createGitCommitPort", () => {
       identityMissing: true
     });
     expect(await port({ success: true, hash: "abc" }).commit(whole, "x")).toEqual({ ok: true });
+    const merge = { conflicts: ["a.ts"], leftOut: [] };
+    expect(
+      await port({ success: false, error: "no", unfinishedMerge: merge }).commit(whole, "x")
+    ).toMatchObject({ ok: false, unfinishedMerge: merge });
     expect(await port({ success: false, reason: "no model" }).draft(whole)).toBeNull();
   });
 });

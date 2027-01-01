@@ -10,6 +10,7 @@ import path from "node:path";
 import type { CommitRequest } from "../git-commit-plan.js";
 import { readChangedFiles, type ChangedFiles } from "./git-changed-files.js";
 import { refTip } from "./git-failure.js";
+import { covers } from "./git-unfinished-merge.js";
 
 /** What making one commit reports; `error` when it was not made. */
 export interface CommitOutcome {
@@ -24,13 +25,9 @@ export type MakeCommit = (request: CommitRequest & { stage: string[] }) => Promi
 /** Renames as their two names: both have to be in the same commit. */
 const FILES_FROM_WORKSPACE = ["--relative", "--no-renames"];
 
-function workspaceRelative(workspaceRoot: string, named: string): string {
+export function workspaceRelative(workspaceRoot: string, named: string): string {
   const absolute = path.resolve(workspaceRoot, named);
   return path.relative(workspaceRoot, absolute).split(path.sep).join("/") || ".";
-}
-
-function covers(named: string, file: string): boolean {
-  return named === "." || file === named || file.startsWith(`${named}/`);
 }
 
 /** Every reason the series cannot be made as planned; empty when it can. */

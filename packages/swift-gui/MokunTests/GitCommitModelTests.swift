@@ -151,4 +151,17 @@ final class GitCommitModelTests: XCTestCase {
         XCTAssertFalse(done)
         XCTAssertTrue(model.notice?.contains("user.email") == true)
     }
+
+    func testAnUnfinishedMergeNamesItsFiles() async {
+        let git = FakeGit()
+        git.files = [file("a.txt")]
+        let model = await loaded(git)
+        model.message = "Mine"
+        git.outcome = .unfinishedMerge(UnfinishedMerge(["conflicts": [], "leftOut": ["b.txt"]]))
+        _ = await model.commit()
+        XCTAssertTrue(model.notice?.contains("b.txt") == true)
+        git.outcome = .unfinishedMerge(UnfinishedMerge(["conflicts": ["a.txt"], "leftOut": ["b.txt"]]))
+        _ = await model.commit()
+        XCTAssertTrue(model.notice?.contains("a.txt") == true)
+    }
 }

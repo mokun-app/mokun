@@ -16,6 +16,7 @@ import { commitIndex } from "../tools/git/git-commit.js";
 import { gitErrorDetail, refTip } from "../tools/git/git-failure.js";
 import { gitRead } from "../tools/git/git-read.js";
 import type { CommitOutcome } from "../tools/git/git-commit-series.js";
+import { mergeStateFor, unfinishedMergeError } from "../tools/git/git-unfinished-merge.js";
 import { loadOnce } from "../utils/load-once.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecordOrEmpty } from "../utils/unknown-record.js";
@@ -213,6 +214,13 @@ export async function commitGitParts(
 ): Promise<CommitOutcome> {
   let index: string | undefined;
   try {
+    // A merge takes each file whole: the rest of a chosen part would count as decided against.
+    const whole = paths.filter((file) => !parts.some((part) => part.path === file));
+    const state = await mergeStateFor(workspaceRoot, whole);
+    if (state.merging) {
+      const problem = state.problem ?? { conflicts: [], leftOut: parts.map((part) => part.path) };
+      return { success: false, error: unfinishedMergeError(problem), unfinishedMerge: problem };
+    }
     const patches = await partPatches(workspaceRoot, parts);
     index = await indexOfItsOwn(workspaceRoot);
     const env = { GIT_INDEX_FILE: index };
@@ -223,7 +231,6 @@ export async function commitGitParts(
         env
       });
     await run(["read-tree", "HEAD"]);
-    const whole = paths.filter((file) => !patches.has(file));
     if (whole.length > 0) await run(["add", "--", ...whole]);
     for (const [file, patch] of patches) {
       await applyPatch(workspaceRoot, { file, body: patch, args: ["--cached"], env });

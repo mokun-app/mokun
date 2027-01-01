@@ -40,6 +40,9 @@ const en = {
   commitFiles_one: "Commit {{count}} file",
   commitFiles_other: "Commit {{count}} files",
   commitFailed: "The commit failed.",
+  mergeConflicts: "Both versions are still in {{files}}. Decide there what stays, then commit.",
+  mergeLeftOut:
+    "The merge goes into one commit with all its files. Still to be selected: {{files}}.",
   identityMissing:
     "Git does not know who you are yet. Set user.name and user.email in git, then commit again.",
   added: "New",
@@ -95,6 +98,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     commitFiles_one: "{{count}} Datei committen",
     commitFiles_other: "{{count}} Dateien committen",
     commitFailed: "Der Commit ist fehlgeschlagen.",
+    mergeConflicts:
+      "In {{files}} stehen noch beide Fassungen. Entscheide dort, was bleibt, und starte dann den Commit.",
+    mergeLeftOut:
+      "Die Zusammenführung kommt mit allen ihren Dateien in einen Commit. Noch nicht ausgewählt: {{files}}.",
     identityMissing:
       "Git weiß noch nicht, wer du bist. Setze user.name und user.email in Git und starte den Commit noch einmal.",
     added: "Neu",
@@ -149,6 +156,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     commitFiles_many: "Commit de {{count}} de archivos",
     commitFiles_other: "Commit de {{count}} archivos",
     commitFailed: "El commit falló.",
+    mergeConflicts:
+      "En {{files}} siguen estando las dos versiones. Decide ahí qué se queda y luego haz el commit.",
+    mergeLeftOut:
+      "La fusión va en un solo commit con todos sus archivos. Falta seleccionar: {{files}}.",
     identityMissing:
       "Git aún no sabe quién eres. Configura user.name y user.email en Git y vuelve a hacer el commit.",
     added: "Nuevo",
@@ -204,6 +215,10 @@ export const changesReview: SectionCatalogs<typeof en> = {
     commitFiles_many: "Commit de {{count}} de fichiers",
     commitFiles_other: "Commit de {{count}} fichiers",
     commitFailed: "Le commit a échoué.",
+    mergeConflicts:
+      "Les deux versions sont encore dans {{files}}. Choisissez-y ce qui reste, puis faites le commit.",
+    mergeLeftOut:
+      "La fusion va dans un seul commit avec tous ses fichiers. Reste à sélectionner : {{files}}.",
     identityMissing:
       "Git ne sait pas encore qui vous êtes. Définissez user.name et user.email dans Git, puis relancez le commit.",
     added: "Nouveau",
@@ -252,6 +267,9 @@ export const changesReview: SectionCatalogs<typeof en> = {
     writeFailed: "Mokun は今メッセージを作成できませんでした。自分で入力できます。",
     commitFiles_other: "{{count}} 件のファイルをコミット",
     commitFailed: "コミットできませんでした。",
+    mergeConflicts:
+      "{{files}} に両方の版が残っています。残す内容を決めてからコミットしてください。",
+    mergeLeftOut: "マージは、すべてのファイルを 1 つのコミットにまとめます。未選択：{{files}}",
     identityMissing:
       "Git に作成者が設定されていません。Git で user.name と user.email を設定してから、もう一度コミットしてください。",
     added: "新規",
@@ -300,6 +318,8 @@ export const changesReview: SectionCatalogs<typeof en> = {
     writeFailed: "Mokun 暂时无法撰写提交信息。你可以自己填写。",
     commitFiles_other: "提交 {{count}} 个文件",
     commitFailed: "提交失败。",
+    mergeConflicts: "{{files}} 中仍同时保留着两个版本。请先决定保留哪些内容，再提交。",
+    mergeLeftOut: "合并必须将其所有文件放入同一个提交。尚未选择：{{files}}。",
     identityMissing:
       "Git 尚未配置你的身份。请在 Git 中设置 user.name 和 user.email，然后重新提交。",
     added: "新增",

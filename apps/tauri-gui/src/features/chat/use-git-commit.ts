@@ -30,8 +30,14 @@ export interface GitCommitFile {
   divisible?: boolean;
 }
 
-export type GitCommitOutcome =
-  { ok: true } | { ok: false; reason: string; identityMissing?: boolean };
+interface GitCommitRefusal {
+  reason: string;
+  identityMissing?: boolean;
+  /** Why the commit cannot finish the merge yet. */
+  unfinishedMerge?: { conflicts: string[]; leftOut: string[] };
+}
+
+export type GitCommitOutcome = { ok: true } | ({ ok: false } & GitCommitRefusal);
 
 export interface GitCommitPort {
   files: () => Promise<{ files: GitCommitFile[] } | { reason: string }>;
@@ -65,7 +71,12 @@ function useCommitMessage() {
   return { message, described, written, edit, adopt };
 }
 
-function refusalText({ reason, identityMissing }: { reason: string; identityMissing?: boolean }) {
+function refusalText({ reason, identityMissing, unfinishedMerge }: GitCommitRefusal) {
+  const { conflicts = [], leftOut = [] } = unfinishedMerge ?? {};
+  if (conflicts.length > 0)
+    return uiText("changesReview.mergeConflicts", { files: conflicts.join(", ") });
+  if (leftOut.length > 0)
+    return uiText("changesReview.mergeLeftOut", { files: leftOut.join(", ") });
   if (identityMissing) return uiText("changesReview.identityMissing");
   return reason || uiText("changesReview.commitFailed");
 }

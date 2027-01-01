@@ -131,6 +131,17 @@ describe("GitCommitCard", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("names what a merge still waits for", async () => {
+    let unfinishedMerge = { conflicts: ["src/tide.ts"], leftOut: ["README.md"] };
+    show({ commit: async () => ({ ok: false, reason: "exit 128", unfinishedMerge }) });
+    await screen.findByText("Message, written by Mokun");
+    fireEvent.click(screen.getByRole("button", { name: "Commit 2 files" }));
+    expect(await screen.findByText(/Both versions are still in src\/tide\.ts/)).toBeDefined();
+    unfinishedMerge = { conflicts: [], leftOut: ["README.md"] };
+    fireEvent.click(screen.getByRole("button", { name: "Commit 2 files" }));
+    expect(await screen.findByText(/Still to be selected: README\.md/)).toBeDefined();
+  });
+
   it("says why the files could not be read", async () => {
     show({ files: async () => ({ reason: "not a git repository" }) });
     expect(await screen.findByText("not a git repository")).toBeDefined();

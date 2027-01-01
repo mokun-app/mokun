@@ -12,6 +12,7 @@ import { readChangedFiles } from "../tools/git/git-changed-files.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { gitRead } from "../tools/git/git-read.js";
 import { IDENTITY_MISSING, runCommitCall } from "../tools/git/git-commit.js";
+import type { UnfinishedMerge } from "../tools/git/git-unfinished-merge.js";
 import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { isCredentialFilePath, isCredentialTemplateName } from "../utils/redaction.js";
 import { truncate } from "../utils/text-utils.js";
@@ -58,7 +59,8 @@ export type GitCommitFiles =
   { success: true; files: GitCommitFile[] } | { success: false; error: string };
 
 export type GitCommitResult =
-  { success: true; hash: string } | { success: false; error: string; identityMissing?: true };
+  | { success: true; hash: string }
+  | { success: false; error: string; identityMissing?: true; unfinishedMerge?: UnfinishedMerge };
 
 /** Untracked files read at the same time to count their lines. @provenance design */
 const COUNT_CONCURRENCY = 16;
@@ -329,6 +331,8 @@ export async function commitGitFiles(
     return { success: true, hash: asScalarString(made?.hash) };
   }
   const error = outcome.error ?? "";
+  const unfinishedMerge = outcome.unfinishedMerge as UnfinishedMerge | undefined;
+  if (unfinishedMerge) return { success: false, error, unfinishedMerge };
   return error === IDENTITY_MISSING
     ? { success: false, error, identityMissing: true }
     : { success: false, error };

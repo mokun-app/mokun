@@ -38,6 +38,15 @@ function readHunk(raw: unknown): GitCommitHunk[] {
   return [{ id, text, ...(otherChanges === true ? { otherChanges } : {}) }];
 }
 
+function unfinishedMergeOf(raw: unknown) {
+  if (!isRecord(raw)) return {};
+  const names = (value: unknown) =>
+    Array.isArray(value) ? value.filter((name): name is string => typeof name === "string") : [];
+  return {
+    unfinishedMerge: { conflicts: names(raw.conflicts), leftOut: names(raw.leftOut) }
+  };
+}
+
 function choiceParams({ paths, parts }: GitCommitChoice) {
   return { paths, ...(parts.length > 0 ? { parts } : {}) };
 }
@@ -73,7 +82,8 @@ export function createGitCommitPort(chatStore: Pick<ChatStore, "executeRaw">): G
       return {
         ok: false,
         reason: errorOf(result, uiText("changesReview.commitFailed")),
-        identityMissing: result.identityMissing === true
+        identityMissing: result.identityMissing === true,
+        ...unfinishedMergeOf(result.unfinishedMerge)
       };
     }
   };

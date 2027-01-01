@@ -10,8 +10,9 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { runHostProgram } from "../../workspace/host-git.js";
 import { commitPaths, plannedCommits } from "../git-commit-plan.js";
 import { globalGitIdentityEnv } from "../host-git-identity.js";
-import { makeCommitSeries, type CommitOutcome } from "./git-commit-series.js";
+import { makeCommitSeries, workspaceRelative, type CommitOutcome } from "./git-commit-series.js";
 import { gitErrorDetail, outputTail, refTip, retryWait, stoppedByHarness } from "./git-failure.js";
+import { mergeStateFor, unfinishedMergeError } from "./git-unfinished-merge.js";
 
 const commitDeadline = () => gitHookDeadline("commit", GIT_LOCAL_CEILING_MS);
 
@@ -106,6 +107,21 @@ async function stoppedCommit(
   };
 }
 
+/** {@link makeCommit}; one that finishes a merge commits the index, which git allows only whole. */
+async function makeCheckedCommit(
+  workspaceRoot: string,
+  commit: SingleCommit,
+  identityEnv: Record<string, string>
+): Promise<CommitOutcome> {
+  const named = commit.paths.map((file) => workspaceRelative(workspaceRoot, file));
+  const state = await mergeStateFor(workspaceRoot, named);
+  if (!state.merging) return makeCommit(workspaceRoot, commit, identityEnv);
+  const { problem } = state;
+  return problem
+    ? { success: false, error: unfinishedMergeError(problem), unfinishedMerge: problem }
+    : makeCommit(workspaceRoot, { ...commit, paths: [] }, identityEnv);
+}
+
 async function makeCommit(
   workspaceRoot: string,
   { message, paths, add }: SingleCommit,
@@ -181,9 +197,9 @@ async function commitCall(
   }
   const identityEnv = await resolveCommitIdentity(workspaceRoot, args);
   if (!identityEnv) return { success: false, error: IDENTITY_MISSING };
-  if (!series) return makeCommit(workspaceRoot, single, identityEnv);
+  if (!series) return makeCheckedCommit(workspaceRoot, single, identityEnv);
   return makeCommitSeries(workspaceRoot, series, ({ message, paths, stage }) =>
-    makeCommit(
+    makeCheckedCommit(
       workspaceRoot,
       { message, paths, ...(stage.length > 0 ? { add: ["--", ...stage] } : {}) },
       identityEnv

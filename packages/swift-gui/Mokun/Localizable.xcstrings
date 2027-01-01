@@ -3305,6 +3305,40 @@
         }
       }
     },
+    "Both versions are still in %@. Decide there what stays, then commit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ stehen noch beide Fassungen. Entscheide dort, was bleibt, und starte dann den Commit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %@ siguen estando las dos versiones. Decide ahí qué se queda y luego haz el commit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux versions sont encore dans %@. Choisissez-y ce qui reste, puis faites le commit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に両方の版が残っています。残す内容を決めてからコミットしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 中仍同时保留着两个版本。请先决定保留哪些内容，再提交。"
+          }
+        }
+      }
+    },
     "Bring back the files and messages this restore took away" : {
       "localizations" : {
         "de" : {
@@ -17640,6 +17674,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "列表和你的插件均为最新"
+          }
+        }
+      }
+    },
+    "The merge goes into one commit with all its files. Still to be selected: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zusammenführung kommt mit allen ihren Dateien in einen Commit. Noch nicht ausgewählt: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fusión va en un solo commit con todos sus archivos. Falta seleccionar: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fusion va dans un seul commit avec tous ses fichiers. Reste à sélectionner : %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マージは、すべてのファイルを 1 つのコミットにまとめます。未選択：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并必须将其所有文件放入同一个提交。尚未选择：%@。"
           }
         }
       }
