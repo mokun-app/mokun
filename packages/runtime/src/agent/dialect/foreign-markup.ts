@@ -19,7 +19,7 @@
  * A new family is one table row, never a new code path.
  */
 
-import { takeJsonValue } from "./react-text-tool-markup.js";
+import { takeJsonValue } from "../../utils/json-in-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { CallBlock } from "./dialect-types.js";
 

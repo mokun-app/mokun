@@ -3,6 +3,7 @@
  * fixation waiver and the repeat-success nudge.
  */
 
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export function hasSurfaceErrorEvidence(result: {
@@ -73,7 +74,7 @@ export type BrowserVerifyEvidenceWaiver = "verify_fixation";
 
 export function parseBrowserVerifyEvidenceWaiver(raw: string): BrowserVerifyEvidenceWaiver | null {
   try {
-    const parsed = JSON.parse(raw) as {
+    const parsed = JSON.parse(leadingJsonText(raw)) as {
       evidence_waiver?: unknown;
       verify_loop?: { fixating?: unknown; thrashing?: unknown };
     };

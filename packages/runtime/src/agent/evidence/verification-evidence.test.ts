@@ -7,8 +7,10 @@ import {
   outcomeFromVerificationResult,
   preexistingFailureResult,
   recordVerificationEvidence,
-  modelCheckCall
+  modelCheckCall,
+  openFailedChecks
 } from "./verification-evidence.js";
+import { appendToolVisionMarker } from "../../tools/tool-result-vision.js";
 import {
   hasFreshVerificationPass,
   hasFreshVerificationSatisfied,
@@ -199,6 +201,35 @@ describe("verification evidence — what a model-requested check covers", () => 
     expect(await covered(ledger, root, ["a.html", "a.css"])).toBe(true);
     await writeFile(path.join(root, "a.css"), "body{color:red}", "utf8");
     expect(await covered(ledger, root, ["a.html", "a.css"])).toBe(false);
+  });
+
+  it("lets a pass that came with a screenshot answer a red run, and a red one stay open", async () => {
+    const root = await projectWith(FILES);
+    const withScreenshot = (success: boolean, summary: string) =>
+      appendToolVisionMarker(
+        `${JSON.stringify({ success, summary })}\n[Verify screenshot attached for vision: /shots/v.png]`,
+        [{ id: "v", originalPath: "/shots/v.png", width: 1280, height: 800 } as never]
+      );
+    const ledger = new EvidenceLedger();
+    const verify = (content: string) =>
+      recordVerificationEvidence({
+        ledger,
+        workspaceRoot: root,
+        subjects: FILES,
+        results: [
+          {
+            name: "workspace_browser_verify",
+            content,
+            args: JSON.stringify({ url: "http://localhost:5173/" })
+          }
+        ],
+        modelCall: { writeEpoch: 1 }
+      });
+    const open = () => openFailedChecks(ledger, 1, () => true).map((record) => record.summary);
+    await verify(withScreenshot(false, "heading is wrong"));
+    expect(open()).toEqual(["heading is wrong"]);
+    await verify(withScreenshot(true, "page ok"));
+    expect(open()).toEqual([]);
   });
 
   it("covers every changed file when the tool did not say what it opened", async () => {

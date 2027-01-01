@@ -1,3 +1,4 @@
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import type { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import type { RequirementStore } from "../evidence/requirement-store.js";
 import { outcomeFromVerificationResult } from "../evidence/verification-evidence.js";
@@ -216,7 +217,10 @@ function parseToolSucceeded(toolName: string, content: string): boolean {
 
   if (toolName === "workspace_verify_project") {
     try {
-      const parsed = JSON.parse(content) as { success?: boolean; partial?: boolean };
+      const parsed = JSON.parse(leadingJsonText(content)) as {
+        success?: boolean;
+        partial?: boolean;
+      };
       return parsed.success === true && parsed.partial !== true;
     } catch {
       // Glyph-only verify text goes through the outcome plane (no parallel [✓] reader).
@@ -224,7 +228,7 @@ function parseToolSucceeded(toolName: string, content: string): boolean {
     }
   }
   try {
-    const parsed = JSON.parse(content) as {
+    const parsed = JSON.parse(leadingJsonText(content)) as {
       success?: boolean;
       behavioral_complete?: boolean;
     };

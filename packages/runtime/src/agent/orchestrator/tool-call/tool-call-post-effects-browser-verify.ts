@@ -2,6 +2,7 @@
  * Post-effects for browser verify: install a dominant verify_thrash RecoveryMode on FIXATION / LOOP CAP.
  */
 
+import { leadingJsonText } from "../../../utils/json-in-text.js";
 import path from "node:path";
 import { buildVerifyThrashRecoveryMode } from "../../behavioral-bug-policy.js";
 import { isBehavioralDoneEvidenceSatisfied } from "../../behavioral-verify-ladder.js";
@@ -14,7 +15,7 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
 /** The page a verify result ran against (`html_path`); absent for a URL target. */
 function verifiedHtmlPath(raw: string): string | undefined {
   try {
-    const parsed = JSON.parse(raw) as { html_path?: unknown };
+    const parsed = JSON.parse(leadingJsonText(raw)) as { html_path?: unknown };
     return typeof parsed.html_path === "string" ? parsed.html_path : undefined;
   } catch (error) {
     noteSuppressedError("tool-call-post-effects-browser-verify.verifiedHtmlPath", error, "probe");

@@ -1,3 +1,4 @@
+import { leadingJsonText } from "../../utils/json-in-text.js";
 import { hashEvidenceSubjects, hashEvidenceValue, EvidenceLedger } from "./evidence-ledger.js";
 import type {
   CheckSpec,
@@ -110,7 +111,7 @@ export function outcomeFromVerificationResult(raw: string): {
   unrunTestsOnly?: true;
 } {
   try {
-    const parsed = JSON.parse(raw) as {
+    const parsed = JSON.parse(leadingJsonText(raw)) as {
       success?: boolean;
       partial?: boolean;
       preexisting?: boolean;

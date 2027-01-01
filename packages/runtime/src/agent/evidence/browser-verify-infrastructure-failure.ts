@@ -7,6 +7,8 @@
  * per-site `if (playwright)` branches.
  */
 
+import { leadingJsonText } from "../../utils/json-in-text.js";
+
 export const BROWSER_VERIFY_INFRA_MESSAGE =
   "BROWSER VERIFY UNAVAILABLE (Mokun infrastructure): Playwright Chromium is not available. " +
   "Automated browser checks are skipped — not a product failure. " +
@@ -24,7 +26,7 @@ export function looksLikeBrowserInfrastructureError(text: string): boolean {
 /** Parsed shape used by evidence / harness / acceptance soft-skip. */
 export function isBrowserVerificationInfrastructureFailure(raw: string): boolean {
   try {
-    const parsed = JSON.parse(raw) as {
+    const parsed = JSON.parse(leadingJsonText(raw)) as {
       failure_class?: string;
       playwright_available?: boolean;
       error?: string;

@@ -12,6 +12,7 @@
  * Same class as XML `<tool_call>` recovery: promote to ProviderToolCall when
  * possible, and always strip leftovers so they never reach the chat UI.
  */
+import { takeJsonValue } from "../../utils/json-in-text.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { CallBlock } from "./dialect-types.js";
 
@@ -54,41 +55,6 @@ function parseActionInput(raw: string): Record<string, unknown> {
     // still see something rather than dropping the call.
     return { value: trimmed };
   }
-}
-
-/** Extract a JSON object/array starting at `start`, or null if unbalanced. */
-export function takeJsonValue(text: string, start: number): { raw: string; end: number } | null {
-  const open = text[start];
-  if (open !== "{" && open !== "[") return null;
-  const close = open === "{" ? "}" : "]";
-  let depth = 0;
-  let inString = false;
-  let escape = false;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i]!;
-    if (inString) {
-      if (escape) {
-        escape = false;
-      } else if (ch === "\\") {
-        escape = true;
-      } else if (ch === '"') {
-        inString = false;
-      }
-      continue;
-    }
-    if (ch === '"') {
-      inString = true;
-      continue;
-    }
-    if (ch === open) depth++;
-    else if (ch === close) {
-      depth--;
-      if (depth === 0) {
-        return { raw: text.slice(start, i + 1), end: i + 1 };
-      }
-    }
-  }
-  return null;
 }
 
 function parseReactBlockBody(body: string): ProviderToolCall[] {
