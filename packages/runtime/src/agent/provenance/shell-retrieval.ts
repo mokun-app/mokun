@@ -322,6 +322,10 @@ export function runnerTargets(command: string): string[] {
   return [...new Set(targets)];
 }
 
+/** What a download may be sent to without a file coming of it. */
+const NO_FILE = /^(?:-|\/dev\/(?:null|stdout|stderr|tty|fd\/\d+))$/;
+export const NAMES_DOWNLOADER = /(?:^|[\s;|&])(?:curl|wget)\b/;
+
 /**
  * Files a tool call wrote from an untrusted origin: `download_file` of a URL
  * on an untrusted domain, or a shell line downloading from one (its parsed
@@ -360,7 +364,7 @@ export function downloadedPathsFromToolResult(
   if (!SHELL_WRITE_TOOLS.has(toolName) || typeof args.command !== "string") return [];
   const domains = extractUrlsAndDomains(args.command).domains.filter(isUntrustedDomain);
   if (domains.length === 0) return [];
-  const outputs = retrievalOutputPaths(args.command, domains);
-  if (outputs.length === 0 && !/(?:^|[\s;|&])(?:curl|wget)\b/.test(args.command)) return [];
+  const outputs = retrievalOutputPaths(args.command, domains).filter((path) => !NO_FILE.test(path));
+  if (outputs.length === 0 && !NAMES_DOWNLOADER.test(args.command)) return [];
   return [...new Set([...outputs, ...(parseShellEffects(content)?.touched ?? [])])];
 }

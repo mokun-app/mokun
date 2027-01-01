@@ -5,6 +5,7 @@
 
 import nodePath from "node:path";
 
+import { ChatServers } from "./chat-servers.js";
 import { ForeignMarks } from "./foreign-marks.js";
 import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
 import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
@@ -30,6 +31,13 @@ export class TaintedSources {
   private readonly foreignRoots = new Set<string>();
   /** The same files as they are on disk, wherever they are moved or copied to. */
   readonly marks = new ForeignMarks();
+
+  /** Whose answers and downloads are the project's own. */
+  readonly ownServers: ChatServers;
+
+  constructor(sessionId = "") {
+    this.ownServers = new ChatServers(sessionId);
+  }
 
   get pathCount(): number {
     return this.taintedPaths.size;
@@ -80,15 +88,12 @@ export class TaintedSources {
     since?: number
   ): boolean {
     const { toolName, argumentsJson, content, workspaceRoot } = call;
-    for (const path of downloadedPathsFromToolResult(
-      toolName,
-      argumentsJson,
-      content,
-      isUntrustedDomain
-    )) {
-      this.noteTaintedSource(path, workspaceRoot);
-    }
-    const arrived = foreignSourcePathsFromCall(toolName, argumentsJson, content);
+    const fromOwnServer = this.ownServers.sentAll(call);
+    const fetched = fromOwnServer
+      ? []
+      : downloadedPathsFromToolResult(toolName, argumentsJson, content, isUntrustedDomain);
+    for (const path of fetched) this.noteTaintedSource(path, workspaceRoot);
+    const arrived = foreignSourcePathsFromCall(toolName, argumentsJson, content, fromOwnServer);
     for (const path of arrived) this.noteForeignSource(path, workspaceRoot, since);
     return arrived.length > 0;
   }

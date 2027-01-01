@@ -185,6 +185,8 @@ export function asksOwnServersOnly(
   if (asked.size === 0) return false;
   const loopback = [...asked].every((origin) => origin.includes("//loopback:"));
   if (loopback && asked.size <= programsLeftRunning(line).length) return true;
-  const own = running().filter((server) => !lineRunsNetworkClient(server.command));
+  const own = [...running(), ...serversLeftRunning(line)].filter(
+    (server) => !lineRunsNetworkClient(server.command)
+  );
   return [...asked].every((origin) => own.some((server) => server.origin === origin));
 }

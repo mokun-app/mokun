@@ -8,7 +8,6 @@ import {
 } from "./tool-result-provenance.js";
 import { extractUrlsAndDomains } from "./named-urls.js";
 import type { ToolResultProvenance } from "./types.js";
-import { ChatServers } from "./chat-servers.js";
 import { EgressGrants } from "./egress-grants.js";
 import { ReuseAllowances } from "./reuse-allowances.js";
 import { SeenUrls } from "./seen-urls.js";
@@ -60,7 +59,7 @@ export class UntrustedContentLedger {
   private readonly urlSet = new Set<string>();
   private readonly domainOrder: string[] = [];
   private readonly domainSet = new Set<string>();
-  private readonly sources = new TaintedSources();
+  private readonly sources: TaintedSources;
   private readonly seenUrls = new SeenUrls();
   private readonly egress = new EgressGrants();
   private readonly embeddings = new UntrustedEmbeddings();
@@ -70,10 +69,9 @@ export class UntrustedContentLedger {
   /** How often something came in from outside the project; its own git history is left out. */
   outsideNotes = 0;
 
-  constructor(
-    sessionId = "",
-    private readonly ownServers = new ChatServers(sessionId)
-  ) {}
+  constructor(sessionId = "") {
+    this.sources = new TaintedSources(sessionId);
+  }
 
   noteToolResult(provenance: ToolResultProvenance, content: string, origin?: ResultOrigin): void {
     if (provenance.provenanceClass !== "untrusted_origin") return;
@@ -282,9 +280,9 @@ export class UntrustedContentLedger {
       this.noteUntrustedVisual();
     }
     const base = buildToolResultProvenance(toolName, content, argumentsJson, workspaceRoot, () =>
-      this.ownServers.running(workspaceRoot)
+      this.sources.ownServers.running(workspaceRoot)
     );
-    this.ownServers.noteCall(toolName, argumentsJson, content);
+    this.sources.ownServers.noteCall(toolName, argumentsJson, content);
     if (base.provenanceClass === "untrusted_origin") {
       const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot);
       this.noteToolResult(base, content, origin);

@@ -107,10 +107,12 @@ export function cloneDestinations(command: string): string[] {
   return destinations;
 }
 
+/** `fromOwnServer`: the line asked nothing but the project's own server, so what it saved is the project's. */
 export function foreignSourcePathsFromCall(
   toolName: string,
   argumentsJson: string,
-  content: string
+  content: string,
+  fromOwnServer = false
 ): string[] {
   const command = shellCommandOfCall(
     toolName,
@@ -119,7 +121,9 @@ export function foreignSourcePathsFromCall(
   );
   return [
     ...new Set([
-      ...downloadedPathsFromToolResult(toolName, argumentsJson, content, () => true),
+      ...(fromOwnServer
+        ? []
+        : downloadedPathsFromToolResult(toolName, argumentsJson, content, () => true)),
       ...(command === undefined ? [] : cloneDestinations(command))
     ])
   ];

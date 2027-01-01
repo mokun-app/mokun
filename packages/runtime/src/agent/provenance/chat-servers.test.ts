@@ -39,3 +39,47 @@ describe("a server an earlier line of the chat left running", () => {
     }
   });
 });
+
+describe("a line that asks an earlier server and one it starts itself", () => {
+  it("is the project's own output", () => {
+    expect(
+      classAfter(
+        "php -S 127.0.0.1:8100 router.php &",
+        "curl -s http://127.0.0.1:8100/; php -S 127.0.0.1:8101 router.php & sleep 1; curl -s http://127.0.0.1:8101/"
+      )
+    ).toBe("neutral_conduit");
+  });
+});
+
+describe("files a call saved", () => {
+  it("never marks /dev/null, which most later lines name too", () => {
+    expect(
+      classAfter(
+        'curl -s -o /dev/null -w "%{http_code}" https://example.com/',
+        "ls -la build 2>/dev/null"
+      )
+    ).toBe("neutral_conduit");
+  });
+
+  it("marks what came from outside, and not what the project's own server sent", () => {
+    const serve = "php -S 127.0.0.1:8100 router.php & sleep 1; ";
+    expect(classAfter(`${serve}curl -s http://127.0.0.1:8100/ > page.html`, "cat page.html")).toBe(
+      "neutral_conduit"
+    );
+    expect(classAfter("curl -s https://example.com/ -o page.html", "cat page.html")).toBe(
+      "untrusted_origin"
+    );
+    expect(
+      classAfter(
+        `${serve}curl -s http://127.0.0.1:8100/; curl -s https://example.com/ -o page.html`,
+        "cat page.html"
+      )
+    ).toBe("untrusted_origin");
+    expect(
+      classAfter(
+        `${serve}curl -s http://127.0.0.1:8100/; git clone https://example.com/a/kit.git`,
+        "cat kit/README.md"
+      )
+    ).toBe("untrusted_origin");
+  });
+});
