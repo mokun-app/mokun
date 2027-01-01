@@ -11,7 +11,14 @@ import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
 import type { AgentStore } from "../store/agent-store.js";
 import { kvSlotLeaseFor } from "../kv-slot-session-guard.js";
-import { runWarmSideCall, type WarmSideCallOutcome } from "../warm-side-call-run.js";
+import {
+  runWarmSideCall,
+  type WarmSideCallFailure,
+  type WarmSideCallOutcome
+} from "../warm-side-call-run.js";
+
+/** Failures of the reply itself: the same brief without the conversation can still be answered. */
+const DRAWN_OFF: ReadonlySet<WarmSideCallFailure> = new Set(["empty", "truncated", "tool_call"]);
 
 export type WarmSideCallRefusal = "turn_running" | "endpoint_busy";
 
@@ -31,7 +38,7 @@ export function warmSideCallRefusal(
 export interface WarmSideCallLane {
   /**
    * One side call on the live prefix; a refusal when a turn holds the slot. `coldToo`: the brief
-   * stands on its own, so a chat without a live prefix sends it alone to its model.
+   * stands on its own, so a chat without a live prefix, or one that drew the model off it, sends it alone to its model.
    */
   run(
     input: { brief: string; replyTokens: number; coldToo?: boolean },
@@ -53,11 +60,11 @@ export function warmSideCallLane(
       const surface = session.currentOrchestrator?.getWarmTurnSurface();
       const { coldToo, ...call } = input;
       const coldModelId = coldToo ? store.getState().activeModel : undefined;
-      return runWarmSideCall(
-        deps.gateway,
-        { ...call, surface, ...(coldModelId ? { coldModelId } : {}) },
-        signal
-      );
+      const alone = { ...call, surface: undefined, ...(coldModelId ? { coldModelId } : {}) };
+      const answer = await runWarmSideCall(deps.gateway, { ...alone, surface }, signal);
+      if (answer.ok || !surface || !coldModelId || signal?.aborted) return answer;
+      // The conversation drew the model off the brief (a tool call, thoughts up to the limit).
+      return DRAWN_OFF.has(answer.reason) ? runWarmSideCall(deps.gateway, alone, signal) : answer;
     },
     noteHistoryFact: (content) =>
       session.activeOrchestrator()?.history.addSystemNoticeOnce(content, { latestOnly: true }) ===

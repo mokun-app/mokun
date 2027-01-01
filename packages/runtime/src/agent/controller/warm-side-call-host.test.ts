@@ -20,8 +20,15 @@ import { warmSideCallLane } from "./warm-side-call-host.js";
 
 class Gateway {
   readonly requests: ScriptedRequest[] = [];
+  /** What a side call on the conversation gets instead of an answer. */
+  drawnOff: string | undefined;
   async *streamChatCompletion(request: ScriptedRequest): AsyncGenerator<ChatCompletionChunk> {
     this.requests.push(structuredClone(request));
+    if (this.drawnOff !== undefined && request.tool_choice === "none") {
+      if (this.drawnOff) yield contentChunk(this.drawnOff);
+      yield finishChunk("stop");
+      return;
+    }
     yield contentChunk(
       request.tool_choice === "none" ? '{"replacements": []}' : "The page is ready."
     );
@@ -69,7 +76,7 @@ async function liveChat() {
       source: "default" as const
     })
   } as never);
-  const state = { sessionId: "s-1", generating: false };
+  const state = { sessionId: "s-1", generating: false, activeModel: "qwen3.6-35b-a3b" };
   const store = { getState: () => state } as unknown as AgentStore;
   const lane = warmSideCallLane(
     { gateway: gateway as never, getProviderBaseUrl: () => "" },
@@ -118,6 +125,22 @@ describe("warmSideCallLane", () => {
     expect(texts.filter((text) => text.includes("[DESIGN QUICK EDIT]"))).toHaveLength(1);
     expect(next.messages[at]!.role).toBe("user");
     expect(texts.at(-1)).toContain("Now add a footer.");
+  });
+
+  it("asks a brief that stands on its own again without the conversation that drew the model off it", async () => {
+    const { gateway, orchestrator, lane } = await liveChat();
+    await orchestrator.execute("Make me a landing page.", undefined, "main");
+    gateway.drawnOff = "";
+    const before = gateway.requests.length;
+    expect(await lane.run({ brief: "BRIEF", replyTokens: 300 })).toEqual({
+      ok: false,
+      reason: "empty"
+    });
+    expect(gateway.requests).toHaveLength(before + 1);
+
+    const answer = await lane.run({ brief: "BRIEF", replyTokens: 300, coldToo: true });
+    expect(answer).toEqual({ ok: true, text: "The page is ready." });
+    expect(gateway.requests.at(-1)!.messages).toEqual([{ role: "user", content: "BRIEF" }]);
   });
 
   it("refuses while a turn runs, and without a live prefix sends nothing", async () => {
