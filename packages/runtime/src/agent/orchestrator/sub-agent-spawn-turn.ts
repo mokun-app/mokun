@@ -112,7 +112,7 @@ interface SubAgentOutcome {
 
 function collectSubAgentOutcomes(
   spawnCalls: readonly ProviderToolCall[],
-  rawResults: readonly SubAgentCallResult[],
+  finished: readonly FinishedCall[],
   subAgentResultCompactor: SubAgentResultCompactor
 ): {
   outcomes: SubAgentOutcome[];
@@ -124,14 +124,12 @@ function collectSubAgentOutcomes(
   let allReportsCompleted = true;
   const outsideReports: string[] = [];
   const outcomes = spawnCalls.map((spawnCall, i) => {
-    const result = rawResults[i]!;
+    const { result, compactResult } = finished[i]!;
     if (!result.isReport) {
-      const compactResult = result.output;
       return { spawnCall, compactResult, claimedFiles: [], written: [], previewed: [] };
     }
     reportCount += 1;
     if (result.outcome !== "completed") allReportsCompleted = false;
-    const compactResult = subAgentResultCompactor.compact(result.output, result.outcome);
     if (!result.projectOnly) outsideReports.push(compactResult);
     return {
       spawnCall,
@@ -142,6 +140,40 @@ function collectSubAgentOutcomes(
     };
   });
   return { outcomes, reportCount, allReportsCompleted, outsideReports };
+}
+
+interface FinishedCall {
+  result: SubAgentCallResult;
+  compactResult: string;
+}
+
+/**
+ * Runs every call of the batch and reports each one as it ends, so the chat does not show a finished
+ * agent as running while another still works. Concurrency is the handler's run-slot limit (shared
+ * with background runs), so all start at once and queue there.
+ */
+function runSpawnCalls(
+  { orchestratorId, eventEmitter, spawnCalls, subAgentResultCompactor }: SubAgentSpawnTurnOptions,
+  context: SpawnCallContext
+): Promise<FinishedCall[]> {
+  return Promise.all(
+    spawnCalls.map(async (spawnCall) => {
+      const [settled] = await Promise.allSettled([runSpawnCall(spawnCall, context)]);
+      const result = settledCallResult(settled);
+      const compactResult = result.isReport
+        ? subAgentResultCompactor.compact(result.output, result.outcome)
+        : result.output;
+      eventEmitter.emit({
+        type: "tool_result",
+        orchestratorId,
+        toolName: spawnCall.function.name,
+        toolCallId: spawnCall.id,
+        arguments: spawnCall.function.arguments,
+        output: compactResult
+      });
+      return { result, compactResult };
+    })
+  );
 }
 
 function emitSpawnToolCalls(
@@ -202,7 +234,7 @@ async function checkSubAgentClaims(
 
 /** Book each call's writes, then answer it with its report and the batch diagnostics. */
 function answerSubAgentCalls(
-  sinks: Pick<SubAgentSpawnTurnOptions, "orchestratorId" | "history" | "eventEmitter">,
+  history: HistoryManager,
   batch: {
     outcomes: ReadonlyArray<SubAgentOutcome & { previewedClaims: string[] }>;
     landedBySpawn: readonly Set<string>[];
@@ -213,7 +245,6 @@ function answerSubAgentCalls(
   },
   booking: SubAgentWriteBooking
 ): void {
-  const { orchestratorId, history, eventEmitter } = sinks;
   const { outcomes, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted } = batch;
   outcomes.forEach(({ spawnCall, compactResult, claimedFiles, previewedClaims }, i) => {
     const missingFiles = claimedFiles.filter((filePath) => missing.has(filePath));
@@ -234,14 +265,6 @@ function answerSubAgentCalls(
       role: "tool",
       tool_call_id: spawnCall.id,
       content: [compactResult, ...diagnostics.map(formatToolDiagnosticEnvelope)].join("\n\n")
-    });
-    eventEmitter.emit({
-      type: "tool_result",
-      orchestratorId,
-      toolName: spawnCall.function.name,
-      toolCallId: spawnCall.id,
-      arguments: spawnCall.function.arguments,
-      output: compactResult
     });
   });
 }
@@ -291,14 +314,9 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     userTexts: userWrittenTexts(getHistory())
   };
 
-  // Concurrency is the handler's run-slot limit (shared with background runs),
-  // so every call of the batch starts at once and queues there.
-  const settled = await Promise.allSettled(
-    spawnCalls.map((spawnCall) => runSpawnCall(spawnCall, callContext))
-  );
-  const rawResults = settled.map(settledCallResult);
+  const finished = await runSpawnCalls(options, callContext);
 
-  const collected = collectSubAgentOutcomes(spawnCalls, rawResults, subAgentResultCompactor);
+  const collected = collectSubAgentOutcomes(spawnCalls, finished, subAgentResultCompactor);
   const { outcomes, reportCount, outsideReports } = collected;
   let { allReportsCompleted } = collected;
 
@@ -318,7 +336,7 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     onWorkspaceMutated
   };
   answerSubAgentCalls(
-    { orchestratorId, history, eventEmitter },
+    history,
     { outcomes: checked, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted },
     booking
   );

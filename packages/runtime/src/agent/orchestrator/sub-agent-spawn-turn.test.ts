@@ -537,6 +537,35 @@ describe("sub-agent batch: tasks, observed writes, opt-in", () => {
     expect(toolMessages[1]).toContain("Done.");
   });
 
+  it("reports each agent as it ends, not the batch at once", async () => {
+    let endSecond = (): void => {};
+    const second = new Promise<void>((resolve) => (endSecond = resolve));
+    const { options, toolMessages } = baseOptions({
+      spawnCalls: [
+        { ...spawnCall({ prompt: "Slow job", agent_type: "explore" }), id: "spawn_slow" },
+        { ...spawnCall({ prompt: "Quick job", agent_type: "explore" }), id: "spawn_quick" }
+      ],
+      subAgentHandler: {
+        handleSpawnSubAgent: async (call: { id: string }) => {
+          if (call.id === "spawn_slow") await second;
+          return report("[sub-agent Kern completed] id: subagent-2, type: explore\n\nDone.");
+        }
+      }
+    });
+    const ended: string[] = [];
+    options.eventEmitter.emit = (event: { type: string; toolCallId: string }) => {
+      if (event.type === "tool_result") ended.push(event.toolCallId);
+    };
+
+    const turn = processSubAgentSpawnTurn(options);
+    await vi.waitFor(() => expect(ended).toEqual(["spawn_quick"]));
+    expect(toolMessages).toHaveLength(0);
+    endSecond();
+    await turn;
+    expect(ended).toEqual(["spawn_quick", "spawn_slow"]);
+    expect(toolMessages).toHaveLength(2);
+  });
+
   it("still spawns when the parent summary cannot be built", async () => {
     const { options, toolMessages } = baseOptions({
       spawnCalls: [spawnCall({ prompt: "Look around", agent_type: "explore" })],
