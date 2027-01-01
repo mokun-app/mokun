@@ -69,11 +69,20 @@ export interface RestoredFiles {
   kept: string[];
   /** Everything the restore replaced is stored (`undoRewind`). */
   undoable: boolean;
+  /**
+   * Commands the undone part of the chat left running: a server started for the undone files goes
+   * on with files that are not there any more.
+   */
+  stillRunning: string[];
 }
 
-/** Puts the files back to before `runId`, or refuses while `onChanged` still has to be answered. */
+/**
+ * Puts the files of the chat `sessionId` back to before `runId`, or refuses while `onChanged`
+ * still has to be answered.
+ */
 export function restoreCheckpointFiles(
   manager: CheckpointManagerPort,
+  sessionId: string,
   runId: string,
   onChanged: RewindParams["onChanged"]
 ): RestoredFiles | ReturnType<typeof changedRefusal> {
@@ -82,6 +91,8 @@ export function restoreCheckpointFiles(
 
   // The files the question named, so the notice counts the same ones.
   const named = new Set(manager.previewRewind(runId).files);
+  // Read before the restore, which drops the run.
+  const since = manager.listRuns().find((run) => run.runId === runId)?.startedAt;
   const results = manager.rewindTo(runId, changed);
   const written = results.flatMap((run) => [...run.restored, ...run.deleted]);
   return {
@@ -91,31 +102,18 @@ export function restoreCheckpointFiles(
     shellRan: results.some((run) => run.shellRan),
     errors: results.flatMap((run) => run.errors),
     kept: results.flatMap((run) => run.kept),
-    undoable: results.every((run) => run.undoable)
+    undoable: results.every((run) => run.undoable),
+    stillRunning: since === undefined ? [] : backgroundCommandsSince(sessionId, since)
   };
-}
-
-/**
- * Commands the part of the chat from `runId` on left running. Read before the restore, which drops
- * the run: a server started for the undone files goes on with files that are not there any more.
- */
-export function commandsStartedSince(
-  manager: CheckpointManagerPort,
-  store: IpcServerDeps["store"],
-  runId: string
-): string[] {
-  const since = manager.listRuns().find((run) => run.runId === runId)?.startedAt;
-  return since === undefined ? [] : backgroundCommandsSince(store.getState().sessionId, since);
 }
 
 /** Tells the chat what a restore did and what it left alone. */
 export function noticeRestoredFiles(
   store: IpcServerDeps["store"],
   restored: RestoredFiles,
-  conversationRewound: boolean,
-  stillRunning: readonly string[] = []
+  conversationRewound: boolean
 ): void {
-  const { errors, kept } = restored;
+  const { errors, kept, stillRunning } = restored;
   store.applyNotice("checkpoint_restored", {
     filesChanged: restored.filesChanged,
     runs: restored.runsUndone,
@@ -163,8 +161,7 @@ export function rewindTo(
     return { success: false, reason: "generation in progress — stop it first" };
   }
 
-  const stillRunning = commandsStartedSince(manager, deps.store, runId);
-  const restored = restoreCheckpointFiles(manager, runId, onChanged);
+  const restored = restoreCheckpointFiles(manager, state.sessionId, runId, onChanged);
   if (!restored.success) return restored;
 
   const messageIndex = state.messages.findIndex(
@@ -191,7 +188,7 @@ export function rewindTo(
   }
   const conversationRewound = messageIndex >= 0;
 
-  noticeRestoredFiles(deps.store, restored, conversationRewound, stillRunning);
+  noticeRestoredFiles(deps.store, restored, conversationRewound);
   if (restoreHistory && restored.undoable) {
     offerRewindUndo(deps.store, {
       messages: state.messages,

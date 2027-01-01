@@ -115,7 +115,7 @@ describe("the files a restore names and counts", () => {
     rmSync(at("new.txt"));
 
     expect(manager.previewRewind(first).files).toEqual(["plan.txt"]);
-    expect(restoreCheckpointFiles(manager, first, "overwrite")).toMatchObject({
+    expect(restoreCheckpointFiles(manager, "chat-1", first, "overwrite")).toMatchObject({
       filesChanged: 1,
       runsUndone: 2
     });

@@ -7,6 +7,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AgentStore } from "../../agent/store/agent-store.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
+import {
+  getShellManager,
+  killAllShellTasksForWorkspace
+} from "../../tools/shell/shell-task-registry.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { editUserMessage, type EditUserMessageParams } from "./edit-user-message.js";
 
@@ -64,6 +68,23 @@ describe("editing a message and restoring its files", () => {
 
     expect(events).toEqual(["truncate:original", "persist", "send:Shorter, please"]);
     expect(deps.store.getState().messages.map((message) => message.role)).toEqual(["system"]);
+  });
+
+  it("names what the undone part left running", async () => {
+    const { sessionId } = deps.store.getState();
+    getShellManager(root).start("sleep 64", 0, {
+      escalate: true,
+      owner: { orchestrator: {}, submit: {}, sessionId }
+    });
+
+    await edit({ restoreFiles: true });
+    killAllShellTasksForWorkspace(root);
+
+    const notices = deps.store.getState().messages.map((message) => message.text);
+    expect(notices).toEqual([
+      expect.stringContaining("Checkpoint restored"),
+      expect.stringContaining(": sleep 64. ")
+    ]);
   });
 
   it("leaves the files alone without the flag", async () => {

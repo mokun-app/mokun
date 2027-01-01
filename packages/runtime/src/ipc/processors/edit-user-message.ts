@@ -106,7 +106,7 @@ function restoreBeforeEdit(
   }
   const manager = deps.checkpointManager;
   if (!manager) return { success: false, reason: "checkpoints unavailable" };
-  return restoreCheckpointFiles(manager, target.checkpointRunId, params.onChanged);
+  return restoreCheckpointFiles(manager, state.sessionId, target.checkpointRunId, params.onChanged);
 }
 
 /** The edit's own attachments, else the original message's unless the client dropped them. */
