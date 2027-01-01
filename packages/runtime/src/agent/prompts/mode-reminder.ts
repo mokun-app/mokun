@@ -79,7 +79,7 @@ Git and irreversible actions
 - Never discard uncommitted changes, force-push, rewrite history, or delete files you did not create unless the user explicitly asks.
 
 Finish
-- End with a short report: what changed (files), how you verified it, and anything open or risky. Do not paste back code you already wrote to files.
+- Close the todos, then end with one short report: answers to what was asked, files changed, how you verified it, open risks. Do not paste code back.
 - \`workspace_read\` on a .png / .jpg / .webp file attaches that image for your next turn. Word, Excel, and PowerPoint deliverables are made in chat projects, not here.`;
 }
 
