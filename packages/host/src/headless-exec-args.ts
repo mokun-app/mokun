@@ -66,12 +66,14 @@ const SWITCHES = new Set(["--continue", "--dangerously-skip-sandbox", "--verbose
 
 const HELP = new Set(["-h", "--help"]);
 
-/** Other spellings: the short forms and names `mokun` itself takes. */
+/** Other spellings: the short forms, names `mokun` itself takes and those other agents' commands use. */
 const ALIASES: ReadonlyMap<string, string> = new Map([
   ["-c", "--continue"],
   ["-r", "--resume"],
   ["-m", "--model"],
   ["--mode", "--permission-mode"],
+  ["--allowedTools", "--allowed-tools"],
+  ["--disallowedTools", "--disallowed-tools"],
   ["--print", "-p"]
 ]);
 

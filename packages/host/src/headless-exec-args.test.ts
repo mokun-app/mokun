@@ -31,6 +31,11 @@ describe("mokun exec arguments", () => {
     });
   });
 
+  it("takes the camel-case spelling of the tool rules", () => {
+    const parsed = parseExecArgs(["--allowedTools", "Read", "--disallowedTools", "Bash", "look"]);
+    expect(parsed).toMatchObject({ allowedTools: ["Read"], disallowedTools: ["Bash"] });
+  });
+
   it("refuses what it cannot run", () => {
     expect(parseExecArgs(["--output-format", "xml", "x"])).toMatchObject({
       error: expect.stringContaining("output-format")

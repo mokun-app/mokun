@@ -61,8 +61,8 @@ export interface OwedAsk {
 /** What an MCP call's owed ask reads: the owning server's declarations and the chat's own answers. */
 export interface McpOwedAskContext {
   facts?: McpToolFacts | undefined;
-  /** The user already allowed this tool for the rest of the chat. */
-  chatGranted: boolean;
+  /** The user already allowed this tool: for the rest of the chat, or with a permission rule. */
+  isGranted: boolean;
 }
 
 const PUBLISH_DECLINED = deniedByUser(
@@ -94,7 +94,7 @@ function mcpPublishOwedAsk(
   risk: RiskTier,
   mcp: McpOwedAskContext | undefined
 ): OwedAsk | undefined {
-  if (risk === "low" || mcp?.chatGranted) return undefined;
+  if (risk === "low" || mcp?.isGranted) return undefined;
   const facts = mcp?.facts;
   if (facts?.openWorld === false && !facts.destructive) return undefined;
   return {

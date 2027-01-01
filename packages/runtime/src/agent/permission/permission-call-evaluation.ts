@@ -8,6 +8,7 @@ import type {
   PolicyEvaluation,
   RiskTier
 } from "../../permissions/policy-engine.js";
+import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
 import type { PathBoundaryVerdict } from "../policy/path-boundary-policy.js";
 import { resolveToolCallRisk } from "../turn/tool-call/tool-risk-map.js";
 import type { PermissionAskHostContext } from "./permission-ask-policy.js";
@@ -50,6 +51,9 @@ export function denialOf(
   }
   return undefined;
 }
+
+/** Stands for the PreToolUse hook that allowed a call, where a rule would be named. */
+const HOOK_RULE_ID = "hook:PreToolUse";
 
 /**
  * The engine's verdict for one call. `ask` mode turns an allow the risk map
@@ -102,10 +106,33 @@ export function evaluateToolCall(input: {
     input.hookAllowed
     ? {
         decision: "allow" as const,
-        matchedRuleId: "hook:PreToolUse",
+        matchedRuleId: HOOK_RULE_ID,
         reason: "PreToolUse hook allowed the call",
         fromSettingsRule: true,
         coversPaths: true
       }
     : modeEvaluation;
+}
+
+/**
+ * What an owed ask reads of a bridged tool: its declared facts, and whether the
+ * user already said yes — for this chat, or with a permission rule of theirs
+ * (`mcp__<server>__*`; a repository's allow rules never reach the evaluation).
+ */
+export function mcpAskFacts(
+  toolName: string,
+  hostContext: PermissionAskHostContext | undefined,
+  sessionGrants: SessionShellGrants,
+  evaluation: PolicyEvaluation
+) {
+  const isAllowedByRule =
+    evaluation.decision === "allow" &&
+    evaluation.fromSettingsRule === true &&
+    evaluation.matchedRuleId !== HOOK_RULE_ID;
+  return toolName.startsWith("mcp_")
+    ? {
+        facts: hostContext?.mcpToolFacts?.(toolName),
+        isGranted: isAllowedByRule || sessionGrants.mcpGrants().includes(toolName)
+      }
+    : undefined;
 }

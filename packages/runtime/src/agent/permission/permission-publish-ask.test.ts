@@ -1,6 +1,7 @@
 import type { PullRequestPush } from "./permission-ask-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { APPROVAL_MODES, type ApprovalMode } from "../../permissions/approval-mode.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
@@ -38,10 +39,14 @@ function middlewareFor(
     untrustedFlow?: UntrustedFlowCheck;
     grants?: SessionShellGrants;
     push?: PullRequestPush;
+    allowRule?: string;
   } = {}
 ) {
+  const engine = new PermissionPolicyEngine([]);
+  const rule = extra.allowRule && parsePermissionRule(extra.allowRule, "allow", "user");
+  if (rule) engine.setSettingsRules("/ws", [rule]);
   const middleware = createPermissionMiddleware(
-    new PermissionPolicyEngine([]),
+    engine,
     { ask },
     DEFAULT_TOOL_RISK_MAP,
     undefined,
@@ -168,6 +173,19 @@ describe("a call that publishes beyond this machine asks in every approval mode"
 
 describe("an MCP call's question follows what its server declared", () => {
   const askOnce = () => vi.fn<PermissionController["ask"]>(async () => true);
+
+  it("runs unasked what a permission rule of the user allows, whatever the server declared", async () => {
+    const facts = { [WRITE_TOOL]: { destructive: true, openWorld: true } };
+    for (const [allowRule, asks] of [
+      [`mcp__pantry__post_note`, 0],
+      [`mcp__larder__post_note`, 1]
+    ] as const) {
+      const ask = askOnce();
+      const middleware = middlewareFor("accept-edits", ask, [], { facts, allowRule });
+      expect(await middleware(async () => "ran")(call(WRITE_TOOL, {}))).toBe("ran");
+      expect(ask, allowRule).toHaveBeenCalledTimes(asks);
+    }
+  });
 
   it("offers a tool the server says nothing about for the rest of the chat", async () => {
     const ask = askOnce();

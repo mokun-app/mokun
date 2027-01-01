@@ -26,7 +26,12 @@ import type {
   RiskTier
 } from "../../permissions/policy-engine.js";
 import type { PathBoundaryVerdict } from "../policy/path-boundary-policy.js";
-import { callRiskOf, denialOf, evaluateToolCall } from "./permission-call-evaluation.js";
+import {
+  callRiskOf,
+  denialOf,
+  evaluateToolCall,
+  mcpAskFacts
+} from "./permission-call-evaluation.js";
 import { callPathSubject, resolveWriteReadBoundary } from "./permission-call-subject.js";
 import {
   resolvePermissionAskPreflight,
@@ -119,20 +124,6 @@ async function judgedCall(
     : { ...call, function: { ...call.function, arguments: JSON.stringify(judged) } };
 }
 
-/** What an owed ask reads of a bridged tool: its declared facts and the chat's grant. */
-function mcpAskFacts(
-  toolName: string,
-  hostContext: PermissionAskHostContext | undefined,
-  sessionGrants: SessionShellGrants
-) {
-  return toolName.startsWith("mcp_")
-    ? {
-        facts: hostContext?.mcpToolFacts?.(toolName),
-        chatGranted: sessionGrants.mcpGrants().includes(toolName)
-      }
-    : undefined;
-}
-
 /** The reasons beyond the rules that put a call to the user: owed asks (`permission-owed-asks.ts`) and data flow. */
 async function forcedReasonsOf(
   deps: AssessmentDeps,
@@ -146,7 +137,7 @@ async function forcedReasonsOf(
   const { toolCall, risk, evaluation, hostContext, workspaceRoot } = call;
   const { sessionGrants } = deps;
   const { name, arguments: args } = toolCall.function;
-  const mcp = mcpAskFacts(name, hostContext, sessionGrants);
+  const mcp = mcpAskFacts(name, hostContext, sessionGrants, evaluation);
   const owedAsk = owedAskOf(
     name,
     args,
