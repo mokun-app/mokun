@@ -27,15 +27,13 @@ export function watchLiveSockets(page: Page): void {
   });
 }
 
-/** When the page was loaded and whether it holds unsent input. */
+/** When the page was loaded and whether it holds unsent input; a ticked box is one click, not input worth an old page. */
 const PAGE_AGE_SCRIPT = `(() => ({
   loadedAt: performance.timeOrigin,
   typed: [...document.querySelectorAll("input,textarea,select")].some((el) =>
     el.tagName === "SELECT"
       ? [...el.options].some((o) => o.selected !== o.defaultSelected) && [...el.options].some((o) => o.defaultSelected)
-      : el.type === "checkbox" || el.type === "radio"
-        ? el.checked !== el.defaultChecked
-        : el.type !== "hidden" && el.value !== el.defaultValue)
+      : !["checkbox", "radio", "hidden"].includes(el.type) && el.value !== el.defaultValue)
 }))()`;
 
 /** Whether `page` still shows the state before an edit made at `editedAt`. */

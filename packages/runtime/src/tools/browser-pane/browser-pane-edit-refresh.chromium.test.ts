@@ -24,8 +24,10 @@ describe.runIf(available)("the page after an edit", () => {
       served += 1;
       const live =
         request.url === "/live" ? "<script>new WebSocket('ws://'+location.host)</script>" : "";
+      const box =
+        request.url === "/box" ? "<input type=checkbox id=b><script>b.checked = true</script>" : "";
       response.writeHead(200, { "content-type": "text/html" });
-      response.end(`<title>v${served}</title><input id="name" autofocus>${live}`);
+      response.end(`<title>v${served}</title><input id="name" autofocus>${live}${box}`);
     });
     sockets = new WebSocketServer({ server });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -58,6 +60,12 @@ describe.runIf(available)("the page after an edit", () => {
     await pane.userInput({ kind: "text", text: "Ada" } as never);
     await pane.refreshAfterEdit(afterNow());
     expect(served).toBe(1);
+  });
+
+  it("is loaded again although a box on it is ticked", async () => {
+    await open("/box");
+    await pane.refreshAfterEdit(afterNow());
+    expect(served).toBe(2);
   });
 
   it("is left to a dev server that holds a socket to it", async () => {
