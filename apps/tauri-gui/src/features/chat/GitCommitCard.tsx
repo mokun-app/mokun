@@ -276,7 +276,7 @@ function FileRow({
 function CommitActions({ mode, model, onClose }: BodyProps): JSX.Element {
   const count = model.chosen.length;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
       <Button
         mode={mode}
         variant="secondary"

@@ -126,12 +126,30 @@ struct GitCommitCard: View {
         )
     }
 
+    /// Beside an open page the chat is too narrow for one row: the card must not widen it.
     private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                writeAgainButton
+                Spacer(minLength: 8)
+                closingButtons
+            }
+            VStack(alignment: .trailing, spacing: 8) {
+                closingButtons
+                writeAgainButton
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private var writeAgainButton: some View {
+        Button("Write it again") { model.start { await $0.write() } }
+            .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            .disabled(model.isWriting || model.isCommitting || model.chosen.isEmpty)
+    }
+
+    private var closingButtons: some View {
         HStack(spacing: 8) {
-            Button("Write it again") { model.start { await $0.write() } }
-                .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
-                .disabled(model.isWriting || model.isCommitting || model.chosen.isEmpty)
-            Spacer(minLength: 8)
             Button("Cancel", action: onClose)
                 .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
                 .disabled(model.isCommitting)
@@ -159,7 +177,7 @@ private struct GitCommitFileRow: View {
 
     var body: some View {
         let aside = file.otherChanges == true
-            ? String(localized: "Also holds other changes")
+            ? String(localized: "Also changed outside this chat")
             : (file.path as NSString).deletingLastPathComponent
         HStack(spacing: 8) {
             Toggle(isOn: $isIncluded) {

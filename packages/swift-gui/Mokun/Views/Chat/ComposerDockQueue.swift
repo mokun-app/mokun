@@ -90,13 +90,13 @@ struct ComposerDockQueue: View {
     private func rowView(_ row: ComposerQueueRowPresentation) -> some View {
         let isEditing = model.editingId == row.id
         HStack(spacing: 8) {
-            if labelsRow { rowLabel }
+            if labelsRow, !isEditing { rowLabel }
             if isEditing {
                 editField
             } else {
                 rowText(row)
+                Spacer(minLength: 8)
             }
-            Spacer(minLength: 8)
             if isEditing {
                 MokunToolbarButton(
                     systemImage: "checkmark",

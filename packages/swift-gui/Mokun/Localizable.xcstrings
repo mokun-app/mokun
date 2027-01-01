@@ -2113,36 +2113,36 @@
         }
       }
     },
-    "Also holds other changes" : {
+    "Also changed outside this chat" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enthält auch andere Änderungen"
+            "value" : "Auch außerhalb dieses Chats geändert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También contiene otros cambios"
+            "value" : "También se ha modificado fuera de este chat"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contient aussi d’autres modifications"
+            "value" : "Également modifié en dehors de ce chat"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ほかの変更も含まれています"
+            "value" : "このチャットの外でも変更あり"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还包含其他更改"
+            "value" : "在此聊天之外也有更改"
           }
         }
       }

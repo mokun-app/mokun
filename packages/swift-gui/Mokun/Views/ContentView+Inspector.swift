@@ -3,6 +3,14 @@ import SwiftUI
 /// The inspector's presence in the shell: column, rail or hidden, and the actions that reveal it.
 /// The Design tab has none: the page panel's toggle is in the preview bar (⌥⌘I reaches it too).
 extension ContentView {
+    /// One slot, the file asked for last wins: the browser and the Canvas a code session opened
+    /// earlier give it up (the page and the pin stay, their own buttons bring them back).
+    func makeWayForOpenedFile() {
+        let sessionId = apiService.displayedSessionId
+        canvasStore.close(sessionId: sessionId)
+        browserStore.close(sessionId: sessionId)
+    }
+
     /// Chat and Code have the generic inspector; the Design tab has the page panel instead.
     var supportsGenericInspector: Bool {
         InspectorPresence.supportsInspector(

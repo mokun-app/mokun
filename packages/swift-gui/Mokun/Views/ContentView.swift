@@ -11,10 +11,10 @@ struct ContentView: View {
     @Environment(ChatProjectStore.self) private var chatProjects
     @Environment(AgentsBackgroundModel.self) private var background: AgentsBackgroundModel?
     @Environment(McpProjectTrustViewModel.self) var mcpProjectTrust
-    @Environment(ChatCanvasStore.self) private var canvasStore
+    @Environment(ChatCanvasStore.self) var canvasStore
     @Environment(ChatFilesStore.self) private var chatFiles
     @Environment(WorkspaceEditorStore.self) private var editorStore
-    @Environment(BrowserPaneStore.self) private var browserStore
+    @Environment(BrowserPaneStore.self) var browserStore
     @Environment(ChangesReviewStore.self) private var changesReview
     @State var vm = AppShellViewModel()
     @State var designStore = DesignTabStore()
@@ -481,10 +481,8 @@ struct ContentView: View {
             .onChange(of: canvasStore.pinPath(for: sessionId)) { _, _ in
                 appState.companionFocus = .companion
             }
-            // One slot, the file asked for last wins: opening a file closes the Canvas
-            // a code session opened earlier (its pin stays; "Open in Canvas" brings it back).
             .onChange(of: editorStore.openRevision) { _, _ in
-                if appState.surfaceMode == .code { canvasStore.close(sessionId: apiService.displayedSessionId) }
+                if appState.surfaceMode == .code { makeWayForOpenedFile() }
             }
             .onChange(of: apiService.displayedSessionId) { _, _ in
                 isCompactSidebarPresented = false
