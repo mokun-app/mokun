@@ -147,6 +147,10 @@ export class AgentStore {
     this.transcript.applyNotice(kind, args, audience, modelText);
   }
 
+  public applyResume(): void {
+    this.transcript.applyResume();
+  }
+
   public applyToolMessage(...args: Parameters<TranscriptWriter["applyToolMessage"]>): void {
     this.transcript.applyToolMessage(...args);
   }

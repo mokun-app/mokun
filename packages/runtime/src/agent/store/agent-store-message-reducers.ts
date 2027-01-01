@@ -154,6 +154,20 @@ export function applySystemMessageState(
   };
 }
 
+/** What a run left behind when it ended early: true only until the run goes on. */
+const ENDED_EARLY: ReadonlySet<NoticeKind> = new Set(["run_stopped", "run_interrupted"]);
+
+/** The newest turn goes on, so its "stopped" line leaves the chat. */
+export function resumeTurnState(prev: AgentState): AgentState {
+  const turnStart = prev.messages.findLastIndex((message) => message.role === "user");
+  const messages = prev.messages.map((message, index) =>
+    index > turnStart && message.noticeKind !== undefined && ENDED_EARLY.has(message.noticeKind)
+      ? { ...message, audience: "control" as const }
+      : message
+  );
+  return { ...prev, messages };
+}
+
 /**
  * Replace the run record of the newest open run of `agentId` (one message,
  * new object — the messages delta ships it as one upsert).

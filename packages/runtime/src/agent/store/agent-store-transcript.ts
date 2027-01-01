@@ -5,6 +5,7 @@ import type {
 } from "../../contracts/presentation-types.js";
 import {
   applySystemMessageState,
+  resumeTurnState,
   applyToolMessageState,
   applySteeredUserMessageState,
   applyUserMessageState,
@@ -234,6 +235,12 @@ export class TranscriptWriter {
         modelText
       )
     );
+  }
+
+  /** Continue: the same turn goes on. */
+  public applyResume(): void {
+    this.deps.setState(resumeTurnState);
+    this.applyNotice("resuming", {}, "control");
   }
 
   public applyToolMessage(

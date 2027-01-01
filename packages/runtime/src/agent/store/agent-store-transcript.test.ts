@@ -47,4 +47,21 @@ describe("TranscriptWriter", () => {
     writer.applySystemMessage("note");
     expect(state.getState().messages.map((message) => message.order)).toEqual([1]);
   });
+
+  it("takes back the stop line of the turn that goes on, not of an earlier one", () => {
+    const { state, writer } = writerOverState();
+    writer.applyUserMessage("first");
+    writer.applyNotice("run_stopped", {});
+    writer.applyUserMessage("second");
+    writer.applyNotice("run_stopped", {});
+    writer.applyAssistantMessage("Run cancelled.");
+    writer.applyResume();
+    const shown = state.getState().messages.filter((message) => message.audience !== "control");
+    expect(shown.map((message) => message.noticeKind ?? message.text)).toEqual([
+      "first",
+      "run_stopped",
+      "second",
+      "Run cancelled."
+    ]);
+  });
 });

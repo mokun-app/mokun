@@ -91,7 +91,7 @@ function admitSubmit(
     );
     return { epoch, userRowId: host.store.getState().messages.at(-1)?.id };
   }
-  host.store.applyNotice("resuming", {}, "control");
+  host.store.applyResume();
   return { epoch, userRowId: undefined };
 }
 
