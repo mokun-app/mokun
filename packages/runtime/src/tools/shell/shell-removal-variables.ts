@@ -36,15 +36,15 @@ const SHELL_OWN = /^(?:PATH|HOME|CDPATH|IFS|ENV|BASH_ENV|ZDOTDIR|TMPDIR|path|cdp
 const setsShellOwn = (word: ShellWord): boolean =>
   word.role === "assign" && SHELL_OWN.test(ASSIGNMENT.exec(word.text)?.[1] ?? "PATH");
 
-/** `set -e`, `set -euo pipefail`: how the line stops, not where it is or what its words mean. */
+/** `set -e`, `set +e`, `set -euo pipefail`: how the line stops, not where it is or what its words mean. */
 export function isStrictMode({ words }: ShellUnit): boolean {
   const [name, flags, ...more] = words;
   return (
     name?.role === "name" &&
     name.text === "set" &&
     words.every((word) => !word.expands) &&
-    ((/^-[eux]+$/.test(flags?.text ?? "") && more.length === 0) ||
-      (/^-[eux]*o$/.test(flags?.text ?? "") && more.map((w) => w.text).join() === "pipefail"))
+    ((/^[-+][eux]+$/.test(flags?.text ?? "") && more.length === 0) ||
+      (/^[-+][eux]*o$/.test(flags?.text ?? "") && more.map((w) => w.text).join() === "pipefail"))
   );
 }
 
@@ -57,7 +57,7 @@ export function isPlainAssignment(unit: ShellUnit): boolean {
 }
 
 /** The statement runs whatever came before it did, and in this shell rather than a pipe's or the background's. */
-function alwaysRunsHere(units: readonly ShellUnit[], at: number): boolean {
+export function alwaysRunsHere(units: readonly ShellUnit[], at: number): boolean {
   const unit = units[at]!;
   const next = units[at + 1]?.connector;
   return (

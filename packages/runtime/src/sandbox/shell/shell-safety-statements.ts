@@ -42,6 +42,24 @@ const STATEMENT_CLIENTS: Readonly<Record<string, readonly StatementRule[]>> = {
   "valkey-cli": REDIS_STATEMENTS
 };
 
+/** Clients whose first argument is the database file itself. */
+const FILE_DATABASES: ReadonlySet<string> = new Set(["sqlite3", "duckdb"]);
+
+export const isFileDatabase = (client: string): boolean => FILE_DATABASES.has(client);
+
+/**
+ * The one file the client's statements can reach, or null when the text does not
+ * tell: an option in front, a statement that opens another database, a dot command.
+ */
+export function fileDatabaseOperand(client: string, args: readonly string[]): string | null {
+  const [file, ...statements] = args;
+  if (!isFileDatabase(client) || !file || /^-|:/.test(file)) return null;
+  const opensMore = statements.some((text) =>
+    /\b(?:ATTACH|COPY|LOAD|INSTALL)\b|^\s*\./im.test(text)
+  );
+  return opensMore ? null : file;
+}
+
 function firstMatch(rules: readonly StatementRule[], text: string): Reason | null {
   return rules.find(({ re }) => re.test(text))?.reason ?? null;
 }

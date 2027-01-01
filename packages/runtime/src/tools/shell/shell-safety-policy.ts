@@ -54,7 +54,7 @@ export interface ShellSafetyVerdict {
   reasonPhrase?: DisplayPhrase;
   /** The segment names a credential file, which the OS sandbox closes to the shell. */
   credentialFile?: true;
-  /** The only destructive parts are `rm` commands of entries below the workspace root (`shell-workspace-removal.ts`). */
+  /** The only destructive parts remove entries below the workspace root or tables of a scratch database (`shell-workspace-removal.ts`). */
   workspaceRemoval?: true;
 }
 
@@ -65,6 +65,8 @@ export interface ShellReach {
   /** The call's own `working_directory`, read from the start directory. */
   workingDirectory?: string | undefined;
   writeRoots?: readonly string[] | undefined;
+  /** The chat's own scratch folder, from the workspace root. */
+  scratchFolder?: string | undefined;
 }
 
 function reasonOf(key: StepProseKey): Pick<ShellSafetyVerdict, "reason" | "reasonPhrase"> {
@@ -174,11 +176,10 @@ export function classifyShellSafety(
   }
 
   // A delete of workspace entries is the least finding: any other part of the line outranks it.
-  const removals = workspaceEntryRemovals(
-    trimmed,
-    workspaceRoot,
-    path.resolve(reach.startDirectory ?? workspaceRoot, reach.workingDirectory ?? ".")
-  );
+  const removals = workspaceEntryRemovals(trimmed, workspaceRoot, {
+    cwd: path.resolve(reach.startDirectory ?? workspaceRoot, reach.workingDirectory ?? "."),
+    scratchFolder: reach.scratchFolder
+  });
   let removal: ShellSafetyVerdict | undefined;
   for (const segment of commands) {
     const reason = argvDestructiveReason(segment);
@@ -237,7 +238,8 @@ export function isPermanentlyAllowable(verdict: ShellSafetyVerdict): boolean {
  * When OS sandbox is active, path-escape destructives are structurally blocked —
  * demote to telemetry-only (no permission prompt). So is a plain `rm` of
  * entries below the workspace root: the sandbox bounds it and the shell
- * snapshot restores what git tracks or would track. Secret write and every
+ * snapshot restores what git tracks or would track. A dropped table in a database
+ * of the chat's scratch folder is the agent's own file. Secret write and every
  * other in-workspace destructive still require human confirmation.
  *
  * A credential file named inside the project needs no dialog either: the

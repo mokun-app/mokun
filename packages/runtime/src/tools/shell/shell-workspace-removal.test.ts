@@ -7,7 +7,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { workspaceEntryRemovals } from "./shell-workspace-removal.js";
 
 const ROOT = "/work/project";
-const proven = (command: string, cwd?: string) => [...workspaceEntryRemovals(command, ROOT, cwd)];
+const SCRATCH = ".mokun/tmp/s1";
+const proven = (command: string, cwd?: string) => [
+  ...workspaceEntryRemovals(command, ROOT, { cwd, scratchFolder: SCRATCH })
+];
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -64,6 +67,68 @@ describe("workspaceEntryRemovals", () => {
     expect(proven("mkdir -p a && rm -rf a/../../sibling")).toEqual([]);
     expect(proven("mkdir -p a && ln -s .. a/up && rm -rf a/up/project")).toEqual([]);
     expect(proven("PATH=. mkdir a && rm -rf a/b")).toEqual([]);
+  });
+
+  it("proves a path into the scratch folder behind a build step", () => {
+    expect(proven("bin/seed a.db; rm -f .mokun/tmp/s1/fresh.db; bin/seed b.db")).toEqual([
+      "rm -f .mokun/tmp/s1/fresh.db"
+    ]);
+    expect(proven("bin/seed >seed.log 2>&1; rc=$?; set +e; rm -rf .mokun/tmp/s1/run")).toEqual([
+      "rm -rf .mokun/tmp/s1/run"
+    ]);
+    for (const command of [
+      "bin/seed a.db; rm -f data/fresh.db",
+      "bin/seed a.db; rm -rf .mokun/tmp",
+      "bin/seed a.db; rm -rf .mokun/tmp/s2/run",
+      "bin/seed a.db; rm -rf .mokun/tmp/../../data/x",
+      "ln -s ../../data .mokun/tmp/s1; rm -rf .mokun/tmp/s1/x"
+    ]) {
+      expect(proven(command), command).toEqual([]);
+    }
+  });
+
+  it("reads up to the last removal that would ask", () => {
+    expect(
+      proven(
+        't=.mokun/tmp/s1/repo; rm -rf "$t"; mkdir -p "$t"; cat > "$t/a.sql" <<\'X\'\nSELECT 1;\nX\nrm "$t/a.sql"'
+      )
+    ).toEqual(['rm -rf "$t"']);
+  });
+
+  it("proves a dropped table only in a database of the scratch folder", () => {
+    const drop = 'sqlite3 .mokun/tmp/s1/try.db "DROP TABLE plums"';
+    expect(proven(`cp data/plums.db .mokun/tmp/s1/try.db && ${drop}`)).toEqual([drop]);
+    for (const command of [
+      'sqlite3 data/plums.db "DROP TABLE plums"',
+      'sqlite3 plums.db "DROP TABLE plums"',
+      'sqlite3 .mokun/tmp/s2/try.db "DROP TABLE plums"',
+      'sqlite3 "$DB" "DROP TABLE plums"',
+      'sqlite3 .mokun/tmp/s1/../../../data/plums.db "DROP TABLE plums"',
+      "sqlite3 .mokun/tmp/s1/try.db \"ATTACH 'data/plums.db' AS d; DROP TABLE d.plums\"",
+      'sqlite3 .mokun/tmp/s1/try.db ".open data/plums.db" "DROP TABLE plums"',
+      'sqlite3 -cmd ".open data/plums.db" .mokun/tmp/s1/try.db "DROP TABLE plums"',
+      'psql .mokun/tmp/s1/try.db -c "DROP TABLE plums"',
+      'ln -s ../../../data/plums.db .mokun/tmp/s1/try.db; sqlite3 .mokun/tmp/s1/try.db "DROP TABLE plums"'
+    ]) {
+      expect(proven(command), command).toEqual([]);
+    }
+  });
+
+  it("leaves the first directory behind only with a cd that runs, into a folder that is there", () => {
+    const root = makeTempDirSync("removal-cd-");
+    mkdirSync(path.join(root, ".mokun/tmp/s1"), { recursive: true });
+    const drop = 'sqlite3 try.db "DROP TABLE plums"';
+    const read = (command: string) => [
+      ...workspaceEntryRemovals(command, root, { scratchFolder: SCRATCH })
+    ];
+    expect(read(`set -e\ncd .mokun/tmp/s1\n../../../bin/seed try.db >out 2>err\n${drop}`)).toEqual([
+      drop
+    ]);
+    expect(read(`cd .mokun/tmp/s2; ${drop}`)).toEqual([]);
+    expect(read(`bin/check && cd .mokun/tmp/s1; ${drop}`)).toEqual([]);
+    expect(read(`rm -rf .mokun/tmp/s1; cd .mokun/tmp/s1; ${drop}`)).toEqual([
+      "rm -rf .mokun/tmp/s1"
+    ]);
   });
 
   it("never covers a repository's own folder", () => {
@@ -143,7 +208,7 @@ describe("workspaceEntryRemovals", () => {
       "make clean; rm -rf ..",
       "make clean; rm -rf .git",
       "PATH=.:$PATH make; rm -rf dist",
-      "ls > listing.txt; rm -rf dist"
+      "ls > listing.txt; rm -rf app/dist"
     ]) {
       expect(proven(command), command).toEqual([]);
     }

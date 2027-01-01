@@ -23,12 +23,17 @@
  *    folder redirects nothing), another `rm` and inspect-only commands may precede a path; a plain name in the line's
  *    directory has no parent to redirect, so there a build step may too
  *    (`make clean; rm -f tool`), while a command that moves or links entries may
- *    not. Nothing on the line runs in the background beside it;
+ *    not. The chat's own scratch folder holds only what its agent put there, so a path
+ *    into it may follow a build step too. Nothing on the line runs in the background
+ *    beside it;
  *  - a repository's own folder (`.git`, a folder holding one) is never covered:
  *    no snapshot brings its history back.
  * Anything that moves the shell another way or evaluates text ends the proof.
  *
- * What runs after the last `rm` cannot change what it deleted, so the line is read
+ * `DROP TABLE` in a database file of that folder is read the same way: the
+ * line could delete the whole file. A database elsewhere in the project is not.
+ *
+ * What runs after the last removal cannot change what it deleted, so the line is read
  * up to there. A folder `mktemp -d` made on the same line is the line's own, whatever
  * ran in between: an `rm` of nothing but such folders is covered on any line.
  */
@@ -43,9 +48,15 @@ import {
   type ShellUnit,
   type ShellWord
 } from "../../sandbox/shell/shell-parse.js";
+import { argvDestructiveReason } from "../../sandbox/shell/shell-safety-commands.js";
+import {
+  fileDatabaseOperand,
+  isFileDatabase
+} from "../../sandbox/shell/shell-safety-statements.js";
 import { isProvablyReadOnlyShellCommand } from "./shell-read-only.js";
 import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
 import {
+  alwaysRunsHere,
   ENDS_PROOF,
   isPlainAssignment,
   isStrictMode,
@@ -65,21 +76,25 @@ interface PlainCommand {
   args: ShellWord[];
   /** A `NAME=value` stands in front: it may change which program the name runs or where `~` points. */
   assigned: boolean;
+  /** A redirect names a file, which the command reads or writes. */
+  redirected: boolean;
 }
 
-/** The program and arguments of a unit that is one plain command; a redirect may only discard output. */
+/** The program and arguments of a unit that is one plain command. */
 function plainCommand(unit: ShellUnit): PlainCommand | null {
   let name: ShellWord | undefined;
   let assigned = false;
+  let redirected = false;
   const args: ShellWord[] = [];
   for (const word of unit.words) {
     if (word.role === "assign") assigned = true;
     if (word.role === "assign" || word.role === "redirect") continue;
     if (word.role === "name" && !name) name = word;
     else if (word.role === "arg" && name) args.push(word);
-    else if (word.role !== "target" || word.expands || word.text !== "/dev/null") return null;
+    else if (word.role !== "target" || word.expands) return null;
+    else if (word.text !== "/dev/null") redirected = true;
   }
-  return name ? { name, args, assigned } : null;
+  return name ? { name, args, assigned, redirected } : null;
 }
 
 /**
@@ -135,29 +150,74 @@ function movesEntries(unit: ShellUnit): boolean {
   );
 }
 
+export interface RemovalSetting {
+  /** The directory the line starts in; the workspace root when absent. */
+  cwd?: string | undefined;
+  /** The chat's own scratch folder, from the workspace root. */
+  scratchFolder?: string | undefined;
+}
+
+/** Real paths a removal may stay below. */
+interface Ground {
+  root: string;
+  /** The chat's own scratch folder; null where the caller names none. */
+  scratch: string | null;
+}
+
+const PLAIN_NAME = /^(?:\.\/)?[^/\\]+\/?$/;
+
 /** Every argument is a literal word and every operand lands below the root from each directory. */
 function removesBelowRoot(
   args: readonly ShellWord[],
   bases: readonly string[],
-  root: string,
-  plainNamesOnly: boolean
+  { root, scratch }: Ground,
+  written: boolean
 ): boolean {
   const operands = removalOperands(args);
+  const landsBelow = (operand: string, folder: string) =>
+    bases.every((base) => landsBelowRoot(operand, base, folder));
   return (
     operands.length > 0 &&
-    (!plainNamesOnly || operands.every((operand) => /^(?:\.\/)?[^/\\]+\/?$/.test(operand))) &&
     args.every((arg) => !arg.expands) &&
-    operands.every((operand) => bases.every((base) => landsBelowRoot(operand, base, root)))
+    operands.every(
+      (operand) =>
+        (scratch !== null && landsBelow(operand, scratch)) ||
+        ((!written || PLAIN_NAME.test(operand)) && landsBelow(operand, root))
+    )
   );
 }
 
+/** The client's statements reach nothing but a database file of the scratch folder. */
+function changesScratchDatabase(
+  line: PlainCommand,
+  args: readonly ShellWord[],
+  bases: readonly string[],
+  { scratch }: Ground
+): boolean {
+  if (scratch === null) return false;
+  const literal = args.every((arg) => !arg.expands);
+  const file =
+    literal &&
+    fileDatabaseOperand(
+      line.name.text,
+      args.map((arg) => arg.text)
+    );
+  return !!file && bases.every((base) => landsBelowRoot(file, base, scratch));
+}
+
 /** Where a literal `cd` may leave the shell, or null when its target cannot be read from the text. */
-function directoriesAfterCd(args: readonly ShellWord[], bases: readonly string[]): string[] | null {
+function directoriesAfterCd(
+  args: readonly ShellWord[],
+  bases: readonly string[],
+  runs: boolean
+): string[] | null {
   const [target, ...more] = args.filter((arg) => arg.text !== "--");
   // `-`, `+1` and `~` name a directory the line does not spell.
   if (!target || more.length > 0 || target.expands || /^[-+~]/.test(target.text)) return null;
   // zsh folds `..` in the text unless an option makes it walk the links: both are followed.
-  const next = new Set(bases);
+  const reached = (base: string) => existsSync(path.resolve(base, target.text));
+  // A `cd` that runs, into a folder that is there, does not leave the line where it was.
+  const next = new Set(runs && bases.every(reached) ? [] : bases);
   for (const base of bases) {
     next.add(canonicalizeSandboxPath(path.resolve(base, target.text)));
     next.add(physicalPath(base, target.text));
@@ -167,12 +227,20 @@ function directoriesAfterCd(args: readonly ShellWord[], bases: readonly string[]
 
 const MAKES_FOLDERS: ReadonlySet<string> = new Set(["mkdir", "/bin/mkdir"]);
 
-const isRemoval = (line: PlainCommand | null): line is PlainCommand =>
-  line !== null && !line.name.expands && (line.name.text === "rm" || line.name.text === "/bin/rm");
+const isRemoval = ({ name }: PlainCommand): boolean =>
+  !name.expands && (name.text === "rm" || name.text === "/bin/rm");
 
-/** The line up to its last `rm`, unless a pipe or the background lets what follows run beside it. */
+/** A command the safety plane would ask about and this proof can answer. */
+const needsProof = (unit: ShellUnit): boolean => {
+  const line = plainCommand(unit);
+  if (!line || line.name.expands) return false;
+  const answers = isRemoval(line) || isFileDatabase(line.name.text);
+  return answers && argvDestructiveReason(unit.text) !== null;
+};
+
+/** The line up to its last removal, unless a pipe or the background lets what follows run beside it. */
 function upToLastRemoval(parse: ShellParse): ShellParse {
-  const last = parse.units.findLastIndex((unit) => isRemoval(plainCommand(unit)));
+  const last = parse.units.findLastIndex(needsProof);
   const after = parse.units[last + 1]?.connector;
   if (last < 0 || after === "&" || after === "|" || after === "|&") return parse;
   return parseShell(parse.source.slice(0, parse.units[last]!.end));
@@ -190,11 +258,14 @@ function readArguments(
   });
 }
 
-/** The `rm` commands that stay below the root on a flat line, by text; false where one does not. */
+/** `rc=$?`: keeps an exit code. */
+const keepsExitCode = (unit: ShellUnit): boolean => /^\w+=\$\?$/.test(unit.text.trim());
+
+/** The removals that stay below the root on a flat line, by text; false where one does not. */
 function removalsBelowRoot(
   parse: ShellParse,
   workspaceRoot: string,
-  cwd: string | undefined
+  { cwd, scratchFolder }: RemovalSetting
 ): Map<string, boolean> {
   const proven = new Map<string, boolean>();
   const flat =
@@ -206,11 +277,14 @@ function removalsBelowRoot(
   if (!flat || /cdpath/i.test(parse.source) || process.env.CDPATH) return proven;
   const named = namedValues(parse);
   const root = canonicalizeSandboxPath(path.resolve(workspaceRoot));
+  const scratch = scratchFolder ? canonicalizeSandboxPath(path.resolve(root, scratchFolder)) : null;
+  const ground = { root, scratch };
   let bases: string[] | null = [canonicalizeSandboxPath(path.resolve(root, cwd ?? "."))];
   let written = false;
-  for (const unit of parse.units) {
+  for (const [at, unit] of parse.units.entries()) {
     if (isStrictMode(unit)) continue;
-    if (isPlainAssignment(unit) && unit.words.every((word) => !word.expands)) continue;
+    const literal = unit.words.every((word) => !word.expands);
+    if (isPlainAssignment(unit) && (literal || keepsExitCode(unit))) continue;
     const line = plainCommand(unit);
     const name = line && !line.name.expands ? line.name.text : "";
     if (!line || name === "" || ENDS_PROOF.has(name) || (line.assigned && name === "cd")) {
@@ -218,20 +292,31 @@ function removalsBelowRoot(
       continue;
     }
     const { assigned } = line;
+    if (line.redirected) written = true;
     if (name === "cd") {
-      bases = bases && !written ? directoriesAfterCd(line.args, bases) : null;
+      const runs = proven.size === 0 && alwaysRunsHere(parse.units, at);
+      bases = bases && !written ? directoriesAfterCd(line.args, bases, runs) : null;
       continue;
     }
+    const args = readArguments(line, parse.source, named);
     if (!isRemoval(line)) {
+      if (needsProof(unit)) {
+        const held =
+          bases !== null && !assigned && changesScratchDatabase(line, args, bases, ground);
+        proven.set(unit.text, held && proven.get(unit.text) !== false);
+      }
       // A command that may write can make a later path name something else.
-      if (isProvablyReadOnlyShellCommand(unit.text)) continue;
+      if (!line.redirected && isProvablyReadOnlyShellCommand(unit.text)) continue;
       if (!assigned && MAKES_FOLDERS.has(name)) continue;
       if (assigned || movesEntries(unit)) bases = null;
       written = true;
       continue;
     }
-    const args = readArguments(line, parse.source, named);
-    const held = bases !== null && !line.assigned && removesBelowRoot(args, bases, root, written);
+    const held =
+      bases !== null &&
+      !assigned &&
+      !line.redirected &&
+      removesBelowRoot(args, bases, ground, written);
     proven.set(unit.text, held && proven.get(unit.text) !== false);
   }
   return proven;
@@ -244,7 +329,7 @@ function removesOwnFolders(
   named: ReadonlyMap<string, NamedValue>
 ): boolean {
   const line = plainCommand(unit);
-  if (!isRemoval(line) || line.assigned) return false;
+  if (!line || !isRemoval(line) || line.assigned) return false;
   const operands = line.args.filter((arg) => arg.expands || !arg.text.startsWith("-"));
   return (
     operands.length > 0 &&
@@ -253,19 +338,19 @@ function removesOwnFolders(
 }
 
 /**
- * The texts of the line's `rm` commands that delete only entries below the
- * workspace root, whatever directory the line is in by then, or folders the line
- * made for itself. Empty when nothing is proven; a text is listed only when every
- * `rm` spelled that way is proven. `cwd` is the directory the line starts in.
+ * The texts of the line's removals that delete only entries below the workspace
+ * root, whatever directory the line is in by then, tables of a scratch database, or
+ * folders the line made for itself. Empty when nothing is proven; a text is listed only when every
+ * command spelled that way is proven.
  */
 export function workspaceEntryRemovals(
   command: string,
   workspaceRoot: string,
-  cwd?: string
+  setting: RemovalSetting = {}
 ): ReadonlySet<string> {
   const whole = parseShell(command);
   const parse = upToLastRemoval(whole);
-  const proven = removalsBelowRoot(parse, workspaceRoot, cwd);
+  const proven = removalsBelowRoot(parse, workspaceRoot, setting);
   // The same text inside a later substitution or loop is not the one that was read.
   const spelled = expandShellCommandSegments(command);
   const read = expandShellCommandSegments(parse.source);

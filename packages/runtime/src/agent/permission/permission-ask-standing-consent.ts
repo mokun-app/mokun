@@ -151,7 +151,8 @@ export function askSafetyVerdict(
   const classified = command
     ? classifyShellSafety(command, input.workspaceRoot, {
         ...input.shellReach,
-        workingDirectory: call.workingDirectory
+        workingDirectory: call.workingDirectory,
+        scratchFolder: input.ownScratchFolder
       })
     : stdinInput
       ? classifyShellStdinSafety(stdinInput, input.workspaceRoot)

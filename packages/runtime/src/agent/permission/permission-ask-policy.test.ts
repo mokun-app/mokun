@@ -1170,6 +1170,20 @@ describe("a removal of what the session itself created", () => {
     expect(scratch(".mokun/tmp/ledger-s", cleanup(".mokun/tmp/ledger-s"), true).kind).toBe("ask");
   });
 
+  it("drops a table of a database in the session's own scratch folder without a dialog", () => {
+    const kind = (command: string) =>
+      resolvePermissionAskPreflight({
+        ...base,
+        toolName: "shell_exec",
+        toolArgumentsJson: JSON.stringify({ command }),
+        ownScratchFolder: ".mokun/tmp/ledger-s"
+      }).kind;
+    const drop = (file: string) => kind(`bin/seed; sqlite3 ${file} "DROP TABLE plums"`);
+    expect(drop(".mokun/tmp/ledger-s/try.db")).toBe("allow");
+    expect(drop(".mokun/tmp/other-se/try.db")).toBe("ask");
+    expect(drop("data/plums.db")).toBe("ask");
+  });
+
   it("asks for `docker rm -f` of a container nobody here created", () => {
     expect(verdict("docker rm -f fixture-db-1").kind).toBe("ask");
   });
