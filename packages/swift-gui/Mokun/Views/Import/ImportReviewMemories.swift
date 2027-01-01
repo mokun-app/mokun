@@ -7,6 +7,7 @@ struct ImportReviewMemories: View {
     @Bindable var model: ImportFlowModel
 
     @State private var editingId: String?
+    @FocusState private var editFocused: Bool
 
     var body: some View {
         ImportCard(spacing: 12) {
@@ -66,6 +67,8 @@ struct ImportReviewMemories: View {
                 .textFieldStyle(.plain)
                 .font(MokunType.chrome(MokunType.body))
                 .foregroundStyle(MokunTheme.ink)
+                .focused($editFocused)
+                .mokunFocusOnAppear { editFocused = true }
                 .onSubmit { editingId = nil }
         } else {
             Button { if !value.isLocked { editingId = value.id } } label: {

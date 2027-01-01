@@ -35,6 +35,7 @@ struct PlanApprovalCard: View {
     @State private var busy = false
     @State private var showingFeedback = false
     @State private var feedback = ""
+    @FocusState private var feedbackFocused: Bool
 
     private var answerable: Bool { session.answerablePlanMessageId == messageId }
 
@@ -73,21 +74,19 @@ struct PlanApprovalCard: View {
                         axis: .vertical
                     )
                     .lineLimit(2...4)
+                    .focused($feedbackFocused)
+                    .mokunFocusOnAppear { feedbackFocused = true }
+                    .onSubmit(sendFeedback)
                     .padding(8)
                     .background(
                         MokunTheme.chromeRaised.opacity(MokunOpacity.dimmed),
                         in: RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous)
                     )
-                    Button(action: {
-                        resolve(
-                            .requestChanges,
-                            feedback: feedback.trimmingCharacters(in: .whitespacesAndNewlines)
-                        )
-                    }) {
+                    Button(action: sendFeedback) {
                         Text(busy ? String(localized: "Sending…") : String(localized: "Request changes"))
                     }
                     .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
-                    .disabled(busy || feedback.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(busy || trimmedFeedback.isEmpty)
                 }
             } else {
                 Button(String(localized: "Request changes")) { showingFeedback = true }
@@ -104,6 +103,13 @@ struct PlanApprovalCard: View {
             RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
                 .stroke(MokunTheme.borderSoft, lineWidth: 1)
         )
+    }
+
+    private var trimmedFeedback: String { feedback.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func sendFeedback() {
+        guard !trimmedFeedback.isEmpty else { return }
+        resolve(.requestChanges, feedback: trimmedFeedback)
     }
 
     private func resolve(_ decision: PlanApprovalDecision, feedback: String?) {
