@@ -57,7 +57,8 @@ export function composerCommandToHint(command: ComposerCommandDefinition): Compo
     instruction: command.instruction,
     source: "builtin",
     surfaces,
-    ...(command.control ? { control: true } : {})
+    ...(command.control ? { control: true } : {}),
+    ...(command.opens ? { opens: command.opens } : {})
   };
 }
 

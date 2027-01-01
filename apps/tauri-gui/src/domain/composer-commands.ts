@@ -9,6 +9,10 @@ import { isRecord } from "./is-record.js";
 
 export type ComposerSurface = "chat" | "code";
 
+/** The project pages a command can open (runtime `ComposerCommandPage`). */
+const PAGES = ["hooks", "mcp", "skills", "security"] as const;
+export type ComposerCommandPage = (typeof PAGES)[number];
+
 export interface ComposerCommandView {
   id: string;
   label: string;
@@ -21,6 +25,8 @@ export interface ComposerCommandView {
   source?: string;
   skillId?: string;
   control?: boolean;
+  /** Opens this page instead of leading a message. */
+  opens?: ComposerCommandPage;
   surfaces?: string[];
   /** Typing prefix shown before `id`; absent = `/`. An agent row is `@` (`domain/agent-mention.ts`). */
   sigil?: "@";
@@ -29,6 +35,7 @@ export interface ComposerCommandView {
 function readCommand(value: unknown): ComposerCommandView | null {
   if (!isRecord(value)) return null;
   if (typeof value.id !== "string" || value.id.length === 0) return null;
+  const opens = PAGES.find((page) => page === value.opens);
   return {
     id: value.id,
     label: typeof value.label === "string" && value.label.length > 0 ? value.label : value.id,
@@ -40,6 +47,7 @@ function readCommand(value: unknown): ComposerCommandView | null {
     ...(typeof value.source === "string" ? { source: value.source } : {}),
     ...(typeof value.skillId === "string" ? { skillId: value.skillId } : {}),
     ...(value.control === true ? { control: true } : {}),
+    ...(opens ? { opens } : {}),
     ...(Array.isArray(value.surfaces)
       ? { surfaces: value.surfaces.filter((entry): entry is string => typeof entry === "string") }
       : {})
@@ -118,6 +126,15 @@ export function leadingCommand(
   const id = trimmed.slice(1).split(/[\s\n]/, 1)[0] ?? "";
   if (id.length === 0) return null;
   return commands.find((command) => command.id.toLowerCase() === id.toLowerCase()) ?? null;
+}
+
+/** The page a draft asks for: a command that opens one, with nothing written after it. */
+export function pageOfDraft(
+  text: string,
+  commands: readonly ComposerCommandView[]
+): ComposerCommandPage | undefined {
+  const command = leadingCommand(text, commands);
+  return command && text.trim().length === command.id.length + 1 ? command.opens : undefined;
 }
 
 /**

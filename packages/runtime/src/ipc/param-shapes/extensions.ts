@@ -3,7 +3,7 @@ import type { ParamShapes } from "./types.js";
 
 export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
   listSkills: { "workspaceRoot?": "string", "scope?": ["global", "project"] },
-  listComposerCommands: null,
+  listComposerCommands: { "pages?": "boolean" },
   installSkill: { path: "id", "scope?": ["global", "project"], "workspaceRoot?": "string" },
   getSkill: { id: "id", "workspaceRoot?": "string" },
   listSkillFiles: { id: "id", "workspaceRoot?": "string" },

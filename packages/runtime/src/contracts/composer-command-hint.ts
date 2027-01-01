@@ -1,5 +1,8 @@
 export type ComposerCommandSurface = "chat" | "code";
 
+/** A settings page of the open project that a command opens. */
+export type ComposerCommandPage = "hooks" | "mcp" | "skills" | "security";
+
 /** The closed set of palette icon keys (`contracts/composer-command-icons.json`). */
 export const COMPOSER_COMMAND_ICONS = [
   "calendar",
@@ -68,4 +71,6 @@ export interface ComposerCommandHint {
    * inject it as model intent; `parseComposerInput` / control handlers own it.
    */
   control?: boolean;
+  /** The client opens this page; nothing is sent. Listed only for clients that ask for `pages`. */
+  opens?: ComposerCommandPage;
 }

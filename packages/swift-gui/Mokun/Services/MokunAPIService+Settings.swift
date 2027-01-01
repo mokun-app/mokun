@@ -123,7 +123,7 @@ extension MokunAPIService {
     }
 
     func listComposerCommands() async throws -> [ComposerSlashCommand] {
-        guard let result = try await performActionRaw(method: "listComposerCommands", params: [:]) as? [String: Any] else {
+        guard let result = try await performActionRaw(method: "listComposerCommands", params: ["pages": true]) as? [String: Any] else {
             return []
         }
         let payload = result["commands"] as? [[String: Any]] ?? []

@@ -1,5 +1,5 @@
 {
-  "description": "Icon keys of the composer's slash commands. The runtime sends `iconKey` on every row of `listComposerCommands` (agent/composer-command-catalog.ts for the built-in commands; a skill, a command file and a connection prompt get `skill`, `command`, `connection`); a client that draws icons maps the key to its own glyph (Mac: an SF Symbol) and draws `fallback` for an unknown key. `commands` lists the built-in commands (id, icon key, English category, the surfaces that offer it) in catalog order: a client that keeps its own start list compares it with this.",
+  "description": "Icon keys of the composer's slash commands. The runtime sends `iconKey` on every row of `listComposerCommands` (agent/composer-command-catalog.ts for the built-in commands; a skill, a command file and a connection prompt get `skill`, `command`, `connection`); a client that draws icons maps the key to its own glyph (Mac: an SF Symbol) and draws `fallback` for an unknown key. `commands` lists the built-in commands (id, icon key, English category, the surfaces that offer it) in catalog order: a client that keeps its own start list compares it with this. The commands that open a page (`hooks`, `mcp`, `skills`, `permissions`) are listed only for a client that asks with `pages: true`.",
   "fallback": "command",
   "icons": [
     "calendar",
@@ -44,6 +44,30 @@
       "iconKey": "goal",
       "category": "Session",
       "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "hooks",
+      "iconKey": "command",
+      "category": "Session",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "mcp",
+      "iconKey": "connection",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "skills",
+      "iconKey": "skill",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "permissions",
+      "iconKey": "security",
+      "category": "Session",
+      "surfaces": ["code"]
     },
     {
       "id": "dashboard",

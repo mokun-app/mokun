@@ -116,6 +116,13 @@ export const CATALOG_COPY_FR: CatalogCopy = {
       label: "Objectif",
       detail: "Continuer sans vous interrompre jusqu’à la fin de la tâche"
     },
+    hooks: { label: "Hooks", detail: "Voir, autoriser et activer ce qui s’exécute seul ici" },
+    mcp: { label: "Connecteurs", detail: "Voir, ajouter et activer des connecteurs MCP" },
+    skills: { label: "Skills", detail: "Voir, ajouter et activer des skills et des plugins" },
+    permissions: {
+      label: "Autorisations",
+      detail: "Ce qui s’exécute sans demander, règles et sandbox"
+    },
     dashboard: {
       label: "Tableau de bord",
       detail: "KPI, classements, données métier ou opérationnelles"

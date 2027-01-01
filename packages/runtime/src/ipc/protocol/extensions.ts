@@ -10,7 +10,11 @@ export interface IpcExtensionMethods {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { skills: unknown[]; switches?: IpcSwitchesWire };
   };
-  listComposerCommands: { params: undefined; result: { commands: unknown[] } };
+  /** `pages`: this client can open a command's page; without it those commands are left out. */
+  listComposerCommands: {
+    params: { pages?: boolean } | undefined;
+    result: { commands: unknown[] };
+  };
   installSkill: {
     params: { path: string; scope?: "global" | "project"; workspaceRoot?: string };
     result: unknown;

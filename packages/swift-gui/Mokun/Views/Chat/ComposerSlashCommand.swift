@@ -49,6 +49,8 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     let reason: String?
     /// The heading the runtime sorted the command under; nil in a search, which has none.
     var group: String?
+    /// Opens this page of the project instead of leading a message (runtime `opens`).
+    var opens: String?
     /// Surfaces where this command is offered. Empty/nil means both chat and code.
     let surfaces: [String]?
 
@@ -83,7 +85,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, label, category, detail, iconKey, preferredTool, artifactType, instruction, source, skillId, reason, group, surfaces
+        case id, label, category, detail, iconKey, preferredTool, artifactType, instruction, source, skillId, reason, group, opens, surfaces
     }
 
     init(from decoder: Decoder) throws {
@@ -108,6 +110,18 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
             group: try? c.decode(String.self, forKey: .group),
             surfaces: try? c.decode([String].self, forKey: .surfaces)
         )
+        opens = try? c.decode(String.self, forKey: .opens)
+    }
+
+    /// Nil for a page this build does not have: the command then stays text.
+    var page: CustomizePane? {
+        switch opens {
+        case "hooks": return .hooks
+        case "mcp": return .mcp
+        case "skills": return .skills
+        case "security": return .security
+        default: return nil
+        }
     }
 
     var hint: ComposerCommandHint {

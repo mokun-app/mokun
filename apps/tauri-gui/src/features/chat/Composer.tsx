@@ -257,6 +257,7 @@ export function Composer(props: ComposerProps): JSX.Element {
     sessionId: props.sessionId ?? null,
     onSend: planDock.send,
     onSearchFiles: props.onSearchFiles,
+    onOpenPage: props.onOpenPage,
     inputRef,
     editing: props.editing,
     ...fieldKeys(props, offeredApproval(props, profile, controls), stopping ? undefined : stop)
@@ -317,8 +318,7 @@ export function Composer(props: ComposerProps): JSX.Element {
             pinsEditable={Boolean(props.onPatchPins)}
             toolDiagnostics={props.toolDiagnostics}
             activeSkillNames={props.activeSkillNames ?? NO_SKILLS}
-            onOpenSkills={props.onOpenSkills}
-            onOpenMcp={props.onOpenMcp}
+            onOpenPage={props.onOpenPage}
             attachments={attachmentStripOf(props)}
             command={field.command}
             comments={comments}

@@ -26,6 +26,7 @@ import {
   SkillsPickerContent
 } from "./ComposerPinPickers.js";
 import { ComposerPopoverAnchor } from "./ComposerPopover.js";
+import type { ComposerCommandPage } from "../../domain/composer-commands.js";
 import type { ComposerEditing } from "./composer-types.js";
 import type { ComposerPickers } from "./use-composer-pickers.js";
 import { Keycap } from "../../ui/primitives/Keycap.js";
@@ -51,8 +52,7 @@ export interface ComposerContextStripProps {
   toolDiagnostics?: ToolDiagnosticsView | undefined;
   /** Names of the skills working in the live turn. */
   activeSkillNames: readonly string[];
-  onOpenSkills?: (() => void) | undefined;
-  onOpenMcp?: (() => void) | undefined;
+  onOpenPage?: ((page: ComposerCommandPage) => void) | undefined;
   attachments: {
     drafts: AttachmentDraft[];
     onRetry: (clientId: string) => void;
@@ -64,6 +64,17 @@ export interface ComposerContextStripProps {
   /** A sent message the draft rewrites: its cancel chip leads the strip. */
   editing?: ComposerEditing | null | undefined;
 }
+
+/** What a picker's footer does: the picker closes, then the page opens. */
+const footerAction =
+  (
+    { pickers, onOpenPage }: Pick<ComposerContextStripProps, "pickers" | "onOpenPage">,
+    page: ComposerCommandPage
+  ) =>
+  (): void => {
+    pickers.close();
+    onOpenPage?.(page);
+  };
 
 /** Skills and MCP servers: as quiet as the project chip beside them, told apart by their icon. */
 function PickerChip({
@@ -156,21 +167,9 @@ function EditingChip({
   );
 }
 
-/** An action behind a picker's footer: the picker closes first. */
-function closeThenOf(close: () => void): (action?: () => void) => (() => void) | undefined {
-  return (action) =>
-    action
-      ? () => {
-          close();
-          action();
-        }
-      : undefined;
-}
-
 /** The skills the turn is using, with the picker behind them. */
 function SkillsStripItem(props: ComposerContextStripProps): JSX.Element {
   const { mode, pickers, activeSkillNames: liveSkills } = props;
-  const closeThen = closeThenOf(pickers.close);
   return (
     <li style={{ display: "inline-flex", listStyle: "none" }}>
       <ComposerPopoverAnchor
@@ -181,10 +180,10 @@ function SkillsStripItem(props: ComposerContextStripProps): JSX.Element {
         label={uiText("chat.pickers.skills")}
         title={PICKER_TITLES.skills}
         footer={
-          props.onOpenSkills
+          props.onOpenPage
             ? {
                 label: uiText("chat.pickers.manageSkills"),
-                onClick: closeThen(props.onOpenSkills) ?? props.onOpenSkills
+                onClick: footerAction(props, "skills")
               }
             : undefined
         }
@@ -228,7 +227,6 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
   ) {
     return null;
   }
-  const closeThen = closeThenOf(pickers.close);
 
   return (
     <ul
@@ -250,10 +248,10 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
             label={uiText("chat.pickers.mcpServers")}
             title={PICKER_TITLES.mcp}
             footer={
-              props.onOpenMcp
+              props.onOpenPage
                 ? {
                     label: uiText("chat.pickers.manageMcp"),
-                    onClick: closeThen(props.onOpenMcp) ?? props.onOpenMcp
+                    onClick: footerAction(props, "mcp")
                   }
                 : undefined
             }

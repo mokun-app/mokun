@@ -47,7 +47,7 @@ export async function handleSkillAction(
     }
 
     case "listComposerCommands":
-      return { handled: true, result: { commands: await composerCommands(deps) } };
+      return { handled: true, result: { commands: await composerCommands(deps, params) } };
 
     case "installSkill": {
       const {
@@ -100,10 +100,14 @@ async function composerCommands(
     | "listMcpPromptCommands"
     | "listRecentCommands"
     | "skillService"
-  >
+  >,
+  params: unknown
 ): Promise<ComposerCommandHint[]> {
   const surface: ComposerCommandSurface = deps.skillService?.getSurfaceMode?.() ?? "code";
-  const builtins = listComposerCommands(surface).map((command) => composerCommandToHint(command));
+  const opensPages = (params as { pages?: boolean } | undefined)?.pages === true;
+  const builtins = listComposerCommands(surface)
+    .filter((command) => opensPages || !command.opens)
+    .map((command) => composerCommandToHint(command));
   deps.skillService?.discover();
   const skills: ComposerCommandHint[] = deps.skillService?.listCommandHints?.() ?? [];
   // Connected MCP servers' prompt templates as `/mcp__<server>__<prompt>`.

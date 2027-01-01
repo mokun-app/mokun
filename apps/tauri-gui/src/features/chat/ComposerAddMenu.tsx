@@ -8,6 +8,7 @@
  */
 
 import { Divider } from "../../ui/primitives/Divider.js";
+import type { ComposerCommandPage } from "../../domain/composer-commands.js";
 import type { JSX } from "react";
 import type { ToolDiagnosticsView } from "../../domain/composer-tool-surface.js";
 import { Icon } from "../../ui/icons/Icon.js";
@@ -41,8 +42,7 @@ export interface ComposerAddMenuProps {
   /** Puts `/` or `#` in the draft; absent hides the row (no commands / no file search). */
   onInsertCommand?: (() => void) | undefined;
   onInsertFileReference?: (() => void) | undefined;
-  onOpenSkills?: (() => void) | undefined;
-  onOpenMcp?: (() => void) | undefined;
+  onOpenPage?: ((page: ComposerCommandPage) => void) | undefined;
 }
 
 export function folderName(path: string): string {
@@ -144,7 +144,7 @@ function AddMenuRows({
 }
 
 export function ComposerAddMenu(props: ComposerAddMenuProps): JSX.Element {
-  const { mode, pickers, toolDiagnostics, onOpenSkills, onOpenMcp } = props;
+  const { mode, pickers, toolDiagnostics, onOpenPage } = props;
   const view =
     pickers.open === "add" || pickers.open === "add-skills" || pickers.open === "add-mcp"
       ? pickers.open
@@ -155,10 +155,10 @@ export function ComposerAddMenu(props: ComposerAddMenuProps): JSX.Element {
   };
 
   const footer: ComposerPopoverFooter | undefined =
-    view === "add-skills" && onOpenSkills
-      ? { label: uiText("chat.pickers.manageSkills"), onClick: run(onOpenSkills) }
-      : view === "add-mcp" && onOpenMcp
-        ? { label: uiText("chat.pickers.manageMcp"), onClick: run(onOpenMcp) }
+    view === "add-skills" && onOpenPage
+      ? { label: uiText("chat.pickers.manageSkills"), onClick: run(() => onOpenPage("skills")) }
+      : view === "add-mcp" && onOpenPage
+        ? { label: uiText("chat.pickers.manageMcp"), onClick: run(() => onOpenPage("mcp")) }
         : undefined;
 
   return (

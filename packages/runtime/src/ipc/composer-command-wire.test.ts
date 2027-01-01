@@ -24,7 +24,7 @@ const CONTRACT = JSON.parse(
   commands: Array<{ id: string; iconKey: string; category: string; surfaces: string[] }>;
 };
 
-async function listed(): Promise<Listed> {
+async function listed(params: unknown = { pages: true }): Promise<Listed> {
   const deps = {
     getWorkspaceSummary: () => "",
     skillService: {
@@ -33,7 +33,7 @@ async function listed(): Promise<Listed> {
       listCommandHints: () => [{ id: "house-style", label: "House style", source: "skill" }]
     }
   };
-  const action = await handleSkillAction({ deps } as never, "listComposerCommands", undefined);
+  const action = await handleSkillAction({ deps } as never, "listComposerCommands", params);
   return (action as unknown as { result: Listed }).result;
 }
 
@@ -65,6 +65,13 @@ describe("listComposerCommands on the wire", () => {
         CONTRACT.commands.filter((row) => row.surfaces.includes(surface)).map((row) => row.id)
       );
     }
+  });
+
+  it("offers the commands that open a page only to a client that can open one", async () => {
+    const pages = async (params: unknown) =>
+      (await listed(params)).commands.filter((row) => "opens" in row).map((row) => row.id);
+    expect(await pages({ pages: true })).toEqual(["mcp", "skills"]);
+    expect(await pages({})).toEqual([]);
   });
 
   it("leaves `icon` unsent: a client draws that field as a glyph name", async () => {

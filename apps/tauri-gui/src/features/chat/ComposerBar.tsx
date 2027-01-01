@@ -90,8 +90,7 @@ export function ComposerBar({
           onPickWorkingFolder={props.onPickWorkingFolder ? pickFolder : undefined}
           onInsertCommand={onInsertCommand}
           onInsertFileReference={onInsertFileReference}
-          onOpenSkills={props.onOpenSkills}
-          onOpenMcp={props.onOpenMcp}
+          onOpenPage={props.onOpenPage}
         />
       )}
       {approval ? (

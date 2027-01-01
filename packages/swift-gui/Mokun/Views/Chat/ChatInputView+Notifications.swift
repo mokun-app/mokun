@@ -12,6 +12,7 @@ extension ChatInputView {
         adoptCodeHandoff()
         adoptOnboardingPrefill()
         viewModel.fileSource = apiService
+        viewModel.openPage = { appState.presentCustomize($0) }
         refreshComposerCommands()
         refreshComposerPlaceholder()
         loadThinkingMode()

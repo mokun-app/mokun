@@ -11,16 +11,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   composerDraftOf,
   dropSentDraft,
-  forgetUnconfirmed,
-  keepComposerDraft,
-  onDraftHandedBack
+  forgetUnconfirmed
 } from "../../application/composer-drafts.js";
 import {
   composerSendOptions,
   filterComposerCommands,
   insertCommand,
   leadingCommand,
+  pageOfDraft,
   slashQuery,
+  type ComposerCommandPage,
   type ComposerCommandView,
   type ComposerSurface
 } from "../../domain/composer-commands.js";
@@ -36,6 +36,7 @@ import { pickWhimsicalPlaceholder } from "./composer-placeholders.js";
 import type { ProviderRemedy } from "../../domain/failure-notice.js";
 import type { ComposerSendResult } from "./composer-types.js";
 import { answerPromptFromComposer } from "../interactions/inline-prompt-chrome.js";
+import { useSessionDrafts } from "./use-session-drafts.js";
 import { useFileMention, type FileMentionSearch } from "./use-file-mention.js";
 import { useMessageRecall, type RecallSource } from "./use-message-recall.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -64,6 +65,8 @@ export interface ComposerDraftInput {
   onSearchFiles: FileMentionSearch | undefined;
   /** Set while no model is selected: send keeps the draft and opens the model choice. */
   onNeedModel?: (() => void) | undefined;
+  /** Opens the page of a command that has one, like `/hooks`. */
+  onOpenPage: ((page: ComposerCommandPage) => void) | undefined;
   /** A refused send names its fix: open it, keep the draft, show no error. */
   onRemedy?: ((remedy: ProviderRemedy) => void) | undefined;
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -105,6 +108,18 @@ function promptKey(
   const answered = answerPromptFromComposer(event.key);
   if (answered) event.preventDefault();
   return answered;
+}
+
+/** The draft once `command` is picked; one that opens a page does so and leaves nothing to send. */
+function draftAfter(
+  command: ComposerCommandView,
+  draft: string,
+  onOpenPage: ComposerDraftInput["onOpenPage"]
+): string {
+  if (command.sigil === "@") return insertAgentMention(command.id);
+  if (!command.opens || !onOpenPage) return insertCommand(draft, command.id);
+  onOpenPage(command.opens);
+  return "";
 }
 
 /** The one send path: the slash hint and the session MCP pins ride along. */
@@ -176,45 +191,6 @@ function slashKey(
   return true;
 }
 
-/**
- * The draft belongs to its chat (`composer-drafts`): it is swapped with the
- * focused chat, and editing a sent message borrows the field, so the draft
- * from before returns when the edit ends. A chat that first gets its id keeps
- * the text typed before it had one.
- */
-function useSessionDrafts(
-  sessionId: string | null,
-  editingId: string | null,
-  draft: string,
-  setDraft: (text: string) => void
-): void {
-  const previous = useRef(sessionId);
-  const wasEditing = useRef(false);
-  // While a sent message is edited the field is borrowed: the text waits in the store.
-  useEffect(
-    () =>
-      onDraftHandedBack((handedTo, text) => {
-        if (handedTo === previous.current && !wasEditing.current) setDraft(text);
-      }),
-    [setDraft]
-  );
-  useEffect(() => {
-    const from = previous.current;
-    previous.current = sessionId;
-    if (from !== sessionId && (from !== null || composerDraftOf(sessionId) !== "")) {
-      wasEditing.current = false;
-      setDraft(composerDraftOf(sessionId));
-    } else if (editingId !== null) {
-      wasEditing.current = true;
-    } else if (wasEditing.current) {
-      wasEditing.current = false;
-      setDraft(composerDraftOf(sessionId));
-    } else {
-      keepComposerDraft(sessionId, draft);
-    }
-  }, [sessionId, editingId, draft]);
-}
-
 /** The single-flight send: a failure keeps the draft and reports the reason. */
 function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: string) => void) {
   const [sending, setSending] = useState(false);
@@ -223,6 +199,11 @@ function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: st
   const canSubmit = input.ready && !input.sendBlocked && !sending && hasContent;
 
   const send = async (): Promise<void> => {
+    const page = pageOfDraft(draft, input.commands);
+    if (page && input.onOpenPage) {
+      input.onOpenPage(page);
+      return clear(draft);
+    }
     if (!canSubmit) return;
     if (input.onNeedModel) {
       input.onNeedModel();
@@ -301,9 +282,7 @@ export function useComposerDraft(input: ComposerDraftInput) {
   };
 
   const selectCommand = (command: ComposerCommandView): void => {
-    setDraft(
-      command.sigil === "@" ? insertAgentMention(command.id) : insertCommand(draft, command.id)
-    );
+    setDraft(draftAfter(command, draft, input.onOpenPage));
     slash.reset(true);
   };
 

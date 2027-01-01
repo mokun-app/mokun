@@ -113,6 +113,10 @@ export const CATALOG_COPY_ES: CatalogCopy = {
   commands: {
     compact: { label: "Compactar", detail: "Resumir ahora el contexto anterior" },
     goal: { label: "Objetivo", detail: "No parar a preguntar hasta terminar la tarea" },
+    hooks: { label: "Hooks", detail: "Ver, permitir y activar lo que aquí se ejecuta solo" },
+    mcp: { label: "Conectores", detail: "Ver, añadir y activar conectores MCP" },
+    skills: { label: "Skills", detail: "Ver, añadir y activar skills y plugins" },
+    permissions: { label: "Permisos", detail: "Lo que se ejecuta sin preguntar, reglas y sandbox" },
     dashboard: { label: "Panel", detail: "KPI, rankings, datos de negocio u operativos" },
     planner: {
       label: "Planificador",

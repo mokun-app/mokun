@@ -223,6 +223,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
     "resolved only to a managed chat project (managedChatProjectRoot); the result is the same projection as without it",
   "refreshWorkspaceSummary.workspaceRoot":
     "resolved only to a managed chat project or the shared space (namedProjectRoot); it narrows which project's summary rebuilds",
+  "listComposerCommands.pages": "a flag: also list the commands that open a page",
   "listMcpServers.workspaceRoot":
     "resolved only to a managed chat project (managedChatProjectRoot); the result is projected to display fields",
   "getSettings.scope": "an enum: the app's values or the project's",

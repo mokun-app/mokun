@@ -14,7 +14,11 @@ import type {
 import type { ApprovalMode, ApprovalModeResult } from "../../domain/approval-mode.js";
 import type { AgentView } from "../../domain/agents.js";
 import type { ClientCapabilities } from "../../domain/capabilities.js";
-import type { ComposerCommandView, ComposerSurface } from "../../domain/composer-commands.js";
+import type {
+  ComposerCommandPage,
+  ComposerCommandView,
+  ComposerSurface
+} from "../../domain/composer-commands.js";
 import type { SessionPinsPatch, ToolDiagnosticsView } from "../../domain/composer-tool-surface.js";
 import type { FolderTranscriptionPort } from "../../domain/folder-transcription.js";
 import type { TodoItemView } from "../../domain/todo.js";
@@ -158,9 +162,8 @@ export interface ComposerProps {
   providerHealth?: string | null | undefined;
   /** Opens Providers from the model popover footer (Swift Manage models…). */
   onOpenProviders?: (() => void) | undefined;
-  /** Opens the Skills / MCP utility views from the picker footers. */
-  onOpenSkills?: (() => void) | undefined;
-  onOpenMcp?: (() => void) | undefined;
+  /** Opens a page of the project: from a picker's footer, or for a command like `/hooks`. */
+  onOpenPage?: ((page: ComposerCommandPage) => void) | undefined;
   /** MCP picker diagnostics. */
   toolDiagnostics?: ToolDiagnosticsView;
   /** Names of the skills working in the live turn (Swift `ComposerSkillsChip`). */
@@ -189,8 +192,7 @@ export interface ComposerProps {
 export type ComposerExtras = Pick<
   ComposerProps,
   | "capabilities"
-  | "onOpenSkills"
-  | "onOpenMcp"
+  | "onOpenPage"
   | "onSearchFiles"
   | "onShowChanges"
   | "asleep"

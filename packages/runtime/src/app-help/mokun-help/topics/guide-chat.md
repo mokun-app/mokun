@@ -58,6 +58,7 @@ Type `/` at the start of the composer for the command palette. It starts with th
 | `/debug` `/fix` `/test` `/verify` `/review` `/security` `/refactor` `/commit` | Code workflows (Code mode)                     |
 | `/plan` `/handoff` `/goal`                                                    | Planning and long runs                         |
 | `/compact`                                                                    | Summarize the conversation now to free context |
+| `/hooks` `/mcp` `/skills` `/permissions`                                      | Open that page of the project; nothing is sent |
 
 Commands add intent to your message; they do not switch modes. The palette also lists skills, your own command files (`.mokun/commands`) and MCP prompts (`/mcp__<server>__<prompt>`). Mokun also recognizes plain-language artifact requests ("build a dashboard…") and steers them to the matching artifact family.
 

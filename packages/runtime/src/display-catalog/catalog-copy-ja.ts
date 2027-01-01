@@ -113,6 +113,10 @@ export const CATALOG_COPY_JA: CatalogCopy = {
   commands: {
     compact: { label: "圧縮", detail: "古いコンテキストを今すぐ要約" },
     goal: { label: "目標", detail: "タスクが完了するまで確認を挟まずに続行" },
+    hooks: { label: "フック", detail: "ここで自動実行されるものの確認、許可、切り替え" },
+    mcp: { label: "コネクタ", detail: "MCP コネクタの確認、追加、切り替え" },
+    skills: { label: "スキル", detail: "スキルとプラグインの確認、追加、切り替え" },
+    permissions: { label: "権限", detail: "確認なしで実行されるもの、ルール、サンドボックス" },
     dashboard: { label: "ダッシュボード", detail: "KPI、ランキング、ビジネスデータや運用データ" },
     planner: {
       label: "プランナー",

@@ -22,6 +22,30 @@ final class ChatInputViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.commandSuggestions.isEmpty)
     }
 
+    func testACommandWithAPageOpensItAndLeavesNothingToSend() throws {
+        let viewModel = ChatInputViewModel()
+        var opened: [CustomizePane] = []
+        viewModel.openPage = { opened.append($0) }
+        let wire = #"[{"id":"hooks","opens":"hooks"},{"id":"later","opens":"someday"}]"#
+        let commands = try JSONDecoder().decode([ComposerSlashCommand].self, from: Data(wire.utf8))
+        viewModel.setAvailableComposerCommands(commands, surfaceMode: .code)
+
+        viewModel.inputText = "/hoo"
+        viewModel.handleTextChange(viewModel.inputText)
+        viewModel.handleCommandEvent(.tabOrEnter)
+        XCTAssertEqual(opened, [.hooks])
+        XCTAssertEqual(viewModel.inputText, "")
+
+        viewModel.inputText = "/hooks "
+        XCTAssertTrue(viewModel.openTypedPage())
+        XCTAssertEqual(opened, [.hooks, .hooks])
+
+        for text in ["/hooks are slow, why?", "/later", "hooks"] {
+            viewModel.inputText = text
+            XCTAssertFalse(viewModel.openTypedPage(), text)
+        }
+    }
+
     func testCommandPaletteDismissesAfterCompletedCommand() {
         let viewModel = ChatInputViewModel()
         viewModel.setAvailableComposerCommands(ComposerSlashCommand.forSurface(.code), surfaceMode: .code)

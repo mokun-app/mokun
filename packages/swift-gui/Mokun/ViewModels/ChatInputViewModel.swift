@@ -73,6 +73,9 @@ final class ChatInputViewModel {
         return ComposerPlaceholders.pool(surface: surface, topic: topic).randomElement() ?? placeholder(for: mode)
     }
 
+    /// Opens a page of the project, for the commands that have one; nil before the composer is on screen.
+    @ObservationIgnored var openPage: ((CustomizePane) -> Void)?
+
     var activeComposerCommand: ComposerSlashCommand? {
         ComposerSlashCommand.leadingCommand(in: inputText, commands: availableComposerCommands)
     }
@@ -246,12 +249,26 @@ final class ChatInputViewModel {
 
     /// Makes `command` lead the draft: it completes a typed `/name`, replaces a leading command, or
     /// goes in front of ordinary text, which stays.
+    /// A command that opens a page does so instead, and leaves nothing to send.
     func acceptCommand(_ command: ComposerSlashCommand) {
+        if let page = command.page, let openPage {
+            inputText = ""
+            dismissCommandPalette()
+            return openPage(page)
+        }
         let rest = inputText.hasPrefix("/")
             ? String(inputText.drop(while: { $0 != " " && $0 != "\n" }))
             : (inputText.isEmpty ? "" : " " + inputText)
         inputText = "/\(command.id)" + (rest.isEmpty ? " " : rest)
         dismissCommandPalette()
+    }
+
+    /// Sending a command that opens a page, with nothing written after it, opens the page; false for any other draft.
+    func openTypedPage() -> Bool {
+        guard openPage != nil, let command = activeComposerCommand, command.page != nil,
+              inputText.trimmingCharacters(in: .whitespacesAndNewlines).count == command.id.count + 1 else { return false }
+        acceptCommand(command)
+        return true
     }
 
     func removeActiveComposerCommand(_ command: ComposerSlashCommand) {

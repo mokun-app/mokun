@@ -113,6 +113,10 @@ export const CATALOG_COPY_ZH_HANS: CatalogCopy = {
   commands: {
     compact: { label: "压缩", detail: "立即将较早的上下文总结为摘要" },
     goal: { label: "目标", detail: "任务完成前持续执行，不中途询问" },
+    hooks: { label: "钩子", detail: "查看、允许和开关此处自动运行的内容" },
+    mcp: { label: "连接器", detail: "查看、添加和开关 MCP 连接器" },
+    skills: { label: "技能", detail: "查看、添加和开关技能与插件" },
+    permissions: { label: "权限", detail: "无需询问即可运行的内容、规则和沙盒" },
     dashboard: { label: "仪表盘", detail: "KPI、排名、业务或运营数据" },
     planner: { label: "规划", detail: "行程、时间表、路线、日程和决策计划" },
     tracker: { label: "追踪器", detail: "健身、习惯、健康、进度、笔记和日常安排" },

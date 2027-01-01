@@ -102,6 +102,7 @@ extension ChatInputView {
 
     /// `directText` sends that text as its own message (a follow-up chip); the draft, attachments and edit state stay.
     func sendMessage(directText: String?) {
+        if directText == nil, viewModel.openTypedPage() { return }
         if let composerStart {
             // A follow-up chip belongs to an open chat; a start page has none.
             if directText == nil { startChat(composerStart) }

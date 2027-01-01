@@ -155,7 +155,7 @@ export function useTranscriptCommands(
   );
 
   const loadComposerCommands = useCallback(async (): Promise<ComposerCommandView[]> => {
-    const outcome = await chatStore.executeRaw("listComposerCommands", undefined);
+    const outcome = await chatStore.executeRaw("listComposerCommands", { pages: true });
     return outcome.kind === "ok" ? readComposerCommands(outcome.result) : [];
   }, [chatStore]);
 

@@ -66,8 +66,7 @@ export function startComposerPort(input: {
     onOpenProviders: () => openProviderPane(input.presentSettings, { kind: "allModels" }),
     onLoadSkills: () => loadSkillChoices(actions.skillsActions),
     onLoadMcpServers: () => loadMcpChoices(actions.mcpActions),
-    onOpenSkills: () => input.presentCustomize("skills"),
-    onOpenMcp: () => input.presentCustomize("mcp"),
+    onOpenPage: input.presentCustomize,
     pickAttachments: nativeAttachmentPicker(),
     commands: input.composerCommands,
     capabilities: input.capabilities
