@@ -51,7 +51,10 @@ export interface ShellTask {
   fullScreenOpen?: boolean;
   /** Hard timeout in ms; 0 = none (the task runs until it exits or is killed). */
   hardTimeoutMs: number;
-  transport: "pipe" | "file" | "pty";
+  /** `group`: programs a finished command left running; their output is not read. */
+  transport: "pipe" | "file" | "pty" | "group";
+  /** The task that took over what this command left running with `&`. */
+  leftRunning?: ShellTask;
   origin: ShellTaskOrigin;
   /** Orchestrator + submit that started it (model-started tasks only). */
   owner?: ShellTaskOwner;

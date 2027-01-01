@@ -43,6 +43,19 @@ export function descendantPids(
   return tree;
 }
 
+/**
+ * The pids of a shell task from `ps -o pid=,ppid=,pgid=` output: the tree under its shell, and what
+ * is left of its process group once that shell is gone and its children have another parent.
+ */
+export function taskPids(listing: string, rootPid: number): Set<number> {
+  const rows = listing.split("\n").flatMap((line) => {
+    const [pid, ppid, group] = line.trim().split(/\s+/).map(Number);
+    return pid && ppid !== undefined && group !== undefined ? [{ pid, ppid, group }] : [];
+  });
+  const members = rows.filter((row) => row.group === rootPid).map((row) => row.pid);
+  return new Set([rootPid, ...members].flatMap((pid) => [...descendantPids(rows, pid)]));
+}
+
 /** One listening TCP socket: owning pid, bound address and port. */
 export interface PortListener {
   pid: number;
@@ -108,7 +121,7 @@ function probe(rootPid: number): PortListener[] {
     return [];
   }
   if (listeners.length === 0) return [];
-  const tree = descendantPids(parsePsTable(run("ps", ["-A", "-o", "pid=,ppid=,rss="])), rootPid);
+  const tree = taskPids(run("ps", ["-A", "-o", "pid=,ppid=,pgid="]), rootPid);
   return listeners.filter((listener) => tree.has(listener.pid));
 }
 

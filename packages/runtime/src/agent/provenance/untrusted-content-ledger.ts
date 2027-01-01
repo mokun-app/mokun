@@ -282,7 +282,6 @@ export class UntrustedContentLedger {
     const base = buildToolResultProvenance(toolName, content, argumentsJson, workspaceRoot, () =>
       this.sources.ownServers.running(workspaceRoot)
     );
-    this.sources.ownServers.noteCall(toolName, argumentsJson, content);
     if (base.provenanceClass === "untrusted_origin") {
       const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot);
       this.noteToolResult(base, content, origin);

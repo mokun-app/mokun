@@ -10,6 +10,7 @@ import { appendOsSandboxHint } from "../../../shell/shell-sandbox-hint.js";
 import { appendSkillBuildRecoveryHint } from "./shell-recovery-hint.js";
 import { type ShellTask } from "../../../shell/shell-task-manager.js";
 import { reportProgramResult } from "../../../../utils/tool-call-context.js";
+import { leftRunningNote } from "../../../shell/shell-left-running.js";
 import { modelShellText } from "../../../shell/terminal-text.js";
 
 /** A `shell_exec` that settled inside its foreground wait — an ordinary tool result. */
@@ -18,7 +19,8 @@ export function formatForegroundExecResult(
   offeredTools?: ReadonlySet<string>
 ): string {
   const result = formatForegroundExecBody(current, offeredTools);
-  const text = current.networkNote ? `${result}\n(network: ${current.networkNote})` : result;
+  const network = current.networkNote ? `\n(network: ${current.networkNote})` : "";
+  const text = `${result}${network}${leftRunningNote(current)}`;
   return reportTaskProgram(current, modelShellText(current, current.output), text);
 }
 

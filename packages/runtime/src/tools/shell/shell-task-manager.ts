@@ -1,4 +1,5 @@
 import { observeShellRun } from "./shell-startup-wait.js";
+import { takeOverLeftRunning, watchLeftRunning } from "./shell-left-running.js";
 import { rmSync } from "node:fs";
 import path from "node:path";
 import { killProcessGroup } from "../../platform/process-group.js";
@@ -84,6 +85,7 @@ export class ShellTaskManager {
     this.settledNotified.add(task.id);
     task.widening?.store.runEnded?.();
     observeShellRun(task, this.launchHost.workspaceRoot);
+    this.keepLeftRunning(task);
     for (const waiter of this.settleWaiters.get(task.id) ?? []) {
       try {
         waiter(task);
@@ -100,6 +102,19 @@ export class ShellTaskManager {
       // never break the shell lifecycle on a notify sink
       noteSuppressedError("shell-task-manager.notifySettled", error);
     }
+  }
+
+  /** Programs the command left behind with `&` stay a task: listed, and stopped like any other. */
+  private keepLeftRunning(ended: ShellTask): void {
+    const left = takeOverLeftRunning(ended);
+    if (!left) return;
+    ended.leftRunning = left;
+    this.upsertTask(left);
+    watchLeftRunning(left, () => {
+      left.status = "completed";
+      left.endedAt = Date.now();
+      this.notifySettled(left);
+    });
   }
 
   private countRunning(): number {

@@ -1,7 +1,6 @@
 /**
  * Whether a command line asks nothing but the project's own server: one that a
- * running shell task of this chat listens on, one an earlier line of the chat
- * left running, or one the line starts itself.
+ * running shell task of this chat listens on, or one the line starts itself.
  * What such a server answers is the project's output, not somebody else's text.
  *
  * Only what the line spells out counts. A request whose address, options or
@@ -153,8 +152,8 @@ function programsLeftRunning(line: string): ShellUnit[] {
 /** A port spelled out at the end of a word: `8000`, `127.0.0.1:8100`, `--port=5173`, `PORT=3000`. */
 const NAMED_PORT_RE = /(?:^|[:=])(\d{4,5})$/;
 
-/** The local servers a line leaves running under a port it names, for the lines that ask them later. */
-export function serversLeftRunning(line: string): ReturnType<OwnServers> {
+/** The local servers a line starts under a port it names. */
+function serversLeftRunning(line: string): ReturnType<OwnServers> {
   return programsLeftRunning(line).flatMap((unit) =>
     unit.words.flatMap((word) => {
       const port = word.expands ? undefined : NAMED_PORT_RE.exec(word.text)?.[1];
