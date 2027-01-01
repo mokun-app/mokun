@@ -93,6 +93,13 @@ extension MokunAppState {
         setChatDestination(nil)
     }
 
+    /// The home of another workspace has nothing to show once `root`'s runtime is the window's: its chat takes over.
+    func leaveCodeHome(unlessOf root: URL) {
+        guard chatDestination == .projectHome, projectHomeKind == .code,
+              projectHomeId != SessionListCatalog.standardizedRoot(root.path) else { return }
+        showChat()
+    }
+
     /// The page the main area shows instead of the chat: the Chat tab's pages, and Agents, Skills, Connectors
     /// and Archive in the Code tab too (plus a workspace's home and its start page); never the Design tab (its Archive row switches to the Chat tab first).
     /// A home stays open across a tab switch but shows only on the surface of its kind: the other surface shows

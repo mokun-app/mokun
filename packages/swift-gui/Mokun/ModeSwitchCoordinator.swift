@@ -142,21 +142,6 @@ enum ModeSwitchCoordinator {
         }
     }
 
-    /// File > Open Folder… and the sidebar's "Open folder…": choose a folder, then open it
-    /// as the code workspace.
-    @MainActor
-    static func chooseAndLaunchCodeWorkspace(
-        appState: MokunAppState,
-        runtimeManager: RuntimeManager,
-        recentProjects: RecentProjectsStore
-    ) {
-        guard let url = MokunFolderPicker.choose(
-            message: String(localized: "Choose a project folder"),
-            prompt: String(localized: "Open", comment: "Open panel confirm button")
-        ) else { return }
-        launchCodeWorkspace(url, appState: appState, runtimeManager: runtimeManager, recentProjects: recentProjects)
-    }
-
     @MainActor
     static func launchCodeWorkspace(
         _ url: URL,
@@ -173,6 +158,7 @@ enum ModeSwitchCoordinator {
                 stopCurrentRuntime: stopCurrentRuntime, onComplete: onComplete
             )
         }) else { return }
+        appState.leaveCodeHome(unlessOf: url)
         Task {
             let started = await attachCodeWorkspace(
                 url, appState: appState, runtimeManager: runtimeManager, recentProjects: recentProjects,

@@ -66,12 +66,20 @@ async function exportAndReport(commands: AppCommands, format: ExportFormat): Pro
   if (!result.ok && result.error) showToast(result.error, { isError: true });
 }
 
-/** A folder picked from Chat or Design is Code's: show it. */
-async function openFolderIntoCode(
-  openFolder: () => Promise<boolean>,
-  designSurface: DesignSurface
-): Promise<void> {
-  if (await openFolder()) designSurface.showSurface("code");
+/** A picked folder is Code's: show its chat, not Chat, Design or the home of the folder before. */
+export function folderIntoCode(
+  openFolder: (() => Promise<boolean>) | undefined,
+  designSurface: Pick<DesignSurface, "showSurface">,
+  leaveDestination: () => void
+): (() => Promise<void>) | undefined {
+  return (
+    openFolder &&
+    (async () => {
+      if (!(await openFolder())) return;
+      leaveDestination();
+      designSurface.showSurface("code");
+    })
+  );
 }
 
 /** Tab + project (+ page) the content column shows (`surfaceTransitionKey`). */
@@ -154,7 +162,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
     toggleCanvasExpanded: ui.canvas.toggleCanvasExpanded,
     revealActiveFile: workbench.workspaceFiles.revealActiveFile,
     exportSession: (format) => exportAndReport(commands, format),
-    onOpenFolder: onOpenFolder && (() => openFolderIntoCode(onOpenFolder, designSurface)),
+    onOpenFolder: folderIntoCode(onOpenFolder, designSurface, () => destinations.commands.leave()),
     onOpenWorkspace,
     initialRecentSpaces: props.initialRecentSpaces,
     initialPlatform: props.initialPlatform,

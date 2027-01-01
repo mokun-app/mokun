@@ -66,6 +66,16 @@ final class ProjectHomeTests: XCTestCase {
         XCTAssertEqual(appState.selectedSessionId, "open-chat", "the chat that was open is still there on the way back")
     }
 
+    func testOpeningAnotherFolderLeavesTheHomeOfTheOneBefore() {
+        let appState = MokunAppState()
+        appState.surfaceMode = .code
+        appState.presentProjectHome("/tmp/garden", kind: .code, tab: .settings, section: .mcp)
+        appState.leaveCodeHome(unlessOf: URL(fileURLWithPath: "/tmp/garden"))
+        XCTAssertEqual(appState.visibleProjectHomeId(designTab: false), "/tmp/garden")
+        appState.leaveCodeHome(unlessOf: URL(fileURLWithPath: "/tmp/harbour"))
+        XCTAssertNil(appState.visibleProjectHomeId(designTab: false))
+    }
+
     func testTheSharedSpaceHasNoHomeToOpen() throws {
         let appState = MokunAppState()
         let shared = try project(ChatProject.sharedChatId)
