@@ -94,7 +94,7 @@ function listValues(args: Record<string, unknown>, key: string, field?: string):
   return out.filter((entry): entry is string => entry !== undefined);
 }
 
-/** The distinct values of the first source the call fills; a pair is one value. */
+/** The distinct values of the first source the call fills; a pair is one value and stands for where it ends. */
 function readSources(
   sources: readonly TargetSource[],
   args: Record<string, unknown>,
@@ -103,7 +103,7 @@ function readSources(
   for (const source of sources) {
     if (typeof source !== "string" && "pair" in source) {
       const [from, to] = [text(args[source.pair[0]]), text(args[source.pair[1]])];
-      if (from && to) return { shown: [`${format(from)} → ${format(to)}`], first: from };
+      if (from && to) return { shown: [`${format(from)} → ${format(to)}`], first: to };
       continue;
     }
     const values =

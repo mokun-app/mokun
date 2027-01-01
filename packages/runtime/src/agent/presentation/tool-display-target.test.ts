@@ -155,7 +155,7 @@ describe("declared target shapes", () => {
   it("shows a move as source and destination", () => {
     const { completed } = rows("workspace_move", { from: "old/a.ts", to: "new/a.ts" });
     expect(completed.subtitle).toBe("old/a.ts → new/a.ts");
-    expect(completed.targetPath).toBe("old/a.ts");
+    expect(completed.targetPath).toBe("new/a.ts");
   });
 
   it("keeps a label target out of the file slot, whatever the output names", () => {
