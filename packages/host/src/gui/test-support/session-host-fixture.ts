@@ -52,6 +52,12 @@ export class GatedGateway implements ProviderGateway {
   private readonly gates = new Map<string, () => void>();
   private readonly waiting = new Map<string, Promise<void>>();
 
+  private markAsked: () => void = () => undefined;
+  /** Resolves with the first streamed request. */
+  readonly asked = new Promise<void>((resolve) => {
+    this.markAsked = resolve;
+  });
+
   constructor(private readonly reply: (request: ChatCompletionRequest) => ScriptedReply) {}
 
   /** Hold every reply whose user messages contain `marker` until `release(marker)`. */
@@ -88,6 +94,7 @@ export class GatedGateway implements ProviderGateway {
     signal?: AbortSignal
   ): AsyncGenerator<ChatCompletionChunk> {
     this.requests.push(request);
+    this.markAsked();
     const text = userText(request);
     for (const [marker, gate] of this.waiting) {
       if (!text.includes(marker)) continue;

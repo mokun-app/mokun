@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { loadSession } from "@mokun/runtime";
 import {
@@ -27,7 +27,7 @@ describe("quitting during an answer", () => {
     const { sessionId } = ctx;
     gateway.hold("alpha");
     void ctx.agentController.sendComposer("alpha question");
-    await vi.waitFor(() => expect(gateway.requests.length).toBeGreaterThan(0));
+    await gateway.asked;
 
     ctx.sessionHost.shutdown();
 
