@@ -7,7 +7,7 @@
 
 import { useMemo, useState, type JSX, type ReactNode } from "react";
 import { CodeChangesTab, CodeChatsTab, CodeSectionTab, menuEntries } from "./CodeHomeTabs.js";
-import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import type { ChatStore, ChatStoreView, ShellChatView } from "../application/chat-store.js";
 import type { SessionSummary } from "../application/session-store.js";
 import type { ProjectChatRows } from "./use-project-chat-rows.js";
 import {
@@ -224,6 +224,12 @@ function codeHomeContent(c: HomeContentInput): ReactNode {
 
 const NO_SECTIONS: ReadonlySet<ProjectHomeSection> = new Set();
 
+/** Null while the open chat works in a worktree: the strip names that worktree's branch then. */
+function projectBranch(view: ChatStoreView): string | null {
+  const { workingCopyRoot, scalars } = view.stream;
+  return workingCopyRoot === null ? (readGitStrip(scalars.gitStrip)?.branch ?? null) : null;
+}
+
 export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   const { theme: mode, root, tab, support, commands, destinations } = input;
   const key = workspacePathKey(root);
@@ -263,14 +269,7 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   const glance = codeGlance({ homeDir: input.homeDir, instruction, facts }, connected);
   const { ranking, setPinned } = useCodeFolderRanking();
   const pinned = ranking.pinned.has(key);
-  const strip = useChatSelector(
-    input.chatStore,
-    // While the open chat works in a worktree, the strip names that worktree's branch.
-    (view) =>
-      view.stream.workingCopyRoot === null
-        ? (readGitStrip(view.stream.scalars.gitStrip)?.branch ?? null)
-        : null
-  );
+  const strip = useChatSelector(input.chatStore, projectBranch);
   const branch = connected ? strip : null;
   const working = attached
     ? chats.some((chat) => sessionRowStatus(support.activity[chat.id]) === "running")
