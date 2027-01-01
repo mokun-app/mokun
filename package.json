@@ -117,14 +117,18 @@
   },
   "overrides": {
     "mocha": {
-      "glob": "14.0.6",
-      "minimatch": "11.0.10"
+      "glob": "15.0.14",
+      "minimatch": "11.0.26"
+    },
+    "@wdio/config": {
+      "glob": "15.0.14",
+      "minimatch": "11.0.26"
     },
     "readdir-glob": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.26"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.26"
     },
     "pptxgenjs": {
       "image-size": "2.3.0"
