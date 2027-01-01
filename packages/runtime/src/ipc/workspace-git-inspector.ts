@@ -270,9 +270,10 @@ async function loadChanges(
       return { success: true, repo: false, files: [], revision: "" };
     }
     const base = await diffBase(workspaceRoot);
+    // Only the opened folder (`.`), as its commit: files elsewhere in the repository can be neither discarded nor committed from here.
     const [statusText, numstatText, prefixText] = await Promise.all([
-      git(workspaceRoot, ["status", "--short", "-z", "-uall"]),
-      git(workspaceRoot, ["diff", "--numstat", "-z", base, "--"]),
+      git(workspaceRoot, ["status", "--short", "-z", "-uall", "--", "."]),
+      git(workspaceRoot, ["diff", "--numstat", "-z", base, "--", "."]),
       git(workspaceRoot, ["rev-parse", "--show-prefix"])
     ]);
     const prefix = prefixText.trim();

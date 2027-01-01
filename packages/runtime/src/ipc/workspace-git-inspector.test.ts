@@ -197,16 +197,18 @@ describe("loadWorkspaceGitChanges with awkward paths", () => {
     expect(second.revision).not.toBe(first.revision);
   });
 
-  it("names renames by their new path and keeps workspace-relative paths from a subfolder", async () => {
+  it("names renames by their new path, and lists a subfolder's own files from there", async () => {
     const repo = await awkwardRepo();
     gitSync(repo, "mv", "tracked doc.md", "renamed doc.md");
     await mkdir(path.join(repo, "sub"));
     await writeFile(path.join(repo, "sub", "inner.txt"), "x\n", "utf8");
-    const result = await loadWorkspaceGitChanges(path.join(repo, "sub"));
-    if (!result.success || "unchanged" in result) throw new Error("expected a full answer");
-    expect(result.files.map((file) => file.path).sort()).toEqual(
-      ["../renamed doc.md", "inner.txt"].sort()
-    );
+    const pathsIn = async (folder: string) => {
+      const result = await loadWorkspaceGitChanges(folder);
+      if (!result.success || "unchanged" in result) throw new Error("expected a full answer");
+      return result.files.map((file) => file.path);
+    };
+    expect(await pathsIn(repo)).toContain("renamed doc.md");
+    expect(await pathsIn(path.join(repo, "sub"))).toEqual(["inner.txt"]);
   });
 });
 
