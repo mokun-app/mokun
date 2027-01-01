@@ -9,7 +9,8 @@ import Observation
 @MainActor
 @Observable
 final class ComposerQueueViewModel {
-    /// Steer pressed; shown as "steering…" until the item leaves the queue.
+    /// Steer pressed and not answered yet. From the answer on the item's own `steer` decides: a Stop
+    /// takes it back while the item stays queued.
     private(set) var pendingSteerIds: Set<String> = []
     /// Remove pressed; hidden right away, restored if the runtime refuses.
     private(set) var pendingRemovalIds: Set<String> = []
@@ -27,7 +28,7 @@ final class ComposerQueueViewModel {
     }
 
     /// Drops optimistic marks (and an open edit) for items the runtime no
-    /// longer lists — a steered item left for the transcript, a removal landed.
+    /// longer lists — an item left for the transcript, a removal landed.
     func reconcile(with queue: [ComposerQueueItem]) {
         let live = Set(queue.map(\.id))
         pendingSteerIds.formIntersection(live)
@@ -39,16 +40,15 @@ final class ComposerQueueViewModel {
     func steer(_ id: String, client: any MokunAPIClient) async -> String? {
         guard !pendingSteerIds.contains(id) else { return nil }
         pendingSteerIds.insert(id)
+        defer { pendingSteerIds.remove(id) }
         if editingId == id { cancelEdit() }
         do {
             let result = try await client.steerComposerQueue(id: id)
             guard result.success else {
-                pendingSteerIds.remove(id)
                 return ComposerQueueRowPresentation.steerFailureMessage(reason: result.reason)
             }
             return nil
         } catch {
-            pendingSteerIds.remove(id)
             return String(localized: "Could not send it now — \(error.localizedDescription)")
         }
     }

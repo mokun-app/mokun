@@ -277,7 +277,7 @@ private final class FakeQueueClient: MokunAPIClient {
 
 @MainActor
 final class ComposerQueueViewModelTests: XCTestCase {
-    func testSteerMarksRowUntilItLeavesTheQueue() async {
+    func testAnsweredSteerLeavesTheRowToTheRuntime() async {
         let model = ComposerQueueViewModel()
         let client = FakeQueueClient()
         let queue = [ComposerQueueItem(id: "a", text: "go left")]
@@ -285,10 +285,10 @@ final class ComposerQueueViewModelTests: XCTestCase {
         let error = await model.steer("a", client: client)
         XCTAssertNil(error)
         XCTAssertEqual(client.steered, ["a"])
-        XCTAssertEqual(model.rows(for: queue).first?.isSteering, true)
-
-        model.reconcile(with: [])
-        XCTAssertTrue(model.pendingSteerIds.isEmpty)
+        let taken = [ComposerQueueItem(id: "a", text: "go left", steer: true)]
+        XCTAssertEqual(model.rows(for: taken).first?.isSteering, true)
+        // A Stop took it back: the message waits and can be sent again.
+        XCTAssertEqual(model.rows(for: queue).first?.canSteer, true)
     }
 
     func testRefusedSteerRestoresRowAndReportsReason() async {
