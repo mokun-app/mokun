@@ -41,6 +41,7 @@ along with the task, or is the task: git diff | mokun -p "review this"
   -c, --continue                 continue the latest chat of the folder
       --verbose                  show boot and server log lines on stderr
   -h, --help                     print this help
+      --                         all that follows is the task
 
 Exit codes: 0 completed, 1 stopped before it was done, 2 error.
 Nobody can answer a question here, so what would be asked is refused. A completed
@@ -113,9 +114,18 @@ interface Words {
   positional: string[];
 }
 
+/** The last word, quoted as a whole sentence: a task may begin with the option it is about. */
+function isQuotedTask(args: readonly string[], at: number, words: Words): boolean {
+  return at === args.length - 1 && words.positional.length === 0 && /\s/u.test(args[at]!);
+}
+
 function splitWords(args: readonly string[]): Words | { help: true } | { error: string } {
   const words: Words = { values: new Map(), switches: new Set(), positional: [] };
   for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === "--") {
+      words.positional.push(...args.slice(i + 1));
+      break;
+    }
     const { name, inline } = readArg(args[i]!);
     if (HELP.has(name)) return { help: true };
     if (VALUE_FLAGS.has(name)) {
@@ -127,8 +137,9 @@ function splitWords(args: readonly string[]): Words | { help: true } | { error: 
       words.values.set(name, value);
       if (inline === undefined) i += 1;
     } else if (SWITCHES.has(name)) words.switches.add(name);
-    else if (/^--?[a-z]/iu.test(name)) return { error: `unknown option ${name}` };
-    else words.positional.push(args[i]!);
+    else if (/^--?[a-z]/iu.test(name) && !isQuotedTask(args, i, words)) {
+      return { error: `unknown option ${name}` };
+    } else words.positional.push(args[i]!);
   }
   return words;
 }

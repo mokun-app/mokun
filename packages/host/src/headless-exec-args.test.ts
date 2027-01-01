@@ -44,6 +44,17 @@ describe("mokun exec arguments", () => {
     expect(parseExecArgs(["--frobnicate", "x"])).toEqual({ error: "unknown option --frobnicate" });
   });
 
+  it("takes a quoted sentence that begins with an option for the task", () => {
+    const task = "--sort=size puts equal tides in the wrong order, please fix it";
+    expect(parseExecArgs(["-m", "tide-1", task])).toMatchObject({ prompt: task });
+    expect(parseExecArgs(["--", "--sort", "is broken"])).toMatchObject({
+      prompt: "--sort is broken"
+    });
+    expect(parseExecArgs(["--allowed-tool=Bash(npm test:*) Read", "fix it"])).toEqual({
+      error: "unknown option --allowed-tool"
+    });
+  });
+
   it("keeps commas and spaces inside a rule's parentheses", () => {
     expect(splitRuleList("Bash(npm run test, lint:*) Read,  Edit(src/**)")).toEqual([
       "Bash(npm run test, lint:*)",
