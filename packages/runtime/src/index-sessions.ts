@@ -96,7 +96,7 @@ export {
   type MergeSessionWorktreeFailureCode,
   type SessionWorktreeSummary
 } from "./sessions/session-worktree-merge.js";
-export { removeSessionScratch } from "./sessions/session-scratch.js";
+export { keepSessionScratch, removeSessionScratch } from "./sessions/session-scratch.js";
 export {
   migrateTurnPresentations,
   type TurnPresentationMigrateResult

@@ -20,6 +20,7 @@ import { sharedLatencyModel } from "../utils/learned-deadline.js";
 import { killAllDebugSessions } from "../debugger/debug-session-host.js";
 import { shutdownAllLsp } from "../lsp/server-session.js";
 import { flushSymbolIndexes } from "../symbols/symbol-index.js";
+import { endRuntimeState } from "../utils/session-end.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { disposeAllWarmBrowsers } from "./browser-verify/warm-session.js";
 import { killAllShellTasks } from "./shell/shell-task-registry.js";
@@ -58,7 +59,14 @@ interface ProcessResourcePool {
 }
 
 const POOLS: readonly ProcessResourcePool[] = [
-  { name: "shell tasks", dispose: () => killAllShellTasks() },
+  {
+    name: "shell tasks",
+    dispose: () => {
+      killAllShellTasks();
+      // Only now does nothing write into the folders these releases remove.
+      endRuntimeState();
+    }
+  },
   { name: "user-project commands", dispose: () => killLiveUserCommands() },
   { name: "workspace change feeds", dispose: () => stopAllWorkspaceChangeFeeds() },
   { name: "file-context watchers", dispose: () => stopAllFileContextWatchers() },

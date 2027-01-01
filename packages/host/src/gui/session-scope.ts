@@ -20,6 +20,7 @@ import {
   CodeRepairSession,
   surfaceStorageEvents,
   toProviderHistoryMessages,
+  keepSessionScratch,
   removeSessionScratch,
   unregisterActiveSessionWriteScope,
   AnalysisKernelHost,
@@ -301,7 +302,9 @@ export function disposeSessionScope(
   const peerRunning = !state.markerOwned && existsSync(scope.crashMarkerPath);
   if (state.markerOwned) removeCrashMarker(scope);
   if (state.ranHere && !peerRunning) {
-    removeSessionScratch(scope.checkpointManager.workspaceRoot, scope.sessionId);
+    const root = scope.checkpointManager.workspaceRoot;
+    if (endReason || scope.incognito) removeSessionScratch(root, scope.sessionId);
+    else keepSessionScratch(root, scope.sessionId, () => existsSync(scope.crashMarkerPath));
   }
   ctx.speech?.stopTalk(scope.sessionId);
   scope.skillService.release();

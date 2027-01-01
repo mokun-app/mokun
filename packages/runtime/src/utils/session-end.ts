@@ -11,6 +11,7 @@ import { noteSuppressedError } from "./unknown-error.js";
 type SessionEndHook = (sessionId: string) => void;
 
 const hooks = new Set<SessionEndHook>();
+const runtimeEndHooks = new Set<() => void>();
 
 /** Registers a release for session-keyed state; the returned function withdraws it. */
 export function onSessionEnd(hook: SessionEndHook): () => void {
@@ -22,9 +23,23 @@ export function onSessionEnd(hook: SessionEndHook): () => void {
 
 /** Runs every registered release for `sessionId`; one failing hook never skips the rest. */
 export function endSessionState(sessionId: string): void {
-  for (const hook of [...hooks]) {
+  runEach([...hooks].map((hook) => () => hook(sessionId)));
+}
+
+/** Registers a release for what outlived its conversation's time in memory; it runs when the process ends. */
+export function onRuntimeEnd(hook: () => void): void {
+  runtimeEndHooks.add(hook);
+}
+
+/** Runs every registered release once the process has stopped its commands. */
+export function endRuntimeState(): void {
+  runEach([...runtimeEndHooks]);
+}
+
+function runEach(releases: ReadonlyArray<() => void>): void {
+  for (const release of releases) {
     try {
-      hook(sessionId);
+      release();
     } catch (error) {
       noteSuppressedError("session-end.hook", error, "best-effort");
     }

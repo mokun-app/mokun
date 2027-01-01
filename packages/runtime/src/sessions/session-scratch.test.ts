@@ -3,7 +3,13 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { openSessionScratch, removeSessionScratch, sessionScratchRel } from "./session-scratch.js";
+import { endRuntimeState, endSessionState } from "../utils/session-end.js";
+import {
+  keepSessionScratch,
+  openSessionScratch,
+  removeSessionScratch,
+  sessionScratchRel
+} from "./session-scratch.js";
 
 const SESSION = "3f2a9c1e-77aa-4b1e-9d00-123456789abc";
 
@@ -50,5 +56,21 @@ describe("session scratch folder", () => {
     symlinkSync(outside, path.join(root, ".mokun/tmp"));
     openSessionScratch(root, SESSION);
     expect(readdirSync(outside)).toEqual([]);
+  });
+
+  it("keeps the folder of a chat that only left memory until the chat or the process ends", () => {
+    const root = makeTempDirSync("mokun-scratch-");
+    const sessions = ["aaaaaaaa-deleted", "bbbbbbbb-at-exit", "cccccccc-open-elsewhere"];
+    const folders = sessions.map((id) => path.join(root, sessionScratchRel(id)));
+    sessions.forEach((id, at) => {
+      openSessionScratch(root, id);
+      keepSessionScratch(root, id, () => at === 2);
+    });
+    const left = () => folders.map((folder) => existsSync(folder));
+    expect(left()).toEqual([true, true, true]);
+    endSessionState(sessions[0]!);
+    expect(left()).toEqual([false, true, true]);
+    endRuntimeState();
+    expect(left()).toEqual([false, false, true]);
   });
 });

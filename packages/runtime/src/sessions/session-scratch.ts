@@ -1,7 +1,7 @@
 /**
  * A session's own scratch folder below `.mokun/tmp/`: where it is, its
  * creation before the model is told about it, and its removal when the
- * session closes. The harness owns the cleanup, so the model
+ * session ends. The harness owns the cleanup, so the model
  * never has to `rm` it — a delete chained after other commands cannot be proven
  * to stay in the workspace (`shell-workspace-removal.ts`) and would ask.
  */
@@ -9,6 +9,7 @@ import { lstatSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
+import { onRuntimeEnd, onSessionEnd } from "../utils/session-end.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { HARNESS_SCRATCH_PREFIX } from "../workspace/harness-owned-paths.js";
 
@@ -48,3 +49,29 @@ export function removeSessionScratch(workspaceRoot: string, sessionId: string): 
     noteSuppressedError("session-scratch.removeSessionScratch", error, "best-effort");
   }
 }
+
+const keptScratch = new Map<string, () => void>();
+
+/**
+ * The chat is out of memory but not over: a command it left in the background still writes into
+ * its scratch folder, and the user may come back for the output. The folder goes when the chat is
+ * deleted or the process ends, unless `inUse` says that another process has the chat open by then.
+ */
+export function keepSessionScratch(
+  workspaceRoot: string,
+  sessionId: string,
+  inUse: () => boolean
+): void {
+  keptScratch.set(sessionId, () => {
+    if (!inUse()) removeSessionScratch(workspaceRoot, sessionId);
+  });
+}
+
+function releaseSessionScratch(sessionId: string): void {
+  const release = keptScratch.get(sessionId);
+  keptScratch.delete(sessionId);
+  release?.();
+}
+
+onSessionEnd(releaseSessionScratch);
+onRuntimeEnd(() => [...keptScratch.keys()].forEach(releaseSessionScratch));
