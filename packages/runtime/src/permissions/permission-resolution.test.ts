@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatPermissionRejection,
+  isDeniedByUser,
   normalizePermissionResolution,
   REFUSED_NEXT_STEP
 } from "./permission-resolution.js";
@@ -61,9 +62,10 @@ describe("permission-resolution", () => {
   });
 
   it("tells the model not to repeat a call the user refused", () => {
-    expect(formatPermissionRejection("user_denied")).toBe(
-      `[permission denied by user] ${REFUSED_NEXT_STEP}`
-    );
+    const rejection = formatPermissionRejection("user_denied");
+    expect(isDeniedByUser(rejection)).toBe(true);
+    expect(rejection).toContain("The user was asked about this call and said no");
+    expect(rejection.endsWith(REFUSED_NEXT_STEP)).toBe(true);
     expect(REFUSED_NEXT_STEP).toMatch(/^Do not repeat this call/);
   });
 });

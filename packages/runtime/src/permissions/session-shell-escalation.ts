@@ -110,13 +110,16 @@ export function withoutEscalate(call: ProviderToolCall): ProviderToolCall {
  *   told it to; asking then names nothing and leaves the sandbox for something
  *   that may not need it. The one run inside either succeeds, or its denial
  *   says what the next ask is about (a credential file, a host).
+ *
+ * `needsToLeave`: the command cannot work inside, so a run there only fails.
  */
 export function downgradedEscalation(
   call: ProviderToolCall,
   grants: SessionShellGrants,
-  host: { osSandboxActive: boolean } | undefined
+  host: { osSandboxActive: boolean } | undefined,
+  needsToLeave = false
 ): ProviderToolCall | undefined {
-  if (host?.osSandboxActive !== true) return undefined;
+  if (host?.osSandboxActive !== true || needsToLeave) return undefined;
   if (call.function.name !== "shell_exec" && call.function.name !== "shell_start") return undefined;
   const args = parseNormalizedToolArguments(call.function.arguments ?? "", {
     toolName: call.function.name

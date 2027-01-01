@@ -910,7 +910,7 @@ describe("reading outside the workspace asks the user (run_analysis read)", () =
     expect(offered).toBe("/Users/me/Downloads/Rechnungen");
     expect(ran).not.toHaveBeenCalled();
     expect(result).toContain("[BLOCKED: outside_workspace]");
-    expect(result).toContain("attach the folder");
+    expect(result).toContain("said no");
   });
 
   it("names the covered access on the remember event", async () => {

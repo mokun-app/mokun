@@ -14,7 +14,8 @@ export const RULE_REFUSED_NEXT_STEP =
 const DENIED_BY_USER = "[permission denied by user]";
 
 /** The result of a call the user said no to; `next` tells the model what follows from it. */
-export const deniedByUser = (next: string): string => `${DENIED_BY_USER} ${next}`;
+export const deniedByUser = (next: string): string =>
+  `${DENIED_BY_USER} The user was asked about this call and said no, so it did not run. ${next}`;
 
 /** Whether a call did not run because the user said no: a decision, not a failure of the call. */
 export const isDeniedByUser = (result: string): boolean => result.startsWith(DENIED_BY_USER);

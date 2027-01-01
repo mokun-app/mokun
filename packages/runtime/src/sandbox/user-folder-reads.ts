@@ -20,6 +20,7 @@ import { isPathInsideRoot } from "../utils/path-inside-root.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { canonicalizeSandboxPath, resolveSandboxTempPaths } from "./cache-paths.js";
 import { commandPaths } from "./command-path-segments.js";
+import { commandPlainlyWrites } from "./command-write-targets.js";
 import { linkedWorktreeCommonDir } from "./git-protected-paths.js";
 import { CLIMBED_PROJECT_ENTRIES, homeReadableRoots } from "./home-read-confinement.js";
 import type { ReadClosure, ShellSandboxProfileInput } from "./types.js";
@@ -276,5 +277,19 @@ export function closedPathsNamedBy(
   ];
   return hidden.filter(
     (target) => !hidden.some((other) => other !== target && isPathInsideRoot(other, target))
+  );
+}
+
+/** Whether a command line plainly changes a path that `closure` hides: opening it for reading would not let it run. */
+export function changesClosedPath(
+  command: string,
+  closure: ReadClosure,
+  startDirectory: string
+): boolean {
+  if (closure.closed.length === 0) return false;
+  return commandPlainlyWrites(
+    command.replace(/\\ /g, ESCAPED_SPACE),
+    startDirectory,
+    (word) => word.rooted && closureHides(closure, literalPath(word.spelled))
   );
 }

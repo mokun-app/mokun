@@ -67,11 +67,11 @@ function chat(
     opened.push(wideningOfCall(grants)?.openedReads?.() ?? []);
     return "ran";
   })!;
-  const shell = (command: string) =>
+  const shell = (command: string, more: { escalate?: boolean } = {}) =>
     run({
       id: `c${prompts.length}-${opened.length}`,
       type: "function",
-      function: { name: "shell_exec", arguments: JSON.stringify({ command }) }
+      function: { name: "shell_exec", arguments: JSON.stringify({ command, ...more }) }
     });
   return { home, notes, prompts, remembered, opened, shell };
 }
@@ -112,6 +112,28 @@ describe.skipIf(process.platform === "win32")("a command that names a folder of 
     expect(await refused.shell("node_modules/.bin/runner list")).toContain("[BLOCKED:");
     expect(refused.prompts).toHaveLength(1);
     expect(refused.opened).toEqual([]);
+  });
+
+  it.each(["rm ../other/old.txt", "echo x > ../other/new.txt", "mv ../other/a.txt b.txt"])(
+    "asks about leaving the sandbox, not about reading, for %s",
+    async (command) => {
+      const { home, prompts, shell } = chat([no]);
+      writeFileSync(path.join(home, "work", "other", "old.txt"), "x");
+      writeFileSync(path.join(home, "work", "other", "a.txt"), "x");
+      const answer = await shell(command, { escalate: true });
+      expect(prompts).toHaveLength(1);
+      expect(prompts[0]?.rememberPathPrefix).toBeUndefined();
+      expect(prompts[0]?.command).toBe(command);
+      expect(answer).toContain("The user was asked about this call and said no");
+      expect(answer).not.toContain("outside_workspace");
+    }
+  );
+
+  it("still opens only the reading for an escalated command that changes nothing there", async () => {
+    const { notes, prompts, opened, shell } = chat([yes]);
+    await shell(`cp "${notes}/plan.txt" plan.txt`, { escalate: true });
+    expect(prompts[0]).toMatchObject({ rememberPathPrefix: notes });
+    expect(opened).toEqual([[path.join(notes, "plan.txt")]]);
   });
 
   it("remembers the folder for reads only", async () => {

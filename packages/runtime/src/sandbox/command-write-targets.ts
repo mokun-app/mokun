@@ -70,7 +70,7 @@ function findTargets(args: CommandWord[]): CommandWord[] {
   return out;
 }
 
-/** The arguments of one simple command that it writes (or that it may write through). */
+/** The arguments of one simple command that it writes (or, run through `OPAQUE` words, may write). */
 function writeTargets(command: SimpleCommand): CommandWord[] {
   const { verb, args } = verbAndArgs(command.words);
   const operands = args.filter((arg) => !isFlag(arg));
@@ -103,5 +103,22 @@ export function commandWritesInside(command: string, inside: Inside): boolean {
     // An argument that is itself a command line or code (`bash -c "…"`, `python -c "…"`).
     const { verb, args } = verbAndArgs(simple.words);
     return OPAQUE.has(verb) && args.some((arg) => commandPaths(arg.text).some(inside));
+  });
+}
+
+/**
+ * Whether a command line plainly changes or deletes a path `inside` matches: what
+ * `commandWritesInside` finds without the words that only may (`python ../tool.py`).
+ * Relative words are read from `startDirectory`.
+ */
+export function commandPlainlyWrites(
+  command: string,
+  startDirectory: string,
+  inside: Inside
+): boolean {
+  return parseCommand(command, startDirectory).some((simple) => {
+    const opaque = OPAQUE.has(verbAndArgs(simple.words).verb);
+    const targets = [...simple.redirects, ...(opaque ? [] : writeTargets(simple))];
+    return targets.some((word) => word.paths.some(inside));
   });
 }

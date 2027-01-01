@@ -38,8 +38,9 @@ function buildOutsideReadRefusal(toolName: string, shown: string, asked = false)
     body:
       `\`${toolName}\` may not read ${shown}: it is outside the project folder ` +
       `and ${noApprovalClause(asked, "you for confirmation")}. ` +
-      (asked ? "Shell commands may not read it in this chat either. " : "") +
-      "Ask the user to attach the folder to this chat."
+      (asked
+        ? "Shell commands may not read it in this chat either. Continue without it, or ask what to do instead."
+        : "Ask the user to attach the folder to this chat.")
   };
 }
 

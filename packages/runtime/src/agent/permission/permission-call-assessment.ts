@@ -43,7 +43,7 @@ import { refusedReadDenial } from "./permission-refused-read.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
 import { PACKAGE_DOWNLOADS } from "../../sandbox/network-policy.js";
 import { networkOfferedWith } from "./permission-network-offer.js";
-import { commandReadBoundary } from "./permission-command-reads.js";
+import { commandReadBoundary, escalatesToChangeClosedPath } from "./permission-command-reads.js";
 
 /** What an assessment reads beyond the call: the engine, the host's live facts and the chat's grants. */
 export interface AssessmentDeps {
@@ -199,7 +199,9 @@ export async function assessCall(
 ): Promise<Assessment> {
   const workspaceRoot = currentToolWorkspace()?.root ?? deps.sessionWorkspaceRoot;
   const hostContext = hostContextForCall(deps.getPermissionAskContext?.(), madeCall);
-  const downgraded = downgradedEscalation(madeCall, deps.sessionGrants, hostContext);
+  const openRoots = openReadRoots(deps, workspaceRoot);
+  const needsToLeave = escalatesToChangeClosedPath(madeCall, hostContext, workspaceRoot, openRoots);
+  const downgraded = downgradedEscalation(madeCall, deps.sessionGrants, hostContext, needsToLeave);
   const toolCall = await judgedCall(downgraded ?? madeCall, workspaceRoot);
   const toolName = toolCall.function.name;
   const risk = callRiskOf(
@@ -249,7 +251,6 @@ export async function assessCall(
     getReadRoots: deps.getReadRoots,
     getWriteRoots: deps.getWriteRoots
   });
-  const openRoots = openReadRoots(deps, workspaceRoot);
   const boundary = named ?? commandReadBoundary(toolCall, hostContext, workspaceRoot, openRoots);
   const denial =
     denialOf(boundary, evaluation) ??

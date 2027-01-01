@@ -121,7 +121,7 @@ function hostNote(facts: SandboxWidening | undefined): string {
 
 function userFolderNote(target: string | undefined): string {
   if (!target) return "";
-  return `\`${target}\` lies in the user's folders outside the project, which the shell reads only when the user opens them. If the task needs it, send the command again with the folder spelled out in it (\`ls <folder> && …\` does that for a program that reaches it by itself): the user is asked and can open it once or for this project, and the sandbox stays on. `;
+  return `\`${target}\` lies in the user's folders outside the project, which the shell reads only when the user opens them. If the task needs it, send the command again with the folder spelled out in it (\`ls <folder> && …\` does that for a program that reaches it by itself): the user is asked and can open it once or for this project, and the sandbox stays on. A command that changes something there needs escalate=true instead. `;
 }
 
 function repositoryNote(output: string | undefined, cwd: string | undefined): string {
