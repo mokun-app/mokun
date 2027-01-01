@@ -67,7 +67,8 @@ describe("useSettingsExtrasCommands project hooks", () => {
         imported: {
           sources: ["/Users/me/.claude/settings.json", 7],
           json: "{}",
-          trust: { state: "untrusted", hooksHash: HASH }
+          trust: { state: "untrusted", hooksHash: HASH },
+          skipped: [{ event: "PreToolUse", what: "Task" }, { event: "PermissionRequest" }, 7]
         }
       }
     });
@@ -80,7 +81,8 @@ describe("useSettingsExtrasCommands project hooks", () => {
       imported: {
         sources: ["/Users/me/.claude/settings.json"],
         json: "{}",
-        trust: { state: "untrusted", hooksHash: HASH }
+        trust: { state: "untrusted", hooksHash: HASH },
+        skipped: ["PreToolUse (Task)", "PermissionRequest"]
       }
     });
     expect(executeRaw).toHaveBeenCalledWith("getProjectHooks", undefined);

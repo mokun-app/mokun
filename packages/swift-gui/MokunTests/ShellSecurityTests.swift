@@ -224,6 +224,14 @@ final class ProjectShellOverridesTests: XCTestCase {
 }
 
 final class ProjectHookEntryTests: XCTestCase {
+    func testNamesImportedHooksThatNeverRun() throws {
+        let wire = #"{"sources":["a"],"json":"{}","skipped":[{"event":"PreToolUse","what":"Task"},{"event":"PermissionRequest"}]}"#
+        let imported = try JSONDecoder().decode(ImportedProjectHooks.self, from: Data(wire.utf8))
+        XCTAssertEqual(imported.skipped.map(\.name), ["PreToolUse (Task)", "PermissionRequest"])
+        XCTAssertNotNil(imported.skippedNote)
+        XCTAssertNil(ImportedProjectHooks(sources: [], json: "", trust: nil).skippedNote)
+    }
+
     func testListsCommandsInTheOrderTheWorkReachesThem() {
         let json = #"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"say done"}]}],"PreToolUse":[{"matcher":"shell_exec","hooks":[{"type":"command","command":"./check.sh"},{"type":"command","command":"./log.sh"}]}]}}"#
         XCTAssertEqual(ProjectHookEntry.entries(json: json).map(\.command), ["./check.sh", "./log.sh", "say done"])

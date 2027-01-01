@@ -48,8 +48,14 @@ struct ProjectHooksRow: View {
                     .foregroundStyle(MokunTheme.danger)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Edit project hooks as JSON…") { isEditing = true }
-                .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            HStack(spacing: 8) {
+                if model.importedHooks?.needsApproval == true {
+                    Button("Review and approve…") { isEditing = true }
+                        .buttonStyle(MokunPrimaryButtonStyle(size: .compact))
+                }
+                Button("Edit project hooks as JSON…") { isEditing = true }
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            }
         }
         .task(id: api.isConnected) {
             guard api.isConnected else { return }
@@ -76,7 +82,11 @@ struct ProjectHooksRow: View {
 
     /// Why listed hooks do not run; the JSON sheet is where they are approved.
     private var notes: [String] {
-        [project.isEmpty ? nil : model.projectHooksTrustNote, imported.isEmpty ? nil : model.importedHooks?.trustNote].compactMap { $0 }
+        [
+            project.isEmpty ? nil : model.projectHooksTrustNote,
+            imported.isEmpty ? nil : model.importedHooks?.trustNote,
+            model.importedHooks?.skippedNote
+        ].compactMap { $0 }
     }
 
     private func line(_ hook: ProjectHookEntry, origin: String, isActive: Bool) -> some View {

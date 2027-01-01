@@ -20,6 +20,8 @@ export interface ImportedProjectHooks {
   sources: string[];
   json: string;
   trust?: ProjectHooksTrust;
+  /** Declared hooks Mokun has no equivalent for, by name; they do not run after the approval either. */
+  skipped: string[];
 }
 
 export interface ProjectHooksPayload {
@@ -40,6 +42,14 @@ function readTrust(value: unknown): ProjectHooksTrust | undefined {
     : { state };
 }
 
+/** "PreToolUse (Task)", or the event alone when that is what is not supported. */
+function readSkipped(value: unknown): string[] {
+  return (Array.isArray(value) ? value : []).flatMap((entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.event !== "string") return [];
+    return [typeof entry.what === "string" ? `${entry.event} (${entry.what})` : entry.event];
+  });
+}
+
 /** A malformed block reads as absent. */
 function readImported(value: unknown): ImportedProjectHooks | undefined {
   if (!isRecord(value)) return undefined;
@@ -49,6 +59,7 @@ function readImported(value: unknown): ImportedProjectHooks | undefined {
       ? value.sources.filter((source): source is string => typeof source === "string")
       : [],
     json: typeof value.json === "string" ? value.json : "",
+    skipped: readSkipped(value.skipped),
     ...(trust ? { trust } : {})
   };
 }

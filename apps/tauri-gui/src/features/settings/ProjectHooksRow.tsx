@@ -22,6 +22,7 @@ import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import { fontStacks, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { SettingsDisclosureRow } from "./SettingsMarkedRow.js";
 import { SettingsButton, SettingsNote } from "./settings-controls.js";
+import { importedHooksNeedApproval } from "./ImportedClaudeHooks.js";
 import { ProjectHooksDialog, type ProjectHooksDialogProps } from "./ProjectHooksDialog.js";
 import type { ProjectHooksActions } from "./shell-security-port.js";
 
@@ -236,7 +237,10 @@ export function ProjectHooksRow({
   // Why listed hooks do not run; the dialog is where they are approved.
   const notes = [
     payload && project.length > 0 ? projectHooksTrustNote(payload) : null,
-    payload?.imported && imported.length > 0 ? importedHooksTrustNote(payload.imported) : null
+    payload?.imported && imported.length > 0 ? importedHooksTrustNote(payload.imported) : null,
+    payload?.imported?.skipped.length
+      ? uiText("shellSecurity.hooks.skipped", { names: payload.imported.skipped.join(", ") })
+      : null
   ].filter((note): note is string => note !== null);
   const title = uiText("shellSecurity.hooks.title");
   return (
@@ -268,7 +272,12 @@ export function ProjectHooksRow({
             {failure}
           </InlineError>
         ) : null}
-        <div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {payload?.imported && importedHooksNeedApproval(payload.imported) ? (
+            <SettingsButton mode={mode} variant="primary" onClick={() => setEditing(true)}>
+              {uiText("shellSecurity.hooks.review")}
+            </SettingsButton>
+          ) : null}
           <SettingsButton mode={mode} onClick={() => setEditing(true)}>
             {uiText("shellSecurity.hooks.editJson")}
           </SettingsButton>

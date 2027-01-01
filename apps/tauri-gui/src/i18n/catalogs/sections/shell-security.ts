@@ -139,6 +139,8 @@ const en = {
     project: "Project",
     skill: "Skill",
     stopSkill: "Stop this skill's hooks in this project",
+    review: "Review and approve…",
+    skipped: "Not supported, so never run: {{names}}",
     editJson: "Edit project hooks as JSON…",
     done: "Done",
     moment: {
@@ -292,6 +294,8 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       project: "Projekt",
       skill: "Skill",
       stopSkill: "Hooks dieses Skills in diesem Projekt stoppen",
+      review: "Prüfen und freigeben…",
+      skipped: "Nicht unterstützt, läuft daher nie: {{names}}",
       editJson: "Projekt-Hooks als JSON bearbeiten…",
       done: "Fertig",
       moment: {
@@ -447,6 +451,8 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       project: "Proyecto",
       skill: "Skill",
       stopSkill: "Detener los hooks de este skill en este proyecto",
+      review: "Revisar y aprobar…",
+      skipped: "No compatibles, nunca se ejecutan: {{names}}",
       editJson: "Editar los hooks del proyecto como JSON…",
       done: "Listo",
       moment: {
@@ -602,6 +608,8 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       project: "Projet",
       skill: "Skill",
       stopSkill: "Arrêter les hooks de ce skill dans ce projet",
+      review: "Vérifier et approuver…",
+      skipped: "Non pris en charge, jamais exécutés : {{names}}",
       editJson: "Modifier les hooks du projet en JSON…",
       done: "Terminé",
       moment: {
@@ -746,6 +754,8 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       project: "项目",
       skill: "技能",
       stopSkill: "在此项目中停止此技能的钩子",
+      review: "检查并批准…",
+      skipped: "不受支持，不会运行：{{names}}",
       editJson: "以 JSON 编辑项目钩子…",
       done: "完成",
       moment: {
@@ -895,6 +905,8 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       project: "プロジェクト",
       skill: "スキル",
       stopSkill: "このプロジェクトでこのスキルのフックを停止",
+      review: "確認して承認…",
+      skipped: "未対応のため実行されません：{{names}}",
       editJson: "プロジェクトのフックを JSON で編集…",
       done: "完了",
       moment: {

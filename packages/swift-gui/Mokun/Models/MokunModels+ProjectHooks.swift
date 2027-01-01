@@ -58,11 +58,22 @@ struct ImportedProjectHooks: Codable, Equatable {
     /// The translated config, pretty-printed by the runtime.
     let json: String
     let trust: ProjectHooksTrust?
+    /// Declared hooks Mokun has no equivalent for; they do not run after the approval either.
+    let skipped: [SkippedHook]
 
-    init(sources: [String], json: String, trust: ProjectHooksTrust?) {
+    struct SkippedHook: Codable, Equatable {
+        let event: String
+        /// The matcher, type or field that is not supported; absent when it is the event itself.
+        var what: String? = nil
+
+        var name: String { what.map { "\(event) (\($0))" } ?? event }
+    }
+
+    init(sources: [String], json: String, trust: ProjectHooksTrust?, skipped: [SkippedHook] = []) {
         self.sources = sources
         self.json = json
         self.trust = trust
+        self.skipped = skipped
     }
 
     init(from decoder: Decoder) throws {
@@ -70,6 +81,13 @@ struct ImportedProjectHooks: Codable, Equatable {
         sources = (try? container.decodeIfPresent([String].self, forKey: .sources)) ?? []
         json = (try? container.decodeIfPresent(String.self, forKey: .json)) ?? ""
         trust = try? container.decodeIfPresent(ProjectHooksTrust.self, forKey: .trust)
+        skipped = (try? container.decodeIfPresent([SkippedHook].self, forKey: .skipped)) ?? []
+    }
+
+    /// Names what never runs in Mokun; nil when everything does.
+    var skippedNote: String? {
+        guard !skipped.isEmpty else { return nil }
+        return String(localized: "Not supported, so never run: \(skipped.map(\.name).formatted(.list(type: .and, width: .narrow)))")
     }
 
     var isTrusted: Bool { trust?.state == "trusted" }
