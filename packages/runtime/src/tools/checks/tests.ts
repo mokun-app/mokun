@@ -10,6 +10,7 @@ import {
 } from "../project-test-resolve.js";
 import {
   resolveAffectedTestCommand,
+  testCommandRoot,
   type AffectedTestResolution
 } from "../project-test-affected.js";
 import { collectedNoTests } from "../project-test-python.js";
@@ -49,7 +50,7 @@ export async function runProjectTests(
     const outcome = await runCommand(
       resolved.command,
       resolved.args,
-      workspaceRoot,
+      testCommandRoot(workspaceRoot, resolved),
       testRunDeadline(resolved.label)
     );
     const result = outcome.result;

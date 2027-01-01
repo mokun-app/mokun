@@ -42,7 +42,8 @@ import { showsSandboxDenial } from "../../../sandbox/denial-signatures.js";
 import { testRunDeadline, type ResolvedProjectTest } from "../../../tools/project-test-resolve.js";
 import {
   isTestableSourceChange,
-  resolveAffectedTestCommand
+  resolveAffectedTestCommand,
+  testCommandRoot
 } from "../../../tools/project-test-affected.js";
 import { collectedNoTests } from "../../../tools/project-test-python.js";
 import { environmentBlockedReason } from "../../../tools/test-environment.js";
@@ -143,7 +144,7 @@ async function rerunAffectedTests(
   const outcome = await runUserCommandDetailed(
     resolved.command,
     resolved.args,
-    root,
+    testCommandRoot(root, resolved),
     testRunDeadline(resolved.label)
   );
   const result = outcome.result;
@@ -192,7 +193,7 @@ function affectedTestsFailure(
     remedy: "fix the failing tests, then finish",
     headline: "Tests affected by your changes fail.",
     stopHeading: `Tests still fail (${resolved.label}):`,
-    evidence: `$ ${[resolved.command, ...resolved.args].join(" ")}\n${tail}`,
+    evidence: `$ ${resolved.folder ? `cd ${resolved.folder} && ` : ""}${[resolved.command, ...resolved.args].join(" ")}\n${tail}`,
     budget: RECOVERY_BUDGETS.affectedTests,
     noteLabel: `Affected tests (${resolved.label})`,
     noteDetail: noteDetailOf(own)
@@ -213,7 +214,11 @@ async function runAffectedTests(
     return null;
   }
   if ("skipped" in resolved) return null;
-  const checkArgsHash = hashEvidenceValue([resolved.command, ...resolved.args]);
+  const checkArgsHash = hashEvidenceValue([
+    resolved.command,
+    ...resolved.args,
+    ...(resolved.folder ? [resolved.folder] : [])
+  ]);
   if (resolved.scope === "full" && isFullSuiteOverBudget(loopCtx.evidenceLedger, checkArgsHash)) {
     return null;
   }
@@ -233,7 +238,7 @@ async function runAffectedTests(
     runUserCommandDetailed(
       resolved.command,
       resolved.args,
-      host.workspaceRoot,
+      testCommandRoot(host.workspaceRoot, resolved),
       testRunDeadline(resolved.label)
     )
   );

@@ -29,11 +29,31 @@ export function isTestableSourceChange(relPath: string): boolean {
 export type AffectedTestResolution =
   (ResolvedProjectTest & { scope: "affected" | "full" }) | SkippedProjectTest;
 
+/** The folder a test command runs in: the workspace, or the project of its own inside it. */
+export function testCommandRoot(root: string, { folder }: ResolvedProjectTest): string {
+  return folder ? path.join(root, folder) : root;
+}
+
+/**
+ * The folder whose runner knows a file: a checkout of its own inside the workspace (a worktree,
+ * a clone) or, for Go, the module it belongs to; `""` is the workspace. The workspace's runner
+ * refuses such files, and its refusal would read as a failed test.
+ */
+function testHome(workspaceRoot: string, file: string): string {
+  const markers = file.endsWith(".go") ? [".git", "go.mod"] : [".git"];
+  for (let dir = path.dirname(file); dir !== "." && dir !== path.dirname(dir);) {
+    if (markers.some((name) => existsSync(path.join(workspaceRoot, dir, name)))) return dir;
+    dir = path.dirname(dir);
+  }
+  return "";
+}
+
 /**
  * The tests a change can break, as one command: vitest `related`, jest
  * `--findRelatedTests`, the matching pytest files, the touched Go packages.
  * Where no runner can scope by file (cargo, declared commands), the project's
- * full test command runs instead (`scope: "full"`).
+ * full test command runs instead (`scope: "full"`). A change inside a checkout or
+ * module of its own is tested there (`folder`).
  */
 export async function resolveAffectedTestCommand(
   workspaceRoot: string,
@@ -45,6 +65,23 @@ export async function resolveAffectedTestCommand(
   if (sources.length === 0)
     return { skipped: true, skipReason: "no testable source changed", notApplicable: true };
 
+  const homes = sources.map((p) => testHome(workspaceRoot, p));
+  // The workspace's own tests come first; one command covers one project.
+  const folder = homes.includes("") ? "" : homes[0]!;
+  const inHome = sources.filter((_, index) => homes[index] === folder);
+  if (!folder) return resolveTestsIn(workspaceRoot, inHome);
+  const root = path.join(workspaceRoot, folder);
+  const resolved = await resolveTestsIn(
+    root,
+    inHome.map((p) => path.relative(folder, p))
+  );
+  return "skipped" in resolved ? resolved : { ...resolved, folder };
+}
+
+async function resolveTestsIn(
+  workspaceRoot: string,
+  sources: readonly string[]
+): Promise<AffectedTestResolution> {
   const scoped =
     (await resolveNodeRelatedTests(workspaceRoot, sources)) ??
     (await resolvePytestRelatedTests(workspaceRoot, sources)) ??
@@ -133,7 +170,12 @@ async function resolveGoPackageTests(
   if (goFiles.length === 0 || !existsSync(path.join(workspaceRoot, "go.mod"))) return null;
   const go = await binaryOnPath("go");
   if (!go) return null;
-  const packages = [...new Set(goFiles.map((p) => `./${path.dirname(p)}`.replace(/\/\.$/, "")))];
+  // Go takes the name of a folder that is gone for an error; the whole suite shows what its loss broke.
+  const folders = goFiles
+    .map((p) => path.dirname(p))
+    .filter((dir) => existsSync(path.join(workspaceRoot, dir)));
+  if (folders.length === 0) return null;
+  const packages = [...new Set(folders.map((dir) => `./${dir}`.replace(/\/\.$/, "")))];
   return {
     command: go,
     args: ["test", ...packages.sort()],

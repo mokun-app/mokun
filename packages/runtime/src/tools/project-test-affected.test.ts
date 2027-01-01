@@ -96,6 +96,43 @@ describe("resolveAffectedTestCommand", () => {
     expect(resolved.args.at(-1)).toBe(path.join("tests", "test_parser.py"));
   });
 
+  it("tests a change inside a worktree or module of its own there, not from the workspace", async () => {
+    const root = await fixture({
+      "go.mod": "module example.com/ferry",
+      "src/main.go": "package src",
+      "tmp/second/.git": "gitdir: elsewhere",
+      "tmp/second/go.mod": "module example.com/ferry",
+      "tmp/second/src/main.go": "package src",
+      "tools/go.mod": "module example.com/tools",
+      "tools/gen/gen.go": "package gen"
+    });
+    if (!(await binaryOnPath("go"))) return;
+    const go = { label: "go-test-packages", scope: "affected" };
+    const inWorktree = await resolveAffectedTestCommand(root, ["tmp/second/src/main.go"]);
+    expect(inWorktree).toMatchObject({
+      ...go,
+      args: ["test", "./src"],
+      folder: path.join("tmp", "second")
+    });
+    expect(await resolveAffectedTestCommand(root, ["tools/gen/gen.go"])).toMatchObject({
+      ...go,
+      args: ["test", "./gen"],
+      folder: "tools"
+    });
+    const both = await resolveAffectedTestCommand(root, ["tmp/second/src/main.go", "src/main.go"]);
+    expect(both).toMatchObject({ ...go, args: ["test", "./src"] });
+    expect(both).not.toHaveProperty("folder");
+  });
+
+  it("runs the whole Go suite when the changed package is gone", async () => {
+    const root = await fixture({ "go.mod": "module example.com/ferry", "main.go": "package main" });
+    if (!(await binaryOnPath("go"))) return;
+    expect(await resolveAffectedTestCommand(root, ["gone/old.go"])).toMatchObject({
+      args: ["test", "./..."],
+      scope: "full"
+    });
+  });
+
   it("classifies testable sources", () => {
     expect(isTestableSourceChange("src/a.tsx")).toBe(true);
     expect(isTestableSourceChange("app/models.py")).toBe(true);

@@ -23,6 +23,8 @@ export interface ResolvedProjectTest {
   command: string;
   args: string[];
   label: string;
+  /** Folder under the workspace the command runs in, where the change is in a project of its own. */
+  folder?: string;
 }
 
 export interface SkippedProjectTest {
