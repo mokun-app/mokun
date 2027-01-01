@@ -22,6 +22,7 @@ struct ComposerDockQueue: View {
     /// The only thing docked is this queue: a single message carries the "Queued" label in its own row.
     var labelsRow = false
     @FocusState private var editFocused: Bool
+    @State private var editSelection: TextSelection?
 
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
@@ -203,7 +204,7 @@ struct ComposerDockQueue: View {
 
     private var editField: some View {
         @Bindable var model = model
-        return TextField("Queued message", text: $model.editDraft)
+        return TextField("Queued message", text: $model.editDraft, selection: $editSelection)
             .textFieldStyle(.plain)
             .font(MokunType.chrome(MokunType.body))
             .foregroundStyle(MokunTheme.ink)
@@ -223,6 +224,13 @@ struct ComposerDockQueue: View {
             .onExitCommand { self.model.cancelEdit() }
             .focused($editFocused)
             .mokunFocusOnAppear { editFocused = true }
+            .onChange(of: editFocused) { _, focused in
+                guard focused else { return }
+                // A field selects its text when it takes the keyboard; the next key would replace the message.
+                Task { @MainActor in
+                    editSelection = TextSelection(insertionPoint: self.model.editDraft.endIndex)
+                }
+            }
             .help("Return to save, Esc to cancel")
     }
 
