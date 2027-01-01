@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { makeWorkspaceGrant } from "../../../tools/sandbox-roots.js";
-import { resolveFileReferenceLinks } from "./file-reference-links.js";
+import { plainFileReferences, resolveFileReferenceLinks } from "./file-reference-links.js";
 
 function workspace(): { root: string; url: (rel: string) => string } {
   const root = makeTempDirSync("mokun-file-links-");
@@ -16,6 +16,20 @@ function workspace(): { root: string; url: (rel: string) => string } {
   writeFileSync(path.join(root, "My Notes.md"), "# notes\n");
   return { root, url: (rel) => pathToFileURL(path.join(root, rel)).href };
 }
+
+describe("plainFileReferences", () => {
+  it("takes the links back out and names the place a label leaves open", () => {
+    const { root, url } = workspace();
+    const written =
+      "See `src/app.ts:42`, [the app](src/app.ts#L1-L2) and [web](https://example.com).";
+    const linked = resolveFileReferenceLinks(written, { workspaceRoot: root });
+    expect(linked).toContain("file://");
+    expect(plainFileReferences(linked, root)).toBe(
+      "See `src/app.ts:42`, the app (src/app.ts:1-2) and [web](https://example.com)."
+    );
+    expect(plainFileReferences(`[notes](${url("My Notes.md")})`, root)).toBe("notes (My Notes.md)");
+  });
+});
 
 describe("resolveFileReferenceLinks", () => {
   it("links code-span paths that name an existing file, with line anchors", () => {

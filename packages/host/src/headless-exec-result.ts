@@ -1,6 +1,12 @@
 // The result of a `mokun exec` run: the answer, or its JSON record.
 
-import { authoredAnswerText, mainPickOf, type AgentState, type StoreMessage } from "@mokun/runtime";
+import {
+  authoredAnswerText,
+  mainPickOf,
+  plainFileReferences,
+  type AgentState,
+  type StoreMessage
+} from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui/gui-runtime-context.js";
 import type { SessionScope } from "./gui/session-scope.js";
@@ -48,7 +54,7 @@ export function execResult(
 ): Record<string, unknown> & { result: string } {
   const { scope, exitCode, outcome, startedAt, before } = run;
   const state = scope.store.getState();
-  // Scripts get the answer as the model wrote it, without the display's citation links.
+  // Scripts get the answer as the model wrote it, without the display's citation and file links.
   const answer = [...state.messages].reverse().find((message) => message.role === "assistant");
   const { provider, model } = mainPickOf(ctx, scope.store);
   const ledger = state.usageLedger !== before.usageLedger ? state.usageLedger : undefined;
@@ -59,7 +65,9 @@ export function execResult(
     exit_code: exitCode,
     session_id: scope.sessionId,
     duration_ms: Date.now() - startedAt,
-    result: answer ? authoredAnswerText(answer) : "",
+    result: answer
+      ? plainFileReferences(authoredAnswerText(answer), scope.controller.workspaceRoot)
+      : "",
     ...(provider ? { provider } : {}),
     ...(model ? { model } : {}),
     ...(Object.keys(usage).length > 0 ? { usage } : {}),

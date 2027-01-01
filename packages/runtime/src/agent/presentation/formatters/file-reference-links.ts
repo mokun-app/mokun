@@ -20,8 +20,8 @@
  */
 
 import { statSync } from "node:fs";
-import { isAbsolute, relative } from "node:path";
-import { pathToFileURL } from "node:url";
+import { basename, isAbsolute, relative } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { tryResolveGrantedReadPath, type GrantPathContext } from "../../../tools/sandbox-roots.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
@@ -135,6 +135,31 @@ export function linkedPlace(
   const inside = ctx.workspaceRoot ? relative(ctx.workspaceRoot, abs) : "..";
   const path = isAbsolute(span.path) && !/^\.\.|^[a-z]:/i.test(inside) ? inside : span.path;
   return { place: `${path}${place.slice(span.path.length)}`, url: spanUrl(span, abs) };
+}
+
+/**
+ * The answer with its file links as plain words, for a reader without clickable links: a label that
+ * names the file stands alone, any other is followed by the place.
+ */
+export function plainFileReferences(text: string, workspaceRoot: string): string {
+  const plain = (prose: string): string =>
+    prose.replace(
+      LINK_OR_CODE_RE,
+      (match: string, bang?: string, label?: string, href?: string) => {
+        if (bang || !label || !href?.startsWith("file://")) return match;
+        const url = new URL(href);
+        const abs = fileURLToPath(url);
+        const line = HASH_LINE_RE.exec(url.hash);
+        if (label.includes(basename(abs))) return label;
+        const inside = relative(workspaceRoot, abs);
+        const place = inside.startsWith("..") || isAbsolute(inside) ? abs : inside;
+        return `${label} (${place}${line ? `:${line[1]}${line[2] ? `-${line[2]}` : ""}` : ""})`;
+      }
+    );
+  return text
+    .split(FENCE_RE)
+    .map((part, index) => (index % 2 === 0 ? plain(part) : part))
+    .join("");
 }
 
 /**

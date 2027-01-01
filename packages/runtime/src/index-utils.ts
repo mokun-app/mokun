@@ -213,6 +213,7 @@ export type { IpcErrorReason } from "./ipc/browser.js";
 export type { IpcClientIdentity } from "./ipc/companion-access.js";
 export type { IpcRouteExtension, IpcRouteServer } from "./ipc/route-extension.js";
 export { readIpcActionBody } from "./ipc/ipc-http.js";
+export { plainFileReferences } from "./agent/presentation/formatters/file-reference-links.js";
 export { authoredAnswerText } from "./utils/authored-answer-text.js";
 export { promptWithInput } from "./utils/piped-input.js";
 export { COMPANION_GATEWAY_METHODS } from "./ipc/method-risk-map.js";
