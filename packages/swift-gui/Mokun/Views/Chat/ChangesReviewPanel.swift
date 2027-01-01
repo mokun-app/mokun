@@ -215,6 +215,8 @@ private struct AnswerChanges: View {
     let chat: String?
     let expanded: (String) -> Binding<Bool>
     @Bindable private var applyModel: DiffApplyViewModel
+    /// The file to stand at while the diffs above it still load; the first own scroll lets go of it.
+    @State private var anchor: String?
     @Environment(\.chatFontSize) private var fontSize
     @Environment(MokunAPIService.self) private var apiService
 
@@ -223,6 +225,7 @@ private struct AnswerChanges: View {
         self.chat = chat
         self.expanded = expanded
         applyModel = review.applyModel
+        _anchor = State(initialValue: review.focus)
     }
 
     private var changedFiles: Binding<[String]?> {
@@ -245,7 +248,11 @@ private struct AnswerChanges: View {
                 }
                 .padding(ChangesPanel.inset)
             }
-            .onAppear { if let focus = review.focus { proxy.scrollTo(focus, anchor: .top) } }
+            .onAppear { if let anchor { proxy.scrollTo(anchor, anchor: .top) } }
+            .onScrollGeometryChange(for: CGFloat.self, of: \.contentSize.height) { _, _ in
+                if let anchor { proxy.scrollTo(anchor, anchor: .top) }
+            }
+            .onScrollPhaseChange { _, phase in if phase == .tracking || phase == .interacting { anchor = nil } }
         }
         .changedFilesAlert(files: changedFiles, offersKeep: false) { answer in
             guard let question = applyModel.asksAbout else { return }

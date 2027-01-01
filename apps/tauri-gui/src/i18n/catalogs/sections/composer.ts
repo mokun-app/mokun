@@ -27,7 +27,7 @@ const en = {
   queueHint: "Sends when this turn finishes",
   showQueue: "Show all queued messages",
   hideQueue: "Show less",
-  editingMessage: "Editing message — resubmits from here",
+  editingMessage: "Editing message — sends again from here, files stay as they are",
   cancelEditing: "Cancel editing message"
 } as const;
 
@@ -61,7 +61,8 @@ export const composer: SectionCatalogs<typeof en> = {
     queueHint: "Wird gesendet, wenn die laufende Antwort fertig ist",
     showQueue: "Alle wartenden Nachrichten anzeigen",
     hideQueue: "Weniger anzeigen",
-    editingMessage: "Nachricht wird bearbeitet – sendet ab hier erneut",
+    editingMessage:
+      "Nachricht wird bearbeitet – sendet ab hier erneut, Dateien bleiben, wie sie sind",
     cancelEditing: "Bearbeiten abbrechen"
   },
   es: {
@@ -93,7 +94,7 @@ export const composer: SectionCatalogs<typeof en> = {
     queueHint: "Se envía cuando termine este turno",
     showQueue: "Mostrar todos los mensajes en cola",
     hideQueue: "Mostrar menos",
-    editingMessage: "Editando el mensaje: se reenvía desde aquí",
+    editingMessage: "Editando el mensaje: se reenvía desde aquí y los archivos quedan como están",
     cancelEditing: "Cancelar la edición del mensaje"
   },
   fr: {
@@ -125,7 +126,8 @@ export const composer: SectionCatalogs<typeof en> = {
     queueHint: "Envoyé à la fin de ce tour",
     showQueue: "Afficher tous les messages en file d’attente",
     hideQueue: "Afficher moins",
-    editingMessage: "Modification du message : renvoi à partir d’ici",
+    editingMessage:
+      "Modification du message : renvoi à partir d’ici, les fichiers restent tels quels",
     cancelEditing: "Annuler la modification du message"
   },
   "zh-Hans": {
@@ -153,7 +155,7 @@ export const composer: SectionCatalogs<typeof en> = {
     queueHint: "本轮结束后发送",
     showQueue: "显示所有已排队消息",
     hideQueue: "收起",
-    editingMessage: "正在编辑消息——将从此处重新提交",
+    editingMessage: "正在编辑消息——将从此处重新提交，文件保持不变",
     cancelEditing: "取消编辑消息"
   },
   ja: {
@@ -181,7 +183,7 @@ export const composer: SectionCatalogs<typeof en> = {
     queueHint: "このターンが終わると送信されます",
     showQueue: "送信待ちのメッセージをすべて表示",
     hideQueue: "表示を減らす",
-    editingMessage: "メッセージを編集中：ここから再送信します",
+    editingMessage: "メッセージを編集中：ここから再送信します。ファイルはそのまま残ります",
     cancelEditing: "メッセージの編集をキャンセル"
   }
 };

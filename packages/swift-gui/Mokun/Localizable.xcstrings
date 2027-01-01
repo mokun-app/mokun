@@ -6211,6 +6211,40 @@
         }
       }
     },
+    "Editing message — sends again from here, files stay as they are" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht wird bearbeitet – sendet ab hier erneut, Dateien bleiben, wie sie sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editando el mensaje: se reenvía desde aquí y los archivos quedan como están"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modification du message — renvoi à partir d’ici, les fichiers restent tels quels"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージを編集中：ここから再送信します。ファイルはそのまま残ります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在编辑消息——将从此处重新提交，文件保持不变"
+          }
+        }
+      }
+    },
     "Editing out the clichés…" : {
       "localizations" : {
         "de" : {
@@ -73281,40 +73315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在编辑"
-          }
-        }
-      }
-    },
-    "Editing message — resubmits from here" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nachricht wird bearbeitet – sendet ab hier erneut"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editando el mensaje: se reenvía desde aquí"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modification du message — renvoi à partir d’ici"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メッセージを編集中：ここから再送信します"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在编辑消息——将从此处重新提交"
           }
         }
       }
