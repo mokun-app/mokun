@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pluginMcpServerName } from "./plugin-mcp-name.js";
 
 import {
   compileSkillHookToolMatcher,
@@ -79,7 +80,13 @@ describe("translateSkillHookToolMatcher", () => {
     expect(ok("mcp__github__get_.*")?.mcp).toEqual([{ server: "github", toolPrefix: "get_" }]);
     // Claude server names may contain `_`.
     expect(ok("mcp__my_server__.*")?.mcp).toEqual([{ server: "my_server", toolPrefix: "" }]);
-    expect(ok("mcp__plugin_asana_asana__create_task")?.tools).toEqual(["mcp_asana_create_task"]);
+    // A plugin's hook names the server the plugin brought, which Mokun runs as `<plugin>-<server>`.
+    expect(ok("mcp__plugin_asana_asana__create_task")?.tools).toEqual([
+      "mcp_asana-asana_create_task"
+    ]);
+    expect(ok("mcp__plugin_kit_db_main__.*")?.mcp).toEqual([
+      { server: pluginMcpServerName("kit", "db_main"), toolPrefix: "" }
+    ]);
     expect(ok("mcp_github_.*")?.mcp).toEqual([{ server: "github", toolPrefix: "" }]);
     expect(ok("mcp_github_search")?.tools).toEqual(["mcp_github_search"]);
     // An empty tool part names nothing (it used to compile to a matcher that never fires).

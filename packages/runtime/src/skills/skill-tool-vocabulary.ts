@@ -17,6 +17,7 @@
  */
 
 import { findLibreOffice } from "../tools/document/office-render.js";
+import { mokunMcpServerName } from "./plugin-mcp-name.js";
 import type { SkillSurfaceMode } from "./skill-surface.js";
 import { CLAUDE_TOOL_VOCABULARY, mokunToolForSurface } from "./skill-tool-vocabulary-map.js";
 
@@ -101,14 +102,15 @@ export function skillTextNamesClaudeTools(text: string): boolean {
 /**
  * Rewrite Copilot / Claude-plugin MCP spellings onto Mokun `mcp_<server>_<tool>`.
  *
- * Plugin form first so `mcp__plugin_asana_asana__create_task` does not collapse
- * into a bogus `mcp_plugin_asana` server id.
+ * `mcp__plugin_asana_asana__create_task` names the server the plugin brought,
+ * under the name Mokun gave it (`plugin-mcp-name.ts`).
  */
 export function rewriteForeignMcpToolNames(text: string): string {
   if (!text || !text.includes("mcp__")) return text;
-  return text
-    .replace(/mcp__plugin_[a-zA-Z0-9-]+_([a-zA-Z0-9-]+)__([a-zA-Z0-9_-]+)/g, "mcp_$1_$2")
-    .replace(/mcp__([a-zA-Z0-9-]+(?:_[a-zA-Z0-9-]+)*)__([a-zA-Z0-9_-]+)/g, "mcp_$1_$2");
+  return text.replace(
+    /mcp__([a-zA-Z0-9-]+(?:_[a-zA-Z0-9-]+)*)__([a-zA-Z0-9_-]+)/g,
+    (_, server: string, tool: string) => `mcp_${mokunMcpServerName(server)}_${tool}`
+  );
 }
 
 export function skillTextNamesMcpDialect(text: string): boolean {
@@ -199,7 +201,7 @@ export function buildSkillToolVocabularyCard(
   if (need.mcpDialect) {
     sections.push(
       "**MCP names below use another host's spelling — call Mokun `mcp_<server>_<tool>`:**",
-      "`mcp__server__tool`→`mcp_server_tool` · `mcp__plugin_<plugin>_<server>__<tool>`→`mcp_<server>_<tool>`.",
+      "`mcp__server__tool`→`mcp_server_tool` · `mcp__plugin_<plugin>_<server>__<tool>`→`mcp_<plugin>-<server>_<tool>`.",
       "A raw MCP name (`take_snapshot`) is `mcp_<server>_take_snapshot` once that server is loaded (`enable_mcp_server`)."
     );
   }

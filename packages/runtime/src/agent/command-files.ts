@@ -12,8 +12,10 @@
  * A command in a subfolder is called by its file name alone.
  *
  * Builtins and skills keep their names: a command file never shadows them
- * (`send-composer.ts` resolves those first). Claude's `!command` and `@file`
- * expansions are not run — the body is sent as written.
+ * (`send-composer.ts` resolves those first). A plugin's command also answers to
+ * `/plugin:name`, and only to that when its bare name is taken. Claude's
+ * `!command` lines become a list the agent runs first with its shell tool, under
+ * normal approval (`skill-dynamic-context.ts`); `@file` stays a path it reads.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -26,6 +28,8 @@ import {
   readPlainWorkspaceFile,
   warnHarnessRefusal
 } from "../utils/harness-fs.js";
+import { rewriteSkillDynamicContext } from "../skills/skill-dynamic-context.js";
+import { rewriteForeignMcpToolNames } from "../skills/skill-tool-vocabulary.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
 import { PROJECT_COMMAND_REL_DIRS } from "../contracts/command-file-dirs.js";
 import type { ComposerCommandHint } from "./commands.js";
@@ -39,6 +43,8 @@ export interface CommandFile {
   argumentHint?: string;
   body: string;
   path: string;
+  /** The plugin it came with. */
+  plugin?: string;
 }
 
 export interface CommandFilePaths {
@@ -54,6 +60,7 @@ const MAX_BODY_CHARS = 32_000; // @provenance cap
 interface CommandDir {
   dir: string;
   confinedTo?: string;
+  plugin?: { name: string; root: string };
 }
 
 function commandDirs(paths: CommandFilePaths): CommandDir[] {
@@ -68,14 +75,30 @@ function commandDirs(paths: CommandFilePaths): CommandDir[] {
     workspace(PROJECT_COMMAND_REL_DIRS.claude),
     { dir: path.join(home, ".claude", "commands") },
     ...discoverClaudePluginComponents(home, paths.workspaceRoot).flatMap((plugin) =>
-      plugin.commandsDir ? [{ dir: plugin.commandsDir }] : []
+      plugin.commandsDir
+        ? [
+            {
+              dir: plugin.commandsDir,
+              plugin: { name: plugin.install.pluginName, root: plugin.install.installPath }
+            }
+          ]
+        : []
     )
   ];
 }
 
+/** A command body in Mokun's terms: its tools, its plugin folder, its `!command` lines. */
+function commandBody(text: string, pluginRoot: string | undefined): string {
+  const named = rewriteForeignMcpToolNames(text);
+  const placed = pluginRoot
+    ? named.replace(/\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT\b/g, () => pluginRoot)
+    : named;
+  return rewriteSkillDynamicContext(placed, "command");
+}
+
 function readCommand(
   filePath: string,
-  confinedTo: string | undefined,
+  { confinedTo, plugin }: CommandDir,
   installRoots: () => string[]
 ): CommandFile | undefined {
   const id = path.basename(filePath, ".md");
@@ -114,8 +137,9 @@ function readCommand(
     id,
     description,
     ...(typeof hint === "string" && hint.trim() ? { argumentHint: hint.trim() } : {}),
-    body: text,
-    path: filePath
+    body: commandBody(text, plugin?.root),
+    path: filePath,
+    ...(plugin ? { plugin: plugin.name } : {})
   };
 }
 
@@ -125,7 +149,8 @@ export function loadCommandFiles(paths: CommandFilePaths): CommandFile[] {
   const dirs = commandDirs(paths);
   // The user's own command dirs: a project command may be a link into them.
   const installRoots = () => dirs.filter((entry) => !entry.confinedTo).map((entry) => entry.dir);
-  for (const { dir, confinedTo } of dirs) {
+  for (const entry of dirs) {
+    const { dir } = entry;
     if (!existsSync(dir)) continue;
     let files: string[];
     try {
@@ -135,9 +160,11 @@ export function loadCommandFiles(paths: CommandFilePaths): CommandFile[] {
       continue;
     }
     for (const file of files) {
-      const command = readCommand(path.join(dir, file), confinedTo, installRoots);
-      if (command && !byId.has(command.id.toLowerCase()))
-        byId.set(command.id.toLowerCase(), command);
+      const command = readCommand(path.join(dir, file), entry, installRoots);
+      if (!command) continue;
+      const taken = byId.has(command.id.toLowerCase());
+      const id = taken && command.plugin ? `${command.plugin}:${command.id}` : command.id;
+      if (!byId.has(id.toLowerCase())) byId.set(id.toLowerCase(), { ...command, id });
     }
   }
   return [...byId.values()];
@@ -190,5 +217,11 @@ export function findCommandFile(
 ): CommandFile | undefined {
   if (!id) return undefined;
   const key = id.replace(/^\//, "").toLowerCase();
-  return commands.find((command) => command.id.toLowerCase() === key);
+  const exact = commands.find((command) => command.id.toLowerCase() === key);
+  if (exact) return exact;
+  const byPlugin = commands.find(
+    (command) => command.plugin && `${command.plugin}:${command.id}`.toLowerCase() === key
+  );
+  // Under the name the user typed: what follows it in the message is the arguments.
+  return byPlugin && { ...byPlugin, id: key };
 }

@@ -6,11 +6,12 @@
  * (hooks need approval, MCP servers wait for consent / sign-in, scripts).
  */
 
+import { pluginMcpServerName } from "../plugin-mcp-name.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { isRecord, asScalarString } from "../../utils/unknown-record.js";
-import { readClaudePluginComponents, pluginMcpServerName } from "../claude-plugin-components.js";
+import { readClaudePluginComponents } from "../claude-plugin-components.js";
 import { claudePluginSkillDirs, type ClaudePluginInstall } from "../claude-plugin-skills.js";
 import { MOKUN_PLUGIN_MARKETPLACE } from "../mokun-plugin-registry.js";
 import { parseFrontmatter } from "../frontmatter-parser.js";

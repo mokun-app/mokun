@@ -1,3 +1,4 @@
+import { pluginMcpServerName } from "./plugin-mcp-name.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,7 +9,6 @@ import { loadImportedClaudeHooks } from "../agent/hooks/hook-layers.js";
 import { McpAutoOnboardingService } from "../mcp/auto-onboarding-service.js";
 import {
   discoverClaudePluginComponents,
-  pluginMcpServerName,
   substitutePluginRoot
 } from "./claude-plugin-components.js";
 

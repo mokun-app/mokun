@@ -244,7 +244,7 @@ describe("SkillService progressive disclosure", () => {
     service.loadSkill("penpot");
     expect(service.getActiveSkillDeclaredMcpServers().sort()).toEqual([
       "Playwright",
-      "asana",
+      "asana-asana",
       "linear",
       "mcp__penpot"
     ]);

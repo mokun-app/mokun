@@ -1,3 +1,4 @@
+import { pluginMcpServerName } from "../skills/plugin-mcp-name.js";
 import { readdir } from "node:fs/promises";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,10 +14,7 @@ import type {
   McpValidationIssue
 } from "../contracts/mcp-types.js";
 import { readAndValidateMcpFile, validateMcpConfigValue } from "./validator.js";
-import {
-  discoverClaudePluginComponents,
-  pluginMcpServerName
-} from "../skills/claude-plugin-components.js";
+import { discoverClaudePluginComponents } from "../skills/claude-plugin-components.js";
 
 export interface McpAutoOnboardingPaths {
   globalConfigPath: string;

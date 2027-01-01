@@ -51,14 +51,17 @@ describe("skill-tool-vocabulary", () => {
       "Call mcp_penpot_execute_code then stop."
     );
     expect(rewriteForeignMcpToolNames("mcp__plugin_asana_asana__asana_create_task")).toBe(
-      "mcp_asana_asana_create_task"
+      "mcp_asana-asana_asana_create_task"
     );
     expect(rewriteForeignMcpToolNames("no mcp here")).toBe("no mcp here");
   });
 
   it("extracts MCP server ids from declared names", () => {
     expect(extractDeclaredMcpServerId("mcp__penpot__execute_code")).toBe("penpot");
-    expect(extractDeclaredMcpServerId("mcp__plugin_asana_asana__asana_create_task")).toBe("asana");
+    expect(extractDeclaredMcpServerId("mcp__plugin_asana_asana__asana_create_task")).toBe(
+      "asana-asana"
+    );
+    expect(extractDeclaredMcpServerId("mcp__plugin_kit_db_main")).toBe("kit-db-main");
     expect(extractDeclaredMcpServerId("mcp__penpot")).toBe("penpot");
     expect(extractDeclaredMcpServerId("mcp_linear_search")).toBe("linear");
     expect(extractDeclaredMcpServerId("Bash")).toBeNull();

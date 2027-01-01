@@ -65,6 +65,60 @@ describe("markdown slash commands", () => {
   });
 });
 
+describe("commands of a Claude plugin", () => {
+  function pluginCommands(body: string, ownCommand?: string) {
+    const workspaceRoot = makeTempDirSync("mokun-cmd-ws-");
+    const homeDir = makeTempDirSync("mokun-cmd-home-");
+    const installPath = path.join(homeDir, ".claude", "plugins", "cache", "mp", "kit", "1.0.0");
+    const plugins = { "kit@mp": [{ scope: "user", installPath }] };
+    write(
+      path.join(homeDir, ".claude", "plugins", "installed_plugins.json"),
+      JSON.stringify({ version: 2, plugins })
+    );
+    write(
+      path.join(homeDir, ".claude", "settings.json"),
+      JSON.stringify({ enabledPlugins: { "kit@mp": true } })
+    );
+    write(path.join(installPath, "commands", "ship.md"), body);
+    if (ownCommand) write(path.join(workspaceRoot, ".mokun", "commands", "ship.md"), ownCommand);
+    return { commands: loadCommandFiles({ workspaceRoot, homeDir }), installPath };
+  }
+
+  it("answers to its bare name and to the plugin's", () => {
+    const { commands } = pluginCommands("Ship it\n");
+    expect(findCommandFile(commands, "/ship")?.id).toBe("ship");
+    expect(findCommandFile(commands, "/kit:ship")).toMatchObject({ id: "kit:ship", plugin: "kit" });
+  });
+
+  it("stays reachable under the plugin's name when the bare one is taken", () => {
+    const { commands } = pluginCommands("Ship it\n", "My own way\n");
+    expect(commands.map((command) => command.id)).toEqual(["ship", "kit:ship"]);
+    expect(findCommandFile(commands, "/ship")?.body).toBe("My own way");
+    expect(findCommandFile(commands, "/kit:ship")?.body).toBe("Ship it");
+  });
+
+  it("names the plugin's folder and the server it brought as Mokun knows them", () => {
+    const { commands, installPath } = pluginCommands(
+      "Run ${CLAUDE_PLUGIN_ROOT}/ship.sh, then mcp__plugin_kit_board__move.\n"
+    );
+    expect(commands[0]?.body).toBe(`Run ${installPath}/ship.sh, then mcp_kit-board_move.`);
+  });
+});
+
+it("turns `!command` lines into commands the agent runs under approval, arguments filled in", () => {
+  const workspaceRoot = makeTempDirSync("mokun-cmd-ws-");
+  const homeDir = makeTempDirSync("mokun-cmd-home-");
+  write(
+    path.join(workspaceRoot, ".claude", "commands", "sum.md"),
+    "Changes: !`git log -n $1`\nSum them up.\n"
+  );
+  const [command] = loadCommandFiles({ workspaceRoot, homeDir });
+  const text = renderCommandFile(command!, "3");
+  expect(text).toContain("1. `git log -n 3`");
+  expect(text).toContain("Changes: [output of command #1]\nSum them up.");
+  expect(text).toContain("before following this command");
+});
+
 describe("project commands that are links", () => {
   function linked(target: string, homeDir: string) {
     const workspaceRoot = makeTempDirSync("mokun-cmd-ws-");

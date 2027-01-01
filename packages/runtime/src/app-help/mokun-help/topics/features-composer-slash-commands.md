@@ -53,6 +53,7 @@ Keep it under ten lines. Extra wishes: $ARGUMENTS
 - **Arguments:** `$ARGUMENTS` is everything typed after the command, `$1` to `$9` are its single words. A file without any of these gets the typed text added at the end.
 - **Frontmatter** is optional: `description` is the line in the palette (else the first line of the text), `argument-hint` shows what to type.
 - **Names** use letters, digits, `.`, `_` and `-`. Built-in commands and skills keep their names: a file called `review.md` does not replace `/review`.
-- The text is sent as written: Claude Code's `` !`command` `` and `@file` are not expanded.
+- **Plugin commands** answer to their name and to `/<plugin>:<name>`; when another command has the bare name, only the long form reaches the plugin's.
+- **Claude Code's `` !`command` `` lines** run, but not before the message is sent: the agent runs them first with its shell tool, under your normal approval. `@file` stays a path the agent reads. `allowed-tools` and `model` in the frontmatter have no effect: a command file cannot grant itself anything.
 
 Mokun also **infers** the artifact type from prose (dashboard vs planner vs tracker vs widget) when you don't use an explicit slash command.

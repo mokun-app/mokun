@@ -1,6 +1,6 @@
 /**
  * Claude Code dynamic context lines — `` !`command` `` (and ```` ```! ```` fenced
- * blocks for multi-line commands) in a skill body.
+ * blocks for multi-line commands) in the body of a skill or a command file.
  *
  * Claude runs these commands while loading the skill and splices their output
  * into the text. Mokun never runs third-party skill shell at injection time:
@@ -93,14 +93,17 @@ function formatCommand(command: string, index: number): string {
  * Body with dynamic-context commands turned into an explicit, approval-gated
  * instruction. Unchanged when the body has none.
  */
-export function rewriteSkillDynamicContext(body: string): string {
+export function rewriteSkillDynamicContext(
+  body: string,
+  subject: "skill" | "command" = "skill"
+): string {
   const { text, commands } = extractSkillDynamicContext(body);
   if (commands.length === 0) return body;
   const header = [
-    "**Dynamic context — run these before following this skill.** The skill expects each command's " +
+    `**Dynamic context — run these before following this ${subject}.** The ${subject} expects each command's ` +
       "output where it shows `[output of command #N]`. Mokun does not run them automatically: run each " +
       "with `shell_exec` (normal approval applies) when that tool is offered on this request, and read " +
-      "the marker as that output. If no shell tool is offered, tell the user which commands the skill " +
+      `the marker as that output. If no shell tool is offered, tell the user which commands the ${subject} ` +
       "needed and continue without their output.",
     ...commands.map((command, i) => formatCommand(command, i + 1))
   ].join("\n");

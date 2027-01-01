@@ -26,6 +26,7 @@
  * far more than declared — is exactly what this module exists to prevent.
  */
 
+import { mokunMcpServerName } from "./plugin-mcp-name.js";
 import {
   joinedPhrase,
   phrase,
@@ -78,7 +79,7 @@ function isHookableClaudeName(name: string): boolean {
 const PLAIN_NAME_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const NAME_PREFIX_RE = /^([A-Za-z][A-Za-z0-9_-]*)\.\*$/;
 const SERVER = "[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)*";
-const CLAUDE_MCP_RE = new RegExp(`^mcp__(?:plugin_[A-Za-z0-9-]+_)?(${SERVER})__(.*)$`);
+const CLAUDE_MCP_RE = new RegExp(`^mcp__(${SERVER})__(.*)$`);
 /** Mokun spelling, whole server: `mcp_<server>_.*` (the server id may contain `_`). */
 const MOKUN_MCP_SERVER_RE = /^mcp_([A-Za-z0-9_-]+?)_(?:\.\*|\*)$/;
 const MOKUN_MCP_TOOL_RE = /^mcp_[A-Za-z0-9-]+_[A-Za-z0-9_-]+$/;
@@ -148,7 +149,7 @@ function resolveMcpTool(server: string, toolPart: string, alt: string): Resolved
 
 function resolveAlternative(alt: string): Resolved {
   const claudeMcp = CLAUDE_MCP_RE.exec(alt);
-  if (claudeMcp) return resolveMcpTool(claudeMcp[1]!, claudeMcp[2]!, alt);
+  if (claudeMcp) return resolveMcpTool(mokunMcpServerName(claudeMcp[1]!), claudeMcp[2]!, alt);
   const mokunServer = MOKUN_MCP_SERVER_RE.exec(alt);
   if (mokunServer) return { tools: [], mcp: [{ server: mokunServer[1]!, toolPrefix: "" }] };
   if (MOKUN_MCP_TOOL_RE.test(alt)) return { tools: [alt], mcp: [] };

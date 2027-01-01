@@ -6,6 +6,7 @@
 import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-actions.js";
 import { parseMcpServerId } from "../tools/mcp-tool-names.js";
 import { DECLARED_TOOL_CAPABILITY, toolCallHasCapability } from "./skill-tool-capabilities.js";
+import { mokunMcpServerName } from "./plugin-mcp-name.js";
 import { isPlaywrightMcpToolName, rewriteForeignMcpToolNames } from "./skill-tool-vocabulary.js";
 import { CLAUDE_TOOL_VOCABULARY, codeFrontdoorForLegacyTool } from "./skill-tool-vocabulary-map.js";
 
@@ -155,10 +156,8 @@ export function extractDeclaredMcpServerId(raw: string): string | null {
   }
   if (base.startsWith("mcp__")) {
     const rest = base.slice("mcp__".length);
-    const plugin = rest.match(/^plugin_[a-zA-Z0-9-]+_([a-zA-Z0-9-]+)/);
-    if (plugin?.[1]) return plugin[1];
     const server = rest.split("__")[0]?.trim();
-    return server || null;
+    return server ? mokunMcpServerName(server) : null;
   }
   return null;
 }
