@@ -34,6 +34,7 @@ export function stopConversationRun(host: RunStopHost, options: { silent?: boole
     noteSuppressedError("agent-controller-stop.cancel", error);
   }
   const state = store.getState();
+  const runWasLive = state.generating || state.isLoading;
   if (state.pendingPermission) {
     cancelAllPermissionAsks(store);
   }
@@ -55,5 +56,6 @@ export function stopConversationRun(host: RunStopHost, options: { silent?: boole
     const composerQueue = unsteerComposerQueue(prev.composerQueue);
     return { ...prev, isPaused: false, ...(composerQueue ? { composerQueue } : {}) };
   });
+  if (runWasLive && !options.silent) store.applyNotice("run_stopped", {});
   host.settlePassiveQueue();
 }

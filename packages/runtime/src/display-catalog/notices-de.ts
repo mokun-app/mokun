@@ -102,6 +102,7 @@ export const NOTICES_DE: NoticeCatalog = {
   resuming: () => "↻ Aufgabe wird fortgesetzt…",
   run_interrupted: () =>
     "⚠ Mokun wurde beendet, bevor diese Antwort fertig war. Ein Teil davon kann fehlen.",
+  run_stopped: () => "Von dir gestoppt. Was bis dahin erledigt war, bleibt erhalten.",
   compaction_no_history: () =>
     "Es gibt noch keinen Verlauf zum Komprimieren. Führe den Chat zuerst weiter und rufe danach erneut /compact auf.",
   compaction_busy: () =>

@@ -577,6 +577,7 @@ describe("a send after Stop while the stopped run is still unwinding", () => {
     expect(requests).toBe(2);
     expect(store.getState().messages.map((message) => [message.role, message.text])).toEqual([
       ["user", "Summarise the menu"],
+      ["system", "Stopped by you. What was done so far stays."],
       ["user", "Only the desserts"],
       ["assistant", "Done."]
     ]);

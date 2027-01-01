@@ -108,6 +108,7 @@ export const NOTICES_FR: NoticeCatalog = {
   resuming: () => "↻ Reprise de la tâche…",
   run_interrupted: () =>
     "⚠ Mokun a été fermé avant la fin de cette réponse. Une partie peut manquer.",
+  run_stopped: () => "Arrêté par vous. Ce qui a été fait jusque-là est conservé.",
   compaction_no_history: () =>
     "Aucun historique à compacter pour le moment. Poursuivez la conversation, puis relancez /compact.",
   compaction_busy: () =>

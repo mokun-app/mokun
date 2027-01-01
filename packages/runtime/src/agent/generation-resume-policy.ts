@@ -106,8 +106,8 @@ function nonResumableReason(notice: string): StatusProseKey | undefined {
 
 /**
  * A run that ended short without a failed/stopped phase leaves `idle`: a
- * harness stop (stored stop line carrying its `stopCode`) or a chat whose last
- * run died with the process (`run_interrupted` notice). Either as the newest
+ * harness stop (stored stop line carrying its `stopCode`), or a reopened chat whose last
+ * run died with the process (`run_interrupted`) or was stopped by the user (`run_stopped`). Any as the newest
  * message is the structural evidence that a Continue has something to resume.
  */
 function endedShortOfDone(messages: AgentState["messages"] | undefined): boolean {
@@ -115,7 +115,8 @@ function endedShortOfDone(messages: AgentState["messages"] | undefined): boolean
   if (!newest) return false;
   return newest.role === "assistant"
     ? newest.stopCode !== undefined
-    : newest.role === "system" && newest.noticeKind === "run_interrupted";
+    : newest.role === "system" &&
+        (newest.noticeKind === "run_interrupted" || newest.noticeKind === "run_stopped");
 }
 
 export function resolveGenerationResumePolicy(

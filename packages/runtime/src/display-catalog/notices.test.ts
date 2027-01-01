@@ -55,6 +55,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
     {},
     "⚠ Mokun was closed before this answer was finished. Part of it may be missing."
   ],
+  run_stopped: [{}, "Stopped by you. What was done so far stays."],
   compaction_no_history: [
     {},
     "No live session history to compact yet. Continue the conversation, then run /compact again."

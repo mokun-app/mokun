@@ -368,9 +368,13 @@ describe("AgentController chat tool profile", () => {
     expect(state.isPaused).toBe(false);
     expect(state.generationPhase).toBe("stopped");
     expect(state.generationNotice).toBe("Stopped by user");
-    expect(state.messages.map((message: { text: string }) => message.text)).not.toContain(
-      "Generation stopped by user."
-    );
+    // Nothing ran: there is nothing to say in the chat.
+    expect(state.messages).toEqual([]);
+
+    (controller as any).store.setLoading(true);
+    controller.cancel();
+    const kinds = (controller as any).store.getState().messages.map((m: any) => m.noticeKind);
+    expect(kinds).toEqual(["run_stopped"]);
   });
 
   it("offers the fixed chat surface plus pinned MCP, whatever the wording", async () => {

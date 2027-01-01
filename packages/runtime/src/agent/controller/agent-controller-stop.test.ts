@@ -65,7 +65,8 @@ describe("AgentController Stop while the model writes", () => {
       await until(() => (store.getState().streamingText ?? "").includes("Fog horns"));
       controller.cancel();
       const partial = "1. Harbour lights blink.\n2. Fog horns";
-      expect(rows(store)).toEqual(["user: List facts", `assistant: ${partial}`]);
+      const stopped = "system: Stopped by you. What was done so far stays.";
+      expect(rows(store)).toEqual(["user: List facts", `assistant: ${partial}`, stopped]);
       expect(store.getState().generationPhase).toBe("stopped");
       await run;
 
@@ -73,6 +74,7 @@ describe("AgentController Stop while the model writes", () => {
       expect(rows(store)).toEqual([
         "user: List facts",
         `assistant: ${partial}`,
+        stopped,
         "user: Go on",
         "assistant: Done."
       ]);
@@ -96,12 +98,16 @@ describe("AgentController Stop while the model writes", () => {
     await until(() => (store.getState().streamingText ?? "").includes("east"));
     controller.cancel();
     await run;
-    expect(rows(store)).toEqual(["user: List the ferries", "assistant: North ferry, east ferry"]);
+    expect(rows(store)).toEqual([
+      "user: List the ferries",
+      "assistant: North ferry, east ferry",
+      "system: Stopped by you. What was done so far stays."
+    ]);
     expect(store.getState()).toMatchObject({ generating: false, generationPhase: "stopped" });
     expect(store.getState().generationNotice).toBeTruthy();
     expect(store.getState().streamingText ?? "").toBe("");
     // Half a plan is not offered for approval.
-    expect(JSON.stringify(store.getState().messages.at(-1))).not.toContain("planApproval");
+    expect(JSON.stringify(store.getState().messages)).not.toContain("planApproval");
     await controller.sendComposer("Go on");
     const answers = requests[1]!.filter((message) => message.role === "assistant");
     expect(answers.map((message) => message.content)).toEqual(["North ferry, east ferry"]);

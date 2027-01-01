@@ -90,6 +90,8 @@ export type NoticeArgsByKind = {
   resuming: Record<string, never>;
   /** A stored chat whose last run died with the process (crash marker found stale). */
   run_interrupted: Record<string, never>;
+  /** The user pressed Stop while an answer was running. */
+  run_stopped: Record<string, never>;
   compaction_no_history: Record<string, never>;
   compaction_busy: Record<string, never>;
   compaction_done: { compacted: boolean };
