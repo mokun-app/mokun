@@ -21,13 +21,13 @@ enum ApprovalMode: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The mode Shift+Tab goes to; the same round in every client.
+    /// The mode Shift+Tab goes to; the same round in every client. Full auto is not in it: nobody stops
+    /// the questions by a key press too many, only by choosing it.
     var next: ApprovalMode {
         switch self {
         case .acceptEdits: return .plan
         case .plan: return .ask
-        case .ask: return .fullAuto
-        case .fullAuto: return .acceptEdits
+        case .ask, .fullAuto: return .acceptEdits
         }
     }
 

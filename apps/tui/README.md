@@ -63,7 +63,7 @@ _Edit_ and _✕_. Enter with nothing typed sends the oldest one now: the agent r
 current step. Arrow up on an empty prompt takes the last one back to change it. `/queue` lists all of
 them and stays open while they are sent or removed.
 
-Shift+tab goes from Accept edits to Plan, Ask and only then to Full auto.
+Shift+tab goes round Accept edits, Plan and Ask; Full auto is chosen in the command list.
 
 A file joins a message with `/attach`, with ctrl+v from the clipboard, or by dropping it on the
 terminal; a dropped text file of the project is named in the message (`@path`) instead. An attached

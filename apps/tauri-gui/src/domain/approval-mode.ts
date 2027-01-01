@@ -21,9 +21,12 @@ export const APPROVAL_MODES: ReadonlyArray<ApprovalMode> = [
   "plan"
 ];
 
-/** The mode Shift+Tab goes to; the same round in every client. */
+/**
+ * The mode Shift+Tab goes to; the same round in every client. Full auto is not in it: nobody stops
+ * the questions by a key press too many, only by choosing it.
+ */
 export function nextApprovalMode(mode: ApprovalMode): ApprovalMode {
-  const round: readonly ApprovalMode[] = ["accept-edits", "plan", "ask", "full-auto"];
+  const round: readonly ApprovalMode[] = ["accept-edits", "plan", "ask"];
   return round[(round.indexOf(mode) + 1) % round.length] ?? DEFAULT_APPROVAL_MODE;
 }
 

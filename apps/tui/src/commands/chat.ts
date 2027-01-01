@@ -7,7 +7,7 @@ import {
 import {
   APPROVAL_MODES,
   approvalModeChrome,
-  type ApprovalMode
+  nextApprovalMode
 } from "../../../tauri-gui/src/domain/approval-mode.js";
 import { readChatMessage, type ChatMessage } from "../../../tauri-gui/src/domain/presentation.js";
 
@@ -36,13 +36,9 @@ function messages(app: App): ChatMessage[] {
     .filter((message): message is ChatMessage => message !== null);
 }
 
-/** From the default on, the mode that asks for nothing comes last: one key too many never lands there. */
-const MODE_CYCLE: readonly ApprovalMode[] = ["accept-edits", "plan", "ask", "full-auto"];
-
 export function cycleMode(app: App): void {
-  const at = MODE_CYCLE.indexOf(app.view().approvalMode);
-  const next = MODE_CYCLE[(at + 1) % MODE_CYCLE.length]!;
-  app.attempt(() => app.call("setApprovalMode", { mode: next }));
+  const mode = nextApprovalMode(app.view().approvalMode);
+  app.attempt(() => app.call("setApprovalMode", { mode }));
 }
 
 export interface OfferedTurn {

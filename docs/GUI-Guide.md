@@ -118,7 +118,7 @@ The composer's **+** menu attaches files, sets a working folder (Chat mode), and
 
 ### Approval modes
 
-The approval-mode picker sets how much the agent may do in this chat without asking; **Shift+Tab** in the message field goes to the next mode:
+The approval-mode picker sets how much the agent may do in this chat without asking; **Shift+Tab** in the message field goes round Accept edits, Plan and Ask; Full auto is only in the picker:
 
 | Mode                                       | Behavior                                                                                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |

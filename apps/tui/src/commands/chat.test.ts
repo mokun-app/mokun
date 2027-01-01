@@ -230,12 +230,17 @@ describe("/plan", () => {
 });
 
 describe("shift+tab", () => {
-  it("reaches the mode that asks for nothing last", () => {
-    const order = ["accept-edits", "plan", "ask", "full-auto", "accept-edits"];
-    order.slice(0, -1).forEach((approvalMode, at) => {
-      const host = testHost({}, { approvalMode });
+  it("never reaches the mode that asks for nothing, and leaves it for the default", () => {
+    const next = {
+      "accept-edits": "plan",
+      plan: "ask",
+      ask: "accept-edits",
+      "full-auto": "accept-edits"
+    } as const;
+    for (const [from, mode] of Object.entries(next)) {
+      const host = testHost({}, { approvalMode: from as keyof typeof next });
       cycleMode(host.app);
-      expect(host.calls).toEqual([["setApprovalMode", { mode: order[at + 1] }]]);
-    });
+      expect(host.calls).toEqual([["setApprovalMode", { mode }]]);
+    }
   });
 });
