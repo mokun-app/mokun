@@ -24,6 +24,8 @@ struct ComposerModelThinkingChip: View {
     let onOpenProviders: () -> Void
 
     @State private var isOpen = false
+    /// False for the invisible copies the bar is measured with (`ComposerTierMeter`): only the one on screen opens.
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(MokunAppState.self) private var appState
     @Environment(MokunAPIService.self) private var apiService
 
@@ -66,7 +68,7 @@ struct ComposerModelThinkingChip: View {
             .help(help)
             .accessibilityLabel(help)
             .popover(isPresented: $isOpen, arrowEdge: .top) { popover }
-            .onChange(of: appState.modelPickerRequest) { _, _ in isOpen = true }
+            .onChange(of: appState.modelPickerRequest) { _, _ in if isEnabled { isOpen = true } }
             .onChange(of: isOpen) { _, open in if open { apiService.revalidateProviderCatalogs() } }
     }
 
