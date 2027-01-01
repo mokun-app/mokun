@@ -1171,7 +1171,13 @@ describe("IPC processors", () => {
       {}
     );
     const delegated = await handleWorkspaceInspectorAction(
-      { deps: { discardWorkspaceGitFile, workspaceRoot: "/tmp/project" } as any },
+      {
+        deps: {
+          discardWorkspaceGitFile,
+          workspaceRoot: "/tmp/project",
+          store: { getState: () => ({ generating: true }) }
+        } as any
+      },
       "discardWorkspaceGitFile",
       { path: " src/app.ts ", isUntracked: true }
     );
@@ -1186,11 +1192,15 @@ describe("IPC processors", () => {
 
   it("notes a discard that worked on the chat's runs, in the folder the chat works in", async () => {
     const noteDiscarded = vi.fn();
+    const noteHistoryFact = vi.fn();
+    const state = { generating: false };
     const discardWorkspaceGitFile = vi
       .fn()
       .mockResolvedValueOnce({ success: false, error: "locked" })
-      .mockResolvedValueOnce({ success: true });
+      .mockResolvedValue({ success: true });
     const deps = {
+      agentController: { warmSideCallLane: () => ({ noteHistoryFact }) },
+      store: { getState: () => state },
       checkpointManager: { noteDiscarded },
       discardWorkspaceGitFile,
       getWorkingCopyRoot: () => "/tmp/copy",
@@ -1202,6 +1212,12 @@ describe("IPC processors", () => {
     expect(noteDiscarded).not.toHaveBeenCalled();
     await discard();
     expect(noteDiscarded).toHaveBeenCalledWith(path.resolve("/tmp/copy", "src/app.ts"));
+    expect(noteHistoryFact).toHaveBeenCalledTimes(1);
+    expect(noteHistoryFact.mock.calls[0]?.[0]).toMatch(/The user discarded .* in src\/app\.ts/);
+    // A notice would land between the tool calls of a running turn.
+    state.generating = true;
+    await discard();
+    expect(noteHistoryFact).toHaveBeenCalledTimes(1);
   });
 
   it("forwards the caller's last revision to the git changes load", async () => {

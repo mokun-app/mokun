@@ -19,6 +19,7 @@ import { fileChangePreview, runFileChangePreview } from "../file-change-preview.
 import { readMediaTranscript } from "../media-transcript.js";
 import { readNotebookPreview } from "../notebook-preview.js";
 import { readTablePreview } from "../table-preview.js";
+import { gitDiscardNotice } from "../workspace-git-commit.js";
 import { resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
 
 /** The caller's last `revision` of the git changes list, when it sent one. */
@@ -117,13 +118,19 @@ export async function loadGitChanges(
 
 type DiscardNoteDeps = Pick<
   IpcServerDeps,
-  "checkpointManager" | "getWorkingCopyRoot" | "workspaceRoot"
+  "agentController" | "checkpointManager" | "getWorkingCopyRoot" | "store" | "workspaceRoot"
 >;
 
-/** The chat's change list keeps the discard, also once something else writes the file. */
-function noteDiscarded(deps: DiscardNoteDeps, filePath: string): void {
+/**
+ * The chat's change list keeps the discard, also once something else writes the file, and the
+ * conversation learns whose decision it was: to the model the edit would just be gone. A running
+ * turn reads the files itself; a notice would land between its tool calls.
+ */
+function noteDiscarded(deps: DiscardNoteDeps, filePath: string, what: "file" | "part"): void {
   const root = deps.getWorkingCopyRoot?.() ?? deps.workspaceRoot;
   deps.checkpointManager?.noteDiscarded(path.resolve(root, filePath));
+  if (deps.store.getState().generating) return;
+  deps.agentController.warmSideCallLane().noteHistoryFact(gitDiscardNotice(filePath, what));
 }
 
 export async function discardGitFile(
@@ -139,7 +146,7 @@ export async function discardGitFile(
     isUntracked === true,
     gitChatOf(params)
   );
-  if (result.success) noteDiscarded(deps, target);
+  if (result.success) noteDiscarded(deps, target, "file");
   return result;
 }
 
@@ -154,7 +161,7 @@ export async function discardGitHunk(
   if (!deps.discardWorkspaceGitHunk) return GIT_UNAVAILABLE;
   const target = filePath.trim();
   const result = await deps.discardWorkspaceGitHunk(target, patchBody, gitChatOf(params));
-  if (result.success) noteDiscarded(deps, target);
+  if (result.success) noteDiscarded(deps, target, "part");
   return result;
 }
 

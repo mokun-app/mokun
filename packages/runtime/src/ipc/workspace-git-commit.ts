@@ -382,3 +382,9 @@ export function gitCommitNotice(
 export function gitRevertNotice(id: string, hash: string): string {
   return `[USER COMMIT] The user undid commit ${id.slice(0, 10)} from the app in a new commit: ${hash.slice(0, 10)}. The files it changed are different now; read them again before you rely on them.`;
 }
+
+/** What the conversation learns when the user threw uncommitted changes of a file away. */
+export function gitDiscardNotice(filePath: string, what: "file" | "part"): string {
+  const changes = what === "file" ? "the uncommitted changes" : "one of the uncommitted changes";
+  return `[USER COMMIT] The user discarded ${changes} in ${neutralizeControlMarkers(filePath)} from the app, on purpose: do not put them back unasked, and read the file again before you rely on it.`;
+}
