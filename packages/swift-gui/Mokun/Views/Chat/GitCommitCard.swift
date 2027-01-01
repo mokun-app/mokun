@@ -9,6 +9,7 @@ struct GitCommitCard: View {
     /// The commit is made; its first line says which.
     let onCommitted: (_ subject: String) -> Void
 
+    private static let messageLines = 4...12
     /// Files the card shows before its list scrolls.
     private static let listHeight: CGFloat = 6.5 * GitCommitFileRow.height
     /// With a file opened, room for a change and the lines around it.
@@ -95,8 +96,8 @@ struct GitCommitCard: View {
                 .textFieldStyle(.plain)
                 .font(MokunType.chrome(MokunType.body))
                 .foregroundStyle(MokunTheme.ink)
-                // A fixed height: the files below stay where they are while the message arrives.
-                .lineLimit(4, reservesSpace: true)
+                // Room for a usual message from the start, and more for a longer one: no line of it stays unseen.
+                .lineLimit(Self.messageLines)
                 .accessibilityLabel("Commit message")
                 if model.isWriting { MokunSpinner(size: .mini) }
             }

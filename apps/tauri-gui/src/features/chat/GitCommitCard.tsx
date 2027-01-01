@@ -213,7 +213,8 @@ function MessageField({ mode, model }: Pick<BodyProps, "mode" | "model">): JSX.E
         id={id}
         mode={mode}
         fluid
-        rows={3}
+        rows={4}
+        style={MESSAGE_ROOM}
         aria-label={uiText("changesReview.messageLabel")}
         placeholder={uiText(writing ? "changesReview.writing" : "changesReview.messagePlaceholder")}
         value={model.message}
@@ -222,6 +223,9 @@ function MessageField({ mode, model }: Pick<BodyProps, "mode" | "model">): JSX.E
     </div>
   );
 }
+
+/** Room for a usual message, and more for a longer one: no line of it stays unseen. */
+const MESSAGE_ROOM = { fieldSizing: "content", minHeight: "5lh", maxHeight: "13lh" } as const;
 
 function CommitActions({ mode, model, onClose }: BodyProps): JSX.Element {
   const count = model.chosen.paths.length;
