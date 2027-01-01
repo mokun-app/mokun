@@ -2,7 +2,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { PermissionInlineBar } from "./PermissionInlineBar.js";
-import { PERMISSION_ARM_DELAY_MS, PromptSurface } from "./inline-prompt-chrome.js";
+import {
+  answerPromptFromComposer,
+  PERMISSION_ARM_DELAY_MS,
+  PromptSurface
+} from "./inline-prompt-chrome.js";
 import { UserInputInlineBar } from "./UserInputInlineBar.js";
 import { alwaysOption, pendingPermissionFixture } from "../../test/fixtures/permission-view.js";
 
@@ -510,6 +514,31 @@ describe("UserInputInlineBar", () => {
     fireEvent.change(screen.getByLabelText("Answer"), { target: { value: " typed " } });
     fireEvent.keyDown(screen.getByLabelText("Answer"), { key: "Enter" });
     expect(onSubmit).toHaveBeenLastCalledWith({ answer: "typed" });
+  });
+
+  it("picks an option by its digit, also from the empty message field", () => {
+    const time = clock();
+    const onSubmit = vi.fn();
+    render(
+      <UserInputInlineBar
+        mode="light"
+        prompt={choice}
+        busy={false}
+        error={null}
+        onSubmit={onSubmit}
+        onBack={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    expect(answerPromptFromComposer("1")).toBe(false);
+    time.advance(PERMISSION_ARM_DELAY_MS);
+    key("1");
+    expect(answerPromptFromComposer("1")).toBe(true);
+    expect(answerPromptFromComposer("a")).toBe(false);
+    expect(onSubmit.mock.calls).toEqual([
+      [{ answer: "One", optionId: "o1" }],
+      [{ answer: "One", optionId: "o1" }]
+    ]);
   });
 
   it("lists options vertically, one full-width row each", () => {

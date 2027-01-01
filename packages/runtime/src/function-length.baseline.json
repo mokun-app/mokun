@@ -284,7 +284,7 @@
   "apps/tauri-gui/src/features/interactions/McpTrustDialog.tsx#McpTrustBody": 111,
   "apps/tauri-gui/src/features/interactions/PermissionInlineBar.tsx#PermissionActions": 124,
   "apps/tauri-gui/src/features/interactions/PermissionInlineBar.tsx#PermissionInlineBar": 83,
-  "apps/tauri-gui/src/features/interactions/UserInputInlineBar.tsx#UserInputInlineBar": 143,
+  "apps/tauri-gui/src/features/interactions/UserInputInlineBar.tsx#UserInputInlineBar": 123,
   "apps/tauri-gui/src/features/library/LibraryDeletedList.tsx#LibraryDeletedList": 109,
   "apps/tauri-gui/src/features/library/LibraryFileRow.tsx#LibraryFileRow": 105,
   "apps/tauri-gui/src/features/library/LibraryFilesList.tsx#LibraryFilesList": 89,

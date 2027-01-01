@@ -621,7 +621,7 @@ describe("Composer", () => {
     const field = screen.getByLabelText("Message") as HTMLTextAreaElement;
     expect(field.value).toBe("Second question");
     expect(screen.getByLabelText("Cancel editing message").textContent).toContain(
-      "Editing message — sends again from here, files stay as they are"
+      "Editing message — replaces everything after it, files stay as they are"
     );
     fireEvent.keyDown(field, { key: "Escape" });
     expect(onCancel).toHaveBeenCalledOnce();

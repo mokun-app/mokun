@@ -17,6 +17,8 @@ struct ComposerUserInputBar: View {
 
     @State private var freeformAnswer = ""
     @State private var selectedOptionIds: Set<String> = []
+    /// The digits count only after `MokunKeyArming.delay`, like the keys of a permission.
+    @State private var isArmed = false
 
     private var presentation: UserInputStepPresentation { request.presentation }
 
@@ -104,6 +106,7 @@ struct ComposerUserInputBar: View {
                     options: request.options,
                     isMultiSelect: presentation.isMultiSelect,
                     selectedIds: selectedOptionIds,
+                    armsDigits: armsKeys && isArmed,
                     onTap: { option in
                         if presentation.isMultiSelect {
                             selectedOptionIds = UserInputAnswerComposer.toggled(selectedOptionIds, option.id)
@@ -147,6 +150,10 @@ struct ComposerUserInputBar: View {
             }
 
             actions
+        }
+        .task(id: "\(request.id)-\(request.stepIndex ?? 0)") {
+            isArmed = false
+            isArmed = await MokunKeyArming.waitUntilArmed()
         }
     }
 
@@ -219,15 +226,18 @@ struct UserInputOptionList: View {
     let options: [PendingUserInputOption]
     let isMultiSelect: Bool
     let selectedIds: Set<String>
+    /// The digit at a row's end picks it.
+    var armsDigits = false
     let onTap: (PendingUserInputOption) -> Void
 
+    static let digits = (1...9).map(String.init)
     private static let maxHeight: CGFloat = 220
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: true) {
             VStack(spacing: 6) {
-                ForEach(options) { option in
-                    row(option)
+                ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+                    row(option, digit: Self.digits.indices.contains(index) ? Self.digits[index] : nil)
                 }
             }
         }
@@ -236,7 +246,7 @@ struct UserInputOptionList: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func row(_ option: PendingUserInputOption) -> some View {
+    private func row(_ option: PendingUserInputOption, digit: String?) -> some View {
         let isSelected = selectedIds.contains(option.id)
         return Button {
             onTap(option)
@@ -262,6 +272,12 @@ struct UserInputOptionList: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if let digit {
+                    Text(verbatim: digit)
+                        .font(MokunType.mono(MokunType.badge, weight: .semibold))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .accessibilityHidden(true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
@@ -277,6 +293,7 @@ struct UserInputOptionList: View {
             .contentShape(RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous))
         }
         .buttonStyle(.plain)
+        .keyboardShortcut(armsDigits ? digit.map { KeyboardShortcut(KeyEquivalent(Character($0)), modifiers: []) } : nil)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

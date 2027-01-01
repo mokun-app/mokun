@@ -308,6 +308,8 @@ When a tool call needs approval, a card appears in the composer above the text f
 - **Always** (A) — remembers the suggested command for this project; its menu offers all projects, and every command of the same program ("All commands with npm"). For a connector it allows that tool everywhere, for a path prompt the folder. Every answer is listed under Shell & security → **Always allowed**, in the project or in Settings, and can be taken back there
 - **Deny** (Esc)
 
+Return and Esc also work while the cursor stands in the empty message field; A does not, because a message may start with it. When the agent asks a question with options, the keys 1–9 pick one in the same way.
+
 A command flagged as destructive or secret-exposing loses **Always**; a command that would write secrets is refused outright (**Close**). The card has **no auto-timeout**. If saving an **Always** rule fails, the call is denied and a message says so.
 
 | Tool result prefix                   | Meaning                               |

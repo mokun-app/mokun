@@ -465,7 +465,7 @@ class SendableTextView: NSTextView {
             if esc { onAutocompleteEvent?(.escape);     return }
             if tab || (ret && !shift) { onAutocompleteEvent?(.tabOrEnter); return }
         }
-        if !hasMarkedText(), let act = esc ? keys.escape : tab && shift ? keys.backTab : nil { act(); return }
+        if keys.takes(event, in: self) { return }
         if up || dn, !hasMarkedText(), event.modifierFlags.isDisjoint(with: [.shift, .control, .option, .command]),
            onRecall?(up ? .older : .newer) == true { return }
         if ret && !shift { onSend?(); return }

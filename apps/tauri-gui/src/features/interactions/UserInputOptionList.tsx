@@ -17,6 +17,7 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { KeyHint } from "./inline-prompt-chrome.js";
 
 export interface UserInputOptionListProps {
   mode: ThemeMode;
@@ -26,6 +27,19 @@ export interface UserInputOptionListProps {
   busy: boolean;
   onChoose: (option: PendingUserInputOption) => void;
   onToggle: (id: string) => void;
+}
+
+/** Options a digit picks. @provenance external the digit keys from 1 */
+export const DIGIT_OPTIONS = 9;
+
+/** The digit that picks the row, at its end. */
+function DigitHint({ index }: { index: number }): JSX.Element | null {
+  if (index >= DIGIT_OPTIONS) return null;
+  return (
+    <span style={{ marginInlineStart: "auto" }}>
+      <KeyHint>{index + 1}</KeyHint>
+    </span>
+  );
 }
 
 export function UserInputOptionList({
@@ -52,7 +66,7 @@ export function UserInputOptionList({
         overflowY: "auto"
       }}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const checked = selected.has(option.id);
         return (
           <li key={option.id}>
@@ -99,6 +113,7 @@ export function UserInputOptionList({
                   </span>
                 ) : null}
               </span>
+              <DigitHint index={index} />
             </button>
           </li>
         );

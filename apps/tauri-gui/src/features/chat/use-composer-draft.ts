@@ -35,6 +35,7 @@ import type { SubmitTopic } from "../../domain/submit-topic.js";
 import { pickWhimsicalPlaceholder } from "./composer-placeholders.js";
 import type { ProviderRemedy } from "../../domain/failure-notice.js";
 import type { ComposerSendResult } from "./composer-types.js";
+import { answerPromptFromComposer } from "../interactions/inline-prompt-chrome.js";
 import { useFileMention, type FileMentionSearch } from "./use-file-mention.js";
 import { useMessageRecall, type RecallSource } from "./use-message-recall.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -92,6 +93,18 @@ function fieldKey(
   event.preventDefault();
   act();
   return true;
+}
+
+/** A plain key in the empty field that answers the question standing over it. */
+function promptKey(
+  event: KeyboardEvent<HTMLTextAreaElement>,
+  { editing }: Pick<ComposerDraftInput, "editing">
+): boolean {
+  if (editing || event.repeat || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey)
+    return false;
+  const answered = answerPromptFromComposer(event.key);
+  if (answered) event.preventDefault();
+  return answered;
 }
 
 /** The one send path: the slash hint and the session MCP pins ride along. */
@@ -238,6 +251,7 @@ function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: st
   };
   return {
     sending,
+    isEmpty: !hasContent,
     error,
     clearError: () => setError(null),
     send,
@@ -314,7 +328,7 @@ export function useComposerDraft(input: ComposerDraftInput) {
     if (event.nativeEvent.isComposing) return;
     if (mention.onKeyDown(event)) return;
     if (slash.open && slashKey(event, slash, selectCommand)) return;
-    if (fieldKey(event, input)) return;
+    if ((sender.isEmpty && promptKey(event, input)) || fieldKey(event, input)) return;
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       void sendRef.current();

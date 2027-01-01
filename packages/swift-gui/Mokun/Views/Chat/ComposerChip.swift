@@ -128,7 +128,7 @@ struct ComposerEditingChip: View {
             MokunChip(tone: .accent) {
                 MokunSymbolImage(name: MokunSymbol.edit, pointSize: MokunIconSize.inline, weight: .medium)
                 if showsLabel {
-                    Text("Editing message — sends again from here, files stay as they are")
+                    Text("Editing message — replaces everything after it, files stay as they are")
                         .lineLimit(1)
                 }
                 Text("esc")

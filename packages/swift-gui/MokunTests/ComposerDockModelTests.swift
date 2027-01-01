@@ -1,5 +1,51 @@
+import SwiftUI
 import XCTest
 @testable import Mokun
+
+/// The field holds the keyboard while a question stands over the empty message.
+@MainActor
+final class ComposerQuestionKeyTests: XCTestCase {
+    private func press(_ key: String, code: UInt16, in window: NSWindow) {
+        let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code)!
+        window.firstResponder?.keyDown(with: event)
+    }
+
+    func testReturnAndDigitsAnswerFromTheEmptyField() async throws {
+        var answered: [String] = []
+        var sent = 0
+        let question = HStack {
+            Button("Allow once") { answered.append("return") }.keyboardShortcut(.return, modifiers: [])
+            Button("Second") { answered.append("2") }.keyboardShortcut("2", modifiers: [])
+        }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let root = NSView(frame: window.contentLayoutRect)
+        let host = NSHostingView(rootView: question)
+        host.frame = NSRect(x: 0, y: 100, width: 400, height: 80)
+        let field = SendableTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 60))
+        field.onSend = { sent += 1 }
+        root.addSubview(host)
+        root.addSubview(field)
+        window.contentView = root
+        window.makeFirstResponder(field)
+        try await Task.sleep(for: .milliseconds(100))
+
+        press("\r", code: 36, in: window)
+        XCTAssertEqual(sent, 1, "no question waits")
+        field.keys.answersQuestion = true
+        press("\r", code: 36, in: window)
+        press("2", code: 19, in: window)
+        XCTAssertEqual(answered, ["return", "2"])
+        press("7", code: 26, in: window)
+        XCTAssertEqual(field.string, "7", "a digit nobody waits for is text")
+        press("\r", code: 36, in: window)
+        XCTAssertEqual(answered.count, 2)
+        XCTAssertEqual(sent, 2)
+        window.close()
+    }
+}
 
 final class ComposerDockSelectionTests: XCTestCase {
     func testTheMostUrgentSectionIsOpen() {

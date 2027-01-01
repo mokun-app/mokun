@@ -268,7 +268,7 @@ struct ChatInputView: View {
                 workingFolder: apiService.scope?.workingFolder,
                 maxHeight: max,
                 minHeight: fieldExpanded ? max : ComposerLayoutBudget.fieldMinHeight,
-                keys: ComposerFieldKeys(escape: escapeAction, backTab: backTabAction),
+                keys: fieldKeys,
                 onFocusChange: { fieldFocused = $0 },
                 onContentHeightChange: { fieldContentHeight = $0 },
                 onComposingChange: composer.setComposing, onRecall: recallSentMessage

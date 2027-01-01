@@ -14,7 +14,10 @@
 
 import type { JSX, ReactNode } from "react";
 import { useEffect, useState } from "react";
-import type { PendingUserInputView } from "../../application/interaction-store.js";
+import type {
+  PendingUserInputOption,
+  PendingUserInputView
+} from "../../application/interaction-store.js";
 import {
   multiSelectSubmission,
   restoredAnswer,
@@ -36,11 +39,16 @@ import {
 } from "../../ui/theme/tokens.js";
 import { MarkdownRenderer } from "../chat/MarkdownRenderer.js";
 import { useChatAppearancePrefs } from "../chat/use-chat-appearance-prefs.js";
-import { KeyHint, inlinePromptBodyStyle, usePromptShortcuts } from "./inline-prompt-chrome.js";
+import {
+  KeyHint,
+  PERMISSION_ARM_DELAY_MS,
+  inlinePromptBodyStyle,
+  usePromptShortcuts
+} from "./inline-prompt-chrome.js";
 import { useDockSection } from "./dock-section.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { UserInputAnswerRow } from "./UserInputAnswerRow.js";
-import { UserInputOptionList } from "./UserInputOptionList.js";
+import { DIGIT_OPTIONS, UserInputOptionList } from "./UserInputOptionList.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 
 export interface UserInputInlineBarProps {
@@ -54,6 +62,62 @@ export interface UserInputInlineBarProps {
   onCancel: () => void;
 }
 
+/** Esc cancels, a digit picks its option. */
+function useQuestionKeys(
+  enabled: boolean,
+  prompt: PendingUserInputView,
+  showOptions: boolean,
+  pick: (option: PendingUserInputOption) => void,
+  onCancel: () => void
+): void {
+  const options = showOptions ? prompt.options.slice(0, DIGIT_OPTIONS) : [];
+  usePromptShortcuts(enabled, {
+    onEscape: onCancel,
+    letters: Object.fromEntries(
+      options.map((option, index) => [String(index + 1), () => pick(option)])
+    ),
+    armDelayMs: PERMISSION_ARM_DELAY_MS,
+    armKey: `${prompt.id}-${prompt.stepLabel ?? ""}`
+  });
+}
+
+/** Question and reason in their own scroll region. */
+function QuestionText({
+  mode,
+  prompt
+}: Pick<UserInputInlineBarProps, "mode" | "prompt">): JSX.Element {
+  const { chatFontSize } = useChatAppearancePrefs();
+  return (
+    <div
+      aria-label={uiText("interactions.userInput.question")}
+      style={{
+        maxHeight: "min(40vh, 300px)",
+        overflowY: "auto",
+        display: "flex",
+        flexDirection: "column",
+        gap: 4
+      }}
+    >
+      <MarkdownRenderer
+        mode={mode}
+        text={prompt.question}
+        fontSize={proseMatchedSize(chatFontSize)}
+        wrapCodeBlocks={true}
+        chrome="ink"
+      />
+      {prompt.reason ? (
+        <MarkdownRenderer
+          mode={mode}
+          text={prompt.reason}
+          fontSize={Math.max(typeScale.caption, chatFontSize - 4)}
+          wrapCodeBlocks={true}
+          chrome="muted"
+        />
+      ) : null}
+    </div>
+  );
+}
+
 export function UserInputInlineBar({
   mode,
   prompt,
@@ -64,9 +128,7 @@ export function UserInputInlineBar({
   onCancel
 }: UserInputInlineBarProps): JSX.Element {
   const palette = paletteFor(mode);
-  const { chatFontSize } = useChatAppearancePrefs();
   const dock = useDockSection();
-  usePromptShortcuts(!busy && dock.active, { onEscape: onCancel });
   const [draft, setDraft] = useState("");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // Swift resets the field and the ticks when the step or question changes, to the step's earlier
@@ -103,6 +165,23 @@ export function UserInputInlineBar({
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  const choose = (option: PendingUserInputOption): void => {
+    if (!walk) {
+      onSubmit(singleChoiceSubmission(option));
+      return;
+    }
+    // A pick on an earlier step answers it and moves on, as a click answers a single
+    // question; the last step keeps the pick until Send, so it can still change.
+    setSelected(new Set([option.id]));
+    if (!walk.isLast && !busy) onSubmit(singleChoiceSubmission(option), "next");
+  };
+  useQuestionKeys(
+    !busy && dock.active,
+    prompt,
+    showOptions,
+    multi ? ({ id }) => toggle(id) : choose,
+    onCancel
+  );
 
   return (
     <section
@@ -121,33 +200,7 @@ export function UserInputInlineBar({
           />
         ) : null}
       </UserInputHeader>
-      <div
-        aria-label={uiText("interactions.userInput.question")}
-        style={{
-          maxHeight: "min(40vh, 300px)",
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: 4
-        }}
-      >
-        <MarkdownRenderer
-          mode={mode}
-          text={prompt.question}
-          fontSize={proseMatchedSize(chatFontSize)}
-          wrapCodeBlocks={true}
-          chrome="ink"
-        />
-        {prompt.reason ? (
-          <MarkdownRenderer
-            mode={mode}
-            text={prompt.reason}
-            fontSize={Math.max(typeScale.caption, chatFontSize - 4)}
-            wrapCodeBlocks={true}
-            chrome="muted"
-          />
-        ) : null}
-      </div>
+      <QuestionText mode={mode} prompt={prompt} />
       {showOptions ? (
         <UserInputOptionList
           mode={mode}
@@ -155,16 +208,7 @@ export function UserInputInlineBar({
           multi={multi}
           selected={selected}
           busy={busy}
-          onChoose={(option) => {
-            if (!walk) {
-              onSubmit(singleChoiceSubmission(option));
-              return;
-            }
-            // A pick on an earlier step answers it and moves on, as a click answers a single
-            // question; the last step keeps the pick until Send, so it can still change.
-            setSelected(new Set([option.id]));
-            if (!walk.isLast && !busy) onSubmit(singleChoiceSubmission(option), "next");
-          }}
+          onChoose={choose}
           onToggle={toggle}
         />
       ) : null}

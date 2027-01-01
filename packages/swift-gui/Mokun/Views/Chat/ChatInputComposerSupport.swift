@@ -5,10 +5,33 @@
 import SwiftUI
 import AppKit
 
-/// What two keys of the message field do; nil leaves the key to the system (Esc) or the focus order (Shift+Tab).
+/// What the message field does with keys that are not text; nil leaves the key to the system (Esc) or the focus order (Shift+Tab).
 struct ComposerFieldKeys {
     var escape: (() -> Void)?
     var backTab: (() -> Void)?
+    /// A question waits over the empty message: Return and the digits are its shortcuts, not text.
+    var answersQuestion = false
+
+    /// True when `event` was one of these keys. AppKit offers a plain key to the shortcuts on screen only after
+    /// the field had it, so the field hands a question's key over itself.
+    @MainActor
+    func takes(_ event: NSEvent, in field: NSTextView) -> Bool {
+        guard !field.hasMarkedText() else { return false }
+        let backTabbed = event.keyCode == 48 && event.modifierFlags.contains(.shift)
+        if let act = event.keyCode == 53 ? escape : backTabbed ? backTab : nil {
+            act()
+            return true
+        }
+        return answersQuestion && field.string.isEmpty && Self.answers(event)
+            && field.window?.performKeyEquivalent(with: event) == true
+    }
+
+    /// The keys a question over the message takes. Its letters stay text: a follow-up may start with one.
+    private static func answers(_ event: NSEvent) -> Bool {
+        event.modifierFlags.isDisjoint(with: [.shift, .control, .option, .command])
+            && !event.isARepeat
+            && (event.keyCode == 36 || UserInputOptionList.digits.contains(event.characters ?? ""))
+    }
 }
 
 extension ChatInputView {
@@ -69,6 +92,14 @@ extension ChatInputView {
     var showsApprovalMode: Bool {
         !appState.surfaceMode.capabilities.showsWorkingFolder
             || (composerStart == nil && apiService.scope?.workingFolder?.isEmpty == false)
+    }
+
+    var fieldKeys: ComposerFieldKeys {
+        let chrome = apiService.chromeState
+        let waits = composerStart == nil && (chrome?.pendingPermission != nil || chrome?.pendingUserInput != nil)
+        return ComposerFieldKeys(
+            escape: escapeAction, backTab: backTabAction,
+            answersQuestion: waits && viewModel.inputText.isEmpty && pendingAttachments.isEmpty && changeComments.isEmpty)
     }
 
     /// Shift+Tab in the field; without a mode it keeps its place in the focus order.

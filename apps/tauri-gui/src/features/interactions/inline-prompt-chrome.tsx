@@ -105,7 +105,7 @@ export function KeyHint({ children }: { children: ReactNode }): JSX.Element {
 export interface PromptShortcuts {
   onEnter?: (() => void) | undefined;
   onEscape?: (() => void) | undefined;
-  /** Lower-case single letters → action (e.g. `a` = Always). */
+  /** Lower-case single letters or digits → action (e.g. `a` = Always, `1` = the first option). */
   letters?: Readonly<Record<string, () => void>> | undefined;
   /**
    * Enter and the letters stay inert for this long after the prompt appears
@@ -159,6 +159,15 @@ export function PromptSurface({
   );
 }
 
+/** The prompts on screen, as the empty message field reaches them. */
+const composerAnswers = new Set<(key: string) => boolean>();
+
+/** Gives a key typed into the empty message field to the prompt over it; true when that answered it. */
+export function answerPromptFromComposer(key: string): boolean {
+  if (key !== "Enter" && key !== "Escape" && !/^[1-9]$/.test(key)) return false;
+  return [...composerAnswers].some((answer) => answer(key));
+}
+
 /** Open transient surfaces whose own Escape / Enter must win. */
 const TRANSIENT_SURFACES = '[aria-modal="true"], [role="menu"], [role="listbox"]';
 
@@ -166,7 +175,8 @@ const TRANSIENT_SURFACES = '[aria-modal="true"], [role="menu"], [role="listbox"]
  * Window-level prompt shortcuts, the lowest-priority key owner: the
  * listener sits on `window`, so any document-level handler that consumed
  * the key (`preventDefault`) wins. They never fire while the user types in
- * a field (Enter there sends the draft, never approves), while a modal,
+ * a field (Enter there sends the draft; only the empty message field hands its
+ * key over, `answerPromptFromComposer`), while a modal,
  * menu or list popup is open, on Enter while a button holds focus (that
  * button's own activation wins), or while its `PromptSurface` is hidden.
  */
@@ -178,23 +188,29 @@ export function usePromptShortcuts(enabled: boolean, shortcuts: PromptShortcuts)
   useEffect(() => {
     if (!enabled || !onScreen) return;
     const shownAt = performance.now();
+    const answer = (key: string, focused: EventTarget | null = null): boolean => {
+      if (document.querySelector(TRANSIENT_SURFACES)) return false;
+      const { onEnter, onEscape, letters, armDelayMs = 0 } = latest.current;
+      if (key !== "Escape" && performance.now() - shownAt < armDelayMs) return false;
+      let action: (() => void) | undefined;
+      if (key === "Enter") action = isActivatable(focused) ? undefined : onEnter;
+      else if (key === "Escape") action = onEscape;
+      else if (key.length === 1) action = letters?.[key.toLowerCase()];
+      action?.();
+      return action !== undefined;
+    };
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isEditable(event.target)) return;
-      if (document.querySelector(TRANSIENT_SURFACES)) return;
-      const { onEnter, onEscape, letters, armDelayMs = 0 } = latest.current;
-      if (event.key !== "Escape" && performance.now() - shownAt < armDelayMs) return;
-      let action: (() => void) | undefined;
-      if (event.key === "Enter") action = isActivatable(event.target) ? undefined : onEnter;
-      else if (event.key === "Escape") action = onEscape;
-      else if (event.key.length === 1 && !event.shiftKey)
-        action = letters?.[event.key.toLowerCase()];
-      if (!action) return;
-      event.preventDefault();
-      action();
+      if (event.shiftKey && event.key.length === 1) return;
+      if (answer(event.key, event.target)) event.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    composerAnswers.add(answer);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      composerAnswers.delete(answer);
+    };
   }, [enabled, onScreen, armKey]);
 }
