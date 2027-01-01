@@ -34,6 +34,7 @@ function backgroundTask(overrides: Partial<BackgroundTaskItem> = {}): Background
     exitCode: null,
     signal: null,
     pty: false,
+    stoppedByUser: false,
     ...overrides
   };
 }
@@ -85,7 +86,7 @@ describe("RunLogPanel background tasks", () => {
     const api = taskApiStub(items);
     api.kill = vi.fn(async (taskId: string) => {
       api.killed.push(taskId);
-      items[0] = backgroundTask({ status: "killed", endedAtMs: Date.now() });
+      items[0] = backgroundTask({ status: "killed", stoppedByUser: true, endedAtMs: Date.now() });
     });
     render(<PanelWithTasks api={api} />);
     await screen.findByText("npm run dev");
@@ -94,7 +95,7 @@ describe("RunLogPanel background tasks", () => {
 
     await waitFor(() => expect(api.killed).toEqual(["m1"]));
     await waitFor(() => expect(screen.queryByLabelText("Stop this background task")).toBeNull());
-    expect(screen.getByText("Stopped")).toBeDefined();
+    expect(screen.getByText("Stopped by you")).toBeDefined();
   });
 
   it("keeps the last list when a poll fails and says so", async () => {

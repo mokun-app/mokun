@@ -223,6 +223,7 @@ const en = {
     taskStatusCompleted: "Completed",
     taskStatusFailed: "Failed",
     taskStatusKilled: "Stopped",
+    taskStatusStoppedByYou: "Stopped by you",
     taskStatusError: "Error"
   },
   terminal: {
@@ -470,6 +471,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       taskStatusCompleted: "Abgeschlossen",
       taskStatusFailed: "Fehlgeschlagen",
       taskStatusKilled: "Gestoppt",
+      taskStatusStoppedByYou: "Von dir gestoppt",
       taskStatusError: "Fehler"
     },
     terminal: {
@@ -717,6 +719,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       taskStatusCompleted: "Completada",
       taskStatusFailed: "Fallida",
       taskStatusKilled: "Detenida",
+      taskStatusStoppedByYou: "Detenida por ti",
       taskStatusError: "Error"
     },
     terminal: {
@@ -965,6 +968,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       taskStatusCompleted: "Terminée",
       taskStatusFailed: "Échouée",
       taskStatusKilled: "Arrêtée",
+      taskStatusStoppedByYou: "Arrêtée par vous",
       taskStatusError: "Erreur"
     },
     terminal: {
@@ -1202,6 +1206,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       taskStatusCompleted: "已完成",
       taskStatusFailed: "失败",
       taskStatusKilled: "已停止",
+      taskStatusStoppedByYou: "由你停止",
       taskStatusError: "错误"
     },
     terminal: {
@@ -1441,6 +1446,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       taskStatusCompleted: "完了",
       taskStatusFailed: "失敗",
       taskStatusKilled: "停止しました",
+      taskStatusStoppedByYou: "手動で停止しました",
       taskStatusError: "エラー"
     },
     terminal: {

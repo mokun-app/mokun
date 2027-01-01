@@ -19,6 +19,8 @@ export interface BackgroundTaskItem {
   exitCode: number | null;
   signal: string | null;
   pty: boolean;
+  /** The user pressed stop; a stop without it came from the agent or the system. */
+  stoppedByUser: boolean;
 }
 
 /** The listing, or null for a failed call — the panel keeps its last list instead of blanking. */
@@ -34,7 +36,8 @@ export function readBackgroundTaskList(value: unknown): BackgroundTaskItem[] | n
     pid: typeof task.pid === "number" ? task.pid : null,
     exitCode: typeof task.exitCode === "number" ? task.exitCode : null,
     signal: typeof task.signal === "string" ? task.signal : null,
-    pty: task.pty === true
+    pty: task.pty === true,
+    stoppedByUser: task.stoppedByUser === true
   }));
 }
 

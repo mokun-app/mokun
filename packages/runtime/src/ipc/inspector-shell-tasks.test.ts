@@ -232,6 +232,9 @@ describe("inspector-shell-tasks", () => {
       expect(listInspectorShellTasks(roots).tasks?.map((task) => task.taskId)).toEqual([model.id]);
       expect(listInspectorShellTasks([workspaceRoot]).tasks).toEqual([]);
       expect(killInspectorShellTask(roots, model.id).success).toBe(true);
+      expect(
+        listInspectorShellTasks(roots).tasks?.find((task) => task.taskId === model.id)
+      ).toMatchObject({ status: "killed", stoppedByUser: true });
       expect(getShellManager(sessionRoot).get(model.id)?.status).toBe("killed");
       expect(killInspectorShellTask(roots, "shell_unknown").success).toBe(false);
     } finally {

@@ -30,7 +30,7 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 
-function taskStatusLabel(status: string): string {
+function taskStatusLabel({ status, stoppedByUser }: BackgroundTaskItem): string {
   switch (status) {
     case "running":
       return uiText("inspector.runLog.taskStatusRunning");
@@ -39,7 +39,9 @@ function taskStatusLabel(status: string): string {
     case "failed":
       return uiText("inspector.runLog.taskStatusFailed");
     case "killed":
-      return uiText("inspector.runLog.taskStatusKilled");
+      return stoppedByUser
+        ? uiText("inspector.runLog.taskStatusStoppedByYou")
+        : uiText("inspector.runLog.taskStatusKilled");
     case "error":
       return uiText("inspector.runLog.taskStatusError");
     default:
@@ -123,7 +125,7 @@ function TaskFacts({ mode, task }: { mode: ThemeMode; task: BackgroundTaskItem }
         color: running ? palette.accent : palette.inkMuted
       }}
     >
-      <span>{taskStatusLabel(task.status)}</span>
+      <span>{taskStatusLabel(task)}</span>
       {uptime ? <span style={muted}>{uptime}</span> : null}
       {task.pid !== null ? (
         <span style={muted}>{uiText("inspector.runLog.taskPid", { pid: task.pid })}</span>

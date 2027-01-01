@@ -10,6 +10,7 @@ function task(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     startedAtMs: 1_000,
     pid: 4242,
     pty: false,
+    stoppedByUser: false,
     ...overrides
   };
 }
@@ -31,7 +32,8 @@ describe("readBackgroundTaskList", () => {
       endedAtMs: null,
       exitCode: null,
       signal: null,
-      pty: false
+      pty: false,
+      stoppedByUser: false
     });
   });
 
@@ -63,7 +65,8 @@ describe("backgroundTaskUptime", () => {
     pid: null,
     exitCode: null,
     signal: null,
-    pty: false
+    pty: false,
+    stoppedByUser: false
   };
 
   it("formats seconds, minutes, and hours", () => {

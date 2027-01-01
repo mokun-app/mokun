@@ -115,6 +115,8 @@ struct InspectorShellTaskItem: Equatable, Identifiable, Sendable {
     let exitCode: Int?
     let signal: String?
     let pty: Bool
+    /// The user pressed stop; a stop without it came from the agent or the system.
+    var stoppedByUser = false
 
     var id: String { taskId }
     var isRunning: Bool { status == "running" }
@@ -125,6 +127,8 @@ struct InspectorShellTaskItem: Equatable, Identifiable, Sendable {
         case "running": return String(localized: "Running", comment: "Background task status")
         case "completed": return String(localized: "Completed", comment: "Background task status")
         case "failed": return String(localized: "Failed", comment: "Background task status")
+        case "killed" where stoppedByUser:
+            return String(localized: "Stopped by you", comment: "Background task status")
         case "killed": return String(localized: "Stopped", comment: "Background task status")
         case "error": return String(localized: "Error", comment: "Background task status")
         default: return status
@@ -205,7 +209,8 @@ extension InspectorShellActionSending {
                 pid: task["pid"] as? Int,
                 exitCode: task["exitCode"] as? Int,
                 signal: task["signal"] as? String,
-                pty: task["pty"] as? Bool ?? false
+                pty: task["pty"] as? Bool ?? false,
+                stoppedByUser: task["stoppedByUser"] as? Bool ?? false
             )
         }
     }

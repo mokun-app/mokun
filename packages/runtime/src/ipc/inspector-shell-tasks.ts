@@ -30,6 +30,8 @@ export interface InspectorShellTaskListItem {
   pid?: number;
   exitCode?: number | null;
   signal?: string | null;
+  /** The user pressed stop; a stop without it came from the agent or the system. */
+  stoppedByUser?: true;
   pty: boolean;
   /** The user's own login shell (a terminal tab), not background work. */
   interactive: boolean;
@@ -97,6 +99,7 @@ export function listInspectorShellTasks(
         ...(typeof task.pid === "number" && task.pid > 0 ? { pid: task.pid } : {}),
         ...(task.exitCode !== undefined ? { exitCode: task.exitCode ?? null } : {}),
         ...(task.signal ? { signal: task.signal } : {}),
+        ...(task.stoppedByUser ? { stoppedByUser: true } : {}),
         pty: task.transport === "pty",
         interactive: task.interactive === true
       }));

@@ -75,6 +75,13 @@ final class BackgroundTasksModelTests: XCTestCase {
         )
     }
 
+    func testAStopSaysWhetherTheUserPressedIt() {
+        var task = item(id: "t1", origin: "start", status: "killed")
+        let plain = task.statusLabel
+        task.stoppedByUser = true
+        XCTAssertNotEqual(task.statusLabel, plain)
+    }
+
     func testRefreshTracksModelTasksAndHidesTheTerminalLane() async {
         let shell = FakeTaskShell()
         shell.items = [
