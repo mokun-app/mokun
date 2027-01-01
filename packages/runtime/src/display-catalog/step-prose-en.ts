@@ -332,7 +332,7 @@ const STEP_LABEL_PROSE_EN = {
   "collapse.worked": "Worked {duration}",
   "collapse.duration_seconds": "{seconds}s",
   "collapse.duration_minutes": "{minutes}m {seconds}s",
-  "collapse.retries": (a) => (a.count === 1 ? "1 retry" : `${a.count} retries`),
+  "collapse.retries": (a) => `${a.count} failed first, then worked`,
   "collapse.rounds": (a) =>
     a.count === 1 ? "1 unchecked round" : `${a.checked} of ${a.count} rounds checked`,
   "collapse.rounds_all_checked": (a) =>

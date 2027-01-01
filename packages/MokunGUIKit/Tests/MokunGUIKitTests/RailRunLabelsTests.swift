@@ -8,6 +8,6 @@ final class RailRunLabelsTests: EnglishUITestCase {
     }
 
     func testRetriesLabel() {
-        XCTAssertEqual(RailRunLabels.retries(2), "2 retries")
+        XCTAssertEqual(RailRunLabels.retries(2), "2 failed first, then worked")
     }
 }

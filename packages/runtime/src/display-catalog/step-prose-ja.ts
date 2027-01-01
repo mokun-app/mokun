@@ -313,7 +313,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "collapse.worked": "{duration}間作業",
   "collapse.duration_seconds": "{seconds} 秒",
   "collapse.duration_minutes": "{minutes} 分 {seconds} 秒",
-  "collapse.retries": (a) => `再試行 ${a.count} 回`,
+  "collapse.retries": (a) => `${a.count} 件は最初に失敗し、その後成功`,
   "collapse.rounds": (a) => `${a.count} ラウンド中 ${a.checked} 回確認済み`,
   "collapse.rounds_all_checked": (a) => `${a.count} ラウンド確認済み`,
   "collapse.title_failed": "{title}（失敗）",

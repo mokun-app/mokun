@@ -323,7 +323,7 @@ const STEP_LABEL_PROSE_DE: StepLabelProseTable = {
   "collapse.worked": "{duration} gearbeitet",
   "collapse.duration_seconds": "{seconds} s",
   "collapse.duration_minutes": "{minutes} Min. {seconds} s",
-  "collapse.retries": (a) => (a.count === 1 ? "1 Wiederholung" : `${a.count} Wiederholungen`),
+  "collapse.retries": (a) => `${a.count} zuerst fehlgeschlagen, dann geklappt`,
   "collapse.rounds": (a) =>
     a.count === 1 ? "1 Runde ungeprüft" : `${a.checked} von ${a.count} Runden geprüft`,
   "collapse.rounds_all_checked": (a) =>

@@ -330,7 +330,9 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
   "collapse.duration_seconds": "{seconds}\u00a0s",
   "collapse.duration_minutes": "{minutes}\u00a0min\u00a0{seconds}\u00a0s",
   "collapse.retries": (a) =>
-    Number(a.count) <= 1 ? `${a.count} nouvel essai` : `${a.count} nouveaux essais`,
+    a.count === 1
+      ? "1 a d’abord échoué, puis réussi"
+      : `${a.count} ont d’abord échoué, puis réussi`,
   "collapse.rounds": (a) =>
     Number(a.count) <= 1
       ? `${a.count} tour non vérifié`

@@ -12,7 +12,7 @@ public enum RailRunLabels {
 
     public static func retries(_ count: Int) -> String {
         String(
-            localized: "\(count) retries", bundle: .module,
+            localized: "\(count) failed first, then worked", bundle: .module,
             comment: "Rail: failed steps that a later step retried with success, under the row that followed"
         )
     }

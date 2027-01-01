@@ -310,7 +310,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "collapse.worked": "已运行 {duration}",
   "collapse.duration_seconds": "{seconds} 秒",
   "collapse.duration_minutes": "{minutes} 分 {seconds} 秒",
-  "collapse.retries": (a) => `重试 ${a.count} 次`,
+  "collapse.retries": (a) => `${a.count} 项先失败，后成功`,
   "collapse.rounds": (a) =>
     a.count === 1 && a.checked === 0 ? "1 轮未检查" : `已检查 ${a.checked}/${a.count} 轮`,
   "collapse.rounds_all_checked": (a) => (a.count === 1 ? "1 轮已检查" : `${a.count} 轮均已检查`),

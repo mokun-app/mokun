@@ -381,7 +381,7 @@
         }
       }
     },
-    "%lld retries" : {
+    "%lld failed first, then worked" : {
       "comment" : "Rail: failed steps that a later step retried with success, under the row that followed",
       "localizations" : {
         "de" : {
@@ -390,13 +390,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Wiederholung"
+                  "value" : "%lld zuerst fehlgeschlagen, dann geklappt"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Wiederholungen"
+                  "value" : "%lld zuerst fehlgeschlagen, dann geklappt"
                 }
               }
             }
@@ -408,13 +408,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld retry"
+                  "value" : "%lld failed first, then worked"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld retries"
+                  "value" : "%lld failed first, then worked"
                 }
               }
             }
@@ -426,19 +426,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld de reintentos"
+                  "value" : "%lld fallaron primero y luego funcionaron"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reintento"
+                  "value" : "%lld falló primero y luego funcionó"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reintentos"
+                  "value" : "%lld fallaron primero y luego funcionaron"
                 }
               }
             }
@@ -450,19 +450,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld de nouveaux essais"
+                  "value" : "%lld ont d’abord échoué, puis réussi"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld nouvel essai"
+                  "value" : "%lld a d’abord échoué, puis réussi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld nouveaux essais"
+                  "value" : "%lld ont d’abord échoué, puis réussi"
                 }
               }
             }
@@ -474,7 +474,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "再試行 %lld 回"
+                  "value" : "%lld 件は最初に失敗し、その後成功"
                 }
               }
             }
@@ -486,7 +486,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "重试 %lld 次"
+                  "value" : "%lld 项先失败，后成功"
                 }
               }
             }
