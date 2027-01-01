@@ -8,6 +8,7 @@ import {
   noteSessionRunStarted,
   normalizeRepoRelativePath,
   noteSessionFileWrite,
+  openForeignWriteWindow,
   registerActiveSessionWriteScope,
   resetSessionWriteConflictRegistryForTests,
   unregisterActiveSessionWriteScope
@@ -27,33 +28,30 @@ describe("session-write-conflict", () => {
     expect(normalizeRepoRelativePath(repo, wtB, path.join(wtB, "src/app.ts"))).toBe("src/app.ts");
   });
 
-  it("detects cross-session writes on the same repo-relative path", () => {
-    registerActiveSessionWriteScope({
-      sessionId: "session-a",
-      repoRoot: repo,
-      effectiveRoot: wtA
-    });
-    noteSessionFileWrite({
-      sessionId: "session-a",
-      repoRoot: repo,
-      effectiveRoot: wtA,
-      filePath: "src/shared.ts"
-    });
-
-    registerActiveSessionWriteScope({
-      sessionId: "session-b",
-      repoRoot: repo,
-      effectiveRoot: wtB
-    });
-
-    const conflicts = findCrossSessionWriteConflicts({
-      sessionId: "session-b",
-      repoRoot: repo,
-      effectiveRoot: wtB,
-      filePath: "src/shared.ts"
-    });
+  it("warns of a live session's write in the same checkout, not in another worktree", () => {
+    for (const [sessionId, effectiveRoot] of [
+      ["session-a", repo],
+      ["session-b", wtB]
+    ] as const) {
+      registerActiveSessionWriteScope({ sessionId, repoRoot: repo, effectiveRoot });
+      noteSessionRunStarted(sessionId);
+    }
+    const foreign = {
+      here: openForeignWriteWindow({ sessionId: "me", repoRoot: repo, effectiveRoot: repo }),
+      apart: openForeignWriteWindow({ sessionId: "me", repoRoot: repo, effectiveRoot: wtA })
+    };
+    for (const [sessionId, effectiveRoot] of [
+      ["session-a", repo],
+      ["session-b", wtB]
+    ] as const) {
+      noteSessionFileWrite({ sessionId, repoRoot: repo, effectiveRoot, filePath: "src/shared.ts" });
+    }
+    const write = { sessionId: "me", repoRoot: repo, filePath: "src/shared.ts" };
+    const conflicts = findCrossSessionWriteConflicts({ ...write, effectiveRoot: repo });
     expect(conflicts).toEqual([{ path: "src/shared.ts", otherSessionId: "session-a" }]);
     expect(formatCrossSessionWriteWarning(conflicts)).toContain("Cross-session file conflict");
+    expect(findCrossSessionWriteConflicts({ ...write, effectiveRoot: wtA })).toEqual([]);
+    expect([foreign.here("src/shared.ts"), foreign.apart("src/shared.ts")]).toEqual([true, false]);
   });
 
   it("lists the other live sessions of the same checkout with their writes, oldest first", () => {

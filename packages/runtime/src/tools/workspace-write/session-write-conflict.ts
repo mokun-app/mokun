@@ -2,8 +2,9 @@
  * Cross-session file-write conflict plane.
  *
  * Extends the spawn-conflict pattern from sub-agent-spawn-turn.ts to parallel
- * sessions on the same repository: two active sessions must not silently write
- * the same repo-relative path from different worktrees/checkouts.
+ * sessions in one checkout: two active sessions must not silently write the same
+ * file. A session in another worktree of the repository writes files that are not
+ * on this disk; both versions meet in the merge, which names what conflicts.
  */
 
 import path from "node:path";
@@ -27,8 +28,9 @@ interface ActiveSessionWrites {
 const activeSessions = new Map<string, ActiveSessionWrites>();
 let writeSequence = 0;
 
-function repoKey(repoRoot: string): string {
-  return normalizeSessionWorkspaceRoot(repoRoot) ?? path.resolve(repoRoot);
+/** One folder under one name, however it is spelled. */
+function folderKey(folder: string): string {
+  return normalizeSessionWorkspaceRoot(folder) ?? path.resolve(folder);
 }
 
 /** Register (or refresh) an active session for conflict tracking. */
@@ -42,8 +44,8 @@ export function registerActiveSessionWriteScope(input: {
   const existing = activeSessions.get(key);
   activeSessions.set(key, {
     sessionId: key,
-    repoRoot: repoKey(input.repoRoot),
-    effectiveRoot: path.resolve(input.effectiveRoot),
+    repoRoot: folderKey(input.repoRoot),
+    effectiveRoot: folderKey(input.effectiveRoot),
     paths: existing?.paths ?? new Map<string, number>(),
     running: existing?.running ?? false
   });
@@ -101,6 +103,21 @@ export function noteSessionFileWrite(input: {
   return rel;
 }
 
+/** The other sessions that work in the same checkout. */
+function checkoutPeers(input: {
+  sessionId: string;
+  repoRoot: string;
+  effectiveRoot: string;
+}): ActiveSessionWrites[] {
+  const repo = folderKey(input.repoRoot);
+  const checkout = folderKey(input.effectiveRoot);
+  const selfId = input.sessionId.trim();
+  return [...activeSessions.values()].filter(
+    (entry) =>
+      entry.sessionId !== selfId && entry.repoRoot === repo && entry.effectiveRoot === checkout
+  );
+}
+
 export function findCrossSessionWriteConflicts(input: {
   sessionId: string;
   repoRoot: string;
@@ -110,20 +127,10 @@ export function findCrossSessionWriteConflicts(input: {
   const rel = normalizeRepoRelativePath(input.repoRoot, input.effectiveRoot, input.filePath);
   if (!rel) return [];
 
-  const repo = repoKey(input.repoRoot);
-  const selfId = input.sessionId.trim();
-  const conflicts: SessionWriteConflict[] = [];
-
-  for (const entry of activeSessions.values()) {
-    if (entry.sessionId === selfId) continue;
-    if (entry.repoRoot !== repo) continue;
-    // In one checkout an idle chat's work is simply the file as it is; in another it still waits to be merged.
-    if (!entry.running && entry.effectiveRoot === path.resolve(input.effectiveRoot)) continue;
-    if (entry.paths.has(rel)) {
-      conflicts.push({ path: rel, otherSessionId: entry.sessionId });
-    }
-  }
-  return conflicts;
+  // An idle chat's work is simply the file as it is.
+  return checkoutPeers(input)
+    .filter((entry) => entry.running && entry.paths.has(rel))
+    .map((entry) => ({ path: rel, otherSessionId: entry.sessionId }));
 }
 
 /**
@@ -142,7 +149,7 @@ export function noteSessionShellWrites(input: {
 
 /**
  * Opens a window now; the returned predicate says whether another active
- * session of the same repo wrote `filePath` (absolute or workspace-relative)
+ * session in this checkout wrote `filePath` (absolute or workspace-relative)
  * after that point.
  */
 export function openForeignWriteWindow(input: {
@@ -151,16 +158,10 @@ export function openForeignWriteWindow(input: {
   effectiveRoot: string;
 }): (filePath: string) => boolean {
   const opened = writeSequence;
-  const repo = repoKey(input.repoRoot);
-  const selfId = input.sessionId.trim();
   return (filePath) => {
     const rel = normalizeRepoRelativePath(input.repoRoot, input.effectiveRoot, filePath);
     if (!rel) return false;
-    for (const entry of activeSessions.values()) {
-      if (entry.sessionId === selfId || entry.repoRoot !== repo) continue;
-      if ((entry.paths.get(rel) ?? 0) > opened) return true;
-    }
-    return false;
+    return checkoutPeers(input).some((entry) => (entry.paths.get(rel) ?? 0) > opened);
   };
 }
 
@@ -178,14 +179,12 @@ export interface LiveSessionPeer {
 export function listLiveSessionPeers(sessionId: string): LiveSessionPeer[] {
   const self = activeSessions.get(sessionId.trim());
   if (!self) return [];
-  const peers: LiveSessionPeer[] = [];
-  for (const entry of activeSessions.values()) {
-    if (entry.sessionId === self.sessionId || entry.repoRoot !== self.repoRoot) continue;
-    if (entry.effectiveRoot !== self.effectiveRoot || !entry.running) continue;
-    const paths = [...entry.paths.entries()].sort((a, b) => a[1] - b[1]).map(([rel]) => rel);
-    peers.push({ sessionId: entry.sessionId, paths });
-  }
-  return peers;
+  return checkoutPeers(self)
+    .filter((entry) => entry.running)
+    .map((entry) => ({
+      sessionId: entry.sessionId,
+      paths: [...entry.paths.entries()].sort((a, b) => a[1] - b[1]).map(([rel]) => rel)
+    }));
 }
 
 export function formatCrossSessionWriteWarning(conflicts: SessionWriteConflict[]): string {
