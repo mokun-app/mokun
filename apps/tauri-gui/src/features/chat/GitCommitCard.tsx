@@ -8,6 +8,7 @@ import { basename, parentPath } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { DialogActions } from "../../ui/primitives/DialogActions.js";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { TextArea } from "../../ui/primitives/TextField.js";
 import { paletteFor, radii, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
@@ -158,25 +159,19 @@ function CommitFiles({
           ) : null}
         </div>
       ) : null}
-      <ul
-        style={{
-          listStyle: "none",
-          margin: 0,
-          padding: 0,
-          maxHeight: FILE_LIST_HEIGHT,
-          overflowY: "auto"
-        }}
-      >
-        {files.map((file) => (
-          <FileRow
-            key={file.path}
-            mode={mode}
-            file={file}
-            included={model.chosen.includes(file.path)}
-            onToggle={() => model.toggle(file.path)}
-          />
-        ))}
-      </ul>
+      <ScrollArea style={{ maxHeight: FILE_LIST_HEIGHT }}>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          {files.map((file) => (
+            <FileRow
+              key={file.path}
+              mode={mode}
+              file={file}
+              included={model.chosen.includes(file.path)}
+              onToggle={() => model.toggle(file.path)}
+            />
+          ))}
+        </ul>
+      </ScrollArea>
     </div>
   );
 }

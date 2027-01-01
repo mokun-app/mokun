@@ -87,12 +87,12 @@ struct ToolDiffPreview: View {
 
             if remainingLineCount > 0 {
                 Button {
-                    visibleLineLimit = min(lineCount, visibleLineLimit + ToolDiffRenderWindow.pageSize)
+                    visibleLineLimit = min(lineCount, visibleLineLimit * 2)
                 } label: {
                     Label(
-                        remainingLineCount <= ToolDiffRenderWindow.pageSize
+                        remainingLineCount <= visibleLineLimit
                             ? String(localized: "Show remaining \(remainingLineCount) lines")
-                            : String(localized: "Show next \(ToolDiffRenderWindow.pageSize) lines · \(remainingLineCount) remaining"),
+                            : String(localized: "Show next \(visibleLineLimit) lines · \(remainingLineCount) remaining"),
                         systemImage: "chevron.down"
                     )
                     .font(MokunType.chatUi(fontSize))

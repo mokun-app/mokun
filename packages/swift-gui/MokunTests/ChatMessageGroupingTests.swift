@@ -974,11 +974,11 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertEqual(rowCounts, [30, 10, 0])
         XCTAssertEqual(rowCounts.reduce(0, +), 40)
 
-        visibleLimit += ToolDiffRenderWindow.pageSize
+        visibleLimit *= 2
         rowCounts = ToolDiffRenderWindow.rowCounts(for: hunks, limit: visibleLimit)
         XCTAssertEqual(rowCounts, [30, 30, 20])
 
-        visibleLimit += ToolDiffRenderWindow.pageSize
+        visibleLimit *= 2
         rowCounts = ToolDiffRenderWindow.rowCounts(for: hunks, limit: visibleLimit)
         XCTAssertEqual(rowCounts, [30, 30, 30])
         XCTAssertEqual(rowCounts.reduce(0, +), hunks.reduce(0) { $0 + $1.rows.count })

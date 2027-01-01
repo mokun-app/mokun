@@ -1,9 +1,9 @@
 import MokunGUIKit
 
-/// Paging of a long inline diff: the parser and its value types are the Kit's.
+/// Paging of a long inline diff: the parser and its value types are the Kit's. Each step shows as many
+/// lines again as are on screen, so a long diff is read in a few clicks.
 enum ToolDiffRenderWindow {
     static let initialLineCount = 40
-    static let pageSize = 40
 
     static func lineCount(of preview: ToolDiffPreviewData, unified: Bool) -> Int {
         unified ? preview.hunks.reduce(0) { $0 + $1.unifiedLines.count } : preview.lineCount

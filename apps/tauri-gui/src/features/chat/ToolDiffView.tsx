@@ -377,11 +377,7 @@ export function ToolDiffView({
         )}
       </div>
       {remaining > 0 ? (
-        <ShowMore
-          mode={mode}
-          count={remaining}
-          onClick={() => setLimit(limit + DIFF_WINDOW_ROWS)}
-        />
+        <ShowMore mode={mode} count={remaining} onClick={() => setLimit(limit * 2)} />
       ) : null}
     </div>
   );

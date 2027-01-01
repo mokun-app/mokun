@@ -113,7 +113,7 @@ struct GitCommitCard: View {
                     }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .mokunScrollCue()
         }
     }
 
