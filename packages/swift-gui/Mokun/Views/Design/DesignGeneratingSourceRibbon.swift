@@ -45,7 +45,7 @@ enum DesignGeneratingSourceRibbon {
             let fade = max(0, min(1, (y - codeRect.minY) / (rowHeight * 4)))
             line.opacity = row.alpha * fade * fade * (3 - 2 * fade)
             line.draw(
-                line.resolve(Text("\(row.number)").font(MokunType.mono(MokunType.micro)).foregroundStyle(MokunTheme.inkMuted)),
+                line.resolve(Text(verbatim: "\(row.number)").font(MokunType.mono(MokunType.micro)).foregroundStyle(MokunTheme.inkMuted)),
                 at: CGPoint(x: rect.minX + gutter, y: y), anchor: .trailing
             )
             line.draw(line.resolve(styled(row.tokens).font(mono)), at: CGPoint(x: textX, y: y), anchor: .leading)

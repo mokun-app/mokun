@@ -149,7 +149,8 @@ private struct ToolDiffUnifiedHunkView: View {
 
             ForEach(hunk.unifiedLines.prefix(rowCount)) { entry in
                 HStack(alignment: .top, spacing: 6) {
-                    Text("\(entry.line.number)")
+                    Text(verbatim: "\(entry.line.number)")
+                        .lineLimit(1)
                         .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
                         .foregroundStyle(MokunTheme.inkMuted.opacity(MokunOpacity.dimmed))
                         .frame(width: 34, alignment: .trailing)

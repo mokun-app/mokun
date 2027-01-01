@@ -21,6 +21,7 @@ struct ComposerDockQueue: View {
     let model: ComposerQueueViewModel
     /// The only thing docked is this queue: a single message carries the "Queued" label in its own row.
     var labelsRow = false
+    @FocusState private var editFocused: Bool
 
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
@@ -220,6 +221,7 @@ struct ComposerDockQueue: View {
                 run { await self.model.commitEdit(client: apiService) }
             }
             .onExitCommand { self.model.cancelEdit() }
+            .mokunFocusOnAppear { editFocused = true }
             .help("Return to save, Esc to cancel")
     }
 
