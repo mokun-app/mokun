@@ -13,7 +13,8 @@
  *  - the line is flat: plain commands only, so every command the shell runs is
  *    one the parser listed (no substitution, subshell, loop, here-document, and
  *    no text another program runs);
- *  - the program is `rm` itself and every argument is a literal word;
+ *  - the program is `rm` itself and every argument is a literal word, or one
+ *    quoted variable the line gave a literal value (`shell-removal-variables.ts`);
  *  - the directory is followed through literal `cd`s. A `cd` may not have run
  *    (`||`, a missing folder), so an operand must land below the root from every
  *    directory the line could be in;
@@ -24,22 +25,31 @@
  *  - a repository's own folder (`.git`, a folder holding one) is never covered:
  *    no snapshot brings its history back.
  * Anything that moves the shell another way or evaluates text ends the proof.
+ *
+ * What runs after the last `rm` cannot change what it deleted, so the line is read
+ * up to there. A folder `mktemp -d` made on the same line is the line's own, whatever
+ * ran in between: an `rm` of nothing but such folders is covered on any line.
  */
 
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { expandShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
-import { parseShell, type ShellUnit, type ShellWord } from "../../sandbox/shell/shell-parse.js";
+import {
+  parseShell,
+  type ShellParse,
+  type ShellUnit,
+  type ShellWord
+} from "../../sandbox/shell/shell-parse.js";
 import { isProvablyReadOnlyShellCommand } from "./shell-read-only.js";
 import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
-
-/** Builtins that move the shell without a `cd`, change how `cd` reads its operand, or run text the parser did not list. */
-const ENDS_PROOF = new Set(
-  "pushd popd chdir source . eval exec builtin command setopt unsetopt set emulate alias autoload trap".split(
-    " "
-  )
-);
+import {
+  ENDS_PROOF,
+  isPlainAssignment,
+  namedValues,
+  valueOf,
+  type NamedValue
+} from "./shell-removal-variables.js";
 
 /**
  * Directories one line is followed through; a line with more `cd`s is not proven.
@@ -143,32 +153,50 @@ function directoriesAfterCd(args: readonly ShellWord[], bases: readonly string[]
   return next.size > MAX_DIRECTORIES ? null : [...next];
 }
 
-/**
- * The texts of the line's `rm` commands that delete only entries below the
- * workspace root, whatever directory the line is in by then. Empty when the
- * line is not flat or nothing is proven; a text is listed only when every `rm`
- * spelled that way is proven. `cwd` is the directory the line starts in.
- */
-export function workspaceEntryRemovals(
-  command: string,
+const isRemoval = (line: PlainCommand | null): line is PlainCommand =>
+  line !== null && !line.name.expands && (line.name.text === "rm" || line.name.text === "/bin/rm");
+
+/** The line up to its last `rm`, unless a pipe or the background lets what follows run beside it. */
+function upToLastRemoval(parse: ShellParse): ShellParse {
+  const last = parse.units.findLastIndex((unit) => isRemoval(plainCommand(unit)));
+  const after = parse.units[last + 1]?.connector;
+  if (last < 0 || after === "&" || after === "|" || after === "|&") return parse;
+  return parseShell(parse.source.slice(0, parse.units[last]!.end));
+}
+
+/** The arguments with each variable the line gave a literal value read as that value. */
+function readArguments(
+  line: PlainCommand,
+  source: string,
+  named: ReadonlyMap<string, NamedValue>
+): ShellWord[] {
+  return line.args.map((arg) => {
+    const value = valueOf(arg, source, named);
+    return value?.kind === "literal" ? { ...arg, text: value.text, expands: false } : arg;
+  });
+}
+
+/** The `rm` commands that stay below the root on a flat line, by text; false where one does not. */
+function removalsBelowRoot(
+  parse: ShellParse,
   workspaceRoot: string,
-  cwd?: string
-): ReadonlySet<string> {
+  cwd: string | undefined
+): Map<string, boolean> {
   const proven = new Map<string, boolean>();
-  const parse = parseShell(command);
   const flat =
     parse.ok &&
     parse.nests.length === 0 &&
     parse.units.every((unit) => unit.kind === "command" && unit.connector !== "&") &&
-    expandShellCommandSegments(command).length === parse.units.length;
+    expandShellCommandSegments(parse.source).length === parse.units.length;
   // A search path for `cd` sends a relative target somewhere the text does not name.
-  if (!flat || /cdpath/i.test(command) || process.env.CDPATH) return new Set();
+  if (!flat || /cdpath/i.test(parse.source) || process.env.CDPATH) return proven;
+  const named = namedValues(parse);
   const root = canonicalizeSandboxPath(path.resolve(workspaceRoot));
   let bases: string[] | null = [canonicalizeSandboxPath(path.resolve(root, cwd ?? "."))];
   for (const unit of parse.units) {
+    if (isPlainAssignment(unit) && unit.words.every((word) => !word.expands)) continue;
     const line = plainCommand(unit);
     const name = line && !line.name.expands ? line.name.text : "";
-    const isRemoval = name === "rm" || name === "/bin/rm";
     if (!line || name === "" || ENDS_PROOF.has(name) || (line.assigned && name === "cd")) {
       bases = null;
       continue;
@@ -177,13 +205,57 @@ export function workspaceEntryRemovals(
       bases = bases && directoriesAfterCd(line.args, bases);
       continue;
     }
-    if (!isRemoval) {
+    if (!isRemoval(line)) {
       // A command that may write can make a later path name something else.
       if (!isProvablyReadOnlyShellCommand(unit.text)) bases = null;
       continue;
     }
-    const held = bases !== null && !line.assigned && removesBelowRoot(line.args, bases, root);
+    const args = readArguments(line, parse.source, named);
+    const held = bases !== null && !line.assigned && removesBelowRoot(args, bases, root);
     proven.set(unit.text, held && proven.get(unit.text) !== false);
   }
-  return new Set([...proven].filter(([, held]) => held).map(([text]) => text));
+  return proven;
+}
+
+/** An `rm` whose operands are all folders `mktemp -d` made on this line. */
+function removesOwnFolders(
+  unit: ShellUnit,
+  source: string,
+  named: ReadonlyMap<string, NamedValue>
+): boolean {
+  const line = plainCommand(unit);
+  if (!isRemoval(line) || line.assigned) return false;
+  const operands = line.args.filter((arg) => arg.expands || !arg.text.startsWith("-"));
+  return (
+    operands.length > 0 &&
+    operands.every((arg) => valueOf(arg, source, named)?.kind === "fresh-folder")
+  );
+}
+
+/**
+ * The texts of the line's `rm` commands that delete only entries below the
+ * workspace root, whatever directory the line is in by then, or folders the line
+ * made for itself. Empty when nothing is proven; a text is listed only when every
+ * `rm` spelled that way is proven. `cwd` is the directory the line starts in.
+ */
+export function workspaceEntryRemovals(
+  command: string,
+  workspaceRoot: string,
+  cwd?: string
+): ReadonlySet<string> {
+  const whole = parseShell(command);
+  const parse = upToLastRemoval(whole);
+  const proven = removalsBelowRoot(parse, workspaceRoot, cwd);
+  // The same text inside a later substitution or loop is not the one that was read.
+  const spelled = expandShellCommandSegments(command);
+  const read = expandShellCommandSegments(parse.source);
+  const times = (texts: readonly string[], text: string) => texts.filter((t) => t === text).length;
+  const held = [...proven]
+    .filter(([text, below]) => below && times(spelled, text) === times(read, text))
+    .map(([text]) => text);
+  const named = namedValues(whole);
+  const own = whole.units
+    .filter((unit) => removesOwnFolders(unit, whole.source, named))
+    .map((unit) => unit.text);
+  return new Set([...held, ...own]);
 }

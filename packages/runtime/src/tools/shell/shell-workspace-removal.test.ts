@@ -94,7 +94,7 @@ describe("workspaceEntryRemovals", () => {
       "setopt autocd; rm -rf dist",
       "CDPATH=/work cd project; rm -rf dist",
       "export CDPATH=/; cd work; rm -rf project",
-      "target=dist; rm -rf dist",
+      "PATH=tools; rm -rf dist",
       "$step && rm -rf dist"
     ]) {
       expect(proven(command), command).toEqual([]);
