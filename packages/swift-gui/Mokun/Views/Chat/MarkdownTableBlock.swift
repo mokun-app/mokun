@@ -52,15 +52,18 @@ struct TableBlock: View {
 
     var body: some View {
         let layout = layoutMemo.layout(headers: headers, rows: rows, fontSize: fontSize)
-        let scrolls = layout.needsHorizontalScroll(containerWidth: containerWidth)
-        let widths = scrolls ? layout.naturalWidths : layout.resolvedWidths(for: containerWidth)
+        // Too wide for its column: the text wraps first, and only what still does not fit scrolls.
+        let isTight = layout.needsHorizontalScroll(containerWidth: containerWidth)
+        let fitted = isTight ? layout.fittedWidths(for: containerWidth) : nil
+        let scrolls = isTight && fitted == nil
+        let widths = fitted ?? (isTight ? layout.naturalWidths : layout.resolvedWidths(for: containerWidth))
 
         Group {
             if scrolls {
                 ScrollView(.horizontal, showsIndicators: true) {
                     // A definite width, not `fixedSize`: that proposes nil, so the cells'
                     // wrapped text is measured as one line and the rows come out too short.
-                    tableGrid(layout: layout, scrolls: scrolls, widths: widths)
+                    tableGrid(layout: layout, isFixed: isTight, widths: widths)
                         .frame(width: layout.naturalTotal)
                 }
                 .background(tableSurface)
@@ -68,7 +71,7 @@ struct TableBlock: View {
                 .onScrollEdgeExtentChange(.horizontal) { scrollExtent = $0 }
                 .scrollEdgeFade(scrollExtent, axis: .horizontal, animation: MokunMotion.quick)
             } else {
-                tableGrid(layout: layout, scrolls: scrolls, widths: widths)
+                tableGrid(layout: layout, isFixed: isTight, widths: widths)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(tableSurface)
             }
@@ -89,13 +92,13 @@ struct TableBlock: View {
     }
 
     @ViewBuilder
-    private func tableGrid(layout: MarkdownTableLayout, scrolls: Bool, widths: [CGFloat]) -> some View {
+    private func tableGrid(layout: MarkdownTableLayout, isFixed: Bool, widths: [CGFloat]) -> some View {
         VStack(spacing: 0) {
             tableRow(
                 cells: (0..<layout.colCount).map { col in col < headers.count ? headers[col] : "" },
                 isHeader: true,
                 layout: layout,
-                scrolls: scrolls,
+                isFixed: isFixed,
                 widths: widths
             )
             .background(tableHeaderBackground)
@@ -107,7 +110,7 @@ struct TableBlock: View {
                     cells: (0..<layout.colCount).map { col in col < row.count ? row[col] : "" },
                     isHeader: false,
                     layout: layout,
-                    scrolls: scrolls,
+                    isFixed: isFixed,
                     widths: widths,
                     rowIdx: rowIdx
                 )
@@ -123,7 +126,7 @@ struct TableBlock: View {
         cells: [String],
         isHeader: Bool,
         layout: MarkdownTableLayout,
-        scrolls: Bool,
+        isFixed: Bool,
         widths: [CGFloat],
         rowIdx: Int? = nil
     ) -> some View {
@@ -135,11 +138,11 @@ struct TableBlock: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .frame(
-                        minWidth: scrolls ? colWidth : 0,
-                        maxWidth: scrolls ? colWidth : .infinity,
+                        minWidth: isFixed ? colWidth : 0,
+                        maxWidth: isFixed ? colWidth : .infinity,
                         alignment: frameAlignment(for: col)
                     )
-                    .layoutPriority(scrolls ? 0 : colWidth)
+                    .layoutPriority(isFixed ? 0 : colWidth)
                     .frame(minHeight: 36)
                     .background(rowBackground(isHeader: isHeader, rowIdx: rowIdx))
                     .overlay(alignment: .trailing) {

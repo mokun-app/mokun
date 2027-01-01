@@ -338,10 +338,10 @@ final class MarkdownRendererTests: XCTestCase {
         )
     }
 
-    /// A table that scrolls horizontally must size every row to its wrapped text: a
-    /// narrower container never yields a shorter table than a wide one that fits.
+    /// A table wider than its column wraps its text instead of leaving a column outside, and
+    /// its rows grow with the wrapped text.
     @MainActor
-    func testScrollingTableRowsGrowWithTheirWrappedText() {
+    func testANarrowTableWrapsItsTextAndStaysWhole() {
         let cell = String(repeating: "a long sentence that wraps over several lines ", count: 5)
         let headers = ["Feature name", "What it does"]
         let rows = (0..<4).map { ["Feature number \($0) in the catalog of examples", cell] }
@@ -349,6 +349,7 @@ final class MarkdownRendererTests: XCTestCase {
         let wide: CGFloat = 1_000
         XCTAssertTrue(MarkdownTableLayout(headers: headers, rows: rows, fontSize: 14).needsHorizontalScroll(containerWidth: narrow))
         XCTAssertFalse(MarkdownTableLayout(headers: headers, rows: rows, fontSize: 14).needsHorizontalScroll(containerWidth: wide))
+        XCTAssertNotNil(MarkdownTableLayout(headers: headers, rows: rows, fontSize: 14).fittedWidths(for: narrow))
 
         func renderedHeight(width: CGFloat) -> CGFloat {
             let host = NSHostingView(rootView: TableBlock(headers: headers, alignments: [], rows: rows).frame(width: width))
@@ -364,7 +365,7 @@ final class MarkdownRendererTests: XCTestCase {
             return host.fittingSize.height
         }
 
-        XCTAssertGreaterThanOrEqual(renderedHeight(width: narrow), renderedHeight(width: wide))
+        XCTAssertGreaterThan(renderedHeight(width: narrow), renderedHeight(width: wide))
     }
 
     func testNormalizeTableDropsTrailingEmptyColumn() {
