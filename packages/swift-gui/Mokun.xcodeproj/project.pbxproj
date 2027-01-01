@@ -197,7 +197,6 @@
 		APISTATE0001 /* Services/MokunAPIService+State.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISTATE0011 /* Services/MokunAPIService+State.swift */; };
 		APIWS0000001 /* Services/MokunAPIService+WebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */; };
 		RTSHARE010B /* Services/MokunAPIService+SocketClose.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */; };
-		RTSHARE010B /* Services/MokunAPIService+SocketClose.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */; };
 		APPMGMTPERM01 /* AppManagementPermissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = APPMGMTPERM02 /* AppManagementPermissionView.swift */; };
 		ARTCATALOG01 /* ArtifactCatalogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = ARTCATALOG02 /* ArtifactCatalogs.swift */; };
 		KEEBED03FF7236954FB7375B /* LibraryFileList.swift in Sources */ = {isa = PBXBuildFile; fileRef = KEEPED03FF7236954FB7375B /* LibraryFileList.swift */; };
@@ -1546,7 +1545,6 @@
 		APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ProjectKnowledge.swift"; sourceTree = "<group>"; };
 		APISTATE0011 /* Services/MokunAPIService+State.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+State.swift"; sourceTree = "<group>"; };
 		APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+WebSocket.swift"; sourceTree = "<group>"; };
-		RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+SocketClose.swift"; sourceTree = "<group>"; };
 		RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+SocketClose.swift"; sourceTree = "<group>"; };
 		APPMGMTPERM02 /* AppManagementPermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppManagementPermissionView.swift; sourceTree = "<group>"; };
 		APPPRODUCT01 /* Mokun.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mokun.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -2962,7 +2960,6 @@
 				OPSWSVC0011 /* Services/MokunAPIService+OptimisticSwitch.swift */,
 				APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */,
 				APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */,
-				RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */,
 				RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */,
 				KEYCHAINSERVICE02 /* Services/KeychainService.swift */,
 				VOICESERVICE002 /* Services/VoiceService.swift */,
@@ -4720,7 +4717,6 @@
 				OPSWSVC0001 /* Services/MokunAPIService+OptimisticSwitch.swift in Sources */,
 				APISOUL000001 /* Services/MokunAPIService+ProjectKnowledge.swift in Sources */,
 				APIWS0000001 /* Services/MokunAPIService+WebSocket.swift in Sources */,
-				RTSHARE010B /* Services/MokunAPIService+SocketClose.swift in Sources */,
 				RTSHARE010B /* Services/MokunAPIService+SocketClose.swift in Sources */,
 				KEYCHAINSERVICE01 /* Services/KeychainService.swift in Sources */,
 				VOICESERVICE001 /* Services/VoiceService.swift in Sources */,
