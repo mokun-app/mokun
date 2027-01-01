@@ -10,6 +10,7 @@ final class SessionWorktreeMergeTests: XCTestCase {
         var answers: [SessionWorktreeMergeOutcome] = []
         var messages: [String?] = []
         var whileDrafting: (() -> Void)?
+        var whileMerging: (() async -> Void)?
 
         init(commits: Int = 2, files: Int = 3, uncommitted: [String] = []) {
             info = SessionWorktreeInfo(
@@ -26,6 +27,7 @@ final class SessionWorktreeMergeTests: XCTestCase {
 
         func mergeSessionWorktree(sessionId: String, message: String?) async throws -> SessionWorktreeMergeOutcome {
             messages.append(message)
+            await whileMerging?()
             return answers.removeFirst()
         }
     }
@@ -102,6 +104,34 @@ final class SessionWorktreeMergeTests: XCTestCase {
         XCTAssertNil(report)
         XCTAssertEqual(model.stage, .conflict(["bed.ts"]))
         XCTAssertTrue(model.isPresented)
+    }
+
+    func testAnotherChatIsNotHeldUpByADialogLeftOpen() async {
+        let git = Runtime()
+        let model = await opened(git)
+        await model.load(sessionId: "chat-b", git: git)
+        XCTAssertEqual(model.info, git.info)
+        XCTAssertFalse(model.isPresented)
+    }
+
+    func testAMergeThatEndsInAnotherChatLeavesThatChatAlone() async {
+        for answer in [
+            SessionWorktreeMergeOutcome.merged(base: "main", worktreeRemoved: true),
+            .conflict(["bed.ts"]), .projectChanges(["bed.ts"]), .identityMissing
+        ] {
+            let git = Runtime()
+            git.answers = [answer]
+            let model = await opened(git)
+            model.isPresented = false
+            git.whileMerging = {
+                await model.load(sessionId: "chat-b", git: git)
+                XCTAssertTrue(model.canMerge)
+            }
+            let report = await model.merge(git: git)
+            XCTAssertNotNil(report, "the user still hears how it ended")
+            XCTAssertEqual(model.info, git.info)
+            XCTAssertNil(model.stage)
+        }
     }
 
     func testNothingToMergeDoesNotOpenTheDialog() async {

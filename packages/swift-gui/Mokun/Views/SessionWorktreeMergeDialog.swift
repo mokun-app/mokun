@@ -19,12 +19,7 @@ struct SessionWorktreeMergeDialog: ViewModifier {
 
     private var title: String {
         switch model.stage {
-        case .conflict(let files):
-            if let only = files.first, files.count == 1 {
-                String(localized: "\((only as NSString).lastPathComponent) was changed on both sides")
-            } else {
-                String(localized: "\(files.count) files were changed on both sides")
-            }
+        case .conflict(let files): SessionWorktreeMergeModel.conflictText(files)
         case .blocked: String(localized: "Nothing was merged")
         case .ask, nil: String(localized: "Merge \(model.info?.branch ?? "") into \(model.info?.base ?? "")?")
         }
