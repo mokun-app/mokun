@@ -18,11 +18,13 @@ import {
   type ThemeMode
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
+import type { ChatStepView } from "../../domain/presentation.js";
 import type { RailHeader } from "../../domain/rail-header.js";
 import { CrossFade } from "./CrossFade.js";
 import { turnActivityMetrics } from "./chat-gutter.js";
 import { RailGutter } from "./RailDisclosure.js";
 import { StepDiffBadges } from "./StepDiffBadges.js";
+import { StopCommandButtons } from "./StopCommandButton.js";
 import { TodoStatusGlyph } from "./TodoStatusGlyph.js";
 import type { exploreCollapseIcon } from "./turn-group-header.js";
 
@@ -101,7 +103,21 @@ function useHeaderMenu(props: GroupHeaderProps): {
   return { handlers, menu };
 }
 
-export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
+/** The header and, behind it, the stops of the commands a shut live group has no row for. */
+export function GroupHeaderLine({
+  commands,
+  ...header
+}: GroupHeaderProps & { commands: readonly ChatStepView[] }): JSX.Element {
+  const stops = StopCommandButtons({ steps: commands });
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <GroupHeaderButton {...header} fitted={stops.length > 0} />
+      {stops}
+    </div>
+  );
+}
+
+function GroupHeaderButton(props: GroupHeaderProps & { fitted?: boolean }): JSX.Element {
   const { mode, header, label, icon, chatFontSize, expanded, live, plan, diff } = props;
   const palette = paletteFor(mode);
   const { handlers, menu } = useHeaderMenu(props);
@@ -118,7 +134,7 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
         style={{
           display: "flex",
           alignItems: "center",
-          width: "100%",
+          ...(props.fitted ? { minWidth: 0 } : { width: "100%" }),
           minHeight: turnActivityMetrics.rowMinHeight,
           padding: 0,
           fontFamily: fontStacks.chrome,

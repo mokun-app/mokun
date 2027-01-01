@@ -52,13 +52,11 @@ struct TurnBeatView: View {
             if !chips.isEmpty {
                 FlowLayout(spacing: 14) {
                     ForEach(chips) { item in
-                        HStack(spacing: 6) {
+                        HStack(spacing: StopCommandButton.spacing) {
                             TurnBeatCall(
                                 item: item, opens: bodies[item.id]?.opens ?? false, isOpen: open.contains(item.id)
                             ) { toggleChip(item.id) }
-                            ForEach(item.members.filter { $0.phase == .running && $0.shellTaskId != nil }) { step in
-                                StopCommandButton(taskId: step.shellTaskId ?? "", command: step.command)
-                            }
+                            StopCommandButtons(steps: item.members)
                         }
                         .transition(.opacity)
                     }

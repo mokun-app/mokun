@@ -201,7 +201,7 @@
   "apps/tauri-gui/src/features/chat/TranscriptFindBar.tsx#TranscriptFindBar": 101,
   "apps/tauri-gui/src/features/chat/TurnCreatedFileCards.tsx#FileCard": 120,
   "apps/tauri-gui/src/features/chat/TurnGroupHeader.tsx#GroupHeaderButton": 108,
-  "apps/tauri-gui/src/features/chat/TurnStepGroup.tsx#TurnStepGroup": 142,
+  "apps/tauri-gui/src/features/chat/TurnStepGroup.tsx#TurnStepGroup": 141,
   "apps/tauri-gui/src/features/chat/TurnSteps.tsx#TurnStepsView": 142,
   "apps/tauri-gui/src/features/chat/use-browser-step-save.tsx#useBrowserStepSave": 92,
   "apps/tauri-gui/src/features/chat/use-canvas-html-page.tsx#useCanvasHtmlPage": 98,

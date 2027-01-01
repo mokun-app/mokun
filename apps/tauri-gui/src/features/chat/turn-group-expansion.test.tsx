@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import type { JSX } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TurnStepGroup } from "./TurnStepGroup.js";
+import { StepDetailProvider } from "./step-detail-host.js";
 import { useRailOpen } from "./RailDisclosure.js";
 import { turnGroupExpansion } from "./turn-group-expansion.js";
 
@@ -35,6 +36,47 @@ function group(live: boolean, groupId = "seg-1") {
 }
 
 afterEach(() => turnGroupExpansion.clear());
+
+describe("a shut live group", () => {
+  it("carries the stop of the command it waits on, which does not open the group", () => {
+    const stopCommand = vi.fn().mockResolvedValue(true);
+    const running = {
+      id: "a",
+      kind: "tool",
+      phase: "running",
+      title: "Running the tests",
+      summary: "",
+      icon: "terminal",
+      shellTaskId: "shell_1"
+    } as const;
+    render(
+      <StepDetailProvider messages={[]} actions={{ stopCommand }}>
+        <TurnStepGroup
+          groupId="seg-live"
+          mode="light"
+          header={header}
+          icon={"folder" as never}
+          chatFontSize={14}
+          onExpand={() => {}}
+          openByDefault={false}
+          live
+          liveLine={{ text: "Running the tests", steps: [running] }}
+          fallbackTitle="Step"
+          projection={projection}
+          diff={{ additions: 0, deletions: 0 }}
+        >
+          {() => <span>rows</span>}
+        </TurnStepGroup>
+      </StepDetailProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Stop this command" }));
+    expect(stopCommand).toHaveBeenCalledWith("shell_1");
+    const line = screen.getByRole("button", { name: "Running the tests" });
+    expect(line.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(line);
+    expect(screen.queryByRole("button", { name: "Stop this command" })).toBeNull();
+  });
+});
 
 describe("TurnStepGroup remembered choice", () => {
   it("keeps an opened group open across a remount (chat switch)", () => {

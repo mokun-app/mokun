@@ -205,6 +205,8 @@ struct TurnCollapsedExploreGroup: View {
             ?? (shipped.title.isEmpty ? [TurnGroup.HeaderPart(text: String(localized: "\(steps.count) steps"))] : shipped.title)
         // The live line carries the clock and a thinking group's label is its time: neither says it twice.
         let trailing = liveLine != nil || ownName?.isThinking == true ? nil : shipped.trailing
+        // Shut, the running call has no row of its own to carry its stop.
+        let stoppable = liveLine == nil ? [] : StopCommandButtons.stoppable(steps)
         Button(action: headerClicked) {
             TurnAlignedRow(disclosure: TurnDisclosure(expanded: expanded, hovered: headerHovered)) {
                 // What is running names the glyph too; a group of one thought has only the brain.
@@ -223,6 +225,11 @@ struct TurnCollapsedExploreGroup: View {
                         fontSize: fontSize
                     )
                     headerCluster(headerSourceSteps, trailing: trailing, showsDiff: shipped.showsDiff)
+                    if !stoppable.isEmpty {
+                        let room = StopCommandButton.room(for: stoppable.count)
+                        Color.clear.frame(width: room.width, height: room.height)
+                            .anchorPreference(key: StopCommandSlot.self, value: .bounds) { $0 }
+                    }
                 }
                 .accessibilityHidden(true)
             }
@@ -235,6 +242,7 @@ struct TurnCollapsedExploreGroup: View {
         .accessibilityAction(named: Text("Expand all")) { setEverything(open: true) }
         .accessibilityLabel(((liveLine.map { [$0] } ?? parts.map(\.text)) + [trailing].compactMap { $0 }).joined(separator: ", "))
         .accessibilityHint(expanded ? String(localized: "Collapse steps") : String(localized: "Expand steps"))
+        .stopCommands(of: stoppable)
     }
 
     private func headerGlyph(_ headerSourceSteps: [TurnStepSnapshot]) -> some View {

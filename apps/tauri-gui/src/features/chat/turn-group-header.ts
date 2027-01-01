@@ -101,6 +101,17 @@ export function liveGroupLine(steps: readonly ChatStepView[], now: number): stri
   return thinking ? (liveThinkingText(steps, now) ?? uiText("chat.thinking.thinking")) : null;
 }
 
+/** A live group's line, and its steps: shut, it also carries the stops of their commands. */
+export interface LiveGroupLine {
+  text: string;
+  steps: readonly ChatStepView[];
+}
+
+export function liveGroup(steps: readonly ChatStepView[], now: number): LiveGroupLine | null {
+  const text = liveGroupLine(steps, now);
+  return text ? { text, steps } : null;
+}
+
 /**
  * The header title of a group the runtime gave neither headline nor chips: the lone call's own
  * title and target, the duration of a thought-only group, else the step count.

@@ -10,12 +10,13 @@ import {
 import { turnActivityMetrics } from "./chat-gutter.js";
 import { RailColumn } from "./RailHairline.js";
 import { railHeader, type RailHeader } from "../../domain/rail-header.js";
-import { GroupHeaderButton, type PlanMark } from "./TurnGroupHeader.js";
+import { GroupHeaderLine, type PlanMark } from "./TurnGroupHeader.js";
 import { RailOpenAllProvider } from "./RailDisclosure.js";
 import {
   groupHeaderLabel,
   type exploreCollapseIcon,
-  type GroupHeader
+  type GroupHeader,
+  type LiveGroupLine
 } from "./turn-group-header.js";
 import type { BeatProjection } from "./rail-beats.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -78,7 +79,7 @@ export function TurnStepGroup({
   /** The group is the in-flight trailing one of a live turn. */
   live: boolean;
   /** What the live group is doing right now; its folded header says it instead of its chips. */
-  liveLine?: string | null;
+  liveLine?: LiveGroupLine | null;
   /** The title when the runtime named neither a headline nor chips: the lone call, or the thought's duration. */
   fallbackTitle: string;
   projection: BeatProjection;
@@ -103,15 +104,15 @@ export function TurnStepGroup({
     if (expanded) opened();
   }, [expanded]);
   const from = showAll ? 0 : projection.visibleFrom;
-  const lined = live && !expanded && Boolean(liveLine);
+  const line = live && !expanded ? liveLine : null;
   const parts = railHeader({
     ...header,
     headlineText: header.headline,
     expanded,
     hasFoldedRows: from > 0
   });
-  const shown = lined
-    ? { ...parts, title: [{ text: liveLine ?? "", failed: false }], clock: null, trailing: null }
+  const shown = line
+    ? { ...parts, title: [{ text: line.text, failed: false }], clock: null, trailing: null }
     : parts.title.length > 0
       ? parts
       : { ...parts, title: [{ text: fallbackTitle, failed: false }] };
@@ -145,13 +146,12 @@ export function TurnStepGroup({
   );
   return (
     <div data-role="turn-group">
-      <GroupHeaderButton
+      <GroupHeaderLine
         mode={mode}
         header={shown}
-        label={
-          lined ? (liveLine ?? "") : groupHeaderLabel(header, expanded, from > 0, fallbackTitle)
-        }
-        shimmer={lined}
+        label={line?.text ?? groupHeaderLabel(header, expanded, from > 0, fallbackTitle)}
+        shimmer={Boolean(line)}
+        commands={line?.steps ?? []}
         icon={icon}
         chatFontSize={chatFontSize}
         expanded={expanded}

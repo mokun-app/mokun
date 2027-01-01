@@ -33,7 +33,7 @@ import {
   exploreCollapseIcon,
   groupFallbackTitle,
   groupHeader,
-  liveGroupLine
+  liveGroup
 } from "./turn-group-header.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
 import type { BeatView } from "./rail-beat-view.js";
@@ -245,7 +245,7 @@ function TurnStepsView({
             openByDefault={
               chatToolDensity === "detailed" || opensByItself(header.chips, liveTrailing)
             }
-            liveLine={liveTrailing ? liveGroupLine(segment.steps, Date.now()) : null}
+            liveLine={liveTrailing ? liveGroup(segment.steps, Date.now()) : null}
             fallbackTitle={groupFallbackTitle(segment.steps, Date.now())}
             {...(segment.group.todo ? { plan: planMark(segment.group, liveTrailing) } : {})}
             live={liveTrailing}
