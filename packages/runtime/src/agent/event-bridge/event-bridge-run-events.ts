@@ -90,7 +90,9 @@ function handleTurnPhase(bridge: AgentEventBridge, phaseEvent: TurnPhaseAgentEve
 function handleStatusEvent(bridge: AgentEventBridge, statusEvent: StatusAgentEvent): void {
   if (statusEvent.status === "thinking") {
     bridge.store.setLoading(true);
-  } else if (statusEvent.status === "idle" || statusEvent.status === "closed") {
+  } else if (statusEvent.status === "idle") {
+    // "closed" changes nothing here: the submit ends the run together with its outcome, and a
+    // chat that looks idle before that is released without one.
     bridge.store.setLoading(false);
   } else if (statusEvent.status === "error" && statusEvent.error) {
     const notice = formatProviderError(statusEvent.error);

@@ -422,6 +422,24 @@ describe(
       expect(ctx.sessionHost.unseenCompletions()).toEqual([]);
     });
 
+    it("tells the clients with the update that releases the chat", async () => {
+      const fixture = boot(echo);
+      const { ctx, gateway } = fixture;
+      const chatA = ctx.sessionId;
+      gateway.hold("alpha");
+      const runA = ctx.agentController.sendComposer("alpha question");
+      await until(() => ctx.store.getState().generating);
+      ctx.doCreateSession();
+      let told: string[] = [];
+      ctx.sessionHost.onActivityChange(() => {
+        told = ctx.sessionHost.unseenCompletions();
+      });
+      gateway.release("alpha");
+      await runA;
+      await until(() => ctx.sessionHost.get(chatA) === undefined);
+      expect(told).toEqual([chatA]);
+    });
+
     it("does not mark a run that completed while its chat was focused", async () => {
       const fixture = boot(echo);
       const { ctx } = fixture;
