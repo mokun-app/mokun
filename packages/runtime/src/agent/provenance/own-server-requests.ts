@@ -1,6 +1,7 @@
 /**
  * Whether a command line asks nothing but the project's own server: one that a
- * running shell task of this chat listens on, or one the line starts itself.
+ * running shell task of this chat listens on, one an earlier line of the chat
+ * left running, or one the line starts itself.
  * What such a server answers is the project's output, not somebody else's text.
  *
  * Only what the line spells out counts. A request whose address, options or
@@ -15,7 +16,7 @@ import {
   type DevServer
 } from "../../tools/browser-pane/browser-pane-dev-origins.js";
 import { packageScriptOf } from "../../sandbox/shell/package-scripts.js";
-import { parseShell, type ShellWord } from "../../sandbox/shell/shell-parse.js";
+import { parseShell, type ShellUnit, type ShellWord } from "../../sandbox/shell/shell-parse.js";
 import { shellWords } from "../../sandbox/shell/shell-words.js";
 import { lineRunsNetworkClient } from "./shell-network-clients.js";
 import { FETCH_FLAGS, runnerTargets } from "./shell-retrieval.js";
@@ -137,16 +138,30 @@ function serversAsked(
   return servers.length > 0 ? servers : undefined;
 }
 
-/** How many programs of the project the line leaves running while it goes on. */
-function serversStarted(line: string): number {
+/** The programs of the project the line leaves running while it goes on. */
+function programsLeftRunning(line: string): ShellUnit[] {
   const { units } = parseShell(line);
   return units.filter(
     (unit, at) =>
       unit.kind === "command" &&
-      units[at + 1]?.connector === "&" &&
+      (units[at + 1]?.connector ?? line.slice(unit.end).trim()) === "&" &&
       (packageScriptOf(unit.text) !== undefined || runnerTargets(unit.text).length > 0) &&
       !lineRunsNetworkClient(unit.text)
-  ).length;
+  );
+}
+
+/** A port spelled out at the end of a word: `8000`, `127.0.0.1:8100`, `--port=5173`, `PORT=3000`. */
+const NAMED_PORT_RE = /(?:^|[:=])(\d{4,5})$/;
+
+/** The local servers a line leaves running under a port it names, for the lines that ask them later. */
+export function serversLeftRunning(line: string): ReturnType<OwnServers> {
+  return programsLeftRunning(line).flatMap((unit) =>
+    unit.words.flatMap((word) => {
+      const port = word.expands ? undefined : NAMED_PORT_RE.exec(word.text)?.[1];
+      const origin = port && localOriginKey(`http://127.0.0.1:${port}`);
+      return origin && !isProtectedOrigin(origin) ? [{ origin, command: unit.text }] : [];
+    })
+  );
 }
 
 /**
@@ -169,7 +184,7 @@ export function asksOwnServersOnly(
   }
   if (asked.size === 0) return false;
   const loopback = [...asked].every((origin) => origin.includes("//loopback:"));
-  if (loopback && asked.size <= serversStarted(line)) return true;
+  if (loopback && asked.size <= programsLeftRunning(line).length) return true;
   const own = running().filter((server) => !lineRunsNetworkClient(server.command));
   return [...asked].every((origin) => own.some((server) => server.origin === origin));
 }

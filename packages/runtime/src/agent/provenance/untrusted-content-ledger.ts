@@ -8,6 +8,7 @@ import {
 } from "./tool-result-provenance.js";
 import { extractUrlsAndDomains } from "./named-urls.js";
 import type { ToolResultProvenance } from "./types.js";
+import { ChatServers } from "./chat-servers.js";
 import { EgressGrants } from "./egress-grants.js";
 import { ReuseAllowances } from "./reuse-allowances.js";
 import { SeenUrls } from "./seen-urls.js";
@@ -23,7 +24,6 @@ import {
   type OfferedSources,
   type ResultOrigin
 } from "./ledger-support.js";
-import { devServersOfSession } from "../../tools/browser-pane/browser-pane-dev-origins.js";
 import type { SubmitUntrustedInput } from "../../contracts/untrusted-input.js";
 
 export type { OfferedSources, ResultOrigin } from "./ledger-support.js";
@@ -70,8 +70,10 @@ export class UntrustedContentLedger {
   /** How often something came in from outside the project; its own git history is left out. */
   outsideNotes = 0;
 
-  /** `sessionId`: the chat whose running servers answer as the project itself. */
-  constructor(private readonly sessionId = "") {}
+  constructor(
+    sessionId = "",
+    private readonly ownServers = new ChatServers(sessionId)
+  ) {}
 
   noteToolResult(provenance: ToolResultProvenance, content: string, origin?: ResultOrigin): void {
     if (provenance.provenanceClass !== "untrusted_origin") return;
@@ -280,8 +282,9 @@ export class UntrustedContentLedger {
       this.noteUntrustedVisual();
     }
     const base = buildToolResultProvenance(toolName, content, argumentsJson, workspaceRoot, () =>
-      workspaceRoot ? devServersOfSession(workspaceRoot, this.sessionId) : []
+      this.ownServers.running(workspaceRoot)
     );
+    this.ownServers.noteCall(toolName, argumentsJson, content);
     if (base.provenanceClass === "untrusted_origin") {
       const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot);
       this.noteToolResult(base, content, origin);
