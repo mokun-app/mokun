@@ -75,7 +75,7 @@ describe("browser pane readers", () => {
   it("describes an emulation the way the indicator reads", () => {
     expect(
       describeBrowserEmulation({ device: "mobile", width: 375, height: 812, colorScheme: "dark" })
-    ).toBe("Mobile · 375×812 · Dark");
+    ).toBe("Phone · 375×812 · Dark");
     expect(
       describeBrowserEmulation({ device: "custom", width: 500, height: 420, colorScheme: null })
     ).toBe("500×420");

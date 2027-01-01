@@ -32,8 +32,6 @@ const en = {
     stopRecording: "Stop recording “{{name}}” and save",
     noWorkflows: "No saved flows",
     workflowFailed: "The flow could not run.",
-    emulationMobile: "Mobile",
-    emulationTablet: "Tablet",
     emulationDark: "Dark",
     emulationLight: "Light",
     emulationStatus: "Page shown as {{description}}"
@@ -275,8 +273,6 @@ export const browser: SectionCatalogs<typeof en> = {
       stopRecording: "Aufzeichnung „{{name}}“ beenden und speichern",
       noWorkflows: "Keine gespeicherten Abläufe",
       workflowFailed: "Der Ablauf konnte nicht ausgeführt werden.",
-      emulationMobile: "Mobil",
-      emulationTablet: "Tablet",
       emulationDark: "Dunkel",
       emulationLight: "Hell",
       emulationStatus: "Seite wird als {{description}} dargestellt"
@@ -519,8 +515,6 @@ export const browser: SectionCatalogs<typeof en> = {
       stopRecording: "Detener la grabación «{{name}}» y guardar",
       noWorkflows: "No hay flujos guardados",
       workflowFailed: "No se pudo ejecutar el flujo.",
-      emulationMobile: "Móvil",
-      emulationTablet: "Tablet",
       emulationDark: "Oscuro",
       emulationLight: "Claro",
       emulationStatus: "Página mostrada como {{description}}"
@@ -768,8 +762,6 @@ export const browser: SectionCatalogs<typeof en> = {
       stopRecording: "Arrêter l’enregistrement « {{name}} » et enregistrer",
       noWorkflows: "Aucun parcours enregistré",
       workflowFailed: "Le parcours n’a pas pu être exécuté.",
-      emulationMobile: "Mobile",
-      emulationTablet: "Tablette",
       emulationDark: "Sombre",
       emulationLight: "Clair",
       emulationStatus: "Page affichée en {{description}}"
@@ -1016,8 +1008,6 @@ export const browser: SectionCatalogs<typeof en> = {
       stopRecording: "停止录制“{{name}}”并保存",
       noWorkflows: "没有已保存的流程",
       workflowFailed: "无法运行该流程。",
-      emulationMobile: "移动设备",
-      emulationTablet: "平板",
       emulationDark: "深色",
       emulationLight: "浅色",
       emulationStatus: "页面按 {{description}} 显示"
@@ -1250,8 +1240,6 @@ export const browser: SectionCatalogs<typeof en> = {
       stopRecording: "「{{name}}」の記録を停止して保存",
       noWorkflows: "保存されたフローはありません",
       workflowFailed: "フローを実行できませんでした。",
-      emulationMobile: "モバイル",
-      emulationTablet: "タブレット",
       emulationDark: "ダーク",
       emulationLight: "ライト",
       emulationStatus: "{{description}}で表示中"

@@ -151,11 +151,11 @@ struct BrowserPaneEmulation: Codable, Hashable, Sendable {
     /// `light` / `dark`.
     var colorScheme: String? = nil
 
-    /// "Mobile · 375×812 · Dark" — what the pane's indicator reads.
+    /// "Phone · 375×812 · Dark" — what the pane's indicator reads.
     var summary: String {
         var parts: [String] = []
         switch device {
-        case "mobile": parts.append(String(localized: "Mobile"))
+        case "mobile": parts.append(String(localized: "Phone"))
         case "tablet": parts.append(String(localized: "Tablet"))
         default: break
         }

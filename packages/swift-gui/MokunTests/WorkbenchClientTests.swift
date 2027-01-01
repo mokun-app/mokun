@@ -577,7 +577,7 @@ final class WorkbenchClientTests: XCTestCase {
         let json = #"{"url":"https://a.example/","title":"A","loading":false,"canGoBack":false,"canGoForward":false,"viewport":{"width":375,"height":812},"emulation":{"device":"mobile","width":375,"height":812,"colorScheme":"dark"}}"#
         let state = try JSONDecoder().decode(BrowserPaneState.self, from: Data(json.utf8))
         XCTAssertEqual(state.viewport.width, 375)
-        XCTAssertEqual(state.emulation?.summary, "Mobile · 375×812 · Dark")
+        XCTAssertEqual(state.emulation?.summary, "Phone · 375×812 · Dark")
         XCTAssertEqual(state.emulation?.symbolName, "iphone")
 
         let custom = BrowserPaneEmulation(device: "custom", width: 500, height: 420)

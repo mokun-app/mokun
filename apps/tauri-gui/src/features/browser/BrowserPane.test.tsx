@@ -56,7 +56,7 @@ describe("BrowserPane", () => {
       />
     );
     expect(
-      await screen.findByRole("status", { name: "Page shown as Mobile · 375×812 · Dark" })
+      await screen.findByRole("status", { name: "Page shown as Phone · 375×812 · Dark" })
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fit window" }));
     expect(port.navigate).toHaveBeenLastCalledWith({ action: "resetEmulation" });

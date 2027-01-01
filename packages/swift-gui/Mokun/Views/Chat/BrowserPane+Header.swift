@@ -126,9 +126,6 @@ extension BrowserPane {
 
     @ViewBuilder
     private var deviceItems: some View {
-        if let emulation = paneState?.emulation {
-            MokunMenuNote(text: LocalizedStringResource(stringLiteral: emulation.summary))
-        }
         let shown = paneState?.emulation?.device
         deviceItem("Fit window", "rectangle.dashed", "resetEmulation", isShown: paneState?.emulation == nil)
         deviceItem("Phone", "iphone", "showPhone", isShown: shown == "mobile")

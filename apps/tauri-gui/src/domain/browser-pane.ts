@@ -284,13 +284,13 @@ function readCertificate(value: unknown): BrowserCertificateWarning | null {
   };
 }
 
-/** "Mobile · 375×812 · Dark" — what the pane's emulation indicator reads (localized). */
+/** "Phone · 375×812 · Dark" — what the pane's emulation indicator reads (localized). */
 export function describeBrowserEmulation(emulation: BrowserEmulationView): string {
   const device =
     emulation.device === "mobile"
-      ? uiText("browser.pane.emulationMobile")
+      ? uiText("design.menus.device.phone")
       : emulation.device === "tablet"
-        ? uiText("browser.pane.emulationTablet")
+        ? uiText("design.menus.device.tablet")
         : null;
   const size = emulation.device ? `${emulation.width}×${emulation.height}` : null;
   const scheme = emulation.colorScheme

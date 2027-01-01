@@ -1,11 +1,11 @@
 /**
  * The header's device menu: the page at the pane's own size, or as a phone, a
- * tablet or a desktop. It names what the agent or the user chose.
+ * tablet or a desktop. The check marks what the agent or the user chose.
  */
 
 import { useRef, useState, type JSX } from "react";
 import type { BrowserDeviceAction } from "./browser-pane-port.js";
-import { describeBrowserEmulation, type BrowserEmulationView } from "../../domain/browser-pane.js";
+import type { BrowserEmulationView } from "../../domain/browser-pane.js";
 import { ContextMenu, type MenuEntry } from "../../ui/primitives/Menu.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
@@ -31,15 +31,6 @@ export function BrowserDeviceMenu({
   });
   const shown = emulation?.device;
   const entries: MenuEntry[] = [
-    ...(emulation
-      ? [
-          {
-            kind: "header" as const,
-            id: "device-state",
-            label: describeBrowserEmulation(emulation)
-          }
-        ]
-      : []),
     item("resetEmulation", uiText("design.menus.device.fit"), "grid-corners", !emulation),
     item("showPhone", uiText("design.menus.device.phone"), "device-mobile", shown === "mobile"),
     item("showTablet", uiText("design.menus.device.tablet"), "device-tablet", shown === "tablet"),
