@@ -37,9 +37,12 @@ export function testRunNeedsLook({ failed, broken }: TestReport): boolean {
   return failed > 0 || broken !== undefined;
 }
 
-export function testRunTitle({ failed, broken, total }: TestReport): DisplayPhrase {
+export function testRunTitle({ failed, broken, total, skipped }: TestReport): DisplayPhrase {
   if (failed === 0 && broken) return phrase("outcome.test_files_broken", { count: broken });
   if (total === undefined) return phrase("outcome.tests_failed", { count: failed });
+  if (failed === 0 && skipped) {
+    return phrase("outcome.tests_passed_skipped", { count: total, skipped });
+  }
   return failed > 0
     ? phrase("outcome.tests_failed_of", { count: failed, total })
     : phrase("outcome.tests_passed_of", { count: total, total });

@@ -36,6 +36,8 @@ describe("a shell step that ran tests", () => {
     const step = present("ℹ tests 2\nℹ pass 2\nℹ fail 0\n", "completed");
     expect(step.title).toBe("2 of 2 tests passed");
     expect(step.tone).toBeUndefined();
+    const some = present("ℹ pass 2\nℹ fail 0\nℹ skipped 1\n", "completed");
+    expect(some.title).toBe("2 tests passed, 1 skipped");
   });
 
   it("stays a failed command when it broke before any test ran", () => {

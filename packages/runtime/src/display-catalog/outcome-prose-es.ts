@@ -23,6 +23,8 @@ export const OUTCOME_PROSE_ES: OutcomeProseTable = {
     `${a.count} de ${a.total} ${a.total === 1 ? "prueba" : "pruebas"} ${a.count === 1 ? "falló" : "fallaron"}`,
   "outcome.tests_passed_of": (a) =>
     `${a.count} de ${a.total} ${a.total === 1 ? "prueba" : "pruebas"} ${a.count === 1 ? "superada" : "superadas"}`,
+  "outcome.tests_passed_skipped": (a) =>
+    `${a.count} ${a.count === 1 ? "prueba superada" : "pruebas superadas"}, ${a.skipped} ${a.skipped === 1 ? "omitida" : "omitidas"}`,
   "outcome.not_run": "no ejecutado",
   "outcome.exit_code": "salida {code}",
   "outcome.stopped_by_user": "detenido por ti"

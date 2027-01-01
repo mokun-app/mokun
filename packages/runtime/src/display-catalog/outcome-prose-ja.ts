@@ -18,6 +18,7 @@ export const OUTCOME_PROSE_JA: OutcomeProseTable = {
   "outcome.tests_failed": (a) => `${a.count} 件のテストが失敗`,
   "outcome.tests_failed_of": (a) => `${a.total} 件中 ${a.count} 件のテストが失敗`,
   "outcome.tests_passed_of": (a) => `${a.total} 件中 ${a.count} 件のテストが合格`,
+  "outcome.tests_passed_skipped": (a) => `${a.count} 件のテストが合格、${a.skipped} 件スキップ`,
   "outcome.not_run": "未実行",
   "outcome.exit_code": "終了コード {code}",
   "outcome.stopped_by_user": "手動で停止"

@@ -24,12 +24,15 @@ export interface TestReport {
   broken?: number;
   /** Failed and passed tests; absent when the runner prints no total. */
   total?: number;
+  /** Tests the runner left out; absent when it names none. */
+  skipped?: number;
   failures: TestFailure[];
 }
 
 interface Counts {
   passed: number;
   failed: number;
+  skipped: number;
 }
 
 /** Failed tests named in a report; the count says how many there are. @provenance cap */
@@ -40,10 +43,12 @@ const MAX_REASON_CHARS = 240; // @provenance cap
 const count = (text: string, re: RegExp): number => Number(re.exec(text)?.[1] ?? 0);
 const PASSED_RE = /(\d+) passed/;
 const FAILED_RE = /(\d+) failed/;
+const SKIPPED_RE = /(\d+) (?:skipped|ignored)/;
 
 const words = (line: string): Counts => ({
   passed: count(line, PASSED_RE),
-  failed: count(line, FAILED_RE)
+  failed: count(line, FAILED_RE),
+  skipped: count(line, SKIPPED_RE)
 });
 
 /** Summary lines that hold both counts, by runner. A run over several packages prints several. */
@@ -59,7 +64,8 @@ const SUMMARIES: ReadonlyArray<{ line: RegExp; read: (line: string) => Counts }>
     line: /^\s*Executed \d+ tests?, with /,
     read: (line) => {
       const failed = count(line, /with (?:\d+ tests? skipped and )?(\d+) failures?/);
-      return { failed, passed: count(line, /Executed (\d+)/) - failed };
+      const skipped = count(line, /(\d+) tests? skipped/);
+      return { failed, skipped, passed: count(line, /Executed (\d+)/) - failed - skipped };
     }
   },
   // dotnet `Failed!  - Failed:     2, Passed:     1, …`
@@ -67,23 +73,29 @@ const SUMMARIES: ReadonlyArray<{ line: RegExp; read: (line: string) => Counts }>
     line: /^\s*(?:Failed|Passed)!\s+- Failed:/,
     read: (line) => ({
       failed: count(line, /Failed:\s+(\d+)/),
-      passed: count(line, /Passed:\s+(\d+)/)
+      passed: count(line, /Passed:\s+(\d+)/),
+      skipped: count(line, /Skipped:\s+(\d+)/)
     })
   }
 ];
 
 /** Runners that print one count per line, as the last lines of the run. */
-const COUNT_LINES: ReadonlyArray<{ passed: RegExp; failed: RegExp }> = [
-  { passed: /^(?:ℹ|#) pass (\d+)$/, failed: /^(?:ℹ|#) fail (\d+)$/ }, // node --test
-  { passed: /^\s*(\d+) passing\b/, failed: /^\s*(\d+) failing$/ }, // mocha
-  { passed: /^\s*(\d+) pass$/, failed: /^\s*(\d+) fail$/ } // bun
+const COUNT_LINES: ReadonlyArray<Record<keyof Counts, RegExp>> = [
+  {
+    passed: /^(?:ℹ|#) pass (\d+)$/,
+    failed: /^(?:ℹ|#) fail (\d+)$/,
+    skipped: /^(?:ℹ|#) skipped (\d+)$/
+  }, // node --test
+  { passed: /^\s*(\d+) passing\b/, failed: /^\s*(\d+) failing$/, skipped: /^\s*(\d+) pending$/ }, // mocha
+  { passed: /^\s*(\d+) pass$/, failed: /^\s*(\d+) fail$/, skipped: /^\s*(\d+) skip$/ } // bun
 ];
 
 function sum(counts: readonly Counts[]): Counts | undefined {
   if (counts.length === 0) return undefined;
   return counts.reduce((all, next) => ({
     passed: all.passed + next.passed,
-    failed: all.failed + next.failed
+    failed: all.failed + next.failed,
+    skipped: all.skipped + next.skipped
   }));
 }
 
@@ -94,7 +106,7 @@ function readCounts(lines: readonly string[]): Counts | undefined {
     const total = re.source.includes("Executed") ? found.at(-1) : sum(found);
     if (total) return total;
   }
-  for (const { passed, failed } of COUNT_LINES) {
+  for (const { passed, failed, skipped } of COUNT_LINES) {
     const numbers = (re: RegExp) =>
       lines.flatMap((line) => {
         const value = re.exec(line)?.[1];
@@ -103,7 +115,7 @@ function readCounts(lines: readonly string[]): Counts | undefined {
     const [good, bad] = [numbers(passed), numbers(failed)];
     if (good.length + bad.length === 0) continue;
     const add = (values: number[]) => values.reduce((all, value) => all + value, 0);
-    return { passed: add(good), failed: add(bad) };
+    return { passed: add(good), failed: add(bad), skipped: add(numbers(skipped)) };
   }
   return undefined;
 }
@@ -229,7 +241,11 @@ export function readTestReport(command: string, output: string): TestReport | un
   const fixtureErrors = lines.filter((line) => FIXTURE_ERROR_RE.test(line)).length;
   const read = readCounts(lines);
   const counts = fixtureErrors
-    ? { passed: read?.passed ?? 0, failed: (read?.failed ?? 0) + fixtureErrors }
+    ? {
+        passed: read?.passed ?? 0,
+        failed: (read?.failed ?? 0) + fixtureErrors,
+        skipped: read?.skipped ?? 0
+      }
     : read;
   const broken = readBroken(lines, counts?.failed ?? 0) - fixtureErrors;
   if (broken > 0) {
@@ -241,7 +257,10 @@ export function readTestReport(command: string, output: string): TestReport | un
     };
   }
   if (counts && counts.failed + counts.passed === 0) return undefined;
-  if (counts?.failed === 0) return { failed: 0, total: counts.passed, failures: [] };
+  if (counts?.failed === 0) {
+    const skipped = counts.skipped > 0 ? { skipped: counts.skipped } : {};
+    return { failed: 0, total: counts.passed, ...skipped, failures: [] };
+  }
   const failures = readFailures(text);
   const failed = counts?.failed ?? failures.filter((failure) => failure.file).length;
   if (failed === 0) return undefined;

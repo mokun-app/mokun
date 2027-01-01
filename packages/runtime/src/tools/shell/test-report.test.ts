@@ -197,6 +197,31 @@ describe("readTestReport", () => {
     });
   });
 
+  it("says how many tests the runner left out", () => {
+    const reports: ReadonlyArray<[command: string, output: string]> = [
+      ["pytest", "================ 7 passed, 2 skipped in 0.31s ================"],
+      ["npx vitest run", "      Tests  7 passed | 2 skipped (9)"],
+      ["npx jest", "Tests:       2 skipped, 7 passed, 9 total"],
+      ["cargo test", "test result: ok. 7 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out"],
+      [
+        "swift test",
+        "\t Executed 9 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.1"
+      ],
+      ["dotnet test", "Passed!  - Failed:     0, Passed:     7, Skipped:     2, Total:     9"],
+      ["node --test", "ℹ tests 9\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 2"],
+      ["npx mocha", "  7 passing (4ms)\n  2 pending"],
+      ["bun test", " 7 pass\n 2 skip\n 0 fail"]
+    ];
+    for (const [command, output] of reports) {
+      expect(readTestReport(command, output), command).toEqual({
+        failed: 0,
+        total: 7,
+        skipped: 2,
+        failures: []
+      });
+    }
+  });
+
   it("is no report when nothing ran or the command is no test", () => {
     expect(readTestReport("npm test", 'npm error Missing script: "test"')).toBeUndefined();
     expect(readTestReport("npm test", "SyntaxError: Unexpected token")).toBeUndefined();

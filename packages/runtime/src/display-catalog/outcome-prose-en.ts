@@ -28,6 +28,8 @@ export const OUTCOME_PROSE_EN = {
     `${a.count} of ${a.total} ${a.total === 1 ? "test" : "tests"} failed`,
   "outcome.tests_passed_of": (a) =>
     `${a.count} of ${a.total} ${a.total === 1 ? "test" : "tests"} passed`,
+  "outcome.tests_passed_skipped": (a) =>
+    `${a.count} ${a.count === 1 ? "test" : "tests"} passed, ${a.skipped} skipped`,
   "outcome.not_run": "not run",
   "outcome.exit_code": "exit {code}",
   "outcome.stopped_by_user": "stopped by you"
@@ -51,5 +53,6 @@ export const OUTCOME_PROSE_REQUIRED_ARGS: Partial<Record<OutcomeProseKey, readon
   "outcome.test_files_broken": ["count"],
   "outcome.tests_failed": ["count"],
   "outcome.tests_failed_of": ["count", "total"],
-  "outcome.tests_passed_of": ["count", "total"]
+  "outcome.tests_passed_of": ["count", "total"],
+  "outcome.tests_passed_skipped": ["count", "skipped"]
 };
