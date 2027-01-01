@@ -5,6 +5,7 @@ import {
   readGitStrip,
   resolveGitStripPrimary,
   truncateMiddle,
+  unfinishedLabel,
   type GitStripView
 } from "./git-strip.js";
 
@@ -134,6 +135,31 @@ describe("gitStripMenuItems", () => {
     expect(
       gitStripMenuItems(strip({ pullRequest: pr("open", "passing") })).map((item) => item.id)
     ).toEqual(["commit", "commit_push", "view_pr"]);
+  });
+});
+
+describe("an operation git has not finished", () => {
+  const during = (unfinished: unknown) =>
+    readGitStrip({ ...strip({ pullRequest: pr("open", "passing") }), unfinished })!;
+
+  it("names it with its conflicts, and ignores one it does not know", () => {
+    const rebase = during({ kind: "rebase", branch: "group-tickets", conflicts: 2 });
+    expect(rebase.unfinished).toEqual({ kind: "rebase", branch: "group-tickets", conflicts: 2 });
+    expect(unfinishedLabel(rebase.unfinished!)).toBe("Rebase not finished · 2 conflicts");
+    expect(unfinishedLabel({ kind: "merge", conflicts: 0 })).toBe("Merge not finished");
+    expect(during({ kind: "other", conflicts: 1 })).not.toHaveProperty("unfinished");
+  });
+
+  it("commits and pushes nothing in the middle of a rebase, and lets a merge be committed", () => {
+    const rebase = during({ kind: "rebase", conflicts: 0 });
+    expect(resolveGitStripPrimary(rebase)).toMatchObject({ action: "commit", disabled: true });
+    const summary = { branch: "mokun/w", base: "main", commits: 2, files: 3, uncommitted: [] };
+    const open = gitStripMenuItems(rebase, { summary, running: false }).filter(
+      (item) => !item.disabled
+    );
+    expect(open.map((item) => item.id)).toEqual(["view_pr"]);
+    const merge = during({ kind: "merge", conflicts: 1 });
+    expect(gitStripMenuItems(merge)[0]).toMatchObject({ id: "commit", disabled: false });
   });
 });
 

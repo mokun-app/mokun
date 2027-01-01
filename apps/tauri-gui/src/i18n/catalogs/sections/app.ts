@@ -737,7 +737,14 @@ const en = {
       createPr: "Create PR",
       createDraftPr: "Create draft PR",
       fixCi: "Fix CI",
-      viewPr: "View PR"
+      viewPr: "View PR",
+      rebaseUnfinished: "Rebase not finished",
+      mergeUnfinished: "Merge not finished",
+      cherryPickUnfinished: "Cherry-pick not finished",
+      revertUnfinished: "Revert not finished",
+      conflicts_one: "{{count}} conflict",
+      conflicts_other: "{{count}} conflicts",
+      rebaseFirst: "Finish or abort the rebase first."
     },
     knowledge: {
       kind: {
@@ -1689,7 +1696,14 @@ export const app: SectionCatalogs<typeof en> = {
         createPr: "PR erstellen",
         createDraftPr: "Entwurfs-PR erstellen",
         fixCi: "CI reparieren",
-        viewPr: "PR anzeigen"
+        viewPr: "PR anzeigen",
+        rebaseUnfinished: "Rebase nicht abgeschlossen",
+        mergeUnfinished: "Merge nicht abgeschlossen",
+        cherryPickUnfinished: "Cherry-Pick nicht abgeschlossen",
+        revertUnfinished: "Revert nicht abgeschlossen",
+        conflicts_one: "{{count}} Konflikt",
+        conflicts_other: "{{count}} Konflikte",
+        rebaseFirst: "Schließe den Rebase zuerst ab oder brich ihn ab."
       },
       knowledge: {
         kind: {
@@ -2649,7 +2663,15 @@ export const app: SectionCatalogs<typeof en> = {
         createPr: "Crear PR",
         createDraftPr: "Crear PR en borrador",
         fixCi: "Arreglar la CI",
-        viewPr: "Ver PR"
+        viewPr: "Ver PR",
+        rebaseUnfinished: "Rebase sin terminar",
+        mergeUnfinished: "Merge sin terminar",
+        cherryPickUnfinished: "Cherry-pick sin terminar",
+        revertUnfinished: "Revert sin terminar",
+        conflicts_one: "{{count}} conflicto",
+        conflicts_many: "{{count}} de conflictos",
+        conflicts_other: "{{count}} conflictos",
+        rebaseFirst: "Termina o cancela primero el rebase."
       },
       knowledge: {
         kind: {
@@ -3630,7 +3652,15 @@ export const app: SectionCatalogs<typeof en> = {
         createPr: "Créer une PR",
         createDraftPr: "Créer une PR brouillon",
         fixCi: "Réparer la CI",
-        viewPr: "Voir la PR"
+        viewPr: "Voir la PR",
+        rebaseUnfinished: "Rebase non terminé",
+        mergeUnfinished: "Merge non terminé",
+        cherryPickUnfinished: "Cherry-pick non terminé",
+        revertUnfinished: "Revert non terminé",
+        conflicts_one: "{{count}} conflit",
+        conflicts_many: "{{count}} de conflits",
+        conflicts_other: "{{count}} conflits",
+        rebaseFirst: "Terminez ou annulez d’abord le rebase."
       },
       knowledge: {
         kind: {
@@ -4574,7 +4604,13 @@ export const app: SectionCatalogs<typeof en> = {
         createPr: "创建 PR",
         createDraftPr: "创建草稿 PR",
         fixCi: "修复 CI",
-        viewPr: "查看 PR"
+        viewPr: "查看 PR",
+        rebaseUnfinished: "变基未完成",
+        mergeUnfinished: "合并未完成",
+        cherryPickUnfinished: "拣选未完成",
+        revertUnfinished: "还原未完成",
+        conflicts_other: "{{count}} 个冲突",
+        rebaseFirst: "请先完成或中止变基。"
       },
       knowledge: {
         kind: {
@@ -5491,7 +5527,13 @@ export const app: SectionCatalogs<typeof en> = {
         createPr: "PR を作成",
         createDraftPr: "ドラフト PR を作成",
         fixCi: "CI を修正",
-        viewPr: "PR を表示"
+        viewPr: "PR を表示",
+        rebaseUnfinished: "リベース未完了",
+        mergeUnfinished: "マージ未完了",
+        cherryPickUnfinished: "チェリーピック未完了",
+        revertUnfinished: "リバート未完了",
+        conflicts_other: "{{count}} 件の競合",
+        rebaseFirst: "先にリベースを完了するか中止してください。"
       },
       knowledge: {
         kind: {

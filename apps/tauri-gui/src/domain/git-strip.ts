@@ -47,6 +47,15 @@ export interface GitStripCareView extends PullRequestCareOptions {
   unreachable?: true;
 }
 
+export type GitOperationKind = "rebase" | "merge" | "cherry_pick" | "revert";
+
+/** What git is in the middle of; `branch` is the one a rebase moves. */
+export interface GitUnfinishedView {
+  kind: GitOperationKind;
+  branch?: string;
+  conflicts: number;
+}
+
 export interface GitStripView {
   root: string;
   repoName: string;
@@ -60,6 +69,7 @@ export interface GitStripView {
   ghAvailable: boolean;
   pullRequest: GitStripPullRequestView | null;
   care?: GitStripCareView;
+  unfinished?: GitUnfinishedView;
 }
 
 const CHECK_STATES: ReadonlySet<string> = new Set(["none", "pending", "passing", "failing"]);
@@ -124,12 +134,42 @@ function readCare(value: unknown): GitStripCareView | undefined {
   };
 }
 
+const UNFINISHED_LABELS: Record<GitOperationKind, string> = {
+  rebase: uiText("app.domain.git.rebaseUnfinished"),
+  merge: uiText("app.domain.git.mergeUnfinished"),
+  cherry_pick: uiText("app.domain.git.cherryPickUnfinished"),
+  revert: uiText("app.domain.git.revertUnfinished")
+};
+
+function readUnfinished(value: unknown): GitUnfinishedView | undefined {
+  if (!isRecord(value) || typeof value.kind !== "string" || !(value.kind in UNFINISHED_LABELS)) {
+    return undefined;
+  }
+  return {
+    kind: value.kind as GitOperationKind,
+    ...(typeof value.branch === "string" ? { branch: value.branch } : {}),
+    conflicts: count(value.conflicts)
+  };
+}
+
+/** What git is in the middle of, with the files still in conflict. */
+export function unfinishedLabel({ kind, conflicts }: GitUnfinishedView): string {
+  const state = UNFINISHED_LABELS[kind];
+  return conflicts > 0
+    ? `${state} · ${uiText("app.domain.git.conflicts", { count: conflicts })}`
+    : state;
+}
+
+/** A commit of the whole tree, a push or a merge in the middle of a rebase lands on no branch. */
+const isRebasing = (strip: GitStripView): boolean => strip.unfinished?.kind === "rebase";
+
 /** The strip snapshot, or null when there is nothing to show (or it is malformed). */
 export function readGitStrip(value: unknown): GitStripView | null {
   if (!isRecord(value)) return null;
   if (typeof value.root !== "string" || typeof value.repoName !== "string") return null;
   const ahead = value.ahead;
   const care = readCare(value.care);
+  const unfinished = readUnfinished(value.unfinished);
   return {
     root: value.root,
     repoName: value.repoName,
@@ -141,7 +181,8 @@ export function readGitStrip(value: unknown): GitStripView | null {
     ahead: typeof ahead === "number" && Number.isFinite(ahead) ? ahead : null,
     ghAvailable: value.ghAvailable === true,
     pullRequest: readPullRequest(value.pullRequest),
-    ...(care ? { care } : {})
+    ...(care ? { care } : {}),
+    ...(unfinished ? { unfinished } : {})
   };
 }
 
@@ -189,6 +230,9 @@ export function resolveGitStripPrimary(
   strip: GitStripView,
   merge?: GitStripMerge | null
 ): GitStripPrimary {
+  if (isRebasing(strip)) {
+    return { kind: "action", action: "commit", label: ACTION_LABELS.commit, disabled: true };
+  }
   const pr = strip.pullRequest;
   if (pr) {
     if (prIsLive(pr) && pr.checks.state === "failing") {
@@ -218,20 +262,25 @@ export function gitStripMenuItems(
   merge?: GitStripMerge | null
 ): GitStripMenuItem[] {
   const pr = strip.pullRequest;
-  const prPossible = canCreatePullRequest(strip);
+  const rebasing = isRebasing(strip);
+  const prPossible = canCreatePullRequest(strip) && !rebasing;
   const item = (id: GitStripAction, disabled = false): GitStripMenuItem => ({
     id,
     label: ACTION_LABELS[id],
     disabled
   });
   const items: GitStripMenuItem[] = [
-    item("commit", strip.changedFiles === 0),
-    item("commit_push", !strip.hasRemote || nothingToPush(strip))
+    item("commit", rebasing || strip.changedFiles === 0),
+    item("commit_push", rebasing || !strip.hasRemote || nothingToPush(strip))
   ];
   if (!pr) items.push(item("create_pr", !prPossible), item("create_draft_pr", !prPossible));
-  if (pr && prIsLive(pr) && pr.checks.state === "failing") items.push(item("fix_ci"));
+  if (pr && prIsLive(pr) && pr.checks.state === "failing") items.push(item("fix_ci", rebasing));
   if (merge) {
-    items.push({ id: "merge_worktree", label: mergeLabel(merge), disabled: mergeLocked(merge) });
+    items.push({
+      id: "merge_worktree",
+      label: mergeLabel(merge),
+      disabled: rebasing || mergeLocked(merge)
+    });
   }
   if (pr) items.push({ id: "view_pr", label: uiText("app.domain.git.viewPr"), disabled: false });
   return items;

@@ -15,6 +15,10 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { readPullRequestStatus, type PullRequestStatus } from "../tools/git/git-pr-tools.js";
 import type { PullRequestCareView } from "../agent/pull-request-care/pull-request-care-service.js";
+import {
+  unfinishedGitOperation,
+  type GitUnfinishedOperation
+} from "../tools/git/git-unfinished.js";
 import { nextPullRequestPollMs } from "../tools/git/git-pr-poll.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { hostGitLearned } from "../workspace/host-git.js";
@@ -34,6 +38,8 @@ export interface GitStripSnapshot {
   repoName: string;
   /** null when HEAD is detached. */
   branch: string | null;
+  /** The rebase, merge, pick or revert git is in the middle of. */
+  unfinished?: GitUnfinishedOperation;
   additions: number;
   deletions: number;
   changedFiles: number;
@@ -138,12 +144,13 @@ function repoNameFrom(root: string, topLevel: string, commonDir: string | null):
 export async function readGitStripLocal(root: string): Promise<GitStripLocal | null> {
   const topLevel = (await gitOrNull(root, ["rev-parse", "--show-toplevel"]))?.trim();
   if (!topLevel) return null;
-  const [branchOut, commonDir, remotes, aheadOut] = await Promise.all([
+  const [branchOut, commonDir, remotes, aheadOut, unfinished] = await Promise.all([
     // Names the branch before its first commit too; nothing when HEAD is detached.
     gitOrNull(root, ["symbolic-ref", "--short", "--quiet", "HEAD"]),
     gitOrNull(root, ["rev-parse", "--git-common-dir"]),
     gitOrNull(root, ["remote"]),
-    gitOrNull(root, ["rev-list", "--count", "@{u}..HEAD"])
+    gitOrNull(root, ["rev-list", "--count", "@{u}..HEAD"]),
+    unfinishedGitOperation(root, (args) => gitOrNull(root, args))
   ]);
   const hasHead = (await gitOrNull(root, ["rev-parse", "--verify", "--quiet", "HEAD"])) !== null;
   const tracked = sumNumstat(
@@ -159,6 +166,7 @@ export async function readGitStripLocal(root: string): Promise<GitStripLocal | n
     root,
     repoName: repoNameFrom(root, topLevel, commonDir),
     branch: branch || null,
+    ...(unfinished ? { unfinished } : {}),
     additions: tracked.additions + untracked.additions,
     deletions: tracked.deletions,
     changedFiles: tracked.files + untracked.files,

@@ -106,7 +106,27 @@ enum GitStripPolicy {
         strip.pullRequest.flatMap { URL(string: $0.url) }
     }
 
+    /// What git is in the middle of, with the files still in conflict.
+    static func unfinishedLabel(_ operation: GitUnfinishedOperation) -> String? {
+        let state: String
+        switch operation.kind {
+        case "rebase": state = String(localized: "Rebase not finished")
+        case "merge": state = String(localized: "Merge not finished")
+        case "cherry_pick": state = String(localized: "Cherry-pick not finished")
+        case "revert": state = String(localized: "Revert not finished")
+        default: return nil
+        }
+        guard operation.conflicts > 0 else { return state }
+        return "\(state) · \(String(localized: "\(operation.conflicts) conflicts", comment: "Files with merge conflicts"))"
+    }
+
+    /// A commit of the whole tree, a push or a merge in the middle of a rebase lands on no branch.
+    private static func rebaseBlockReason(_ strip: GitStripSnapshot) -> String? {
+        strip.unfinished?.kind == "rebase" ? String(localized: "Finish or abort the rebase first.") : nil
+    }
+
     static func primary(for strip: GitStripSnapshot, merge: GitStripMerge? = nil) -> GitStripMenuItem {
+        if rebaseBlockReason(strip) != nil { return commitItem(strip) }
         if let pr = strip.pullRequest, pr.isOpenOrDraft {
             if checksFailing(strip) { return GitStripMenuItem(command: .run(.fixCI)) }
             if let url = pullRequestURL(strip) { return GitStripMenuItem(command: .viewPullRequest(url)) }
@@ -117,15 +137,14 @@ enum GitStripPolicy {
     }
 
     private static func commitItem(_ strip: GitStripSnapshot) -> GitStripMenuItem {
-        let hasChanges = strip.changedFiles > 0
-        return GitStripMenuItem(
-            command: .run(.commit), isEnabled: hasChanges, disabledReason: hasChanges ? nil : nothingToCommit
-        )
+        let reason = rebaseBlockReason(strip) ?? (strip.changedFiles > 0 ? nil : nothingToCommit)
+        return GitStripMenuItem(command: .run(.commit), isEnabled: reason == nil, disabledReason: reason)
     }
 
     private static var nothingToCommit: String { String(localized: "Nothing to commit") }
 
     private static func pushBlockReason(_ strip: GitStripSnapshot) -> String? {
+        if let reason = rebaseBlockReason(strip) { return reason }
         if !strip.hasRemote { return String(localized: "This repository has no remote.") }
         return strip.changedFiles == 0 && strip.ahead == 0 ? nothingToCommit : nil
     }
@@ -144,7 +163,10 @@ enum GitStripPolicy {
         if checksFailing(strip) {
             items.append(GitStripMenuItem(command: .run(.fixCI)))
         }
-        if let merge { items.append(merge.item) }
+        if let merge {
+            let reason = rebaseBlockReason(strip) ?? merge.blockReason
+            items.append(GitStripMenuItem(command: merge.item.command, isEnabled: reason == nil, disabledReason: reason))
+        }
         if let url = pullRequestURL(strip) {
             items.append(GitStripMenuItem(command: .viewPullRequest(url)))
         }
@@ -152,6 +174,7 @@ enum GitStripPolicy {
     }
 
     static func pullRequestBlockReason(_ strip: GitStripSnapshot) -> String? {
+        if let reason = rebaseBlockReason(strip) { return reason }
         if !strip.hasRemote { return String(localized: "This repository has no remote.") }
         if !strip.ghAvailable { return String(localized: "Install and sign in to the GitHub CLI (gh) to create pull requests.") }
         return nil

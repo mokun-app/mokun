@@ -14,6 +14,7 @@ import {
   readGitStrip,
   resolveGitStripPrimary,
   truncateMiddle,
+  unfinishedLabel,
   type GitStripAction,
   type GitStripMerge,
   type GitStripPrimary,
@@ -141,6 +142,41 @@ function PullRequestChip({
   );
 }
 
+/** Repository, branch and, in the middle of one, the operation git has not finished. */
+function RepositoryLabel({ mode, strip }: Pick<GitStripBarProps, "mode" | "strip">): JSX.Element {
+  const palette = paletteFor(mode);
+  const { unfinished } = strip;
+  const branch = strip.branch ?? unfinished?.branch ?? "detached";
+  const shrinking = { overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1 } as const;
+  return (
+    <span
+      title={`${strip.repoName} · ${branch}`}
+      style={{
+        fontFamily: fontStacks.mono,
+        ...sizeStyle("monoCaption"),
+        display: "inline-flex",
+        gap: 8,
+        minWidth: 0,
+        flex: 1,
+        color: palette.inkSecondary,
+        whiteSpace: "nowrap",
+        overflow: "hidden"
+      }}
+    >
+      <span style={shrinking}>{strip.repoName}</span>
+      <span style={{ color: palette.inkMuted, flexShrink: 0 }}>{truncateMiddle(branch)}</span>
+      {unfinished ? (
+        <span
+          title={unfinished.kind === "rebase" ? uiText("app.domain.git.rebaseFirst") : undefined}
+          style={{ ...shrinking, color: palette.warning }}
+        >
+          {unfinishedLabel(unfinished)}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export interface GitStripBarProps {
   mode: ThemeMode;
   strip: GitStripView;
@@ -188,8 +224,6 @@ export function GitStripBar({
     display: "inline-flex",
     alignItems: "center"
   } as const;
-  const mono = { fontFamily: fontStacks.mono, ...sizeStyle("monoCaption") } as const;
-  const branch = strip.branch ?? "detached";
   return (
     <div
       role="group"
@@ -208,24 +242,7 @@ export function GitStripBar({
         background: withAlpha(palette.panelMuted, 0.72)
       }}
     >
-      <span
-        title={`${strip.repoName} · ${branch}`}
-        style={{
-          ...mono,
-          display: "inline-flex",
-          gap: 8,
-          minWidth: 0,
-          flex: 1,
-          color: palette.inkSecondary,
-          whiteSpace: "nowrap",
-          overflow: "hidden"
-        }}
-      >
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1 }}>
-          {strip.repoName}
-        </span>
-        <span style={{ color: palette.inkMuted, flexShrink: 0 }}>{truncateMiddle(branch)}</span>
-      </span>
+      <RepositoryLabel mode={mode} strip={strip} />
       <PullRequestChip mode={mode} strip={strip} frame={bordered} onOpenUrl={onOpenUrl} />
       <PullRequestCareControl
         key={strip.root}

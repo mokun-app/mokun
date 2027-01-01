@@ -17,6 +17,16 @@ struct GitStripSnapshot: Codable, Hashable, Sendable {
     let pullRequest: GitPullRequestStatus?
     /// Set while the chat looks after a pull request.
     var care: PullRequestCare? = nil
+    /// Set while git is in the middle of a rebase, merge, pick or revert.
+    var unfinished: GitUnfinishedOperation? = nil
+}
+
+struct GitUnfinishedOperation: Codable, Hashable, Sendable {
+    /// `rebase` / `merge` / `cherry_pick` / `revert`.
+    let kind: String
+    /// The branch a rebase moves, while HEAD is detached.
+    var branch: String? = nil
+    let conflicts: Int
 }
 
 /// What a chat does for the pull request it looks after (runtime `PullRequestCareView`).

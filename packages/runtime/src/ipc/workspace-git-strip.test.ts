@@ -106,6 +106,45 @@ describe("readGitStripLocal", () => {
     expect((await readGitStripLocal(root))?.branch).toBeNull();
   });
 
+  it("says which operation git is in the middle of, also in a linked worktree", async () => {
+    const root = path.join(await makeTempDir("strip-unfinished-"), "tickets");
+    mkdirSync(root);
+    const run = (...args: string[]) =>
+      git(root, "-c", "user.email=t@example.com", "-c", "user.name=T", ...args);
+    const commit = (text: string) => {
+      writeFileSync(path.join(root, "fares.txt"), text);
+      run("add", ".");
+      run("commit", "-q", "-m", text.trim());
+    };
+    run("init", "-q", "-b", "main");
+    commit("adult 10\n");
+    run("checkout", "-q", "-b", "groups");
+    commit("adult 8\n");
+    run("checkout", "-q", "main");
+    commit("adult 12\n");
+    expect(await readGitStripLocal(root)).not.toHaveProperty("unfinished");
+
+    expect(() => run("merge", "-q", "groups")).toThrow();
+    expect(await readGitStripLocal(root)).toMatchObject({
+      branch: "main",
+      unfinished: { kind: "merge", conflicts: 1 }
+    });
+    run("merge", "--abort");
+
+    const linked = `${root}-linked`;
+    run("worktree", "add", "-q", linked, "groups");
+    expect(() =>
+      git(linked, "-c", "user.email=t@example.com", "-c", "user.name=T", "rebase", "-q", "main")
+    ).toThrow();
+    expect(await readGitStripLocal(linked)).toMatchObject({
+      branch: null,
+      unfinished: { kind: "rebase", branch: "groups", conflicts: 1 }
+    });
+    git(linked, "add", ".");
+    expect((await readGitStripLocal(linked))?.unfinished?.conflicts).toBe(0);
+    expect(await readGitStripLocal(root)).not.toHaveProperty("unfinished");
+  });
+
   it("names the repository and counts only its own files from a folder inside it", async () => {
     const top = path.join(await makeTempDir("strip-nested-"), "bigrepo");
     const root = path.join(top, "apps", "small");

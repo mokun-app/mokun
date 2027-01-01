@@ -43,6 +43,23 @@ final class WorkbenchClientTests: XCTestCase {
         XCTAssertEqual(GitStripPolicy.primary(for: strip(pr: pr(state: "merged", checks: "failing"))).command, .run(.commit))
     }
 
+    func testARebaseIsNamedAndNothingIsCommittedInTheMiddleOfIt() {
+        var rebasing = strip(pr: pr())
+        rebasing.unfinished = GitUnfinishedOperation(kind: "rebase", branch: "group-tickets", conflicts: 2)
+        XCTAssertEqual(GitStripPolicy.primary(for: rebasing).command, .run(.commit))
+        XCTAssertFalse(GitStripPolicy.primary(for: rebasing).isEnabled)
+        XCTAssertFalse(GitStripPolicy.menuItems(for: rebasing).contains { item in
+            if case .run = item.command { return item.isEnabled }
+            return false
+        })
+        XCTAssertEqual(GitStripPolicy.unfinishedLabel(rebasing.unfinished!)?.contains("2"), true)
+
+        var merging = strip(hasRemote: false)
+        merging.unfinished = GitUnfinishedOperation(kind: "merge", conflicts: 0)
+        XCTAssertTrue(GitStripPolicy.primary(for: merging).isEnabled)
+        XCTAssertNil(GitStripPolicy.unfinishedLabel(GitUnfinishedOperation(kind: "other", conflicts: 1)))
+    }
+
     func testCareIsOfferedForAnOpenPullRequestAndWhileItIsOn() {
         XCTAssertFalse(GitStripPolicy.offersCare(strip()))
         XCTAssertTrue(GitStripPolicy.offersCare(strip(pr: pr(state: "draft"))))

@@ -124,11 +124,18 @@ struct GitStripBar: View {
             Text(strip.repoName)
                 .foregroundStyle(MokunTheme.inkSecondary)
                 .lineLimit(1)
-            Text(strip.branch ?? String(localized: "detached", comment: "Git: HEAD is not on a branch"))
+            Text(strip.branch ?? strip.unfinished?.branch
+                ?? String(localized: "detached", comment: "Git: HEAD is not on a branch"))
                 .foregroundStyle(MokunTheme.inkMuted)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(strip.branch.map { String(localized: "Branch \($0)") } ?? String(localized: "HEAD is detached"))
+            if let unfinished = strip.unfinished, let label = GitStripPolicy.unfinishedLabel(unfinished) {
+                Text(label)
+                    .foregroundStyle(MokunTheme.warning)
+                    .lineLimit(1)
+                    .layoutPriority(1)
+            }
         }
         .font(MokunType.mono(MokunType.monoCaption, weight: .medium))
     }
