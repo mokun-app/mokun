@@ -74,6 +74,7 @@ function openPermission(app: App, ask: PendingPermissionView, onType: OnType): (
   const change = card.diff ? (width: number) => diffLines(card.diff!, width) : undefined;
   if (card.preview && !change) lead.push(...(lead.length ? [""] : []), card.preview);
   for (const field of card.fields ?? []) lead.push(`${field.label}: ${field.value}`);
+  if (card.why) lead.push("", card.why);
   if (ask.safetyWarning) lead.push("", `! ${ask.safetyWarning}`);
   // Its own box over this one: leaving it comes back here and answers nothing.
   let closeReason: (() => void) | undefined;

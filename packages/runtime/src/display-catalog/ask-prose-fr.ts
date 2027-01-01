@@ -62,15 +62,15 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.shell_file_access":
     "accès aux fichiers via le shell (workspace_read et workspace_search sont les outils habituels)\u00a0: {detail}",
   "ask.permission.untrusted_destination":
-    "autoriser l’accès à ce site dans ce chat (vous ne l’avez pas indiqué et il n’apparaît dans aucun résultat précédent)\u00a0: {detail}",
+    "Mokun demande, car vous n’avez pas indiqué cette adresse et aucun résultat précédent ne la contient. Un oui vaut pour le site dans ce chat\u00a0: {detail}",
   "ask.permission.untrusted_data_flow":
-    "exécuter malgré un contenu non fiable (l’action réutilise du texte issu du web ou de résultats d’outils)\u00a0: {detail}",
+    "Mokun demande, car la commande réutilise du texte issu de pages web ou de résultats d’outils.",
   "ask.permission.untrusted_shell_host":
-    "exécuter cette commande (elle accède à {host}, qui n’apparaît que dans des résultats du web ou d’outils et que vous n’avez pas indiqué)\u00a0: {detail}",
+    "Mokun demande, car la commande accède à {host}. Vous ne l’avez pas indiqué\u00a0; il n’apparaît que dans des pages web ou des résultats d’outils.",
   "ask.permission.untrusted_shell_download_run":
-    "exécuter cette commande (elle lance un fichier téléchargé à partir de résultats du web ou d’outils)\u00a0: {detail}",
+    "Mokun demande, car la commande lance un fichier téléchargé à partir de résultats du web ou d’outils.",
   "ask.permission.untrusted_shell_install":
-    "exécuter cette commande (elle installe des paquets alors que des résultats du web ou d’outils présents dans ce chat ont pu les suggérer)\u00a0: {detail}",
+    "Mokun demande, car la commande installe des paquets que des pages web ou des résultats d’outils de ce chat ont pu suggérer.",
   "ask.permission.untrusted_host_grant":
     "Votre accord vaut aussi pour les commandes ultérieures de ce chat qui accèdent au même hôte. L’exécution de fichiers téléchargés, l’installation de paquets et la modification de fichiers permanents restent soumises à confirmation.",
   "ask.permission.untrusted_reuse_grant":

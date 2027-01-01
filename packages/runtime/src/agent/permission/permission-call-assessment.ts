@@ -300,6 +300,8 @@ export function boundaryAskIsForced(
 function askPresentation(a: AssessedCall): {
   reasonPhrase: DisplayPhrase | undefined;
   reason: string;
+  /** Why a call the approval mode would run is asked all the same. */
+  whyPhrase?: DisplayPhrase | undefined;
   rememberablePathPrefix?: string;
 } {
   const { untrustedFlowPhrase, boundary, targetPath } = a;
@@ -309,7 +311,7 @@ function askPresentation(a: AssessedCall): {
       boundary?.decision === "ask"
         ? (askPhrases(untrustedFlowPhrase, boundary.messagePhrase) ?? untrustedFlowPhrase)
         : untrustedFlowPhrase;
-    return { reasonPhrase: phrase, reason: renderBasePhrase(phrase) };
+    return { reasonPhrase: phrase, whyPhrase: phrase, reason: renderBasePhrase(phrase) };
   }
   if (boundary?.decision !== "ask") {
     return { reasonPhrase: undefined, reason: a.evaluation.reason };
@@ -328,7 +330,7 @@ function askPresentation(a: AssessedCall): {
         ? callSubjectPhrase(a.toolCall)
         : boundary.messagePhrase,
     reason: boundary.message,
-    ...(prefix ? { rememberablePathPrefix: prefix } : {})
+    ...(prefix ? { rememberablePathPrefix: prefix } : { whyPhrase: boundary.messagePhrase })
   };
 }
 
@@ -344,7 +346,7 @@ export interface PreparedAsk {
 /** The ask preflight of an assessed call: allow, deny, or the question as the dialog shows it. */
 export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
   const { toolCall, evaluation, boundary, hostContext, workspaceRoot, approvalMode } = a;
-  const { reasonPhrase, reason, rememberablePathPrefix } = askPresentation(a);
+  const { reasonPhrase, whyPhrase, reason, rememberablePathPrefix } = askPresentation(a);
   const ruleForced = evaluation.fromSettingsRule === true && evaluation.decision === "ask";
   const boundaryForced = boundaryAskIsForced(boundary, a.subjectAccess);
   const forcedDialog = a.untrustedFlowPhrase !== undefined || ruleForced || boundaryForced;
@@ -385,5 +387,6 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     ...(boundary?.opensForCommand ? { opensFolders: true } : {}),
     credentialWidened: sessionGrants.granted().credentialFiles.length > 0
   });
+  if (preflight.kind === "ask" && whyPhrase) preflight.prompt.whyPhrase = whyPhrase;
   return { reason, reasonPhrase, rememberablePathPrefix, forcedDialog, preflight };
 }

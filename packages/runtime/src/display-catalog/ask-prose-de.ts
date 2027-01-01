@@ -62,15 +62,15 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.permission.shell_file_access":
     "Dateizugriff per Shell – üblicherweise übernehmen das workspace_read / workspace_search: {detail}",
   "ask.permission.untrusted_destination":
-    "diese Website in diesem Chat aufrufen – du hast sie nicht genannt und sie kam in keinem bisherigen Ergebnis vor: {detail}",
+    "Mokun fragt, weil du diese Adresse nicht genannt hast und sie in keinem bisherigen Ergebnis vorkam. Ein Ja gilt in diesem Chat für die ganze Website: {detail}",
   "ask.permission.untrusted_data_flow":
-    "trotz nicht vertrauenswürdiger Inhalte ausführen – die Aktion übernimmt Text aus Web- oder Tool-Ergebnissen: {detail}",
+    "Mokun fragt, weil der Befehl Text aus Webseiten oder Tool-Ergebnissen übernimmt.",
   "ask.permission.untrusted_shell_host":
-    "ausführen – der Befehl greift auf {host} zu; diese Adresse kam nur in Web- oder Tool-Ergebnissen vor und wurde von dir nicht genannt: {detail}",
+    "Mokun fragt, weil der Befehl auf {host} zugreift. Du hast diese Adresse nicht genannt; sie kam nur in Webseiten oder Tool-Ergebnissen vor.",
   "ask.permission.untrusted_shell_download_run":
-    "ausführen – der Befehl startet eine Datei, die aus Web- oder Tool-Ergebnissen heruntergeladen wurde: {detail}",
+    "Mokun fragt, weil der Befehl eine Datei startet, die aus Web- oder Tool-Ergebnissen heruntergeladen wurde.",
   "ask.permission.untrusted_shell_install":
-    "ausführen – der Befehl installiert Pakete, die möglicherweise aus Web- oder Tool-Ergebnissen in diesem Chat stammen: {detail}",
+    "Mokun fragt, weil der Befehl Pakete installiert, die möglicherweise aus Webseiten oder Tool-Ergebnissen in diesem Chat stammen.",
   "ask.permission.untrusted_host_grant":
     "Mit deiner Freigabe dürfen auch spätere Befehle in diesem Chat auf denselben Host zugreifen. Bei heruntergeladenen Dateien, Paketinstallationen und dauerhaft wirksamen Dateien wird weiterhin nachgefragt.",
   "ask.permission.untrusted_reuse_grant":

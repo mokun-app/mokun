@@ -139,9 +139,18 @@ function collectStrings(value: unknown, out: string[], depth = 0): void {
   }
 }
 
+/**
+ * A template string whose host is one placeholder (`http://${lan.address}:${port}`) names no
+ * destination: its value is set elsewhere, as in `"http://" + host`. A placeholder beside a name
+ * (`https://${id}.example`) is one.
+ */
+const PLACEHOLDER_HOST_RE = /\bhttps?:\/\/\$\{[^{}]*\}(?=[:/?#`"'\s<]|\$\{|$)/gi;
+
 function inertUrlsRemoved(text: string, shell: boolean): string {
   const withoutNamespaces = withoutNamespaceUris(text);
-  return shell ? withoutHeaderValueUrls(withoutNamespaces) : withoutNamespaces;
+  return shell
+    ? withoutHeaderValueUrls(withoutNamespaces)
+    : withoutNamespaces.replace(PLACEHOLDER_HOST_RE, " ");
 }
 
 function isMcpTool(toolName: string): boolean {

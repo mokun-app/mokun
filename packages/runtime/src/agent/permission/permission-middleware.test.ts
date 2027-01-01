@@ -1275,7 +1275,10 @@ describe("a forced ask reaches the controller whatever the host would auto-appro
       call("download_file", { url: "https://example.com/a.zip", path: "a.zip" })
     );
     expect(ask).toHaveBeenCalledOnce();
-    expect(ask.mock.calls[0]?.[3]).toMatchObject({ forceDialog: true });
+    expect(ask.mock.calls[0]?.[3]).toMatchObject({
+      forceDialog: true,
+      prompt: { whyPhrase: textPhrase("this download uses a URL from a web page") }
+    });
     expect(run).not.toHaveBeenCalled();
   });
 

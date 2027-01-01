@@ -226,6 +226,22 @@ function PermissionActions({
   );
 }
 
+/** Why the call is asked although the approval mode would run it. */
+function WhyAsked({ mode, text }: { mode: ThemeMode; text: string }): JSX.Element {
+  return (
+    <p
+      style={{
+        margin: 0,
+        ...roleStyle("bodySmall", "inherit"),
+        color: paletteFor(mode).inkSecondary,
+        overflowWrap: "anywhere"
+      }}
+    >
+      {text}
+    </p>
+  );
+}
+
 export function PermissionInlineBar({
   mode,
   prompt,
@@ -239,7 +255,6 @@ export function PermissionInlineBar({
   const flags = askFlags(prompt);
   const { presentation } = prompt;
   const always = flags.refused || !onAllowAlways ? [] : presentation.alwaysOptions;
-  const preview = presentation.preview;
   const dock = useDockSection();
   usePromptShortcuts(!busy && dock.active, {
     onEnter: flags.canAllow ? onAllow : undefined,
@@ -268,17 +283,13 @@ export function PermissionInlineBar({
           {uiText(`agents.permissions.toolHint.${prompt.dryRun.hint}`)}
         </p>
       ) : null}
-      {preview !== undefined && prompt.reason && prompt.reason.trim() !== preview.trim() ? (
-        <p style={{ margin: 0, ...roleStyle("bodySmall", "inherit"), color: palette.inkSecondary }}>
-          {prompt.reason}
-        </p>
-      ) : null}
       {presentation.fields && presentation.sentence ? (
         <p style={{ margin: 0, ...roleStyle("body", "inherit"), color: palette.ink }}>
           {presentation.sentence}
         </p>
       ) : null}
       <PermissionCallDetail mode={mode} presentation={presentation} />
+      {presentation.why ? <WhyAsked mode={mode} text={presentation.why} /> : null}
       {prompt.purpose ? (
         // The agent's own words, below the runtime's description and marked as
         // theirs: page text can steer what the agent writes here.

@@ -38,6 +38,8 @@ export interface PermissionPresentationView {
   fields?: PermissionFieldView[];
   /** What the call does in one sentence, in this app's language; absent when none was learned. */
   sentence?: string;
+  /** Why the call is asked although the approval mode would run it; absent when the card says it already. */
+  why?: string;
   alwaysLabel: string;
   alwaysOptions: PermissionAlwaysOptionView[];
 }
@@ -105,6 +107,7 @@ function readPermissionPresentation(value: unknown, toolName: string): Permissio
     ...(typeof record.sentence === "string" && record.sentence
       ? { sentence: record.sentence }
       : {}),
+    ...(typeof record.why === "string" && record.why ? { why: record.why } : {}),
     ...readAskFlags(record),
     alwaysLabel: typeof record.alwaysLabel === "string" ? record.alwaysLabel : "",
     alwaysOptions: options
@@ -119,6 +122,7 @@ function samePresentation(a: PermissionPresentationView, b: PermissionPresentati
     a.diff === b.diff &&
     sameFields(a.fields, b.fields) &&
     a.sentence === b.sentence &&
+    a.why === b.why &&
     a.canAllow === b.canAllow &&
     a.refused === b.refused &&
     a.flagged === b.flagged &&

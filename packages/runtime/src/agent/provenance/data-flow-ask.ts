@@ -116,16 +116,14 @@ function shellRiskQuestion(
   command: string,
   assessment: HighRiskAssessment
 ): DisplayPhrase {
-  const detail = textPhrase(command);
   if (runnerTargets(command).some((target) => ledger.hasTaintedPath(target))) {
-    return phrase("ask.permission.untrusted_shell_download_run", { detail });
+    return phrase("ask.permission.untrusted_shell_download_run");
   }
-  if (lineInstallsPackages(command))
-    return phrase("ask.permission.untrusted_shell_install", { detail });
+  if (lineInstallsPackages(command)) return phrase("ask.permission.untrusted_shell_install");
   const hosts = assessment.foreignHosts ?? [];
   return hosts.length > 0
-    ? phrase("ask.permission.untrusted_shell_host", { host: hosts.join(", "), detail })
-    : phrase("ask.permission.untrusted_data_flow", { detail });
+    ? phrase("ask.permission.untrusted_shell_host", { host: hosts.join(", ") })
+    : phrase("ask.permission.untrusted_data_flow");
 }
 
 /**

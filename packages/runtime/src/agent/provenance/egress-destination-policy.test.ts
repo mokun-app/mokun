@@ -309,6 +309,17 @@ describe("egress via rendered content (artifacts, previews)", () => {
     expect(assess(ledger, "create_artifact", { html }).shouldBlock).toBe(false);
   });
 
+  it("asks for a host a template string names, not for one it only inserts", () => {
+    const write = (content: string) =>
+      assess(exposedLedger(), "workspace_create", { path: "server.js", content }).shouldBlock;
+    expect(write("console.log(`http://${lan.address}:${PORT}`);")).toBe(false);
+    expect(write("fetch(`http://${host}${path}`);")).toBe(false);
+    expect(write("fetch(`https://${id}.collector-demo.net/in`);")).toBe(true);
+    expect(write("fetch(`https://collector-demo.net/${id}`);")).toBe(true);
+    const run = { command: "curl http://${HOST}/in" };
+    expect(assess(exposedLedger(), "shell_exec", run).shouldBlock).toBe(true);
+  });
+
   it("ignores URLs in non-rendered source files", () => {
     expect(
       assess(exposedLedger(), "workspace_create", {

@@ -167,22 +167,30 @@ struct ComposerDock: View {
     }
 
     private func titleRow(icon: String, iconTint: Color = MokunTheme.accent, text: String, meta: String?) -> some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             MokunSymbolImage(name: icon, pointSize: MokunIconSize.control, weight: .semibold)
                 .foregroundStyle(iconTint)
-            Text(text)
-                .font(MokunType.chrome(MokunType.label, weight: .bold))
-                .foregroundStyle(MokunTheme.ink)
-                .lineLimit(1)
-            if let meta {
-                Text(meta)
-                    .font(MokunType.chrome(MokunType.caption))
-                    .foregroundStyle(MokunTheme.inkMuted)
+            // A narrow chat column puts the reason below the title; neither is cut.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) { titleTexts(text, meta: meta) }
                     .lineLimit(1)
-                    .truncationMode(.middle)
+                VStack(alignment: .leading, spacing: 2) { titleTexts(text, meta: meta) }
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func titleTexts(_ text: String, meta: String?) -> some View {
+        Text(text)
+            .font(MokunType.chrome(MokunType.label, weight: .bold))
+            .foregroundStyle(MokunTheme.ink)
+        if let meta {
+            Text(meta)
+                .font(MokunType.chrome(MokunType.caption))
+                .foregroundStyle(MokunTheme.inkMuted)
+        }
     }
 
     @ViewBuilder

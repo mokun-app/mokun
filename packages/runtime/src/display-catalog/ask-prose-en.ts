@@ -65,15 +65,15 @@ export const ASK_PROSE_EN = {
   "ask.permission.shell_file_access":
     "shell file access — workspace_read / workspace_search are the usual tools: {detail}",
   "ask.permission.untrusted_destination":
-    "allow reaching this site for this chat — you did not give it and it did not appear in earlier results: {detail}",
+    "Asked because you did not name this address and no earlier result contained it. A yes covers the site for this chat: {detail}",
   "ask.permission.untrusted_data_flow":
-    "run this despite untrusted content — it reuses text from web or tool results: {detail}",
+    "Asked because the command reuses text from web pages or tool results.",
   "ask.permission.untrusted_shell_host":
-    "run this — it reaches {host}, which only appeared in web or tool results, and you did not name it: {detail}",
+    "Asked because the command reaches {host}. You did not name it; it only appeared in web pages or tool results.",
   "ask.permission.untrusted_shell_download_run":
-    "run this — it executes a file downloaded from web or tool results: {detail}",
+    "Asked because the command runs a file downloaded from web or tool results.",
   "ask.permission.untrusted_shell_install":
-    "run this — it installs packages while web or tool results are in this chat and may have named them: {detail}",
+    "Asked because the command installs packages that web pages or tool results in this chat may have named.",
   "ask.permission.untrusted_host_grant":
     "A yes also covers later commands in this chat that reach the same host. Running downloaded files, installing packages and standing files are still asked.",
   "ask.permission.untrusted_reuse_grant":

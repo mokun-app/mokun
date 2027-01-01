@@ -18,6 +18,7 @@ struct ApprovalCard: View {
             header
             if let warning = ask.safetyWarning, !warning.isEmpty { SafetyBanner(warning: warning, refused: !choices.canAllow) }
             subject
+            if let why = ask.presentation?.why { proseLine(why) }
             if let purpose = ask.agentPurpose { PurposeRow(text: purpose) }
             actions
         }
@@ -61,12 +62,7 @@ struct ApprovalCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Beside a form the preview is prose (why the call is asked), not a command to read.
-            ForEach(previewLines, id: \.self) { line in
-                Text(line)
-                    .companionFont(CompanionTheme.chrome(CompanionType.label))
-                    .foregroundStyle(CompanionTheme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            ForEach(previewLines, id: \.self, content: proseLine)
             FieldList(fields: ask.presentation?.fields ?? [])
         case .diff(let files):
             DiffBox(files: files)
@@ -74,6 +70,13 @@ struct ApprovalCard: View {
         case .preview:
             CommandBox(lines: previewLines)
         }
+    }
+
+    private func proseLine(_ text: String) -> some View {
+        Text(text)
+            .companionFont(CompanionTheme.chrome(CompanionType.label))
+            .foregroundStyle(CompanionTheme.inkSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - Header

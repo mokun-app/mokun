@@ -62,15 +62,15 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.shell_file_access":
     "シェル経由のファイルアクセス（通常は workspace_read / workspace_search を使います）：{detail}",
   "ask.permission.untrusted_destination":
-    "このチャット中にこのサイトへアクセスすることを許可します（指定されたサイトではなく、これまでの結果にも登場していません）：{detail}",
+    "このアドレスは指定されておらず、これまでの結果にも含まれていないため確認しています。許可すると、このチャットではこのサイト全体が対象になります：{detail}",
   "ask.permission.untrusted_data_flow":
-    "信頼できない内容を含みますが実行します（Web やツールの結果から取得したテキストを再利用します）：{detail}",
+    "コマンドが Web ページやツールの結果のテキストを再利用するため確認しています。",
   "ask.permission.untrusted_shell_host":
-    "コマンドを実行します（指定されていないホスト {host} にアクセスします。このホストは Web やツールの結果にのみ含まれていました）：{detail}",
+    "コマンドが {host} にアクセスするため確認しています。このホストは指定されておらず、Web ページやツールの結果にのみ含まれていました。",
   "ask.permission.untrusted_shell_download_run":
-    "コマンドを実行します（Web やツールの結果からダウンロードしたファイルを実行します）：{detail}",
+    "コマンドが Web やツールの結果からダウンロードしたファイルを実行するため確認しています。",
   "ask.permission.untrusted_shell_install":
-    "コマンドを実行します（パッケージをインストールします。チャット内の Web やツールの結果によって指定された可能性があります）：{detail}",
+    "コマンドがパッケージをインストールするため確認しています。このチャット内の Web ページやツールの結果が指定した可能性があります。",
   "ask.permission.untrusted_host_grant":
     "「はい」を選ぶと、このチャット内で同じホストにアクセスする以降のコマンドも許可されます。ダウンロードしたファイルの実行、パッケージのインストール、常設ファイルへの操作については引き続き確認します。",
   "ask.permission.untrusted_reuse_grant":

@@ -102,6 +102,7 @@ struct PermissionInlineBar: View {
         VStack(alignment: .leading, spacing: 10) {
             subject
             VStack(alignment: .leading, spacing: 10) {
+                if let why = permission.presentation?.why { proseLine(why) }
                 if let purpose = PermissionInlineCopy.agentPurpose(for: permission) { purposeRow(purpose) }
                 if let warning = permission.safetyWarning, !warning.isEmpty { warningRow(warning) }
                 actions
@@ -126,7 +127,7 @@ struct PermissionInlineBar: View {
             if let dryRun = permission.dryRun { dryRunNote(dryRun) }
         case .fields:
             if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
-            effectLine
+            proseLine(PermissionInlineCopy.commandPreview(for: permission))
             PermissionFieldList(fields: permission.presentation?.fields ?? [])
         case .diff(let files):
             PermissionDiffBox(files: files, maxHeight: diffMaxHeight)
@@ -168,9 +169,9 @@ struct PermissionInlineBar: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Beside a form the preview is prose (why the call is asked), not a command to read.
-    private var effectLine: some View {
-        Text(PermissionInlineCopy.commandPreview(for: permission))
+    /// Why the call is asked: beside a form that is the preview, beside a command or a change its own text.
+    private func proseLine(_ text: String) -> some View {
+        Text(text)
             .font(MokunType.chrome(MokunType.bodySmall))
             .foregroundStyle(MokunTheme.inkSecondary)
             .textSelection(.enabled)

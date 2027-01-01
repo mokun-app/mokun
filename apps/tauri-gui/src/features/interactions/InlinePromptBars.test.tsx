@@ -105,6 +105,25 @@ describe("PermissionInlineBar", () => {
     expect(onDeny).toHaveBeenCalledTimes(1);
   });
 
+  it("says why it asks beside the command, in the runtime's words", () => {
+    const why = "Asked because the command reaches demo.example.";
+    const card = (presentation: typeof rememberable.presentation) => (
+      <PermissionInlineBar
+        mode="light"
+        prompt={{ ...rememberable, reason: "another text", presentation }}
+        busy={false}
+        error={null}
+        onAllow={vi.fn()}
+        onDeny={vi.fn()}
+      />
+    );
+    const view = render(card({ ...rememberable.presentation, why }));
+    expect(screen.getByText(why)).toBeDefined();
+    view.rerender(card(rememberable.presentation));
+    expect(screen.queryByText(why)).toBeNull();
+    expect(screen.queryByText("another text")).toBeNull();
+  });
+
   it("disables verdicts while busy and shows errors", () => {
     render(
       <PermissionInlineBar

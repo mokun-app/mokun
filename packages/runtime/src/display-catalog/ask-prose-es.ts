@@ -61,15 +61,15 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.permission.shell_file_access":
     "acceso a archivos por shell (workspace_read y workspace_search son las herramientas habituales): {detail}",
   "ask.permission.untrusted_destination":
-    "permitir acceder a este sitio durante este chat: no lo indicaste tú ni apareció en resultados anteriores: {detail}",
+    "Mokun pregunta porque no indicaste esta dirección y no apareció en ningún resultado anterior. Si aceptas, el sitio queda permitido en este chat: {detail}",
   "ask.permission.untrusted_data_flow":
-    "ejecutar a pesar del contenido no confiable (la acción reutiliza texto de la web o de resultados de herramientas): {detail}",
+    "Mokun pregunta porque el comando reutiliza texto de páginas web o de resultados de herramientas.",
   "ask.permission.untrusted_shell_host":
-    "ejecutar (el comando accede a {host}, que solo apareció en resultados de la web o de herramientas y que tú no indicaste): {detail}",
+    "Mokun pregunta porque el comando accede a {host}. No lo indicaste tú; solo apareció en páginas web o en resultados de herramientas.",
   "ask.permission.untrusted_shell_download_run":
-    "ejecutar (el comando ejecuta un archivo descargado a partir de resultados de la web o de herramientas): {detail}",
+    "Mokun pregunta porque el comando ejecuta un archivo descargado a partir de resultados de la web o de herramientas.",
   "ask.permission.untrusted_shell_install":
-    "ejecutar (el comando instala paquetes mientras hay resultados de la web o de herramientas en este chat que podrían haberlos indicado): {detail}",
+    "Mokun pregunta porque el comando instala paquetes que podrían venir de páginas web o de resultados de herramientas de este chat.",
   "ask.permission.untrusted_host_grant":
     "Si aceptas, también cubrirá los comandos posteriores de este chat que accedan al mismo host. Se seguirá preguntando para ejecutar archivos descargados, instalar paquetes o modificar archivos permanentes.",
   "ask.permission.untrusted_reuse_grant":

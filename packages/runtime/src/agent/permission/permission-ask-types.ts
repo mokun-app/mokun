@@ -29,6 +29,8 @@ export type PermissionAskPrompt = {
   displayReason: string;
   /** The catalog phrase `displayReason` renders (runtime-only; the dialog shows it per UI language). */
   displayReasonPhrase: DisplayPhrase;
+  /** Why the call is asked although the approval mode would run it, for a card that shows the call itself. */
+  whyPhrase?: DisplayPhrase;
   suggestedPrefixes: string[];
   /** The wide choice: every command of these programs. Empty when it would be the narrow one again. */
   programPrefixes: string[];

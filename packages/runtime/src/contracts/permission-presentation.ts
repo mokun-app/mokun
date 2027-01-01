@@ -6,6 +6,8 @@ import type { DisplayLocale } from "../utils/display-locale.js";
 /** The catalog phrases behind a permission dialog's runtime text (runtime-only, never on the wire). */
 export interface PermissionPromptPhrases {
   reason?: DisplayPhrase;
+  /** Why the call is asked although the approval mode would run it. */
+  why?: DisplayPhrase;
   safetyWarning?: DisplayPhrase;
   /** The call's arguments as read-only form fields (`mcp-argument-fields.ts`). */
   fields?: PermissionFieldPhrases[];
@@ -59,6 +61,11 @@ export interface PermissionPresentation {
   subtitle: string;
   /** What will run (command, input, path); absent for a dry run's question. */
   preview?: string;
+  /**
+   * Why this is asked although the approval mode would run it, and what a yes
+   * covers; absent when the title says it or the preview is that text already.
+   */
+  why?: string;
   /**
    * What a file-writing call would change: a unified diff in the format of a
    * tool row's `presentation.diff`, one block per file. Absent when it cannot
@@ -132,6 +139,7 @@ export interface PermissionCardPhrases {
   /** Absent when the tool has no phrase for its pending action. */
   subtitle?: DisplayPhrase;
   preview?: DisplayPhrase;
+  why?: DisplayPhrase;
   fields?: PermissionFieldPhrases[];
   sentences?: Partial<Record<DisplayLocale, string>>;
   alwaysLabel: DisplayPhrase;

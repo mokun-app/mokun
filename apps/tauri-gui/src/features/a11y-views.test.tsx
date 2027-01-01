@@ -70,9 +70,9 @@ function chatView(overrides: Partial<ChatStoreView> = {}): ChatStoreView {
 }
 
 const permission = pendingPermissionFixture({
-  reason: "Run the unit tests",
   presentation: {
     preview: "npm test",
+    why: "Asked because the command reuses text from web pages.",
     alwaysOptions: [alwaysOption("prefix", "npm test")]
   }
 });
@@ -268,7 +268,7 @@ describe("keyboard and announcements", () => {
     );
     const announced = liveRegions(document.body);
     expect(
-      announced.some((r) => r.politeness === "polite" && r.text.includes("Run the unit tests"))
+      announced.some((r) => r.politeness === "polite" && r.text.includes("Asked because"))
     ).toBe(true);
   });
 

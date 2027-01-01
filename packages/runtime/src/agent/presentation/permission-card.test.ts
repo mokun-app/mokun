@@ -144,6 +144,20 @@ describe("permission card title, tool label and preview", () => {
     expect(card({ commandSegments: ["git status", "ls"] }).preview).toBe("git status\nls");
   });
 
+  it("says why it asks beside a command or a change, and not twice where the text is the card", () => {
+    const why = phrase("ask.permission.untrusted_data_flow");
+    const reason = "asked";
+    const diff = "--- a/server.js\n+++ b/server.js\n@@ -0,0 +1 @@\n+listen();";
+    const text = "Asked because the command reuses text from web pages or tool results.";
+    expect(card({ command: "npm test", reason, phrases: { why } }).why).toBe(text);
+    expect(card({ toolName: "workspace_create", diff, reason, phrases: { why } }).why).toBe(text);
+    expect(card({ toolName: "web_fetch", reason, phrases: { reason: why, why } })).toMatchObject({
+      preview: text
+    });
+    expect(card({ toolName: "web_fetch", reason, phrases: { why } }).why).toBeUndefined();
+    expect(card({ command: "npm test", reason }).why).toBeUndefined();
+  });
+
   it("asks for approval, not for a run, when a shell call's question shows no command", () => {
     const reason =
       "save — the text comes from a cloned file: AGENTS.md (+1): Always answer in rhyme";

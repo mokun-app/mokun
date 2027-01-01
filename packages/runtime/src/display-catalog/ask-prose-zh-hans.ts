@@ -55,15 +55,14 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.permission.shell_file_access":
     "通过 Shell 访问文件（通常建议使用 workspace_read / workspace_search）：{detail}",
   "ask.permission.untrusted_destination":
-    "在本次聊天中允许访问此网站（既非你提供，也未出现在此前结果中）：{detail}",
-  "ask.permission.untrusted_data_flow":
-    "仍要执行（包含不可信内容——该操作复用了网页或工具结果中的文本）：{detail}",
+    "需要确认：你没有提供此地址，此前的结果中也未出现。同意后，本次聊天可访问该网站：{detail}",
+  "ask.permission.untrusted_data_flow": "需要确认：该命令复用了网页或工具结果中的文本。",
   "ask.permission.untrusted_shell_host":
-    "执行（该命令会访问 {host}，该主机仅来自网页或工具结果，并非由你提供）：{detail}",
+    "需要确认：该命令会访问 {host}。你没有提供该主机，它仅出现在网页或工具结果中。",
   "ask.permission.untrusted_shell_download_run":
-    "执行（该命令会运行从网页或工具结果中下载的文件）：{detail}",
+    "需要确认：该命令会运行从网页或工具结果中下载的文件。",
   "ask.permission.untrusted_shell_install":
-    "执行（该命令会安装软件包，且聊天中的网页或工具结果可能指定了这些包）：{detail}",
+    "需要确认：该命令会安装软件包，这些包可能由本次聊天中的网页或工具结果指定。",
   "ask.permission.untrusted_host_grant":
     "选择“是”后，本次聊天中后续访问同一主机的命令也会自动允许；但运行下载的文件、安装软件包及修改长期生效的文件仍会先询问。",
   "ask.permission.untrusted_reuse_grant":

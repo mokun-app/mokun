@@ -153,6 +153,15 @@ describe("a waiting permission", () => {
     expect(host.top().options.lead).not.toContain("quay.ts");
   });
 
+  it("says why it asks below the command", () => {
+    const why = "Asked because the command reuses text from web pages.";
+    const presentation = { ...permission.presentation, preview: "npm test", why };
+    const host = testHost({}, { pendingPermission: { ...permission, presentation } });
+    createDialogs(host.app)();
+    const { lead = [] } = host.top().options;
+    expect(lead.indexOf(why)).toBeGreaterThan(lead.lastIndexOf("npm test"));
+  });
+
   it("lets an escape pressed as it appears stop the run, and a later one only close it", async () => {
     const early = testHost({}, { pendingPermission: permission });
     const now = Date.now();

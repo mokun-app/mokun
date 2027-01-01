@@ -117,6 +117,11 @@ function previewPhrase(ask: PendingAsk): DisplayPhrase | undefined {
   return command ? textPhrase(command) : reason;
 }
 
+/** Only beside the command or the change itself: any other preview already is that text. */
+function whyPhrase(ask: PendingAsk): DisplayPhrase | undefined {
+  return shownCommand(ask) || ask.diff ? ask.phrases?.why : undefined;
+}
+
 function ruleOption(ask: PendingAsk, rule: { rule: string; label: string }) {
   const { label } = rule;
   if (rule.rule.startsWith(CHAT_RULE_PREFIX)) {
@@ -319,6 +324,7 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
 export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
   const alwaysOptions = alwaysOptionPhrases(ask);
   const preview = previewPhrase(ask);
+  const why = whyPhrase(ask);
   const subtitle = subtitlePhrase(ask);
   const fields = ask.dryRun ? undefined : ask.phrases?.fields;
   const sentences = ask.dryRun ? undefined : ask.phrases?.sentences;
@@ -326,6 +332,7 @@ export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
     title: titlePhrase(ask),
     ...(subtitle ? { subtitle } : {}),
     ...(preview ? { preview } : {}),
+    ...(why ? { why } : {}),
     ...(fields?.length ? { fields } : {}),
     ...(sentences ? { sentences } : {}),
     alwaysLabel: alwaysLabelPhrase(alwaysOptions),
@@ -346,6 +353,7 @@ export function renderPermissionCard(
     title: text(card.title),
     subtitle: card.subtitle ? text(card.subtitle) : "",
     ...(card.preview ? { preview: text(card.preview) } : {}),
+    ...(card.why ? { why: text(card.why) } : {}),
     ...(sentence ? { sentence } : {}),
     ...(card.fields
       ? {

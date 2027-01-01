@@ -81,9 +81,7 @@ export function InlinePromptHeader({
               ...sizeStyle("caption"),
               lineHeight: lineHeights.badge,
               color: palette.inkMuted,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              overflowWrap: "anywhere"
             }}
           >
             {subtitle}
