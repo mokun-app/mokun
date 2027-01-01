@@ -1,2 +1,3 @@
 # Invented redaction fixture (commit:file:rule:line); the test now builds the value at runtime.
 48938903beb6873f9c23df2de4c8ad762cbe5bbf:packages/runtime/src/tools/definitions/handlers/shell/user-terminal-read.test.ts:generic-api-key:32
+41b3f6e970cb8a5b9e6c68abbdcb3fa6004feaab:packages/runtime/src/ipc/running-work.test.ts:generic-api-key:70

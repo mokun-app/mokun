@@ -64,17 +64,18 @@ describe("what a quit ends", () => {
 
   it("names a background command without its secrets, not one a chat waits for", async () => {
     const root = makeTempDirSync("running-work-");
+    const invented = "ab12".repeat(4);
     const task = (id: string, command: string, backgrounded: boolean) =>
       ({ id, command, cwd: root, backgrounded, startedAt: 1, status: "running" }) as ShellTask;
     getShellManager(root).list = () => [
-      task("1", "API_TOKEN=abcd1234efgh5678 npm run dev", true),
+      task("1", `API_TOKEN=${invented} npm run dev`, true),
       task("2", "npm test", false)
     ];
     const rows = activityBody(deps, "local").running as Array<{ kind: string; name: string }>;
     const commands = rows.filter(({ kind }) => kind === "command");
     expect(commands).toHaveLength(1);
     expect(commands[0]!.name).toContain("npm run dev");
-    expect(commands[0]!.name).not.toContain("abcd1234efgh5678");
+    expect(commands[0]!.name).not.toContain(invented);
   });
 
   it("gives a phone no names", () => {

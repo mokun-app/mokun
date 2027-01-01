@@ -748,6 +748,10 @@ describe("linux bwrap private socket scope (unit)", () => {
   });
 });
 
+/** The areas only `readRoots` closes; the others are closed by `userFolderReads` as well. */
+const maskedByReadRoots = (areas: readonly string[]): string[] =>
+  areas.filter((area) => area === "/home" || area === "/root");
+
 describe("linux bwrap read confinement (unit)", () => {
   it("masks the user-data areas and binds the read roots back before the writable binds", async () => {
     const fs = await import("node:fs");
@@ -776,15 +780,14 @@ describe("linux bwrap read confinement (unit)", () => {
       for (const area of LINUX_USER_DATA_ROOTS.filter((candidate) => fs.existsSync(candidate))) {
         expect(argv.indexOf(area)).toBeLessThan(rootBind);
       }
-      // Without read roots nothing is masked: shells keep today's read view.
+      // Without read roots the home folders stay; mounted disks are closed for every shell.
       const plain = buildBwrapArgv({ workspaceRoot: workspace, fullNetwork: false }, [
         "/bin/true"
       ]).argv;
       expect(
         plain.filter(
           (arg, i) =>
-            arg === "--tmpfs" &&
-            (LINUX_USER_DATA_ROOTS as readonly string[]).includes(plain[i + 1]!)
+            arg === "--tmpfs" && maskedByReadRoots(LINUX_USER_DATA_ROOTS).includes(plain[i + 1]!)
         )
       ).toEqual([]);
     } finally {
@@ -820,7 +823,7 @@ describe("linux bwrap read-only extras (unit)", () => {
       expect(
         argv.filter(
           (arg, i) =>
-            arg === "--tmpfs" && (LINUX_USER_DATA_ROOTS as readonly string[]).includes(argv[i + 1]!)
+            arg === "--tmpfs" && maskedByReadRoots(LINUX_USER_DATA_ROOTS).includes(argv[i + 1]!)
         )
       ).toEqual([]);
     } finally {
