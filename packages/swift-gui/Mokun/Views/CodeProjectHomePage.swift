@@ -99,7 +99,9 @@ struct CodeProjectHomePage: View {
 
     private var subtitle: some View {
         let path = KnowledgeIndexPresentation.abbreviate(root, home: NSHomeDirectory())
-        let branch = scope == .attached ? apiService.workspace.gitStrip?.branch : nil
+        // While the open chat works in a worktree, the strip names that worktree's branch.
+        let inProjectFolder = scope == .attached && apiService.scope?.workingCopyRoot == nil
+        let branch = inProjectFolder ? apiService.workspace.gitStrip?.branch : nil
         return Text(branch.map { "\(path) · \($0)" } ?? path)
             .font(MokunType.chrome(MokunType.body))
             .foregroundStyle(MokunTheme.inkSecondary)

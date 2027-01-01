@@ -265,7 +265,11 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   const pinned = ranking.pinned.has(key);
   const strip = useChatSelector(
     input.chatStore,
-    (view) => readGitStrip(view.stream.scalars.gitStrip)?.branch ?? null
+    // While the open chat works in a worktree, the strip names that worktree's branch.
+    (view) =>
+      view.stream.workingCopyRoot === null
+        ? (readGitStrip(view.stream.scalars.gitStrip)?.branch ?? null)
+        : null
   );
   const branch = connected ? strip : null;
   const working = attached
