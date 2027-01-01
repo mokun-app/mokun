@@ -221,6 +221,7 @@ struct ComposerDockQueue: View {
                 run { await self.model.commitEdit(client: apiService) }
             }
             .onExitCommand { self.model.cancelEdit() }
+            .focused($editFocused)
             .mokunFocusOnAppear { editFocused = true }
             .help("Return to save, Esc to cancel")
     }
