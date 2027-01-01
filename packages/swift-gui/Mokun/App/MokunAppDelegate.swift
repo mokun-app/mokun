@@ -14,6 +14,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     var editorStore: WorkspaceEditorStore?
     /// Links that opened the app before its window injected the state.
     private var heldLinks: [URL] = []
+    /// Opens a folder as the code project; set by the window (it holds the project stores).
+    var openProjectFolder: ((URL) -> Void)?
 
     /// Hands the links that arrived first to the app state, once the window has injected it.
     @MainActor
@@ -23,10 +25,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         heldLinks = []
     }
 
-    /// A bundle file opens the Connectors page with its install card; anything else is an agent link.
+    /// A folder opens as a project, a bundle file the Connectors page with its install card; anything else is an agent link.
     @MainActor
     private func route(_ url: URL, appState: MokunAppState) {
-        if url.isFileURL, McpBundleInstallModel.isBundleFile(url) {
+        if url.isFileURL, url.hasDirectoryPath, !McpBundleInstallModel.isBundleFile(url) {
+            guard !appState.isOnboardingPresented else { return }
+            openProjectFolder?(url)
+            agents?.showMainWindow()
+        } else if url.isFileURL, McpBundleInstallModel.isBundleFile(url) {
             appState.pendingMcpBundle = url
             appState.presentAppPage(.connectors)
             agents?.showMainWindow()
@@ -80,8 +86,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         return !(runtimeManager.agentsKeepAlive || runtimeManager.workUnderWay)
     }
 
-    /// `mokun://agent/run?…` from another app, or an `.mcpb` file from the Finder: handled here so no
-    /// second window opens.
+    /// `mokun://agent/run?…` from another app, or from the Finder, the Dock or `open -a` a folder or an
+    /// `.mcpb` file: handled here so no second window opens.
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let appState else {
             heldLinks.append(contentsOf: urls)

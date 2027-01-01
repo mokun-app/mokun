@@ -205,6 +205,9 @@ struct MokunApp: App {
                     agentsBackground.openWindow = { openWindow(id: Self.mainWindowId) }
                     appDelegate.editorStore = editorStore
                     appState.agentLinks.onNeedsWindow = { [agentsBackground] in agentsBackground.showMainWindow() }
+                    appDelegate.openProjectFolder = { [appState, runtimeManager, recentProjects] folder in
+                        ModeSwitchCoordinator.launchCodeWorkspace(folder, appState: appState, runtimeManager: runtimeManager, recentProjects: recentProjects)
+                    }
                     appDelegate.flushHeldLinks()
 
                     // Inert boot: under XCTest (or MOKUN_INERT=1) the app must not

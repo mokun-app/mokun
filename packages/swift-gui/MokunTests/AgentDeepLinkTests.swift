@@ -5,6 +5,24 @@ private func link(_ string: String) -> URL { URL(string: string)! }
 
 @MainActor
 final class AgentDeepLinkTests: XCTestCase {
+    /// `open -a Mokun <folder>`, the Dock and "Open With": also before the window is there.
+    func testAFolderFromOutsideOpensAsAProject() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("garden-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let delegate = AppDelegate()
+        var opened: [URL] = []
+        delegate.openProjectFolder = { opened.append($0) }
+        delegate.application(NSApplication.shared, open: [folder])
+        XCTAssertTrue(opened.isEmpty)
+        let appState = MokunAppState()
+        appState.isOnboardingPresented = false
+        delegate.appState = appState
+        delegate.flushHeldLinks()
+        delegate.application(NSApplication.shared, open: [link("mokun://agent/delete?name=a")])
+        XCTAssertEqual(opened.map(\.path), [folder.path])
+    }
+
     func testParsesNameProjectAndText() throws {
         let parsed = try AgentDeepLinkParser.parse(link("mokun://agent/run?name=morning&project=p1&text=hello%20there%20%26%20more")).get()
         XCTAssertEqual(parsed, AgentDeepLink(name: "morning", projectId: "p1", text: "hello there & more"))
