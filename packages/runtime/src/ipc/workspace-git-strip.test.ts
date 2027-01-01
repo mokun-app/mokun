@@ -105,4 +105,23 @@ describe("readGitStripLocal", () => {
     git(root, "checkout", "-q", "--detach");
     expect((await readGitStripLocal(root))?.branch).toBeNull();
   });
+
+  it("names the repository and counts only its own files from a folder inside it", async () => {
+    const top = path.join(await makeTempDir("strip-nested-"), "bigrepo");
+    const root = path.join(top, "apps", "small");
+    mkdirSync(root, { recursive: true });
+    git(top, "init", "-q", "-b", "main");
+    writeFileSync(path.join(top, "outside.txt"), "one\n");
+    writeFileSync(path.join(root, "inside.txt"), "one\n");
+    git(top, "add", ".");
+    git(top, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-q", "-m", "init");
+    writeFileSync(path.join(top, "outside.txt"), "one\ntwo\nthree\n");
+    writeFileSync(path.join(root, "inside.txt"), "one\ntwo\n");
+
+    expect(await readGitStripLocal(root)).toMatchObject({
+      repoName: "bigrepo",
+      additions: 1,
+      changedFiles: 1
+    });
+  });
 });

@@ -124,11 +124,11 @@ async function untrackedStats(root: string): Promise<{ additions: number; files:
   return { additions, files: files.length };
 }
 
-/** Repository name: the main checkout's folder, also for a linked worktree. */
-function repoNameFrom(topLevel: string, commonDir: string | null): string {
+/** Repository name: the main checkout's folder, also for a linked worktree. Git names `commonDir` from `root`. */
+function repoNameFrom(root: string, topLevel: string, commonDir: string | null): string {
   const common = commonDir?.trim();
   if (common) {
-    const abs = path.resolve(topLevel, common);
+    const abs = path.resolve(root, common);
     if (path.basename(abs) === ".git") return path.basename(path.dirname(abs));
   }
   return path.basename(topLevel);
@@ -149,14 +149,15 @@ export async function readGitStripLocal(root: string): Promise<GitStripLocal | n
   const tracked = sumNumstat(
     (await gitOrNull(
       root,
-      hasHead ? ["diff", "HEAD", "--numstat"] : ["diff", "--cached", "--numstat"]
+      // `--relative`: a folder inside a larger repository counts its own files, as its commit does.
+      ["diff", hasHead ? "HEAD" : "--cached", "--numstat", "--relative"]
     )) ?? ""
   );
   const untracked = await untrackedStats(root);
   const branch = branchOut?.trim();
   return {
     root,
-    repoName: repoNameFrom(topLevel, commonDir),
+    repoName: repoNameFrom(root, topLevel, commonDir),
     branch: branch || null,
     additions: tracked.additions + untracked.additions,
     deletions: tracked.deletions,
