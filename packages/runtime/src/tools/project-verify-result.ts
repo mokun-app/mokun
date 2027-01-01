@@ -72,6 +72,11 @@ export function isTestNotRun(check: ProjectVerifyCheck): boolean {
   return check.check === "test" && check.skipped === true && check.unavailable === true;
 }
 
+/** Skipped although the project has something for it to check; a check that does not apply is no gap. */
+export function verificationGaps(skipped: readonly ProjectVerifyCheck[]): ProjectVerifyCheck[] {
+  return skipped.filter((check) => !check.notApplicable);
+}
+
 export function composeVerifySummary(input: {
   failures: readonly ProjectVerifyCheck[];
   partial: boolean;
@@ -94,13 +99,16 @@ export function composeVerifySummary(input: {
       .join(", ")}.${noTestRan ? ` Also ${noTestRan}.` : ""}`;
   }
   if (noTestRan) return `Project verification partial — ${noTestRan}.`;
-  const unavailable = skipped.filter((check) => !check.cut);
-  if (skipped.length > 0 && unavailable.length === 0) {
+  const gaps = verificationGaps(skipped);
+  const unavailable = gaps.filter((check) => !check.cut);
+  if (gaps.length > 0 && unavailable.length === 0) {
     return `Project verification partial — only ${executed.length} check(s) ran; the others were cut by their time limit.`;
   }
   return executed.length === 0
     ? "Project verification partial — no checks ran successfully; configure applicable checks or install required tooling."
-    : `Project verification partial — only ${executed.length} check(s) ran; ${unavailable.length} skipped. Install required tooling and re-run.`;
+    : `Project verification partial — only ${executed.length} check(s) ran; not checked: ${unavailable
+        .map((check) => `${check.check} (${check.skipReason ?? "unavailable"})`)
+        .join(", ")}.`;
 }
 
 /** Checks the deadline ended: not a finding and not a pass, so they are named apart from the verdict. */

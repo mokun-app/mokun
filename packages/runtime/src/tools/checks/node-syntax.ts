@@ -5,6 +5,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import { declaresPackageDependencies, readPackageJsonShape } from "../project-tooling-probe.js";
 import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import {
   QUICK_CHECK_CEILING_MS,
@@ -15,6 +16,21 @@ import {
   truncateOutput,
   type LintCheckResult
 } from "./check-common.js";
+
+/**
+ * The changed JavaScript files nothing transforms before it runs: their own package declares no
+ * dependency. A bundler's source may hold syntax `node` alone does not read.
+ */
+export function untransformedScripts(workspaceRoot: string, changed: readonly string[]): string[] {
+  const root = path.resolve(workspaceRoot);
+  return changed.filter((rel) => {
+    const abs = path.resolve(root, rel);
+    if (!/\.m?js$/i.test(rel) || !abs.startsWith(root + path.sep) || !existsSync(abs)) return false;
+    let dir = path.dirname(abs);
+    while (dir !== root && !existsSync(path.join(dir, "package.json"))) dir = path.dirname(dir);
+    return !declaresPackageDependencies(readPackageJsonShape(dir));
+  });
+}
 
 export async function runNodeSyntaxCheck(
   workspaceRoot: string,

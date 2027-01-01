@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { gitChangedFiles } from "../../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { sizedCheckBounds } from "../check-size-deadline.js";
 import {
@@ -44,7 +45,7 @@ async function isSolutionConfig(
 }
 
 /**
- * `paths`: the files being verified. Without a tsconfig the check does not
+ * `paths`: the files being verified, else the changed ones git names. Without a tsconfig the check does not
  * apply when none of them is TypeScript; TypeScript left unchecked stays open.
  */
 export async function runTypecheck(
@@ -54,7 +55,9 @@ export async function runTypecheck(
   return timedCheck("typecheck", async () => {
     const tsconfig = path.join(workspaceRoot, "tsconfig.json");
     if (!existsSync(tsconfig)) {
-      const typescriptInScope = paths === undefined || paths.some((p) => TYPESCRIPT_SOURCE.test(p));
+      const scope = paths ?? (await gitChangedFiles(workspaceRoot));
+      const typescriptInScope =
+        (paths === undefined && scope.length === 0) || scope.some((p) => TYPESCRIPT_SOURCE.test(p));
       return {
         check: "typecheck",
         success: true,

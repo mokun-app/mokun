@@ -3,7 +3,7 @@ import path from "node:path";
 import { phrase } from "../display-catalog/render-phrase.js";
 import { formatFindingsPreview } from "./finding-priority.js";
 import { gitChangedFiles } from "../workspace/workspace-scan-utils.js";
-import { runNodeSyntaxCheck } from "./checks/node-syntax.js";
+import { runNodeSyntaxCheck, untransformedScripts } from "./checks/node-syntax.js";
 import { runProjectChecks } from "./linter-runner.js";
 import {
   parseIntegrationCheckSuccess,
@@ -26,7 +26,8 @@ import {
   describeNotes,
   failureFinding,
   failureNote,
-  isTestNotRun
+  isTestNotRun,
+  verificationGaps
 } from "./project-verify-result.js";
 import {
   resolveRequestedChecks,
@@ -159,12 +160,11 @@ interface PartialVerdictFacts {
 
 /** A pass needs enough checks that really ran: too few, or a skipped build / run / test check, is partial. */
 function isPartialVerdict(facts: PartialVerdictFacts): boolean {
-  const { workspaceRoot, checks, executed, skipped } = facts;
+  const { workspaceRoot, checks, executed } = facts;
+  const gaps = verificationGaps(facts.skipped);
   const hasPackageJson = existsSync(path.join(workspaceRoot, "package.json"));
   const tooFewExecuted =
-    executed.length > 0 &&
-    executed.length < MIN_EXECUTED_CHECKS_FOR_FULL_PASS &&
-    skipped.length >= 2;
+    executed.length > 0 && executed.length < MIN_EXECUTED_CHECKS_FOR_FULL_PASS && gaps.length >= 2;
   // Scaffold package.json on a static HTML / scratch workspace must not force
   // a "partial / install deps" fail when tooling checks correctly skipped.
   return (
@@ -174,7 +174,7 @@ function isPartialVerdict(facts: PartialVerdictFacts): boolean {
     (!facts.vanillaStatic &&
       !facts.scaffoldPackageOnly &&
       hasPackageJson &&
-      (tooFewExecuted || (skipped.length > 0 && executed.length <= 1 && facts.failureCount === 0)))
+      (tooFewExecuted || (gaps.length > 0 && executed.length <= 1 && facts.failureCount === 0)))
   );
 }
 
@@ -265,6 +265,11 @@ async function collectVerifyChecks(
     checks.push(
       ...(await runVanillaScriptChecks(workspaceRoot, vanillaScripts, !alreadyHasSyntax))
     );
+  }
+
+  const plainScripts = untransformedScripts(workspaceRoot, changedForScope);
+  if (plainScripts.length > 0 && !checks.some((c) => c.check === "node-syntax")) {
+    checks.push(await runNodeSyntaxCheck(workspaceRoot, plainScripts));
   }
 
   if (selectedChecks.length > 0) {
