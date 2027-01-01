@@ -10,6 +10,7 @@ import {
 import { HOST_GIT_INSPECT_CONFIG, HOST_GIT_LOCALE_ENV } from "../workspace/host-git.js";
 import { spawn } from "node:child_process";
 import { gitDeadline } from "../platform/learned-exec.js";
+import { childInput } from "../utils/child-input.js";
 
 export interface GitRun {
   code: number;
@@ -125,8 +126,7 @@ export function runGit(args: readonly string[], options: GitRunOptions): Promise
         stderr: Buffer.concat(err).toString("utf8")
       });
     });
-    child.stdin.on("error", () => undefined);
-    child.stdin.end(options.input ?? "");
+    childInput(child, "shell-ghost-git").end(options.input ?? "");
   });
 }
 

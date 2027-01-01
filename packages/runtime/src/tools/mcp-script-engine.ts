@@ -20,6 +20,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { childInput } from "../utils/child-input.js";
 
 /** One call the program asked for. */
 export interface McpScriptCall {
@@ -270,10 +271,6 @@ function listenToSandbox(
       logs: logLines(frame.logs)
     });
   });
-  // A reply to a program that already ended meets a closed pipe.
-  child.stdin.on("error", (error) =>
-    noteSuppressedError("mcp-script-engine.stdin", error, "best-effort")
-  );
   child.stderr.setEncoding("utf8");
   child.stderr.on("data", (chunk: string) => {
     if (stderr.length < MAX_STDERR_BYTES) stderr += chunk;
@@ -326,7 +323,9 @@ export function runMcpScript(options: McpScriptOptions): Promise<McpScriptRun> {
       clock,
       reply: (id, reply) => {
         if (settled) return;
-        child.stdin.write(`${JSON.stringify({ t: "result", id, ...reply })}\n`);
+        childInput(child, "mcp-script-engine").write(
+          `${JSON.stringify({ t: "result", id, ...reply })}\n`
+        );
       },
       isSettled: () => settled
     });
@@ -340,6 +339,8 @@ export function runMcpScript(options: McpScriptOptions): Promise<McpScriptRun> {
     listenToSandbox(child, { finish, handleCall: dispatcher.handle, isSettled: () => settled });
 
     clock.resume();
-    child.stdin.write(`${JSON.stringify({ t: "start", code: options.code })}\n`);
+    childInput(child, "mcp-script-engine").write(
+      `${JSON.stringify({ t: "start", code: options.code })}\n`
+    );
   });
 }

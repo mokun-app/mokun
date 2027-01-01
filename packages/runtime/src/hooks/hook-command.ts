@@ -12,6 +12,7 @@ import { hookRunEnv, resolveSkillHookSpawnPlan } from "./skill-hook-spawn.js";
 import type { MokunCommandHook } from "./hook-config-types.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { childInput } from "../utils/child-input.js";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 export const MAX_HOOK_OUTPUT_CHARS = 24_000; // @provenance cap
@@ -196,12 +197,7 @@ export async function runCommandHook(
       clearTimeout(timer);
       resolve(hookExitResult(hook.command, code, stdout, stdoutCut, stderr));
     });
-    // A hook that never reads stdin may exit first; the late write then fails
-    // with EPIPE, which without a listener is an uncaught exception.
-    child.stdin.on("error", (error: NodeJS.ErrnoException) => {
-      if (error.code !== "EPIPE") console.warn(`[hooks] stdin write failed: ${error.message}`);
-    });
-    child.stdin.end(stdin);
+    childInput(child, "hook-command").end(stdin);
   });
 }
 

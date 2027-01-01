@@ -1,6 +1,7 @@
 import { ptyStdinPayload } from "./shell-pty.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { ShellTask } from "./shell-task-types.js";
+import { childInput } from "../../utils/child-input.js";
 
 export function resizeShellTask(
   task: ShellTask,
@@ -45,7 +46,8 @@ export function writeShellTaskInput(
     };
   }
 
-  if (!task.proc?.stdin || task.proc.stdin.destroyed || task.transport !== "pipe") {
+  const stdin = task.proc ? childInput(task.proc, "shell-task") : undefined;
+  if (!stdin || stdin.destroyed || task.transport !== "pipe") {
     return {
       ok: false,
       reason:
@@ -55,14 +57,14 @@ export function writeShellTaskInput(
   const payload = options.appendNewline ? `${input}\n` : input;
   try {
     if (options.closeStdin) {
-      task.proc.stdin.end(payload);
+      stdin.end(payload);
       return {
         ok: true,
         bytesWritten: Buffer.byteLength(payload, "utf8"),
         closedStdin: true
       };
     }
-    task.proc.stdin.write(payload);
+    stdin.write(payload);
   } catch (error) {
     return { ok: false, reason: `stdin write failed: ${unknownErrorMessage(error)}` };
   }

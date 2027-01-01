@@ -35,6 +35,7 @@ import {
   PUBLISHED_FILE_NAME,
   VENDOR_DIR
 } from "./third-party-names.js";
+import { childInput } from "../utils/child-input.js";
 
 export type ThirdPartyKind = "package" | "vendored" | "generated" | "minified";
 
@@ -252,10 +253,7 @@ async function projectDeclarations(
       cwd: workspaceRoot,
       maxBuffer: ATTRIBUTE_ANSWER_MAX_BYTES
     });
-    run.child.stdin?.on("error", (error) =>
-      noteSuppressedError("third-party-source.attributeInput", error, "probe")
-    );
-    run.child.stdin?.end(asked.map((rel) => `${rel}\0`).join(""));
+    childInput(run.child, "third-party-source")?.end(asked.map((rel) => `${rel}\0`).join(""));
     answer = (await run).stdout.toString("utf8");
   } catch (error) {
     // Not a git work tree, or no git: nothing is declared.

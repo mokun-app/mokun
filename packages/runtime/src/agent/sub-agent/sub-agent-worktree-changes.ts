@@ -22,6 +22,7 @@ import {
   type EntryRoots
 } from "./sub-agent-worktree-entries.js";
 import { MOKUN_CONTENT_ENTRIES, worktreeEntryScopes } from "./sub-agent-worktree-scope.js";
+import { childInput } from "../../utils/child-input.js";
 
 /** The subject of the commit that holds the parent's state at spawn. */
 export const BASE_COMMIT_SUBJECT = "mokun: sub-agent base";
@@ -52,7 +53,7 @@ export async function git(cwd: string, args: string[], input?: string | Buffer):
       timeout: run.deadline.ms,
       maxBuffer: 256 * 1024 * 1024
     });
-    if (input !== undefined) child.child.stdin?.end(input);
+    if (input !== undefined) childInput(child.child, "sub-agent-worktree")?.end(input);
     const { stdout } = await child;
     run.settle("ok");
     return Buffer.from(stdout).toString("utf8");

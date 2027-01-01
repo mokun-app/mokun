@@ -17,6 +17,7 @@ import {
   type LearnedDeadlineSpec
 } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { childInput } from "../utils/child-input.js";
 
 const DEFAULT_KILL_GRACE_MS = 1200;
 /**
@@ -147,12 +148,7 @@ function captureOutput(
 }
 
 function feedInput(child: ChildProcess, input: string): void {
-  if (!child.stdin) return;
-  // A child that exits without reading its stdin raises EPIPE here; its exit code tells the story.
-  child.stdin.on("error", (error) =>
-    noteSuppressedError("process-group.stdin", error, "best-effort")
-  );
-  child.stdin.end(input);
+  childInput(child, "process-group")?.end(input);
 }
 
 function commandFailure(

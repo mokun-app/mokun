@@ -14,6 +14,7 @@ import {
 } from "../sandbox/spawn-tool-server.js";
 import { encodeFrame, FrameReader } from "../utils/content-length-frames.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
+import { childInput } from "../utils/child-input.js";
 
 /**
  * Deadline of an LSP request until its method and server have enough latency samples.
@@ -144,7 +145,6 @@ export class JsonRpcStdioTransport {
     proc.stderr.on("data", (chunk: Buffer) => {
       this.stderrTail = (this.stderrTail + chunk.toString("utf8")).slice(-STDERR_TAIL_CHARS);
     });
-    proc.stdin.on("error", (error) => noteSuppressedError("jsonrpc-stdio.stdin", error, "probe"));
     // ENOENT / EACCES arrive here; the cause is what the model can act on.
     proc.on("error", (error) =>
       this.markDead(proc, `LSP process error: ${unknownErrorMessage(error)}`)
@@ -239,7 +239,7 @@ export class JsonRpcStdioTransport {
 
   private writeMessage(message: JsonRpcMessage): void {
     if (!this.proc?.stdin.writable) return;
-    this.proc.stdin.write(encodeFrame(message), "utf8");
+    childInput(this.proc, "jsonrpc-stdio").write(encodeFrame(message), "utf8");
   }
 
   private handleMessage(raw: string): void {

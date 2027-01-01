@@ -14,6 +14,7 @@
 import { spawn } from "node:child_process";
 import type { AnalysisTable } from "./run-analysis-tables.js";
 import { hostSpawnCwd } from "../../platform/host-spawn-cwd.js";
+import { childInput } from "../../utils/child-input.js";
 
 export interface JsEngineResult {
   ok: boolean;
@@ -189,7 +190,7 @@ export function runJsEngine(options: JsEngineOptions): Promise<JsEngineResult> {
       finish(parseChildEnvelope(stdout));
     });
 
-    child.stdin.end(
+    childInput(child, "run-analysis-js").end(
       JSON.stringify({
         code: options.code,
         rows: options.dataPayload.rows,

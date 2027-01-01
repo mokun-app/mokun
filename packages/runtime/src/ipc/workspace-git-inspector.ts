@@ -14,6 +14,7 @@ import {
   unknownErrorMessage
 } from "../utils/unknown-error.js";
 import { asScalarString } from "../utils/unknown-record.js";
+import { childInput } from "../utils/child-input.js";
 
 /**
  * `abs` with symlinks followed as far as it exists: the nearest existing
@@ -370,8 +371,7 @@ export async function discardWorkspaceGitHunk(
         if (code === 0) resolve();
         else reject(new Error(stderr.trim() || `git apply failed (${code})`));
       });
-      child.stdin.write(patch);
-      child.stdin.end();
+      childInput(child, "workspace-git-inspector").end(patch);
     });
     return { success: true };
   } catch (error) {

@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { childInput } from "./child-input.js";
 
 export type OsSecretStoreKind =
   "macos-keychain" | "secret-service" | "windows-dpapi" | "local-key" | "memory";
@@ -73,7 +74,7 @@ export function runSecretCommand(
       clearTimeout(timer);
       resolve({ code: code ?? 1, stdout, stderr });
     });
-    child.stdin.end(stdin ?? "");
+    childInput(child, "os-secret").end(stdin ?? "");
   });
 }
 
