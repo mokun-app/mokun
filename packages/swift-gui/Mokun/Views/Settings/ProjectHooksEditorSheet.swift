@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The project's `.mokun/hooks.json` as text, and what Claude Code's settings files declare beside it.
+/// What Claude Code's settings files declare, first because it may wait for approval, and the project's
+/// `.mokun/hooks.json` as text.
 /// Layout only — `SettingsViewModel+RemainingPanes` owns the flights.
 struct ProjectHooksEditorSheet: View {
     @Bindable var model: SettingsViewModel
@@ -15,7 +16,6 @@ struct ProjectHooksEditorSheet: View {
                 .foregroundStyle(MokunTheme.ink)
             ScrollView {
                 VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-                    SettingsCard { editor }
                     if let imported = model.importedHooks {
                         SettingsCard {
                             ImportedClaudeHooksBlock(
@@ -28,6 +28,7 @@ struct ProjectHooksEditorSheet: View {
                             )
                         }
                     }
+                    SettingsCard { editor }
                 }
                 .padding(2)
             }

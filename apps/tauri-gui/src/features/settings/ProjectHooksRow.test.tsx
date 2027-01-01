@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ProjectHooksRow } from "./ProjectHooksRow.js";
 
 const hooksJson = (event: string, command: string): string =>
@@ -40,6 +40,31 @@ describe("ProjectHooksRow", () => {
     expect(await screen.findByText("1 active")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Hooks/ }));
     expect(screen.getByText(/Not approved/)).toBeTruthy();
+  });
+
+  it("leads from the closed row to the approval of imported hooks", async () => {
+    const actions = row();
+    actions.load.mockResolvedValue({
+      path: "/work/.mokun/hooks.json",
+      json: "{}",
+      imported: {
+        sources: ["/work/.claude/settings.json"],
+        json: hooksJson("Stop", "./tests.sh"),
+        trust: { state: "untrusted", hooksHash: "sha256:1" },
+        skipped: ["PreToolUse (Task)"]
+      }
+    });
+    cleanup();
+    render(<ProjectHooksRow mode="light" actions={actions} />);
+    expect(await screen.findByText("Not approved")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Hooks/ }));
+    expect(screen.getByText(/never run: PreToolUse \(Task\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Review and approve…" }));
+    expect(
+      await within(screen.getByRole("dialog")).findByRole("button", {
+        name: /Approve imported hooks/
+      })
+    ).toBeTruthy();
   });
 
   it("takes a skill's consent back after asking", async () => {

@@ -243,13 +243,13 @@ export function ProjectHooksRow({
       : null
   ].filter((note): note is string => note !== null);
   const title = uiText("shellSecurity.hooks.title");
+  const waiting = payload?.imported ? importedHooksNeedApproval(payload.imported) : false;
+  const activeText = active > 0 ? uiText("shellSecurity.hooks.active", { count: active }) : null;
+  // Waiting for the user comes before what already runs.
+  const summary = waiting ? uiText("settings.importedHooks.notApproved") : activeText;
   return (
     <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-      <SettingsDisclosureRow
-        mode={mode}
-        title={title}
-        value={active > 0 ? uiText("shellSecurity.hooks.active", { count: active }) : null}
-      >
+      <SettingsDisclosureRow mode={mode} title={title} value={summary}>
         {project.length + approvals.length + imported.length > 0 ? (
           <HookList
             mode={mode}
@@ -273,7 +273,7 @@ export function ProjectHooksRow({
           </InlineError>
         ) : null}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {payload?.imported && importedHooksNeedApproval(payload.imported) ? (
+          {waiting ? (
             <SettingsButton mode={mode} variant="primary" onClick={() => setEditing(true)}>
               {uiText("shellSecurity.hooks.review")}
             </SettingsButton>

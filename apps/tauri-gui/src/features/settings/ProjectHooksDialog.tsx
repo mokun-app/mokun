@@ -1,6 +1,6 @@
 /**
- * The project's `.mokun/hooks.json` as text, and what Claude Code's settings files declare beside it
- * (Swift `ProjectHooksEditorSheet`). Saving the text is the consent to run it; the imported hooks are
+ * What Claude Code's settings files declare, first because it may wait for approval, and the
+ * project's `.mokun/hooks.json` as text (Swift `ProjectHooksEditorSheet`). Saving the text is the consent to run it; the imported hooks are
  * approved as shown (`ImportedClaudeHooks.tsx`).
  */
 
@@ -292,6 +292,17 @@ export function ProjectHooksDialog({
       }
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        {editor.imported !== null ? (
+          <ImportedClaudeHooksSection
+            mode={mode}
+            imported={editor.imported}
+            approving={approval.approving}
+            disabled={editor.busy !== null}
+            message={approval.message}
+            error={approval.error}
+            onApprove={() => void approval.approve()}
+          />
+        ) : null}
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <EditorHeader
             mode={mode}
@@ -316,17 +327,6 @@ export function ProjectHooksDialog({
           <EditorFooter mode={mode} editor={editor} />
         </div>
         <SettingsNote mode={mode}>{uiText("settings.hooks.note")}</SettingsNote>
-        {editor.imported !== null ? (
-          <ImportedClaudeHooksSection
-            mode={mode}
-            imported={editor.imported}
-            approving={approval.approving}
-            disabled={editor.busy !== null}
-            message={approval.message}
-            error={approval.error}
-            onApprove={() => void approval.approve()}
-          />
-        ) : null}
       </div>
     </Dialog>
   );

@@ -27,10 +27,16 @@ struct ProjectHooksRow: View {
             + model.skillHookApprovals.count
     }
 
+    /// What the closed row says: waiting for the user comes before what already runs.
+    private var summary: String? {
+        if model.importedHooks?.needsApproval == true { return String(localized: "Not approved") }
+        return activeCount > 0 ? String(localized: "\(activeCount) active", comment: "How many hooks run") : nil
+    }
+
     var body: some View {
         SettingsDisclosureRow(
             title: String(localized: "Hooks"),
-            value: activeCount > 0 ? String(localized: "\(activeCount) active", comment: "How many hooks run") : nil,
+            value: summary,
             isExpanded: $isExpanded
         ) {
             ForEach(project) { line($0, origin: String(localized: "Project"), isActive: model.projectHooksAreTrusted) }
