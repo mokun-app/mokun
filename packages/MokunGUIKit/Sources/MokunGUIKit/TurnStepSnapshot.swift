@@ -38,6 +38,8 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
     public var activity: String?
     /// The last lines a running tool printed so far (runtime `liveOutputTail`); live-only.
     public var liveOutput: String?
+    /// The shell task a running call waits on, stoppable on its own; live-only.
+    public var shellTaskId: String?
     /// The typed expand body a running tool has so far (the pages it read); live-only, like `liveOutput`.
     public var detail: StepDetail?
     /// Completed MCP tool step with an inline view — see `McpAppBinding`.
@@ -68,7 +70,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         subAgentId: String? = nil, resolvedPath: String? = nil, resolvedAccess: String? = nil,
         command: String? = nil, startedAt: TimeInterval? = nil, completedAt: TimeInterval? = nil,
         thinkingDurationMs: Int? = nil, additions: Int? = nil, deletions: Int? = nil, diff: String? = nil,
-        actions: [String]? = nil, activity: String? = nil, liveOutput: String? = nil, mcpApp: McpAppBinding? = nil,
+        actions: [String]? = nil, activity: String? = nil, liveOutput: String? = nil, shellTaskId: String? = nil, mcpApp: McpAppBinding? = nil,
         designDraft: DesignDraftStep? = nil, phrases: StepPhraseKeys? = nil, browser: BrowserStepFacts? = nil,
         outcome: String? = nil, program: String? = nil, messageId: String? = nil, countsInDiff: Bool? = nil,
         detail: StepDetail? = nil, tone: StepTone? = nil
@@ -99,6 +101,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         self.actions = actions
         self.activity = activity
         self.liveOutput = liveOutput
+        self.shellTaskId = shellTaskId
         self.mcpApp = mcpApp
         self.designDraft = designDraft
         self.phrases = phrases
@@ -144,6 +147,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         resolvedAccess = c.lenient(String.self, .resolvedAccess)
         actions = c.lenient([String].self, .actions)
         liveOutput = c.lenient(String.self, .liveOutput)
+        shellTaskId = c.lenient(String.self, .shellTaskId)
         detail = c.lenient(StepDetail.self, .detail)
         designDraft = c.lenient(DesignDraftStep.self, .designDraft)
         phrases = c.lenient(StepPhraseKeys.self, .phrases)

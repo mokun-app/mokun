@@ -232,4 +232,39 @@ describe("tool card lines a guard wrote", () => {
       .liveTurnPresentation?.steps.find((entry) => entry.toolCallId === "call-tests");
     expect(step).toMatchObject({ phase: "completed", tone: "warning" });
   });
+
+  it("settles a command the user stopped as stopped, open to what it printed", () => {
+    const store = new AgentStore({ messages: [] });
+    const orchestrator = new FakeOrchestrator();
+    new AgentEventBridge(orchestrator as never, store, 0, {}).attach();
+    orchestrator.emit({ type: "turn_started", orchestratorId: "main" });
+    orchestrator.emit({
+      type: "tool_call",
+      orchestratorId: "main",
+      toolName: "shell_exec",
+      toolCallId: "call-watch",
+      arguments: '{"command":"npm test -- --watch"}'
+    } as never);
+    orchestrator.emit({
+      type: "tool_result",
+      orchestratorId: "main",
+      toolName: "shell_exec",
+      toolCallId: "call-watch",
+      output: JSON.stringify({
+        success: false,
+        cancelled: true,
+        stopped_by_user: true,
+        message: "The user stopped this command.",
+        output_tail: "12 tests passed"
+      })
+    } as never);
+    const message = messageOf(store, "call-watch");
+    expect(message?.isError).toBe(false);
+    expect(message?.presentation).toMatchObject({
+      phase: "cancelled",
+      outcome: "stopped by you",
+      detail: { output: { preview: "12 tests passed" } }
+    });
+    expect(message?.presentation?.detail?.failure).toBeUndefined();
+  });
 });

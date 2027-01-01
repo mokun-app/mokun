@@ -84,6 +84,8 @@ export interface ShellTask {
   networkNote?: string;
   /** How the spawn plan wrapped this command in the OS sandbox (fact, not a text guess); absent when it ran unsandboxed. */
   containment?: ShellContainment;
+  /** The user ended this command from a client, so its end says nothing about the command itself. */
+  stoppedByUser?: true;
   /** What the command changed and whether it is undoable (shell ghost checkpoint). */
   checkpointNote?: string;
   /** File transport: the sandbox wrapper's own stderr, open until the task settles. */

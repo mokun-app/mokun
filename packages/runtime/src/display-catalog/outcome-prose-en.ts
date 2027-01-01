@@ -29,7 +29,8 @@ export const OUTCOME_PROSE_EN = {
   "outcome.tests_passed_of": (a) =>
     `${a.count} of ${a.total} ${a.total === 1 ? "test" : "tests"} passed`,
   "outcome.not_run": "not run",
-  "outcome.exit_code": "exit {code}"
+  "outcome.exit_code": "exit {code}",
+  "outcome.stopped_by_user": "stopped by you"
 } satisfies Record<string, PhraseTemplate>;
 
 export type OutcomeProseKey = keyof typeof OUTCOME_PROSE_EN;

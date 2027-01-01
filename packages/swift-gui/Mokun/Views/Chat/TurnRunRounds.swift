@@ -108,7 +108,7 @@ enum TurnRailRowFacts {
         RailRowFacts.resolve(
             title: title, detail: detail,
             programs: (members.isEmpty ? [step] : members).compactMap(\.program),
-            outcome: step.phase == .completed ? step.outcome : nil,
+            outcome: step.phase == .completed || step.phase == .cancelled ? step.outcome : nil,
             running: running, failed: step.phase == .failed, merged: members.count > 1
         )
     }

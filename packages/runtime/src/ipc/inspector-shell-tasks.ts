@@ -239,7 +239,7 @@ export function killInspectorShellTask(
   }
   const manager = managerHoldingShellTask(roots, id);
   if (!manager) return { success: false, error: "task not found" };
-  const result = manager.kill(id);
+  const result = manager.kill(id, "user");
   if (!result.ok) {
     return { success: false, error: result.reason ?? "kill failed" };
   }

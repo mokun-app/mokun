@@ -1209,6 +1209,7 @@
 		B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */; };
 		BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F72088FE99839DC49130 /* GitCommitModel.swift */; };
 		D1F5C0100100 /* GitCommitChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100101 /* GitCommitChoice.swift */; };
+		D1F5C0100130 /* StopCommandButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100131 /* StopCommandButton.swift */; };
 		D1F5C0100050 /* CompanionSplitWidths.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100051 /* CompanionSplitWidths.swift */; };
 		B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */; };
 		B9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */; };
@@ -2572,6 +2573,7 @@
 		F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextSearch.swift; sourceTree = "<group>"; };
 		FF64F72088FE99839DC49130 /* GitCommitModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitModel.swift; sourceTree = "<group>"; };
 		D1F5C0100101 /* GitCommitChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitChoice.swift; sourceTree = "<group>"; };
+		D1F5C0100131 /* StopCommandButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopCommandButton.swift; sourceTree = "<group>"; };
 		D1F5C0100051 /* CompanionSplitWidths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSplitWidths.swift; sourceTree = "<group>"; };
 		F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStore.swift; sourceTree = "<group>"; };
 		F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceChangesModel.swift; sourceTree = "<group>"; };
@@ -3388,6 +3390,7 @@
 				WBNCH0042 /* GitStripView.swift */,
 				F036FE210DCE304D61D8370F /* GitCommitCard.swift */,
 				D1F5C0100111 /* GitCommitFileRow.swift */,
+				D1F5C0100131 /* StopCommandButton.swift */,
 				D1F5C0100121 /* ToolDiffHunkHeader.swift */,
 				WBNCH0032 /* GitStripStore.swift */,
 				WBNCH0022 /* GitStripPolicy.swift */,
@@ -4799,6 +4802,7 @@
 				B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */,
 				BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */,
 				D1F5C0100100 /* GitCommitChoice.swift in Sources */,
+				D1F5C0100130 /* StopCommandButton.swift in Sources */,
 				D1F5C0100050 /* CompanionSplitWidths.swift in Sources */,
 				B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */,
 				B9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift in Sources */,

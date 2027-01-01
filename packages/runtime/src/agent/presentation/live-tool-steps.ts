@@ -130,14 +130,16 @@ export function progressedToolStep(
   const pages = update.pages ?? [];
   const liveOutput = update.output === undefined ? undefined : liveOutputTail(update.output);
   const printed = liveOutput !== undefined && liveOutput !== (current.liveOutput ?? "");
-  if (!activity && pages.length === 0 && !printed) return null;
+  const stoppable = update.shellTaskId !== undefined && update.shellTaskId !== current.shellTaskId;
+  if (!activity && pages.length === 0 && !printed && !stoppable) return null;
   const detail = pages.length > 0 ? readPagesDetail(current.detail, pages) : current.detail;
   return {
     step: {
       ...(activity ? withActivityPhrase(current, update.activityPhrase) : current),
       ...(activity ? { activity } : {}),
       ...(detail ? { detail } : {}),
-      ...(printed ? { liveOutput } : {})
+      ...(printed ? { liveOutput } : {}),
+      ...(stoppable ? { shellTaskId: update.shellTaskId } : {})
     },
     activity
   };

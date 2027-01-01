@@ -11,17 +11,35 @@ import { appendSkillBuildRecoveryHint } from "./shell-recovery-hint.js";
 import { type ShellTask } from "../../../shell/shell-task-manager.js";
 import { reportProgramResult } from "../../../../utils/tool-call-context.js";
 import { leftRunningNote } from "../../../shell/shell-left-running.js";
-import { modelShellText } from "../../../shell/terminal-text.js";
+import { shellOutputTotalChars } from "../../../shell/shell-output-window.js";
+import { modelShellText, readModelShellWindow } from "../../../shell/terminal-text.js";
 
 /** A `shell_exec` that settled inside its foreground wait — an ordinary tool result. */
 export function formatForegroundExecResult(
   current: ShellTask,
   offeredTools?: ReadonlySet<string>
 ): string {
+  if (current.stoppedByUser) return formatStoppedByUser(current);
   const result = formatForegroundExecBody(current, offeredTools);
   const network = current.networkNote ? `\n(network: ${current.networkNote})` : "";
   const text = `${result}${network}${leftRunningNote(current)}`;
   return reportTaskProgram(current, modelShellText(current, current.output), text);
+}
+
+/**
+ * The result of a command the user ended while the answer went on: called off,
+ * neither a failure of the command nor a success, with what it printed until then.
+ */
+export function formatStoppedByUser(task: ShellTask): string {
+  const answer = JSON.stringify({
+    success: false,
+    cancelled: true,
+    stopped_by_user: true,
+    message:
+      "The user stopped this command, not your answer. Go on with what it printed so far; do not start it again unless the user asks or the task cannot be finished without it, and then say so first.",
+    output_tail: readModelShellWindow(task, shellOutputTotalChars(task) - 8_000).text.trim()
+  });
+  return reportProgramResult(answer, true);
 }
 
 /** States the program result (and its own verdict on itself) when the task ran to an exit. */

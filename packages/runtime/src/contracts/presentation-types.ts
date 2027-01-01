@@ -272,6 +272,8 @@ export interface TurnStepSnapshot {
    * escapes removed. Live-only: afterwards the tool message's `detail.output` takes over.
    */
   liveOutput?: string;
+  /** The shell task a running call waits on, stoppable on its own (`killInspectorShellTask`). Live-only. */
+  shellTaskId?: string;
   /** The pages a running tool has read so far. Live-only, like `liveOutput`. */
   detail?: StepDetail;
   startedAt?: number;

@@ -298,7 +298,7 @@ final class TurnRailRowFactsTests: XCTestCase {
             targetPath: "docs/plan.md", mcpServer: "Garden", subAgentId: "a1", resolvedPath: "/work/docs/plan.md",
             resolvedAccess: "write", command: "ls", startedAt: 1, completedAt: 2, thinkingDurationMs: 3,
             additions: 4, deletions: 5, diff: "+a", actions: ["opened"], activity: "Writing", liveOutput: "line",
-            mcpApp: McpAppBinding(serverId: "s", toolName: "t", resourceUri: "ui://a"),
+            shellTaskId: "shell_1", mcpApp: McpAppBinding(serverId: "s", toolName: "t", resourceUri: "ui://a"),
             designDraft: DesignDraftStep(ref: "artifacts/a/a.html", revision: 1),
             phrases: StepPhraseKeys(titleKey: "step.write"), browser: BrowserStepFacts(url: "http://localhost/"),
             outcome: "done", program: "ls", messageId: "m1", countsInDiff: true,
@@ -319,6 +319,13 @@ final class TurnRailRowFactsTests: XCTestCase {
         var expected = step
         expected.title = "Wrote plan.md"
         XCTAssertEqual(step.applyingRailStep(rail), expected)
+    }
+
+    func testACalledOffCommandSaysWhoStoppedIt() {
+        var step = shell("s1", program: "npm", outcome: "stopped by you")
+        step.phase = .cancelled
+        let facts = TurnRailRowFacts.resolve(step: step, members: [step], title: "Stopped a command", detail: nil, running: false)
+        XCTAssertEqual(facts.outcome, "stopped by you")
     }
 
     func testOutcomeAndProgramDecodeFromTheWire() throws {

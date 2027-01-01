@@ -34,6 +34,8 @@ export interface ToolProgressUpdate {
   pages?: ToolProgressPage[];
   /** The newest part of what the tool printed so far — replaces the previous text. */
   output?: string;
+  /** The shell task the call waits on, once the user may want to stop just it. */
+  shellTaskId?: string;
 }
 
 export type ToolProgressSink = (update: ToolProgressUpdate) => void;
@@ -59,20 +61,22 @@ export interface ToolProgressReport {
   activity?: string | DisplayPhrase;
   pages?: ToolProgressPage[];
   output?: string;
+  shellTaskId?: string;
 }
 
 /** Report progress for the tool call running in this async context (no-op outside one). */
 export function reportToolProgress(report: ToolProgressReport): void {
   const sink = progressScope.getStore();
   if (!sink) return;
-  const { activity, pages, output } = report;
+  const { activity, pages, output, shellTaskId } = report;
   deliver(sink, {
     ...(typeof activity === "string" ? { activity } : {}),
     ...(activity && typeof activity !== "string"
       ? { activity: renderBasePhrase(activity), activityPhrase: activity }
       : {}),
     ...(pages ? { pages } : {}),
-    ...(output !== undefined ? { output } : {})
+    ...(output !== undefined ? { output } : {}),
+    ...(shellTaskId ? { shellTaskId } : {})
   });
 }
 

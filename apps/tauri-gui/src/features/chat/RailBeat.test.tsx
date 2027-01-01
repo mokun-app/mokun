@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readChatMessage, type ChatStepView } from "../../domain/presentation.js";
 import { StepDetailProvider } from "./step-detail-host.js";
 import type { ToolDensity } from "./chat-appearance-prefs.js";
@@ -118,6 +118,54 @@ describe("RailBeat", () => {
     fireEvent.click(chip);
     expect(chip.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("all green")).toBeDefined();
+  });
+});
+
+describe("the stop of one running command", () => {
+  const running = (shellTaskId?: string) =>
+    step("a", {
+      phase: "running",
+      command: "npm test -- --watch",
+      ...(shellTaskId ? { shellTaskId } : {})
+    });
+  const context: BeatContext = {
+    mode: "light",
+    chatFontSize: 14,
+    density: "standard",
+    scope: "turn:group",
+    streamNotice: undefined
+  };
+  const show = (steps: ChatStepView[], stopCommand: (id: string) => Promise<boolean>) =>
+    render(
+      <StepDetailProvider messages={[]} actions={{ stopCommand }}>
+        <ul>
+          <RailBeat
+            context={context}
+            view={beatViews(projectBeats(steps, true), steps)[0]!}
+            text=""
+            windowed={false}
+            enter={false}
+          />
+        </ul>
+      </StepDetailProvider>
+    );
+
+  it("stands on a command the runtime lets go of alone, and nowhere else", async () => {
+    const stop = vi.fn().mockResolvedValue(false);
+    show([running()], stop);
+    expect(screen.queryByRole("button", { name: "Stop this command" })).toBeNull();
+    cleanup();
+    show([running("shell_1")], stop);
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: "Stop this command" });
+    fireEvent.click(button);
+    expect(stop).toHaveBeenCalledWith("shell_1");
+    expect(button.disabled).toBe(true);
+    await waitFor(() => expect(button.disabled).toBe(false));
+  });
+
+  it("says on the row who stopped it", () => {
+    show([step("a", { phase: "cancelled", outcome: "stopped by you" })], vi.fn());
+    expect(screen.getByText("stopped by you")).toBeDefined();
   });
 });
 

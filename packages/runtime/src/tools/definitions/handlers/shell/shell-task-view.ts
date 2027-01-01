@@ -65,6 +65,7 @@ export function toShellTaskView(task: ShellTask) {
     exit_code: task.exitCode ?? null,
     exit_message: exitInfo?.message ?? null,
     signal: task.signal ?? null,
+    ...(task.stoppedByUser ? { stopped_by_user: true } : {}),
     output_truncated: task.outputTruncated,
     ...(task.networkNote ? { network_note: task.networkNote } : {}),
     ...shellPromptHint(task)

@@ -28,7 +28,10 @@ import type {
   SubAgentRunPresentation
 } from "../../contracts/presentation-types.js";
 import { capMessages } from "./agent-store-reducers.js";
-import { isPresentedToolResultError } from "../../tools/tool-result/tool-result-outcome.js";
+import {
+  declaresCancelledResult,
+  isPresentedToolResultError
+} from "../../tools/tool-result/tool-result-outcome.js";
 import { truncate } from "../../utils/text-utils.js";
 
 const TOOL_TEXT_TRUNCATION = "\n…[truncated]";
@@ -204,10 +207,12 @@ export function applyToolMessageState(
     role: "tool",
     text: storedText,
     ...(storedModelText !== undefined ? { modelText: storedModelText } : {}),
-    // A preview's call was not executed, and a test run with failed tests did its job: no failure of either.
+    // A preview's call was not executed, a test run with failed tests did its job, and a call that was
+    // called off did not break: no failure of any.
     isError:
       !isPreview(presentation) &&
       presentation?.tone === undefined &&
+      !declaresCancelledResult(modelText ?? text) &&
       isPresentedToolResultError(storedText, toolOutcome, storedModelText),
     ...(toolOutcome ? { toolOutcome } : {}),
     ...(toolName !== undefined ? { toolName } : {}),

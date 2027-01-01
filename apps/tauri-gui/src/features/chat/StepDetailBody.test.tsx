@@ -64,7 +64,7 @@ function renderRail(
       sessionId="s-1"
       workspaceRoot="/work/demo"
     >
-      <StepDetailProvider messages={messages} fetchFull={options.fetchFull}>
+      <StepDetailProvider messages={messages} actions={{ fetchMessageDetails: options.fetchFull }}>
         <TurnSteps
           mode="light"
           live={false}

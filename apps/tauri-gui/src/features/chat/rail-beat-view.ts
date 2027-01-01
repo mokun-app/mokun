@@ -126,7 +126,7 @@ export function chipOutcome(view: ChipView): string | null {
     programs: [],
     outcome: head.outcome,
     running: isRunning(chip.phase),
-    failed: chip.phase === "failed" || chip.phase === "cancelled",
+    failed: chip.phase === "failed",
     merged: members.length > 1
   }).outcome;
 }

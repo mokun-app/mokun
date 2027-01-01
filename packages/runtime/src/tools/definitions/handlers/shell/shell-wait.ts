@@ -12,7 +12,11 @@ import { readModelShellWindow } from "../../../shell/terminal-text.js";
 import { shellOutputTotalChars } from "../../../shell/shell-output-window.js";
 import { waitForShellChange } from "../../../shell/shell-output-wait.js";
 import { getModelVisibleTask, noteModelObserved } from "./shell-model-task.js";
-import { formatForegroundExecResult, reportTaskProgram } from "./shell-foreground-result.js";
+import {
+  formatForegroundExecResult,
+  formatStoppedByUser,
+  reportTaskProgram
+} from "./shell-foreground-result.js";
 
 /**
  * How often a file-backed task is re-read while waited on: its output and exit
@@ -63,13 +67,14 @@ async function runShellWaitExit(
   if (!task) return JSON.stringify({ success: false, error: "task not found", task_id: taskId });
   const reportLiveOutput = shellLiveOutputReporter();
   while (task.status === "running" && Date.now() - start < timeoutMs && !toolCallAborted()) {
-    reportLiveOutput(task);
-    await awaitShellChange(task, timeoutMs - (Date.now() - start));
+    const untilReport = reportLiveOutput(task);
+    await awaitShellChange(task, Math.min(timeoutMs - (Date.now() - start), untilReport));
     task = manager.get(taskId);
     if (!task) break;
   }
   if (!task) return JSON.stringify({ success: false, error: "task not found", task_id: taskId });
   noteModelObserved(workspaceRoot, task);
+  if (task.stoppedByUser) return formatStoppedByUser(task);
   const window = readModelShellWindow(task, shellOutputTotalChars(task) - 8_000);
   const output = appendSkillBuildRecoveryHint(
     window.text,
@@ -170,7 +175,7 @@ export async function awaitForegroundExec(
     }
     // A user stop ends the wait; the task itself stays the manager's to stop.
     if (toolCallAborted()) break;
-    reportLiveOutput(current);
+    const untilReport = reportLiveOutput(current);
     const remainingMs = startupWaitMs - (Date.now() - start);
     // A prompt that stays unanswered never ends by waiting: hand it back now.
     const prompting = shellPromptHint(current).needs_input === true;
@@ -179,7 +184,7 @@ export async function awaitForegroundExec(
     }
     await awaitShellChange(
       current,
-      prompting ? Math.min(remainingMs, PROMPT_SETTLE_MS) : remainingMs
+      Math.min(remainingMs, untilReport, prompting ? PROMPT_SETTLE_MS : remainingMs)
     );
   }
   return { askedForInput: false };

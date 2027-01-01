@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { handleShellTool } from "./shell-tool-handlers.js";
-import { killAllShellTasksForWorkspace } from "../../shell/shell-task-registry.js";
+import { getShellManager, killAllShellTasksForWorkspace } from "../../shell/shell-task-registry.js";
+import { killInspectorShellTask } from "../../../ipc/inspector-shell-tasks.js";
+import { runWithToolProgress } from "../../../display-catalog/tool-progress.js";
 
 const roots: string[] = [];
 
@@ -91,4 +93,47 @@ describe("shell_exec foreground wait", () => {
     expect(result.backgrounded).toBe(true);
     expect(result.needs_input).toBe(true);
   }, 30_000);
+});
+
+describe("a command the user stops while the answer waits on it", () => {
+  /** Runs `call` and stops the command as a client does, once the running row offers it. */
+  function stoppedByUser(
+    root: string,
+    call: () => Promise<string | undefined>
+  ): Promise<string | undefined> {
+    return runWithToolProgress(({ shellTaskId }) => {
+      if (shellTaskId) expect(killInspectorShellTask(root, shellTaskId).success).toBe(true);
+    }, call);
+  }
+  const hanging = "echo 12 tests passed; sleep 30";
+
+  it("answers shell_exec at once with what it printed, as called off by the user", async () => {
+    const root = freshRoot();
+    const started = Date.now();
+    const answer = await stoppedByUser(
+      root,
+      async () => (await handleShellTool("shell_exec", root, { command: hanging })) ?? undefined
+    );
+    expect(Date.now() - started).toBeLessThan(15_000);
+    expect(JSON.parse(answer ?? "{}")).toMatchObject({
+      success: false,
+      cancelled: true,
+      stopped_by_user: true,
+      output_tail: "12 tests passed"
+    });
+    expect(getShellManager(root).list(5)[0]?.status).toBe("killed");
+  });
+
+  it("answers a wait on a background command the same way", async () => {
+    const root = freshRoot();
+    const { task_id } = JSON.parse(
+      (await handleShellTool("shell_start", root, { command: hanging })) ?? "{}"
+    ) as { task_id: string };
+    const answer = await stoppedByUser(
+      root,
+      async () =>
+        (await handleShellTool("shell_task", root, { action: "wait", task_id })) ?? undefined
+    );
+    expect(JSON.parse(answer ?? "{}")).toMatchObject({ cancelled: true, stopped_by_user: true });
+  });
 });

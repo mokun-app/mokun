@@ -330,7 +330,7 @@ export class ShellTaskManager {
     return resizeShellTask(task, cols, rows);
   }
 
-  kill(taskId: string): { ok: boolean; reason?: string } {
+  kill(taskId: string, by?: "user"): { ok: boolean; reason?: string } {
     // Refresh first: a file-backed task that already exited keeps its real exit
     // code instead of being relabelled "killed".
     const task = this.get(taskId);
@@ -339,6 +339,7 @@ export class ShellTaskManager {
     this.killTaskProcess(task);
     task.status = "killed";
     task.endedAt = Date.now();
+    if (by === "user") task.stoppedByUser = true;
     this.notifySettled(task);
     return { ok: true };
   }

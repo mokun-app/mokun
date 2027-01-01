@@ -59,6 +59,8 @@ export interface ChatStepView {
   activity?: string;
   /** The last lines a running tool printed so far (runtime `liveOutputTail`); live-only. */
   liveOutput?: string;
+  /** The shell task a running call waits on, stoppable on its own; live-only. */
+  shellTaskId?: string;
   /** The pages a running tool has read so far; live-only. */
   detail?: StepDetailView;
   startedAt?: number;
@@ -104,6 +106,7 @@ export function readTurnStep(value: unknown): ChatStepView | null {
     "mcpServer",
     "activity",
     "liveOutput",
+    "shellTaskId",
     "resolvedPath"
   ] as const) {
     const text = optionalString(value[key]);

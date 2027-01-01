@@ -31,5 +31,6 @@ export const OUTCOME_PROSE_FR: OutcomeProseTable = {
   "outcome.tests_passed_of": (a) =>
     `${a.count} ${one(a.count) ? "test réussi" : "tests réussis"} sur ${a.total}`,
   "outcome.not_run": "non exécuté",
-  "outcome.exit_code": "code de sortie {code}"
+  "outcome.exit_code": "code de sortie {code}",
+  "outcome.stopped_by_user": "arrêté par vous"
 };

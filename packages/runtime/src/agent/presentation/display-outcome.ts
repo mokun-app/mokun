@@ -97,6 +97,7 @@ function ownedParts(input: StepDetailInput, result: StepResult): Parts {
 }
 
 function programParts(input: StepDetailInput, result: StepResult): Parts {
+  if (result.record?.stopped_by_user === true) return [phrase("outcome.stopped_by_user")];
   const code = shellExitCode(input.toolName, result.body, result.record);
   return code !== undefined && code !== 0 ? [phrase("outcome.exit_code", { code })] : [];
 }

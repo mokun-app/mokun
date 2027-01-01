@@ -150,6 +150,7 @@ const step = {
   todo: { id: "todo-1", content: "Plant leeks" } satisfies Required<TurnStepTodo>,
   activity: "Loading",
   liveOutput: "ready",
+  shellTaskId: "shell_1",
   detail,
   startedAt: 1000,
   completedAt: 2000,

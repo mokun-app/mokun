@@ -487,6 +487,42 @@ a[href] {
 .cx-thought-full [data-role="thought-less"]:focus-visible {
   opacity: 1;
 }
+/* The round stop of one running command: the composer's stop square, one size down. */
+.cx-stop-command {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: -8px;
+  padding: 0;
+  border: 1px solid var(--mokun-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mokun-ink-secondary);
+  cursor: default;
+}
+.cx-stop-command::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.cx-stop-command > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+.cx-stop-command:hover:not(:disabled) {
+  color: var(--mokun-ink);
+  background: var(--mokun-hover-fill);
+}
+/* On the square: the button's own opacity belongs to its fade-in. */
+.cx-stop-command:disabled > span {
+  opacity: 0.5;
+}
 .cx-hover-row {
   transition: background var(--mokun-duration-quick) ease-out;
 }

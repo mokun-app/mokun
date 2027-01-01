@@ -6,6 +6,7 @@ Type in the composer and press **Return** to send.
 
 - **Shift+Return** — insert a newline without sending
 - While the agent is generating, the send button becomes **Stop** (⌘., or **Esc** in the message field); a message sent meanwhile is queued and sent when the turn finishes, or once you are done editing it; **Send now** on a queued message lets the running work take it in after its current step
+- A command that runs for more than a few seconds has a round **stop** button of its own on its line: it ends only that command, and the answer goes on with what the command printed so far
 - **⌘L** focuses the composer, **⇧⌘M** opens the model and thinking picker
 - **⌘K** opens Search (chats, projects and files)
 

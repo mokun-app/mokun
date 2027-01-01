@@ -121,7 +121,7 @@ function TimelineStepDetails({
     [messages]
   );
   return (
-    <StepDetailProvider messages={toolMessages} fetchFull={actions?.fetchMessageDetails}>
+    <StepDetailProvider messages={toolMessages} actions={actions}>
       {children}
     </StepDetailProvider>
   );

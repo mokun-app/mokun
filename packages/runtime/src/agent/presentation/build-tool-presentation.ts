@@ -25,6 +25,7 @@ import { deriveStepOutcome, type StepOutcome } from "./display-outcome.js";
 import { shellExitCode } from "./display-detail-output.js";
 import { coerceJsonObject } from "../../utils/tool-arg-utils.js";
 import { resolveToolTitle } from "./step-title.js";
+import { declaresCancelledResult } from "../../tools/tool-result/tool-result-outcome.js";
 import {
   extractWidgetDetail,
   resolveStepSubtitlePhrase,
@@ -73,7 +74,7 @@ function catalogPhrases(fields: {
   return Object.keys(phrases).length > 0 ? phrases : undefined;
 }
 
-/** The result phrase of a finished step (`deriveStepOutcome`); a running step has none. */
+/** The result phrase of a finished or called-off step (`deriveStepOutcome`); a running step has none. */
 function settledOutcome(input: {
   toolName: string;
   args?: Record<string, unknown>;
@@ -81,8 +82,12 @@ function settledOutcome(input: {
   isError?: boolean;
   rawOutput?: string;
 }): StepOutcome | undefined {
-  const settled = input.phase === "completed" || input.phase === "failed";
-  if (!settled || typeof input.rawOutput !== "string") return undefined;
+  if (typeof input.rawOutput !== "string") return undefined;
+  const settled =
+    input.phase === "completed" ||
+    input.phase === "failed" ||
+    (input.phase === "cancelled" && declaresCancelledResult(input.rawOutput));
+  if (!settled) return undefined;
   return deriveStepOutcome({
     toolName: input.toolName,
     output: input.rawOutput,

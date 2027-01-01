@@ -207,6 +207,7 @@
     },
     "activity": "Loading",
     "liveOutput": "ready",
+    "shellTaskId": "shell_1",
     "detail": { "facts": [{ "label": "Lines", "value": "12" }] },
     "startedAt": 1000,
     "completedAt": 2000,

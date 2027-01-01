@@ -22,6 +22,7 @@ import { testRunOf } from "../presentation/test-run-step.js";
 import { browserStepFacts } from "../presentation/browser-step-card.js";
 import type { StepDetail } from "../../contracts/step-detail-types.js";
 import { deriveStepDetail } from "../presentation/display-detail.js";
+import { toolDisplayCard } from "../../tools/builtin-tool-display.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { extractArtifactQualityWidget, extractInlineWidget } from "./event-bridge-tool-widgets.js";
 import {
@@ -189,8 +190,11 @@ function settledPresentation(
   if (resultEvent.displayActionPhrases?.length) {
     presentation.phrases = { ...presentation.phrases, actions: resultEvent.displayActionPhrases };
   }
-  // A cancelled call has no body to open: its result text is guidance for the model.
-  const derived = cancelled ? undefined : resolveDetail(resultEvent, args, failed);
+  // A cancelled call has no body to open: its result text is guidance for the model. A command
+  // the user stopped opens to what it printed until then.
+  const bodyless =
+    declined || (cancelled && toolDisplayCard(resultEvent.toolName)?.kind !== "program");
+  const derived = bodyless ? undefined : resolveDetail(resultEvent, args, failed);
   const detail = derived && withLinkedPlaces(derived, bridge);
   if (detail) presentation.detail = detail;
   const subAgentId = bridge.subAgentIdFor(resultEvent.toolName, resultEvent.toolCallId, args);

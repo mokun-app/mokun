@@ -32,7 +32,7 @@ import type { FolderTranscriptionPort } from "../domain/folder-transcription.js"
 import type { CustomizePaneId } from "../application/shell-modal.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { ChatView } from "../features/chat/ChatView.js";
-import { readHarnessInlineNotice } from "../features/chat/HarnessInlineNotice.js";
+import { runStateActions } from "./run-state-actions.js";
 import { IncognitoChip } from "../features/chat/IncognitoChip.js";
 import type { ComposerProps } from "../features/chat/composer-types.js";
 import { SubAgentInspectorProvider } from "../features/chat/sub-agent-inspector.js";
@@ -161,17 +161,6 @@ function chatCardPorts(input: ChatPaneInput): ReturnType<typeof createChatCardAc
     followUps,
     () => input.presentSettings("appearance")
   );
-}
-
-/** What the transcript rows read of the run: in flight (no edit/regenerate), and the note under the newest answer. */
-function runStateActions(view: ChatStoreView): {
-  generating: boolean;
-  harnessInlineNotice: string | null;
-} {
-  return {
-    generating: selectGenerating(view),
-    harnessInlineNotice: readHarnessInlineNotice(view.stream.scalars.harnessInlineNotice)
-  };
 }
 
 /** The Resume control of a suspended generation; a refusal says why. */
@@ -471,7 +460,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
       actions={{
         onCopy: commands.copyText,
         onCopyRich: commands.copyRich,
-        ...runStateActions(view),
+        ...runStateActions(chatStore, view),
         onRegenerate: (userMessageId, assistantMessageId) =>
           void commands.regenerateResponse(userMessageId, assistantMessageId).then((reason) => {
             if (reason !== null) showToast(reason, { isError: true });

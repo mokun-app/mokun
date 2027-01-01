@@ -5,7 +5,7 @@
  * Prose never sits in a beat: mid-turn answers stay between groups.
  */
 
-import type { JSX, RefObject } from "react";
+import type { ComponentProps, JSX, RefObject } from "react";
 import { memo, useRef, useState } from "react";
 import type { ChatMessage } from "../../domain/presentation.js";
 import {
@@ -23,6 +23,7 @@ import type { ToolDensity } from "./chat-appearance-prefs.js";
 import { McpAppCard } from "./McpAppCard.js";
 import { useMcpAppHost } from "./mcp-app-host.js";
 import { RailChip } from "./RailChip.js";
+import { StopCommandButtons } from "./StopCommandButton.js";
 import { useRailOpenSet } from "./RailDisclosure.js";
 import { isRunning } from "./rail-beats.js";
 import type { BeatView, ChipView } from "./rail-beat-view.js";
@@ -100,6 +101,16 @@ function ChipBody({
   return body ? (
     <RowBodies mode={mode} uiSize={proseMatchedSize(chatFontSize)} body={body} indent={0} />
   ) : null;
+}
+
+/** One call of the row, and the stop of the command it waits on. */
+function BeatCall(props: ComponentProps<typeof RailChip>): JSX.Element {
+  return (
+    <>
+      <RailChip {...props} />
+      <StopCommandButtons steps={props.view.members} />
+    </>
+  );
 }
 
 /** The beat's mark on the hairline; `useBeatDot` moves it level with the beat's first line. */
@@ -283,7 +294,7 @@ function RailBeatView({
           {shown.map((chip) => {
             const body = bodyFor(chip, messageFor);
             return (
-              <RailChip
+              <BeatCall
                 key={chip.key}
                 mode={mode}
                 uiSize={uiSize}

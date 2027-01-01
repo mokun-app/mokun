@@ -51,6 +51,7 @@ export function formatShellTaskSettledNotice(task: ShellTask): string {
         : "";
   const body =
     `[BACKGROUND SHELL ${task.status.toUpperCase()}] ${task.id}${exit} — ${briefCommand(task.command)}\n` +
+    (task.stoppedByUser ? "The user stopped it; do not start it again unless they ask. " : "") +
     `Its result is in. Do not sleep/poll. Use shell_task with action=read and this task_id if you need its output; otherwise continue.` +
     (task.checkpointNote ? `\n${task.checkpointNote}` : "");
   // A denial-only failure settles with no readable output of its own; carry

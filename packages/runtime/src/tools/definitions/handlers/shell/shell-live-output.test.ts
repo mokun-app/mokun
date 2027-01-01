@@ -4,7 +4,7 @@ import {
   runWithToolProgress,
   type ToolProgressUpdate
 } from "../../../../display-catalog/tool-progress.js";
-import { shellLiveOutputReporter } from "./shell-live-output.js";
+import { shellLiveOutputReporter, STOP_OFFER_AFTER_MS } from "./shell-live-output.js";
 import type { ShellTask } from "../../../shell/shell-task-types.js";
 
 function task(output: string, transport: ShellTask["transport"] = "pipe"): ShellTask {
@@ -13,7 +13,7 @@ function task(output: string, transport: ShellTask["transport"] = "pipe"): Shell
     command: "npm test",
     cwd: "/work/demo",
     pid: 1,
-    startedAt: 0,
+    startedAt: Date.now(),
     status: "running",
     output,
     outputTruncated: false,
@@ -53,6 +53,22 @@ describe("shellLiveOutputReporter", () => {
       () => shellLiveOutputReporter()(task("10%\r50%\r100%\n", "pty"))
     );
     expect(updates).toEqual([{ output: "100%\n" }]);
+  });
+
+  it("offers to stop a command once it has kept the user waiting", () => {
+    const updates: ToolProgressUpdate[] = [];
+    runWithToolProgress(
+      (update) => updates.push(update),
+      () => {
+        const report = shellLiveOutputReporter();
+        const running = task("");
+        expect(report(running)).toBeGreaterThan(0);
+        running.startedAt -= STOP_OFFER_AFTER_MS;
+        expect(report(running)).toBe(Number.POSITIVE_INFINITY);
+        report(running);
+      }
+    );
+    expect(updates).toEqual([{ shellTaskId: "t1" }]);
   });
 
   it("is silent outside a tool call", () => {

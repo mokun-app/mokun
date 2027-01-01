@@ -8,8 +8,7 @@
  * exist is decided by `message-actions.ts`; this module only orders and paints.
  */
 
-import type { CSSProperties, JSX } from "react";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type CSSProperties, type JSX } from "react";
 import { CrossFade } from "./CrossFade.js";
 import { useTransientFlag } from "../../ui/primitives/use-transient-flag.js";
 import type { AnswerChangesActions } from "./AssistantFilesChanged.js";
@@ -38,8 +37,9 @@ import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
 import { useConfirmAlert } from "../../ui/primitives/AlertDialog.js";
 import type { FullMessageText } from "./full-message-text.js";
+import type { StepDetailActions } from "./step-detail-host.js";
 
-export interface MessageActionHandlers {
+export interface MessageActionHandlers extends Pick<StepDetailActions, "stopCommand"> {
   /** A run is in flight: edit and regenerate are not offered. */
   generating?: boolean;
   /** Runtime `harnessInlineNotice`: a note under the newest answer. */

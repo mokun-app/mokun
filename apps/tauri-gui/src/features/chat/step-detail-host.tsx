@@ -21,6 +21,8 @@ export type FetchStepFullText = (messageId: string) => Promise<StepFullText | nu
 export interface StepDetailHost {
   messageFor: (toolCallId: string) => ChatMessage | null;
   fetchFull: FetchStepFullText | null;
+  /** Ends one running command; false when it could not be stopped. */
+  stopCommand: ((taskId: string) => Promise<boolean>) | null;
 }
 
 const StepDetailContext = createContext<StepDetailHost | null>(null);
@@ -29,13 +31,19 @@ export function useStepDetailHost(): StepDetailHost | null {
   return useContext(StepDetailContext);
 }
 
+/** What the rail asks of the app, as the transcript's actions carry it. */
+export interface StepDetailActions {
+  fetchMessageDetails?: FetchStepFullText | undefined;
+  stopCommand?: (taskId: string) => Promise<boolean>;
+}
+
 export function StepDetailProvider({
   messages,
-  fetchFull,
+  actions,
   children
 }: {
   messages: ReadonlyArray<ChatMessage>;
-  fetchFull?: FetchStepFullText | undefined;
+  actions?: StepDetailActions | undefined;
   children: ReactNode;
 }): JSX.Element {
   const byCall = useMemo(() => {
@@ -45,9 +53,11 @@ export function StepDetailProvider({
     }
     return index;
   }, [messages]);
+  const fetchFull = actions?.fetchMessageDetails ?? null;
+  const stopCommand = actions?.stopCommand ?? null;
   const host = useMemo<StepDetailHost>(
-    () => ({ messageFor: (id) => byCall.get(id) ?? null, fetchFull: fetchFull ?? null }),
-    [byCall, fetchFull]
+    () => ({ messageFor: (id) => byCall.get(id) ?? null, fetchFull, stopCommand }),
+    [byCall, fetchFull, stopCommand]
   );
   return <StepDetailContext.Provider value={host}>{children}</StepDetailContext.Provider>;
 }

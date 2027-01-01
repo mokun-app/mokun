@@ -24,5 +24,6 @@ export const OUTCOME_PROSE_ES: OutcomeProseTable = {
   "outcome.tests_passed_of": (a) =>
     `${a.count} de ${a.total} ${a.total === 1 ? "prueba" : "pruebas"} ${a.count === 1 ? "superada" : "superadas"}`,
   "outcome.not_run": "no ejecutado",
-  "outcome.exit_code": "salida {code}"
+  "outcome.exit_code": "salida {code}",
+  "outcome.stopped_by_user": "detenido por ti"
 };

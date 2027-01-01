@@ -2,7 +2,8 @@
  * What a shell task has printed so far, reported to the rail step of the call
  * that waits on it (`display-catalog/tool-progress.ts`): the user watches a build or a
  * test run instead of a silent row. Presentation only — the model reads the
- * task through its own result and `shell_task`.
+ * task through its own result and `shell_task`. A command that keeps the user
+ * waiting also names itself, so a client can offer to stop just this one.
  */
 
 import { LIVE_OUTPUT_MAX_CHARS } from "../../../../agent/presentation/live-step-fields.js";
@@ -20,15 +21,34 @@ import { readModelShellWindow } from "../../../shell/terminal-text.js";
 const LIVE_TAIL_RAW_CHARS = 8 * LIVE_OUTPUT_MAX_CHARS;
 
 /**
- * A reporter for one waiting call: each invocation reports the task's newest
- * output when it printed since the last one, and is free otherwise.
+ * How long a command runs before its row offers to stop it: most commands end
+ * sooner, and a button that comes and goes on each of them is noise.
+ * @provenance design
  */
-export function shellLiveOutputReporter(): (task: ShellTask) => void {
+export const STOP_OFFER_AFTER_MS = 3_000;
+
+/**
+ * A reporter for one waiting call: each invocation reports the task's newest
+ * output when it printed since the last one, and once that it can be stopped.
+ * Returns how long until it has something to report without new output.
+ */
+export function shellLiveOutputReporter(): (task: ShellTask) => number {
   let reportedChars = 0;
+  let offered = false;
   return (task) => {
     const total = shellOutputTotalChars(task);
-    if (total === reportedChars) return;
+    const untilOffer = task.startedAt + STOP_OFFER_AFTER_MS - Date.now();
+    const offers = !offered && untilOffer <= 0;
+    if (total !== reportedChars || offers) {
+      reportToolProgress({
+        ...(total !== reportedChars
+          ? { output: readModelShellWindow(task, total - LIVE_TAIL_RAW_CHARS).text }
+          : {}),
+        ...(offers ? { shellTaskId: task.id } : {})
+      });
+    }
     reportedChars = total;
-    reportToolProgress({ output: readModelShellWindow(task, total - LIVE_TAIL_RAW_CHARS).text });
+    offered ||= offers;
+    return offered ? Number.POSITIVE_INFINITY : untilOffer;
   };
 }
