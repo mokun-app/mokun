@@ -19,8 +19,8 @@
  *    (`||`, a missing folder), so an operand must land below the root from every
  *    directory the line could be in;
  *  - nothing before the `rm` can change what a path names: after a `ln -s .. up` or
- *    `mv .git keep` a harmless spelling would reach elsewhere. Only `cd`, another
- *    `rm` and inspect-only commands may precede a path; a plain name in the line's
+ *    `mv .git keep` a harmless spelling would reach elsewhere. Only `cd`, `mkdir` (a new
+ *    folder redirects nothing), another `rm` and inspect-only commands may precede a path; a plain name in the line's
  *    directory has no parent to redirect, so there a build step may too
  *    (`make clean; rm -f tool`), while a command that moves or links entries may
  *    not. Nothing on the line runs in the background beside it;
@@ -165,6 +165,8 @@ function directoriesAfterCd(args: readonly ShellWord[], bases: readonly string[]
   return next.size > MAX_DIRECTORIES ? null : [...next];
 }
 
+const MAKES_FOLDERS: ReadonlySet<string> = new Set(["mkdir", "/bin/mkdir"]);
+
 const isRemoval = (line: PlainCommand | null): line is PlainCommand =>
   line !== null && !line.name.expands && (line.name.text === "rm" || line.name.text === "/bin/rm");
 
@@ -223,6 +225,7 @@ function removalsBelowRoot(
     if (!isRemoval(line)) {
       // A command that may write can make a later path name something else.
       if (isProvablyReadOnlyShellCommand(unit.text)) continue;
+      if (!assigned && MAKES_FOLDERS.has(name)) continue;
       if (assigned || movesEntries(unit)) bases = null;
       written = true;
       continue;

@@ -56,6 +56,16 @@ describe("workspaceEntryRemovals", () => {
     }
   });
 
+  it("reads on past a folder the line makes", () => {
+    expect(proven("mkdir -p .tmp/run && rm -f .tmp/run/test.log; npm test")).toEqual([
+      "rm -f .tmp/run/test.log"
+    ]);
+    expect(proven("mkdir -p a && cd a && rm -rf b")).toEqual(["rm -rf b"]);
+    expect(proven("mkdir -p a && rm -rf a/../../sibling")).toEqual([]);
+    expect(proven("mkdir -p a && ln -s .. a/up && rm -rf a/up/project")).toEqual([]);
+    expect(proven("PATH=. mkdir a && rm -rf a/b")).toEqual([]);
+  });
+
   it("never covers a repository's own folder", () => {
     for (const command of ["rm -rf .git", "rm -rf app/.git/refs", "rm -rf .GIT"]) {
       expect(proven(command), command).toEqual([]);
@@ -133,7 +143,6 @@ describe("workspaceEntryRemovals", () => {
       "make clean; rm -rf ..",
       "make clean; rm -rf .git",
       "PATH=.:$PATH make; rm -rf dist",
-      "mkdir -p out && rm -rf out/old",
       "ls > listing.txt; rm -rf dist"
     ]) {
       expect(proven(command), command).toEqual([]);

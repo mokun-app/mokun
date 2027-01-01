@@ -61,7 +61,7 @@ describe("a removal that names its target through a variable", () => {
       "d=/; rm -rf $d/etc",
       "d=~; rm -rf $d/x",
       'tmp=$(mktemp -d); rm -rf "$tmp/a"',
-      "d=build; mkdir -p $d/out; rm -rf $d/out"
+      "d=build; make $d/out; rm -rf $d/out"
     ]) {
       expect(proven(command), command).toEqual([]);
     }
