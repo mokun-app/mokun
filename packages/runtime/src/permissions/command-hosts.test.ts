@@ -58,6 +58,9 @@ describe("downloadsPackages", () => {
   it.each([
     "npm test",
     "npm run ci",
+    "bun -e 'for (let i = 0; i < 3; i++) console.log(i)' && python3 - <<'EOF'\nprint(1)\nEOF",
+    "bun src/add.ts",
+    "go vet ./install",
     "npm run install -- --force",
     "pnpm exec tool add",
     "npm test -- --ci",

@@ -271,30 +271,39 @@ const ASSIGNMENT_VALUE = /^[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)\s*/;
  *
  * Keep command-word based — `grep "npm install"` must never match.
  */
-const PACKAGE_MANAGER_INSTALL_VERBS: Readonly<Record<string, RegExp>> = {
-  npm: /\b(?:install|i|add|ci)\b/i,
-  pnpm: /\b(?:install|i|add|ci)\b/i,
-  yarn: /\b(?:add|install)\b/i,
-  bun: /\b(?:install|i|add|ci)\b/i,
-  npx: /\b(?:install|i|add)\b/i,
-  pip: /\b(?:install|i|add)\b/i,
-  pip3: /\b(?:install|i|add)\b/i,
-  pipx: /\binstall\b/i,
-  python: /-m\s+pip\s+install\b/i,
-  python3: /-m\s+pip\s+install\b/i,
-  uv: /\b(?:pip\s+install|add|sync)\b/i,
-  poetry: /\b(?:add|install)\b/i,
-  cargo: /\b(?:add|install|fetch)\b/i,
-  go: /\b(?:get|install|mod\s+download)\b/i,
-  gem: /\binstall\b/i,
-  bundle: /\b(?:install|add)\b/i
+const PACKAGE_MANAGER_INSTALL_VERBS: Readonly<Record<string, readonly string[]>> = {
+  npm: ["install", "i", "add", "ci"],
+  pnpm: ["install", "i", "add", "ci"],
+  yarn: ["add", "install"],
+  bun: ["install", "i", "add", "ci"],
+  npx: ["install", "i", "add"],
+  pip: ["install", "i", "add"],
+  pip3: ["install", "i", "add"],
+  pipx: ["install"],
+  python: ["-m pip install"],
+  python3: ["-m pip install"],
+  uv: ["pip install", "add", "sync"],
+  poetry: ["add", "install"],
+  cargo: ["add", "install", "fetch"],
+  go: ["get", "install", "mod download"],
+  gem: ["install"],
+  bundle: ["install", "add"]
 };
 
-/** True when a shell segment is a real package-manager install/add/ci verb. */
+/**
+ * True when a shell segment is a real package-manager install/add/ci verb. The
+ * verb is a word of its own: an `i` inside inline code (`bun -e "…"`) or a file
+ * named `add.ts` installs nothing.
+ */
 export function isPackageManagerInstallSegment(segment: string): boolean {
-  const word = segmentCommandWord(segment);
-  const verb = PACKAGE_MANAGER_INSTALL_VERBS[word];
-  return verb ? verb.test(segment) : false;
+  const verbs = PACKAGE_MANAGER_INSTALL_VERBS[segmentCommandWord(segment)];
+  if (!verbs) return false;
+  const parse = parseShell(segment);
+  const words = (parse.ok ? parse.words : looseWords(segment))
+    .map((word) => word.text)
+    .filter((text) => !/\s/.test(text));
+  const line = ` ${words.join(" ")} `;
+  return verbs.some((verb) => line.includes(` ${verb} `));
 }
 
 /** The command with its leading `FOO=bar` assignments removed ("" when only assignments are left). */
