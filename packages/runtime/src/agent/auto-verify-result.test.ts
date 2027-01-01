@@ -91,6 +91,27 @@ describe("buildCheckResult for a partial verdict", () => {
     ]);
   });
 
+  it("is skipped where the project has nothing for any part", () => {
+    const verdict = (missing: object) =>
+      JSON.stringify({
+        success: false,
+        partial: true,
+        failed_checks: [],
+        summary: "Project verification partial — no checks ran successfully.",
+        checks: [
+          { check: "eslint", success: true, skipped: true, notApplicable: true },
+          { check: "test", success: true, skipped: true, ...missing }
+        ]
+      });
+    const none = buildCheckResult(CHECK, verdict({ notApplicable: true }));
+    expect(none).toMatchObject({ skipped: true, success: true });
+    expect(none.notChecked).toBeUndefined();
+
+    const broken = buildCheckResult(CHECK, verdict({ skipReason: "gradle unavailable" }));
+    expect(broken.skipped).toBeUndefined();
+    expect(broken.notChecked).toEqual([{ check: "test", reason: "gradle unavailable" }]);
+  });
+
   it("clips a long skip reason", () => {
     const result = buildCheckResult(
       CHECK,

@@ -149,6 +149,24 @@ function parseFindings(raw: string): AutoVerifyFinding[] {
   }
 }
 
+interface VerdictParts {
+  partial?: boolean;
+  failed_checks?: unknown[];
+  summary?: string;
+  checks?: Array<{
+    check?: string;
+    skipped?: boolean;
+    skipReason?: string;
+    notApplicable?: boolean;
+    cut?: string;
+  }>;
+}
+
+/** Every part was skipped because the project has nothing for it: there was nothing to check. */
+function nothingApplies({ checks = [] }: VerdictParts): boolean {
+  return checks.length > 0 && checks.every((part) => part.skipped && part.notApplicable);
+}
+
 /**
  * What a verdict that is partial with nothing failed did not check. Whatever
  * flag its skipped parts carry (could not start, cut), no code edit turns them
@@ -156,21 +174,7 @@ function parseFindings(raw: string): AutoVerifyFinding[] {
  * project has nothing for (`notApplicable`: no tsconfig, no eslint config) is
  * a disk fact, not unchecked work, and is not listed.
  */
-function notCheckedParts(
-  check: string,
-  parsed: {
-    partial?: boolean;
-    failed_checks?: unknown[];
-    summary?: string;
-    checks?: Array<{
-      check?: string;
-      skipped?: boolean;
-      skipReason?: string;
-      notApplicable?: boolean;
-      cut?: string;
-    }>;
-  }
-): AutoVerifyNotChecked[] {
+function notCheckedParts(check: string, parsed: VerdictParts): AutoVerifyNotChecked[] {
   if (parsed.partial !== true || (parsed.failed_checks?.length ?? 0) > 0) return [];
   const parts = (parsed.checks ?? [])
     .filter((part) => part.skipped === true && part.notApplicable !== true && part.check)
@@ -186,13 +190,11 @@ export function buildCheckResult(check: string, raw: string): AutoVerifyCheckRes
   let success = false;
   let summary = "Check completed.";
   let notChecked: AutoVerifyNotChecked[] = [];
-  const skipped = isBrowserVerificationInfrastructureFailure(raw);
+  let skipped = isBrowserVerificationInfrastructureFailure(raw);
   try {
-    const parsed = JSON.parse(raw) as Parameters<typeof notCheckedParts>[1] & {
-      success?: boolean;
-      summary?: string;
-    };
+    const parsed = JSON.parse(raw) as VerdictParts & { success?: boolean };
     success = parsed.success === true;
+    skipped ||= nothingApplies(parsed);
     if (typeof parsed.summary === "string" && parsed.summary.trim()) {
       summary = parsed.summary.trim();
     }
