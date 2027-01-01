@@ -55,12 +55,20 @@ export function runEditCommand(command: EditCommand): void {
   document.execCommand(command === "select-all" ? "selectAll" : command);
 }
 
-/** Composer text field (`Composer.tsx`, aria-label "Message"). */
+/** The composer's text field and its model chip, by what they are: their labels are translated. */
+export const COMPOSER_FIELD = "textarea.cx-composer-input";
+const MODEL_CHIP = '[data-popover-trigger="model"][aria-expanded="false"]';
+
 export function focusComposer(doc: Document = document): boolean {
-  const field = doc.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]');
+  const field = doc.querySelector<HTMLTextAreaElement>(COMPOSER_FIELD);
   if (!field || field.disabled) return false;
   field.focus();
   return true;
+}
+
+/** Opens the composer's model picker; an open one stays. */
+export function chooseModel(doc: Document = document): void {
+  doc.querySelector<HTMLButtonElement>(MODEL_CHIP)?.click();
 }
 
 /** Raised by the `find-in-thread` command; `use-transcript-find` opens the bar on it. */

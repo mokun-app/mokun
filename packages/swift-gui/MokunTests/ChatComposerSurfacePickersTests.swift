@@ -370,4 +370,13 @@ final class ChatComposerSurfacePickersTests: XCTestCase {
         XCTAssertTrue(dirty.contains("3"))
         XCTAssertNotEqual(clean, dirty)
     }
+
+    func testArrowKeysStepThroughTheListAndStopAtItsEnds() {
+        let ids = ["a", "b", "c"]
+        XCTAssertEqual(ComposerModelsPopover.step(1, from: "a", in: ids), "b")
+        XCTAssertEqual(ComposerModelsPopover.step(-1, from: "a", in: ids), "a")
+        XCTAssertEqual(ComposerModelsPopover.step(1, from: "c", in: ids), "c")
+        XCTAssertEqual(ComposerModelsPopover.step(1, from: "gone", in: ids), "a")
+        XCTAssertNil(ComposerModelsPopover.step(1, from: nil, in: []))
+    }
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runEditCommand } from "./document-commands.js";
+import { chooseModel, focusComposer, runEditCommand } from "./document-commands.js";
 
 class FakeDataTransfer {
   private readonly items = new Map<string, string>();
@@ -70,5 +70,25 @@ describe("runEditCommand on an event-routed element", () => {
     document.execCommand = exec;
     runEditCommand("copy");
     expect(exec).toHaveBeenCalledWith("copy");
+  });
+});
+
+describe("composer commands", () => {
+  it("finds the message field whatever language its label is in", () => {
+    document.body.innerHTML =
+      '<textarea class="cx-composer-input" aria-label="Nachricht"></textarea>';
+    expect(focusComposer()).toBe(true);
+    expect(document.activeElement).toBe(document.querySelector("textarea"));
+  });
+
+  it("opens the model picker and leaves an open one open", () => {
+    document.body.innerHTML =
+      '<button data-popover-trigger="model" aria-expanded="false"></button>';
+    const chip = document.querySelector("button")!;
+    const clicked = vi.fn(() => chip.setAttribute("aria-expanded", "true"));
+    chip.addEventListener("click", clicked);
+    chooseModel();
+    chooseModel();
+    expect(clicked).toHaveBeenCalledTimes(1);
   });
 });

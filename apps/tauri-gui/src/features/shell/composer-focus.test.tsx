@@ -39,7 +39,9 @@ function mount(html: string): void {
 
 describe("requestComposerFocus", () => {
   it("lands in the composer after a new chat, from a focused button or from the body", () => {
-    mount('<button id="new">New chat</button><textarea aria-label="Message"></textarea>');
+    mount(
+      '<button id="new">New chat</button><textarea class="cx-composer-input" aria-label="Message"></textarea>'
+    );
     (document.getElementById("new") as HTMLElement).focus();
     const { host, step } = manualHost();
     requestComposerFocus(host);
@@ -52,7 +54,7 @@ describe("requestComposerFocus", () => {
     requestComposerFocus(host);
     step(3);
     expect(document.activeElement).toBe(document.body);
-    mount('<textarea aria-label="Message" disabled></textarea>');
+    mount('<textarea class="cx-composer-input" aria-label="Message" disabled></textarea>');
     step();
     expect(document.activeElement).toBe(document.body);
     (document.querySelector("textarea") as HTMLTextAreaElement).disabled = false;
@@ -61,7 +63,9 @@ describe("requestComposerFocus", () => {
   });
 
   it("takes focus back from a closing dialog's trigger", () => {
-    mount('<button id="trigger">Open</button><textarea aria-label="Message"></textarea>');
+    mount(
+      '<button id="trigger">Open</button><textarea class="cx-composer-input" aria-label="Message"></textarea>'
+    );
     const { host, step } = manualHost();
     requestComposerFocus(host);
     step();
@@ -72,7 +76,7 @@ describe("requestComposerFocus", () => {
 
   it("leaves another text field and an open dialog alone", () => {
     mount(
-      '<input id="rename" /><div role="dialog"><button id="ok">OK</button></div><textarea aria-label="Message"></textarea>'
+      '<input id="rename" /><div role="dialog"><button id="ok">OK</button></div><textarea class="cx-composer-input" aria-label="Message"></textarea>'
     );
     const { host, step } = manualHost();
     requestComposerFocus(host);
@@ -85,7 +89,9 @@ describe("requestComposerFocus", () => {
   });
 
   it("stops at the user's own key or click, and after its frames", () => {
-    mount('<button id="b">B</button><textarea aria-label="Message"></textarea>');
+    mount(
+      '<button id="b">B</button><textarea class="cx-composer-input" aria-label="Message"></textarea>'
+    );
     const first = manualHost();
     requestComposerFocus(first.host);
     document.dispatchEvent(new Event("pointerdown"));

@@ -6,7 +6,7 @@ Type in the composer and press **Return** to send.
 
 - **Shift+Return** — insert a newline without sending
 - While the agent is generating, the send button becomes **Stop** (⌘., or **Esc** in the message field); a message sent meanwhile is queued and sent when the turn finishes, or once you are done editing it; **Send now** on a queued message lets the running work take it in after its current step
-- **⌘L** focuses the composer
+- **⌘L** focuses the composer, **⇧⌘M** opens the model and thinking picker
 - **⌘K** opens Search (chats, projects and files)
 
 The composer's **+** menu attaches files, sets a working folder (Chat mode), and toggles skills (for the workspace) and MCP servers (for this chat). Beside it sit the model picker, the thinking-level picker (the levels the live model offers), the approval-mode picker and the context ring, which opens the session overview (model, context use, todos, tokens and cost).

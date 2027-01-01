@@ -49,6 +49,7 @@ const COMMAND_OF: Record<ContractShortcut["id"], AppCommand | undefined> = {
   showDesign: "show-design",
   searchEverything: "search-everything",
   focusComposer: "focus-composer",
+  chooseModel: "choose-model",
   findInThread: "find-in-thread",
   findInChats: "find-in-chats",
   stopGeneration: "stop-generation",

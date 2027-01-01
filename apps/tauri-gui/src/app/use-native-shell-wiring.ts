@@ -36,6 +36,7 @@ import {
 } from "../features/shell/use-companion-zoom.js";
 import { zoomKeyOf, type DesignPreviewZoomKey } from "@mokun/runtime/design-preview-agent";
 import {
+  chooseModel,
   focusComposer,
   findOwnedByTarget,
   openFindInThread,
@@ -130,8 +131,7 @@ const ZOOM_KEY_OF: Record<(typeof ZOOM_COMMANDS)[DesignPreviewZoomKey], DesignPr
 
 /** A focused page pane takes the step; otherwise the chat text does (Fit is the pane's alone). */
 function stepZoom(key: DesignPreviewZoomKey): void {
-  if (zoomFocusedCompanionPane(key) || key === "fit") return;
-  stepChatFontSize(key);
+  if (!zoomFocusedCompanionPane(key) && key !== "fit") stepChatFontSize(key);
 }
 
 /**
@@ -146,13 +146,13 @@ export function dismissingCommand(command: AppCommand, input: NativeShellWiringI
     run();
     return true;
   };
+  const inChat = (run: () => void): true => act(() => requestAnimationFrame(run), true);
   switch (command) {
     case "new-chat":
       return act(() => void input.createSession(), true);
     case "new-incognito-chat":
-      return input.createIncognitoSession
-        ? act(() => void input.createIncognitoSession?.(), true)
-        : true;
+      if (input.createIncognitoSession) act(() => void input.createIncognitoSession?.(), true);
+      return true;
     case "go-to-chat":
       return act(() => {}, true);
     case "show-code":
@@ -161,8 +161,10 @@ export function dismissingCommand(command: AppCommand, input: NativeShellWiringI
       return act(() => input.selectSurface?.("chat"), true);
     case "show-design":
       return act(() => input.selectSurface?.("design"));
+    case "choose-model":
+      return inChat(() => chooseModel());
     case "focus-composer":
-      return act(() => requestAnimationFrame(() => focusComposer()), true);
+      return inChat(() => focusComposer());
     case "find-in-thread":
       return act(() => requestAnimationFrame(() => openFindInThread()));
     case "find-in-chats":
@@ -172,11 +174,7 @@ export function dismissingCommand(command: AppCommand, input: NativeShellWiringI
   }
 }
 
-const SURFACE_COMMANDS: ReadonlySet<AppCommand> = new Set([
-  "show-code",
-  "show-chat",
-  "show-design"
-]);
+const SURFACE_COMMANDS = new Set<AppCommand>(["show-code", "show-chat", "show-design"]);
 
 /** The global chrome hotkeys: spec → command. */
 function hotkeyTable(): ReadonlyArray<readonly [ShortcutSpec, AppCommand]> {

@@ -249,6 +249,13 @@ struct MokunMenuCommands: Commands {
             }
             .applyHotKey(.focusComposer)
 
+            Button("Choose a model") {
+                appState.dismissModal()
+                appState.modelPickerRequest += 1
+            }
+            .applyHotKey(.chooseModel)
+            .disabled(!apiService.isConnected)
+
             Button("Find in thread") {
                 appState.dismissModal()
                 NotificationCenter.default.post(name: .mokunFindInThread, object: nil)

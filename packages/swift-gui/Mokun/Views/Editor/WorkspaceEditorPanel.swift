@@ -300,6 +300,10 @@ struct WorkspaceEditorPanel: View {
         Group {
             Button("") { if let tab = editorStore.activeTab { performSave(tab, force: false) } }
                 .keyboardShortcut(MokunFixedShortcut.editorSave.keyboardShortcut)
+            // With a file open the key closes that file, and the window only once none is left.
+            Button("") { if let tab = editorStore.activeTab { requestClose(tab) } }
+                .keyboardShortcut(MokunFixedShortcut.closeWindow.keyboardShortcut)
+                .disabled(editorStore.activeTab == nil)
             Button("") { presentGoToLine() }
                 .keyboardShortcut(MokunFixedShortcut.editorGoToLine.keyboardShortcut)
             Button("") { editorStore.selectAdjacentTab(offset: 1) }

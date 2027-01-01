@@ -1017,6 +1017,7 @@
 		SUBAGLST001 /* SubAgentRunList.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGLST011 /* SubAgentRunList.swift */; };
 		SUBAGBDY001 /* SubAgentDetailBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGBDY011 /* SubAgentDetailBody.swift */; };
 		SUBAGRPTA /* SubAgentReportText.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGRPTB /* SubAgentReportText.swift */; };
+		COMPMODPOPA /* ComposerModelsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPMODPOPB /* ComposerModelsPopover.swift */; };
 		SUBAGCUP001 /* SubAgentCups.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBAGCUP011 /* SubAgentCups.swift */; };
 		INSPAGNT001 /* InspectorAgentsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = INSPAGNT011 /* InspectorAgentsPanel.swift */; };
 		W4SLOTB00008 /* OverviewArtifactDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = W4SLOTF00008 /* OverviewArtifactDetail.swift */; };
@@ -2367,6 +2368,7 @@
 		SUBAGLST011 /* SubAgentRunList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentRunList.swift; sourceTree = "<group>"; };
 		SUBAGBDY011 /* SubAgentDetailBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentDetailBody.swift; sourceTree = "<group>"; };
 		SUBAGRPTB /* SubAgentReportText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentReportText.swift; sourceTree = "<group>"; };
+		COMPMODPOPB /* ComposerModelsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerModelsPopover.swift; sourceTree = "<group>"; };
 		SUBAGCUP011 /* SubAgentCups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubAgentCups.swift; sourceTree = "<group>"; };
 		INSPAGNT011 /* InspectorAgentsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorAgentsPanel.swift; sourceTree = "<group>"; };
 		W4SLOTF00008 /* OverviewArtifactDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewArtifactDetail.swift; sourceTree = "<group>"; };
@@ -3408,6 +3410,7 @@
 				SUBAGLST011 /* SubAgentRunList.swift */,
 				SUBAGBDY011 /* SubAgentDetailBody.swift */,
 				SUBAGRPTB /* SubAgentReportText.swift */,
+				COMPMODPOPB /* ComposerModelsPopover.swift */,
 				SUBAGCUP011 /* SubAgentCups.swift */,
 				CHATSCROLL2 /* ChatScrollAnchoring.swift */,
 				CHATANCHORPB2 /* ChatRowAnchorProbe.swift */,
@@ -5094,6 +5097,7 @@
 				SUBAGLST001 /* SubAgentRunList.swift in Sources */,
 				SUBAGBDY001 /* SubAgentDetailBody.swift in Sources */,
 				SUBAGRPTA /* SubAgentReportText.swift in Sources */,
+				COMPMODPOPA /* ComposerModelsPopover.swift in Sources */,
 				SUBAGCUP001 /* SubAgentCups.swift in Sources */,
 				INSPAGNT001 /* InspectorAgentsPanel.swift in Sources */,
 				W4SLOTB00008 /* OverviewArtifactDetail.swift in Sources */,

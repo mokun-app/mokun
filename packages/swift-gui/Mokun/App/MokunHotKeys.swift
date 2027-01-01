@@ -10,6 +10,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
     case openFolder
     case searchEverything
     case focusComposer
+    case chooseModel
     case findInChats
     case findInThread
     case stopGeneration
@@ -36,6 +37,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
         case .openFolder: return String(localized: "Open folder")
         case .searchEverything: return String(localized: "Search")
         case .focusComposer: return String(localized: "Focus composer")
+        case .chooseModel: return String(localized: "Choose a model")
         case .findInChats: return String(localized: "Find in chats or files")
         case .findInThread: return String(localized: "Find in thread")
         case .stopGeneration: return String(localized: "Stop generation")
@@ -65,6 +67,7 @@ enum MokunHotKeyID: String, CaseIterable, Identifiable {
         case .openFolder: return "o|cmd"
         case .searchEverything: return "k|cmd"
         case .focusComposer: return "l|cmd"
+        case .chooseModel: return "m|cmd,shift"
         case .findInChats: return "f|cmd,shift"
         case .findInThread: return "f|cmd"
         case .stopGeneration: return ".|cmd"

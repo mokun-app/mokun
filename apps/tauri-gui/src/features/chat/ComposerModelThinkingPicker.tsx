@@ -165,7 +165,7 @@ function ChipTrigger({
       aria-label={uiText("composer.modelAndThinking")}
       aria-expanded={open}
       aria-haspopup="menu"
-      data-popover-trigger=""
+      data-popover-trigger="model"
       title={providerWarning ?? uiText("chat.composer.modelTitle", { model })}
       disabled={!interactive}
       onClick={onToggle}
@@ -221,7 +221,7 @@ function FieldTrigger(props: {
       aria-label={uiText("composer.modelAndThinking")}
       aria-expanded={props.open}
       aria-haspopup="menu"
-      data-popover-trigger=""
+      data-popover-trigger="model"
       title={props.providerWarning ?? uiText("chat.composer.modelTitle", { model: props.model })}
       disabled={!props.interactive}
       onClick={props.onToggle}

@@ -36,6 +36,7 @@ const ROW_IDS = [
   "openFolder",
   "searchEverything",
   "focusComposer",
+  "chooseModel",
   "findInChats",
   "findInThread",
   "stopGeneration",

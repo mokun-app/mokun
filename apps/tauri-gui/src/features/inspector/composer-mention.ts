@@ -4,9 +4,7 @@
  * own value setter and an `input` event — the draft state follows like for typing.
  */
 
-import { focusComposer } from "../shell/document-commands.js";
-
-const COMPOSER_FIELD = 'textarea[aria-label="Message"]';
+import { COMPOSER_FIELD, focusComposer } from "../shell/document-commands.js";
 
 /** The draft with the mention appended, separated from earlier text by one space. */
 export function draftWithMention(draft: string, relativePath: string): string {

@@ -164,6 +164,7 @@ struct ComposerModelThinkingChip: View {
                     liveProvider: liveProvider,
                     liveModel: status.activeModel,
                     pausedProviders: pausedProviders,
+                    onStepThinking: showsThinking ? { stepThinking($0) } : nil,
                     onSelect: { provider, model in
                         isOpen = false
                         onSelectModel(provider, model)
@@ -171,6 +172,13 @@ struct ComposerModelThinkingChip: View {
                 )
             }
         }
+    }
+
+    private func stepThinking(_ by: Int) {
+        let ids = ComposerThinkingLevels.available(thinkingCapabilities).map(\.id)
+        guard thinkingCapabilities.controllable, !isSavingThinking,
+              let next = ComposerModelsPopover.step(by, from: thinkingMode, in: ids), next != thinkingMode else { return }
+        onSelectThinking(next)
     }
 }
 

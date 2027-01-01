@@ -157,12 +157,20 @@
       "order": 2
     },
     {
+      "id": "chooseModel",
+      "title": "Choose a model",
+      "menuTitle": "Choose a model",
+      "key": "mod+shift+m",
+      "menu": "chat",
+      "order": 3
+    },
+    {
       "id": "findInThread",
       "title": "Find in thread",
       "menuTitle": "Find in thread",
       "key": "mod+f",
       "menu": "chat",
-      "order": 3
+      "order": 4
     },
     {
       "id": "findInChats",
@@ -170,7 +178,7 @@
       "menuTitle": "Find in chats or files",
       "key": "mod+shift+f",
       "menu": "chat",
-      "order": 4
+      "order": 5
     },
     {
       "id": "stopGeneration",
@@ -178,7 +186,7 @@
       "menuTitle": "Stop generation",
       "key": "mod+.",
       "menu": "chat",
-      "order": 5
+      "order": 6
     }
   ],
   "help": [

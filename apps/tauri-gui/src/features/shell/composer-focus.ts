@@ -6,12 +6,11 @@
  * already in another text field, or inside an open dialog, is left alone.
  */
 
-import { focusComposer } from "./document-commands.js";
+import { COMPOSER_FIELD, focusComposer } from "./document-commands.js";
 
 /** Frames the request keeps trying (about three seconds): a runtime switch and a dialog's close fit in. @provenance cap */
 export const COMPOSER_FOCUS_FRAMES = 180;
 
-const COMPOSER_FIELD = 'textarea[aria-label="Message"]';
 const OPEN_DIALOG = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
 
 export interface ComposerFocusHost {

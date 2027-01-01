@@ -12,11 +12,13 @@ App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard s
 | **⌘O**               | Open folder                                                                   |
 | **⌘K**               | Search                                                                        |
 | **⌘L**               | Focus composer                                                                |
+| **⇧⌘M**              | Choose a model and its thinking level                                         |
 | **⌘.**               | Stop generation                                                               |
 | **⌘F**               | Find in the open thread                                                       |
 | **↑ / ↓**            | Earlier sent messages, in an empty composer                                   |
 | **⌘⇧F**              | Find in chats; in Code mode, search in files                                  |
 | **⌘P**               | Go to File (Code mode)                                                        |
+| **⌘W**               | Close the open file in the editor; with none open, the window                 |
 | **⌘`**               | Show / hide terminal (Code mode)                                              |
 | **⇧⌘D**              | Show / hide the changes beside the chat (Code mode)                           |
 | **⌃⌘S**              | Toggle sidebar                                                                |

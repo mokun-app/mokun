@@ -85,6 +85,7 @@ describe("app menu model (Swift MokunMenuCommands)", () => {
     expect(labels(chat!)).toEqual([
       "Search…",
       "Focus composer",
+      "Choose a model",
       "Find in thread",
       "Find in chats or files",
       "Stop generation"

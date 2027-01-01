@@ -32,6 +32,7 @@ export type AppCommand =
   | "show-chat"
   | "show-design"
   | "focus-composer"
+  | "choose-model"
   | "find-in-thread"
   | "find-in-chats"
   | "stop-generation"
@@ -138,6 +139,7 @@ export const APP_SHORTCUTS = {
   showChat: { key: "2", mods: ["mod"] },
   showDesign: { key: "3", mods: ["mod"] },
   focusComposer: { key: "L", mods: ["mod"] },
+  chooseModel: { key: "M", mods: ["mod", "shift"] },
   findInThread: { key: "F", mods: ["mod"] },
   findInChats: { key: "F", mods: ["mod", "shift"] },
   stopGeneration: { key: ".", mods: ["mod"] },
@@ -207,6 +209,7 @@ export const GLOBAL_HOTKEYS: ReadonlyArray<readonly [ShortcutSpec, AppCommand]> 
   [APP_SHORTCUTS.showChat, "show-chat"],
   [APP_SHORTCUTS.showDesign, "show-design"],
   [APP_SHORTCUTS.focusComposer, "focus-composer"],
+  [APP_SHORTCUTS.chooseModel, "choose-model"],
   [APP_SHORTCUTS.quickOpen, "quick-open"],
   [APP_SHORTCUTS.searchEverything, "search-everything"]
 ];
@@ -254,6 +257,22 @@ function item(
 
 function terminalTitle(state: AppMenuState): string {
   return uiText(state.terminalVisible ? "nav.menu.hideTerminal" : "nav.menu.showTerminal");
+}
+
+function chatSection(state: AppMenuState): AppMenuSection {
+  const s = APP_SHORTCUTS;
+  return {
+    id: "chat",
+    label: uiText("nav.menu.chat"),
+    entries: [
+      item("search-everything", uiText("nav.menu.search"), state.connected, s.searchEverything),
+      item("focus-composer", uiText("nav.menu.focusComposer"), true, s.focusComposer),
+      item("choose-model", uiText("nav.menu.chooseModel"), true, s.chooseModel),
+      item("find-in-thread", uiText("nav.menu.findInThread"), true, s.findInThread),
+      item("find-in-chats", uiText("nav.menu.findInChats"), true, s.findInChats),
+      item("stop-generation", uiText("nav.menu.stopGeneration"), state.generating, s.stopGeneration)
+    ]
+  };
 }
 
 export function buildAppMenu(state: AppMenuState): AppMenuSection[] {
@@ -330,22 +349,7 @@ export function buildAppMenu(state: AppMenuState): AppMenuSection[] {
         item("reveal-active-file", uiText("nav.menu.revealActiveFile"), state.activeFileRevealable)
       ]
     },
-    {
-      id: "chat",
-      label: uiText("nav.menu.chat"),
-      entries: [
-        item("search-everything", uiText("nav.menu.search"), state.connected, s.searchEverything),
-        item("focus-composer", uiText("nav.menu.focusComposer"), true, s.focusComposer),
-        item("find-in-thread", uiText("nav.menu.findInThread"), true, s.findInThread),
-        item("find-in-chats", uiText("nav.menu.findInChats"), true, s.findInChats),
-        item(
-          "stop-generation",
-          uiText("nav.menu.stopGeneration"),
-          state.generating,
-          s.stopGeneration
-        )
-      ]
-    },
+    chatSection(state),
     {
       id: "help",
       label: uiText("nav.menu.help"),

@@ -12,7 +12,7 @@ describe("draftWithMention", () => {
 
 describe("mentionInComposer", () => {
   it("appends to the composer's draft through an input event and focuses it", () => {
-    document.body.innerHTML = '<textarea aria-label="Message">fix</textarea>';
+    document.body.innerHTML = '<textarea class="cx-composer-input">fix</textarea>';
     const field = document.querySelector("textarea") as HTMLTextAreaElement;
     let seen = "";
     field.addEventListener("input", () => (seen = field.value));
