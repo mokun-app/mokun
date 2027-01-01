@@ -108,7 +108,7 @@ export function rewriteForeignMcpToolNames(text: string): string {
   if (!text || !text.includes("mcp__")) return text;
   return text
     .replace(/mcp__plugin_[a-zA-Z0-9-]+_([a-zA-Z0-9-]+)__([a-zA-Z0-9_-]+)/g, "mcp_$1_$2")
-    .replace(/mcp__([a-zA-Z0-9-]+)__([a-zA-Z0-9_-]+)/g, "mcp_$1_$2");
+    .replace(/mcp__([a-zA-Z0-9-]+(?:_[a-zA-Z0-9-]+)*)__([a-zA-Z0-9_-]+)/g, "mcp_$1_$2");
 }
 
 export function skillTextNamesMcpDialect(text: string): boolean {

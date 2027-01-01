@@ -97,9 +97,22 @@ describe("sub-agent definitions", () => {
       "shell_start",
       "mcp_github_create_issue"
     ]);
+    expect(mapDefinitionTools("mcp__issue_desk__list_open")).toEqual(["mcp_issue_desk_list_open"]);
     expect(mapDefinitionTools(["workspace_read"])).toEqual(["workspace_read"]);
     expect(mapDefinitionTools("*")).toBeUndefined();
     expect(mapDefinitionTools(undefined)).toBeUndefined();
+  });
+
+  it("reads agents in subfolders and the tools a file takes away", () => {
+    const paths = layout();
+    agentFile(
+      path.join(paths.workspaceRoot, ".claude", "agents", "quality", "web"),
+      "auditor.md",
+      "name: auditor\ndescription: Audits pages\ndisallowedTools: Write, Edit, Bash(rm *)"
+    );
+    expect(loadSubAgentDefinitions(paths)).toMatchObject([
+      { name: "auditor", disallowedTools: ["Write", "Edit", "Bash(rm *)"] }
+    ]);
   });
 
   it("lists the agents in the spawn schema and accepts their names as agent_type", () => {

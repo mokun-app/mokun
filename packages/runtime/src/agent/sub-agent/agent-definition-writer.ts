@@ -7,12 +7,13 @@
  * an empty list / empty text / `null` model or thinking removes the key.
  */
 
-import { existsSync, readdirSync, unlinkSync } from "node:fs";
+import { existsSync, unlinkSync } from "node:fs";
 import path from "node:path";
 
 import { parseFrontmatterDocument } from "../../skills/frontmatter-parser.js";
 import { resolvePlainScalar } from "../../skills/yaml-subset.js";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
+import { listMarkdownTree } from "../../utils/markdown-tree.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {
   isValidAgentName,
@@ -96,9 +97,7 @@ function readParsed(file: string) {
 function findFile(dir: string, name: string): string | undefined {
   if (!existsSync(dir)) return undefined;
   const key = name.toLowerCase();
-  for (const file of readdirSync(dir)
-    .filter((f) => f.endsWith(".md"))
-    .sort()) {
+  for (const file of listMarkdownTree(dir)) {
     const named = readParsed(path.join(dir, file))?.data.name;
     if (typeof named === "string" && named.trim().toLowerCase() === key) {
       return path.join(dir, file);

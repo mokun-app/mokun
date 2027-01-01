@@ -110,7 +110,8 @@ export function createSpawnSession(
           definition: {
             name: definition.name,
             prompt: definition.prompt,
-            ...(definition.tools ? { tools: definition.tools } : {})
+            ...(definition.tools ? { tools: definition.tools } : {}),
+            ...(definition.disallowedTools ? { disallowedTools: definition.disallowedTools } : {})
           }
         }
       : {}),

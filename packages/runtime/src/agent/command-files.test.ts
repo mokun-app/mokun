@@ -17,6 +17,15 @@ function write(file: string, content: string): void {
 }
 
 describe("markdown slash commands", () => {
+  it("finds a command in a subfolder by its file name", () => {
+    const workspaceRoot = makeTempDirSync("mokun-cmd-ws-");
+    const homeDir = makeTempDirSync("mokun-cmd-home-");
+    write(path.join(workspaceRoot, ".claude", "commands", "web", "lint-css.md"), "Lint the CSS\n");
+    expect(loadCommandFiles({ workspaceRoot, homeDir }).map((command) => command.id)).toEqual([
+      "lint-css"
+    ]);
+  });
+
   it("loads project, user and imported commands; the project wins a clash", () => {
     const workspaceRoot = makeTempDirSync("mokun-cmd-ws-");
     const configDir = makeTempDirSync("mokun-cmd-cfg-");

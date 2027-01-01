@@ -9,12 +9,14 @@
  *   ~/.claude/commands/*.md       Claude user commands, read-only import
  *   <plugin>/commands/*.md        commands of enabled Claude plugins
  *
+ * A command in a subfolder is called by its file name alone.
+ *
  * Builtins and skills keep their names: a command file never shadows them
  * (`send-composer.ts` resolves those first). Claude's `!command` and `@file`
  * expansions are not run — the body is sent as written.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -27,6 +29,7 @@ import {
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
 import { PROJECT_COMMAND_REL_DIRS } from "../contracts/command-file-dirs.js";
 import type { ComposerCommandHint } from "./commands.js";
+import { listMarkdownTree } from "../utils/markdown-tree.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { truncate } from "../utils/text-utils.js";
 
@@ -126,9 +129,7 @@ export function loadCommandFiles(paths: CommandFilePaths): CommandFile[] {
     if (!existsSync(dir)) continue;
     let files: string[];
     try {
-      files = readdirSync(dir)
-        .filter((file) => file.endsWith(".md"))
-        .sort();
+      files = listMarkdownTree(dir);
     } catch (error) {
       console.warn(`[commands] cannot list ${dir}: ${unknownErrorMessage(error)}`);
       continue;

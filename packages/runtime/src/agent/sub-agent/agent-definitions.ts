@@ -14,18 +14,20 @@
  * rerank for that agent; a list of read-only tools makes it an explore agent.
  * Definitions are read once per conversation (the spawn tool's schema names
  * them, and the tool block is byte-stable per session — KV).
+ * `disallowedTools` is taken from whichever set applies.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import { discoverClaudePluginComponents } from "../../skills/claude-plugin-components.js";
-import { parseFrontmatterDocument } from "../../skills/frontmatter-parser.js";
+import { parseFrontmatterDocument, splitAllowedTools } from "../../skills/frontmatter-parser.js";
 import {
   claudeToolFamily,
   codeFrontdoorForLegacyTool
 } from "../../skills/skill-tool-vocabulary-map.js";
+import { bridgedMcpToolName } from "../../tools/mcp-tool-names.js";
 import { toolCallDeclaredReadOnly } from "../../tools/tool-effects-read-only.js";
 import type { SubAgentType } from "./types.js";
 import {
@@ -40,6 +42,7 @@ import {
   parseAgentFields,
   type AgentFields
 } from "./agent-definition-fields.js";
+import { listMarkdownTree } from "../../utils/markdown-tree.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../../contracts/agent-definition-dirs.js";
 
@@ -53,6 +56,8 @@ export interface SubAgentDefinition extends Partial<AgentFields> {
   prompt: string;
   /** Mokun tool names it may use; undefined = the normal goal-ranked set. */
   tools?: string[];
+  /** Tools it must not use, as the file names them (`disallowedTools`); they win over `tools`. */
+  disallowedTools?: string[];
   agentType: SubAgentType;
   source: SubAgentDefinitionSource;
   path: string;
@@ -143,9 +148,9 @@ export function mapDefinitionTools(raw: string | string[] | undefined): string[]
   if (names.length === 0 || names.includes("*")) return undefined;
   const out = new Set<string>();
   for (const name of names) {
-    const mcp = /^mcp__([A-Za-z0-9-]+)__(.+)$/.exec(name);
+    const mcp = /^mcp__(.+?)__(.+)$/.exec(name);
     if (mcp) {
-      out.add(`mcp_${mcp[1]}_${mcp[2]}`);
+      out.add(bridgedMcpToolName(mcp[1]!, mcp[2]!));
       continue;
     }
     for (const tool of claudeToolFamily(name) ?? [name]) {
@@ -174,6 +179,11 @@ function toolsField(
     else report(`tool dropped: ${describeDroppedEntry(entry)}`);
   }
   return kept;
+}
+
+function disallowedField(value: unknown, report: (message: string) => void): string[] {
+  const raw = toolsField(value, report);
+  return (Array.isArray(raw) ? raw : raw ? [raw] : []).flatMap(splitAllowedTools);
 }
 
 export interface AgentDefinitionDiagnostic {
@@ -240,6 +250,7 @@ function parseDefinition(
     );
   }
   const tools = mapDefinitionTools(toolsField(meta.tools, report));
+  const disallowed = disallowedField(meta.disallowedTools ?? meta["disallowed-tools"], report);
   // Read-only = every tool is DECLARED read-only (`tool-effects-read-only.ts`):
   // a builtin with no effect row is not harmless by default, and MCP tools
   // can do anything, so either makes the agent a general one.
@@ -256,6 +267,7 @@ function parseDefinition(
     description,
     prompt,
     ...(tools ? { tools } : {}),
+    ...(disallowed.length > 0 ? { disallowedTools: disallowed } : {}),
     ...fields,
     agentType: readOnly ? "explore" : "general",
     source,
@@ -294,9 +306,7 @@ export function loadAgentCatalog(paths: SubAgentDefinitionPaths): AgentCatalog {
     if (!existsSync(dir)) continue;
     let files: string[];
     try {
-      files = readdirSync(dir)
-        .filter((file) => file.endsWith(".md"))
-        .sort();
+      files = listMarkdownTree(dir);
     } catch (error) {
       diagnostics.push({
         path: dir,
@@ -311,7 +321,7 @@ export function loadAgentCatalog(paths: SubAgentDefinitionPaths): AgentCatalog {
         diagnostics.push({
           path: filePath,
           source,
-          agent: file.replace(/\.md$/u, ""),
+          agent: path.basename(file, ".md"),
           message: `file ignored: at most ${MAX_DEFINITIONS} agents are loaded`
         });
         continue;

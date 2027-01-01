@@ -71,7 +71,8 @@ export function normalizeDeclaredToolName(raw: string): string {
 /** `mcp__server`, `mcp__server__*`, `mcp_server_*` → `mcp_server_` (whole-server rule). */
 function declaredMcpServerPrefix(declared: string): string | null {
   const m =
-    /^mcp__([a-zA-Z0-9-]+)(?:__\*)?$/.exec(declared) ?? /^mcp_([a-zA-Z0-9-]+)_\*$/.exec(declared);
+    /^mcp__([a-zA-Z0-9-]+(?:_[a-zA-Z0-9-]+)*)(?:__\*)?$/.exec(declared) ??
+    /^mcp_([a-zA-Z0-9-]+(?:_[a-zA-Z0-9-]+)*)_\*$/.exec(declared);
   return m ? `mcp_${m[1]}_` : null;
 }
 

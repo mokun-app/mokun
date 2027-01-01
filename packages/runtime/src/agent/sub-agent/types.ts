@@ -118,9 +118,10 @@ export interface SubAgentConfig {
   toolMiddlewares?: ToolMiddleware[];
   /**
    * A named agent definition: its instructions lead the task message and its
-   * `tools` list replaces the goal rerank (`agent-definitions.ts`).
+   * `tools` list replaces the goal rerank (`agent-definitions.ts`);
+   * `disallowedTools` is withheld from either.
    */
-  definition?: { name: string; prompt: string; tools?: string[] };
+  definition?: { name: string; prompt: string; tools?: string[]; disallowedTools?: string[] };
   /**
    * The parent's capability-call admission: `call_mcp_tool` runs as its inner
    * MCP tool, before the hook and every guard (`capability-call-admission.ts`).

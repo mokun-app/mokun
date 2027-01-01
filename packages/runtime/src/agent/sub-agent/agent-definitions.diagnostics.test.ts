@@ -18,20 +18,15 @@ function setup() {
 }
 
 describe("agent definition files", () => {
-  it("never reads a device, a pipe or a folder in place of a definition", () => {
+  it("never reads a device or a pipe in place of a definition", () => {
     const { paths, dir, write } = setup();
     write("ok.md", "name: ok\ndescription: fine");
     symlinkSync("/dev/zero", path.join(dir, "zero.md"));
     execFileSync("mkfifo", [path.join(dir, "pipe.md")]);
-    mkdirSync(path.join(dir, "folder.md"));
     const catalog = loadAgentCatalog(paths);
     expect(catalog.agents.map((a) => a.name)).toEqual(["ok"]);
     const refused = catalog.diagnostics.filter((d) => d.message.includes("not a regular file"));
-    expect(refused.map((d) => path.basename(d.path)).sort()).toEqual([
-      "folder.md",
-      "pipe.md",
-      "zero.md"
-    ]);
+    expect(refused.map((d) => path.basename(d.path)).sort()).toEqual(["pipe.md", "zero.md"]);
   });
 
   it("refuses a file larger than any legal definition", () => {

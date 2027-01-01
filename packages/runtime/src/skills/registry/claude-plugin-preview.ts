@@ -16,6 +16,7 @@ import { MOKUN_PLUGIN_MARKETPLACE } from "../mokun-plugin-registry.js";
 import { parseFrontmatter } from "../frontmatter-parser.js";
 import { reviewSkillPackage } from "./skill-install-review.js";
 import type { SkillInstallReviewFinding } from "./types.js";
+import { listMarkdownTree } from "../../utils/markdown-tree.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export const CLAUDE_PLUGIN_MANIFEST = path.join(".claude-plugin", "plugin.json");
@@ -118,9 +119,7 @@ function markdownEntries(
   if (!dir) return [];
   let files: string[];
   try {
-    files = readdirSync(dir)
-      .filter((file) => file.endsWith(".md"))
-      .sort();
+    files = listMarkdownTree(dir);
   } catch (error) {
     noteSuppressedError("claude-plugin-preview.markdownEntries", error, "probe");
     return []; // unreadable component folder: discovery would skip it too
@@ -133,7 +132,9 @@ function markdownEntries(
       meta = {};
     }
     const name =
-      kind === "agent" && typeof meta["name"] === "string" ? meta["name"] : file.slice(0, -3);
+      kind === "agent" && typeof meta["name"] === "string"
+        ? meta["name"]
+        : path.basename(file, ".md");
     const description = typeof meta["description"] === "string" ? meta["description"] : undefined;
     return { kind, name, ...(description ? { description } : {}) };
   });

@@ -36,6 +36,7 @@ import {
   runWithToolCallSignal,
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
+import { agentDisallowsTool } from "./sub-agent-tool-prep.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
 import {
   isPreviewedCall,
@@ -193,6 +194,21 @@ async function applyPreToolUseHook(
   return { call: hook.call };
 }
 
+/** Why this agent may not make the call, also when a wrapper led to the tool; undefined = it may. */
+function withheldFromAgent(
+  { function: { name, arguments: args } }: ProviderToolCall,
+  config: SubAgentConfig,
+  state: SubAgentState
+): string | undefined {
+  if (agentDisallowsTool(config, name)) {
+    return `${name} is not allowed for this agent. Report what it would have been needed for.`;
+  }
+  if (state.type === "explore" && !exploreCallReadOnly(name, args)) {
+    return `${name} is not declared read-only; this explore sub-agent is read-only. Report what should change instead.`;
+  }
+  return undefined;
+}
+
 async function runSubAgentToolCall(
   modelCall: ProviderToolCall,
   ctx: SubAgentToolCallContext
@@ -228,17 +244,8 @@ async function runSubAgentToolCall(
   if ("refused" in hooked) return markRefusedCall(hooked.refused);
   const toolCall = hooked.call;
 
-  if (
-    state.type === "explore" &&
-    !exploreCallReadOnly(toolCall.function.name, toolCall.function.arguments)
-  ) {
-    return markRefusedCall(
-      toolMessage(
-        toolCall.id,
-        `[error] ${toolCall.function.name} is not declared read-only; this explore sub-agent is read-only. Report what should change instead.`
-      )
-    );
-  }
+  const withheld = withheldFromAgent(toolCall, config, state);
+  if (withheld) return markRefusedCall(toolMessage(toolCall.id, `[error] ${withheld}`));
 
   const fromBrief = await answerFromEmbeddedContext(toolCall, ctx);
   if (fromBrief) return fromBrief;

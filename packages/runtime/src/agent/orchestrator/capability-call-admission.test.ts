@@ -212,7 +212,7 @@ describe("call_mcp_tool through the real loop", () => {
 });
 
 describe("call_mcp_tool in a sub-agent", () => {
-  async function runIn(agentType: SubAgentType, readOnly: boolean) {
+  async function runIn(agentType: SubAgentType, readOnly: boolean, disallowedTools?: string[]) {
     const executed: string[] = [];
     const seen: string[] = [];
     const base = resolver(executed);
@@ -223,6 +223,9 @@ describe("call_mcp_tool in a sub-agent", () => {
       contextFiles: [],
       agentType,
       parentTools: [wrapper],
+      ...(disallowedTools
+        ? { definition: { name: "filer", prompt: "File.", disallowedTools } }
+        : {}),
       gateway: {} as SubAgentConfig["gateway"],
       modelForRole: async () => ({ role: "main", modelId: "m", source: "default" }),
       cwd: await makeTempDir("mokun-subagent-capability-"),
@@ -269,6 +272,12 @@ describe("call_mcp_tool in a sub-agent", () => {
     expect(String(refused.message.content)).toContain("read-only");
     const allowed = await runIn("explore", true);
     expect(allowed.executed).toHaveLength(1);
+  });
+
+  it("refuses an inner tool the agent's own file disallows", async () => {
+    const { message, executed } = await runIn("general", true, [inner.name]);
+    expect(executed).toEqual([]);
+    expect(String(message.content)).toContain("not allowed for this agent");
   });
 
   it("runs an offered tool named directly as itself, whatever the resolver admits", async () => {

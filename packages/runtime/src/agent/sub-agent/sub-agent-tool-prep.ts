@@ -9,6 +9,7 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 import { rerankTools } from "../../tools/tool-reranker.js";
 import { buildToolDefinitions, filterToolsForRole } from "./tool-utils.js";
+import { skillDeclaredToolMatches } from "../../skills/skill-tool-vocabulary-declared.js";
 import type { SubAgentConfig, ToolDescriptor } from "./types.js";
 
 // Cache for tool reranking results — avoids re-ranking for identical goals and tool sets.
@@ -118,14 +119,26 @@ export function prepareSubAgentTools(config: SubAgentConfig): {
   return offerTools(filterToolsForRole(goalRankedTools, config.agentType), config);
 }
 
+/** Whether the agent's own file takes this tool away (`disallowedTools`). */
+export function agentDisallowsTool(
+  config: Pick<SubAgentConfig, "definition">,
+  toolName: string
+): boolean {
+  return (config.definition?.disallowedTools ?? []).some((declared) =>
+    skillDeclaredToolMatches(declared, toolName)
+  );
+}
+
 /**
  * The offered set is also the executable set: a call to a tool outside it (a
- * parent tool the rerank dropped, a writer withheld from `explore`) is refused.
+ * parent tool the rerank dropped, a writer withheld from `explore`, one the
+ * agent's file disallows) is refused.
  */
 function offerTools(
-  tools: ToolDescriptor[],
+  candidates: ToolDescriptor[],
   config: SubAgentConfig
 ): { toolDefinitions: ProviderToolDefinition[]; executableTools: Map<string, ToolDescriptor> } {
+  const tools = candidates.filter((tool) => !agentDisallowsTool(config, tool.name));
   return {
     toolDefinitions: buildToolDefinitions(tools, config.agentType),
     executableTools: new Map(tools.map((t) => [t.name, t]))
