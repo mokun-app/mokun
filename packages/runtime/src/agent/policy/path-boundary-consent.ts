@@ -168,7 +168,7 @@ export function buildConsentConfigRefusal(
         : "user's confirmation, and this session has no way to ask. ") +
       "It configures commands that run " +
       "with the user's full environment, so only the user can enable it: describe the change you " +
-      "want and let the user make it in Mokun's Project Hooks settings."
+      "want and let the user make it on Mokun's Hooks page."
   };
 }
 

@@ -55,7 +55,7 @@ export function loadHookSet(
   if (!runnable) {
     console.warn(
       `[hooks] ${getProjectHooksPath(workspaceRoot)} is ${trust.state === "changed" ? "changed since the user approved it" : "not approved by the user"}; ` +
-        "project hooks stay off until it is saved from Mokun's Project Hooks settings"
+        "project hooks stay off until it is saved on Mokun's Hooks page"
     );
   }
   const paths = layerPaths(options.configDir, workspaceRoot, options);
@@ -65,7 +65,7 @@ export function loadHookSet(
   const importedOff = judged.filter(({ state }) => state !== "trusted");
   if (importedOff.length > 0) {
     console.warn(
-      `[hooks] hooks imported from ${importedOff.map(({ part }) => part.id).join(", ")} stay off until the user approves them in Project Hooks settings`
+      `[hooks] hooks imported from ${importedOff.map(({ part }) => part.id).join(", ")} stay off until the user approves them on the Hooks page`
     );
   }
   const config = runnable

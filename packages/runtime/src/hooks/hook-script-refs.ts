@@ -226,7 +226,7 @@ export function changedHookScriptReason(
     if (pinned[relative] !== scriptDigest(path.join(root, relative))) {
       return (
         `${hook.command}: ${relative} changed since the hooks were approved — ` +
-        "approve them again in Project Hooks settings"
+        "approve them again on the Hooks page"
       );
     }
   }

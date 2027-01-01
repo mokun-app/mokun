@@ -192,7 +192,7 @@ export function bootstrapMemory(ctx: GuiRuntimeContext): MemoryBootstrapResult {
   });
 
   // Fails closed: a repo-shipped or model-written `.mokun/hooks.json` stays off
-  // until the user approves it in Project Hooks settings. Each chat raises its
+  // until the user approves it on the Hooks page. Each chat raises its
   // own SessionStart with its first message (`ProjectHookRunner.startSession`).
   ctx.hookRunner = ctx.isChatMode
     ? null

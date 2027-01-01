@@ -52,7 +52,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.permission.publish_mcp_destructive":
     "Laut Connector kann dieses Tool Daten löschen oder überschreiben. Dafür ist deine Freigabe nötig.",
   "ask.permission.consent_config_write":
-    "`{tool}` möchte `{path}` ändern – diese Datei legt Befehle fest, die Mokun mit deiner vollen Umgebung ausführt. Mit deiner Freigabe wird die Datei geschrieben; ihre Hooks bleiben deaktiviert, bis du sie in Mokuns Einstellungen für Projekt-Hooks freigibst.",
+    "`{tool}` möchte `{path}` ändern – diese Datei legt Befehle fest, die Mokun mit deiner vollen Umgebung ausführt. Mit deiner Freigabe wird die Datei geschrieben; ihre Hooks bleiben deaktiviert, bis du sie in Mokun auf der Seite „Hooks“ freigibst.",
   "ask.permission.browser_control_grant":
     "„Immer“ erlaubt dem Agenten auf dieser Seite auch Klicks, Eingaben und Skripte auf {host}.",
   "ask.permission.browser_chat_grant": "„Erlauben“ gilt für {hosts} im ganzen Chat.",

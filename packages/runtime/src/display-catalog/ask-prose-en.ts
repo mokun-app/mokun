@@ -56,7 +56,7 @@ export const ASK_PROSE_EN = {
   "ask.permission.publish_mcp_destructive":
     "Its connector says this tool can delete or overwrite data. This needs your approval.",
   "ask.permission.consent_config_write":
-    "`{tool}` wants to change `{path}`, which configures commands Mokun runs with your full environment. Approving lets the file be written; its hooks stay off until you approve them in Mokun's Project Hooks settings.",
+    "`{tool}` wants to change `{path}`, which configures commands Mokun runs with your full environment. Approving lets the file be written; its hooks stay off until you approve them on Mokun's Hooks page.",
   "ask.permission.browser_control_grant":
     "“Always” on this site also lets the agent click, type and run scripts on {host}.",
   "ask.permission.browser_chat_grant": "“Allow” covers {hosts} for the rest of this chat.",

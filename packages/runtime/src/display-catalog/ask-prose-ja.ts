@@ -51,7 +51,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.publish_mcp_destructive":
     "コネクタの宣言によると、このツールはデータを削除または上書きする可能性があります。承認が必要です。",
   "ask.permission.consent_config_write":
-    "`{tool}` が `{path}` を変更しようとしています。このファイルには、Mokun が現在の環境全体で実行するコマンドが設定されます。承認するとファイルが書き込まれますが、フックは Mokun のプロジェクトフック設定で承認するまで無効のままになります。",
+    "`{tool}` が `{path}` を変更しようとしています。このファイルには、Mokun が現在の環境全体で実行するコマンドが設定されます。承認するとファイルが書き込まれますが、フックは Mokun の「フック」ページで承認するまで無効のままになります。",
   "ask.permission.browser_control_grant":
     "このサイトで「常に」を選ぶと、エージェントは {host} でクリック、入力、スクリプトの実行もできるようになります。",
   "ask.permission.browser_chat_grant":

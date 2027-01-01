@@ -51,7 +51,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.publish_mcp_destructive":
     "D’après son connecteur, cet outil peut supprimer ou écraser des données. Votre approbation est requise.",
   "ask.permission.consent_config_write":
-    "`{tool}` souhaite modifier `{path}`, qui configure des commandes exécutées par Mokun avec tout votre environnement. L’approbation autorise l’écriture du fichier\u202f; ses hooks restent désactivés tant que vous ne les approuvez pas dans les réglages des hooks du projet.",
+    "`{tool}` souhaite modifier `{path}`, qui configure des commandes exécutées par Mokun avec tout votre environnement. L’approbation autorise l’écriture du fichier\u202f; ses hooks restent désactivés tant que vous ne les approuvez pas sur la page Hooks de Mokun.",
   "ask.permission.browser_control_grant":
     "«\u202fToujours\u202f» sur ce site autorise également l’agent à cliquer, saisir du texte et exécuter des scripts sur {host}.",
   "ask.permission.browser_chat_grant":
