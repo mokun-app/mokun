@@ -93,7 +93,7 @@ export const NOTICES_JA: NoticeCatalog = {
   },
   resuming: () => "↻ タスクを再開しています…",
   run_interrupted: () =>
-    "⚠ 前回のセッションが中断されました（プロセスのクラッシュまたは強制終了）。直前の回答の一部が欠けている可能性があります。",
+    "⚠ この回答が完了する前に Mokun が終了しました。一部が欠けている可能性があります。",
   compaction_no_history: () =>
     "圧縮できるセッション履歴がまだありません。会話を続けてから、もう一度 /compact を実行してください。",
   compaction_busy: () =>

@@ -80,14 +80,14 @@ describe("session-restore", () => {
       { role: "system", text: "Error: provider unavailable", createdAt: 3 },
       {
         role: "system",
-        text: "⚠ Previous session was interrupted (process crashed or was force-quit).",
+        text: "⚠ Mokun was closed before this answer was finished.",
         createdAt: 4
       }
     ]);
     expect(messages.map((message) => message.text)).toEqual([
       "hi",
       "Error: provider unavailable",
-      "⚠ Previous session was interrupted (process crashed or was force-quit)."
+      "⚠ Mokun was closed before this answer was finished."
     ]);
   });
 

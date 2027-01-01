@@ -49,7 +49,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
   resuming: [{}, "↻ Resuming task…"],
   run_interrupted: [
     {},
-    "⚠ Previous session was interrupted (process crashed or was force-quit). Some content from the last response may be missing."
+    "⚠ Mokun was closed before this answer was finished. Part of it may be missing."
   ],
   compaction_no_history: [
     {},

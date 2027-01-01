@@ -99,7 +99,7 @@ export const NOTICES_FR: NoticeCatalog = {
   },
   resuming: () => "↻ Reprise de la tâche…",
   run_interrupted: () =>
-    "⚠ La session précédente a été interrompue (arrêt inattendu ou fermeture forcée). Une partie de la dernière réponse peut manquer.",
+    "⚠ Mokun a été fermé avant la fin de cette réponse. Une partie peut manquer.",
   compaction_no_history: () =>
     "Aucun historique à compacter pour le moment. Poursuivez la conversation, puis relancez /compact.",
   compaction_busy: () =>

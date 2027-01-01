@@ -307,11 +307,15 @@ describe("SessionHost — review fixes", { timeout: 60_000 }, () => {
     writeFileSync(marker("peer-dead"), JSON.stringify({ startedAt: 1, pid: 2_147_483_000 }));
 
     ctx.doSwitchSession("peer-live");
-    expect(ctx.store.getState().messages.some((m) => m.text.includes("interrupted"))).toBe(false);
+    expect(ctx.store.getState().messages.some((m) => m.noticeKind === "run_interrupted")).toBe(
+      false
+    );
     expect(existsSync(marker("peer-live"))).toBe(true);
 
     ctx.doSwitchSession("peer-dead");
-    expect(ctx.store.getState().messages.some((m) => m.text.includes("interrupted"))).toBe(true);
+    expect(ctx.store.getState().messages.some((m) => m.noticeKind === "run_interrupted")).toBe(
+      true
+    );
     expect(existsSync(marker("peer-dead"))).toBe(false);
   });
 

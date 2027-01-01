@@ -86,7 +86,7 @@ export const NOTICES_EN: NoticeCatalog = {
   },
   resuming: () => "↻ Resuming task…",
   run_interrupted: () =>
-    "⚠ Previous session was interrupted (process crashed or was force-quit). Some content from the last response may be missing.",
+    "⚠ Mokun was closed before this answer was finished. Part of it may be missing.",
   compaction_no_history: () =>
     "No live session history to compact yet. Continue the conversation, then run /compact again.",
   compaction_busy: () =>

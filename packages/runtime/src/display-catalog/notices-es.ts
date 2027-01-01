@@ -94,7 +94,7 @@ export const NOTICES_ES: NoticeCatalog = {
   },
   resuming: () => "↻ Reanudando la tarea…",
   run_interrupted: () =>
-    "⚠ La ejecución anterior se interrumpió (el proceso falló o se cerró de forma forzada). Es posible que falte parte de la última respuesta.",
+    "⚠ Mokun se cerró antes de terminar esta respuesta. Es posible que falte una parte.",
   compaction_no_history: () =>
     "Todavía no hay historial para compactar. Continúa la conversación y vuelve a ejecutar /compact.",
   compaction_busy: () =>

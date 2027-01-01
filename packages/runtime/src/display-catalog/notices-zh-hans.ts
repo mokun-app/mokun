@@ -81,7 +81,7 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
       : `Mokun 已撤回刚才的回答（${p.code}），正在重试本轮。`;
   },
   resuming: () => "↻ 正在继续任务…",
-  run_interrupted: () => "⚠ 上次会话意外中断（进程崩溃或强制退出），上一条回答可能不完整。",
+  run_interrupted: () => "⚠ 此回答完成之前 Mokun 已关闭，部分内容可能缺失。",
   compaction_no_history: () => "暂无可压缩的会话历史。请继续对话后再运行 /compact。",
   compaction_busy: () => "本轮正在运行，暂无法压缩。请先停止或等待其完成后再运行 /compact。",
   compaction_done: (a) =>
