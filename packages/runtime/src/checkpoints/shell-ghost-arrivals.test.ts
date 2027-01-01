@@ -122,6 +122,21 @@ describe("files git brought along", () => {
     expect(listed()).toHaveLength(4);
   });
 
+  it("leaves out a switch to an older branch, and keeps what was done on it", async () => {
+    git(["switch", "-q", "other"]);
+    await command(() => git(["switch", "-q", "main"]));
+    expect(listed()).toEqual([]);
+
+    git(["switch", "-q", "other"]);
+    run = manager.beginRun("a branch without the list");
+    await command(() => {
+      git(["switch", "-q", "-c", "plain", "main"]);
+      write("src/menu.txt", "soup\n");
+      commit("no bread");
+    });
+    expect(listed()).toEqual(["src/menu.txt"]);
+  });
+
   it("keeps the user's open change a command threw away", async () => {
     write("style.txt", "my own\n");
     await command(() => git(["reset", "-q", "--hard", "other"]));

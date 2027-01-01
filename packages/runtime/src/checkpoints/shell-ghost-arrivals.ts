@@ -75,6 +75,25 @@ async function gainedCommits(repo: GhostRepo, before: CheckoutBefore): Promise<s
   return older.map(({ commit }) => commit).filter((commit) => !inner.has(commit));
 }
 
+/**
+ * Where a switch to an older branch went back to: what it shares with the commit
+ * it left. A branch still holds that commit, so nothing was thrown away; a reset
+ * leaves it on none, and its files stay changes.
+ */
+async function switchedBackTo(repo: GhostRepo, before: CheckoutBefore): Promise<string[]> {
+  const head = await commitOf(repo, "HEAD");
+  if (head === "" || head === before.head) return [];
+  const holders = ["--count=1", `--contains=${before.head}`, "refs/heads", "refs/remotes"];
+  if ((await read(repo, ["for-each-ref", ...holders])).trim() === "") return [];
+  const shared = await runGit(["merge-base", "--all", head, before.head], {
+    cwd: repo.workTree,
+    learn: gitDeadline("arrivals-merge-base", 10_000)
+  });
+  // Two histories without a common commit: git says so with an exit code of its own.
+  if (shared.code !== 0) return [];
+  return shared.stdout.split("\n").filter((commit) => commit !== "" && commit !== before.head);
+}
+
 /** The blob of every `commit:path`, "" where the commit has none. */
 async function blobsAt(repo: GhostRepo, names: readonly string[]): Promise<string[]> {
   const out = await read(
@@ -107,7 +126,7 @@ async function blobsOnDisk(
 
 /**
  * Of `changed`, the files that were as committed before the command and are now as in a commit
- * the checkout gained. Going back to an earlier commit gains none: that stays a change.
+ * the checkout gained or switched back to. A reset to an earlier commit stays a change.
  */
 export async function filesBroughtByGit(
   repo: GhostRepo,
@@ -117,7 +136,9 @@ export async function filesBroughtByGit(
   const files = changed.filter(({ rel }) => !rel.includes("\n"));
   if (!before || files.length === 0) return new Set();
   try {
-    const gained = await gainedCommits(repo, before);
+    const gained = (
+      await Promise.all([gainedCommits(repo, before), switchedBackTo(repo, before)])
+    ).flat();
     if (gained.length === 0) return new Set();
     const names = files.map(({ rel }) => rel);
     const [now, ...committed] = await Promise.all([
