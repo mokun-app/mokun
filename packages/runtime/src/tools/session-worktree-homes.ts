@@ -9,6 +9,7 @@
  */
 
 import path from "node:path";
+import { isPathInside } from "@mokun/core";
 import { followedRoot, projectStateId, rootIdentity } from "../project-state/project-state-dir.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 
@@ -28,6 +29,27 @@ export function sessionWorktreeHomes(repoRoot: string, configDir = mokunConfigDi
     sessionWorktreesDir(repoRoot, configDir),
     path.join(path.resolve(repoRoot), ".mokun", "worktrees")
   ];
+}
+
+/**
+ * The folders that may hold the copies a project's sub-agents work in: today's,
+ * and the one inside the project older copies lie in. Today's is a folder of its
+ * own beside the sessions' checkouts, so a checkout is never taken for a copy.
+ */
+export function subAgentWorktreeHomes(repoRoot: string, configDir = mokunConfigDir()): string[] {
+  const [today, inProject] = sessionWorktreeHomes(repoRoot, configDir);
+  return [path.join(today!, "agents"), inProject!];
+}
+
+/** Ends the name of the file beside a sub-agent's copy that says it holds unmerged work. */
+export const KEPT_COPY_SUFFIX = ".unmerged.json";
+
+/** The project's file that a file in a sub-agent's copy is a copy of; undefined for any other file. */
+export function copiedProjectFile(homes: readonly string[], repoRoot: string, abs: string) {
+  const home = homes.find((folder) => isPathInside(folder, abs));
+  if (!home) return undefined;
+  const inCopy = path.relative(home, abs).split(path.sep).slice(1);
+  return inCopy.length > 0 ? path.join(repoRoot, ...inCopy) : undefined;
 }
 
 /** The branch a checkout gets when the user names none. */

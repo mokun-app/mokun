@@ -8,7 +8,7 @@
  * and every path is derived from a searched root, never taken from a caller.
  */
 
-import { existsSync, lstatSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { lstat, opendir } from "node:fs/promises";
 import path from "node:path";
 
@@ -21,7 +21,8 @@ import {
   isWorktreeRunning,
   listKeptMarkers,
   readKeptRecord,
-  worktreesDir,
+  worktreeFolder,
+  worktreeHomeEntries,
   type KeptReason
 } from "./sub-agent-worktree-owner.js";
 
@@ -83,9 +84,10 @@ async function searchedRoots(roots: readonly string[]): Promise<string[]> {
 
 /** The worktree's folder when it is a real directory where its name says, else null. */
 function ownFolder(root: string, name: string): string | null {
-  const folder = path.join(worktreesDir(root), name);
+  const folder = worktreeFolder(root, name);
   if (!existsSync(folder) || !lstatSync(folder).isDirectory()) return null;
-  return realpathSync(folder) === folder ? folder : null;
+  const inHome = path.join(realpathSync(path.dirname(folder)), name);
+  return realpathSync(folder) === inHome ? folder : null;
 }
 
 /** A folder git made as a worktree has a `.git` file, not a directory. */
@@ -95,9 +97,7 @@ function isGitWorktree(folder: string): boolean {
 }
 
 function worktreeNames(root: string): string[] {
-  const dir = worktreesDir(root);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((name) => WORKTREE_NAME_RE.test(name));
+  return worktreeHomeEntries(root).filter((name) => WORKTREE_NAME_RE.test(name));
 }
 
 /** What the list says about one folder, or null when it is not one the user decides about. */
@@ -148,7 +148,7 @@ export async function listKeptWorktrees(roots: readonly string[]): Promise<KeptW
   const entries: Array<Omit<KeptWorktree, "sizeBytes" | "sizeComplete">> = [];
   for (const root of await searchedRoots(roots)) {
     for (const name of listKeptMarkers(root)) {
-      if (!existsSync(path.join(worktreesDir(root), name))) forgetWorktreeOwner(root, name);
+      if (!existsSync(worktreeFolder(root, name))) forgetWorktreeOwner(root, name);
     }
     for (const name of worktreeNames(root)) {
       const entry = listable(root, name);
@@ -175,7 +175,7 @@ export async function discardKeptWorktree(
 ): Promise<DiscardKeptWorktreeResult> {
   if (!WORKTREE_NAME_RE.test(id)) return { success: false, code: "not_kept" };
   const searched = await searchedRoots(roots);
-  const root = searched.find((candidate) => existsSync(path.join(worktreesDir(candidate), id)));
+  const root = searched.find((candidate) => existsSync(worktreeFolder(candidate, id)));
   if (!root) {
     for (const candidate of searched) {
       if (readKeptRecord(candidate, id)) await removeWorktree(candidate, id);
@@ -192,7 +192,7 @@ export async function discardKeptWorktree(
 async function removeWorktree(root: string, name: string): Promise<void> {
   await removeSubAgentWorktree({
     repoRoot: root,
-    root: path.join(worktreesDir(root), name),
+    root: worktreeFolder(root, name),
     branch: `mokun/${name}`,
     baseCommit: ""
   });

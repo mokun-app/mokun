@@ -51,14 +51,6 @@ export interface SinkChange {
   restorable: boolean;
 }
 
-/** A sub-agent's own copy of the workspace: `<root>/.mokun/worktrees/<id>/…` stands for `<root>/…`. */
-const WORKTREE_COPY_RE = /([\\/])\.mokun[\\/]worktrees[\\/][^\\/]+[\\/]/;
-
-/** The file a path stands for: itself, or the workspace file a sub-agent's copy is a copy of. */
-function fileKey(abs: string): string {
-  return abs.replace(WORKTREE_COPY_RE, "$1");
-}
-
 interface Observed {
   file: CensusFile;
   root: string | undefined;
@@ -77,6 +69,8 @@ export interface SinkWatchOptions {
    * such a file is deleted; with it, a file that cannot be kept stays where it is.
    */
   holdDir?: (abs: string) => string | undefined;
+  /** The workspace file this one is a sub-agent's copy of, if it is one. */
+  copyOf?: (abs: string) => string | undefined;
 }
 
 export class SinkWatch {
@@ -232,6 +226,11 @@ export class SinkWatch {
     return { ...base, gained, text, before };
   }
 
+  /** The file a path stands for: itself, or the workspace file a sub-agent's copy is a copy of. */
+  private fileKey(abs: string): string {
+    return this.options.copyOf?.(abs) ?? abs;
+  }
+
   /**
    * What a file may hold without having gained it: what the user confirmed for
    * it, the anchor of the workspace file it is a sub-agent's copy of, and the
@@ -239,7 +238,7 @@ export class SinkWatch {
    * renamed brings its own lines along).
    */
   private carriedFor(file: CensusFile, moved: Map<string, Set<string>>): Set<string>[] {
-    const key = fileKey(file.abs);
+    const key = this.fileKey(file.abs);
     const original = key === file.abs ? undefined : this.watched.get(key)?.anchor.bytes;
     return [
       this.confirmed.get(key),
@@ -318,7 +317,7 @@ export class SinkWatch {
     this.resync(change.abs, entry);
     entry.anchor = { bytes, hash: entry.hash, identity: entry.signature };
     entry.linkedTo = linkTarget(change.abs);
-    const key = fileKey(change.abs);
+    const key = this.fileKey(change.abs);
     const lines = this.confirmed.get(key) ?? new Set<string>();
     for (const line of lineKeys(change.text)) lines.add(line);
     this.confirmed.set(key, lines);

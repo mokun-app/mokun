@@ -10,6 +10,7 @@ import { ensureProjectStateDir } from "../../project-state/project-state-dir.js"
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { copiedProjectFile, subAgentWorktreeHomes } from "../../tools/session-worktree-homes.js";
 import { currentToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { createSinkWatchMiddleware } from "../permission/sink-watch-middleware.js";
@@ -121,10 +122,12 @@ export function createSinkGuard(
   const root = target.workspaceRoot;
   const standing = () => config.getStandingHomeLocations?.() ?? { dirs: [], files: [] };
   const ledger = target.untrustedContentLedger;
+  const copies = subAgentWorktreeHomes(root);
   const watch = new SinkWatch(
     () => [
       ...new Set([
         root,
+        copies[0]!,
         ...[config.getWorkingFolder?.() ?? []].flat(),
         ...(config.getWriteRoots?.() ?? []),
         ...standing().dirs
@@ -133,7 +136,8 @@ export function createSinkGuard(
     {
       files: () => standing().files,
       foreign: (abs) => ledger.foreignMarks.arrivedFolderOf(abs) !== undefined,
-      holdDir: (abs) => heldDirOf(root, abs)
+      holdDir: (abs) => heldDirOf(root, abs),
+      copyOf: (abs) => copiedProjectFile(copies, root, abs)
     }
   );
   const checkpoint = config.subAgentWorktreeMerge;

@@ -130,6 +130,7 @@ export {
   type AgentOrchestratorConfig
 } from "./agent/orchestrator/orchestrator.js";
 export { createSubAgentToolDescriptors } from "./agent/spawn-sub-agent-tool.js";
+export { keptWorktreeFolders } from "./agent/sub-agent/sub-agent-worktree-owner.js";
 export type {
   SubAgentModelChoice,
   SubAgentModelServing

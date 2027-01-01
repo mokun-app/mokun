@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { handleKeptWorktreesAction } from "../../ipc/processors/kept-worktrees-processor.js";
 import type { IpcServerDeps } from "../../ipc/ipc-server-deps.js";
+import { subAgentWorktreeHomes } from "../../tools/session-worktree-homes.js";
 import { runWithShellTaskOwner } from "../../tools/shell/shell-task-owner.js";
 import { discardKeptWorktree, listKeptWorktrees } from "./sub-agent-kept-worktrees.js";
 import {
@@ -13,6 +14,7 @@ import {
   keepSubAgentWorktree,
   type SubAgentWorktree
 } from "./sub-agent-worktree.js";
+import { keptWorktreeFolders } from "./sub-agent-worktree-owner.js";
 import { mergeSubAgentWorktree } from "./sub-agent-worktree-merge.js";
 
 const git = (cwd: string, ...args: string[]) =>
@@ -117,6 +119,32 @@ describe("kept sub-agent worktrees", () => {
     expect(await listKeptWorktrees([root])).toEqual([]);
     expect(existsSync(plain)).toBe(true);
     expect(existsSync(path.join(outside, ".git"))).toBe(true);
+  });
+
+  it("reads and discards a copy that lies in the project's own folder", async () => {
+    const root = repo();
+    const [, inProject] = subAgentWorktreeHomes(root);
+    const old = path.join(inProject!, "subagent-old-1");
+    mkdirSync(inProject!, { recursive: true });
+    git(root, "worktree", "add", "-q", "-b", "mokun/subagent-old-1", old);
+    writeFileSync(
+      `${old}.unmerged.json`,
+      JSON.stringify({ sessionId: "chat-7", reasons: [{ path: "a.txt" }] })
+    );
+
+    expect(await listKeptWorktrees([root])).toMatchObject([{ id: "subagent-old-1" }]);
+    expect(keptWorktreeFolders(root, "chat-7")).toEqual([old]);
+    expect(await discardKeptWorktree([root], "subagent-old-1")).toEqual({ success: true });
+    expect(existsSync(old)).toBe(false);
+    expect(existsSync(`${old}.unmerged.json`)).toBe(false);
+  });
+
+  it("opens a kept copy to its own chat only", async () => {
+    const root = repo();
+    const worktree = await kept(root);
+
+    expect(keptWorktreeFolders(root, "chat-7")).toEqual([worktree.root]);
+    expect(keptWorktreeFolders(root, "chat-8")).toEqual([]);
   });
 
   it("lists a worktree left without any record and drops records of removed ones", async () => {

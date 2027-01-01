@@ -24,6 +24,7 @@ import {
   sweepSubAgentWorktrees,
   type SubAgentWorktree
 } from "./sub-agent-worktree.js";
+import { subAgentWorktreeHomes } from "../../tools/session-worktree-homes.js";
 import { formatSubAgentMerge, mergeSubAgentWorktree } from "./sub-agent-worktree-merge.js";
 
 function repo(): string {
@@ -151,10 +152,11 @@ describe("sub-agent worktree", () => {
       }
       expect(
         execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: root }).toString()
-      ).not.toContain(".mokun/worktrees");
+      ).not.toContain("/subagent-");
       expect(branches(root).filter((name) => name.startsWith("mokun/subagent-"))).toEqual([]);
-      const leftovers = path.join(root, ".mokun", "worktrees");
-      expect(existsSync(leftovers) ? readdirSync(leftovers) : []).toEqual([]);
+      const [home] = subAgentWorktreeHomes(root);
+      expect(readdirSync(home!)).toEqual([]);
+      expect(existsSync(path.join(root, ".mokun"))).toBe(false);
     }
   );
 
@@ -464,9 +466,10 @@ describe("sub-agent worktree", () => {
       expect(await sweepSubAgentWorktrees(root)).toEqual([]);
 
       expect(existsSync(wt.root)).toBe(true);
-      expect(
-        JSON.parse(read(root, `.mokun/worktrees/${path.basename(wt.root)}.unmerged.json`))
-      ).toMatchObject({ agentId: "agent-123", reasons: [{ path: "b.txt" }] });
+      expect(JSON.parse(readFileSync(`${wt.root}.unmerged.json`, "utf8"))).toMatchObject({
+        agentId: "agent-123",
+        reasons: [{ path: "b.txt" }]
+      });
       expect(branches(root)).toContain(wt.branch);
     });
 

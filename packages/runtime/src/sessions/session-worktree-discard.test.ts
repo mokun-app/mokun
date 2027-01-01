@@ -6,6 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getShellManager } from "../tools/shell/shell-task-registry.js";
+import { KEPT_COPY_SUFFIX, subAgentWorktreeHomes } from "../tools/session-worktree-homes.js";
 import { discardSessionWorktree } from "./session-worktree-discard.js";
 import { createSessionWorktree } from "../tools/session-worktree.js";
 
@@ -79,6 +80,28 @@ describe("discardSessionWorktree", () => {
     });
     expect(forced).toMatchObject({ ok: true, worktreeRemoved: true });
     expect(existsSync(bound.worktreePath)).toBe(false);
+  });
+
+  it("counts a sub-agent's unmerged copy as uncommitted work and removes it with the checkout", async () => {
+    const { repo, git } = makeRepo();
+    const bound = await boundWorktree(repo);
+    const [home] = subAgentWorktreeHomes(bound.worktreePath);
+    const copy = path.join(home!, "subagent-a");
+    git("worktree", "add", "-q", "--detach", copy);
+    writeFileSync(`${copy}${KEPT_COPY_SUFFIX}`, "{}");
+
+    const refused = await discardSessionWorktree({ sessionId: SESSION_ID, ...bound });
+    expect(refused).toMatchObject({ ok: false, code: "worktree_dirty", dirtyFiles: 1 });
+    expect(existsSync(copy)).toBe(true);
+
+    const forced = await discardSessionWorktree({
+      sessionId: SESSION_ID,
+      ...bound,
+      forceDirty: true
+    });
+    expect(forced).toMatchObject({ ok: true, worktreeRemoved: true });
+    expect(existsSync(home!)).toBe(false);
+    expect(git("worktree", "list", "--porcelain")).not.toContain("subagent-a");
   });
 
   it("refuses to delete a branch with unmerged commits until forceUnmerged, reporting how many", async () => {

@@ -27,7 +27,6 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 import { currentShellTaskOwner } from "../../tools/shell/shell-task-owner.js";
-import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { isGitRepository } from "../../tools/session-worktree.js";
 import { linkDependencyDirs } from "../../tools/worktree-dependency-links.js";
 import {
@@ -44,6 +43,7 @@ import {
   isWorktreeOwnerGone,
   listOwnedWorktrees,
   markWorktreeKept,
+  worktreeFolder,
   writeWorktreeOwner
 } from "./sub-agent-worktree-owner.js";
 
@@ -92,9 +92,9 @@ export async function createSubAgentWorktree(
   // generate the same agent id. Nothing here ever removes a directory it did not make.
   const short = agentId.replace(/[^A-Za-z0-9]/g, "").slice(0, 12) || "agent";
   const unique = `${short}-${randomBytes(4).toString("hex")}`;
-  const root = path.join(repoRoot, ".mokun", "worktrees", `subagent-${unique}`);
+  const root = worktreeFolder(repoRoot, `subagent-${unique}`);
   const branch = `mokun/subagent-${unique}`;
-  await openHarnessOwnedDir(repoRoot, ".mokun/worktrees");
+  await mkdir(path.dirname(root), { recursive: true });
   await sweepOnce(repoRoot);
   const sessionId = currentShellTaskOwner()?.sessionId;
   const run = { agentId, ...(sessionId ? { sessionId } : {}) };
@@ -212,7 +212,7 @@ export async function sweepSubAgentWorktrees(repoRoot: string): Promise<string[]
   try {
     for (const entry of listOwnedWorktrees(repoRoot)) {
       if (entry.kept || !isWorktreeOwnerGone(entry.owner)) continue;
-      const root = path.join(repoRoot, ".mokun", "worktrees", entry.name);
+      const root = worktreeFolder(repoRoot, entry.name);
       const branch = `mokun/${entry.name}`;
       const unmerged = existsSync(root)
         ? await unmergedInAbandonedWorktree(repoRoot, root, branch)

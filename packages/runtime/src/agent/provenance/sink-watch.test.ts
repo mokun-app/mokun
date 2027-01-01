@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
+import { copiedProjectFile } from "../../tools/session-worktree-homes.js";
 import { judgeSinkChange } from "./sink-judge.js";
 import { SinkWatch } from "./sink-watch.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
@@ -166,6 +167,26 @@ describe("sink watch: what a step leaves in a file that takes effect on its own"
       await rename(path.join(root, "packages/app"), path.join(root, "packages/web"));
     });
     expect(hits).toEqual([]);
+  });
+
+  it("holds a copy of a workspace file to what the workspace file held", async () => {
+    const root = await workspace({ "AGENTS.md": `# Rules\n${RULE}\n` });
+    const copies = path.join(await makeTempDir("mokun-sink-copies-"), "agents");
+    const watch = new SinkWatch(() => [root, copies], {
+      copyOf: (abs) => copiedProjectFile([copies], root, abs)
+    });
+    await watch.sweep();
+    await mkdir(path.join(copies, "subagent-a"), { recursive: true });
+    await writeFile(path.join(copies, "subagent-a", "AGENTS.md"), `# Rules\n${RULE}\n`);
+    await writeFile(path.join(copies, "subagent-a", "CLAUDE.md"), `${RULE}\n`);
+    const gained = (await watch.sweep()).map((change) => [
+      path.basename(change.abs),
+      change.gained.length
+    ]);
+    expect(gained).toEqual([
+      ["AGENTS.md", 0],
+      ["CLAUDE.md", 1]
+    ]);
   });
 
   it("puts a file back to its anchor and removes one that was not there", async () => {

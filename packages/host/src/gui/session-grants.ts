@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   buildWorkspaceGrants,
   chatProjectLibraryRoot,
+  keptWorktreeFolders,
   allowedPathEntriesForProject,
   loadAllowedPathEntries,
   PROJECT_DESIGN_SYSTEM_DIR,
@@ -95,6 +96,8 @@ export function sessionWorkspaceGrants(
       ...(ctx.isChatMode ? legacyUploadRoots(ctx, scope) : []),
       // The folder a folder-triggered run was started for.
       ...runReadFolders(ctx, scope.sessionId),
+      // What a sub-agent's merge left out: the report names it, and this chat's agent merges it.
+      ...keptWorktreeFolders(scope.controller.workspaceRoot, scope.sessionId),
       ...(ctx.isChatMode ? projectDesignSystemRoots(ctx, scope) : [])
     ]
   });

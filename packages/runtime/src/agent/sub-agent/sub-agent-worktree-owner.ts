@@ -3,8 +3,11 @@
  * working copy, so neither file can show up in the sub-agent's diff or be
  * merged back:
  *
- *   <repo>/.mokun/worktrees/subagent-<id>.owner.json  { pid, startTime?, run? }
- *   <repo>/.mokun/worktrees/subagent-<id>.unmerged.json   KeptRecord
+ *   <home>/subagent-<id>.owner.json  { pid, startTime?, run? }
+ *   <home>/subagent-<id>.unmerged.json   KeptRecord
+ *
+ * The home is the project's folder for such copies (`session-worktree-homes.ts`).
+ * A worktree that lies in the older home, inside the project, is read there.
  *
  * The owner record is written before the worktree exists and names the runtime
  * process that made it (`startTime` = `ps -o lstart=`, which a recycled pid
@@ -16,12 +19,12 @@
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { KEPT_COPY_SUFFIX, subAgentWorktreeHomes } from "../../tools/session-worktree-homes.js";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { isPidRunning, readPidStartTime } from "../../utils/process-identity.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const OWNER_SUFFIX = ".owner.json";
-const KEPT_SUFFIX = ".unmerged.json";
 
 /** The conversation and sub-agent a worktree was made for. */
 export interface WorktreeRun {
@@ -52,18 +55,32 @@ export interface KeptRecord {
 }
 
 export interface OwnedWorktree {
-  /** Folder name under `.mokun/worktrees` (`subagent-<id>`). */
+  /** Folder name in its home (`subagent-<id>`). */
   name: string;
   owner: WorktreeOwner;
   kept: boolean;
 }
 
-export function worktreesDir(repoRoot: string): string {
-  return path.join(repoRoot, ".mokun", "worktrees");
+const lies = (home: string, name: string): boolean =>
+  ["", OWNER_SUFFIX, KEPT_COPY_SUFFIX].some((suffix) =>
+    existsSync(path.join(home, `${name}${suffix}`))
+  );
+
+/** Where the worktree `name` lies or, when there is none yet, where it goes. */
+export function worktreeFolder(repoRoot: string, name: string): string {
+  const homes = subAgentWorktreeHomes(repoRoot);
+  return path.join(homes.find((home) => lies(home, name)) ?? homes[0]!, name);
+}
+
+/** What lies in the project's homes: worktrees and the files beside them. */
+export function worktreeHomeEntries(repoRoot: string): string[] {
+  return subAgentWorktreeHomes(repoRoot).flatMap((home) =>
+    existsSync(home) ? readdirSync(home) : []
+  );
 }
 
 function sidecar(repoRoot: string, name: string, suffix: string): string {
-  return path.join(worktreesDir(repoRoot), `${name}${suffix}`);
+  return `${worktreeFolder(repoRoot, name)}${suffix}`;
 }
 
 export function writeWorktreeOwner(repoRoot: string, name: string, run: WorktreeRun): void {
@@ -73,7 +90,7 @@ export function writeWorktreeOwner(repoRoot: string, name: string, run: Worktree
 }
 
 export function markWorktreeKept(repoRoot: string, name: string, record: KeptRecord): void {
-  writeFileAtomic(sidecar(repoRoot, name, KEPT_SUFFIX), JSON.stringify(record));
+  writeFileAtomic(sidecar(repoRoot, name, KEPT_COPY_SUFFIX), JSON.stringify(record));
 }
 
 function isKeptReason(value: unknown): value is KeptReason {
@@ -86,7 +103,7 @@ function isKeptReason(value: unknown): value is KeptReason {
  * it is dated by the marker file.
  */
 export function readKeptRecord(repoRoot: string, name: string): KeptRecord | undefined {
-  const file = sidecar(repoRoot, name, KEPT_SUFFIX);
+  const file = sidecar(repoRoot, name, KEPT_COPY_SUFFIX);
   if (!existsSync(file)) return undefined;
   let stored: Partial<KeptRecord> & { paths?: unknown } = {};
   try {
@@ -107,11 +124,17 @@ export function readKeptRecord(repoRoot: string, name: string): KeptRecord | und
 
 /** Names of the worktrees marked kept, whether or not their folder still exists. */
 export function listKeptMarkers(repoRoot: string): string[] {
-  const dir = worktreesDir(repoRoot);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((file) => file.endsWith(KEPT_SUFFIX))
-    .map((file) => file.slice(0, -KEPT_SUFFIX.length));
+  return worktreeHomeEntries(repoRoot)
+    .filter((file) => file.endsWith(KEPT_COPY_SUFFIX))
+    .map((file) => file.slice(0, -KEPT_COPY_SUFFIX.length));
+}
+
+/** The folders of the copies kept for one conversation: what its agent reads to merge them. */
+export function keptWorktreeFolders(repoRoot: string, sessionId: string): string[] {
+  return listKeptMarkers(repoRoot)
+    .filter((name) => readKeptRecord(repoRoot, name)?.sessionId === sessionId)
+    .map((name) => worktreeFolder(repoRoot, name))
+    .filter((folder) => existsSync(folder));
 }
 
 /**
@@ -121,7 +144,7 @@ export function listKeptMarkers(repoRoot: string): string[] {
  */
 export function isWorktreeRunning(repoRoot: string, name: string): boolean {
   const file = sidecar(repoRoot, name, OWNER_SUFFIX);
-  if (!existsSync(file) || existsSync(sidecar(repoRoot, name, KEPT_SUFFIX))) return false;
+  if (!existsSync(file) || existsSync(sidecar(repoRoot, name, KEPT_COPY_SUFFIX))) return false;
   const owner = readOwner(file);
   return !owner || !isWorktreeOwnerGone(owner);
 }
@@ -132,7 +155,7 @@ export function hasOwnerRecord(repoRoot: string, name: string): boolean {
 
 /** Drop both files once the worktree they describe is gone. */
 export function forgetWorktreeOwner(repoRoot: string, name: string): void {
-  for (const suffix of [OWNER_SUFFIX, KEPT_SUFFIX]) {
+  for (const suffix of [OWNER_SUFFIX, KEPT_COPY_SUFFIX]) {
     rmSync(sidecar(repoRoot, name, suffix), { force: true });
   }
 }
@@ -162,14 +185,13 @@ function readOwner(file: string): WorktreeOwner | undefined {
 
 /** Every worktree with a readable owner record. */
 export function listOwnedWorktrees(repoRoot: string): OwnedWorktree[] {
-  const dir = worktreesDir(repoRoot);
-  if (!existsSync(dir)) return [];
   const owned: OwnedWorktree[] = [];
-  for (const file of readdirSync(dir)) {
+  for (const file of worktreeHomeEntries(repoRoot)) {
     if (!file.startsWith("subagent-") || !file.endsWith(OWNER_SUFFIX)) continue;
     const name = file.slice(0, -OWNER_SUFFIX.length);
-    const owner = readOwner(path.join(dir, file));
-    if (owner) owned.push({ name, owner, kept: existsSync(sidecar(repoRoot, name, KEPT_SUFFIX)) });
+    const owner = readOwner(sidecar(repoRoot, name, OWNER_SUFFIX));
+    if (owner)
+      owned.push({ name, owner, kept: existsSync(sidecar(repoRoot, name, KEPT_COPY_SUFFIX)) });
   }
   return owned;
 }

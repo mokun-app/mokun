@@ -7,7 +7,8 @@
  * session running, which record to unbind) belong to the caller.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { isPathInsideOrSame } from "@mokun/core";
 import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
@@ -17,7 +18,12 @@ import { hostGitLearned } from "../workspace/host-git.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { updateSessionRecord } from "./session-store.js";
 import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
-import { sessionWorktreeHomes, sessionWorktreeName } from "../tools/session-worktree-homes.js";
+import {
+  KEPT_COPY_SUFFIX,
+  sessionWorktreeHomes,
+  sessionWorktreeName,
+  subAgentWorktreeHomes
+} from "../tools/session-worktree-homes.js";
 import { transcriptAfterWorktree, type WorktreeEnd } from "./session-worktree-release.js";
 import { validateWorktreeBranchName } from "../tools/session-worktree.js";
 import { unlinkDependencyDirs } from "../tools/worktree-dependency-links.js";
@@ -103,9 +109,15 @@ async function unmergedCommitCount(repoRoot: string, branch: string): Promise<nu
   );
 }
 
+/** Uncommitted paths of the checkout, and the sub-agents' copies kept because something in them was not merged. */
 async function dirtyFileCount(worktreePath: string): Promise<number> {
   const out = await worktreeGit(worktreePath, ["status", "--porcelain"], "status", 5_000);
-  return out.split("\n").filter((line) => line.trim().length > 0).length;
+  const changed = out.split("\n").filter((line) => line.trim().length > 0).length;
+  const copies = subAgentWorktreeHomes(worktreePath)[0]!;
+  const kept = existsSync(copies)
+    ? readdirSync(copies).filter((name) => name.endsWith(KEPT_COPY_SUFFIX)).length
+    : 0;
+  return changed + kept;
 }
 
 interface DiscardPlan {
@@ -171,6 +183,8 @@ async function executeDiscard(
   // Tasks first: a dev server rewriting its cache while the folder is removed
   // makes the removal fail half-way.
   const stoppedBackgroundTasks = killShellTasksInside(worktreePath);
+  // Named by the checkout's identity, which is gone with its folder.
+  const copies = subAgentWorktreeHomes(worktreePath)[0]!;
   try {
     if (plan.removeCheckout) unlinkDependencyDirs(worktreePath);
     const args = plan.removeCheckout
@@ -182,6 +196,10 @@ async function executeDiscard(
       plan.removeCheckout ? "worktree-remove" : "worktree-prune",
       30_000
     );
+    if (plan.removeCheckout && existsSync(copies)) {
+      await rm(copies, { recursive: true, force: true });
+      await worktreeGit(repoRoot, ["worktree", "prune"], "worktree-prune", 30_000);
+    }
   } catch (error) {
     return refuse("git_failed", unknownErrorMessage(error), { stoppedBackgroundTasks });
   }

@@ -124,7 +124,7 @@ function addConflict(
   const { worktree } = run;
   run.result.conflicts.push({
     path: relative,
-    theirs: path.relative(worktree.repoRoot, path.join(worktree.root, relative)),
+    theirs: path.join(worktree.root, relative),
     reason,
     ...(detail ? { detail } : {})
   });
@@ -213,7 +213,7 @@ export async function mergeSubAgentWorktree(
     worktree.unmerged = [
       {
         path: ".",
-        theirs: path.relative(worktree.repoRoot, worktree.root),
+        theirs: worktree.root,
         reason: "error",
         detail: unknownErrorMessage(error)
       }

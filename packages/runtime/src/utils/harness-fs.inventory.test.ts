@@ -191,7 +191,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
   ],
   [
     "agent/sub-agent/sub-agent-worktree.ts",
-    "remaining mkdir fills a fresh git worktree; the `.mokun/worktrees` slot opens through harness-fs"
+    "mkdir makes the home in the data folder and fills a fresh git worktree, never a project"
   ],
   [
     "backup/backup-project-state.ts",
