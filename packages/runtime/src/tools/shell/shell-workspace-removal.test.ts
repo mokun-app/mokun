@@ -126,7 +126,13 @@ describe("workspaceEntryRemovals", () => {
       "ln -s .. up && cd up && rm -rf project",
       "ln -s .. up && rm -rf up/project",
       "mv .git keep && rm -rf keep",
-      "npm run clean; rm -rf dist",
+      "npm run clean; rm -rf app/dist",
+      "make clean; cd build && rm -rf old",
+      "make; /usr/bin/env mv .git keep; rm -rf keep",
+      "make; python3 pack.py .git keep; rm -rf keep",
+      "make clean; rm -rf ..",
+      "make clean; rm -rf .git",
+      "PATH=.:$PATH make; rm -rf dist",
       "mkdir -p out && rm -rf out/old",
       "ls > listing.txt; rm -rf dist"
     ]) {
@@ -134,6 +140,13 @@ describe("workspaceEntryRemovals", () => {
     }
     // What runs after the rm cannot change what it deleted.
     expect(proven("rm -rf dist && ln -s .. up")).toEqual(["rm -rf dist"]);
+  });
+
+  it("proves a plain name in the directory behind a build step", () => {
+    expect(proven("make clean 2>/dev/null; rm -f tool test_tool; make test")).toEqual([
+      "rm -f tool test_tool"
+    ]);
+    expect(proven("cd app && npm run clean; rm -rf ./dist/")).toEqual(["rm -rf ./dist/"]);
   });
 
   it("proves nothing while a command of the line runs in the background", () => {

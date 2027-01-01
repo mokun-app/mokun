@@ -18,10 +18,12 @@
  *  - the directory is followed through literal `cd`s. A `cd` may not have run
  *    (`||`, a missing folder), so an operand must land below the root from every
  *    directory the line could be in;
- *  - nothing before the `rm` can change what a path names: only `cd`, another
- *    `rm` and inspect-only commands may precede it (a `ln -s .. up` or `mv .git
- *    keep` earlier on the line would make a harmless spelling reach elsewhere),
- *    and nothing on the line runs in the background beside it;
+ *  - nothing before the `rm` can change what a path names: after a `ln -s .. up` or
+ *    `mv .git keep` a harmless spelling would reach elsewhere. Only `cd`, another
+ *    `rm` and inspect-only commands may precede a path; a plain name in the line's
+ *    directory has no parent to redirect, so there a build step may too
+ *    (`make clean; rm -f tool`), while a command that moves or links entries may
+ *    not. Nothing on the line runs in the background beside it;
  *  - a repository's own folder (`.git`, a folder holding one) is never covered:
  *    no snapshot brings its history back.
  * Anything that moves the shell another way or evaluates text ends the proof.
@@ -126,15 +128,24 @@ function removalOperands(args: readonly ShellWord[]): string[] {
   return [...options.filter((arg) => !arg.text.startsWith("-")), ...rest].map((arg) => arg.text);
 }
 
+/** Gives an entry another name, or names a repository's own folder. */
+function movesEntries(unit: ShellUnit): boolean {
+  return unit.words.some((word) =>
+    /^(?:mv|ln|link|rename|install)$|^\.git$/i.test(path.basename(word.text.replace(/["'\\]/g, "")))
+  );
+}
+
 /** Every argument is a literal word and every operand lands below the root from each directory. */
 function removesBelowRoot(
   args: readonly ShellWord[],
   bases: readonly string[],
-  root: string
+  root: string,
+  plainNamesOnly: boolean
 ): boolean {
   const operands = removalOperands(args);
   return (
     operands.length > 0 &&
+    (!plainNamesOnly || operands.every((operand) => /^(?:\.\/)?[^/\\]+\/?$/.test(operand))) &&
     args.every((arg) => !arg.expands) &&
     operands.every((operand) => bases.every((base) => landsBelowRoot(operand, base, root)))
   );
@@ -194,6 +205,7 @@ function removalsBelowRoot(
   const named = namedValues(parse);
   const root = canonicalizeSandboxPath(path.resolve(workspaceRoot));
   let bases: string[] | null = [canonicalizeSandboxPath(path.resolve(root, cwd ?? "."))];
+  let written = false;
   for (const unit of parse.units) {
     if (isStrictMode(unit)) continue;
     if (isPlainAssignment(unit) && unit.words.every((word) => !word.expands)) continue;
@@ -203,17 +215,20 @@ function removalsBelowRoot(
       bases = null;
       continue;
     }
+    const { assigned } = line;
     if (name === "cd") {
-      bases = bases && directoriesAfterCd(line.args, bases);
+      bases = bases && !written ? directoriesAfterCd(line.args, bases) : null;
       continue;
     }
     if (!isRemoval(line)) {
       // A command that may write can make a later path name something else.
-      if (!isProvablyReadOnlyShellCommand(unit.text)) bases = null;
+      if (isProvablyReadOnlyShellCommand(unit.text)) continue;
+      if (assigned || movesEntries(unit)) bases = null;
+      written = true;
       continue;
     }
     const args = readArguments(line, parse.source, named);
-    const held = bases !== null && !line.assigned && removesBelowRoot(args, bases, root);
+    const held = bases !== null && !line.assigned && removesBelowRoot(args, bases, root, written);
     proven.set(unit.text, held && proven.get(unit.text) !== false);
   }
   return proven;
