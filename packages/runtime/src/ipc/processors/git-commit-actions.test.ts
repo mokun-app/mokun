@@ -83,6 +83,23 @@ describe("the files of a commit", () => {
     expect((await listed()).filter(([, included]) => included)).toEqual([["a.md", true]]);
   });
 
+  it("knows a committed file by the line endings git stores, not those on disk", async () => {
+    const { root, git, write } = repo({ "own.ts": "a\n" });
+    git("config", "core.autocrlf", "true");
+    write("dos.ts", "a\r\nb\r\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "dos: line endings");
+    const checkpointManager = new CheckpointManager(root, "chat-1");
+    checkpointManager.beginRun("tint it");
+    checkpointManager.recordBeforeWrite("dos.ts");
+    write("dos.ts", "a\r\nchat\r\n");
+    const { deps } = depsFor(root);
+    Object.assign(deps, { checkpointManager });
+    const [file] = (await filesOf(deps)).filter((f) => f.path === "dos.ts");
+    expect(file).toMatchObject({ included: true });
+    expect(file).not.toHaveProperty("otherChanges");
+  });
+
   it("leaves a file unticked that held other open work before the chat changed it", async () => {
     const { root, git, write } = repo({
       "own.ts": "a\n",

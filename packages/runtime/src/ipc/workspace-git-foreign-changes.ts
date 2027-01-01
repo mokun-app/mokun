@@ -3,6 +3,9 @@
  * a commit takes a file whole, so those carry somebody else's lines along.
  */
 
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
 import { MAX_RUNS } from "../checkpoints/checkpoint-active-run.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { gitRead } from "../tools/git/git-read.js";
@@ -45,17 +48,26 @@ async function committedBlobs(
   );
 }
 
+/**
+ * Whether git would store `data` as this blob, as it is or with its line endings normalized. Counted
+ * here because the kept copy lies outside the project, where a contained git may not read.
+ */
+function isBlob(blob: string, data: Buffer): boolean {
+  const algorithm = blob.length === 64 ? "sha256" : "sha1";
+  const idOf = (body: Buffer) =>
+    createHash(algorithm).update(`blob ${body.length}\0`).update(body).digest("hex");
+  if (idOf(data) === blob) return true;
+  const unix = Buffer.from(data.toString("latin1").replaceAll("\r\n", "\n"), "latin1");
+  return unix.length !== data.length && idOf(unix) === blob;
+}
+
 async function startedFromCommit(
-  workspaceRoot: string,
-  file: string,
   blob: string | undefined,
   versions: readonly FileStateBefore[]
 ): Promise<boolean> {
   for (const { existed, snapshotPath } of versions) {
     if (!existed && !blob) return true;
-    if (!existed || !blob || !snapshotPath) continue;
-    const hash = await git(workspaceRoot, ["hash-object", `--path=${file}`, "--", snapshotPath]);
-    if (hash.trim() === blob) return true;
+    if (existed && blob && snapshotPath && isBlob(blob, await readFile(snapshotPath))) return true;
   }
   return false;
 }
@@ -73,7 +85,7 @@ export async function filesWithOtherChanges(
     const mixed = await mapBounded(files, COMPARE_CONCURRENCY, async (file) => {
       const versions = history.versions(file);
       if (versions.length === 0) return false;
-      return !(await startedFromCommit(workspaceRoot, file, blobs.get(file), versions));
+      return !(await startedFromCommit(blobs.get(file), versions));
     });
     return new Set(files.filter((_, index) => mixed[index]));
   } catch (error) {
