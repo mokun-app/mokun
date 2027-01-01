@@ -5,6 +5,7 @@
  * worktree with the merge back into the parent.
  */
 
+import { agentTypeNames, requestedAgentType } from "./sub-agent-run-report.js";
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
 import { formatHooksNotRun, type ProjectHookRunner } from "../hooks/project-hooks.js";
 import { runAsSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
@@ -117,7 +118,8 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
             cwd: drive.workspaceRoot,
             session_id: drive.sessionKey,
             agent_id: session.state.id,
-            agent_type: session.state.type,
+            agent_type: requestedAgentType(session),
+            matcher: agentTypeNames(session),
             stop_hook_active: hookRan,
             last_assistant_message: result.finalMessage.slice(
               0,

@@ -4,12 +4,12 @@
  */
 
 import type { JSX } from "react";
+import { subAgentTypeLabel } from "../../domain/sub-agent-runs.js";
 import {
   SUB_AGENT_TYPE_PRESENTATION,
   subAgentIconUrl,
-  type SubAgentType
+  type SubAgentRowModel
 } from "../../domain/sub-agents.js";
-import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { iconSizes } from "../../ui/theme/tokens.js";
 
@@ -37,13 +37,14 @@ export function SubAgentIcon({
 }
 
 /** The agent's type before the run's facts; nothing when the runtime does not know it. */
-export function SubAgentTypeFact({ type }: { type: SubAgentType | undefined }): JSX.Element | null {
+export function SubAgentTypeFact({ model }: { model: SubAgentRowModel }): JSX.Element | null {
+  const type = model.agentType;
   if (!type) return null;
   return (
     <>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
         <PhosphorGlyph id={SUB_AGENT_TYPE_PRESENTATION[type].glyph} size={iconSizes.inline} />
-        {type === "explore" ? uiText("chat.subAgent.explore") : uiText("chat.subAgent.general")}
+        {subAgentTypeLabel(model)}
       </span>
       <span aria-hidden="true">·</span>
     </>

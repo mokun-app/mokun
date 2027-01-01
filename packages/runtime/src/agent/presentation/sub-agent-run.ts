@@ -24,6 +24,7 @@ export function createSubAgentRun(input: {
   agentId: string;
   name: string;
   agentType?: "explore" | "general";
+  definition?: string;
   title: string;
   brief: string;
   resumed?: boolean;
@@ -36,6 +37,7 @@ export function createSubAgentRun(input: {
     icon: subAgentIconKey(input.name),
     ...(input.spawnToolCallId ? { spawnToolCallId: input.spawnToolCallId } : {}),
     ...(input.agentType ? { agentType: input.agentType } : {}),
+    ...(input.definition ? { definition: input.definition } : {}),
     title: input.title,
     brief: input.brief,
     status: "running",

@@ -31,6 +31,17 @@ export function isSubAgentRunning(run: { model: { status: SubAgentBlockStatus } 
   return run.model.status === "running";
 }
 
+/** The agent file it runs as, else the built-in kind. Swift twin: `SubAgentRunDisplay.typeLabel`. */
+export function subAgentTypeLabel(
+  model: Pick<SubAgentRowModel, "agentType" | "definition">
+): string | null {
+  if (model.definition) return model.definition;
+  if (!model.agentType) return null;
+  return model.agentType === "explore"
+    ? uiText("chat.subAgent.explore")
+    : uiText("chat.subAgent.general");
+}
+
 function rosterStatus(agent: SubAgentView): SubAgentBlockStatus {
   if (agent.status === "completed") return "completed";
   if (agent.status === "error") return "failed";

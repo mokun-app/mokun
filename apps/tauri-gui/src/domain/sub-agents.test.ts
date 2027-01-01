@@ -12,6 +12,7 @@ import {
   subAgentStepCountLabel,
   subAgentTokensLabel
 } from "./sub-agents.js";
+import { subAgentTypeLabel } from "./sub-agent-runs.js";
 
 function msg(id: string, order: number, text: string, role: ChatMessage["role"] = "system") {
   return { id, order, role, text, createdAt: 0, audience: "user" } satisfies ChatMessage;
@@ -131,6 +132,12 @@ describe("run record (runtime StoreMessage.subAgentRun)", () => {
     expect(model.pendingLabel).toBe("Thinking about the loop");
     expect(model.omittedSteps).toBe(3);
     expect(model.tokens).toBe(9_400);
+    expect(subAgentTypeLabel(model)).toBe("Explore");
+  });
+
+  it("names the agent file a run was started as in place of its built-in kind", () => {
+    const run = readSubAgentRun({ ...record, definition: "menu-checker" })!;
+    expect(subAgentTypeLabel(buildSubAgentRowModel(run))).toBe("menu-checker");
   });
 
   it("drops the live lines once the run ended", () => {

@@ -55,6 +55,7 @@ export function handleChildAddedEvent(
       agentId: addedEvent.childId,
       name,
       agentType,
+      ...(addedEvent.definition ? { definition: addedEvent.definition } : {}),
       title: goal,
       brief,
       ...(addedEvent.resumed ? { resumed: true } : {}),

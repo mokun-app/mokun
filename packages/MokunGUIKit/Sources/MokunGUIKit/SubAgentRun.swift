@@ -87,6 +87,8 @@ public struct SubAgentRunPresentation: Codable, Hashable, Sendable {
     public var usage: SubAgentRunUsage?
     /// `explore` | `general`
     public var agentType: String?
+    /// Name of the agent file it runs as; shown in place of `agentType`.
+    public var definition: String?
     public var resumed: Bool?
 
     public init(
@@ -94,7 +96,7 @@ public struct SubAgentRunPresentation: Codable, Hashable, Sendable {
         title: String? = nil, status: String? = nil, brief: String? = nil, startedAt: TimeInterval? = nil,
         endedAt: TimeInterval? = nil, activity: String? = nil, steps: [SubAgentRunStepPresentation] = [],
         report: String? = nil, omittedSteps: Int? = nil, turns: Int? = nil, usage: SubAgentRunUsage? = nil,
-        agentType: String? = nil, resumed: Bool? = nil
+        agentType: String? = nil, definition: String? = nil, resumed: Bool? = nil
     ) {
         self.agentId = agentId
         self.name = name
@@ -112,6 +114,7 @@ public struct SubAgentRunPresentation: Codable, Hashable, Sendable {
         self.turns = turns
         self.usage = usage
         self.agentType = agentType
+        self.definition = definition
         self.resumed = resumed
     }
 
@@ -133,6 +136,7 @@ public struct SubAgentRunPresentation: Codable, Hashable, Sendable {
         turns = c.lenient(Int.self, .turns)
         usage = c.lenient(SubAgentRunUsage.self, .usage)
         agentType = c.lenient(String.self, .agentType)
+        definition = c.lenient(String.self, .definition)
         resumed = c.lenient(Bool.self, .resumed)
     }
 }

@@ -193,6 +193,8 @@ export interface SubAgentRunPresentation {
   spawnToolCallId?: string;
   /** Absent when unknown: a run rebuilt from old notices. */
   agentType?: "explore" | "general";
+  /** Name of the agent file it runs as; clients show it in place of the built-in kind. */
+  definition?: string;
   /** Short label: the spawn `description`, else a preview of the brief. */
   title: string;
   /** Full brief (spawn) or the main agent's message (resume). */

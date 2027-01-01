@@ -83,6 +83,8 @@ export interface ChildAddedAgentEvent extends AgentEvent {
   childId: OrchestratorId;
   childName: string;
   agentType?: "explore" | "general";
+  /** The named agent file it runs as. */
+  definition?: string;
   goal?: string;
   brief?: string;
   resumed?: boolean;

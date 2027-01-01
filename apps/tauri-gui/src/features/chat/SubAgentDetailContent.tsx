@@ -157,7 +157,7 @@ function DetailHeader({
             fontVariantNumeric: "tabular-nums"
           }}
         >
-          <SubAgentTypeFact type={model.agentType} />
+          <SubAgentTypeFact model={model} />
           {facts.map((fact, index) => (
             <span key={index} style={{ display: "inline-flex", gap: 6, whiteSpace: "nowrap" }}>
               {index > 0 ? <span aria-hidden="true">·</span> : null}

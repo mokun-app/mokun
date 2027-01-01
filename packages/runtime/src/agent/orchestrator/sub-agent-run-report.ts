@@ -82,6 +82,17 @@ function stoppedPassReports(passes: readonly SubAgentStoppedPass[] = []): string
   });
 }
 
+/** What a run was asked for as `agent_type`: its named agent file, else the built-in kind. */
+export function requestedAgentType(session: SubAgentSession): string {
+  return session.config.definition?.name ?? session.state.type;
+}
+
+/** The names a `SubagentStop` matcher may give the run: Claude Code calls the built-in kinds differently. */
+export function agentTypeNames(session: SubAgentSession): string[] {
+  if (session.config.definition) return [session.config.definition.name];
+  return session.state.type === "explore" ? ["explore", "Explore"] : ["general", "general-purpose"];
+}
+
 /** The report the main agent reads; its header states the outcome. */
 export function formatRunReport(
   session: SubAgentSession,
@@ -89,7 +100,7 @@ export function formatRunReport(
   pick?: SubAgentModelPick,
   queuedBehind?: number
 ): { text: string; outcome: SubAgentResultOutcome } {
-  const { id, name, type } = session.state;
+  const { id, name } = session.state;
   const latest =
     result.completedNaturally && result.finalMessage ? result.finalMessage : result.output;
   const body = [...stoppedPassReports(result.stoppedPasses), latest]
@@ -106,7 +117,7 @@ export function formatRunReport(
   const written =
     result.filesWritten.length > 0 ? `\nFiles written: ${result.filesWritten.join(", ")}` : "";
   return {
-    text: `${header} id: ${id}, type: ${type}${servedOnText(pick)}${queuedText(queuedBehind)}${written}\n\n${capped || "(no report text)"}`,
+    text: `${header} id: ${id}, type: ${requestedAgentType(session)}${servedOnText(pick)}${queuedText(queuedBehind)}${written}\n\n${capped || "(no report text)"}`,
     outcome
   };
 }
@@ -150,9 +161,9 @@ export function formatRoster(
   if (entries.length === 0) return "No sub-agents in this session.";
   return entries
     .map(({ session, running, background }) => {
-      const { id, name, type, goal } = session.state;
+      const { id, name, goal } = session.state;
       const status = running !== null ? (background ? "running (background)" : "running") : "idle";
-      return `- ${name} (${id}) · ${type} · ${status} — ${goal.replace(/\s+/g, " ").slice(0, 100)}`;
+      return `- ${name} (${id}) · ${requestedAgentType(session)} · ${status} — ${goal.replace(/\s+/g, " ").slice(0, 100)}`;
     })
     .join("\n");
 }

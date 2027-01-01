@@ -68,13 +68,14 @@ export function announceRun(
   context: SubAgentCallContext,
   observer: SubAgentRunObserver | undefined
 ): void {
-  const { state } = entry.session;
+  const { state, config } = entry.session;
   emitSafely(host.emitter, {
     type: "child_added",
     orchestratorId: host.orchestratorId,
     childId: state.id,
     childName: state.name,
     agentType: state.type,
+    ...(config.definition ? { definition: config.definition.name } : {}),
     goal: goal.label,
     brief: goal.brief,
     ...(resumed ? { resumed: true } : {}),

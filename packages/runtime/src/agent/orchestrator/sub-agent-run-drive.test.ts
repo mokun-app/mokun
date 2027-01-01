@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { matches } from "../../hooks/hook-call-io.js";
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
 import { whenStopHooksSettled } from "./phases/finalize-turn-stop-hook.js";
@@ -138,6 +139,27 @@ describe("driveSubAgentRun messages that arrive late", () => {
 
     expect(session.inbox).toEqual([]);
     expect(outcome.result.finalMessage).toBe("answer 2");
+  });
+
+  it("tells a stop hook which agent file ran, so its matcher can name it", async () => {
+    const root = repo();
+    const session = sessionIn(root, "explore", []);
+    Object.assign(session.config, { definition: { name: "menu-checker", prompt: "Check." } });
+    const inputs: Record<string, unknown>[] = [];
+    await driveSubAgentRun({
+      ...base(root, session),
+      run: async () => report("done"),
+      hookRunner: {
+        run: async (_event: string, input: Record<string, unknown>) => {
+          inputs.push(input);
+          return { blocked: false, notRun: [] };
+        }
+      },
+      worktreeMerge: undefined
+    });
+    expect(inputs[0]).toMatchObject({ agent_type: "menu-checker" });
+    expect(matches("menu-checker", "SubagentStop", inputs[0]!)).toBe(true);
+    expect(matches("Explore", "SubagentStop", inputs[0]!)).toBe(false);
   });
 
   it("says so when a message arrived during the worktree merge", async () => {

@@ -135,6 +135,8 @@ struct SubAgentRunDisplay {
     let title: String
     let brief: String
     let agentType: String?
+    /// Name of the agent file it runs as.
+    let definition: String?
     let status: SubAgentRunStatus
     /// Nil when the record carries no start: no duration is shown then.
     let startedAtMs: TimeInterval?
@@ -156,6 +158,9 @@ struct SubAgentRunDisplay {
     }
 
     var stepCount: Int { steps.count + omittedSteps }
+
+    /// The agent file it runs as, else the built-in kind.
+    var typeLabel: String? { definition ?? agentType.flatMap(subAgentTypeLabel) }
 }
 
 func subAgentRunDisplay(_ run: SubAgentRun, roster: SubAgentInfo?) -> SubAgentRunDisplay {
@@ -185,6 +190,7 @@ func subAgentRunDisplay(_ run: SubAgentRun, roster: SubAgentInfo?) -> SubAgentRu
         title: title.isEmpty ? record.name : title,
         brief: record.brief ?? "",
         agentType: record.agentType,
+        definition: record.definition,
         status: status,
         startedAtMs: record.startedAt,
         endedAtMs: record.endedAt,

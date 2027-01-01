@@ -6,6 +6,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { clearServingSlotsCache } from "../../provider/serving-slots.js";
 import { AgentEventEmitter, type AnyAgentEvent } from "../events.js";
+import type { SubAgentDefinition } from "../sub-agent/agent-definitions.js";
 import type { ToolDescriptor } from "../sub-agent/types.js";
 import { endpointDecodeWidth } from "../../provider/serving-slots.js";
 import type { SubAgentModelChoice } from "../sub-agent/sub-agent-model-pick.js";
@@ -274,6 +275,28 @@ describe("SubAgentHandler", () => {
     expect(second.output).toContain("Slow result.");
     expect(second.output).not.toContain("Fast result.");
     expect(second.output).not.toContain("Still running");
+  });
+
+  it("names the agent file a run was started as, to the model and to the clients", async () => {
+    const { handler, events } = makeHandler(fakeGateway(() => "All rules kept."));
+    handler.definitions = [
+      {
+        name: "menu-checker",
+        description: "Checks a menu",
+        prompt: "You check, you never edit.",
+        agentType: "general"
+      } as SubAgentDefinition
+    ];
+    const result = await handler.handleSpawnSubAgent(
+      call("spawn_subagent", { prompt: "Check menu.csv", agent_type: "menu-checker" })
+    );
+    expect(result.output).toMatch(/type: menu-checker\b/);
+    expect(events.find((event) => event.type === "child_added")).toMatchObject({
+      agentType: "general",
+      definition: "menu-checker"
+    });
+    const list = await handler.handleSubAgentTask(call("subagent_task", { action: "list" }));
+    expect(list.output).toContain("menu-checker");
   });
 
   it("reports structured progress, usage and trace rows for every run", async () => {

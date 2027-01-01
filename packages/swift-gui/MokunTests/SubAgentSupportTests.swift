@@ -62,7 +62,7 @@ final class SubAgentSupportTests: XCTestCase {
         XCTAssertEqual(display.status, .running)
         XCTAssertEqual(display.title, "Map the architecture")
         XCTAssertEqual(display.brief, "Map the architecture and report the main loop.")
-        XCTAssertEqual(display.agentType, "explore")
+        XCTAssertEqual(display.typeLabel, "Explore")
         XCTAssertEqual(display.steps.map(\.title), ["Read game.py", "Grepped"])
         XCTAssertEqual(display.steps.last?.phase, .failed)
         XCTAssertEqual(display.stepCount, 5)
@@ -95,6 +95,15 @@ final class SubAgentSupportTests: XCTestCase {
             .completed,
             "status comes from the record"
         )
+    }
+
+    func testARunOfAnAgentFileShowsItsNameInPlaceOfTheBuiltInKind() throws {
+        var record = try runRecord(name: "Latte", status: "running")
+        record.definition = "menu-checker"
+        var start = notice("s1", 1, "▶ Sub-agent started: Latte")
+        start.subAgentRun = record
+        let display = subAgentRunDisplay(try XCTUnwrap(SubAgentRun(startMessage: start)), roster: nil)
+        XCTAssertEqual(display.typeLabel, "menu-checker")
     }
 
     func testListingGroupsRunsAndReadsTheRunReport() throws {

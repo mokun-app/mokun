@@ -23,6 +23,7 @@ import type { ResolveCapabilityCall } from "./capability-call-admission.js";
 import {
   formatRoster,
   plain,
+  requestedAgentType,
   servedOnText,
   unknownAgentMessage,
   type SubAgentBackgroundReport,
@@ -309,7 +310,7 @@ export class SubAgentHandler {
     }
     return Promise.resolve(
       plain(
-        `[sub-agent ${state.name} started in background] id: ${state.id}, type: ${state.type}${servedOnText(entry.pick)}. ` +
+        `[sub-agent ${state.name} started in background] id: ${state.id}, type: ${requestedAgentType(entry.session)}${servedOnText(entry.pick)}. ` +
           `Keep working; its report arrives as a notice when it finishes. ` +
           `Use subagent_task with action="message" to steer it or action="wait" when you need its result.`
       )

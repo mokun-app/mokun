@@ -219,6 +219,8 @@ export interface SubAgentRunView {
   report?: string;
   /** Absent when the runtime does not know it. */
   agentType?: SubAgentType;
+  /** Name of the agent file it runs as. */
+  definition?: string;
   title: string;
   brief: string;
   status: SubAgentBlockStatus;
@@ -279,6 +281,7 @@ export function readSubAgentRun(value: unknown): SubAgentRunView | null {
   if (value.agentType === "explore" || value.agentType === "general") {
     run.agentType = value.agentType;
   }
+  if (typeof value.definition === "string" && value.definition) run.definition = value.definition;
   if (typeof value.icon === "string" && value.icon.length > 0) run.icon = value.icon;
   if (typeof value.spawnToolCallId === "string" && value.spawnToolCallId.length > 0) {
     run.spawnToolCallId = value.spawnToolCallId;
@@ -316,6 +319,7 @@ export interface SubAgentRowModel {
   /** Full brief for the dialog. */
   brief: string;
   agentType: SubAgentType | undefined;
+  definition?: string | undefined;
   status: SubAgentBlockStatus;
   /** Row line while running: the run's activity, else its last step. */
   activityLine: string | null;
@@ -376,6 +380,7 @@ export function buildSubAgentRowModel(
     title: subAgentGoalPreview(record.title) || record.name,
     brief: record.brief,
     agentType: record.agentType,
+    definition: record.definition,
     status: record.status,
     activityLine: activity,
     rail: record.steps,

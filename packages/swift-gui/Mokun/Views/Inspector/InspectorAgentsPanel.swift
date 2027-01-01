@@ -156,7 +156,7 @@ private struct InspectorAgentRow: View {
 
     @ViewBuilder
     private var typeChip: some View {
-        if let type = display.agentType, let label = subAgentTypeLabel(type) {
+        if let type = display.agentType, let label = display.typeLabel {
             MokunChip(size: .compact, systemImage: subAgentTypeIconName(type)) { Text(label).lineLimit(1) }
         }
     }

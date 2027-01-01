@@ -174,7 +174,7 @@ struct SubAgentAccordionRow: View {
 
     private func accessibilitySummary(_ display: SubAgentRunDisplay) -> String {
         var parts = [display.titleBesideName, display.name].compactMap { $0 }
-        if let agentType = display.agentType, let typeLabel = subAgentTypeLabel(agentType) {
+        if let typeLabel = display.typeLabel {
             parts.append(String(localized: "\(typeLabel) sub-agent"))
         }
         parts.append(display.status.label)

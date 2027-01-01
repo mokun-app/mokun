@@ -93,7 +93,7 @@ function stepRows({ rail, omittedSteps }: SubAgentRowModel, width: number, now: 
 export const agentFacts = ({ model }: SubAgentRun, now: number): string =>
   [
     SUB_AGENT_OUTCOME_LABEL[model.status],
-    model.agentType ?? "",
+    model.definition ?? model.agentType ?? "",
     took(model, now),
     subAgentTokensLabel(model.tokens) ?? ""
   ]

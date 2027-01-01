@@ -6,7 +6,11 @@
  */
 
 import type { CSSProperties, JSX } from "react";
-import { isSubAgentRunning, type SubAgentRun } from "../../domain/sub-agent-runs.js";
+import {
+  isSubAgentRunning,
+  subAgentTypeLabel,
+  type SubAgentRun
+} from "../../domain/sub-agent-runs.js";
 import {
   SUB_AGENT_OUTCOME_LABEL,
   subAgentElapsedLabel,
@@ -166,7 +170,7 @@ function AgentRow({
   const { model } = run;
   const running = model.status === "running";
   const stopped = model.status === "interrupted";
-  const type = model.agentType;
+  const type = subAgentTypeLabel(model);
   const tokens = subAgentTokensLabel(model.tokens);
   const facts = [
     subAgentStepCountLabel(model.rail.length + model.omittedSteps),
@@ -222,9 +226,7 @@ function AgentRow({
                 background: withAlpha(palette.panelMuted, 0.8)
               }}
             >
-              {type === "explore"
-                ? uiText("chat.subAgent.explore")
-                : uiText("chat.subAgent.general")}
+              {type}
             </span>
           ) : null}
           {!running ? (

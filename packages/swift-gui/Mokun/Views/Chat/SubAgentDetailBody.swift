@@ -132,7 +132,7 @@ private struct SubAgentDetailContent: View {
         var status = AttributedString(display.status.summaryLabel)
         status.foregroundColor = statusTint(display.status)
         var parts: [AttributedString] = []
-        if let type = display.agentType, let label = subAgentTypeLabel(type) { parts.append(AttributedString(label)) }
+        if let label = display.typeLabel { parts.append(AttributedString(label)) }
         parts.append(status)
         parts.append(AttributedString(subAgentStepCountLabel(display.stepCount)))
         if let start = display.startedAtMs {
