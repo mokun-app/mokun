@@ -1,6 +1,6 @@
 // ── `mokun exec --output-format stream-json` ───────────────────────────────
 // One line per message of the run, written once the message is final.
-import { authoredAnswerText, type StoreMessage } from "@mokun/runtime";
+import { authoredAnswerText, plainFileReferences, type StoreMessage } from "@mokun/runtime";
 
 import type { SessionScope } from "./gui/session-scope.js";
 
@@ -20,9 +20,15 @@ function isSettled(message: StoreMessage, isLast: boolean, all: boolean): boolea
   return !isLast;
 }
 
-function messageSignature(message: StoreMessage): string {
+/** A message as a script reads it: an answer as the model wrote it, without the display's links. */
+export function scriptText(message: StoreMessage, workspaceRoot: string): string {
+  const text = authoredAnswerText(message);
+  return message.role === "assistant" ? plainFileReferences(text, workspaceRoot) : text;
+}
+
+function messageSignature(message: StoreMessage, workspaceRoot: string): string {
   return JSON.stringify([
-    authoredAnswerText(message),
+    scriptText(message, workspaceRoot),
     message.isError,
     message.presentation?.phase
   ]);
@@ -37,12 +43,13 @@ function messageSignature(message: StoreMessage): string {
 export function settledMessageLines(
   messages: readonly StoreMessage[],
   emitted: Map<string, string>,
-  all: boolean
+  all: boolean,
+  workspaceRoot: string
 ): unknown[] {
   const lines: unknown[] = [];
   messages.forEach((message, index) => {
     if (!isSettled(message, index === messages.length - 1, all)) return;
-    const signature = messageSignature(message);
+    const signature = messageSignature(message, workspaceRoot);
     const previous = emitted.get(message.id);
     if (previous === signature) return;
     emitted.set(message.id, signature);
@@ -50,7 +57,7 @@ export function settledMessageLines(
       type: "message",
       id: message.id,
       role: message.role,
-      text: authoredAnswerText(message),
+      text: scriptText(message, workspaceRoot),
       ...(message.toolName ? { tool_name: message.toolName } : {}),
       ...(message.toolCallId ? { tool_call_id: message.toolCallId } : {}),
       ...(message.isError !== undefined ? { is_error: message.isError } : {}),
@@ -62,12 +69,20 @@ export function settledMessageLines(
 
 /** stream-json: one line per final message of this run. */
 export function streamMessages(scope: SessionScope, write: (line: unknown) => void): () => void {
+  const { workspaceRoot } = scope.controller;
   // A resumed conversation's earlier messages are not part of this run.
   const emitted = new Map<string, string>(
-    scope.store.getState().messages.map((message) => [message.id, messageSignature(message)])
+    scope.store
+      .getState()
+      .messages.map((message) => [message.id, messageSignature(message, workspaceRoot)])
   );
   const flush = (all: boolean) => {
-    for (const line of settledMessageLines(scope.store.getState().messages, emitted, all)) {
+    for (const line of settledMessageLines(
+      scope.store.getState().messages,
+      emitted,
+      all,
+      workspaceRoot
+    )) {
       write(line);
     }
   };

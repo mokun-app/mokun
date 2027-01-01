@@ -1,16 +1,11 @@
 // The result of a `mokun exec` run: the answer, or its JSON record.
 
-import {
-  authoredAnswerText,
-  mainPickOf,
-  plainFileReferences,
-  type AgentState,
-  type StoreMessage
-} from "@mokun/runtime";
+import { mainPickOf, type AgentState, type StoreMessage } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui/gui-runtime-context.js";
 import type { SessionScope } from "./gui/session-scope.js";
 import type { ExecOptions } from "./headless-exec-args.js";
+import { scriptText } from "./headless-stream.js";
 import { refusalLine, unaskedRefusals, type Refusal } from "./headless-exec-refusals.js";
 
 export interface FinishedRun {
@@ -54,7 +49,6 @@ export function execResult(
 ): Record<string, unknown> & { result: string } {
   const { scope, exitCode, outcome, startedAt, before } = run;
   const state = scope.store.getState();
-  // Scripts get the answer as the model wrote it, without the display's citation and file links.
   const answer = [...state.messages].reverse().find((message) => message.role === "assistant");
   const { provider, model } = mainPickOf(ctx, scope.store);
   const ledger = state.usageLedger !== before.usageLedger ? state.usageLedger : undefined;
@@ -65,9 +59,7 @@ export function execResult(
     exit_code: exitCode,
     session_id: scope.sessionId,
     duration_ms: Date.now() - startedAt,
-    result: answer
-      ? plainFileReferences(authoredAnswerText(answer), scope.controller.workspaceRoot)
-      : "",
+    result: answer ? scriptText(answer, scope.controller.workspaceRoot) : "",
     ...(provider ? { provider } : {}),
     ...(model ? { model } : {}),
     ...(Object.keys(usage).length > 0 ? { usage } : {}),
