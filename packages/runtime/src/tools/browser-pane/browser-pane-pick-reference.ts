@@ -31,6 +31,11 @@ function shownText(element: PickedElement): string {
   return collapse(element.name || element.text || element.attributes["aria-label"] || "");
 }
 
+/** The element's own name, else the start of the text it shows. */
+function chipName(element: PickedElement): string {
+  return element.name || clipChars(shownText(element), NAME_IN_LABEL_MAX_CHARS);
+}
+
 /** A label that also names the stored Markdown: no path separators, one line, clipped. */
 export function chipLabel(value: string): string {
   return clipChars(
@@ -251,7 +256,7 @@ export function formatPickedElementReference(
     tag: element.tag,
     selector,
     ...(element.role ? { role: element.role } : {}),
-    ...(element.name ? { name: element.name } : {}),
+    ...(chipName(element) ? { name: chipName(element) } : {}),
     // A page file's selection, whole: the turn compares its writes with these elements.
     ...(page.file && !selection.omitted
       ? {

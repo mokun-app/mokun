@@ -118,6 +118,15 @@ describe("formatPickedElementReference", () => {
     expect(reference.markdown).toContain("still open in this chat's browser pane");
   });
 
+  it("names an element without a name of its own by the text it shows", () => {
+    const bold = parsePickedElement({ tag: "b", text: " Lotte\n Brand " })!;
+    const { reference } = formatPickedElementReference(bold, {
+      url: "https://example.com/plan",
+      title: "Plan"
+    });
+    expect(reference.name).toBe("Lotte Brand");
+  });
+
   it("names the Design preview and the chat file for a design page", () => {
     const element = parsePickedElement(raw)!;
     const reference = formatPickedElementReference(
