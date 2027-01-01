@@ -8,13 +8,6 @@ import WebKit
 
 @MainActor
 enum ChatExporter {
-    static func suggestedTitle(from messages: [StoreMessage]) -> String {
-        guard let first = messages.first(where: { $0.isUser })?.text else { return "Mokun Chat" }
-        let line = first.split(separator: "\n").first.map(String.init) ?? first
-        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Mokun Chat" : String(trimmed.prefix(60))
-    }
-
     /// The runtime owns the export format and the whole stored session; when it cannot be
     /// reached the user is told rather than handed a second, partial rendering.
     private static func runtimeExport(
@@ -58,8 +51,8 @@ enum ChatExporter {
     static func exportPDF(messages: [StoreMessage], apiService: MokunAPIService? = nil) {
         Task { @MainActor in
             guard let exported = await runtimeExport(format: "html", apiService: apiService) else { return }
-            let title = suggestedTitle(from: messages)
-            await presentPDFSave(filename: sanitizeFilename(title) + ".pdf", html: exported.content)
+            let name = (exported.filename as NSString).deletingPathExtension
+            await presentPDFSave(filename: name + ".pdf", html: exported.content)
         }
     }
 
@@ -101,10 +94,6 @@ enum ChatExporter {
         alert.messageText = String(localized: "Export failed")
         alert.informativeText = message
         alert.runModal()
-    }
-
-    private static func sanitizeFilename(_ name: String) -> String {
-        name.replacingOccurrences(of: "[/\\\\:?%*|\"<>]", with: "-", options: .regularExpression)
     }
 }
 

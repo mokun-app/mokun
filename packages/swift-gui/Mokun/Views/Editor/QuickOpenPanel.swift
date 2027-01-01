@@ -143,7 +143,7 @@ private struct QuickOpenPalette: View {
             }
         } trailing: {
             if isSelected, let line = parsed.line {
-                Text("Line \(line)")
+                Text("Line \(String(line))")
                     .font(MokunType.chrome(MokunType.badge, weight: .semibold))
                     .foregroundStyle(MokunTheme.accent)
             }

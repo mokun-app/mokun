@@ -164,7 +164,7 @@ private struct ChangeCommentField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Line \(number)")
+            Text("Line \(String(number))")
                 .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(MokunTheme.accent)

@@ -98505,36 +98505,36 @@
         }
       }
     },
-    "Line %lld" : {
+    "Line %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeile %lld"
+            "value" : "Zeile %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Línea %lld"
+            "value" : "Línea %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligne %lld"
+            "value" : "Ligne %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 行目"
+            "value" : "%@ 行目"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %lld 行"
+            "value" : "第 %@ 行"
           }
         }
       }

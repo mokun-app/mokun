@@ -288,17 +288,18 @@ export function handleExportSession(context: SessionProcessorContext, params: un
   const sessionId =
     typeof id === "string" && id.trim() ? id.trim() : deps.store.getState().sessionId;
   const live = deps.store.getState();
+  const stored = deps.readSession?.(sessionId) ?? null;
   const record =
-    sessionId === live.sessionId
-      ? null
-      : (deps.readSession?.(sessionId) ?? deps.loadSession?.(sessionId) ?? null);
+    sessionId === live.sessionId ? null : (stored ?? deps.loadSession?.(sessionId) ?? null);
   const messages = sessionId === live.sessionId ? live.messages : (record?.messages ?? []);
+  // The open chat's messages are live; its name is only on its record.
+  const title = stored?.title ?? record?.title;
   if (format === "json") {
     // Full fidelity for analysis: stored-form messages plus the record's
     // columns — the archive envelope, regenerated from the database.
     const exported = exportSessionJson({
       id: sessionId,
-      ...(record?.title ? { title: record.title } : {}),
+      ...(title ? { title } : {}),
       messages: messages.map((message) => ({ ...message })),
       record: record ? { ...record } : null
     });
@@ -308,7 +309,7 @@ export function handleExportSession(context: SessionProcessorContext, params: un
   const shown = sessionId === live.sessionId ? live.messages : restoreMigrated(messages);
   const exported = exportSessionTranscript(
     {
-      ...(record?.title ? { title: record.title } : {}),
+      ...(title ? { title } : {}),
       messages: withWholeStepOutputs(shown)
     },
     normalizeExportFormat(format)
