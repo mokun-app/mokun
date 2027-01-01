@@ -15,7 +15,7 @@ import { loadOnce } from "../utils/load-once.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { firstEntries, holdsPreImage } from "./checkpoint-before-state.js";
 import { lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
-import { FingerprintCache } from "./checkpoint-fingerprint.js";
+import { FingerprintCache, fingerprintMatches } from "./checkpoint-fingerprint.js";
 import type { CheckpointPathSpace } from "./checkpoint-paths.js";
 import type { RestoreSpace } from "./checkpoint-restore.js";
 import type { CheckpointManifest } from "./checkpoint-types.js";
@@ -82,6 +82,16 @@ function isPlainFile(entry: CheckpointFileEntry): boolean {
   return entry.kind !== "dir" && !entry.movedTo && !entry.group;
 }
 
+/** Git brought the file as it is now; the steps that name a path say what the run did there. */
+function isBrought(
+  entry: CheckpointFileEntry,
+  space: RestoreSpace,
+  cache: FingerprintCache
+): boolean {
+  if (!entry.broughtByGit || !entry.shellWrite) return false;
+  return fingerprintMatches(entry.shellWrite, space.toAbs(entry.relPath), cache);
+}
+
 /** `listed`: the paths the turn's steps name, each answered under the name it was asked by. */
 export function runNetChanges(
   manifest: CheckpointManifest,
@@ -102,7 +112,7 @@ export function runNetChanges(
     named.push({ path: asked, ...netChange(entry, space, cache, deadline) });
   }
   const others = [...waiting.values()]
-    .filter(isPlainFile)
+    .filter((entry) => isPlainFile(entry) && !isBrought(entry, space, cache))
     .map((entry) => ({ path: entry.relPath, ...netChange(entry, space, cache, deadline) }))
     .filter((change) => !change.unchanged);
   return { named, others };

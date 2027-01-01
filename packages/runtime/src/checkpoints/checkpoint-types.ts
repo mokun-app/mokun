@@ -177,6 +177,8 @@ export interface ShellObservedChange {
   preImage?: string;
   /** Why no pre-image exists for a modified / deleted file. */
   unrestorable?: string;
+  /** Git brought it from a commit older than the command (`shell-ghost-arrivals.ts`). */
+  broughtByGit?: true;
 }
 
 /** What recording one command's changes secured. */

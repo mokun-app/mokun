@@ -85,6 +85,8 @@ export function recordShellObservedChanges(
     result.changed += 1;
     if (prior) {
       prior.shellWrite = cache.fingerprint(change.absPath);
+      // What the run wrote itself stays its work, also once git brings the same path.
+      if (!change.broughtByGit) delete prior.broughtByGit;
       if (isEntryRestorable(prior)) result.undoable += 1;
       continue;
     }
@@ -96,6 +98,7 @@ export function recordShellObservedChanges(
       entry = { relPath, existed: true };
     }
     entry.shellWrite = cache.fingerprint(change.absPath);
+    if (change.broughtByGit) entry.broughtByGit = true;
     host.push(run, entry, located.extraRoot, undefined);
     recorded.set(key, entry);
     if (isEntryRestorable(entry)) result.undoable += 1;

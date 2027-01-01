@@ -71,6 +71,8 @@ export interface CheckpointFileEntry {
    * can hold foreign edits, so it never allows a model revert.
    */
   shellWrite?: Fingerprint;
+  /** `shellWrite` is as somebody committed it before the run took it over: no work of the run. */
+  broughtByGit?: true;
 }
 
 /**

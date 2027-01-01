@@ -35,6 +35,12 @@ import {
 import type { ShellObservedChange } from "./checkpoint-types.js";
 import { addHashedBytes, ensureGhostRepo } from "./shell-ghost-repo.js";
 import { ghostGit, scopePathspec, type GhostRepo } from "./shell-ghost-git.js";
+import {
+  checkoutBefore,
+  filesBroughtByGit,
+  type ChangedBlob,
+  type CheckoutBefore
+} from "./shell-ghost-arrivals.js";
 
 export interface ShellGhostBudget {
   entries: number;
@@ -62,6 +68,7 @@ export interface ShellGhost {
   budget: ShellGhostBudget;
   /** Work-tree-relative files present before the command but not snapshotted. */
   uncovered: Map<string, StatSignature | null>;
+  checkout: CheckoutBefore | null;
 }
 
 export interface ShellGhostObservation {
@@ -152,7 +159,8 @@ export async function captureShellGhost(
       copyFileSync(indexFile, temp);
       renameSync(temp, repo.cacheIndex);
     }
-    return { workspaceRoot, repo, indexFile, budget, uncovered };
+    const checkout = await checkoutBefore(repo);
+    return { workspaceRoot, repo, indexFile, budget, uncovered, checkout };
   } catch (error) {
     rmSync(indexFile, { force: true });
     throw error;
@@ -302,6 +310,25 @@ function reportUncovered(
   return untrackedUnknown;
 }
 
+async function markBrought(
+  { repo, checkout }: ShellGhost,
+  diffed: readonly IndexChange[],
+  changes: readonly ShellObservedChange[]
+): Promise<void> {
+  const before = new Map(diffed.map((change) => [absOf(repo, change.rel), change]));
+  const blobs = changes.flatMap(({ absPath, change }): ChangedBlob[] => {
+    const known = before.get(absPath);
+    if (known) return [{ rel: known.rel, before: known.oid }];
+    const rel = path.relative(repo.workTree, absPath).split(path.sep).join("/");
+    return change === "created" ? [{ rel, before: null }] : [];
+  });
+  const brought = await filesBroughtByGit(repo, checkout, blobs);
+  for (const change of changes) {
+    const rel = path.relative(repo.workTree, change.absPath).split(path.sep).join("/");
+    if (brought.has(rel)) change.broughtByGit = true;
+  }
+}
+
 /**
  * Compare the workspace with the ghost after the command settled. Consumes
  * the ghost (its index is removed); the caller owns `stageDir` and removes it
@@ -328,6 +355,7 @@ export async function observeShellGhost(ghost: ShellGhost): Promise<ShellGhostOb
       if (ghost.uncovered.has(rel)) continue;
       push({ absPath: absOf(repo, rel), change: "created" });
     }
+    await markBrought(ghost, diffed, changes);
     return { changes, omitted, untrackedUnknown, stageDir };
   } catch (error) {
     rmSync(stageDir, { recursive: true, force: true });
