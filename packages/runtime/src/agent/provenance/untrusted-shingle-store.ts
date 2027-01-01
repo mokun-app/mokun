@@ -45,8 +45,8 @@ export class UntrustedShingleStore {
   }
 
   /** Whether one window of `text` stands in a stored result as it is (`holdsAnyShingle`). */
-  holdsStretchOf(text: string): boolean {
-    return holdsAnyShingle(text, this.merged(), this.commandWindows);
+  holdsStretchOf(text: string, own?: string): boolean {
+    return holdsAnyShingle(text, this.merged(), this.commandWindows, own);
   }
 
   get results(): readonly Uint32Array[] {

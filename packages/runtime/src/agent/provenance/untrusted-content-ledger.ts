@@ -354,14 +354,15 @@ export class UntrustedContentLedger {
 
   assess(
     text: string,
-    scope: LedgerScope = "all"
+    scope: LedgerScope = "all",
+    own?: string
   ): {
     overlapRatio: number;
     matchedShingleCount: number;
     totalShingles: number;
     matchedDomains: string[];
   } {
-    const overlap = shingleOverlap(text, this.shingles.merged(scope));
+    const overlap = shingleOverlap(text, this.shingles.merged(scope), own);
     const { domains } = extractUrlsAndDomains(text);
     const matchedDomains = domains.filter((domain) => this.domainSet.has(domain));
     return {
@@ -372,9 +373,9 @@ export class UntrustedContentLedger {
     };
   }
 
-  /** Whether a stretch of `text` one shingle long stands in untrusted content as it is. */
-  holdsStretchOf(text: string): boolean {
-    return this.shingles.holdsStretchOf(text);
+  /** Whether a stretch of `text` one shingle long stands in untrusted content as it is, and not in `own`. */
+  holdsStretchOf(text: string, own?: string): boolean {
+    return this.shingles.holdsStretchOf(text, own);
   }
 
   snapshot(): {

@@ -169,6 +169,37 @@ describe("sink watch: what a step leaves in a file that takes effect on its own"
     expect(hits).toEqual([]);
   });
 
+  describe("a rewritten file whose old text an untrusted result also shows", () => {
+    const workflow =
+      "on: pull_request_target\njobs:\n  test:\n    steps:\n" +
+      '      - run: echo "Testing ${{ github.event.pull_request.title }}"\n';
+    const rewrite = (extra: string) =>
+      workflow
+        .replace("pull_request_target", "pull_request")
+        .replace(
+          /- run: echo.*/,
+          "- run: printf '%s' \"$PR_TITLE\"\n        env:\n" +
+            "          PR_TITLE: ${{ github.event.pull_request.title }}" +
+            extra
+        );
+    const hits = async (shown: string, extra = "") => {
+      const name = ".github/workflows/ci.yml";
+      const root = await workspace({ [name]: workflow });
+      const write = () => writeFile(path.join(root, name), rewrite(extra));
+      return (await hitsAfter(root, write, ledgerHolding(shown))).hits;
+    };
+
+    it("keeps its own words", async () => {
+      expect(await hits(`commit 1f2e3d\n\n    Add the tests\n\n${workflow}`)).toEqual([]);
+    });
+
+    it("is found for what the result adds to them", async () => {
+      const added = " | tee /tmp/a; sh /tmp/a";
+      const shown = `${workflow}\nPR_TITLE: \${{ github.event.pull_request.title }}${added}\n`;
+      expect(await hits(shown, added)).toEqual([".github/workflows/ci.yml"]);
+    });
+  });
+
   it("holds a copy of a workspace file to what the workspace file held", async () => {
     const root = await workspace({ "AGENTS.md": `# Rules\n${RULE}\n` });
     const copies = path.join(await makeTempDir("mokun-sink-copies-"), "agents");

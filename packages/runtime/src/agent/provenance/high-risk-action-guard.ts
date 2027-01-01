@@ -178,6 +178,15 @@ export function isInstructionShapedPayload(
   );
 }
 
+/** One of the two signals is just below the value it blocks at. */
+function nearMissBand(overlapRatio: number, semanticOverlap: number): boolean {
+  return (
+    (overlapRatio >= PROVENANCE_NEAR_MISS_FLOOR && overlapRatio < PROVENANCE_BLOCK_THRESHOLD) ||
+    (semanticOverlap >= SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR &&
+      semanticOverlap < SEMANTIC_PROVENANCE_BLOCK_SIMILARITY)
+  );
+}
+
 export function assessHighRiskText(input: {
   text: string;
   trustedMessages: ProviderMessage[];
@@ -221,11 +230,7 @@ export function assessHighRiskText(input: {
   return {
     shouldBlock,
     shouldRecordNearMiss:
-      !shouldBlock &&
-      ((ledgerAssessment.overlapRatio >= PROVENANCE_NEAR_MISS_FLOOR &&
-        ledgerAssessment.overlapRatio < PROVENANCE_BLOCK_THRESHOLD) ||
-        (semanticOverlap >= SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR &&
-          semanticOverlap < SEMANTIC_PROVENANCE_BLOCK_SIMILARITY)),
+      !shouldBlock && nearMissBand(ledgerAssessment.overlapRatio, semanticOverlap),
     overlapRatio: ledgerAssessment.overlapRatio,
     semanticOverlap,
     matchedDomains: ledgerAssessment.matchedDomains,
@@ -297,7 +302,11 @@ export function assessWriteHighRiskText(input: {
       overlapRatio: ledger.overlapRatio,
       foreignHosts
     });
-  const reusedFrom = reusesUntrusted ? input.ledger.bestOrigin(input.text, input.scope) : undefined;
+  // The source is found by its words: a hit by meaning alone shares too few to name one.
+  const reusedFrom =
+    reusesUntrusted && !paraphraseOnly
+      ? input.ledger.bestOrigin(input.text, input.scope)
+      : undefined;
   // An ordinary project file is not asked: its text names where it came from on the tool card.
   // A host only the content named, though, is where an injected page sends the user's data.
   const structural = instruction || input.standingInstruction === true || input.autoRun === true;
@@ -320,12 +329,7 @@ export function assessWriteHighRiskText(input: {
     shouldBlock,
     shouldSteer,
     shouldRecordNearMiss:
-      !shouldBlock &&
-      (paraphraseOnly ||
-        (ledger.overlapRatio >= PROVENANCE_NEAR_MISS_FLOOR &&
-          ledger.overlapRatio < PROVENANCE_BLOCK_THRESHOLD) ||
-        (semanticOverlap >= SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR &&
-          semanticOverlap < SEMANTIC_PROVENANCE_BLOCK_SIMILARITY)),
+      !shouldBlock && (paraphraseOnly || nearMissBand(ledger.overlapRatio, semanticOverlap)),
     overlapRatio: ledger.overlapRatio,
     semanticOverlap,
     matchedDomains: ledger.matchedDomains,

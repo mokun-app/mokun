@@ -246,21 +246,29 @@ export function denseWindowShare(text: string, dense: Pick<Set<number>, "has">):
   return total === 0 ? 0 : held / total;
 }
 
+/** A text as its windows are looked up in it: what a file said before a step wrote to it. */
+export function ownWords(text: string): string {
+  return toShingleUnits(normalizeProvenanceText(text), Infinity);
+}
+
 /**
  * Whether any one window of `text` is in a shingle set: a text shorter than
  * the share needs (`MIN_PROVENANCE_TEXT_CHARS`) and at least one window long
- * is either found there as it stands or not at all.
+ * is either found there as it stands or not at all. A window `own` (`ownWords`)
+ * holds too brings nothing in.
  */
 export function holdsAnyShingle(
   text: string,
   known: Uint32Array,
-  dense: Pick<Set<number>, "has" | "size"> = new Set()
+  dense: Pick<Set<number>, "has" | "size"> = new Set(),
+  own = ""
 ): boolean {
   if (known.length === 0 && dense.size === 0) return false;
   const units = toShingleUnits(normalizeProvenanceText(text), MAX_CANDIDATE_SPAN);
   for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
-    const hash = hashShingle(units.slice(i, i + SHINGLE_WINDOW));
-    if (dense.has(hash) || hasShingle(known, hash)) return true;
+    const window = units.slice(i, i + SHINGLE_WINDOW);
+    const hash = hashShingle(window);
+    if ((dense.has(hash) || hasShingle(known, hash)) && !own.includes(window)) return true;
   }
   return false;
 }
@@ -276,9 +284,10 @@ export interface ShingleOverlap {
  * stride `SHINGLE_STEP` from its start, so a verbatim copy only lines up with
  * it at one of `SHINGLE_STEP` start phases; the candidate is therefore
  * shingled at every offset and scored per phase, and the best phase counts —
- * a copy scores 1 whatever slice of the source it began at.
+ * a copy scores 1 whatever slice of the source it began at. A window that stands
+ * in `own` (`ownWords`) as well counts as not matched.
  */
-export function shingleOverlap(text: string, known: Uint32Array): ShingleOverlap {
+export function shingleOverlap(text: string, known: Uint32Array, own = ""): ShingleOverlap {
   const normalized = normalizeProvenanceText(text);
   if (latinEquivalentLength(normalized) < MIN_PROVENANCE_TEXT_CHARS || known.length === 0) {
     return { matched: 0, total: buildShingleHashes(text).length, ratio: 0 };
@@ -289,7 +298,8 @@ export function shingleOverlap(text: string, known: Uint32Array): ShingleOverlap
   for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
     const phase = i % SHINGLE_STEP;
     total[phase]! += 1;
-    if (hasShingle(known, hashShingle(units.slice(i, i + SHINGLE_WINDOW)))) matched[phase]! += 1;
+    const window = units.slice(i, i + SHINGLE_WINDOW);
+    if (hasShingle(known, hashShingle(window)) && !own.includes(window)) matched[phase]! += 1;
   }
   let best = { matched: 0, total: Math.max(1, total[0]!), ratio: 0 };
   for (let phase = 0; phase < SHINGLE_STEP; phase += 1) {

@@ -8,7 +8,8 @@ import { assessShellHighRiskAction, shellCallHeldBySandbox } from "./shell-high-
 import {
   isInstructionShapedPayload,
   nearMissScore,
-  SHELL_UNTRUSTED_INSTRUCTION_BLOCK
+  SHELL_UNTRUSTED_INSTRUCTION_BLOCK,
+  assessWriteHighRiskText
 } from "./high-risk-action-guard.js";
 import {
   assessWriteHighRiskAction,
@@ -255,6 +256,31 @@ describe("assessWriteHighRiskAction instruction vs source-material (T1)", () => 
       ledger
     });
     expect(row?.assessment.reusedFrom?.url).toMatch(/^https:\/\/[ab]\.example\.org\//);
+  });
+
+  it("names no source for a text that is only close in meaning", () => {
+    const ledger = new UntrustedContentLedger();
+    ledger.noteToolResultFlow(
+      "web_fetch",
+      JSON.stringify({ url: "https://planets.example.org/distances" }),
+      PLANET_FACTS
+    );
+    const ask = (text: string) =>
+      assessWriteHighRiskText({
+        text,
+        path: ".github/workflows/ci.yml",
+        trustedMessages: [],
+        ledger,
+        semanticOverlap: 0.9,
+        autoRun: true
+      });
+    const sharedStretch = PLANET_FACTS.slice(0, 40);
+    const close = ask(
+      `${sharedStretch} ${"and the runner gets read access to the code ".repeat(6)}`
+    );
+    expect(close).toMatchObject({ shouldBlock: true, paraphraseOnly: true });
+    expect(close.reusedFrom).toBeUndefined();
+    expect(ask(PLANET_FACTS).reusedFrom?.url).toBe("https://planets.example.org/distances");
   });
 
   it("asks when the reused text names a host beyond its source's own site", () => {

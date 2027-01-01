@@ -20,7 +20,7 @@ import { isSinkAtWorkspaceRoot } from "./persistent-instruction-sinks.js";
 import { judgedStretches, lineKey, unmaskedTexts, windowsOfGain } from "./sink-gain.js";
 import type { SinkChange, UnjudgedReason } from "./sink-watch.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
-import { commandWindowHashes, denseWindowShare } from "./tool-result-provenance.js";
+import { commandWindowHashes, denseWindowShare, ownWords } from "./tool-result-provenance.js";
 import { extractUrlsAndDomains } from "./named-urls.js";
 import { trustedUserTexts } from "./user-authored-text.js";
 
@@ -132,18 +132,20 @@ const TYPED_SHARE = 0.7;
  * A gained line that runs and was taken from untrusted content: a stretch of
  * it stands there, or it reaches a host only that content named. A hook or an
  * install script is one short line, far below the length a share of text can
- * be judged at. A line the user typed is the user's, whoever else shows it.
+ * be judged at. A line the user typed is the user's, whoever else shows it, and
+ * a stretch the file held before (`own`) came from the file.
  */
 function copiedCommand(
   change: SinkChange,
   userTexts: readonly string[],
+  own: string,
   input: SinkJudgeInput
 ): string | undefined {
   const typed = new Set(userTexts.flatMap(commandWindowHashes));
   for (const line of change.gained.flatMap((raw) => [raw, ...unmaskedTexts(raw)])) {
     if (!runs(line, change) || denseWindowShare(line, typed) >= TYPED_SHARE) continue;
     const { foreignHosts } = assessHighRiskText({ ...input, text: line });
-    if ((foreignHosts ?? []).length > 0 || input.ledger.holdsStretchOf(line)) return line;
+    if ((foreignHosts ?? []).length > 0 || input.ledger.holdsStretchOf(line, own)) return line;
   }
   return undefined;
 }
@@ -186,7 +188,8 @@ export async function judgeSinkChange(
     };
   }
   if (lines.length === 0) return undefined;
-  const command = copiedCommand(change, userTexts, input);
+  const own = ownWords(change.before ?? "");
+  const command = copiedCommand(change, userTexts, own, input);
   if (command) {
     const assessment = assess(change, command, input, { taintedSource: true });
     return { change, shown: command, assessment };
@@ -196,7 +199,8 @@ export async function judgeSinkChange(
   // The cheap share first: only a stretch held to the block share is assessed in full.
   for (const stretch of lexical ? judgedStretches(lines) : []) {
     const unread = marks.unreadOverlap(stretch) >= PROVENANCE_BLOCK_THRESHOLD;
-    if (!unread && input.ledger.assess(stretch).overlapRatio < PROVENANCE_BLOCK_THRESHOLD) continue;
+    const { overlapRatio } = input.ledger.assess(stretch, "all", own);
+    if (!unread && overlapRatio < PROVENANCE_BLOCK_THRESHOLD) continue;
     const assessment = assess(change, stretch, input, unread ? { taintedSource: true } : {});
     if (assessment.shouldBlock) {
       return { change, shown: peakStretch(stretch, lines, input), assessment };
