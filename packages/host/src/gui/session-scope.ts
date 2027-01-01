@@ -277,6 +277,8 @@ export function disposeSessionScope(
   const live = scope.store.getState();
   const runWasLive = live.generating || live.isLoading;
   if (runWasLive) scope.controller.cancel({ silent: true });
+  // Quitting cuts the run off like a crash does: the chat says so, and offers to go on.
+  if (live.generating && options.save) scope.store.applyNotice("run_interrupted", {});
   if (options.save) scope.controller.settlePassiveQueue();
   if (state.saveTimer) clearTimeout(state.saveTimer);
   for (const dispose of state.disposers) dispose();
