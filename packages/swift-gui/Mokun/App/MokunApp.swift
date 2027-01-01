@@ -259,6 +259,8 @@ struct MokunApp: App {
         // Opened files and links go to `MokunAppDelegate.application(_:open:)`, which brings the
         // window that exists to the front; SwiftUI would otherwise open a new window for each.
         .handlesExternalEvents(matching: [])
+        // A start by a folder or a link counts as an external event too: without this it gets no window.
+        .defaultLaunchBehavior(.presented)
         .commands {
             MokunMenuCommands(appState: appState, apiService: apiService, canvasStore: canvasStore, changesReview: changesReview, designViewers: designViewers, updates: appUpdates)
         }
