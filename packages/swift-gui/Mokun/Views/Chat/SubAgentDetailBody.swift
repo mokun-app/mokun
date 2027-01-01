@@ -79,7 +79,7 @@ private struct SubAgentDetailContent: View {
                     }
                     if let report {
                         SubAgentDetailSection(title: String(localized: "Report")) {
-                            SubAgentExpandableText(text: report, collapsedLines: 12, isExpanded: $reportExpanded)
+                            SubAgentReportText(text: report, isExpanded: $reportExpanded)
                         }
                     }
                     stepsSection(display, isOpen: showsSteps)

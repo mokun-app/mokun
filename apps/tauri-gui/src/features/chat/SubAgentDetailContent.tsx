@@ -25,9 +25,11 @@ import {
   iconSizes,
   lineHeights,
   roleStyle,
-  sizeStyle
+  sizeStyle,
+  typeScale
 } from "../../ui/theme/tokens.js";
 import type { PresentationIcon } from "../../domain/presentation.js";
+import { MarkdownRenderer } from "./MarkdownRenderer.js";
 import { SubAgentIcon, SubAgentTypeFact } from "./SubAgentIcon.js";
 import { SubAgentStatusGlyph, subAgentStatusTint } from "./SubAgentStatusGlyph.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -252,20 +254,15 @@ function ReportSection({
   return (
     <Section title={uiText("subAgents.report")} mode={mode} inset={inset}>
       {model.report ? (
-        <p
-          data-role="sub-agent-report"
-          data-selectable=""
-          style={{
-            margin: 0,
-            ...sizeStyle("body"),
-            lineHeight: lineHeights.heading,
-            color: palette.inkSecondary,
-            whiteSpace: "pre-wrap",
-            overflowWrap: "anywhere"
-          }}
-        >
-          {model.report}
-        </p>
+        <div data-role="sub-agent-report" data-selectable="" style={{ overflowWrap: "anywhere" }}>
+          <MarkdownRenderer
+            mode={mode}
+            text={model.report}
+            fontSize={typeScale.body}
+            wrapCodeBlocks={true}
+            chrome="ink"
+          />
+        </div>
       ) : (
         <span style={{ ...sizeStyle("body"), color: palette.inkMuted }}>
           {uiText("subAgents.noReport")}
