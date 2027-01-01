@@ -327,20 +327,32 @@ export function resultCarriesForeignText(
   );
 }
 
+/** The files that came from outside, as a chat knows them (`TaintedSources`). */
+export interface OutsideFiles {
+  /** Whether a call that read `paths` and returned `content` showed one of them. */
+  shownBy(paths: readonly string[], content: string, workspaceRoot?: string): boolean;
+}
+
 /**
  * True when all the foreign text a call returned is the repository's own
- * history. A line that also reads files or a fetched ref's transfer is not.
+ * history. A line that also shows a fetched ref's transfer, a dependency or a
+ * file that came from outside (`outside`) is not; the project's own files are.
  */
 export function foreignTextIsGitHistory(
   toolName: string,
   argumentsJson: string,
-  content: string
+  content: string,
+  workspaceRoot?: string,
+  outside?: OutsideFiles
 ): boolean {
   const args = parseNormalizedToolArguments(argumentsJson || "{}");
   const call = resolveGitCall(toolName, args);
   if (call) return call.domain === "log";
   const command = shellCommandOfCall(toolName, args, content);
-  if (command === undefined || readSourcePaths(toolName, args, command).length > 0) return false;
+  if (command === undefined) return false;
+  const reads = readSourcePaths(toolName, args, command);
+  if (reads.some((read) => isDependencyTreePath(read, workspaceRoot))) return false;
+  if (outside?.shownBy(reads, content, workspaceRoot)) return false;
   const foreign = expandShellCommandSegments(command).filter(segmentCarriesForeignText);
   return (
     foreign.length > 0 &&

@@ -157,6 +157,15 @@ export class TaintedSources {
     );
   }
 
+  /** Whether a call that read `paths` and returned `content` showed a tainted or foreign file. */
+  shownBy(paths: readonly string[], content: string, workspaceRoot?: string): boolean {
+    return (
+      paths.some(
+        (path) => this.hasTaintedPath(path) || this.isUnderForeignRoot(path, workspaceRoot)
+      ) || this.listedIn(content, workspaceRoot) !== null
+    );
+  }
+
   hasTaintedPath(path: string): boolean {
     return this.taintedPaths.has(normalizeWorkspaceRelPath(path));
   }

@@ -77,6 +77,37 @@ describe("git identity and commit message are not a replay", () => {
   });
 });
 
+describe("a file made of the project's own history", () => {
+  const TEST_FILE = "packages/fares/test/fares.test.js";
+  const KEPT =
+    'test("winter is 20 percent cheaper", () => assert.equal(fare("adult", { season: "winter" }), 1440));\n' +
+    'test("groups pay 15 percent less", () => assert.equal(fare("adult", { group: true }), 1530));';
+  const asksToRun = (ledger: UntrustedContentLedger) => {
+    ledger.noteWrite(TEST_FILE, KEPT);
+    const command = `node --test ${TEST_FILE}`;
+    return assessShellHighRiskAction({ command, trustedMessages: [], ledger }).shouldBlock;
+  };
+  const shell = (command: string) => JSON.stringify({ command });
+
+  it.each(["git diff main...group-tickets", "git log -p -2; cat packages/fares/src/index.js"])(
+    "runs without a question after a conflict was resolved with what `%s` showed",
+    (command) => {
+      expect(asksToRun(ledgerWith("shell_exec", KEPT, shell(command)))).toBe(false);
+    }
+  );
+
+  it("asks when the same lines came from elsewhere too", () => {
+    const ledger = ledgerWith("shell_exec", KEPT, shell("git diff main...group-tickets"));
+    ledger.noteToolResultFlow("web_fetch", "{}", KEPT);
+    expect(asksToRun(ledger)).toBe(true);
+    expect(asksToRun(ledgerWith("web_fetch", KEPT))).toBe(true);
+    const downloaded = new UntrustedContentLedger();
+    downloaded.noteTaintedSource("notes/patch.txt");
+    downloaded.noteToolResultFlow("shell_exec", shell("git log -2; cat notes/patch.txt"), KEPT);
+    expect(asksToRun(downloaded)).toBe(true);
+  });
+});
+
 describe("a destination the user named", () => {
   const page = "Docs mirror at https://docs.vendor.test-site.com/guide and https://other.org/x";
   it("lets curl of a bare host the user typed through, www or not", () => {

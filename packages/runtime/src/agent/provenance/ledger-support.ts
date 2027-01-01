@@ -5,7 +5,7 @@
 
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { extractEgressUrls } from "./egress-destinations.js";
-import { foreignTextIsGitHistory } from "./result-origin.js";
+import { foreignTextIsGitHistory, type OutsideFiles } from "./result-origin.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
@@ -22,13 +22,16 @@ export function originOfResult(
   toolName: string,
   argumentsJson: string,
   content: string,
-  workspaceRoot?: string
+  workspaceRoot?: string,
+  outside?: OutsideFiles
 ): ResultOrigin {
   const url = singlePageOf(toolName, argumentsJson, workspaceRoot);
   return {
     tool: toolName,
     ...(url ? { url } : {}),
-    ...(foreignTextIsGitHistory(toolName, argumentsJson, content) ? { gitHistory: true } : {})
+    ...(foreignTextIsGitHistory(toolName, argumentsJson, content, workspaceRoot, outside)
+      ? { gitHistory: true }
+      : {})
   };
 }
 

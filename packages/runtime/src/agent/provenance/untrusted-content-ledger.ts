@@ -283,7 +283,7 @@ export class UntrustedContentLedger {
       this.sources.ownServers.running(workspaceRoot)
     );
     if (base.provenanceClass === "untrusted_origin") {
-      const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot);
+      const origin = originOfResult(toolName, argumentsJson, content, workspaceRoot, this.sources);
       this.noteToolResult(base, content, origin);
       return origin.gitHistory ? { ...base, gitHistory: true } : base;
     }
@@ -328,7 +328,7 @@ export class UntrustedContentLedger {
     const normalizedPath = normalizeWorkspaceRelPath(path);
     if (!normalizedPath) return;
     const copiesTainted = source !== undefined && this.hasTaintedPath(source);
-    if (copiesTainted || this.assess(content).overlapRatio >= MAJORITY_UNTRUSTED_OVERLAP) {
+    if (copiesTainted || this.shingles.outsideOverlap(content) >= MAJORITY_UNTRUSTED_OVERLAP) {
       this.sources.addPath(normalizedPath);
     }
   }

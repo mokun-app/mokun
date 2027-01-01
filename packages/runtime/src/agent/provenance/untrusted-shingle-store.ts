@@ -23,6 +23,17 @@ const MAX_LEDGER_SHINGLES = 131_072;
 /** Dense windows kept per chat (`commandWindowHashes`): the short lines of about a dozen pages of code and lists. */
 // @provenance cap
 const MAX_COMMAND_WINDOWS = 131_072;
+
+function mergedIndex(results: readonly Uint32Array[]): Uint32Array {
+  const merged = new Uint32Array(results.reduce((sum, hashes) => sum + hashes.length, 0));
+  let at = 0;
+  for (const hashes of results) {
+    merged.set(hashes, at);
+    at += hashes.length;
+  }
+  return merged.sort();
+}
+
 export class UntrustedShingleStore {
   /** Shingle hashes of each untrusted result, oldest first. */
   private readonly shingleResults: Uint32Array[] = [];
@@ -47,6 +58,15 @@ export class UntrustedShingleStore {
   /** Whether one window of `text` stands in a stored result as it is (`holdsAnyShingle`). */
   holdsStretchOf(text: string, own?: string): boolean {
     return holdsAnyShingle(text, this.merged(), this.commandWindows, own);
+  }
+
+  /**
+   * The share of `text` that came from outside the project. Its own git history
+   * is left out: a resolved conflict or a restored function is made of it.
+   */
+  outsideOverlap(text: string): number {
+    const outside = this.shingleResults.filter((hashes) => !this.originOf(hashes)?.gitHistory);
+    return shingleOverlap(text, mergedIndex(outside)).ratio;
   }
 
   get results(): readonly Uint32Array[] {
@@ -90,13 +110,7 @@ export class UntrustedShingleStore {
     const results = allowed
       ? this.shingleResults.filter((hashes) => !allowed.results.has(hashes))
       : this.shingleResults;
-    const merged = new Uint32Array(results.reduce((sum, hashes) => sum + hashes.length, 0));
-    let at = 0;
-    for (const hashes of results) {
-      merged.set(hashes, at);
-      at += hashes.length;
-    }
-    merged.sort();
+    const merged = mergedIndex(results);
     if (key === undefined) this.shingleIndex = merged;
     else this.unapprovedShingleIndex.set(key, merged);
     return merged;

@@ -121,6 +121,7 @@ describe("shell output origin", () => {
     expect(history("git fetch origin && git log -3")).toBe(false);
     expect(history("git log -3; curl -s https://sample.test/x")).toBe(false);
     expect(history("git log -3; cat node_modules/pkg/README.md")).toBe(false);
+    expect(history("git log -3; cat src/app.ts")).toBe(true);
     expect(history("git status")).toBe(false);
     expect(foreignTextIsGitHistory("git", JSON.stringify({ action: "log" }), "")).toBe(true);
     expect(foreignTextIsGitHistory("web_fetch", "{}", "")).toBe(false);
