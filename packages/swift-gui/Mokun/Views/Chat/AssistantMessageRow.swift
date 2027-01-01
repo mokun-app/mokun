@@ -151,7 +151,7 @@ struct AssistantRow: View {
             }
 
             if presentation.message.planApproval == true && !progressMuted {
-                PlanApprovalCard(messageId: presentation.message.id)
+                PlanApprovalCard(messageId: presentation.message.id, steps: presentation.message.planSteps ?? [])
                     .padding(.top, 4)
             }
 

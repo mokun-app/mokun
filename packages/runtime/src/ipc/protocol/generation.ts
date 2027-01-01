@@ -176,11 +176,13 @@ export interface IpcGenerationMethods {
      * admits the proceed turn; `request_changes` stays in plan mode and sends
      * `feedback` as the next user turn. `messageId` names the marked plan
      * turn; optional for older clients (the last marked row answers).
+     * `leaveOut` names the `planSteps` an approval leaves out.
      */
     params: {
       messageId?: string;
       decision: "approve" | "request_changes";
       feedback?: string;
+      leaveOut?: string[];
     };
     result: { success: boolean; reason?: string; queued?: boolean };
   };

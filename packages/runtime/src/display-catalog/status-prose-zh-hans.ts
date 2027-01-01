@@ -209,6 +209,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "plan.refused.feedback_required": "请先说明你希望修改的内容。",
   "plan.refused.not_sent": "无法提交对计划的回复，请重试。",
   "plan.refused.answered": "此计划已有回复。",
+  "plan.refused.no_steps": "请至少保留计划中的一个步骤。",
   "import.error.unreadable": "无法读取所选文件。",
   "import.error.unrecognized": "Mokun 无法识别此导出文件。",
   "import.error.download_list":

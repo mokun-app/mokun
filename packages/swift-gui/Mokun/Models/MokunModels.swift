@@ -92,9 +92,9 @@ struct StoreMessage: Codable, Identifiable {
     /// committed context bridge, updated in place by the runtime
     /// (`sessions/compaction-checkpoint.ts`).
     var compaction: CompactionCheckpointPresentation? = nil
-    /// Plan-mode answer awaiting the runtime's `resolvePlanApproval` decision;
-    /// the plan card renders on this row. Removed by the runtime once answered.
-    var planApproval: Bool? = nil
+    /// Plan-mode answer awaiting the runtime's `resolvePlanApproval` decision, and the steps it can leave
+    /// out; the plan card renders on this row. Removed by the runtime once answered.
+    var planApproval: Bool? = nil, planSteps: [PlanStep]? = nil
     /// Wire-only: the actions the runtime offers on this row while the chat is idle
     /// (`agent/presentation/message-actions.ts`). Raw strings, like `noticeKind`, so a
     /// value this build does not know never fails decoding.

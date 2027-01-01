@@ -240,6 +240,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "plan.refused.feedback_required": "先に変更してほしい内容を入力してください。",
   "plan.refused.not_sent": "プランへの回答を送信できませんでした。もう一度お試しください。",
   "plan.refused.answered": "このプランにはすでに回答済みです。",
+  "plan.refused.no_steps": "プランのステップを少なくとも 1 つ残してください。",
   "import.error.unreadable": "選択したファイルを読み取れませんでした。",
   "import.error.unrecognized": "このファイル形式は Mokun で読み込めません。",
   "import.error.download_list":

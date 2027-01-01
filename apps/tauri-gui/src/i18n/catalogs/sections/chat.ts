@@ -192,6 +192,8 @@ const en = {
     approveHint: "Switch to Accept edits and let the agent proceed",
     approving: "Approving…",
     approve: "Approve plan",
+    approveSteps: "Approve {{taken}} of {{total}} steps",
+    untickSteps: "Untick a step to leave it out.",
     requestChanges: "Request changes",
     feedbackPlaceholder: "What should change in the plan?",
     sendingFeedback: "Sending…"
@@ -828,6 +830,8 @@ export const chat: SectionCatalogs<typeof en> = {
       approveHint: "Zu „Änderungen annehmen“ wechseln und den Agenten weitermachen lassen",
       approving: "Wird freigegeben…",
       approve: "Plan freigeben",
+      approveSteps: "{{taken}} von {{total}} Schritten freigeben",
+      untickSteps: "Wähle einen Schritt ab, um ihn wegzulassen.",
       requestChanges: "Änderungen anfordern",
       feedbackPlaceholder: "Was soll sich am Plan ändern?",
       sendingFeedback: "Wird gesendet…"
@@ -1464,6 +1468,8 @@ export const chat: SectionCatalogs<typeof en> = {
       approveHint: "Cambiar a Aceptar ediciones y dejar que el agente continúe",
       approving: "Aprobando…",
       approve: "Aprobar el plan",
+      approveSteps: "Aprobar {{taken}} de {{total}} pasos",
+      untickSteps: "Desmarca un paso para omitirlo.",
       requestChanges: "Pedir cambios",
       feedbackPlaceholder: "¿Qué debe cambiar en el plan?",
       sendingFeedback: "Enviando…"
@@ -2112,6 +2118,8 @@ export const chat: SectionCatalogs<typeof en> = {
       approveHint: "Passer à Accepter les modifications et laisser l’agent continuer",
       approving: "Approbation…",
       approve: "Approuver le plan",
+      approveSteps: "Approuver {{taken}} étapes sur {{total}}",
+      untickSteps: "Décochez une étape pour l’écarter.",
       requestChanges: "Demander des modifications",
       feedbackPlaceholder: "Que faut-il changer dans le plan ?",
       sendingFeedback: "Envoi…"
@@ -2756,6 +2764,8 @@ export const chat: SectionCatalogs<typeof en> = {
       approveHint: "切换到“接受编辑”并让智能体继续",
       approving: "正在批准…",
       approve: "批准计划",
+      approveSteps: "批准 {{taken}}/{{total}} 个步骤",
+      untickSteps: "取消勾选即可跳过该步骤。",
       requestChanges: "要求修改",
       feedbackPlaceholder: "计划中应做哪些调整？",
       sendingFeedback: "正在发送…"
@@ -3372,6 +3382,8 @@ export const chat: SectionCatalogs<typeof en> = {
       approveHint: "「編集を許可」に切り替えて、エージェントに続行させます",
       approving: "承認中…",
       approve: "プランを承認",
+      approveSteps: "{{total}} ステップ中 {{taken}} 件を承認",
+      untickSteps: "除外するステップのチェックを外してください。",
       requestChanges: "変更を依頼",
       feedbackPlaceholder: "プランのどこを変更しますか？",
       sendingFeedback: "送信中…"

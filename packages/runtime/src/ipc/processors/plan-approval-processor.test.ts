@@ -102,6 +102,48 @@ describe("resolvePlanApproval atomicity", () => {
   });
 });
 
+describe("resolvePlanApproval without some steps", () => {
+  const withSteps = () => {
+    const made = planDeps();
+    const todos = ["a", "b", "c"].map((id) => ({
+      id,
+      content: `Step ${id}`,
+      status: "pending"
+    }));
+    made.store.setState((prev: any) => ({
+      ...prev,
+      todos,
+      messages: prev.messages.map((m: any) => ({
+        ...m,
+        planSteps: todos.map(({ id, content }) => ({ id, title: content }))
+      }))
+    }));
+    return { ...made, todos };
+  };
+
+  it("names them in the proceed turn and takes them off the task list", async () => {
+    const { store, sendComposer, deps } = withSteps();
+    const done = await call(deps, { decision: "approve", leaveOut: ["b", "unknown"] });
+    expect(done.result.success).toBe(true);
+    const text = (sendComposer.mock.calls as unknown[][])[0]![0];
+    expect(text).toContain("Leave these steps out:\n- Step b\n");
+    expect(text).not.toContain("Step a");
+    expect(store.getState().todos.map((todo: any) => todo.id)).toEqual(["a", "c"]);
+    expect(store.getState().messages[0]).not.toHaveProperty("planSteps");
+  });
+
+  it("puts the task list back when the turn is refused, and refuses a plan without steps", async () => {
+    const { store, sendComposer, deps, todos } = withSteps();
+    preflight.run.mockResolvedValue({ success: false, reason: "model gone" });
+    await call(deps, { decision: "approve", leaveOut: ["b"] });
+    expect(store.getState().todos).toBe(todos);
+    const none = await call(deps, { decision: "approve", leaveOut: ["a", "b", "c"] });
+    expect(none.result.success).toBe(false);
+    expect(store.getState().approvalMode).toBe("plan");
+    expect(sendComposer).not.toHaveBeenCalled();
+  });
+});
+
 describe("resolvePlanApproval answer latch", () => {
   it("refuses an approve that arrives while feedback is being admitted", async () => {
     const { store, sendComposer, deps } = planDeps();

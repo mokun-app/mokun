@@ -249,6 +249,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "plan.refused.feedback_required": "Décrivez d’abord les modifications souhaitées.",
   "plan.refused.not_sent": "Impossible d’enregistrer votre réponse au plan. Réessayez.",
   "plan.refused.answered": "Ce plan a déjà reçu une réponse.",
+  "plan.refused.no_steps": "Gardez au moins une étape du plan.",
   "import.error.unreadable": "Impossible de lire les fichiers sélectionnés.",
   "import.error.unrecognized": "Mokun ne reconnaît pas ce format d’export.",
   "import.error.download_list":

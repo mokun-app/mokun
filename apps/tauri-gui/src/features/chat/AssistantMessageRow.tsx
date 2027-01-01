@@ -329,7 +329,7 @@ export function AssistantRow({
           <TurnCreatedFileCards mode={mode} files={createdFiles} actions={createdFilesPort} />
         ) : null}
         {planApprovalPort && !reasoningOnly && scope.isLatestPlanApproval ? (
-          <PlanApprovalCard mode={mode} messageId={message.id} onResolve={planApprovalPort} />
+          <PlanApprovalCard mode={mode} plan={message} onResolve={planApprovalPort} />
         ) : null}
         {hasText && citations && citations.length > 0 ? (
           <Citations mode={mode} citations={citations} fontSize={fontSize} />

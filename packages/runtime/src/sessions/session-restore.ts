@@ -104,7 +104,7 @@ export function restoreMessageAs(
 ): StoreMessage {
   // The approval mode is per run, not persisted: a plan card from before the
   // restart has nothing left to approve.
-  const { planApproval: _answeredByRestart, ...stored } = message;
+  const { planApproval: _answeredByRestart, planSteps: _steps, ...stored } = message;
   const restored: StoreMessage = withSessionOrigin({
     ...stored,
     id: restoredMessageId(message, restoredIndex),

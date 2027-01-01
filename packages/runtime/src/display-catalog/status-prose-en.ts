@@ -241,6 +241,7 @@ export const STATUS_PROSE_EN = {
   "plan.refused.feedback_required": "Describe the changes you want first.",
   "plan.refused.not_sent": "The plan could not be answered. Try again.",
   "plan.refused.answered": "This plan was already answered.",
+  "plan.refused.no_steps": "Keep at least one step of the plan.",
   "import.error.unreadable": "The selected files could not be read.",
   "import.error.unrecognized": "This is not an export Mokun can read.",
   "import.error.download_list":

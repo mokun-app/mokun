@@ -50,7 +50,12 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
     "rememberRule?": "string",
     "rememberMode?": "string"
   },
-  resolvePlanApproval: { "messageId?": "string", decision: "string", "feedback?": "string" },
+  resolvePlanApproval: {
+    "messageId?": "string",
+    decision: "string",
+    "feedback?": "string",
+    "leaveOut?": "array"
+  },
   resolveUserInput: {
     "id?": "string",
     "answer?": "string",

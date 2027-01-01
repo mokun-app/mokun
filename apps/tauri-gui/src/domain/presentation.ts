@@ -16,6 +16,8 @@
  * additive wire novelty, not corruption).
  */
 
+import { readRuntimeActions, type MessageRuntimeAction } from "./message-runtime-actions.js";
+import { readPlanSteps, type PlanStepView } from "./plan-approval.js";
 import { readAttachmentReference, type AttachmentReferenceView } from "./attachment-reference.js";
 import { readSubAgentRun, type SubAgentRunView } from "./sub-agents.js";
 import { readFavicon } from "./browser-favicon.js";
@@ -160,10 +162,6 @@ export interface ChatDocumentAttachment {
   reference?: AttachmentReferenceView;
 }
 
-const MESSAGE_RUNTIME_ACTIONS = ["regenerate", "edit", "fork", "rewind", "undoRewind"] as const;
-
-export type MessageRuntimeAction = (typeof MESSAGE_RUNTIME_ACTIONS)[number];
-
 export interface ChatMessage {
   id: string;
   order: number;
@@ -209,6 +207,8 @@ export interface ChatMessage {
   openWorkCard?: OpenWorkCardView;
   /** Plan-mode answer awaiting the card's approve / request-changes decision. */
   planApproval?: true;
+  /** The steps of that plan the user can leave out. */
+  planSteps?: PlanStepView[];
   /** Answer cards (e-mail draft, places, side task) drawn inside this assistant row (`timeline-outline.ts`). */
   attachedCards?: ChatMessage[];
   [key: string]: unknown;
@@ -313,6 +313,7 @@ const VALIDATED_FIELDS: ReadonlySet<string> = new Set([
   "subAgentRun",
   "compaction",
   "planApproval",
+  "planSteps",
   "actions",
   "talk",
   "fromSession",
@@ -376,12 +377,10 @@ export function readChatMessage(value: unknown): ChatMessage | null {
   const openWorkCard = readOpenWorkCard(value.openWorkCard);
   if (openWorkCard) message.openWorkCard = openWorkCard;
   if (value.planApproval === true) message.planApproval = true;
-  if (Array.isArray(value.actions)) {
-    const actions = value.actions.filter((action): action is MessageRuntimeAction =>
-      MESSAGE_RUNTIME_ACTIONS.includes(action)
-    );
-    if (actions.length > 0) message.actions = actions;
-  }
+  const planSteps = readPlanSteps(value.planSteps);
+  if (planSteps.length > 0) message.planSteps = planSteps;
+  const actions = readRuntimeActions(value.actions);
+  if (actions.length > 0) message.actions = actions;
   const documents = readDocumentAttachments(value.documentAttachments);
   if (documents.length > 0) message.documentAttachments = documents;
   const imagePaths = Array.isArray(value.attachmentPaths)

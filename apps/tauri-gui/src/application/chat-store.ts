@@ -31,6 +31,7 @@
  *   wiring); tests inject fakes.
  */
 
+import type { PlanApprovalAnswer } from "../domain/plan-approval.js";
 import { useSyncExternalStore } from "react";
 import type { MokunSurfaceMode, RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
 import {
@@ -382,11 +383,9 @@ export class ChatStore {
    * decision: approve leaves plan mode and admits the proceed turn;
    * request_changes stays in plan mode and sends the feedback.
    */
-  async resolvePlanApproval(params: {
-    messageId?: string;
-    decision: "approve" | "request_changes";
-    feedback?: string;
-  }): Promise<{ success: boolean; reason?: string; queued?: boolean }> {
+  async resolvePlanApproval(
+    params: PlanApprovalAnswer
+  ): Promise<{ success: boolean; reason?: string; queued?: boolean }> {
     const outcome = await this.executeRaw("resolvePlanApproval", params);
     if (outcome.kind !== "ok") return { success: false, reason: outcome.message };
     const result = isRecord(outcome.result) ? outcome.result : {};

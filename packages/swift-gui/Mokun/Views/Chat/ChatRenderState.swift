@@ -115,7 +115,7 @@ enum ChatRenderState {
         text(message.reasoning)
         hasher.combine(message.reasoningDeferred == true)
         hasher.combine(message.textDeferred == true)
-        hasher.combine(message.planApproval == true)
+        hasher.combine(message.planApproval == true ? message.planSteps ?? [] : nil)
         hasher.combine(message.toolName)
         hasher.combine(message.toolCallId)
         hasher.combine(message.isError == true)

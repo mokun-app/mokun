@@ -15,6 +15,7 @@
  *   user switches to an edit mode (the plan is approved).
  */
 
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { REFUSED_NEXT_STEP } from "./permission-resolution.js";
 import { isProvablyReadOnlyShellCommand } from "../tools/shell/shell-read-only.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
@@ -35,10 +36,17 @@ export const APPROVAL_MODES: readonly ApprovalMode[] = ["ask", "accept-edits", "
 
 /** Tail notice while the chat is in plan mode (no tool names — every surface). */
 export const PLAN_MODE_NOTICE =
-  "[PLAN MODE] The user wants a plan before any change. Investigate with read-only steps, then reply with a concrete plan: goal, the files you would change and how, risks, and how you would verify. The user approves the reply they are looking at, so each one holds the whole plan: when they ask for a change, write all of it again with the change worked in, never only what is different. Changes are refused until the user approves the plan.";
+  "[PLAN MODE] The user wants a plan before any change. Investigate with read-only steps, then reply with a concrete plan: goal, the files you would change and how, risks, and how you would verify. The user approves the reply they are looking at, so each one holds the whole plan: when they ask for a change, write all of it again with the change worked in, never only what is different. Put the plan's steps on the task list too, all pending and in place of an earlier plan's: one step per change the user could leave out on its own, named as in the plan; a plan of a single change needs none. Changes are refused until the user approves the plan.";
 
 /** The user approved the plan: the proceed turn, admitted like any user send. */
 export const PLAN_APPROVAL_PROCEED_MESSAGE = "Proceed with the plan.";
+
+/** The proceed turn of a plan approved without some of its steps. */
+export function planProceedMessage(leftOut: readonly string[]): string {
+  if (leftOut.length === 0) return PLAN_APPROVAL_PROCEED_MESSAGE;
+  const steps = leftOut.map((title) => `- ${neutralizeControlMarkers(title)}`).join("\n");
+  return `${PLAN_APPROVAL_PROCEED_MESSAGE} Leave these steps out:\n${steps}\n\nIf another step needs one of them, say so instead of doing it.`;
+}
 
 export function parseApprovalMode(value: unknown): ApprovalMode | undefined {
   return typeof value === "string" && (APPROVAL_MODES as readonly string[]).includes(value)

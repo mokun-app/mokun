@@ -1,5 +1,6 @@
 // Pure reducers for assistant rows: stream stubs, commits, discards and the turn rail.
 import type { AgentState, MessageCitation, HarnessTextBlock } from "../../contracts/agent-state.js";
+import type { PlanStep } from "../../contracts/store-message.js";
 import type { MessageMeta } from "./agent-store-message-reducers.js";
 import type {
   MessagePresentation,
@@ -82,6 +83,8 @@ export type AssistantCommitPresentation = {
   harnessBlocks?: HarnessTextBlock[];
   /** Plan-mode answer awaiting the user's approval (`StoreMessage.planApproval`). */
   planApproval?: true;
+  /** The steps of that plan (`StoreMessage.planSteps`). */
+  planSteps?: PlanStep[];
 };
 
 /** Drop stale plan-approval markers (the plan was answered or the mode left plan). */
@@ -91,7 +94,7 @@ export function stripPlanApprovalMarkersState(state: AgentState): AgentState {
     ...state,
     messages: state.messages.map((message) => {
       if (!message.planApproval) return message;
-      const { planApproval: _answered, ...rest } = message;
+      const { planApproval: _answered, planSteps: _steps, ...rest } = message;
       return rest;
     })
   };
@@ -154,7 +157,8 @@ export function finalizeAssistantMessageState(
     ...(presentation?.modelText !== undefined ? { modelText: presentation.modelText } : {}),
     ...(presentation?.stopCode ? { stopCode: presentation.stopCode } : {}),
     ...(presentation?.harnessBlocks ? { harnessBlocks: presentation.harnessBlocks } : {}),
-    ...(presentation?.planApproval ? { planApproval: true as const } : {})
+    ...(presentation?.planApproval ? { planApproval: true as const } : {}),
+    ...(presentation?.planSteps ? { planSteps: presentation.planSteps } : {})
   };
   const generation = resolveGeneratingAfterAssistantCommit({
     hasToolCalls,
@@ -208,7 +212,8 @@ export function applyAssistantMessageState(
         ...(presentation?.modelText !== undefined ? { modelText: presentation.modelText } : {}),
         ...(presentation?.stopCode ? { stopCode: presentation.stopCode } : {}),
         ...(presentation?.harnessBlocks ? { harnessBlocks: presentation.harnessBlocks } : {}),
-        ...(presentation?.planApproval ? { planApproval: true as const } : {})
+        ...(presentation?.planApproval ? { planApproval: true as const } : {}),
+        ...(presentation?.planSteps ? { planSteps: presentation.planSteps } : {})
       }
     ]),
     streamingText: null,

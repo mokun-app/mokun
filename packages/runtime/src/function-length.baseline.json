@@ -187,7 +187,7 @@
   "apps/tauri-gui/src/features/chat/PlacesCard.tsx#PlaceRow": 106,
   "apps/tauri-gui/src/features/chat/PlacesCard.tsx#PlacesCard": 82,
   "apps/tauri-gui/src/features/chat/PlacesMap.tsx#PlacesMap": 103,
-  "apps/tauri-gui/src/features/chat/PlanApprovalCard.tsx#PlanApprovalCard": 98,
+  "apps/tauri-gui/src/features/chat/PlanApprovalCard.tsx#PlanApprovalCard": 83,
   "apps/tauri-gui/src/features/chat/RailBeat.tsx#RailBeatView": 117,
   "apps/tauri-gui/src/features/chat/RailChip.tsx#RailChip": 134,
   "apps/tauri-gui/src/features/chat/RunRailRow.tsx#RoundLine": 117,

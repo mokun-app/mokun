@@ -10,10 +10,12 @@
 
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { AgentState } from "../../contracts/agent-state.js";
+import type { PlanStep } from "../../contracts/store-message.js";
+import { withoutPlanSteps } from "../../agent/presentation/plan-steps.js";
 import { stripPlanApprovalMarkersState } from "../../agent/store/agent-store-assistant-reducers.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
-import { PLAN_APPROVAL_PROCEED_MESSAGE } from "../../permissions/approval-mode.js";
+import { planProceedMessage } from "../../permissions/approval-mode.js";
 import type { IpcActionResult } from "../protocol.js";
 import { admitSendOnce, type SendMessageResult } from "./generation-send.js";
 
@@ -21,6 +23,7 @@ export interface ResolvePlanApprovalParams {
   messageId?: string;
   decision?: unknown;
   feedback?: unknown;
+  leaveOut?: unknown;
 }
 
 function markedPlanMessage(state: AgentState) {
@@ -74,9 +77,19 @@ function latchesOf(store: object): Map<string, PlanAnswerLatch> {
   return latches;
 }
 
-function answerSignature(decision: string, feedback: unknown): string {
+/** The marked plan's steps among the ids a client wants left out. */
+function stepsLeftOut(steps: readonly PlanStep[], leaveOut: unknown): PlanStep[] {
+  const ids = new Set(Array.isArray(leaveOut) ? leaveOut : []);
+  return steps.filter((step) => ids.has(step.id));
+}
+
+function answerSignature(
+  decision: string,
+  feedback: unknown,
+  leftOut: readonly PlanStep[]
+): string {
   return decision === "approve"
-    ? "approve"
+    ? `approve:${leftOut.map((step) => step.id).join("\n")}`
     : `request_changes:${typeof feedback === "string" ? feedback.trim() : ""}`;
 }
 
@@ -139,10 +152,10 @@ async function sendFeedback(
 }
 
 /**
- * The proceed turn must already run outside plan mode, so the mode flips
- * before the admission. A refused or aborted admission puts it back, but only
- * while it still holds the mode approve set: a mode the user picked meanwhile
- * stays. The marker only dies once the turn is in.
+ * The proceed turn must already run outside plan mode and without the steps the
+ * user left out, so the mode flips and the task list shrinks before the
+ * admission. A refused or aborted admission puts both back, but only while they
+ * still hold what approve set: a mode the user picked meanwhile stays. The marker only dies once the turn is in.
  */
 async function approvePlan(
   deps: Pick<
@@ -156,14 +169,20 @@ async function approvePlan(
     | "workspaceRoot"
   >,
   markerId: string,
+  leftOut: readonly PlanStep[],
   signal: AbortSignal | undefined
 ): Promise<IpcActionResult> {
-  deps.store.setState((prev) => ({ ...prev, approvalMode: APPROVED_MODE }));
+  const { todos: planned } = deps.store.getState();
+  const kept = leftOut.length > 0 ? withoutPlanSteps(planned, leftOut) : planned;
+  deps.store.setState((prev) => ({ ...prev, approvalMode: APPROVED_MODE, todos: kept }));
   let admitted = false;
   try {
     const sent = await admitSendOnce(
       deps,
-      { text: PLAN_APPROVAL_PROCEED_MESSAGE, clientMessageId: `plan-approval:${markerId}` },
+      {
+        text: planProceedMessage(leftOut.map((step) => step.title)),
+        clientMessageId: `plan-approval:${markerId}`
+      },
       signal
     );
     admitted = sent.success;
@@ -171,10 +190,12 @@ async function approvePlan(
     deps.store.setState((prev) => stripPlanApprovalMarkersState(prev));
     return { handled: true, result: { success: true, queued: sent.queued === true } };
   } finally {
-    if (!admitted && deps.store.getState().approvalMode === APPROVED_MODE) {
-      deps.store.setState((prev) =>
-        prev.approvalMode === APPROVED_MODE ? { ...prev, approvalMode: "plan" } : prev
-      );
+    if (!admitted) {
+      deps.store.setState((prev) => ({
+        ...prev,
+        ...(prev.approvalMode === APPROVED_MODE ? { approvalMode: "plan" as const } : {}),
+        todos: prev.todos === kept ? planned : prev.todos
+      }));
     }
   }
 }
@@ -193,14 +214,17 @@ export async function resolvePlanApprovalAction(
   rawParams: unknown,
   signal: AbortSignal | undefined
 ): Promise<IpcActionResult> {
-  const { messageId, decision, feedback } = (rawParams ?? {}) as ResolvePlanApprovalParams;
+  const { messageId, decision, feedback, leaveOut } = (rawParams ??
+    {}) as ResolvePlanApprovalParams;
   if (decision !== "approve" && decision !== "request_changes") {
     return refuse("plan.refused.decision");
   }
   const state = deps.store.getState();
   const marked = markedPlanMessage(state);
   const named = typeof messageId === "string" && messageId ? messageId : undefined;
-  const signature = answerSignature(decision, feedback);
+  const steps = marked?.planSteps ?? [];
+  const leftOut = stepsLeftOut(steps, leaveOut);
+  const signature = answerSignature(decision, feedback, leftOut);
   // A retry of an answer in flight sees the mode the first one already flipped.
   const held =
     marked && (!named || named === marked.id)
@@ -219,5 +243,8 @@ export async function resolvePlanApprovalAction(
       sendFeedback(deps, marked.id, text, signal)
     );
   }
-  return holdAnswer(deps.store, marked.id, signature, () => approvePlan(deps, marked.id, signal));
+  if (steps.length > 0 && leftOut.length === steps.length) return refuse("plan.refused.no_steps");
+  return holdAnswer(deps.store, marked.id, signature, () =>
+    approvePlan(deps, marked.id, leftOut, signal)
+  );
 }

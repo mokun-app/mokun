@@ -115,6 +115,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "resolvePlanApproval.messageId": OWN_ID,
   "resolvePlanApproval.decision": "an answer to the plan ask",
   "resolvePlanApproval.feedback": TEXT,
+  "resolvePlanApproval.leaveOut": "ids of the plan's own steps; they only narrow the approval",
   "rewindTo.runId": OWN_ID,
   "rewindTo.onChanged": "a choice between two fixed answers",
   "revertCheckpointFile.runId": OWN_ID,

@@ -17,6 +17,7 @@ import {
 import { harnessBlockRenderings } from "../presentation/harness-blocks.js";
 import { linkCitationMarkers } from "../presentation/formatters/citation-marker-links.js";
 import { resolveFileReferenceLinks } from "../presentation/formatters/file-reference-links.js";
+import { planStepsOf } from "../presentation/plan-steps.js";
 import { resolveSourceLabelMarkers } from "../presentation/formatters/source-label-citations.js";
 import {
   buildAnswerPresentation,
@@ -119,9 +120,11 @@ function endedCommitPresentation(
     !endedEvent.stopCode &&
     bridge.store.getState().generationPhase !== "stopped" &&
     bridge.store.getState().approvalMode === "plan";
+  const planSteps = markPlanApproval ? planStepsOf(bridge.store.getState()) : undefined;
   return {
     ...(endsRun ? { finishedTurnPresentation } : {}),
     ...(markPlanApproval ? { planApproval: true as const } : {}),
+    ...(planSteps ? { planSteps } : {}),
     ...(answerPresentation ? { presentation: answerPresentation } : {}),
     ...(answerSources.length > 0 ? { citations: answerSources } : {}),
     ...(authoredText !== finalText ? { modelText: authoredText } : {}),

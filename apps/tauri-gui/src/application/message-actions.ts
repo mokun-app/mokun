@@ -6,7 +6,8 @@
  * in `use-app-commands.ts` over the IPC method map.
  */
 
-import type { ChatMessage, MessageRuntimeAction } from "../domain/presentation.js";
+import type { MessageRuntimeAction } from "../domain/message-runtime-actions.js";
+import type { ChatMessage } from "../domain/presentation.js";
 
 /** `undoRewind` belongs to a notice row, which paints its own button. */
 export type MessageActionKind = "copy" | Exclude<MessageRuntimeAction, "undoRewind">;

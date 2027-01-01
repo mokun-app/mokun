@@ -88,3 +88,9 @@ enum PlanApprovalVisibility {
         answerableMessageId(in: messages, approvalMode: approvalMode) == messageId
     }
 }
+
+/// One step of a plan awaiting approval (runtime `contracts/store-message.ts`).
+struct PlanStep: Codable, Hashable, Identifiable {
+    let id: String
+    let title: String
+}

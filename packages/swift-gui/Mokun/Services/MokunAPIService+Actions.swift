@@ -229,13 +229,12 @@ extension MokunAPIService {
     /// The runtime owns the decision: approve leaves plan mode and admits the
     /// proceed turn; request_changes stays in plan mode and sends the feedback.
     func resolvePlanApproval(
-        messageId: String?,
-        decision: PlanApprovalDecision,
-        feedback: String?
+        messageId: String?, decision: PlanApprovalDecision, feedback: String?, leaveOut: [String] = []
     ) async throws -> SendMessageResult {
         var params: [String: Any] = ["decision": decision.rawValue]
         if let messageId { params["messageId"] = messageId }
         if let feedback { params["feedback"] = feedback }
+        if !leaveOut.isEmpty { params["leaveOut"] = leaveOut }
         return SendMessageResult.parse(
             try await performActionRaw(method: "resolvePlanApproval", params: params)
         )

@@ -98,7 +98,7 @@ export interface MessageActionHandlers {
   inlineWidget?: import("./InlineWidgetReplies.js").InlineWidgetActions;
   /** Answering the plan-approval card on a plan-mode turn. */
   planApproval?: (
-    params: import("./PlanApprovalCard.js").PlanApprovalCardParams
+    params: import("../../domain/plan-approval.js").PlanApprovalAnswer
   ) => Promise<{ success: boolean; reason?: string }>;
 }
 

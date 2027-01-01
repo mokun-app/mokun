@@ -28,6 +28,7 @@ struct ComposerApprovalModePopover: View {
 /// turn; request-changes stays in plan mode and sends the feedback.
 struct PlanApprovalCard: View {
     let messageId: String
+    let steps: [PlanStep]
 
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
@@ -35,6 +36,7 @@ struct PlanApprovalCard: View {
     @State private var busy = false
     @State private var showingFeedback = false
     @State private var feedback = ""
+    @State private var leftOut: Set<String> = []
     @FocusState private var feedbackFocused: Bool
 
     private var answerable: Bool { session.answerablePlanMessageId == messageId }
@@ -53,12 +55,12 @@ struct PlanApprovalCard: View {
                 Spacer(minLength: 8)
                 Button(action: { resolve(.approve, feedback: nil) }) {
                     Label(
-                        busy ? String(localized: "Approving…") : String(localized: "Approve plan"),
+                        busy ? String(localized: "Approving…") : approveLabel,
                         systemImage: "checkmark"
                     )
                 }
                 .buttonStyle(MokunPrimaryButtonStyle(size: .medium))
-                .disabled(busy)
+                .disabled(busy || (!steps.isEmpty && takenCount == 0))
                 // Return belongs to the feedback field while it is open.
                 .keyboardShortcut(showingFeedback ? nil : KeyboardShortcut(.return, modifiers: []))
             }
@@ -66,6 +68,7 @@ struct PlanApprovalCard: View {
                 .font(MokunType.chrome(MokunType.caption))
                 .foregroundStyle(MokunTheme.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
+            if !steps.isEmpty { stepList }
             if showingFeedback {
                 HStack(alignment: .bottom, spacing: 8) {
                     TextField(
@@ -105,6 +108,37 @@ struct PlanApprovalCard: View {
         )
     }
 
+    private var takenCount: Int { steps.count { !leftOut.contains($0.id) } }
+
+    private var approveLabel: String {
+        takenCount == steps.count
+            ? String(localized: "Approve plan")
+            : String(localized: "Approve \(takenCount) of \(steps.count) steps")
+    }
+
+    /// The plan's steps, all ticked at first; an unticked one is left out.
+    private var stepList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Untick a step to leave it out.")
+                .font(MokunType.chrome(MokunType.caption))
+                .foregroundStyle(MokunTheme.inkMuted)
+            ForEach(steps) { step in
+                let isTaken = Binding(
+                    get: { !leftOut.contains(step.id) },
+                    set: { if $0 { leftOut.remove(step.id) } else { leftOut.insert(step.id) } }
+                )
+                Toggle(isOn: isTaken) {
+                    Text(verbatim: step.title)
+                        .font(MokunType.chrome(MokunType.caption))
+                        .foregroundStyle(isTaken.wrappedValue ? MokunTheme.ink : MokunTheme.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .toggleStyle(.mokunCheckbox)
+            }
+        }
+        .disabled(busy)
+    }
+
     private var trimmedFeedback: String { feedback.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private func sendFeedback() {
@@ -121,7 +155,8 @@ struct PlanApprovalCard: View {
                 let result = try await apiService.resolvePlanApproval(
                     messageId: messageId,
                     decision: decision,
-                    feedback: feedback
+                    feedback: feedback,
+                    leaveOut: decision == .approve ? leftOut.sorted() : []
                 )
                 if !result.success {
                     appState.showToast(

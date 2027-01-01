@@ -83,6 +83,26 @@ describe("AgentController in plan mode", () => {
     });
   });
 
+  it("offers the steps the plan put on the task list, until the plan is changed without them", async () => {
+    const todos = ["Extend the tide table", "Draw it"].map((content) => ({
+      content,
+      status: "pending"
+    }));
+    const { store, controller } = plannedChat([
+      call("todo", "update_todo_list", { todos }),
+      { content: "1. Extend the tide table.\n2. Draw it." },
+      { content: "1. Extend the tide table, and nothing else." }
+    ]);
+    await controller.sendComposer("Plan a longer tide table");
+    const steps = store.getState().messages.at(-1)!.planSteps!;
+    expect(steps.map((step) => step.title)).toEqual(["Extend the tide table", "Draw it"]);
+    await controller.sendComposer("Only the table");
+    const last = store.getState().messages.at(-1)!;
+    expect(last.planApproval).toBe(true);
+    expect(last).not.toHaveProperty("planSteps");
+    expect(store.getState().messages.filter((message) => message.planSteps)).toEqual([]);
+  });
+
   it("states the mode with every message while it lasts, and not after it", async () => {
     const { store, controller, requests } = plannedChat([{ content: "1. Draw the tide table." }]);
     const stated = () => requests.at(-1)!.split("[PLAN MODE]").length - 1;

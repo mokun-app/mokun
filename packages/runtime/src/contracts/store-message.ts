@@ -140,7 +140,15 @@ export type StoreMessage = {
    * answered or the mode leaves `plan`. Absent on old transcripts.
    */
   planApproval?: true;
+  /** The steps of that plan the user can leave out (`agent/presentation/plan-steps.ts`); gone with the marker. */
+  planSteps?: PlanStep[];
 };
+
+/** One step of a plan awaiting approval; `id` is its item on the task list. */
+export interface PlanStep {
+  id: string;
+  title: string;
+}
 
 /**
  * What the sender declares a session message is: `inform` asks nothing of the
