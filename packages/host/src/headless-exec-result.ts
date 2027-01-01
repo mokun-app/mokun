@@ -44,16 +44,20 @@ function newMessages(run: FinishedRun): StoreMessage[] {
 
 /**
  * What a run said at its end, read from its own messages alone: a continued chat holds the
- * answers of earlier runs, and a run that failed before it answered has none to give.
+ * answers of earlier runs, and a run that failed before it answered has none to give. A check at
+ * the end can send a run back to work after it reported; the report stands and what follows only
+ * adds to it, so both are the answer. A text beside tool calls is a remark on the way.
  */
 export function runEnding(
   produced: readonly StoreMessage[],
   exitCode: number
-): { answer?: StoreMessage; error?: string } {
-  const answer = produced.findLast((message) => message.role === "assistant");
+): { answers: StoreMessage[]; error?: string } {
+  const answers = produced.filter(
+    (message) => message.role === "assistant" && message.text.trim() && !message.toolCalls?.length
+  );
   const failure = produced.findLast((message) => message.isError && message.role !== "tool");
   return {
-    ...(answer ? { answer } : {}),
+    answers,
     ...(exitCode !== 0 && failure ? { error: failure.text } : {})
   };
 }
@@ -65,7 +69,7 @@ export function execResult(
 ): Record<string, unknown> & { result: string } {
   const { scope, exitCode, outcome, startedAt, before } = run;
   const state = scope.store.getState();
-  const { answer, error } = runEnding(newMessages(run), exitCode);
+  const { answers, error } = runEnding(newMessages(run), exitCode);
   const { provider, model } = mainPickOf(ctx, scope.store);
   const ledger = state.usageLedger !== before.usageLedger ? state.usageLedger : undefined;
   const usage = ledger ? runUsage(ledger.thisSubmit) : {};
@@ -75,7 +79,9 @@ export function execResult(
     exit_code: exitCode,
     session_id: scope.sessionId,
     duration_ms: Date.now() - startedAt,
-    result: answer ? scriptText(answer, scope.controller.workspaceRoot) : "",
+    result: answers
+      .map((answer) => scriptText(answer, scope.controller.workspaceRoot).trim())
+      .join("\n\n"),
     ...(error ? { error } : {}),
     ...(provider ? { provider } : {}),
     ...(model ? { model } : {}),

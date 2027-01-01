@@ -77,13 +77,31 @@ describe("mokun exec ending", () => {
 
   it("names why a failed run ended, and no answer where it gave none", () => {
     expect(runEnding([said("user", "count the boats"), failure], 2)).toEqual({
+      answers: [],
       error: failure.text
     });
   });
 
-  it("gives the last answer and no error once the run completed", () => {
+  it("gives the answer without the remarks on the way, and no error once the run completed", () => {
     const answer = said("assistant", "3 boats");
-    expect(runEnding([failure, said("assistant", "Looking"), answer], 0)).toEqual({ answer });
+    const remark = {
+      ...said("assistant", "Looking"),
+      toolCalls: [
+        { id: "c1", type: "function" as const, function: { name: "shell_exec", arguments: "{}" } }
+      ]
+    };
+    expect(runEnding([failure, remark, said("assistant", ""), answer], 0)).toEqual({
+      answers: [answer]
+    });
+  });
+
+  it("keeps the report a later check only added to", () => {
+    const report = said("assistant", "Renamed it everywhere. 8 tests fail.");
+    const addition = said("assistant", "All tests pass now.");
+    expect(runEnding([report, toolResult("call-1", "ok"), addition], 0).answers).toEqual([
+      report,
+      addition
+    ]);
   });
 });
 
