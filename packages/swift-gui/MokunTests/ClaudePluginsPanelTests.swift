@@ -23,6 +23,16 @@ final class ClaudePluginsPanelTests: XCTestCase {
         """
     }
 
+    func testHooksWaitUntilTheUserAllowsThem() throws {
+        func plugin(_ fields: String) throws -> MokunPlugin {
+            let json = #"{"name":"kit","source":{"url":"acme/kit","owner":"acme","repo":"kit","ref":"","dir":""},"# + fields + "}"
+            return try JSONDecoder().decode(MokunPlugin.self, from: Data(json.utf8))
+        }
+        XCTAssertTrue(try plugin(#""active":true,"hasHooks":true,"hooksAllowed":false"#).hooksWait)
+        XCTAssertFalse(try plugin(#""active":true,"hasHooks":true,"hooksAllowed":true"#).hooksWait)
+        XCTAssertFalse(try plugin(#""active":true,"hasHooks":false"#).hooksWait)
+    }
+
     func testAPluginWithNothingMokunKnowsCannotBeInstalled() throws {
         XCTAssertNil(try preview().obstacle)
         XCTAssertNotNil(try preview(components: #"{"kind":"lsp","name":"gopls"}"#).obstacle)

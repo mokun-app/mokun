@@ -72,14 +72,16 @@ struct ClaudePluginsPanel: View {
                 }
                 .buttonStyle(MokunPrimaryButtonStyle(size: .compact))
                 .disabled(isOpening)
+            } else if plugin.hooksWait {
+                Button("Allow hooks") { model.setHooks(plugin, allowed: true, api: api) }
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                    .help("Allow its hooks in every project")
+                    .disabled(model.isWorking)
             }
             MokunToolbarMenu(help: "Actions for \(plugin.name)") {
-                if plugin.hasHooks {
-                    let allowed = plugin.hooksAllowed == true
+                if plugin.hasHooks, plugin.hooksAllowed == true {
                     Section {
-                        Button(allowed ? String(localized: "Stop its hooks") : String(localized: "Allow its hooks in every project")) {
-                            model.setHooks(plugin, allowed: !allowed, api: api)
-                        }
+                        Button("Stop its hooks") { model.setHooks(plugin, allowed: false, api: api) }
                     }
                 }
                 Button("Uninstall", role: .destructive) { model.uninstall(plugin, api: api, appState: appState) }

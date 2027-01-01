@@ -194,6 +194,8 @@ struct MokunPlugin: Decodable, Identifiable, Hashable, Sendable {
     let hasHooks: Bool
     var hooksAllowed: Bool?
     var id: String { name }
+    /// Its hooks run only once the user allows them.
+    var hooksWait: Bool { active && hasHooks && hooksAllowed != true }
 }
 
 /// A plugin Claude Code installed; it works in Mokun and is managed there.

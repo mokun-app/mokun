@@ -158,6 +158,24 @@ describe("ClaudePluginsPanel", () => {
     expect(within(dialog).getByRole("switch").getAttribute("aria-checked")).toBe("true");
   });
 
+  it("offers the hooks that wait for the user on the plugin's row", async () => {
+    const entry = { version: "1.0.0", source: SOURCE, active: true, hasHooks: true };
+    const call = runtime({
+      listMokunPlugins: {
+        plugins: [
+          { ...entry, name: "kit", hooksAllowed: false },
+          { ...entry, name: "loom", hooksAllowed: true }
+        ],
+        claudeCode: []
+      }
+    });
+    render(<ClaudePluginsPanel mode="light" call={call} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Allow hooks" }));
+    await waitFor(() =>
+      expect(call).toHaveBeenCalledWith("setMokunPluginHooks", { name: "kit", allowed: true })
+    );
+  });
+
   it("shows why a call failed where it was made", async () => {
     const call = runtime({ previewClaudePlugin: { success: false, error: "no such repository" } });
     render(<ClaudePluginsPanel mode="light" call={call} />);

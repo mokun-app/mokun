@@ -37,17 +37,15 @@ function InstalledActions({
 }): JSX.Element {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const label = uiText("skills.plugins.actions", { name: plugin.name });
-  const { name, hooksAllowed } = plugin;
+  const { name } = plugin;
   const entries: MenuEntry[] = [
-    ...(plugin.hasHooks
+    ...(plugin.hasHooks && plugin.hooksAllowed
       ? ([
           {
             kind: "item",
             id: "hooks",
-            label: uiText(
-              hooksAllowed ? "skills.plugins.stopHooks" : "skills.plugins.allowItsHooks"
-            ),
-            onSelect: () => model.setHooks(name, !hooksAllowed)
+            label: uiText("skills.plugins.stopHooks"),
+            onSelect: () => model.setHooks(name, false)
           },
           { kind: "separator", id: "line" }
         ] satisfies MenuEntry[])
@@ -86,6 +84,31 @@ function InstalledActions({
   );
 }
 
+/** A plugin whose hooks wait for the user does less than it promises, so its row says so. */
+function AllowHooksButton({
+  mode,
+  plugin,
+  model
+}: {
+  mode: ThemeMode;
+  plugin: InstalledPlugin;
+  model: ClaudePlugins;
+}): JSX.Element | null {
+  if (!plugin.active || !plugin.hasHooks || plugin.hooksAllowed) return null;
+  return (
+    <Button
+      mode={mode}
+      variant="secondary"
+      size="compact"
+      title={uiText("skills.plugins.allowItsHooks")}
+      disabled={model.busy}
+      onClick={() => model.setHooks(plugin.name, true)}
+    >
+      {uiText("skills.plugins.allowHooks")}
+    </Button>
+  );
+}
+
 function InstalledSection({
   mode,
   model
@@ -112,7 +135,9 @@ function InstalledSection({
                   : uiText("skills.plugins.shadowed")
               }
             >
-              {update === undefined ? null : (
+              {update === undefined ? (
+                <AllowHooksButton mode={mode} plugin={plugin} model={model} />
+              ) : (
                 <Button
                   mode={mode}
                   variant="primary"
