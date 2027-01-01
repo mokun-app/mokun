@@ -173,7 +173,9 @@ export function formatWorkspaceListingResult(
   rawOutput: string,
   args: Record<string, unknown> | undefined
 ): DisplayPhrase | null {
-  if (toolName === "workspace_ls") {
+  // `workspace_ls` with a pattern answers as the glob does: hits, without the folder's own line.
+  const globbed = toolName === "workspace_ls" && asScalarString(args?.pattern ?? "").trim() !== "";
+  if (toolName === "workspace_ls" && !globbed) {
     const lines = rawOutput.split("\n").filter(Boolean);
     const first = lines[0] ?? "";
     const entryCount = Math.max(0, lines.length - 1);
@@ -189,7 +191,7 @@ export function formatWorkspaceListingResult(
       ? phrase("result.no_matches")
       : phrase("result.matches", { count: matchCount });
   }
-  if (toolName === "workspace_glob") {
+  if (toolName === "workspace_glob" || globbed) {
     const lines = rawOutput.split("\n").filter(Boolean);
     if (lines.length === 0 || rawOutput === "(no matches)") return phrase("result.no_matches");
     return phrase("result.matches", { count: lines.length });

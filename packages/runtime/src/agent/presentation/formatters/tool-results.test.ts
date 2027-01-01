@@ -455,6 +455,12 @@ const ENGLISH_BODIES: Array<{
     body: "2 matches"
   },
   {
+    toolName: "workspace_ls",
+    rawOutput: "docs/a.md\ndocs/b.md",
+    args: { pattern: "docs/**/*.md" },
+    body: "2 matches"
+  },
+  {
     toolName: "web_search",
     rawOutput: J([{ title: "Tomato care" }]),
     body: "OK: Web search \u2014 1 result"
