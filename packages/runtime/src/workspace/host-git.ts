@@ -306,11 +306,11 @@ export function hostGitBuffer(
 /** Streaming variant for a command that reads its input from stdin (`git apply`). */
 export function spawnHostGit(
   args: readonly string[],
-  options: { cwd: string }
+  options: { cwd: string; env?: Readonly<Record<string, string>> }
 ): ChildProcessByStdio<Writable, Readable, Readable> {
   return spawn("git", hostGitInspectArgs(args, options.cwd), {
     cwd: options.cwd,
-    env: hostGitEnv(),
+    env: { ...hostGitEnv(), ...options.env },
     stdio: ["pipe", "pipe", "pipe"]
   });
 }

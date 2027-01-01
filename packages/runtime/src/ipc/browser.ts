@@ -75,6 +75,7 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "getMcpAppView",
   "callMcpAppTool",
   "loadGitCommitFiles",
+  "loadGitCommitHunks",
   "draftGitCommitMessage",
   "commitGitFiles",
   "loadGitHistory",

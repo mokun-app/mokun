@@ -139,6 +139,21 @@ async function makeCommit(
   }
 }
 
+/** Commits what the index at `indexFile` holds; the repository's own index is not touched. Never throws. */
+export async function commitIndex(
+  workspaceRoot: string,
+  message: string,
+  indexFile: string
+): Promise<CommitOutcome> {
+  const identityEnv = await resolveCommitIdentity(workspaceRoot, {});
+  if (!identityEnv) return { success: false, error: IDENTITY_MISSING };
+  return makeCommit(
+    workspaceRoot,
+    { message, paths: [] },
+    { ...identityEnv, GIT_INDEX_FILE: indexFile }
+  );
+}
+
 function singleCommitOf(args: Record<string, unknown>): SingleCommit {
   const paths = commitPaths(args.paths);
   const add = paths.length > 0 ? ["--", ...paths] : args.stageAll === true ? ["."] : undefined;

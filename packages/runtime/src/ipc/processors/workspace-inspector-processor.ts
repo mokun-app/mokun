@@ -1,6 +1,11 @@
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcClientAuthTier } from "../method-risk-map.js";
-import { commitFilesForUser, draftCommitMessage, gitCommitFiles } from "./git-commit-actions.js";
+import {
+  commitFilesForUser,
+  draftCommitMessage,
+  gitCommitFiles,
+  gitCommitHunks
+} from "./git-commit-actions.js";
 import { gitHistory, gitHistoryCommit, revertCommitForUser } from "./git-history-actions.js";
 import { handleWorkspaceExplorerAction } from "./workspace-explorer-processor.js";
 import {
@@ -45,6 +50,7 @@ const INSPECTOR_ACTIONS: Record<string, InspectorAction> = {
   discardWorkspaceGitFile: discardGitFile,
   discardWorkspaceGitHunk: discardGitHunk,
   loadGitCommitFiles: gitCommitFiles,
+  loadGitCommitHunks: gitCommitHunks,
   draftGitCommitMessage: draftCommitMessage,
   commitGitFiles: commitFilesForUser,
   loadGitHistory: gitHistory,

@@ -41,6 +41,7 @@
     "getMcpAppView",
     "callMcpAppTool",
     "loadGitCommitFiles",
+    "loadGitCommitHunks",
     "draftGitCommitMessage",
     "commitGitFiles",
     "loadGitHistory",

@@ -11,6 +11,8 @@ struct GitCommitCard: View {
 
     /// Files the card shows before its list scrolls.
     private static let listHeight: CGFloat = 6.5 * GitCommitFileRow.height
+    /// With a file opened, room for a change and the lines around it.
+    private static let openedListHeight: CGFloat = 14.5 * GitCommitFileRow.height
 
     var body: some View {
         let card = RoundedRectangle(cornerRadius: MokunRadius.panel, style: .continuous)
@@ -105,25 +107,16 @@ struct GitCommitCard: View {
     }
 
     private func fileList(_ files: [GitCommitFile]) -> some View {
-        ClampedHeightLayout(maxHeight: Self.listHeight) {
+        ClampedHeightLayout(maxHeight: model.opened.isEmpty ? Self.listHeight : Self.openedListHeight) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(files) { file in
-                        GitCommitFileRow(file: file, isIncluded: inclusion(of: file.path))
+                        GitCommitFileRow(file: file, model: model, isIndented: files.contains { $0.divisible == true })
                     }
                 }
             }
             .mokunScrollCue()
         }
-    }
-
-    private func inclusion(of path: String) -> Binding<Bool> {
-        Binding(
-            get: { model.selected.contains(path) },
-            set: { included in
-                if included { model.selected.insert(path) } else { model.selected.remove(path) }
-            }
-        )
     }
 
     /// Beside an open page the chat is too narrow for one row: the card must not widen it.
@@ -166,57 +159,5 @@ struct GitCommitCard: View {
             .font(MokunType.chrome(MokunType.caption))
             .foregroundStyle(MokunTheme.inkSecondary)
             .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-private struct GitCommitFileRow: View {
-    static let height: CGFloat = 26
-
-    let file: GitCommitFile
-    @Binding var isIncluded: Bool
-
-    var body: some View {
-        let aside = file.otherChanges == true
-            ? String(localized: "Also changed outside this chat")
-            : (file.path as NSString).deletingLastPathComponent
-        HStack(spacing: 8) {
-            Toggle(isOn: $isIncluded) {
-                HStack(spacing: 6) {
-                    Text(verbatim: (file.path as NSString).lastPathComponent)
-                        .foregroundStyle(isIncluded ? MokunTheme.ink : MokunTheme.inkMuted)
-                        .strikethrough(file.change == .deleted)
-                        .lineLimit(1)
-                        .layoutPriority(1)
-                    if !aside.isEmpty {
-                        Text(verbatim: aside)
-                            .foregroundStyle(MokunTheme.inkMuted)
-                            .lineLimit(1)
-                            .truncationMode(.head)
-                    }
-                }
-                .font(MokunType.chrome(MokunType.caption))
-            }
-            .toggleStyle(.mokunCheckbox)
-            Spacer(minLength: 8)
-            if let kind {
-                Text(kind)
-                    .font(MokunType.chrome(MokunType.badge, weight: .semibold))
-                    .foregroundStyle(MokunTheme.inkMuted)
-            }
-            DiffStatBadges(
-                additions: file.insertions, deletions: file.deletions,
-                font: MokunType.mono(MokunType.monoCaption, weight: .medium)
-            )
-        }
-        .frame(height: Self.height)
-        .help(file.path)
-    }
-
-    private var kind: String? {
-        switch file.change {
-        case .added: String(localized: "New")
-        case .deleted: String(localized: "Deleted")
-        case .modified: nil
-        }
     }
 }

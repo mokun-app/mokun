@@ -17,6 +17,12 @@ import { truncate } from "../utils/text-utils.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asScalarString } from "../utils/unknown-record.js";
+import {
+  commitGitParts,
+  loadGitCommitHunks,
+  partPatches,
+  type GitCommitPart
+} from "./workspace-git-commit-parts.js";
 import { filesWithOtherChanges, type ChatFileHistory } from "./workspace-git-foreign-changes.js";
 import {
   diffBase,
@@ -39,6 +45,10 @@ export interface GitCommitFile {
   sensitive?: true;
   /** The chat changed it on top of open work that is not the chat's, which would go along. */
   otherChanges?: true;
+  /** Of such a file, the hunks that are the chat's alone: a card starts with these. */
+  chatHunks?: string[];
+  /** Its hunks can be chosen one by one (`loadGitCommitHunks`). */
+  divisible?: true;
 }
 
 export type GitCommitFiles =
@@ -84,6 +94,21 @@ function parseNameStatus(text: string): Map<string, GitCommitFile["change"]> {
   return changes;
 }
 
+/** Of each of `files`, the hunks that are the asking chat's alone. */
+async function chatHunks(
+  workspaceRoot: string,
+  files: readonly string[],
+  history: ChatFileHistory | undefined
+): Promise<Map<string, string[]>> {
+  const rows = await mapBounded(files, COUNT_CONCURRENCY, async (file): Promise<string[]> => {
+    const found = await loadGitCommitHunks(workspaceRoot, file, history);
+    return found.success
+      ? found.hunks.filter((hunk) => !hunk.otherChanges).map((hunk) => hunk.id)
+      : [];
+  });
+  return new Map(files.map((file, index) => [file, rows[index] ?? []]));
+}
+
 /**
  * Every uncommitted file below the project folder. A move is its two names, as
  * the commit takes them. When the user staged something, only that is included;
@@ -117,13 +142,25 @@ async function commitFiles(
     if (!mixed.has(file)) return { included: named };
     return { included: named && staged.has(file), otherChanges: true as const };
   };
-  const tracked = [...changes].map(([file, change]) => ({
-    path: file,
-    change,
-    insertions: counts[file]?.insertions ?? 0,
-    deletions: counts[file]?.deletions ?? 0,
-    ...inclusion(file)
-  }));
+  const splitAtFirst = [...mixed].filter(
+    (file) => changes.get(file) === "modified" && wanted.has(file) && !staged.has(file)
+  );
+  const ofChatAlone = await chatHunks(workspaceRoot, splitAtFirst, history);
+  const tracked = [...changes].map(([file, change]): GitCommitFile => {
+    const { insertions, deletions } = counts[file] ?? { insertions: 0, deletions: 0 };
+    const included = inclusion(file);
+    const hunks = included.sensitive ? [] : (ofChatAlone.get(file) ?? []);
+    const divisible = change === "modified" && insertions + deletions > 0 && !included.sensitive;
+    return {
+      path: file,
+      change,
+      insertions,
+      deletions,
+      ...included,
+      ...(divisible ? { divisible } : {}),
+      ...(hunks.length > 0 ? { chatHunks: hunks } : {})
+    };
+  });
   const untracked = await mapBounded(changed.untracked, COUNT_CONCURRENCY, async (file) => ({
     path: file,
     change: "added" as const,
@@ -132,7 +169,8 @@ async function commitFiles(
     ...inclusion(file)
   }));
   // The chat's own files that start unticked stay in sight, right below the ticked ones.
-  const rank = (file: GitCommitFile) => (file.included ? 0 : file.otherChanges ? 1 : 2);
+  const rank = (file: GitCommitFile) =>
+    file.included || file.chatHunks ? 0 : file.otherChanges ? 1 : 2;
   return [...tracked, ...untracked].sort((a, b) => rank(a) - rank(b) || (a.path < b.path ? -1 : 1));
 }
 
@@ -172,6 +210,7 @@ async function budgetedPatches(
   workspaceRoot: string,
   files: readonly GitCommitFile[],
   untracked: ReadonlySet<string>,
+  chosen: ReadonlyMap<string, string>,
   budget: number
 ): Promise<string> {
   const readable = files
@@ -179,13 +218,12 @@ async function budgetedPatches(
     .sort((a, b) => a.insertions + a.deletions - (b.insertions + b.deletions))
     .slice(0, Math.floor(budget / DRAFT_MIN_FILE_CHARS));
   const base = await diffBase(workspaceRoot);
-  const patches = await mapBounded(readable, COUNT_CONCURRENCY, (file) =>
-    patchFor(
-      { status: untracked.has(file.path) ? "??" : "M", path: file.path },
-      workspaceRoot,
-      base
-    )
-  );
+  const patches = await mapBounded(readable, COUNT_CONCURRENCY, async (file) => {
+    const part = chosen.get(file.path);
+    if (part !== undefined) return `--- ${file.path}\n${part}`;
+    const status = untracked.has(file.path) ? "??" : "M";
+    return patchFor({ status, path: file.path }, workspaceRoot, base);
+  });
   let left = budget;
   const parts = patches.map((patch, index) => {
     const part = truncate(patch, Math.floor(left / (patches.length - index)));
@@ -198,17 +236,25 @@ async function budgetedPatches(
 /** What the model is asked: the changes are data at the end, after the task. */
 export async function gitCommitMessageBrief(
   workspaceRoot: string,
-  paths: readonly string[],
+  choice: { paths: readonly string[]; parts?: readonly GitCommitPart[] },
   windowTokens?: number
 ): Promise<string | undefined> {
-  const named = new Set(paths);
-  const files = (await commitFiles(workspaceRoot)).filter((file) => named.has(file.path));
+  const named = new Set(choice.paths);
+  const chosen = await partPatches(workspaceRoot, choice.parts ?? []);
+  const files = (await commitFiles(workspaceRoot))
+    .filter((file) => named.has(file.path))
+    .map((file) => {
+      const part = chosen.get(file.path);
+      if (part === undefined) return file;
+      const { insertions, deletions } = parsePatch(part);
+      return { ...file, insertions, deletions };
+    });
   if (files.length === 0) return undefined;
   const { untracked } = await readChangedFiles(workspaceRoot, ["--relative"]);
   const budget = scaleToolBudget(DRAFT_DIFF_BASE_CHARS, windowTokens);
   const [subjects, patches] = await Promise.all([
     recentSubjects(workspaceRoot),
-    budgetedPatches(workspaceRoot, files, new Set(untracked), budget)
+    budgetedPatches(workspaceRoot, files, new Set(untracked), chosen, budget)
   ]);
   const list = files
     .map((f) => `${f.change} ${f.path} +${f.insertions} -${f.deletions}`)
@@ -243,9 +289,13 @@ export function commitMessageFromReply(reply: string): string {
 export async function commitGitFiles(
   workspaceRoot: string,
   message: string,
-  paths: readonly string[]
+  paths: readonly string[],
+  parts: readonly GitCommitPart[] = []
 ): Promise<GitCommitResult> {
-  const outcome = await runCommitCall(workspaceRoot, { commits: [{ message, paths }] });
+  const outcome =
+    parts.length > 0
+      ? await commitGitParts(workspaceRoot, message, paths, parts)
+      : await runCommitCall(workspaceRoot, { commits: [{ message, paths }] });
   if (outcome.success) {
     const [made] = (outcome.commits ?? []) as Array<{ hash: string }>;
     return { success: true, hash: asScalarString(made?.hash) };
@@ -290,9 +340,18 @@ export function worktreeDiscardNotice(branch: string, projectRoot: string): stri
 }
 
 /** What the conversation learns of a commit the user made beside it. */
-export function gitCommitNotice(hash: string, message: string, paths: readonly string[]): string {
+export function gitCommitNotice(
+  hash: string,
+  message: string,
+  paths: readonly string[],
+  parts: readonly GitCommitPart[] = []
+): string {
   const subject = truncate(message.split("\n", 1)[0] ?? "", 120);
-  return `[USER COMMIT] The user committed ${paths.length} file${paths.length === 1 ? "" : "s"} from the app: ${hash.slice(0, 10)} “${neutralizeControlMarkers(subject)}”. These changes are no longer uncommitted.`;
+  const left =
+    parts.length > 0
+      ? `Of ${parts.map((part) => part.path).join(", ")} only some changes went in; the rest is still uncommitted.`
+      : "These changes are no longer uncommitted.";
+  return `[USER COMMIT] The user committed ${paths.length} file${paths.length === 1 ? "" : "s"} from the app: ${hash.slice(0, 10)} “${neutralizeControlMarkers(subject)}”. ${left}`;
 }
 
 /** What the conversation learns when the user took a commit back: files it knows are different again. */

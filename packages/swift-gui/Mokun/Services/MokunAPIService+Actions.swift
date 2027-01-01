@@ -415,7 +415,7 @@ enum IpcActionEnvelope {
         "writeWorkspaceFile",
         "getMcpAppView",
         "callMcpAppTool",
-        "runGitStripAction", "setPullRequestCare", "loadGitCommitFiles", "draftGitCommitMessage", "commitGitFiles",
+        "runGitStripAction", "setPullRequestCare", "loadGitCommitFiles", "loadGitCommitHunks", "draftGitCommitMessage", "commitGitFiles",
         "loadGitHistory", "loadGitHistoryCommit", "revertGitCommit",
         "startSideTask", "dismissSideTask",
         "updateEmailDraft",

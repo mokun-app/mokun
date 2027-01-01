@@ -3,6 +3,7 @@
 import { selectGenerating, type ChatStore, type ChatStoreView } from "../application/chat-store.js";
 import type { GitStripAction } from "../domain/git-strip.js";
 import { isRecord } from "../domain/is-record.js";
+import type { GitCommitChoice, GitCommitHunk } from "../features/chat/git-commit-choice.js";
 import type { GitCommitFile, GitCommitPort } from "../features/chat/use-git-commit.js";
 import type { GitStripPort } from "../features/chat/GitStrip.js";
 import { uiText } from "../i18n/ui-text.js";
@@ -21,9 +22,23 @@ function readFile(raw: unknown): GitCommitFile[] {
       deletions: typeof deletions === "number" ? deletions : 0,
       included: included === true,
       ...(raw.sensitive === true ? { sensitive: true } : {}),
-      ...(raw.otherChanges === true ? { otherChanges: true } : {})
+      ...(raw.otherChanges === true ? { otherChanges: true } : {}),
+      ...(raw.divisible === true ? { divisible: true } : {}),
+      ...(Array.isArray(raw.chatHunks)
+        ? { chatHunks: raw.chatHunks.filter((id): id is string => typeof id === "string") }
+        : {})
     }
   ];
+}
+
+function readHunk(raw: unknown): GitCommitHunk[] {
+  if (!isRecord(raw) || typeof raw.id !== "string" || typeof raw.text !== "string") return [];
+  const { id, text, otherChanges } = raw;
+  return [{ id, text, ...(otherChanges === true ? { otherChanges } : {}) }];
+}
+
+function choiceParams({ paths, parts }: GitCommitChoice) {
+  return { paths, ...(parts.length > 0 ? { parts } : {}) };
 }
 
 export function createGitCommitPort(chatStore: Pick<ChatStore, "executeRaw">): GitCommitPort {
@@ -41,12 +56,18 @@ export function createGitCommitPort(chatStore: Pick<ChatStore, "executeRaw">): G
         ? { files: result.files.flatMap(readFile) }
         : { reason: errorOf(result, uiText("changesReview.readFailed")) };
     },
-    draft: async (paths) => {
-      const { message } = await ask("draftGitCommitMessage", { paths });
+    hunks: async (path) => {
+      const result = await ask("loadGitCommitHunks", { path });
+      return result.success === true && Array.isArray(result.hunks)
+        ? { hunks: result.hunks.flatMap(readHunk) }
+        : { reason: errorOf(result, uiText("changesReview.readFailed")) };
+    },
+    draft: async (choice) => {
+      const { message } = await ask("draftGitCommitMessage", choiceParams(choice));
       return typeof message === "string" ? message : null;
     },
-    commit: async (paths, message) => {
-      const result = await ask("commitGitFiles", { paths, message });
+    commit: async (choice, message) => {
+      const result = await ask("commitGitFiles", { ...choiceParams(choice), message });
       if (result.success === true) return { ok: true };
       return {
         ok: false,

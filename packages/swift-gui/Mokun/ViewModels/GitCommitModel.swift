@@ -17,6 +17,10 @@ struct GitCommitFile: Decodable, Equatable, Identifiable {
     var sensitive: Bool?
     /// The chat changed it on top of open work that is not the chat's.
     var otherChanges: Bool?
+    /// Of such a file, the hunks that are the chat's alone: the card starts with these.
+    var chatHunks: [String]?
+    /// Its hunks can be chosen one by one.
+    var divisible: Bool?
 
     var id: String { path }
 }
@@ -31,9 +35,10 @@ enum GitCommitOutcome: Equatable {
 @MainActor
 protocol GitCommitting: AnyObject {
     func loadGitCommitFiles() async throws -> [GitCommitFile]
+    func loadGitCommitHunks(path: String) async throws -> [GitCommitHunk]
     /// The message Mokun wrote; nil when it could not.
-    func draftGitCommitMessage(paths: [String]) async -> String?
-    func commitGitFiles(paths: [String], message: String) async -> GitCommitOutcome
+    func draftGitCommitMessage(for choice: GitCommitChoice) async -> String?
+    func commitGitFiles(_ choice: GitCommitChoice, message: String) async -> GitCommitOutcome
 }
 
 extension MokunAPIService: GitCommitting {
@@ -45,15 +50,28 @@ extension MokunAPIService: GitCommitting {
         return try JSONDecoder().decode([GitCommitFile].self, from: JSONSerialization.data(withJSONObject: files))
     }
 
+    func loadGitCommitHunks(path: String) async throws -> [GitCommitHunk] {
+        let raw = try await performActionRaw(method: "loadGitCommitHunks", params: ["path": path]) as? [String: Any] ?? [:]
+        guard raw["success"] as? Bool == true, let hunks = raw["hunks"] else {
+            throw APIError.serverError(raw["error"] as? String ?? String(localized: "The changed files could not be read."))
+        }
+        return try JSONDecoder().decode([GitCommitHunk].self, from: JSONSerialization.data(withJSONObject: hunks))
+    }
+
     func draftGitCommitMessage(paths: [String]) async -> String? {
+        await draftGitCommitMessage(for: GitCommitChoice(paths: paths))
+    }
+
+    func draftGitCommitMessage(for choice: GitCommitChoice) async -> String? {
         // A model writes it, so it may take longer than an ordinary call.
-        let raw = try? await performActionRaw(method: "draftGitCommitMessage", params: ["paths": paths], timeout: 90)
+        let raw = try? await performActionRaw(method: "draftGitCommitMessage", params: choice.params, timeout: 90)
         return (raw as? [String: Any])?["message"] as? String
     }
 
-    func commitGitFiles(paths: [String], message: String) async -> GitCommitOutcome {
+    func commitGitFiles(_ choice: GitCommitChoice, message: String) async -> GitCommitOutcome {
         do {
-            let raw = try await performActionRaw(method: "commitGitFiles", params: ["paths": paths, "message": message])
+            let params = choice.params.merging(["message": message]) { $1 }
+            let raw = try await performActionRaw(method: "commitGitFiles", params: params)
             let result = raw as? [String: Any] ?? [:]
             if result["success"] as? Bool == true { return .committed }
             if result["identityMissing"] as? Bool == true { return .identityMissing }
@@ -69,7 +87,10 @@ extension MokunAPIService: GitCommitting {
 @Observable
 final class GitCommitModel {
     var message = ""
-    var selected: Set<String> = []
+    private(set) var selection = GitCommitSelection()
+    /// The hunks of the files opened so far; an empty list: the file can only go whole.
+    private(set) var hunks: [String: [GitCommitHunk]] = [:]
+    private(set) var opened: Set<String> = []
     private(set) var files: [GitCommitFile]?
     private(set) var isWriting = false
     private(set) var isCommitting = false
@@ -90,13 +111,17 @@ final class GitCommitModel {
         message.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: .newlines).first ?? ""
     }
 
+    var choice: GitCommitChoice { selection.choice(among: files ?? []) }
+
     /// The chosen files in the order the card lists them.
-    var chosen: [String] { files?.map(\.path).filter(selected.contains) ?? [] }
+    var chosen: [String] { choice.paths }
 
     /// Every file, but for those that may hold credentials.
     var includesAll: Bool {
-        get { selected.isSuperset(of: ordinary) }
-        set { if newValue { selected.formUnion(ordinary) } else { selected = [] } }
+        get { ordinary.allSatisfy { selection.extent(of: $0) == .whole } }
+        set {
+            if newValue { ordinary.forEach { selection.setWhole($0, true) } } else { selection = GitCommitSelection() }
+        }
     }
 
     private var ordinary: [String] { (files ?? []).filter { $0.sensitive != true }.map(\.path) }
@@ -110,10 +135,29 @@ final class GitCommitModel {
         do {
             let found = try await git.loadGitCommitFiles()
             files = found
-            selected = Set(found.filter(\.included).map(\.path))
+            selection = GitCommitSelection(startingWith: found)
             if !found.isEmpty { await write() }
         } catch {
             files = []
+            notice = error.localizedDescription
+        }
+    }
+
+    func setWhole(_ path: String, _ included: Bool) { selection.setWhole(path, included) }
+
+    func toggleHunk(_ id: String, of path: String) {
+        selection.toggleHunk(id, of: path, offered: (hunks[path] ?? []).map(\.id))
+    }
+
+    /// Opens or closes a file's row; its hunks are read the first time.
+    func toggleOpened(_ path: String) async {
+        guard opened.remove(path) == nil else { return }
+        opened.insert(path)
+        guard hunks[path] == nil else { return }
+        do {
+            hunks[path] = try await git.loadGitCommitHunks(path: path)
+        } catch {
+            opened.remove(path)
             notice = error.localizedDescription
         }
     }
@@ -125,11 +169,11 @@ final class GitCommitModel {
         isWriting = true
         notice = nil
         let before = message
-        var asked = chosen
-        var written = await git.draftGitCommitMessage(paths: asked)
-        while !Task.isCancelled, message == before, !chosen.isEmpty, chosen != asked {
-            asked = chosen
-            written = await git.draftGitCommitMessage(paths: asked)
+        var asked = choice
+        var written = await git.draftGitCommitMessage(for: asked)
+        while !Task.isCancelled, message == before, !chosen.isEmpty, choice != asked {
+            asked = choice
+            written = await git.draftGitCommitMessage(for: asked)
         }
         isWriting = false
         guard !Task.isCancelled, message == before else { return }
@@ -146,7 +190,7 @@ final class GitCommitModel {
         guard canCommit else { return false }
         isCommitting = true
         notice = nil
-        let outcome = await git.commitGitFiles(paths: chosen, message: message)
+        let outcome = await git.commitGitFiles(choice, message: message)
         isCommitting = false
         switch outcome {
         case .committed: return true

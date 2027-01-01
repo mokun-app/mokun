@@ -239,6 +239,7 @@ describe("assertIpcMethodAuthorized", () => {
       "discardWorkspaceGitFile",
       "discardWorkspaceGitHunk",
       "loadGitCommitFiles",
+      "loadGitCommitHunks",
       "draftGitCommitMessage",
       "commitGitFiles",
       "loadGitHistory",

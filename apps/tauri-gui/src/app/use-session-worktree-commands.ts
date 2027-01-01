@@ -102,7 +102,7 @@ export function useSessionWorktreeCommands(
   );
 
   const draftWorktreeCommit = useCallback(
-    (paths: readonly string[]) => createGitCommitPort(chatStore).draft(paths),
+    (paths: readonly string[]) => createGitCommitPort(chatStore).draft({ paths, parts: [] }),
     [chatStore]
   );
 

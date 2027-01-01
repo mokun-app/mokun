@@ -4,22 +4,25 @@ import XCTest
 @MainActor
 private final class FakeGit: GitCommitting {
     var files: [GitCommitFile] = []
+    var hunks: [GitCommitHunk] = []
     var draft: String?
     var whileDrafting: () -> Void = {}
     var outcome = GitCommitOutcome.committed
     private(set) var drafted: [[String]] = []
-    private(set) var commits: [(paths: [String], message: String)] = []
+    private(set) var commits: [(choice: GitCommitChoice, message: String)] = []
 
     func loadGitCommitFiles() async throws -> [GitCommitFile] { files }
 
-    func draftGitCommitMessage(paths: [String]) async -> String? {
-        drafted.append(paths)
+    func loadGitCommitHunks(path: String) async throws -> [GitCommitHunk] { hunks }
+
+    func draftGitCommitMessage(for choice: GitCommitChoice) async -> String? {
+        drafted.append(choice.paths)
         whileDrafting()
         return draft
     }
 
-    func commitGitFiles(paths: [String], message: String) async -> GitCommitOutcome {
-        commits.append((paths, message))
+    func commitGitFiles(_ choice: GitCommitChoice, message: String) async -> GitCommitOutcome {
+        commits.append((choice, message))
         return outcome
     }
 }
@@ -66,18 +69,39 @@ final class GitCommitModelTests: XCTestCase {
         let git = FakeGit()
         git.draft = "Blend colours"
         let model = await loaded(git)
-        model.selected = ["notes.txt", "a.txt"]
+        model.setWhole("notes.txt", true)
+        model.setWhole("b.txt", false)
         let done = await model.commit()
         XCTAssertTrue(done)
-        XCTAssertEqual(git.commits.map(\.paths), [["a.txt", "notes.txt"]])
+        XCTAssertEqual(git.commits.map(\.choice.paths), [["a.txt", "notes.txt"]])
         XCTAssertEqual(git.commits.map(\.message), ["Blend colours"])
+    }
+
+    func testAFileOthersChangedTooStartsWithTheChatsOwnPlaces() async {
+        let git = FakeGit()
+        git.draft = "Fix the table"
+        git.files = [GitCommitFile(
+            path: "tide.ts", change: .modified, insertions: 2, deletions: 2, included: false,
+            otherChanges: true, chatHunks: ["h2"], divisible: true)]
+        git.hunks = [GitCommitHunk(id: "h1", text: "", otherChanges: true), GitCommitHunk(id: "h2", text: "")]
+        let model = GitCommitModel(git: git)
+        await model.load()
+        XCTAssertEqual(model.selection.extent(of: "tide.ts"), .part)
+        XCTAssertEqual(model.choice, GitCommitChoice(paths: ["tide.ts"], parts: ["tide.ts": ["h2"]]))
+
+        await model.toggleOpened("tide.ts")
+        model.toggleHunk("h1", of: "tide.ts")
+        XCTAssertEqual(model.choice, GitCommitChoice(paths: ["tide.ts"]))
+        model.toggleHunk("h1", of: "tide.ts")
+        model.toggleHunk("h2", of: "tide.ts")
+        XCTAssertTrue(model.chosen.isEmpty)
     }
 
     func testAChoiceMadeDuringTheDraftIsDraftedAgain() async {
         let git = FakeGit()
         git.draft = "Blend colours"
         let model = GitCommitModel(git: git)
-        git.whileDrafting = { [weak model] in model?.selected = ["a.txt"] }
+        git.whileDrafting = { [weak model] in model?.setWhole("b.txt", false) }
         git.files = [file("a.txt"), file("b.txt")]
         await model.load()
         XCTAssertEqual(git.drafted, [["a.txt", "b.txt"], ["a.txt"]])

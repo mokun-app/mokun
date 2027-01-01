@@ -126,6 +126,7 @@ export const IPC_WORKSPACE_INSPECTOR_METHODS = new Set<IpcMethod>([
   "discardWorkspaceGitFile",
   "discardWorkspaceGitHunk",
   "loadGitCommitFiles",
+  "loadGitCommitHunks",
   "draftGitCommitMessage",
   "commitGitFiles",
   "loadGitHistory",

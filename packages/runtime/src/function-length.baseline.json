@@ -198,7 +198,6 @@
   "apps/tauri-gui/src/features/chat/StreamingAnswer.tsx#StreamingAnswer": 109,
   "apps/tauri-gui/src/features/chat/SubAgentCups.tsx#SubAgentCups": 83,
   "apps/tauri-gui/src/features/chat/SubAgentDetailContent.tsx#SubAgentStepRow": 110,
-  "apps/tauri-gui/src/features/chat/ToolDiffView.tsx#ToolDiffView": 82,
   "apps/tauri-gui/src/features/chat/TranscriptFindBar.tsx#TranscriptFindBar": 101,
   "apps/tauri-gui/src/features/chat/TurnCreatedFileCards.tsx#FileCard": 120,
   "apps/tauri-gui/src/features/chat/TurnGroupHeader.tsx#GroupHeaderButton": 108,

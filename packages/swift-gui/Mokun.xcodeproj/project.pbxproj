@@ -1208,6 +1208,7 @@
 		VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMDIFFAPPLY2 /* DiffApplyViewModel.swift */; };
 		B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */; };
 		BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F72088FE99839DC49130 /* GitCommitModel.swift */; };
+		D1F5C0100100 /* GitCommitChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100101 /* GitCommitChoice.swift */; };
 		D1F5C0100050 /* CompanionSplitWidths.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100051 /* CompanionSplitWidths.swift */; };
 		B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */; };
 		B9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */; };
@@ -1297,6 +1298,8 @@
 		WBNCH0031 /* GitStripStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = WBNCH0032 /* GitStripStore.swift */; };
 		WBNCH0041 /* GitStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WBNCH0042 /* GitStripView.swift */; };
 		B036FE210DCE304D61D8370F /* GitCommitCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F036FE210DCE304D61D8370F /* GitCommitCard.swift */; };
+		D1F5C0100110 /* GitCommitFileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100111 /* GitCommitFileRow.swift */; };
+		D1F5C0100120 /* ToolDiffHunkHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100121 /* ToolDiffHunkHeader.swift */; };
 		WBNCH0051 /* ChatOutlineRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = WBNCH0052 /* ChatOutlineRows.swift */; };
 		WBNCH0061 /* ChatOutlineRowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = WBNCH0062 /* ChatOutlineRowViews.swift */; };
 		WBNCH0071 /* ConversationOutlinePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = WBNCH0072 /* ConversationOutlinePolicy.swift */; };
@@ -2568,6 +2571,7 @@
 		VMDIFFAPPLY2 /* DiffApplyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModel.swift; sourceTree = "<group>"; };
 		F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextSearch.swift; sourceTree = "<group>"; };
 		FF64F72088FE99839DC49130 /* GitCommitModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitModel.swift; sourceTree = "<group>"; };
+		D1F5C0100101 /* GitCommitChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitChoice.swift; sourceTree = "<group>"; };
 		D1F5C0100051 /* CompanionSplitWidths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSplitWidths.swift; sourceTree = "<group>"; };
 		F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStore.swift; sourceTree = "<group>"; };
 		F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceChangesModel.swift; sourceTree = "<group>"; };
@@ -2657,6 +2661,8 @@
 		WBNCH0032 /* GitStripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitStripStore.swift; sourceTree = "<group>"; };
 		WBNCH0042 /* GitStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitStripView.swift; sourceTree = "<group>"; };
 		F036FE210DCE304D61D8370F /* GitCommitCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitCard.swift; sourceTree = "<group>"; };
+		D1F5C0100111 /* GitCommitFileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitFileRow.swift; sourceTree = "<group>"; };
+		D1F5C0100121 /* ToolDiffHunkHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDiffHunkHeader.swift; sourceTree = "<group>"; };
 		WBNCH0052 /* ChatOutlineRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOutlineRows.swift; sourceTree = "<group>"; };
 		WBNCH0062 /* ChatOutlineRowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOutlineRowViews.swift; sourceTree = "<group>"; };
 		WBNCH0072 /* ConversationOutlinePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationOutlinePolicy.swift; sourceTree = "<group>"; };
@@ -3381,6 +3387,8 @@
 				WBNCH0052 /* ChatOutlineRows.swift */,
 				WBNCH0042 /* GitStripView.swift */,
 				F036FE210DCE304D61D8370F /* GitCommitCard.swift */,
+				D1F5C0100111 /* GitCommitFileRow.swift */,
+				D1F5C0100121 /* ToolDiffHunkHeader.swift */,
 				WBNCH0032 /* GitStripStore.swift */,
 				WBNCH0022 /* GitStripPolicy.swift */,
 				ONEPAGEBODY02 /* WhiteboardCanvasBody.swift */,
@@ -4152,6 +4160,7 @@
 				VMDIFFAPPLY2 /* DiffApplyViewModel.swift */,
 				F66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift */,
 				FF64F72088FE99839DC49130 /* GitCommitModel.swift */,
+				D1F5C0100101 /* GitCommitChoice.swift */,
 				D1F5C0100051 /* CompanionSplitWidths.swift */,
 				F8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift */,
 				F9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift */,
@@ -4789,6 +4798,7 @@
 				VMDIFFAPPLY1 /* DiffApplyViewModel.swift in Sources */,
 				B66E6E6DB514FFD0C100A500 /* WorkspaceTextSearch.swift in Sources */,
 				BF64F72088FE99839DC49130 /* GitCommitModel.swift in Sources */,
+				D1F5C0100100 /* GitCommitChoice.swift in Sources */,
 				D1F5C0100050 /* CompanionSplitWidths.swift in Sources */,
 				B8F17FC944AEE71038B477C2 /* ChangesReviewStore.swift in Sources */,
 				B9AEF0DD85499E1BB9FE8600 /* WorkspaceChangesModel.swift in Sources */,
@@ -5257,6 +5267,8 @@
 				WBNCH0051 /* ChatOutlineRows.swift in Sources */,
 				WBNCH0041 /* GitStripView.swift in Sources */,
 				B036FE210DCE304D61D8370F /* GitCommitCard.swift in Sources */,
+				D1F5C0100110 /* GitCommitFileRow.swift in Sources */,
+				D1F5C0100120 /* ToolDiffHunkHeader.swift in Sources */,
 				WBNCH0031 /* GitStripStore.swift in Sources */,
 				WBNCH0021 /* GitStripPolicy.swift in Sources */,
 				WBNCH0011 /* Services/MokunAPIService+Workbench.swift in Sources */,

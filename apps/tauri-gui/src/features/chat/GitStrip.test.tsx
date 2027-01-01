@@ -23,6 +23,7 @@ function port(reply: Awaited<ReturnType<GitStripPort["run"]>>): GitStripPort {
     setCare: vi.fn(async () => reply),
     commit: {
       files: async () => ({ files: [] }),
+      hunks: async () => ({ hunks: [] }),
       draft: async () => null,
       commit: async () => ({ ok: true })
     }

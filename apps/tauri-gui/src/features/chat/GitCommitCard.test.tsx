@@ -14,6 +14,7 @@ const files: GitCommitFile[] = [
 function show(overrides: Partial<GitCommitPort> = {}) {
   const port = {
     files: vi.fn(async () => ({ files })),
+    hunks: vi.fn(async () => ({ hunks: [] })),
     draft: vi.fn(async (): Promise<string | null> => "Blend colours between zoom levels"),
     commit: vi.fn(async () => ({ ok: true as const })),
     ...overrides
@@ -29,14 +30,17 @@ describe("GitCommitCard", () => {
   it("writes a message for the included files and commits only what is ticked", async () => {
     const { port, onClose } = show();
     await screen.findByText("Message, written by Mokun");
-    expect(port.draft).toHaveBeenCalledWith(["src/color.ts", "src/zoom.ts"]);
+    expect(port.draft).toHaveBeenCalledWith({ paths: ["src/color.ts", "src/zoom.ts"], parts: [] });
     expect(port.commit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("checkbox", { name: /zoom\.ts/ }));
     fireEvent.change(field(), { target: { value: "Blend colours" } });
     expect(screen.getByText("Message")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Commit 1 file" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(port.commit).toHaveBeenCalledWith(["src/color.ts"], "Blend colours");
+    expect(port.commit).toHaveBeenCalledWith(
+      { paths: ["src/color.ts"], parts: [] },
+      "Blend colours"
+    );
     expect(currentToast()).toMatchObject({ text: "Committed: Blend colours", isError: false });
   });
 
@@ -103,5 +107,56 @@ describe("GitCommitCard", () => {
   it("says why the files could not be read", async () => {
     show({ files: async () => ({ reason: "not a git repository" }) });
     expect(await screen.findByText("not a git repository")).toBeDefined();
+  });
+
+  describe("with a file in pieces", () => {
+    const shared: GitCommitFile = {
+      path: "src/tide.ts",
+      change: "modified",
+      insertions: 2,
+      deletions: 2,
+      included: false,
+      otherChanges: true,
+      divisible: true,
+      chatHunks: ["h2"]
+    };
+    const hunks = [
+      { id: "h1", text: "@@ -2 +2 @@\n-two\n+TWO", otherChanges: true },
+      { id: "h2", text: "@@ -28 +28 @@\n-end\n+END" }
+    ];
+    const fileBox = (): HTMLInputElement => screen.getByRole("checkbox", { name: /tide\.ts/ });
+    const place = (n: number): HTMLInputElement =>
+      screen.getByRole("checkbox", { name: `Take place ${n}` });
+    const showShared = async () => {
+      const shown = show({
+        files: async () => ({ files: [shared] }),
+        hunks: vi.fn(async () => ({ hunks }))
+      });
+      await screen.findByText("Message, written by Mokun");
+      return shown;
+    };
+
+    it("starts with the chat's own places and takes only those", async () => {
+      const { port } = await showShared();
+      const own = { paths: ["src/tide.ts"], parts: [{ path: "src/tide.ts", hunks: ["h2"] }] };
+      expect(fileBox().indeterminate).toBe(true);
+      expect(port.draft).toHaveBeenCalledWith(own);
+      fireEvent.click(screen.getByRole("button", { name: /Show the places/ }));
+      expect((await screen.findAllByRole("checkbox", { name: /Take place/ })).length).toBe(2);
+      expect([place(1).checked, place(2).checked]).toEqual([false, true]);
+      fireEvent.click(screen.getByRole("button", { name: "Commit 1 file" }));
+      await waitFor(() => expect(port.commit).toHaveBeenCalledWith(own, expect.any(String)));
+    });
+
+    it("is whole with every place ticked and left out with none", async () => {
+      await showShared();
+      fireEvent.click(screen.getByRole("button", { name: /Show the places/ }));
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Take place 1" }));
+      expect([fileBox().checked, fileBox().indeterminate]).toEqual([true, false]);
+      fireEvent.click(place(1));
+      fireEvent.click(place(2));
+      expect([fileBox().checked, fileBox().indeterminate]).toEqual([false, false]);
+      expect(screen.getByRole("button", { name: "Commit 0 files" })).toBeDefined();
+    });
   });
 });

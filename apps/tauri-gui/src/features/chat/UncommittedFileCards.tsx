@@ -67,9 +67,10 @@ function UncommittedCard(
   props: UncommittedFileCardsProps & { file: GitDiffFile; ask: Ask }
 ): JSX.Element {
   const { mode, file, changes, commenting, ask } = props;
-  const hunkDiscard = file.isUntracked
+  const hunkControl = file.isUntracked
     ? undefined
     : (index: number) => ({
+        kind: "discard" as const,
         label: uiText("inspector.changes.discardHunk", { path: file.path }),
         run: () => {
           const hunk = file.hunks[index];
@@ -96,7 +97,7 @@ function UncommittedCard(
           diff={file.patch}
           path={file.path}
           commenting={commenting ? { chat: commenting.chat, path: file.path } : undefined}
-          hunkDiscard={hunkDiscard}
+          hunkControl={hunkControl}
         />
       )}
     </ChangedFileCard>

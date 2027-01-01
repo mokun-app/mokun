@@ -67,6 +67,7 @@ const REVIEWED_EXCEPTIONS: ReadonlySet<string> = new Set([
   "discardWorkspaceGitFile.path",
   "discardWorkspaceGitHunk.path",
   "draftGitCommitMessage.paths",
+  "loadGitCommitHunks.path",
   "commitGitFiles.paths",
   "renderDocumentPreview.path",
   "readTablePreview.path",

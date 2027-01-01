@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { showToast } from "../../application/toast-store.js";
 import { uiText } from "../../i18n/ui-text.js";
+import {
+  sameChoice,
+  useFileChoice,
+  type GitCommitChoice,
+  type GitCommitHunk
+} from "./git-commit-choice.js";
 
 /** One file a commit can hold (runtime `ipc/workspace-git-commit.ts`). */
 export interface GitCommitFile {
@@ -16,6 +22,10 @@ export interface GitCommitFile {
   sensitive?: boolean;
   /** The chat changed it on top of open work that is not the chat's. */
   otherChanges?: boolean;
+  /** Of such a file, the hunks that are the chat's alone: the card starts with these. */
+  chatHunks?: string[];
+  /** Its hunks can be chosen one by one. */
+  divisible?: boolean;
 }
 
 export type GitCommitOutcome =
@@ -23,9 +33,10 @@ export type GitCommitOutcome =
 
 export interface GitCommitPort {
   files: () => Promise<{ files: GitCommitFile[] } | { reason: string }>;
+  hunks: (path: string) => Promise<{ hunks: GitCommitHunk[] } | { reason: string }>;
   /** The message Mokun wrote; null when it could not. */
-  draft: (paths: readonly string[]) => Promise<string | null>;
-  commit: (paths: readonly string[], message: string) => Promise<GitCommitOutcome>;
+  draft: (choice: GitCommitChoice) => Promise<string | null>;
+  commit: (choice: GitCommitChoice, message: string) => Promise<GitCommitOutcome>;
 }
 
 /** The message field: Mokun's draft until the user changes it. */
@@ -44,17 +55,6 @@ function useCommitMessage() {
   return { message, drafted: draft !== null && message === draft, written, edit, adopt };
 }
 
-/** The files that go in, in the order the card lists them. */
-function chosenPaths(files: readonly GitCommitFile[], excluded: ReadonlySet<string>): string[] {
-  return files.map((file) => file.path).filter((path) => !excluded.has(path));
-}
-
-function toggled(paths: ReadonlySet<string>, path: string): ReadonlySet<string> {
-  const next = new Set(paths);
-  if (!next.delete(path)) next.add(path);
-  return next;
-}
-
 function refusalText({ reason, identityMissing }: { reason: string; identityMissing?: boolean }) {
   if (identityMissing) return uiText("changesReview.identityMissing");
   return reason || uiText("changesReview.commitFailed");
@@ -65,15 +65,15 @@ function sayCommitted(message: string): void {
   showToast(uiText("changesReview.committed", { subject }), { isError: false });
 }
 
-/** A message for `paths`, asked for again while `wanted` names other files; no files end it. */
+/** A message for `choice`, asked for again while `wanted` is another one; none ends it. */
 async function draftFor(
   port: GitCommitPort,
-  paths: readonly string[],
-  wanted: () => readonly string[]
+  choice: GitCommitChoice,
+  wanted: () => GitCommitChoice | null
 ): Promise<string | null> {
-  const text = await port.draft(paths).catch(() => null);
+  const text = await port.draft(choice).catch(() => null);
   const now = wanted();
-  return now.length === 0 || now.join("\0") === paths.join("\0")
+  return now === null || now.paths.length === 0 || sameChoice(now, choice)
     ? text
     : draftFor(port, now, wanted);
 }
@@ -90,45 +90,25 @@ async function readFiles(port: GitCommitPort) {
   return port.files().catch(() => ({ reason: uiText("changesReview.readFailed") }));
 }
 
-/** Which of `files` go in. */
-function useFileChoice(files: readonly GitCommitFile[]) {
-  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
-  const ordinary = files.filter((file) => !file.sensitive).map((file) => file.path);
-  const includesAll = ordinary.every((path) => !excluded.has(path));
-  return {
-    chosen: chosenPaths(files, excluded),
-    start: (found: readonly GitCommitFile[]): void =>
-      setExcluded(new Set(found.filter((file) => !file.included).map((file) => file.path))),
-    toggle: (path: string): void => setExcluded(toggled(excluded, path)),
-    /** Every file, but for those that may hold credentials. */
-    includesAll,
-    toggleAll: (): void =>
-      setExcluded(
-        includesAll
-          ? new Set(files.map((file) => file.path))
-          : new Set([...excluded].filter((path) => !ordinary.includes(path)))
-      )
-  };
-}
-
 export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
   const [files, setFiles] = useState<readonly GitCommitFile[] | null>(null);
-  const { chosen, start, toggle, includesAll, toggleAll } = useFileChoice(files ?? []);
+  const choice = useFileChoice(files ?? [], port.hunks);
+  const { chosen } = choice;
   const { message, drafted, written, edit, adopt } = useCommitMessage();
   const [busy, setBusy] = useState<"writing" | "committing" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const closed = useRef(false);
   const latest = useLatest(chosen);
 
-  /** Asks for a message for `paths`. What the user types meanwhile stays. */
-  const write = async (paths: readonly string[] = chosen): Promise<void> => {
-    if (paths.length === 0 || busy !== null) return;
+  /** Asks for a message for what is chosen. What the user types meanwhile stays. */
+  const write = async (asked: GitCommitChoice = chosen): Promise<void> => {
+    if (asked.paths.length === 0 || busy !== null) return;
     setBusy("writing");
     setNotice(null);
     const before = written.current;
-    const wanted = (): readonly string[] =>
-      closed.current || written.current !== before ? [] : latest.current;
-    const text = await draftFor(port, paths, wanted);
+    const wanted = (): GitCommitChoice | null =>
+      closed.current || written.current !== before ? null : latest.current;
+    const text = await draftFor(port, asked, wanted);
     if (closed.current) return;
     setBusy(null);
     if (written.current !== before) return;
@@ -147,8 +127,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
         return;
       }
       setFiles(found.files);
-      start(found.files);
-      await write(found.files.filter((file) => file.included).map((file) => file.path));
+      await write(choice.start(found.files));
     })();
     return () => {
       closed.current = true;
@@ -156,7 +135,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     // The card is one look at the changes; opening it again reads them anew.
   }, []);
 
-  const canCommit = chosen.length > 0 && busy === null && message.trim() !== "";
+  const canCommit = chosen.paths.length > 0 && busy === null && message.trim() !== "";
   const commit = async (): Promise<void> => {
     if (!canCommit) return;
     setBusy("committing");
@@ -174,7 +153,7 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
 
   return {
     files,
-    chosen,
+    ...choice,
     message,
     /** The message in the field is Mokun's, untouched. */
     drafted,
@@ -182,9 +161,6 @@ export function useGitCommit(port: GitCommitPort, onCommitted: () => void) {
     notice,
     canCommit,
     edit,
-    toggle,
-    includesAll,
-    toggleAll,
     write: () => write(),
     commit
   };

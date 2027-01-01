@@ -4,7 +4,6 @@
  */
 
 import { useId, type JSX } from "react";
-import { basename, parentPath } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { DialogActions } from "../../ui/primitives/DialogActions.js";
@@ -12,7 +11,7 @@ import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { TextArea } from "../../ui/primitives/TextField.js";
 import { paletteFor, radii, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
-import { DiffStatBadges } from "./TurnFilesChangedParts.js";
+import { FILE_ROW_HEIGHT, GitCommitFileRow } from "./GitCommitFileRow.js";
 import {
   useGitCommit,
   type GitCommitFile,
@@ -20,13 +19,16 @@ import {
   type GitCommitPort
 } from "./use-git-commit.js";
 
-// @provenance design
-const FILE_ROW_HEIGHT = 26;
 /**
  * The half row at the end says that the list goes on.
  * @provenance design
  */
 const FILE_LIST_HEIGHT = 6.5 * FILE_ROW_HEIGHT;
+/**
+ * With a file opened, room for a change and the lines around it.
+ * @provenance design
+ */
+const OPENED_LIST_HEIGHT = 14.5 * FILE_ROW_HEIGHT;
 
 export function GitCommitCard({
   mode,
@@ -123,7 +125,9 @@ function CommitFiles({
   files
 }: Pick<BodyProps, "mode" | "model"> & { files: readonly GitCommitFile[] }): JSX.Element {
   // The list scrolls, and the files left out stand at its end.
-  const leftOut = files.length - model.chosen.length;
+  const leftOut = files.length - model.chosen.paths.length;
+  const opened = files.some((file) => model.isOpen(file.path));
+  const indent = files.some((file) => file.divisible);
   return (
     <div>
       {files.length > 1 ? (
@@ -159,15 +163,15 @@ function CommitFiles({
           ) : null}
         </div>
       ) : null}
-      <ScrollArea style={{ maxHeight: FILE_LIST_HEIGHT }}>
+      <ScrollArea style={{ maxHeight: opened ? OPENED_LIST_HEIGHT : FILE_LIST_HEIGHT }}>
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {files.map((file) => (
-            <FileRow
+            <GitCommitFileRow
               key={file.path}
               mode={mode}
               file={file}
-              included={model.chosen.includes(file.path)}
-              onToggle={() => model.toggle(file.path)}
+              model={model}
+              indent={indent}
             />
           ))}
         </ul>
@@ -219,57 +223,8 @@ function MessageField({ mode, model }: Pick<BodyProps, "mode" | "model">): JSX.E
   );
 }
 
-function FileRow({
-  mode,
-  file,
-  included,
-  onToggle
-}: {
-  mode: ThemeMode;
-  file: GitCommitFile;
-  included: boolean;
-  onToggle: () => void;
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  const aside = file.otherChanges ? uiText("changesReview.otherChanges") : parentPath(file.path);
-  const clipped = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
-  return (
-    <li
-      title={file.path}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        height: FILE_ROW_HEIGHT,
-        ...sizeStyle("caption"),
-        color: palette.inkMuted
-      }}
-    >
-      <label style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
-        <input type="checkbox" className="cx-checkbox" checked={included} onChange={onToggle} />
-        <span
-          style={{
-            ...clipped,
-            flexShrink: 0,
-            maxWidth: "70%",
-            color: included ? palette.ink : palette.inkMuted,
-            textDecoration: file.change === "deleted" ? "line-through" : undefined
-          }}
-        >
-          {basename(file.path)}
-        </span>
-        {aside ? <span style={clipped}>{aside}</span> : null}
-      </label>
-      {file.change === "modified" ? null : (
-        <span style={sizeStyle("badge", "semibold")}>{uiText(`changesReview.${file.change}`)}</span>
-      )}
-      <DiffStatBadges mode={mode} additions={file.insertions} deletions={file.deletions} />
-    </li>
-  );
-}
-
 function CommitActions({ mode, model, onClose }: BodyProps): JSX.Element {
-  const count = model.chosen.length;
+  const count = model.chosen.paths.length;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
       <Button

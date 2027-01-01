@@ -71,19 +71,20 @@ private struct MokunSwitchTrack: View {
     }
 }
 
-/// The checkbox: a 16 pt rounded square, accent when on, label trailing.
+/// The checkbox: a 16 pt rounded square, accent when on, a dash when only part of it is, label trailing.
 struct MokunCheckboxStyle: ToggleStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let box = RoundedRectangle(cornerRadius: MokunRadius.badge, style: .continuous)
+        let isFilled = configuration.isOn || configuration.isMixed
         HStack(spacing: 8) {
             box
-                .fill(configuration.isOn ? MokunTheme.accentFill : Color.clear)
-                .overlay(box.stroke(configuration.isOn ? Color.clear : MokunTheme.border, lineWidth: 1))
+                .fill(isFilled ? MokunTheme.accentFill : Color.clear)
+                .overlay(box.stroke(isFilled ? Color.clear : MokunTheme.border, lineWidth: 1))
                 .overlay {
-                    if configuration.isOn {
-                        Image(systemName: "checkmark")
+                    if isFilled {
+                        Image(systemName: configuration.isMixed ? "minus" : "checkmark")
                             .font(MokunType.glyph(MokunIconSize.chevron, weight: .bold))
                             .foregroundStyle(MokunTheme.onAccent)
                             .accessibilityHidden(true)
@@ -97,7 +98,7 @@ struct MokunCheckboxStyle: ToggleStyle {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .mokunTapAction(isEnabled: isEnabled) { configuration.isOn.toggle() }
-        .accessibilityValue(configuration.isOn ? Text("On") : Text("Off"))
+        .accessibilityValue(configuration.isMixed ? Text("Partly") : configuration.isOn ? Text("On") : Text("Off"))
     }
 }
 

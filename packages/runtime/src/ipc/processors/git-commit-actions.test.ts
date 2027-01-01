@@ -144,7 +144,14 @@ describe("the files of a commit", () => {
     expect(await filesOf(depsFor(root).deps)).toEqual([
       { path: "old.md", change: "deleted", insertions: 0, deletions: 1, included: true },
       { path: "src/new file.ts", change: "added", insertions: 2, deletions: 0, included: true },
-      { path: "src/tint.ts", change: "modified", insertions: 2, deletions: 1, included: true }
+      {
+        path: "src/tint.ts",
+        change: "modified",
+        insertions: 2,
+        deletions: 1,
+        included: true,
+        divisible: true
+      }
     ]);
   });
 

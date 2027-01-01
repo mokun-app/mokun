@@ -251,13 +251,23 @@ button {
 .cx-checkbox:checked::after {
   transform: translateY(-1px) rotate(-45deg) scale(1);
 }
+/* Part of what the box stands for: a dash on the same fill. */
+.cx-checkbox:indeterminate {
+  background: var(--mokun-accent-fill);
+  border-color: var(--mokun-accent-fill);
+}
+.cx-checkbox:indeterminate::after {
+  height: 0;
+  border-width: 0 0 1.5px;
+  transform: none;
+}
 .cx-checkbox:disabled {
   cursor: default;
   opacity: 0.62;
 }
 /* Dark AppKit checkboxes keep a hairline edge; panelMuted alone vanishes on
    dark panels. */
-[data-theme="dark"] .cx-checkbox:not(:checked) {
+[data-theme="dark"] .cx-checkbox:not(:checked, :indeterminate) {
   border-color: color-mix(in srgb, var(--mokun-ink) 16%, transparent);
 }
 
@@ -1242,7 +1252,8 @@ body[data-resizing="true"] * {
   .cx-checkbox {
     border-color: ButtonText;
   }
-  .cx-checkbox:checked {
+  .cx-checkbox:checked,
+  .cx-checkbox:indeterminate {
     background: Highlight;
   }
   .cx-checkbox::after {

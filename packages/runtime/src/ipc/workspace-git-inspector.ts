@@ -346,6 +346,31 @@ export async function discardWorkspaceGitFile(
   }
 }
 
+/** Runs `git apply` over hunks of one file; the file header is written here, never taken from the caller. */
+export async function applyPatch(
+  workspaceRoot: string,
+  patch: { file: string; body: string; args: readonly string[]; env?: Record<string, string> }
+): Promise<void> {
+  const { file, body, args, env } = patch;
+  const text = `diff --git a/${file} b/${file}\n--- a/${file}\n+++ b/${file}\n${body.replace(/\n?$/, "\n")}`;
+  await new Promise<void>((resolve, reject) => {
+    const child = spawnHostGit(["apply", ...args, "--recount", "--whitespace=nowarn"], {
+      cwd: workspaceRoot,
+      ...(env ? { env } : {})
+    });
+    let stderr = "";
+    child.stderr.on("data", (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim() || `git apply failed (${code})`));
+    });
+    childInput(child, "workspace-git-inspector").end(text);
+  });
+}
+
 export async function discardWorkspaceGitHunk(
   workspaceRoot: string,
   filePath: string,
@@ -358,22 +383,7 @@ export async function discardWorkspaceGitHunk(
     }
     const invalid = validateHunkBody(patchBody);
     if (invalid) return { success: false, error: invalid };
-    const patch = `diff --git a/${resolved.rel} b/${resolved.rel}\n--- a/${resolved.rel}\n+++ b/${resolved.rel}\n${patchBody.replace(/\n?$/, "\n")}`;
-    await new Promise<void>((resolve, reject) => {
-      const child = spawnHostGit(["apply", "-R", "--recount", "--whitespace=nowarn"], {
-        cwd: workspaceRoot
-      });
-      let stderr = "";
-      child.stderr.on("data", (chunk) => {
-        stderr += String(chunk);
-      });
-      child.on("error", reject);
-      child.on("close", (code) => {
-        if (code === 0) resolve();
-        else reject(new Error(stderr.trim() || `git apply failed (${code})`));
-      });
-      childInput(child, "workspace-git-inspector").end(patch);
-    });
+    await applyPatch(workspaceRoot, { file: resolved.rel, body: patchBody, args: ["-R"] });
     return { success: true };
   } catch (error) {
     return {

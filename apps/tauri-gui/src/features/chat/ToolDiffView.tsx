@@ -36,7 +36,7 @@ import {
   commentLines,
   type LineCommenting
 } from "./ChangeLineComments.js";
-import { DiffHunkHeader, type HunkDiscard } from "./DiffHunkHeader.js";
+import { DiffHunkHeader, type HunkControl } from "./DiffHunkHeader.js";
 import { SyntaxRuns } from "./SyntaxRuns.js";
 import { useDiffSyntax, type DiffSide } from "./use-diff-syntax.js";
 import { DiffLayoutToggle, usePreferSideBySide } from "./DiffLayoutToggle.js";
@@ -136,18 +136,9 @@ interface HunkProps {
   mode: ThemeMode;
   tones: Tones;
   commenting: LineCommenting | undefined;
-  discard: HunkDiscard | undefined;
 }
 
-function SideBySideHunk({
-  hunk,
-  rows,
-  path,
-  mode,
-  tones,
-  commenting,
-  discard
-}: HunkProps): JSX.Element {
+function SideBySideHunk({ hunk, rows, path, mode, tones, commenting }: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
   const syntax = useDiffSyntax(hunk, rows, path, mode);
   const title = (text: string): JSX.Element => (
@@ -165,9 +156,6 @@ function SideBySideHunk({
   );
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
-      <div style={{ gridColumn: "1 / -1" }}>
-        <DiffHunkHeader mode={mode} text={hunk.header} discard={discard} />
-      </div>
       {title(uiText("chat.tool.before"))}
       {title(uiText("chat.tool.after"))}
       {hunk.rows.slice(0, rows).map((row, index) => {
@@ -201,20 +189,11 @@ function SideBySideHunk({
   );
 }
 
-function UnifiedHunk({
-  hunk,
-  rows,
-  path,
-  mode,
-  tones,
-  commenting,
-  discard
-}: HunkProps): JSX.Element {
+function UnifiedHunk({ hunk, rows, path, mode, tones, commenting }: HunkProps): JSX.Element {
   const palette = paletteFor(mode);
   const syntax = useDiffSyntax(hunk, rows, path, mode);
   return (
     <div>
-      <DiffHunkHeader mode={mode} text={hunk.header} discard={discard} />
       {hunk.unified.slice(0, rows).map((line, index) => (
         <div key={index}>
           <div
@@ -291,6 +270,31 @@ function ShowMore({
   );
 }
 
+/** One hunk under its header; paler while it is not chosen to go along. */
+function HunkBox({
+  sideBySide,
+  control,
+  ...hunkProps
+}: HunkProps & { sideBySide: boolean; control: HunkControl | undefined }): JSX.Element {
+  const { mode, hunk } = hunkProps;
+  const staysBehind = control?.kind === "choice" && !control.chosen;
+  const Hunk = sideBySide ? SideBySideHunk : UnifiedHunk;
+  return (
+    <div
+      style={{
+        borderRadius: radii.toolbarButton,
+        border: `1px solid ${withAlpha(paletteFor(mode).borderSoft, opacity.dimmed)}`,
+        overflow: "hidden"
+      }}
+    >
+      <DiffHunkHeader mode={mode} text={hunk.header} control={control} />
+      <div style={{ opacity: staysBehind ? opacity.dimmed : undefined }}>
+        <Hunk {...hunkProps} />
+      </div>
+    </div>
+  );
+}
+
 interface ToolDiffViewProps {
   mode: ThemeMode;
   diff: string;
@@ -298,8 +302,8 @@ interface ToolDiffViewProps {
   path?: string | undefined;
   /** Present: a click on a line comments it. */
   commenting?: LineCommenting | undefined;
-  /** Present: each hunk can be discarded, named by its place in the diff. */
-  hunkDiscard?: ((index: number) => HunkDiscard) | undefined;
+  /** What can be done with each hunk, named by its place in the diff. */
+  hunkControl?: ((index: number) => HunkControl) | undefined;
 }
 
 export function ToolDiffView({
@@ -307,7 +311,7 @@ export function ToolDiffView({
   diff,
   path,
   commenting,
-  hunkDiscard
+  hunkControl
 }: ToolDiffViewProps): JSX.Element | null {
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
@@ -328,8 +332,7 @@ export function ToolDiffView({
     path: path ?? diffTargetPath(diff),
     mode,
     tones,
-    commenting,
-    discard: hunkDiscard?.(index)
+    commenting
   });
   return (
     <div
@@ -361,20 +364,12 @@ export function ToolDiffView({
       >
         {hunks.map((hunk, index) =>
           (counts[index] ?? 0) > 0 ? (
-            <div
+            <HunkBox
               key={index}
-              style={{
-                borderRadius: radii.toolbarButton,
-                border: `1px solid ${withAlpha(palette.borderSoft, opacity.dimmed)}`,
-                overflow: "hidden"
-              }}
-            >
-              {sideBySide ? (
-                <SideBySideHunk {...hunkProps(hunk, index)} />
-              ) : (
-                <UnifiedHunk {...hunkProps(hunk, index)} />
-              )}
-            </div>
+              {...hunkProps(hunk, index)}
+              sideBySide={sideBySide}
+              control={hunkControl?.(index)}
+            />
           ) : null
         )}
       </div>

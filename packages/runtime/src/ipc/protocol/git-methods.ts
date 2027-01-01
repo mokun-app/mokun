@@ -2,6 +2,7 @@ import type { PullRequestCareOptions } from "../../agent/pull-request-care/pull-
 import type { GitRevertResult } from "../../tools/git/git-revert.js";
 import type { GitHistory, GitHistoryDetail } from "../workspace-git-history.js";
 import type { GitCommitFiles, GitCommitResult } from "../workspace-git-commit.js";
+import type { GitCommitHunks, GitCommitPart } from "../workspace-git-commit-parts.js";
 
 /** The changes, commits and pull request of the folder a chat works in. */
 export interface IpcGitMethods {
@@ -24,16 +25,24 @@ export interface IpcGitMethods {
   };
   /** What a commit can hold: every uncommitted file below the folder the chat works in (`ipc/workspace-git-commit.ts`). */
   loadGitCommitFiles: { params: undefined; result: GitCommitFiles };
+  /** The hunks of one of them that is `divisible`, to choose from. */
+  loadGitCommitHunks: { params: { path: string }; result: GitCommitHunks };
   /**
    * A commit message for these files, drafted by the chat's model. Commits
    * nothing. `reason` says why there is no draft (a turn is running, no model).
    */
   draftGitCommitMessage: {
-    params: { paths: string[] };
+    params: { paths: string[]; parts?: GitCommitPart[] };
     result: { success: true; message: string } | { success: false; reason: string };
   };
-  /** Commits exactly these files under this message. `identityMissing`: git knows no author. */
-  commitGitFiles: { params: { paths: string[]; message: string }; result: GitCommitResult };
+  /**
+   * Commits exactly these files under this message, of a file in `parts` only the named hunks.
+   * `identityMissing`: git knows no author.
+   */
+  commitGitFiles: {
+    params: { paths: string[]; message: string; parts?: GitCommitPart[] };
+    result: GitCommitResult;
+  };
   /** The commits of the branch the chat works on, a page at a time (`ipc/workspace-git-history.ts`). */
   loadGitHistory: { params: { query?: string; skip?: number } | undefined; result: GitHistory };
   /** One of them with its files. `about` is the text a client attaches when the user asks about it. */

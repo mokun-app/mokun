@@ -3,6 +3,8 @@
 import { chatChangedPaths } from "../../checkpoints/checkpoint-recent-writes.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcMethodMap } from "../protocol.js";
+import { commitPartsOf, loadGitCommitHunks } from "../workspace-git-commit-parts.js";
+import type { ChatFileHistory } from "../workspace-git-foreign-changes.js";
 import {
   COMMIT_MESSAGE_REPLY_TOKENS,
   commitGitFiles,
@@ -25,22 +27,38 @@ function namedPaths(params: unknown): string[] {
     : [];
 }
 
-export function gitCommitFiles(
-  deps: Pick<IpcServerDeps, "agentController"> & Partial<Pick<IpcServerDeps, "checkpointManager">>
-) {
+type HistoryDeps = Pick<IpcServerDeps, "agentController"> &
+  Partial<Pick<IpcServerDeps, "checkpointManager">>;
+
+/** What the displayed chat's runs changed in its folder; undefined without a record of it. */
+function chatHistory(deps: HistoryDeps): { files: string[]; history: ChatFileHistory } | undefined {
   const { workspaceRoot } = deps.agentController;
   const checkpoints = deps.checkpointManager;
   // Checkpoint paths are relative to the root the manager records into.
-  if (!checkpoints?.listRunFiles || checkpoints.workspaceRoot !== workspaceRoot) {
-    return loadGitCommitFiles(workspaceRoot);
-  }
+  if (!checkpoints?.listRunFiles || checkpoints.workspaceRoot !== workspaceRoot) return undefined;
   const listRunFiles = checkpoints.listRunFiles.bind(checkpoints);
   const runs = checkpoints.listRuns();
-  return loadGitCommitFiles(
-    workspaceRoot,
-    chatChangedPaths({ listRuns: () => runs, listRunFiles }),
-    { runs: runs.length, versions: (file) => checkpoints.fileVersions?.(file) ?? [] }
-  );
+  return {
+    files: [...chatChangedPaths({ listRuns: () => runs, listRunFiles })],
+    history: { runs: runs.length, versions: (file) => checkpoints.fileVersions?.(file) ?? [] }
+  };
+}
+
+export function gitCommitFiles(deps: HistoryDeps) {
+  const own = chatHistory(deps);
+  return loadGitCommitFiles(deps.agentController.workspaceRoot, own?.files, own?.history);
+}
+
+/** The hunks of one changed file; those with somebody else's lines are named when the chat changed it too. */
+export async function gitCommitHunks(
+  deps: HistoryDeps,
+  params: unknown
+): Promise<IpcMethodMap["loadGitCommitHunks"]["result"]> {
+  const { path: file } = asRecordOrEmpty(params);
+  if (typeof file !== "string" || !file) return { success: false, error: "A file is required." };
+  const own = chatHistory(deps);
+  const changed = own?.files.includes(file) ? own.history : undefined;
+  return loadGitCommitHunks(deps.agentController.workspaceRoot, file, changed);
 }
 
 /** `reason` only says why there is no draft; the user can always write the message. */
@@ -53,7 +71,7 @@ export async function draftCommitMessage(
     const window = deps.store.getState().maxContextTokens;
     const brief = await gitCommitMessageBrief(
       deps.agentController.workspaceRoot,
-      namedPaths(params),
+      { paths: namedPaths(params), parts: commitPartsOf(params) },
       window
     );
     if (!brief) return { success: false, reason: "nothing_changed" };
@@ -73,18 +91,19 @@ export async function commitFilesForUser(
   params: unknown
 ): Promise<IpcMethodMap["commitGitFiles"]["result"]> {
   const paths = namedPaths(params);
+  const parts = commitPartsOf(params).filter((part) => paths.includes(part.path));
   const { message } = asRecordOrEmpty(params);
   const text = typeof message === "string" ? message.trim() : "";
   if (!text || paths.length === 0) {
     return { success: false, error: "A commit needs a message and at least one file." };
   }
-  const result = await commitGitFiles(deps.agentController.workspaceRoot, text, paths);
+  const result = await commitGitFiles(deps.agentController.workspaceRoot, text, paths, parts);
   deps.refreshGitStrip?.();
   // A running turn reads git itself; a notice would land between its tool calls.
   if (result.success && !deps.store.getState().generating) {
     deps.agentController
       .warmSideCallLane()
-      .noteHistoryFact(gitCommitNotice(result.hash, text, paths));
+      .noteHistoryFact(gitCommitNotice(result.hash, text, paths, parts));
   }
   return result;
 }
