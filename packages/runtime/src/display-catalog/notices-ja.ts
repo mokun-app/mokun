@@ -20,7 +20,8 @@ import {
   type StartFailedTitles,
   scriptBlock,
   scriptResultParts,
-  sessionRequestParts
+  sessionRequestParts,
+  countArg
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -55,6 +56,11 @@ export const NOTICES_JA: NoticeCatalog = {
     ) ?? "プロジェクトのフックが送信待ちのメッセージをブロックしました。",
   hook_message: (a) =>
     withTexts(a, ["message"], ({ message }) => `プロジェクトのフック：${message}`),
+  hooks_off: (a) => {
+    const n = countArg(a, "count");
+    if (n === undefined) return undefined;
+    return `このプロジェクトのフック ${n} 件は、承認するまで実行されません。プロジェクト設定の「シェルとセキュリティ」→「フック」で承認できます。`;
+  },
   skill_hook_consent: (a) => {
     const p = consentParts(a);
     if (!p) return undefined;

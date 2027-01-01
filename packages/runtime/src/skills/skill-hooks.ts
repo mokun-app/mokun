@@ -50,9 +50,11 @@ import {
   type SkillHookCommandResolution,
   type SkillHookPathValues
 } from "./skill-hook-command.js";
+import { readClaudeHook } from "../hooks/claude-command-hook.js";
 import { hookCommandDisplayProblem } from "../utils/skill-hook-display.js";
 import {
   compileSkillHookToolMatcher,
+  matcherNamesMokunTools,
   translateSkillHookToolMatcher,
   type SkillHookToolMatch
 } from "./skill-hook-matcher.js";
@@ -106,16 +108,11 @@ const UNREACHABLE_EVENTS: Readonly<Record<string, string>> = {
 };
 
 function parseCommand(value: unknown): SkillHookCommand | null {
-  const hook = asRecord(value);
-  if (!hook || typeof hook["type"] !== "string") return null;
-  if (hook["type"] !== "command") return { command: "", type: hook["type"] };
-  if (typeof hook["command"] !== "string") return null;
-  const command = hook["command"].trim();
-  if (!command) return null;
-  const timeout = hook["timeout"];
-  return typeof timeout === "number" && Number.isFinite(timeout) && timeout > 0
-    ? { command, timeoutSec: timeout }
-    : { command };
+  const reading = readClaudeHook(value);
+  if (!reading) return null;
+  if ("unsupported" in reading) return { command: "", type: reading.unsupported };
+  const { command, timeoutSec } = reading.hook;
+  return { command, ...(timeoutSec !== undefined ? { timeoutSec } : {}) };
 }
 
 /** Parse the nested `hooks` frontmatter value; undefined when nothing usable. */
@@ -382,6 +379,7 @@ export function buildSkillHookGroups(
       const matcher = compileSkillHookToolMatcher(entry.toolMatch, serverIds);
       (out[entry.event as MokunHookEvent] ??= []).push({
         ...(matcher !== undefined ? { matcher } : {}),
+        ...(matcherNamesMokunTools(entry.matcher) ? {} : { dialect: "claude" as const }),
         hooks: [
           {
             type: "command",

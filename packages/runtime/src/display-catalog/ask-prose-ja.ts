@@ -288,6 +288,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.skill_hook.hook": "フック {n}（{trigger}）：",
   "ask.skill_hook.trigger_matcher": "{event}、マッチャー {matcher}",
   "ask.skill_hook.trigger_tools": "{event}、マッチャー {matcher} → {tools}",
+  "ask.hook.confirm": "このプロジェクトのフックが確認を求めています。",
   "ask.skill_hook.every_tool": "すべてのツール",
   "ask.skill_hook.mcp_prefix": "MCP サーバ {server} の {prefix} で始まるツール",
   "ask.skill_hook.mcp_server": "MCP サーバ {server} のすべてのツール",

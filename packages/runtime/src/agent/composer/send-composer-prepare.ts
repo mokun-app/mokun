@@ -1,7 +1,7 @@
 // Everything a submit settles before its turn is admitted.
 import type { SendComposerHost } from "./send-composer-host.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { formatHooksNotRun, formatHookList } from "../hooks/project-hooks.js";
+import { hookContextOf } from "./hook-context.js";
 import {
   type SubmitCommand,
   resolveSubmitCommand,
@@ -14,37 +14,36 @@ import { resolveComposerControlAction } from "../commands.js";
 import { handleSlashCommand } from "./slash-handlers.js";
 import { slashCommandHostOf } from "./send-composer-seed.js";
 
-/** The user's UserPromptSubmit hook: its notices and context for the turn, or `blocked`. */
+/** The hooks a message raises (SessionStart before the first one, UserPromptSubmit): their context for the turn, or `blocked`. */
 async function runPromptSubmitHook(
   host: SendComposerHost,
   modelText: string
 ): Promise<{ blocked: boolean; messages: ProviderMessage[] }> {
-  const messages: ProviderMessage[] = [];
-  if (!host.deps.hookRunner) return { blocked: false, messages };
-  const promptHook = await host.deps.hookRunner.run("UserPromptSubmit", {
+  const { hookRunner } = host.deps;
+  if (!hookRunner) return { blocked: false, messages: [] };
+  const hasHistory = host.store.getState().messages.some((message) => message.role === "user");
+  const started = await hookRunner.startSession(hasHistory);
+  const off = started ? hookRunner.takeOffNotice() : undefined;
+  if (off !== undefined) host.store.applyNotice("hooks_off", { count: off });
+  const startContext = hookContextOf(host, started);
+  const promptHook = await hookRunner.run("UserPromptSubmit", {
     cwd: host.deps.workspaceRoot,
     prompt: modelText
   });
-  // A hook that could not run at all is never silent (its check did not happen).
-  const notRun = formatHooksNotRun(promptHook.notRun);
-  if (notRun) {
-    host.store.applyNotice("hook_not_run", { hooks: formatHookList(promptHook.notRun ?? []) });
-    messages.push({ role: "system", content: notRun });
-  }
+  const promptContext = hookContextOf(host, promptHook);
   if (promptHook.blocked) {
+    // The message never reached the model, and with it what the start hooks said.
+    if (started) hookRunner.starts.repeat();
     host.store.applyNotice(
       "hook_blocked_prompt",
       promptHook.reason !== undefined ? { reason: promptHook.reason } : {}
     );
-    return { blocked: true, messages };
+    return { blocked: true, messages: [] };
   }
-  if (promptHook.additionalContext) {
-    messages.push({
-      role: "system",
-      content: `[PROJECT HOOK CONTEXT]\n${promptHook.additionalContext}`
-    });
-  }
-  return { blocked: false, messages };
+  return {
+    blocked: false,
+    messages: [...startContext, ...promptContext].map((content) => ({ role: "system", content }))
+  };
 }
 
 /**

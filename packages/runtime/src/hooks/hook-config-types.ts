@@ -10,6 +10,8 @@ export interface MokunCommandHook {
    * that are a security control.
    */
   failClosed?: boolean;
+  /** Imported Claude hooks only: started without waiting; its answer is not read. */
+  async?: boolean;
   /**
    * Extra environment for the command. Set only on skill groups (the skill's
    * snapshot root); never read from `.mokun/hooks.json`.
@@ -20,6 +22,8 @@ export interface MokunCommandHook {
 export interface MokunHookMatcherGroup {
   matcher?: string;
   hooks: MokunCommandHook[];
+  /** Written for Claude Code: its script gets Claude's tool names and fields (`claude-hook-io.ts`). */
+  dialect?: "claude";
   /**
    * Set on groups contributed by a skill's `hooks:` block. The runner re-checks
    * it through `SkillHookSource.verify` (the user-level skill-hook consent

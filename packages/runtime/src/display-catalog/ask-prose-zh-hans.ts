@@ -262,6 +262,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.skill_hook.hook": "钩子 {n}——{trigger}：",
   "ask.skill_hook.trigger_matcher": "{event}，匹配器 {matcher}",
   "ask.skill_hook.trigger_tools": "{event}，匹配器 {matcher} → {tools}",
+  "ask.hook.confirm": "此项目的一个钩子希望由你来决定。",
   "ask.skill_hook.every_tool": "所有工具",
   "ask.skill_hook.mcp_prefix": "MCP 服务器 {server} 中以 {prefix} 开头的工具",
   "ask.skill_hook.mcp_server": "MCP 服务器 {server} 的所有工具",

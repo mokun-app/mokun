@@ -178,7 +178,7 @@ async function applyPreToolUseHook(
   config: SubAgentConfig
 ): Promise<{ call: ProviderToolCall } | { refused: ProviderMessage }> {
   if (!config.preToolUseHook) return { call };
-  const hook = await config.preToolUseHook(call);
+  const hook = await config.preToolUseHook(call, config.abortSignal);
   if (hook.blocked) {
     return {
       refused: toolMessage(

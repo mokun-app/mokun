@@ -20,7 +20,8 @@ import {
   type StartFailedTitles,
   scriptBlock,
   scriptResultParts,
-  sessionRequestParts
+  sessionRequestParts,
+  countArg
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -56,6 +57,13 @@ export const NOTICES_ES: NoticeCatalog = {
       ({ reason }) => `Un hook del proyecto bloqueó el mensaje en cola: ${reason}`
     ) ?? "Un hook del proyecto bloqueó el mensaje en cola.",
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `Hook del proyecto: ${message}`),
+  hooks_off: (a) => {
+    const n = countArg(a, "count");
+    if (n === undefined) return undefined;
+    return n === 1
+      ? "1 hook de este proyecto no se ejecuta hasta que lo apruebes: ajustes del proyecto, Shell y seguridad, Hooks."
+      : `${n} hooks de este proyecto no se ejecutan hasta que los apruebes: ajustes del proyecto, Shell y seguridad, Hooks.`;
+  },
   skill_hook_consent: (a) => {
     const p = consentParts(a);
     if (!p) return undefined;

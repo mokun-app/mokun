@@ -128,7 +128,8 @@ export interface SubAgentConfig {
   resolveCapabilityCall?: import("../turn/tool-call/capability-call-types.js").ResolveCapabilityCall;
   /** The parent's PreToolUse hook stage (runs before the sub-agent's guards). */
   preToolUseHook?: (
-    toolCall: import("../../provider/openai-compatible-gateway.js").ProviderToolCall
+    toolCall: import("../../provider/openai-compatible-gateway.js").ProviderToolCall,
+    signal?: AbortSignal
   ) => Promise<import("../hooks/project-hooks.js").PreToolUseStageResult>;
   /** Releases the held hook verdict once the call has ended, executed or stopped. */
   releasePreToolUse?: (toolCallId: string) => void;

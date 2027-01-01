@@ -295,6 +295,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.skill_hook.hook": "Hook {n} – {trigger}:",
   "ask.skill_hook.trigger_matcher": "{event} mit Matcher {matcher}",
   "ask.skill_hook.trigger_tools": "{event} mit Matcher {matcher} → {tools}",
+  "ask.hook.confirm": "Ein Hook dieses Projekts möchte, dass du entscheidest.",
   "ask.skill_hook.every_tool": "jedes Tool",
   "ask.skill_hook.mcp_prefix": "Tools des MCP-Servers {server}, die mit {prefix} beginnen",
   "ask.skill_hook.mcp_server": "jedes Tool des MCP-Servers {server}",

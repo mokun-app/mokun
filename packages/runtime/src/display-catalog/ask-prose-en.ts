@@ -282,6 +282,7 @@ export const ASK_PROSE_EN = {
   "ask.skill_hook.hook": "Hook {n} — {trigger}:",
   "ask.skill_hook.trigger_matcher": "{event} matcher {matcher}",
   "ask.skill_hook.trigger_tools": "{event} matcher {matcher} → {tools}",
+  "ask.hook.confirm": "A hook of this project wants you to decide.",
   "ask.skill_hook.every_tool": "every tool",
   "ask.skill_hook.mcp_prefix": "tools of MCP server {server} starting with {prefix}",
   "ask.skill_hook.mcp_server": "every tool of MCP server {server}",

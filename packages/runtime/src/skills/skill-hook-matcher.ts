@@ -10,6 +10,7 @@
  *    (`Bash`, `Write`, `Edit` and their multi-edit / patch aliases, as the
  *    vocabulary maps them) → the Mokun tools performing the same invocation
  *    (`hookInvocationTools`, derived from the tool-effects registry);
+ *  - `Read` and `Grep` → `workspace_read` and `workspace_search`;
  *  - a Mokun tool name → itself (a legacy name reached only through a code
  *    frontdoor that also does other things is unsupported — name the frontdoor);
  *  - MCP tools: `mcp__server__tool` → exactly that tool, `mcp__server__.*` /
@@ -60,10 +61,17 @@ export type SkillHookMatcherTranslation =
   { supported: true; match?: SkillHookToolMatch } | { supported: false; reason: string };
 
 const HOOK_SCOPE_HINT =
-  "skill hooks match only shell commands, file creates and in-place edits, MCP tool names and Mokun tool names";
+  "hooks match only shell commands, file creates, in-place edits, `Read`, `Grep`, MCP tool names and Mokun tool names";
+
+/** Only these two names mean the whole read or search tool; their aliases name a narrower one. */
+const WHOLE_READ_TOOLS: ReadonlyMap<string, string> = new Map([
+  ["workspace_read", "Read"],
+  ["workspace_search", "Grep"]
+]);
 
 function isHookableClaudeName(name: string): boolean {
   const canonical = normalizeDeclaredToolName(name);
+  if ((WHOLE_READ_TOOLS.get(canonical) ?? name) !== name) return false;
   return canonical !== name && HOOK_INVOCATION_TARGETS.has(canonical);
 }
 
@@ -160,6 +168,14 @@ function unwrapGroup(value: string): string {
   return match ? match[1]! : value;
 }
 
+/** Whether the author named Mokun's own tools, so the script expects Mokun's names and fields. */
+export function matcherNamesMokunTools(matcher: string | undefined): boolean {
+  return unwrapGroup(stripAnchors(matcher ?? ""))
+    .split(/[|,]/)
+    .map(stripAnchors)
+    .some((alt) => isBuiltinToolName(alt) || /^mcp_(?!_)/.test(alt));
+}
+
 /** Translate one declared tool-event matcher; undefined / `*` / `.*` match all tools. */
 export function translateSkillHookToolMatcher(
   matcher: string | undefined
@@ -168,7 +184,7 @@ export function translateSkillHookToolMatcher(
   if (!raw || raw === "*" || raw === ".*" || raw === "^.*$") return { supported: true };
   const tools = new Set<string>();
   const mcp: SkillHookMcpScope[] = [];
-  for (const alt of unwrapGroup(stripAnchors(raw)).split("|").map(stripAnchors)) {
+  for (const alt of unwrapGroup(stripAnchors(raw)).split(/[|,]/).map(stripAnchors)) {
     const resolved = resolveAlternative(alt);
     if ("reason" in resolved) return { supported: false, reason: resolved.reason };
     for (const tool of resolved.tools) tools.add(tool);

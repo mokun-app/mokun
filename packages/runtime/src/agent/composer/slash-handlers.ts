@@ -21,12 +21,13 @@ export interface SlashCommandHost {
 /** System slash actions. Intent commands (/planner, /review, …) are handled separately. */
 export async function handleSlashCommand(
   parsed: ParsedComposerAction,
-  deps: Pick<AgentControllerDeps, "skillService">,
+  deps: Pick<AgentControllerDeps, "skillService" | "hookRunner">,
   store: AgentStore,
   host?: SlashCommandHost
 ): Promise<boolean> {
   if (parsed.type === "clear") {
     deps.skillService?.clearSessionSkills();
+    deps.hookRunner?.starts.noteCleared();
     store.setState((prev) => ({
       ...prev,
       messages: prev.messages.filter((m) => m.role === "system"),

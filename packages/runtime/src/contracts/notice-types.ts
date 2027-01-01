@@ -62,6 +62,8 @@ export type NoticeArgsByKind = {
   hook_blocked_prompt: { reason?: string };
   hook_blocked_steer: { reason?: string };
   hook_message: { message: string };
+  /** `count` hooks the project brings (or changed since the approval) do not run until the user approves them. */
+  hooks_off: { count: number };
   skill_hook_consent: {
     skill: string;
     reason: "changed" | "unpinnable" | "failed";

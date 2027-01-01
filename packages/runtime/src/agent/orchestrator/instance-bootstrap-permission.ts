@@ -12,6 +12,10 @@ import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { resolveToolRiskMapForWriteReview } from "../turn/tool-call/tool-risk-map.js";
 import type { AgentOrchestratorConfig } from "./types.js";
+import { askPhrases } from "../permission/permission-owed-asks.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import { displayInline } from "../../utils/skill-hook-display.js";
 import type { RunHandleHost } from "./host-run-state.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
 import { type OrchestratorBootstrapTarget } from "./instance-bootstrap-types.js";
@@ -103,6 +107,17 @@ function recordPermissionDecision(
   });
 }
 
+const MAX_HOOK_REASON_CHARS = 400; // @provenance cap
+
+/** The question a PreToolUse hook raised, with its own reason below. */
+function hookAskPhrase(reason: string | undefined): DisplayPhrase | undefined {
+  if (reason === undefined) return undefined;
+  return askPhrases(
+    phrase("ask.hook.confirm"),
+    reason.trim() ? textPhrase(displayInline(reason, MAX_HOOK_REASON_CHARS)) : undefined
+  );
+}
+
 export function wirePermissionMiddleware(
   target: PermissionWiringTarget,
   config: AgentOrchestratorConfig,
@@ -138,8 +153,11 @@ export function wirePermissionMiddleware(
             config.hookRunner?.hookAllowed(toolCallId, args) === true
         : undefined,
       ({ rule }) => config.onRememberPermissionRule?.(rule),
-      (toolCall: ProviderToolCall, { shellSandboxClosed, shellNetworkClosed, ownServerOrigins }) =>
-        assessUntrustedFlowAskReason({
+      async (
+        toolCall: ProviderToolCall,
+        { shellSandboxClosed, shellNetworkClosed, ownServerOrigins }
+      ) => {
+        const flow = await assessUntrustedFlowAskReason({
           ledger,
           provider: provenanceEmbeddingProvider(),
           trustedMessages: target.history.getHistory(),
@@ -151,7 +169,9 @@ export function wirePermissionMiddleware(
           workspaceRoot: currentToolWorkspace()?.root ?? target.workspaceRoot,
           onAsk: flowDecisionRecorder(target, toolCall, "ask"),
           onHeld: flowDecisionRecorder(target, toolCall, "pass")
-        }),
+        });
+        return askPhrases(hookAskPhrase(config.hookRunner?.hookAsk(toolCall.id)), flow);
+      },
       config.getReadRoots,
       config.getWriteRoots,
       config.sessionShellGrants,

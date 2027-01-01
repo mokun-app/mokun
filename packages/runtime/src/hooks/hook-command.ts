@@ -15,6 +15,8 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { childInput } from "../utils/child-input.js";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** The longest a hook may take, whatever it declares. @provenance external */
+const MAX_TIMEOUT_MS = 600_000;
 export const MAX_HOOK_OUTPUT_CHARS = 24_000; // @provenance cap
 const MAX_OUTPUT_CHARS = MAX_HOOK_OUTPUT_CHARS;
 
@@ -38,6 +40,8 @@ export interface HookRunResult {
    * (destructive / secret) shell command and secret writes stay denied.
    */
   allow?: boolean;
+  /** PreToolUse `permissionDecision: "ask"` — the user decides this call; the text is the hook's reason. */
+  ask?: string;
   /** PreToolUse `updatedInput` — replaces the call's arguments before the pre-guards run. */
   updatedInput?: Record<string, unknown>;
 }
@@ -147,10 +151,11 @@ export async function runCommandHook(
   hook: MokunCommandHook,
   workspaceRoot: string,
   input: Record<string, unknown>,
-  mode: HookSpawnMode
+  mode: HookSpawnMode,
+  signal?: AbortSignal
 ): Promise<HookRunResult> {
   const stdin = JSON.stringify(input);
-  const timeoutMs = Math.max(100, Math.min(hook.timeoutMs ?? DEFAULT_TIMEOUT_MS, 120_000));
+  const timeoutMs = Math.max(100, Math.min(hook.timeoutMs ?? DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS));
   let spawned: HookChild;
   try {
     const event = typeof input.hook_event_name === "string" ? input.hook_event_name : "";
@@ -176,6 +181,13 @@ export async function runCommandHook(
         notRun: [notRun]
       });
     }, timeoutMs);
+    // The run was stopped: nobody waits for this answer any more.
+    if (signal?.aborted) stop();
+    signal?.addEventListener("abort", stop, { once: true });
+    const settled = (): void => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", stop);
+    };
 
     // A decision is JSON from the start of stdout: keep the head, so a long
     // reason cannot push the verdict out of the buffer.
@@ -189,12 +201,12 @@ export async function runCommandHook(
       stderr = (stderr + String(chunk)).slice(-MAX_OUTPUT_CHARS);
     });
     child.on("error", (error) => {
-      clearTimeout(timer);
+      settled();
       const notRun = describeNotRun(hook.command, error.message);
       resolve({ blocked: false, systemMessage: notRun, notRun: [notRun] });
     });
     child.on("close", (code) => {
-      clearTimeout(timer);
+      settled();
       resolve(hookExitResult(hook.command, code, stdout, stdoutCut, stderr));
     });
     childInput(child, "hook-command").end(stdin);
@@ -262,11 +274,13 @@ function parseHookOutput(stdout: string): HookRunResult {
   const updatedInput = asRecord(specific.updatedInput ?? parsed.updatedInput);
   const additionalContext = asText(specific.additionalContext ?? parsed.additionalContext);
   const systemMessage = asText(parsed.systemMessage);
+  const askReason = asText(specific.permissionDecisionReason) ?? asText(parsed.reason) ?? "";
   return {
     blocked: false,
     ...(additionalContext ? { additionalContext } : {}),
     ...(systemMessage ? { systemMessage } : {}),
     ...(permissionDecision === "allow" || decision === "approve" ? { allow: true } : {}),
+    ...(permissionDecision === "ask" ? { ask: askReason } : {}),
     ...(updatedInput ? { updatedInput } : {})
   };
 }

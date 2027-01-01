@@ -192,19 +192,11 @@ export function bootstrapMemory(ctx: GuiRuntimeContext): MemoryBootstrapResult {
   });
 
   // Fails closed: a repo-shipped or model-written `.mokun/hooks.json` stays off
-  // (SessionStart included) until the user approves it in Project Hooks settings.
+  // until the user approves it in Project Hooks settings. Each chat raises its
+  // own SessionStart with its first message (`ProjectHookRunner.startSession`).
   ctx.hookRunner = ctx.isChatMode
     ? null
     : new ProjectHookRunner(ctx.workspaceRoot, { configDir: ctx.configDir });
-  if (ctx.hookRunner) {
-    void ctx.hookRunner
-      .run("SessionStart", {
-        cwd: ctx.workspaceRoot,
-        matcher: "startup",
-        source: "startup"
-      })
-      .catch((err) => console.error("[gui-server] SessionStart hook failed:", err));
-  }
 
   startSkills(ctx);
 

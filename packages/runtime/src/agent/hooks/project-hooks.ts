@@ -28,6 +28,9 @@ import type {
 } from "./hook-config.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { canonicalJson } from "../../utils/canonical-json.js";
+import { SessionStartClock, type DueSessionStart } from "./session-start.js";
+import { takeHooksOffNotice } from "./hooks-off-notice.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { LruMap } from "../../utils/lru-map.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
@@ -83,6 +86,8 @@ interface PreToolUseVerdict {
   allow: boolean;
   /** The arguments the allowing hook judged; an allow never carries over to other arguments. */
   allowedArguments?: string;
+  /** A hook wants the user to decide; its reason. */
+  ask?: string;
   additionalContext?: string;
   notRun?: string[];
 }
@@ -114,6 +119,8 @@ export const MAX_HELD_PRE_VERDICTS = 256;
 export class ProjectHookRunner {
   private readonly loaded: LoadedProjectHooks;
   private skillHooks: SkillHookSource | null = null;
+  /** When this conversation's SessionStart is due. */
+  readonly starts = new SessionStartClock();
   /**
    * PreToolUse verdicts held between the pre-guard stage and execution, by call
    * id. A call a guard stops afterwards never reaches the middleware that
@@ -126,14 +133,30 @@ export class ProjectHookRunner {
   constructor(
     private readonly workspaceRoot: string,
     private readonly options: ProjectHookRunnerOptions,
-    shared?: LoadedProjectHooks
+    shared?: LoadedProjectHooks,
+    private readonly sessionId?: string
   ) {
     this.loaded = shared ?? loadHookSet(this.workspaceRoot, this.options);
   }
 
   /** A conversation's runner over the same loaded project hooks. */
-  forSession(): ProjectHookRunner {
-    return new ProjectHookRunner(this.workspaceRoot, this.options, this.loaded);
+  forSession(sessionId: string): ProjectHookRunner {
+    return new ProjectHookRunner(this.workspaceRoot, this.options, this.loaded, sessionId);
+  }
+
+  /** SessionStart before the first message this conversation sends, else undefined. */
+  async startSession(hasHistory: boolean): Promise<HookRunResult | undefined> {
+    const due = this.starts.take(hasHistory);
+    return due ? this.raiseSessionStart(due) : undefined;
+  }
+
+  raiseSessionStart(due: DueSessionStart): Promise<HookRunResult> {
+    return this.run("SessionStart", { cwd: this.workspaceRoot, ...due });
+  }
+
+  /** How many of the project's hooks are off, the first time the user meets them (`hooks-off-notice.ts`). */
+  takeOffNotice(): number | undefined {
+    return takeHooksOffNotice(this.workspaceRoot, this.options, this.loaded);
   }
 
   /** Re-read the project hooks file (every session view sees the result). */
@@ -217,8 +240,11 @@ export class ProjectHookRunner {
    * verdict is held for the call id: the permission middleware reads `allow`
    * ({@link hookAllowed}), this runner's middleware appends the context.
    */
-  async preToolUse(toolCall: ProviderToolCall): Promise<PreToolUseStageResult> {
-    const pre = await this.run("PreToolUse", toolInput(this.workspaceRoot, toolCall));
+  async preToolUse(
+    toolCall: ProviderToolCall,
+    signal?: AbortSignal
+  ): Promise<PreToolUseStageResult> {
+    const pre = await this.run("PreToolUse", toolInput(this.workspaceRoot, toolCall), signal);
     if (pre.blocked) {
       return {
         call: toolCall,
@@ -237,6 +263,7 @@ export class ProjectHookRunner {
     this.preVerdicts.set(toolCall.id, {
       allow: pre.allow === true,
       ...(pre.allow === true ? { allowedArguments: call.function.arguments } : {}),
+      ...(pre.ask !== undefined ? { ask: pre.ask } : {}),
       ...(pre.additionalContext ? { additionalContext: pre.additionalContext } : {}),
       ...(pre.notRun ? { notRun: pre.notRun } : {})
     });
@@ -253,6 +280,11 @@ export class ProjectHookRunner {
     const verdict = this.preVerdicts.get(toolCallId);
     if (verdict?.allow !== true) return false;
     return finalArguments === undefined || sameArguments(finalArguments, verdict.allowedArguments);
+  }
+
+  /** The reason of a hook that wants the user to decide this call ("" when it gave none). */
+  hookAsk(toolCallId: string): string | undefined {
+    return this.preVerdicts.get(toolCallId)?.ask;
   }
 
   createMiddleware(): ToolMiddleware {
@@ -289,10 +321,14 @@ export class ProjectHookRunner {
       const event = toolExecutionFailed(output, toolCall.function.name)
         ? "PostToolUseFailure"
         : "PostToolUse";
-      const post = await this.run(event, {
-        ...toolInput(this.workspaceRoot, toolCall),
-        tool_response: output.slice(0, MAX_HOOK_OUTPUT_CHARS)
-      });
+      const post = await this.run(
+        event,
+        {
+          ...toolInput(this.workspaceRoot, toolCall),
+          tool_response: output.slice(0, MAX_HOOK_OUTPUT_CHARS)
+        },
+        currentToolCallSignal()
+      );
       const notRun = [...(pre.notRun ?? []), ...(post.notRun ?? [])];
       if (post.blocked) {
         return appendNotRun(
@@ -317,15 +353,20 @@ export class ProjectHookRunner {
     });
   }
 
-  async run(event: MokunHookEvent, input: Record<string, unknown>): Promise<HookRunResult> {
+  async run(
+    event: MokunHookEvent,
+    input: Record<string, unknown>,
+    signal?: AbortSignal
+  ): Promise<HookRunResult> {
     const groups = await this.groupsFor(event);
     const notRun: string[] = this.newProblems(groups);
     if (groups.length === 0)
       return notRun.length > 0 ? { blocked: false, notRun } : { blocked: false };
     return runHookGroups({
       event,
-      input,
+      input: { ...(this.sessionId ? { session_id: this.sessionId } : {}), ...input },
       groups,
+      signal,
       notRun,
       workspaceRoot: this.workspaceRoot,
       loaded: this.loaded,

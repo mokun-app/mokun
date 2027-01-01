@@ -15,6 +15,7 @@ export function toolInput(
   return {
     cwd: workspaceRoot,
     tool_name: toolCall.function.name,
+    tool_use_id: toolCall.id,
     tool_input_raw: toolCall.function.arguments,
     tool_input: safeJson(toolCall.function.arguments)
   };
@@ -38,12 +39,17 @@ export function matches(
 ): boolean {
   if (!matcher || matcher === "*") return true;
   const raw = event.includes("Tool") ? input.tool_name : input.matcher;
-  // Tool names are short identifiers; the cap bounds a repo-chosen pattern's cost.
-  const target = typeof raw === "string" ? raw.slice(0, MAX_MATCH_TARGET_CHARS) : "";
+  // An event may answer to several names (a reopened chat is a resumed and a fresh one).
+  const names = (Array.isArray(raw) ? raw : [raw]).map((name) =>
+    // Tool names are short identifiers; the cap bounds a repo-chosen pattern's cost.
+    typeof name === "string" ? name.slice(0, MAX_MATCH_TARGET_CHARS) : ""
+  );
   if (/^[A-Za-z0-9_|-]+$/.test(matcher)) {
-    return matcher.split("|").includes(target);
+    const listed = matcher.split("|");
+    return names.some((name) => listed.includes(name));
   }
-  return compileMatcher(matcher)?.test(target) ?? false;
+  const pattern = compileMatcher(matcher);
+  return pattern !== null && names.some((name) => pattern.test(name));
 }
 
 function compileMatcher(matcher: string): RegExp | null {

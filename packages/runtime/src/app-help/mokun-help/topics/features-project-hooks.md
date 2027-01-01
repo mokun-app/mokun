@@ -4,7 +4,11 @@
 
 - Events: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `Stop`, `SubagentStop`, `PreCompact`, `Notification`, `SessionEnd`
 - Project hooks run only after you approve them; the approval pins the config and the scripts it runs
-- Managed and user-level hook files; Claude Code hooks are imported read-only behind a separate approval
+- Managed and user-level hook files; Claude Code hooks (settings files, plugins) are imported read-only behind a separate approval
+- An imported hook gets Claude's tool names and fields (`Bash`, `Edit`, `tool_input.file_path`, …) and its `updatedInput` is turned back into the Mokun call; an edit of several files runs it once per file. What Mokun has no equivalent for (other events and hook types, `if`, some matchers) is listed in the settings
+- `SessionStart` runs with the first message of a chat (`startup`, `resume`, `clear`) and after a compaction (`compact`); its context reaches the model
+- `permissionDecision: "ask"` puts the call to the user in every approval mode
+- Hooks a project brings that are not approved are announced once in the chat
 - Editable in the app or via IPC
 
 Implementation: `packages/runtime/src/agent/hooks/project-hooks.ts`

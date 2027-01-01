@@ -20,7 +20,8 @@ import {
   type StartFailedTitles,
   scriptBlock,
   scriptResultParts,
-  sessionRequestParts
+  sessionRequestParts,
+  countArg
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -55,6 +56,13 @@ export const NOTICES_DE: NoticeCatalog = {
       ({ reason }) => `Ein Projekt-Hook hat die wartende Nachricht blockiert: ${reason}`
     ) ?? "Ein Projekt-Hook hat die wartende Nachricht blockiert.",
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `Projekt-Hook: ${message}`),
+  hooks_off: (a) => {
+    const n = countArg(a, "count");
+    if (n === undefined) return undefined;
+    return n === 1
+      ? "1 Hook dieses Projekts läuft erst, wenn du zustimmst: Projekteinstellungen, Shell & Sicherheit, Hooks."
+      : `${n} Hooks dieses Projekts laufen erst, wenn du zustimmst: Projekteinstellungen, Shell & Sicherheit, Hooks.`;
+  },
   skill_hook_consent: (a) => {
     const p = consentParts(a);
     if (!p) return undefined;

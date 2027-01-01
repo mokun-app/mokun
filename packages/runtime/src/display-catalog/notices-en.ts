@@ -23,7 +23,8 @@ import {
   type NoticeCatalog,
   scriptBlock,
   scriptResultParts,
-  sessionRequestParts
+  sessionRequestParts,
+  countArg
 } from "./notice-catalog-types.js";
 
 const START_FAILED: { readonly [S in StartFailedSource]: (detail: string) => string } = {
@@ -48,6 +49,13 @@ export const NOTICES_EN: NoticeCatalog = {
   hook_blocked_steer: (a) =>
     `Project hook blocked the queued message: ${textArg(a, "reason") ?? "blocked"}`,
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `Project hook: ${message}`),
+  hooks_off: (a) => {
+    const n = countArg(a, "count");
+    if (n === undefined) return undefined;
+    return n === 1
+      ? "1 hook of this project does not run until you approve it: project settings, Shell & security, Hooks."
+      : `${n} hooks of this project do not run until you approve them: project settings, Shell & security, Hooks.`;
+  },
   skill_hook_consent: (a) => {
     const p = consentParts(a);
     if (!p) return undefined;

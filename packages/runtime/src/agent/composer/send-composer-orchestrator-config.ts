@@ -18,6 +18,9 @@ import { buildSkillWorkspacePolicy } from "../../skills/skill-workspace-policy.j
 import { resolveLiveProviderContext } from "../../models/serving-class.js";
 import { isThinkingDemotedForSubmit, thinkingConfigForSession } from "../thinking-mode-config.js";
 import type { SendComposerHost } from "./send-composer-host.js";
+import { hookContextOf } from "./hook-context.js";
+import { formatHookList } from "../hooks/project-hooks.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import { applyLiveSystemPrompt, type LiveSystemPromptHost } from "./send-composer-live-prompt.js";
 import type { OrchestratorTurnInput } from "./send-composer-turn-input.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
@@ -84,6 +87,13 @@ export function restateSessionContextOf(
     epoch.restateHistoryValues();
     await epoch.admitAtBoundary(history);
     if (epoch.getEpochId() !== before) applyLiveSystemPrompt(host);
+    const started = await host.deps.hookRunner?.raiseSessionStart({
+      source: "compact",
+      matcher: "compact"
+    });
+    for (const message of hookContextOf(host, started)) {
+      history.addSystemNoticeOnce(message);
+    }
   };
 }
 
@@ -316,6 +326,8 @@ export function liveProviderContextOf(
 function stopHookOf(
   host: DepsStoreHost & Pick<SendComposerHost, "getEpoch">
 ): NonNullable<AgentOrchestratorConfig["runStopHook"]> {
+  /** The message whose answer the hook sent back last: while it is open, the agent works because of the hook. */
+  let sentBack: StoreMessage | undefined;
   return async (answer: string) => {
     const hookRunner = host.deps.hookRunner!;
     const epoch = host.getEpoch();
@@ -325,12 +337,18 @@ function stopHookOf(
     const verdict = await hookRunner.run("Stop", {
       cwd: host.deps.workspaceRoot,
       prompt: lastUser?.text ?? "",
-      last_assistant_message: answer
+      last_assistant_message: answer,
+      stop_hook_active: lastUser !== undefined && sentBack?.id === lastUser.id
     });
     // Stopped or superseded while the hook ran: what it says belongs to no run.
-    if (!verdict.blocked && verdict.systemMessage && epoch === host.getEpoch()) {
-      host.store.applyNotice("hook_message", { message: verdict.systemMessage });
+    if (epoch === host.getEpoch()) {
+      if (verdict.notRun?.length) {
+        host.store.applyNotice("hook_not_run", { hooks: formatHookList(verdict.notRun) });
+      } else if (!verdict.blocked && verdict.systemMessage) {
+        host.store.applyNotice("hook_message", { message: verdict.systemMessage });
+      }
     }
+    sentBack = verdict.blocked ? lastUser : undefined;
     return { blocked: verdict.blocked, reason: verdict.reason };
   };
 }

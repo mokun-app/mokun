@@ -275,12 +275,19 @@ describe("skill hook trust", () => {
       PreToolUse: [
         {
           matcher: "shell_exec|shell_start",
+          dialect: "claude",
           // Quoted: the space in the path never splits the word.
           hooks: [{ type: "command", command: `"${packageDir}"/check.sh`, env, timeoutMs: 5000 }],
           skillTrust
         }
       ],
-      Stop: [{ hooks: [{ type: "command", command: "echo done", env }], skillTrust }]
+      Stop: [
+        {
+          dialect: "claude",
+          hooks: [{ type: "command", command: "echo done", env }],
+          skillTrust
+        }
+      ]
     });
     // A plan without paths describes; it never builds a runnable group.
     const described = planSkillHooks(owner(skillDir));

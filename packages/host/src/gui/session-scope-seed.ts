@@ -104,7 +104,7 @@ export function createScopeSeed(
     incognito,
     skillService: ctx.skillService.forSession(),
     memoryInjector: ctx.memoryInjector?.forSession(),
-    hookRunner: ctx.hookRunner?.forSession() ?? null,
+    hookRunner: ctx.hookRunner?.forSession(init.sessionId) ?? null,
     analysisKernels: new AnalysisKernelHost(),
     debugSessions: new DebugSessionHost(),
     shellGrants: createSessionShellGrants(incognito ? {} : projectSandboxGrantOptions(ctx, init)),

@@ -40,6 +40,11 @@ describe("translateSkillHookToolMatcher", () => {
     for (const all of [undefined, "", "*", ".*"]) expect(ok(all)).toBeUndefined();
   });
 
+  it("projects Read and Grep onto the whole read and search tool", () => {
+    expect(ok("Read|Grep")?.tools).toEqual(["workspace_read", "workspace_search"]);
+    expect(ok("Edit, Write")).toEqual(ok("Edit|Write"));
+  });
+
   it("marks reading / task aliases and broad frontdoor projections unsupported", () => {
     for (const name of [
       "NotebookRead",
@@ -47,7 +52,7 @@ describe("translateSkillHookToolMatcher", () => {
       "KillShell",
       "BashOutput",
       "TodoWrite",
-      "Read"
+      "Glob"
     ]) {
       expect(reason(name), name).toMatch(/no exact Mokun hook equivalent|names no Mokun tool/);
     }

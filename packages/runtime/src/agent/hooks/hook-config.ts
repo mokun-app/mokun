@@ -8,7 +8,11 @@ import {
   resolveProjectHooksTrust,
   type ProjectHooksTrustStatus
 } from "../../hooks/project-hooks-trust.js";
-import { loadImportedClaudeHooks, type HookLayerPaths } from "./hook-layers.js";
+import {
+  loadImportedClaudeHooks,
+  type HookLayerPaths,
+  type SkippedClaudeHook
+} from "./hook-layers.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type {
   HookTrustScope,
@@ -98,7 +102,13 @@ export interface ProjectHooksPayload {
    * tool names — shown so the user approves exactly what would run
    * (`trustImportedHooks`). Absent when no import file declares hooks.
    */
-  imported?: { sources: string[]; json: string; trust: ProjectHooksTrustStatus };
+  imported?: {
+    sources: string[];
+    json: string;
+    trust: ProjectHooksTrustStatus;
+    /** Declared hooks Mokun has no equivalent for; they do not run after the approval either. */
+    skipped?: SkippedClaudeHook[];
+  };
 }
 
 /** Where the non-project hook files live; tests point these at temp dirs. */
@@ -132,7 +142,8 @@ export function describeProjectHooks(
               workspaceRoot,
               imported.config,
               IMPORTED_HOOKS_TRUST_STORE
-            )
+            ),
+            ...(imported.skipped.length > 0 ? { skipped: imported.skipped } : {})
           }
         }
       : {})

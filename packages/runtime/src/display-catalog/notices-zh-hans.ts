@@ -20,7 +20,8 @@ import {
   type StartFailedTitles,
   scriptBlock,
   scriptResultParts,
-  sessionRequestParts
+  sessionRequestParts,
+  countArg
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -44,6 +45,11 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     withTexts(a, ["reason"], ({ reason }) => `项目钩子拦截了排队的消息：${reason}`) ??
     "项目钩子拦截了排队的消息。",
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `项目钩子：${message}`),
+  hooks_off: (a) => {
+    const n = countArg(a, "count");
+    if (n === undefined) return undefined;
+    return `此项目的 ${n} 个钩子在你批准之前不会运行：项目设置 → Shell 与安全 → 钩子。`;
+  },
   skill_hook_consent: (a) => {
     const p = consentParts(a);
     if (!p) return undefined;

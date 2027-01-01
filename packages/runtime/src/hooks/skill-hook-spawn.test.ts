@@ -148,8 +148,8 @@ describe("ProjectHookRunner skill hooks run through the sandbox plan", () => {
     const root = workspace();
     const configDir = path.join(root, ".config");
     const runner = new ProjectHookRunner(root, { configDir });
-    const chatA = runner.forSession();
-    const chatB = runner.forSession();
+    const chatA = runner.forSession("chat-a");
+    const chatB = runner.forSession("chat-b");
     chatA.setSkillHookSource({
       groups: async () => ({ Stop: [skillGroup("printf skill-a")] }),
       verify: () => true

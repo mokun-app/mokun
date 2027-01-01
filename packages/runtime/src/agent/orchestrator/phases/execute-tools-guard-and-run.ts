@@ -181,6 +181,7 @@ type PreGuardHost = Pick<
   Pick<ExecutePhaseHost, "hasPermissionChannel"> &
   OwnerCallbacksHost<"getReadRoots" | "hookRunner" | "sessionShellGrants"> &
   OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
+  RunHandleHost<"abortController"> &
   SubmitInputHost<"traceSubmitId">;
 
 /** The guard/airlock layer over the batch: the calls that survive, and whether the guards asked to retry. */
@@ -198,7 +199,8 @@ function runPreGuards(
     regularCalls,
     ...(host.owner.hookRunner
       ? {
-          preToolUseHook: (call: ProviderToolCall) => host.owner.hookRunner!.preToolUse(call),
+          preToolUseHook: (call: ProviderToolCall) =>
+            host.owner.hookRunner!.preToolUse(call, host.run.abortController?.signal),
           releasePreToolUse: (id: string) => host.owner.hookRunner!.discard(id)
         }
       : {}),

@@ -148,7 +148,9 @@ const HOOK_INVOCATION_PROJECTION: ReadonlyMap<string, readonly string[]> = new M
         spec.fullFileRewrite !== true &&
         spec.checkpointMode !== "relocate"
     )
-  ]
+  ],
+  ["workspace_read", ["workspace_read"]],
+  ["workspace_search", ["workspace_search"]]
 ]);
 
 /** Canonical names whose invocation the hook projection maps exactly. */

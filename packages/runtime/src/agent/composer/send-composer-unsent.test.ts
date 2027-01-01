@@ -139,6 +139,7 @@ describe("a Stop hook that answers after its run was stopped", () => {
     let started = false;
     const passed = { blocked: false, notRun: [] as string[] };
     const hookRunner = {
+      startSession: () => Promise.resolve(undefined),
       run: (event: string) => {
         if (event !== "Stop") return Promise.resolve(passed);
         started = true;

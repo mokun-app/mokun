@@ -118,7 +118,8 @@ export function createSpawnSession(
     toolMiddlewares: host.toolMiddlewares,
     ...(hookRunner
       ? {
-          preToolUseHook: (call: ProviderToolCall) => hookRunner.preToolUse(call),
+          preToolUseHook: (call: ProviderToolCall, signal?: AbortSignal) =>
+            hookRunner.preToolUse(call, signal),
           releasePreToolUse: (id: string) => hookRunner.discard(id)
         }
       : {}),
