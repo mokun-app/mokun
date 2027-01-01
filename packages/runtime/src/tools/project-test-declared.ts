@@ -28,14 +28,25 @@ const ALLOWLIST_PREFIXES = [
   "pytest"
 ] as const;
 
+/** Watch / UI modes never finish — a check must run once and exit. */
+const WATCH_MODE = /(?:^|\s)(?:--watch(?:All)?|-w|watch|--ui)(?=\s|=|$)/;
+
+/** The command watches files instead of ending. */
+export function watchesFiles(command: string): boolean {
+  return WATCH_MODE.test(command);
+}
+
+/** The words of a plain command without its watch mode: the same run, once. */
+export function oneShotWords(command: string): string[] {
+  return command.split(/\s+/).filter((word) => word && !watchesFiles(word));
+}
+
 function isRejectedDeclaredCommand(command: string): boolean {
   const c = command.trim();
   if (/\b(curl|wget|sudo)\b/i.test(c)) return true;
   if (/(^|\s)rm(\s|$)/i.test(c)) return true;
   if (/\|[ \t]*(ba)?sh\b/i.test(c)) return true;
-  // Watch / UI modes never finish — a check must run once and exit.
-  if (/(?:^|\s)(?:--watch(?:All)?|-w|watch|--ui)(?=\s|=|$)/.test(c)) return true;
-  return false;
+  return watchesFiles(c);
 }
 
 function normalizeDeclaredCommand(raw: string): string {

@@ -67,6 +67,47 @@ describe("project-test-resolve", () => {
     }
   });
 
+  describe("a test script that watches files", () => {
+    const withScript = (test: string, extra = {}): Promise<void> =>
+      writeFile(
+        path.join(tmpDir, "package.json"),
+        JSON.stringify({ name: "invoice", scripts: { test, ...extra } }),
+        "utf8"
+      );
+
+    it("runs once without its watch mode", async () => {
+      await withScript("npm run unit", { unit: "node --test --watch lib" });
+      const resolved = await resolveProjectTestCommand(tmpDir);
+      expect(resolved).toMatchObject({ args: ["--test", "lib"], label: "npm-test" });
+      expect("command" in resolved && path.basename(resolved.command)).toMatch(/^node/);
+    });
+
+    it("is not started through a listed command either", async () => {
+      await withScript("node --test --watch");
+      await mkdir(path.join(tmpDir, "node_modules"));
+      const resolved = await resolveProjectTestCommand(tmpDir, { checkCommands: ["npm test"] });
+      expect(resolved).toMatchObject({ args: ["--test"] });
+    });
+
+    it("is left to the user when it does more than one thing", async () => {
+      await withScript("node build.js && node --test --watch");
+      expect(await resolveProjectTestCommand(tmpDir)).toEqual({
+        skipped: true,
+        skipReason: "the test script watches files and never ends"
+      });
+    });
+
+    it("still reports a failing test", async () => {
+      await withScript("node --test --watch");
+      await writeFile(
+        path.join(tmpDir, "sum.test.js"),
+        'require("node:test")("sum", () => { throw new Error("wrong"); });\n'
+      );
+      const result = JSON.parse(await workspaceProjectVerify({ workspaceRoot: tmpDir }));
+      expect(result.failed_checks).toContain("test");
+    });
+  });
+
   it("runs a dependency-free node --test script without node_modules and without Vitest flags", async () => {
     await writeFile(
       path.join(tmpDir, "package.json"),

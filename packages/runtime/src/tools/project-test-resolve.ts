@@ -11,7 +11,7 @@ import {
 } from "./project-tooling-probe.js";
 import { testScriptStartsExternalService } from "./test-environment.js";
 import { binaryOnPath, isExecutable, resolveNodeBin } from "./project-test-binaries.js";
-import { tryAllowlistedTestCommand } from "./project-test-declared.js";
+import { oneShotWords, tryAllowlistedTestCommand, watchesFiles } from "./project-test-declared.js";
 import {
   hasPythonTestMarker,
   hasPythonTests,
@@ -121,6 +121,10 @@ async function resolveNodeTest(workspaceRoot: string): Promise<ProjectTestResolu
       skipReason: `${program} is not installed — run the dependency install`
     };
   }
+  // Vitest ends by the flag `oneShotRunnerFlags` hands it.
+  if (watchesFiles(testScript) && !/\bvitest\b/.test(testScript)) {
+    return runWatchScriptOnce(workspaceRoot, testScript, program);
+  }
   const pm = await scriptRunner(workspaceRoot);
   const script = pm === detectPackageManager(workspaceRoot) ? ["test"] : ["run", target.name];
   const flags = oneShotRunnerFlags(testScript);
@@ -129,6 +133,29 @@ async function resolveNodeTest(workspaceRoot: string): Promise<ProjectTestResolu
     args: pm === "npm" && flags.length > 0 ? [...script, "--", ...flags] : [...script, ...flags],
     label: "npm-test"
   };
+}
+
+/** The command of a watching test script, run once without its watch mode; a compound one is left to the user. */
+async function runWatchScriptOnce(
+  workspaceRoot: string,
+  script: string,
+  program: string | null
+): Promise<ProjectTestResolution> {
+  const command =
+    program && !/["']/.test(script)
+      ? (resolveNodeBin(workspaceRoot, program) ?? (await binaryOnPath(program)))
+      : null;
+  if (!command)
+    return { skipped: true, skipReason: "the test script watches files and never ends" };
+  return { command, args: oneShotWords(script).slice(1), label: "npm-test" };
+}
+
+/** The listed command only starts the package's own test script, and that one watches. */
+function startsWatchScript(workspaceRoot: string, test: ResolvedProjectTest): boolean {
+  if (!["npm", "pnpm", "yarn"].includes(test.command)) return false;
+  const read = readPackageManifest(workspaceRoot);
+  const scripts = read.status === "ok" ? read.pkg.scripts : undefined;
+  return watchesFiles(followScriptHandoff(scripts ?? {}, "test").body);
 }
 
 /**
@@ -179,7 +206,7 @@ export async function resolveProjectTestCommand(
   const listed = options?.checkCommands ?? loadProjectCheckCommands(workspaceRoot);
   for (const raw of listed) {
     const preferred = await tryAllowlistedTestCommand(workspaceRoot, raw);
-    if (preferred) return preferred;
+    if (preferred && !startsWatchScript(workspaceRoot, preferred)) return preferred;
   }
 
   const node = await resolveNodeTest(workspaceRoot);
