@@ -344,9 +344,10 @@ See [Guardrails](Guardrails.md), [Skill System](Skill-System.md).
 - `SessionStart` runs with the first message of a chat (`startup`, `resume`, `clear`) and after a compaction (`compact`); its context reaches the model
 - `permissionDecision: "ask"` puts the call to the user in every approval mode
 - Hooks a project brings that are not approved are announced once in the chat
-- Editable in the app or via IPC
+- The project's settings list every hook under the file, plugin or skill that declares it (**Hooks**; `/hooks` in the terminal client): allow what is new, switch one hook or all of them off. The switches are kept in Mokun, the files stay as they are; your organization's hooks keep running. A command that changes starts switched on and waits for your approval again
+- Editable as JSON in the app or via IPC
 
-Implementation: `packages/runtime/src/agent/hooks/project-hooks.ts`
+Implementation: `packages/runtime/src/agent/hooks/project-hooks.ts`, `hook-sources.ts` (list, approval), `hook-switches.ts`
 
 ---
 

@@ -13,9 +13,10 @@
  *    content of every workspace script its commands run (`hook-script-refs.ts`),
  *    so any edit (a new command, a changed matcher or timeout, a rewritten
  *    `.claude/hooks/check.sh`) needs consent again;
- *  - given only by the user saving the config from Mokun's Project Hooks
- *    settings (`saveTrustedProjectHooksJson`): they consent to exactly the text
- *    they see and save, so a concurrent disk edit cannot slip in between.
+ *  - given only by the user on Mokun's Hooks page: by saving the config
+ *    (`saveTrustedProjectHooksJson`) or by allowing the hooks they were shown
+ *    (`trustHookSource`, which echoes their hash), so a concurrent disk edit
+ *    cannot slip in between.
  * Skill hooks are consented separately, per skill package
  * (`skills/skill-hook-trust-store.ts`), beside this store.
  */
@@ -102,7 +103,7 @@ export function projectHooksNeedConsent(config: MokunProjectHooksConfig): boolea
 }
 
 /** Real workspace root, so a symlinked checkout keys the same consent. */
-function storeKey(workspaceRoot: string): { key: string; root: string } {
+export function hooksWorkspaceKey(workspaceRoot: string): { key: string; root: string } {
   let root = path.resolve(workspaceRoot);
   try {
     root = fs.realpathSync(root);
@@ -141,7 +142,7 @@ export function resolveProjectHooksTrust(
 ): ProjectHooksTrustStatus {
   if (!projectHooksNeedConsent(config)) return { state: "inactive" };
   const hooksHash = computeProjectHooksHash(config, workspaceRoot);
-  const { key, root } = storeKey(workspaceRoot);
+  const { key, root } = hooksWorkspaceKey(workspaceRoot);
   const entry = readStore(configDir, storeFile).trustedByWorkspace[key];
   if (!entry || entry.workspaceRoot !== root) return { state: "untrusted", hooksHash };
   return { state: entry.hooksHash === hooksHash ? "trusted" : "changed", hooksHash };
@@ -149,7 +150,7 @@ export function resolveProjectHooksTrust(
 
 /**
  * Record the user's consent to exactly `config`. Only a user action may call
- * this (the Project Hooks settings save) — never the model or a file watcher.
+ * this (the Hooks page) — never the model or a file watcher.
  */
 export function recordProjectHooksTrust(
   configDir: string,
@@ -158,7 +159,7 @@ export function recordProjectHooksTrust(
   storeFile: string = STORE_FILE
 ): ProjectHooksTrustStatus {
   const store = readStore(configDir, storeFile);
-  const { key, root } = storeKey(workspaceRoot);
+  const { key, root } = hooksWorkspaceKey(workspaceRoot);
   if (!projectHooksNeedConsent(config)) {
     if (store.trustedByWorkspace[key]) {
       delete store.trustedByWorkspace[key];
@@ -180,25 +181,22 @@ export function recordProjectHooksTrust(
 export type ImportedHooksConsent = Pick<ProjectHooksTrustEntry, "hooksHash" | "sources">;
 
 /**
- * Hash of imported hooks: each source's commands, the workspace scripts they
- * run and, for a plugin, the digest of its files. One source hashes as itself.
+ * Hash of one imported source: its commands, the workspace scripts they run
+ * and, for a plugin, the digest of its files.
  */
 export function importedHooksHash(
-  parts: ReadonlyArray<{ config: MokunProjectHooksConfig; contentDigest?: string }>,
+  part: { config: MokunProjectHooksConfig; contentDigest?: string },
   workspaceRoot: string
 ): string {
-  const hashes = parts.map(({ config, contentDigest }) => {
-    const hash = computeProjectHooksHash(config, workspaceRoot);
-    return contentDigest ? digestOf({ hash, contentDigest }) : hash;
-  });
-  return hashes.length === 1 ? hashes[0]! : digestOf(hashes);
+  const hash = computeProjectHooksHash(part.config, workspaceRoot);
+  return part.contentDigest ? digestOf({ hash, contentDigest: part.contentDigest }) : hash;
 }
 
 export function readImportedHooksConsent(
   configDir: string,
   workspaceRoot: string
 ): ImportedHooksConsent | undefined {
-  const { key, root } = storeKey(workspaceRoot);
+  const { key, root } = hooksWorkspaceKey(workspaceRoot);
   const entry = readStore(configDir, IMPORTED_HOOKS_TRUST_STORE).trustedByWorkspace[key];
   return entry?.workspaceRoot === root ? entry : undefined;
 }
@@ -210,7 +208,7 @@ export function recordImportedHooksConsent(
   consent: ImportedHooksConsent
 ): void {
   const store = readStore(configDir, IMPORTED_HOOKS_TRUST_STORE);
-  const { key, root } = storeKey(workspaceRoot);
+  const { key, root } = hooksWorkspaceKey(workspaceRoot);
   store.trustedByWorkspace[key] = {
     workspaceRoot: root,
     ...consent,

@@ -8,6 +8,7 @@ describe("customize panes", () => {
       "index",
       "mcp",
       "skills",
+      "hooks",
       "security",
       "docsync"
     ]);

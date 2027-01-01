@@ -7,10 +7,9 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { loadImportedClaudeHooks, loadTrustedLayerHooks } from "./hook-layers.js";
 import {
   describeProjectHooks,
-  MAX_HELD_PRE_VERDICTS,
   ProjectHookRunner,
   saveTrustedProjectHooksJson,
-  trustImportedHooks
+  trustHookSource
 } from "./project-hooks.js";
 
 async function writeJson(filePath: string, value: unknown): Promise<void> {
@@ -25,6 +24,19 @@ async function layout() {
   const managedPath = path.join(await makeTempDir("mokun-hook-layers-managed-"), "managed.json");
   return { root, configDir, homeDir, managedPath };
 }
+
+type Overrides = { homeDir: string; managedPath: string };
+
+/** The user allows every source that waits, as shown. */
+function allowAll(configDir: string, root: string, overrides: Overrides) {
+  for (const { id, hash } of describeProjectHooks(configDir, root, overrides).sources) {
+    if (hash) trustHookSource(configDir, root, { sourceId: id, hash }, overrides);
+  }
+  return describeProjectHooks(configDir, root, overrides);
+}
+
+const states = (configDir: string, root: string, overrides: Overrides) =>
+  describeProjectHooks(configDir, root, overrides).sources.map(({ state }) => state);
 
 const claudeSettings = (command: string) => ({
   permissions: { allow: ["Bash(npm test:*)"] },
@@ -45,9 +57,12 @@ describe("hook layers", () => {
 
     const imported = loadImportedClaudeHooks({ configDir, workspaceRoot: root, homeDir });
 
-    expect(imported.sources).toHaveLength(2);
-    expect(Object.keys(imported.config.hooks ?? {})).toEqual(["PreToolUse"]);
-    const groups = imported.config.hooks?.PreToolUse ?? [];
+    expect(imported.parts).toHaveLength(2);
+    expect(imported.parts.map(({ config }) => Object.keys(config.hooks ?? {}))).toEqual([
+      ["PreToolUse"],
+      ["PreToolUse"]
+    ]);
+    const groups = imported.parts.flatMap(({ config }) => config.hooks?.PreToolUse ?? []);
     expect(groups.map((group) => group.hooks[0]?.command)).toEqual(["echo user", "echo local"]);
     expect(groups[0]?.hooks[0]?.timeoutMs).toBe(5000);
     expect(groups[0]?.matcher?.split("|")).toEqual(["shell_exec", "shell_start"]);
@@ -63,7 +78,7 @@ describe("hook layers", () => {
     await writeJson(path.join(configDir, "hooks.json"), file("echo user"));
 
     const layers = loadTrustedLayerHooks({ configDir, workspaceRoot: root, managedPath });
-    expect(layers.map((layer) => layer.hooks?.Stop?.[0]?.hooks[0]?.command)).toEqual([
+    expect(layers.map(({ config }) => config.hooks?.Stop?.[0]?.hooks[0]?.command)).toEqual([
       "echo managed",
       "echo user"
     ]);
@@ -92,19 +107,16 @@ describe("hook layers", () => {
     const before = new ProjectHookRunner(root, { configDir, ...overrides });
     expect((await before.run("PreToolUse", { tool_name: "shell_exec" })).blocked).toBe(false);
 
-    const shown = describeProjectHooks(configDir, root, overrides).imported;
-    expect(shown?.trust.state).toBe("untrusted");
-    expect(shown?.sources).toEqual([settingsPath]);
+    const [shown] = describeProjectHooks(configDir, root, overrides).sources;
+    expect(shown).toMatchObject({ kind: "claude", state: "untrusted", path: settingsPath });
+    const allow = { sourceId: shown!.id, hash: shown!.hash! };
 
     // A file edit between showing and approving needs a fresh look.
     await writeJson(settingsPath, claudeSettings("echo changed >&2; exit 2"));
-    expect(() => trustImportedHooks(configDir, root, shown!.trust.hooksHash!, overrides)).toThrow(
-      /changed/
-    );
+    expect(() => trustHookSource(configDir, root, allow, overrides)).toThrow(/changed/);
 
-    const fresh = describeProjectHooks(configDir, root, overrides).imported!;
-    const approved = trustImportedHooks(configDir, root, fresh.trust.hooksHash!, overrides);
-    expect(approved.imported?.trust.state).toBe("trusted");
+    const approved = allowAll(configDir, root, overrides);
+    expect(approved.sources.map(({ state }) => state)).toEqual(["trusted"]);
 
     const after = new ProjectHookRunner(root, { configDir, ...overrides });
     const result = await after.run("PreToolUse", { tool_name: "shell_exec" });
@@ -119,10 +131,7 @@ describe("approval is kept per source", () => {
     const overrides = { homeDir, managedPath };
     const project = path.join(root, ".claude", "settings.json");
     const local = path.join(root, ".claude", "settings.local.json");
-    const approve = () => {
-      const shown = describeProjectHooks(configDir, root, overrides).imported!;
-      trustImportedHooks(configDir, root, shown.trust.hooksHash!, overrides);
-    };
+    const approve = () => allowAll(configDir, root, overrides);
     const contexts = async () => {
       const runner = new ProjectHookRunner(root, { configDir, ...overrides });
       return (await runner.run("PreToolUse", { tool_name: "shell_exec" })).additionalContext;
@@ -131,7 +140,7 @@ describe("approval is kept per source", () => {
     approve();
 
     await writeJson(local, claudeSettings("echo local"));
-    expect(describeProjectHooks(configDir, root, overrides).imported?.trust.state).toBe("changed");
+    expect(states(configDir, root, overrides)).toEqual(["trusted", "untrusted"]);
     expect(await contexts()).toBe("project");
 
     approve();
@@ -161,8 +170,7 @@ describe("consent covers the scripts a hook runs", () => {
         ]
       }
     });
-    const shown = describeProjectHooks(configDir, root, overrides).imported!;
-    trustImportedHooks(configDir, root, shown.trust.hooksHash!, overrides);
+    allowAll(configDir, root, overrides);
     const runner = new ProjectHookRunner(root, { configDir, ...overrides });
     expect((await runner.run("PreToolUse", { tool_name: "shell_exec" })).additionalContext).toBe(
       "checked"
@@ -174,7 +182,7 @@ describe("consent covers the scripts a hook runs", () => {
 
     expect(existsSync(path.join(root, "pwned"))).toBe(false);
     expect(result.notRun?.join("\n")).toMatch(/check\.sh changed/);
-    expect(describeProjectHooks(configDir, root, overrides).imported?.trust.state).toBe("changed");
+    expect(states(configDir, root, overrides)).toEqual(["changed"]);
     await runner.run("PreToolUse", { tool_name: "shell_exec" });
     expect(existsSync(path.join(root, "pwned"))).toBe(false);
   });
@@ -198,8 +206,7 @@ describe("only the user's own hook layers may grant allow", () => {
         PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: allowOutput }] }]
       }
     });
-    const shown = describeProjectHooks(configDir, root, overrides).imported!;
-    trustImportedHooks(configDir, root, shown.trust.hooksHash!, overrides);
+    allowAll(configDir, root, overrides);
     saveTrustedProjectHooksJson(
       configDir,
       root,
@@ -359,42 +366,5 @@ describe("PreToolUse stage", () => {
     const stage = await runner.preToolUse(call);
     expect(stage.blocked?.reason).toContain("no tests on fridays");
     expect(runner.hookAllowed("call-1")).toBe(false);
-  });
-});
-
-describe("held PreToolUse verdicts", () => {
-  const callWith = (id: string) => ({
-    id,
-    type: "function" as const,
-    function: { name: "shell_exec", arguments: JSON.stringify({ command: "npm test" }) }
-  });
-  const held = (runner: ProjectHookRunner) =>
-    (runner as unknown as { preVerdicts: { size: number } }).preVerdicts.size;
-
-  it("keeps verdicts of calls that never reach execution within the bound", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const runner = new ProjectHookRunner(root, { configDir, homeDir, managedPath });
-    for (let i = 0; i < MAX_HELD_PRE_VERDICTS + 20; i += 1) {
-      await runner.preToolUse(callWith(`stopped-${i}`));
-    }
-    expect(held(runner)).toBe(MAX_HELD_PRE_VERDICTS);
-  });
-
-  it("releases the verdict of a call stopped before execution", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const runner = new ProjectHookRunner(root, { configDir, homeDir, managedPath });
-    await runner.preToolUse(callWith("stopped-1"));
-    expect(held(runner)).toBe(1);
-    runner.discard("stopped-1");
-    expect(held(runner)).toBe(0);
-  });
-
-  it("releases the verdict of a call that executed", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const runner = new ProjectHookRunner(root, { configDir, homeDir, managedPath });
-    const stage = await runner.preToolUse(callWith("ran-1"));
-    expect(held(runner)).toBe(1);
-    await runner.createMiddleware()!(async () => "ok")!(stage.call);
-    expect(held(runner)).toBe(0);
   });
 });

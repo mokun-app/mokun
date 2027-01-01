@@ -82,16 +82,14 @@ export function editPermissionRule(
   });
 }
 
-export async function trustImportedHooks(
-  deps: Pick<IpcServerDeps, "trustImportedHooks">,
-  params: unknown
-) {
-  const hooksHash = (params as { hooksHash?: unknown } | undefined)?.hooksHash;
-  if (typeof hooksHash !== "string" || !hooksHash) {
-    throw new Error("trustImportedHooks requires hooksHash");
-  }
-  if (!deps.trustImportedHooks) throw new Error("Project hooks are not available in this runtime");
-  return await deps.trustImportedHooks(hooksHash);
+export function trustHookSource(deps: Pick<IpcServerDeps, "trustHookSource">, params: unknown) {
+  if (!deps.trustHookSource) throw new Error("Project hooks are not available in this runtime");
+  return deps.trustHookSource(params as { sourceId: string; hash: string });
+}
+
+export function switchProjectHook(deps: Pick<IpcServerDeps, "switchProjectHook">, params: unknown) {
+  if (!deps.switchProjectHook) throw new Error("Project hooks are not available in this runtime");
+  return deps.switchProjectHook(params as { hookId?: string; on: boolean });
 }
 
 export function listSkillHookTrust(deps: Pick<IpcServerDeps, "listSkillHookTrust">) {

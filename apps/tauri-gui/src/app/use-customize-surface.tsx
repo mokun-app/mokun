@@ -1,5 +1,5 @@
 /**
- * What a project decides for itself (memory, index, connectors, skills, shell & security, DocSync), for the
+ * What a project decides for itself (memory, index, connectors, skills, hooks, shell & security, DocSync), for the
  * project homes and the Settings window's project group. Each pane is its settings, and — for memory, index,
  * connectors and skills — the pane's own list below them (Swift `CustomizePane.hasResourceView`).
  */
@@ -48,6 +48,8 @@ export interface CustomizeSurfaceInput {
   sharedChatSpace: boolean;
   /** The switches the project decides itself; null: the panes speak for the app or the general chats. */
   own?: OwnSwitches | null;
+  /** The code project's Hooks page. */
+  hooks?: ReactNode;
   /** The project's Shell & security page. */
   security?: ReactNode;
   /** Only a chat project's memory has an app setting behind it; a code project keeps its own. */
@@ -72,6 +74,12 @@ export interface CustomizeSurface {
   /** What the index holds, for a page that shows it among other content. */
   indexList: ReactNode;
 }
+
+/** The pages that bring their own rows instead of the settings schema's. */
+const ownPages = ({ hooks, security }: CustomizeSurfaceInput) => ({
+  hooks: { settings: hooks },
+  security: { settings: security }
+});
 
 export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurface {
   const { theme, chatStore, deps, sections, resources, onOpenSettings, onOpenAppPage } = input;
@@ -164,7 +172,7 @@ export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurf
       "skills",
       projectPane("skills", customizeDeps, () => onOpenAppPage("skills"))
     ),
-    security: { settings: input.security },
+    ...ownPages(input),
     docsync: { settings: projectPane("docsync", customizeDeps, null, sections.docSyncSlots) }
   };
 

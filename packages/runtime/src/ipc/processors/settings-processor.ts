@@ -32,7 +32,8 @@ import {
   listSkillHookTrust,
   revokeSkillHookTrust,
   setupOsSandboxAction,
-  trustImportedHooks,
+  switchProjectHook,
+  trustHookSource,
   updateProjectHooks
 } from "./settings-guard-actions.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
@@ -241,7 +242,8 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
     keepingRestoredGrants(deps, method, params, () => editPermissionRule(deps, method, params)),
   removePermissionRule: ({ deps }, params, method) =>
     keepingRestoredGrants(deps, method, params, () => editPermissionRule(deps, method, params)),
-  trustImportedHooks: ({ deps }, params) => trustImportedHooks(deps, params),
+  trustHookSource: ({ deps }, params) => trustHookSource(deps, params),
+  switchProjectHook: ({ deps }, params) => switchProjectHook(deps, params),
   listSkillHookTrust: ({ deps }) => listSkillHookTrust(deps),
   revokeSkillHookTrust: ({ deps }, params) => revokeSkillHookTrust(deps, params),
   addAllowedCommands: ({ deps }, params) => addAllowedCommands(deps, params),

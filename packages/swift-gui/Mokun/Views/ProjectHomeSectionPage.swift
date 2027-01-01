@@ -55,7 +55,7 @@ struct ProjectHomeSectionPage<Content: View>: View {
     private var sectionList: some View {
         ShellModalSidebar(label: tab.title) {
             ShellModalSidebarGroup {
-                ForEach(tab.sections) { section in
+                ForEach(tab.sections(for: appState.projectHomeKind)) { section in
                     ShellModalSidebarRow(
                         title: section.title,
                         systemImage: section.systemImage,
@@ -74,7 +74,7 @@ struct ProjectHomeSectionPage<Content: View>: View {
         SettingsMenuButton(
             label: tab.title,
             selection: Binding(get: { selection }, set: { appState.showProjectHomeSection($0) }),
-            options: tab.sections.map { SettingsSegmentOption(value: $0, label: $0.title) },
+            options: tab.sections(for: appState.projectHomeKind).map { SettingsSegmentOption(value: $0, label: $0.title) },
             icon: { $0.systemImage }
         )
     }

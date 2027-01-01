@@ -16,7 +16,7 @@ struct ProjectHomeScaffold<Header: View, Content: View>: View {
     private static var pageMaxWidth: CGFloat { 1040 }
 
     private var tab: ProjectHomeTab { appState.projectHomeTab }
-    private var scrollsAsWhole: Bool { tab.sections.isEmpty }
+    private var scrollsAsWhole: Bool { tab.defaultSection == nil }
 
     var body: some View {
         if scrollsAsWhole {

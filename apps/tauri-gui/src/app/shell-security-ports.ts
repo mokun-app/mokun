@@ -15,18 +15,10 @@ import type {
 } from "../features/settings/shell-security-port.js";
 import type { SettingsExtrasCommands } from "./use-settings-extras-commands.js";
 
-/** The sandbox, rules and hooks of the runtime in front: the same at every level. */
+/** The sandbox and rules of the runtime in front: the same at every level. */
 export type ShellRuntimeCommands = Pick<
   SettingsExtrasCommands,
-  | "loadOsSandboxStatus"
-  | "setupOsSandbox"
-  | "loadPermissionRules"
-  | "editPermissionRule"
-  | "loadProjectHooks"
-  | "saveProjectHooks"
-  | "trustImportedHooks"
-  | "loadSkillHookApprovals"
-  | "revokeSkillHookApproval"
+  "loadOsSandboxStatus" | "setupOsSandbox" | "loadPermissionRules" | "editPermissionRule"
 >;
 
 const answer = async (
@@ -68,17 +60,7 @@ export function useShellSecurityPort(input: {
   settings?: SettingsRecordPort | undefined;
 }): ShellSecurityPort {
   const { chatStore, commands, level, projectId, settings } = input;
-  const {
-    loadOsSandboxStatus,
-    setupOsSandbox,
-    loadPermissionRules,
-    editPermissionRule,
-    loadProjectHooks,
-    saveProjectHooks,
-    trustImportedHooks,
-    loadSkillHookApprovals,
-    revokeSkillHookApproval
-  } = commands;
+  const { loadOsSandboxStatus, setupOsSandbox, loadPermissionRules, editPermissionRule } = commands;
   const scoped = useMemo(() => {
     const app = appScopedPort(chatStore);
     const own = level === "app" ? app : projectScopedPort(chatStore, projectId ?? null, "project");
@@ -92,26 +74,9 @@ export function useShellSecurityPort(input: {
   const runtime = useMemo(
     () => ({
       sandbox: { load: loadOsSandboxStatus, setUp: setupOsSandbox },
-      rules: { load: loadPermissionRules, edit: editPermissionRule },
-      hooks: {
-        load: loadProjectHooks,
-        save: saveProjectHooks,
-        trustImported: trustImportedHooks,
-        loadSkillApprovals: loadSkillHookApprovals,
-        revokeSkillApproval: revokeSkillHookApproval
-      }
+      rules: { load: loadPermissionRules, edit: editPermissionRule }
     }),
-    [
-      loadOsSandboxStatus,
-      setupOsSandbox,
-      loadPermissionRules,
-      editPermissionRule,
-      loadProjectHooks,
-      saveProjectHooks,
-      trustImportedHooks,
-      loadSkillHookApprovals,
-      revokeSkillHookApproval
-    ]
+    [loadOsSandboxStatus, setupOsSandbox, loadPermissionRules, editPermissionRule]
   );
   return useMemo(() => ({ ...scoped, ...runtime }), [scoped, runtime]);
 }

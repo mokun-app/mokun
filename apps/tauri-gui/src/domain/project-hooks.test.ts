@@ -1,45 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { ownHookEntries, projectHookEntries, readProjectHooksPayload } from "./project-hooks.js";
-
-const group = (command: string) => [{ matcher: "*", hooks: [{ type: "command", command }] }];
-
-describe("projectHookEntries", () => {
-  it("lists every command with the moment it runs, unknown moments last", () => {
-    const entries = projectHookEntries(
-      JSON.stringify({
-        hooks: { Zeta: group("late"), Stop: group("done.sh"), PreToolUse: group("check.sh") }
-      })
-    );
-    expect(entries.map((entry) => entry.command)).toEqual(["check.sh", "done.sh", "late"]);
-    expect(entries[2]?.moment).toBe("Zeta");
-  });
-
-  it("lists nothing for a file that is off, broken or empty", () => {
-    expect(
-      projectHookEntries(JSON.stringify({ enabled: false, hooks: { Stop: group("x") } }))
-    ).toEqual([]);
-    expect(projectHookEntries('{ "hooks": ')).toEqual([]);
-    expect(projectHookEntries("")).toEqual([]);
-  });
-});
-
-describe("ownHookEntries", () => {
-  it("lists what is not approved yet, but not the template a project without hooks gets", () => {
-    const json = JSON.stringify({ hooks: { Stop: group("done.sh") } });
-    const listed = (state: "untrusted" | "inactive") =>
-      ownHookEntries({ path: "/w/hooks.json", json, trust: { state } }).length;
-    expect(listed("untrusted")).toBe(1);
-    expect(listed("inactive")).toBe(0);
-    expect(ownHookEntries(null)).toEqual([]);
-  });
-});
+import {
+  canSwitchHooks,
+  hookMoment,
+  hookSourceNote,
+  hookSourceTitle,
+  readProjectHooksPayload
+} from "./project-hooks.js";
 
 describe("readProjectHooksPayload", () => {
-  it("keeps a known trust state and drops an unknown one", () => {
-    expect(
-      readProjectHooksPayload({ path: "/w/hooks.json", json: "{}", trust: { state: "trusted" } })
-        .trust
-    ).toEqual({ state: "trusted" });
-    expect(readProjectHooksPayload({ trust: { state: "odd" } })).toEqual({ path: "", json: "" });
+  it("reads every source with its approval and its switches", () => {
+    const { enabled, sources, skipped } = readProjectHooksPayload({
+      path: "/ws/.mokun/hooks.json",
+      json: "{}",
+      enabled: false,
+      sources: [
+        { id: "managed", kind: "managed", path: "/m.json", state: "trusted", hooks: [] },
+        {
+          id: "plugin:kit@market",
+          kind: "plugin",
+          name: "kit",
+          path: "/kit/hooks.json",
+          state: "changed",
+          hash: "sha256:x",
+          hooks: [{ id: "k", event: "Stop", command: "notify.sh", on: false }, 7]
+        },
+        "odd"
+      ],
+      skipped: [{ event: "PreToolUse", what: "Task" }, { event: "PermissionRequest" }, 7]
+    });
+    expect(enabled).toBe(false);
+    expect(sources.map(hookSourceTitle)).toEqual(["From your organization", "kit"]);
+    expect(sources.map(canSwitchHooks)).toEqual([false, true]);
+    expect(sources.map((source) => hookSourceNote(source) === null)).toEqual([true, false]);
+    expect(sources[1]!.hooks).toEqual([
+      { id: "k", event: "Stop", command: "notify.sh", on: false }
+    ]);
+    expect(skipped).toEqual(["PreToolUse (Task)", "PermissionRequest"]);
+  });
+
+  it("takes an unknown state for not allowed and an empty answer for no hooks", () => {
+    const odd = { sources: [{ id: "a", kind: "claude", state: "later" }] };
+    expect(readProjectHooksPayload(odd).sources[0]?.state).toBe("untrusted");
+    expect(readProjectHooksPayload(null)).toEqual({
+      path: "",
+      json: "",
+      enabled: true,
+      sources: [],
+      skipped: []
+    });
+  });
+
+  it("names a moment it does not know by the event", () => {
+    expect(hookMoment("Stop")).toBe("When an answer is finished");
+    expect(hookMoment("LaterEvent")).toBe("LaterEvent");
   });
 });

@@ -223,22 +223,30 @@ final class ProjectShellOverridesTests: XCTestCase {
     }
 }
 
-final class ProjectHookEntryTests: XCTestCase {
-    func testNamesImportedHooksThatNeverRun() throws {
-        let wire = #"{"sources":["a"],"json":"{}","skipped":[{"event":"PreToolUse","what":"Task"},{"event":"PermissionRequest"}]}"#
-        let imported = try JSONDecoder().decode(ImportedProjectHooks.self, from: Data(wire.utf8))
-        XCTAssertEqual(imported.skipped.map(\.name), ["PreToolUse (Task)", "PermissionRequest"])
-        XCTAssertNotNil(imported.skippedNote)
-        XCTAssertNil(ImportedProjectHooks(sources: [], json: "", trust: nil).skippedNote)
-    }
+final class ProjectHooksPayloadTests: XCTestCase {
+    static let wire = #"""
+    {"path":"/ws/.mokun/hooks.json","json":"{}","trust":{"state":"trusted"},"enabled":true,
+     "sources":[
+       {"id":"managed","kind":"managed","path":"/Library/managed.json","state":"trusted",
+        "hooks":[{"id":"m1","event":"Stop","command":"audit","on":true}]},
+       {"id":"project","kind":"project","path":"/ws/.mokun/hooks.json","state":"trusted",
+        "hooks":[{"id":"p1","event":"PreToolUse","matcher":"shell_exec","command":"./scripts/check-command.sh","on":true},
+                 {"id":"p2","event":"PostToolUse","command":"npm run format","on":false}]},
+       {"id":"plugin:kit@market","kind":"plugin","name":"kit","path":"/plugins/kit/hooks.json","state":"changed","hash":"sha256:x",
+        "hooks":[{"id":"k1","event":"LaterEvent","command":"notify.sh","on":true}]}],
+     "skipped":[{"event":"PreToolUse","what":"Task"},{"event":"PermissionRequest"}]}
+    """#
 
-    func testListsCommandsInTheOrderTheWorkReachesThem() {
-        let json = #"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"say done"}]}],"PreToolUse":[{"matcher":"shell_exec","hooks":[{"type":"command","command":"./check.sh"},{"type":"command","command":"./log.sh"}]}]}}"#
-        XCTAssertEqual(ProjectHookEntry.entries(json: json).map(\.command), ["./check.sh", "./log.sh", "say done"])
-    }
-
-    func testAFileSwitchedOffOrBrokenListsNothing() {
-        XCTAssertEqual(ProjectHookEntry.entries(json: #"{"enabled":false,"hooks":{"Stop":[{"hooks":[{"command":"say done"}]}]}}"#), [])
-        XCTAssertEqual(ProjectHookEntry.entries(json: "{"), [])
+    func testReadsEverySourceWithItsApprovalAndSwitches() throws {
+        let hooks = try JSONDecoder().decode(ProjectHooksPayload.self, from: Data(Self.wire.utf8))
+        XCTAssertEqual(hooks.sources.map(\.canSwitch), [false, true, true])
+        XCTAssertEqual(hooks.sources.map(\.runs), [true, true, false])
+        XCTAssertEqual(hooks.sources.map { $0.note == nil }, [true, true, false])
+        XCTAssertEqual(hooks.sources[1].hooks.map(\.on), [true, false])
+        XCTAssertEqual(hooks.sources[2].title, "kit")
+        XCTAssertEqual(hooks.sources[2].hash, "sha256:x")
+        XCTAssertEqual(hooks.sources[2].hooks[0].moment, "LaterEvent", "an event this app does not know keeps its name")
+        XCTAssertEqual(hooks.skipped.map(\.name), ["PreToolUse (Task)", "PermissionRequest"])
+        XCTAssertNotNil(hooks.skippedNote)
     }
 }

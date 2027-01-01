@@ -17,6 +17,7 @@ const en = {
     mcp: "Connectors",
     skills: "Skills",
     memorySearch: "Memory & search",
+    hooks: "Hooks",
     shell: "Shell & security"
   },
   edit: "Edit",
@@ -90,6 +91,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "Connectors",
       skills: "Skills",
       memorySearch: "Erinnerungen & Suche",
+      hooks: "Hooks",
       shell: "Shell & Sicherheit"
     },
     edit: "Bearbeiten",
@@ -161,6 +163,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "Conectores",
       skills: "Skills",
       memorySearch: "Memoria y búsqueda",
+      hooks: "Hooks",
       shell: "Shell y seguridad"
     },
     edit: "Editar",
@@ -233,6 +236,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "Connecteurs",
       skills: "Skills",
       memorySearch: "Mémoire et recherche",
+      hooks: "Hooks",
       shell: "Shell et sécurité"
     },
     edit: "Modifier",
@@ -306,6 +310,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "コネクタ",
       skills: "スキル",
       memorySearch: "メモリと検索",
+      hooks: "フック",
       shell: "シェルとセキュリティ"
     },
     edit: "編集",
@@ -376,6 +381,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "连接器",
       skills: "技能",
       memorySearch: "记忆与搜索",
+      hooks: "钩子",
       shell: "Shell 与安全"
     },
     edit: "编辑",

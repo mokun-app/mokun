@@ -114,7 +114,7 @@ enum PanelCacheDomain: CaseIterable {
              "reconnectMcpServer":
             return [.mcp]
         case "deleteSkill", "setSkillEnabled", "installSkill", "installFromRegistry", "revokeSkillHookTrust",
-             "trustImportedHooks":
+             "trustHookSource", "switchProjectHook":
             return [.skills]
         case "updateMemory", "deleteMemory", "clearMemories":
             return [.memories]

@@ -59,7 +59,7 @@ export const NOTICES_JA: NoticeCatalog = {
   hooks_off: (a) => {
     const n = countArg(a, "count");
     if (n === undefined) return undefined;
-    return `このプロジェクトのフック ${n} 件は、承認するまで実行されません。プロジェクト設定の「シェルとセキュリティ」→「フック」で承認できます。`;
+    return `このプロジェクトのフック ${n} 件は、許可するまで実行されません。プロジェクト設定の「フック」で許可できます。`;
   },
   skill_hook_consent: (a) => {
     const p = consentParts(a);

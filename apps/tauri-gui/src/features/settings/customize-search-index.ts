@@ -71,12 +71,7 @@ export const CUSTOMIZE_SEARCH_ROWS: readonly CustomizeSearchHit[] = [
     uiText("settings.searchRows.customize.security.writes.subtitle")
   ),
   codeRow("customize.security.rules", "security", uiText("shellSecurity.rules.title")),
-  codeRow(
-    "customize.security.hooks",
-    "security",
-    uiText("shellSecurity.hooks.title"),
-    "hooks.json"
-  ),
+  codeRow("customize.hooks", "hooks", uiText("shellSecurity.hooks.title"), "hooks.json"),
   codeRow(
     "customize.security.npm",
     "security",

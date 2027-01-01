@@ -42,25 +42,30 @@ export {
 } from "../../hooks/hooks-config-normalize.js";
 export {
   DEFAULT_PROJECT_HOOKS_JSON,
-  describeProjectHooks,
   getProjectHooksPath,
   loadProjectHooks,
   PROJECT_HOOKS_RELATIVE_PATH,
   readProjectHooksJson,
   saveProjectHooksJson,
-  saveTrustedProjectHooksJson,
-  trustImportedHooks,
   type MokunCommandHook,
   type MokunHookGroupsByEvent,
   type MokunHookMatcherGroup,
   type MokunProjectHooksConfig,
   type HookLayerOverrides,
   type HookTrustScope,
-  type ProjectHooksPayload,
   type SkillHookGroupsOptions,
   type SkillHookSource,
   type SkillHookTrustTag
 } from "./hook-config.js";
+
+export {
+  describeProjectHooks,
+  saveTrustedProjectHooksJson,
+  switchProjectHook,
+  trustHookSource,
+  type HookSourceView,
+  type ProjectHooksPayload
+} from "./hook-sources.js";
 
 /** What the PreToolUse stage hands the guard spine for one call. */
 export interface PreToolUseStageResult {
@@ -198,7 +203,7 @@ export class ProjectHookRunner {
   }
 
   private async skillGroups(options?: SkillHookGroupsOptions): Promise<MokunHookGroupsByEvent> {
-    if (!this.skillHooks) return {};
+    if (!this.skillHooks || this.loaded.allOff) return {};
     try {
       return await this.skillHooks.groups(this.skillTrustScope(), options);
     } catch (error) {

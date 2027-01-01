@@ -1,7 +1,6 @@
 /**
- * What Claude Code's settings files declare, first because it may wait for approval, and the
- * project's `.mokun/hooks.json` as text (Swift `ProjectHooksEditorSheet`). Saving the text is the consent to run it; the imported hooks are
- * approved as shown (`ImportedClaudeHooks.tsx`).
+ * The project's `.mokun/hooks.json` as text (Swift `ProjectHooksEditorSheet`). Saving the text is the
+ * consent to run it.
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
@@ -12,13 +11,8 @@ import { DialogActions } from "../../ui/primitives/DialogActions.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { paletteFor, type ThemeMode, iconSizes, sizeStyle } from "../../ui/theme/tokens.js";
 import { SettingsButton, SettingsNote } from "./settings-controls.js";
-import { ImportedClaudeHooksSection } from "./ImportedClaudeHooks.js";
-import type { ProjectHooksActions } from "./shell-security-port.js";
-import {
-  projectHooksTrustNote,
-  type ImportedProjectHooks,
-  type ProjectHooksPayload
-} from "../../domain/project-hooks.js";
+import type { ProjectHooksActions } from "./ProjectHooksPage.js";
+import type { ProjectHooksPayload } from "../../domain/project-hooks.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
@@ -72,7 +66,7 @@ const DIALOG_WIDTH = 720;
 
 export interface ProjectHooksDialogProps {
   mode: ThemeMode;
-  actions: Pick<ProjectHooksActions, "load" | "save" | "trustImported">;
+  actions: Pick<ProjectHooksActions, "load" | "save">;
   onClose: () => void;
 }
 
@@ -81,11 +75,9 @@ interface HooksEditor {
   setJson: (json: string) => void;
   path: string;
   busy: "loading" | "saving" | null;
-  /** What the file's trust or the last save says. */
+  /** What the last save says. */
   message: string | null;
   error: string | null;
-  imported: ImportedProjectHooks | null;
-  setImported: (imported: ImportedProjectHooks | null) => void;
   reload: () => Promise<void>;
   save: () => Promise<void>;
   insertTemplate: () => void;
@@ -97,14 +89,13 @@ function useHooksEditor({ load, save }: ProjectHooksDialogProps["actions"]): Hoo
   const [busy, setBusy] = useState<HooksEditor["busy"]>("loading");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [imported, setImported] = useState<ImportedProjectHooks | null>(null);
   const live = useRef(true);
 
   const run = useCallback(
     async (
       kind: NonNullable<HooksEditor["busy"]>,
       call: () => Promise<ProjectHooksPayload>,
-      messageOf: (payload: ProjectHooksPayload) => string | null
+      done: string | null
     ): Promise<void> => {
       setBusy(kind);
       setError(null);
@@ -114,8 +105,7 @@ function useHooksEditor({ load, save }: ProjectHooksDialogProps["actions"]): Hoo
         if (!live.current) return;
         setJson(payload.json);
         setPath(payload.path);
-        setMessage(messageOf(payload));
-        setImported(payload.imported ?? null);
+        setMessage(done);
       } catch (err) {
         if (live.current) setError(unknownErrorMessage(err));
       } finally {
@@ -124,7 +114,7 @@ function useHooksEditor({ load, save }: ProjectHooksDialogProps["actions"]): Hoo
     },
     []
   );
-  const reload = useCallback(() => run("loading", load, projectHooksTrustNote), [run, load]);
+  const reload = useCallback(() => run("loading", load, null), [run, load]);
   useEffect(() => {
     live.current = true;
     void reload();
@@ -140,68 +130,14 @@ function useHooksEditor({ load, save }: ProjectHooksDialogProps["actions"]): Hoo
     busy,
     message,
     error,
-    imported,
-    setImported,
     reload,
-    save: () =>
-      run(
-        "saving",
-        () => save(json),
-        (payload) =>
-          payload.trust?.state === "trusted"
-            ? uiText("settings.hooks.savedApproved")
-            : uiText("settings.hooks.saved")
-      ),
+    save: () => run("saving", () => save(json), uiText("settings.hooks.saved")),
     insertTemplate: () => {
       setJson(PROJECT_HOOKS_TEMPLATE);
       setMessage(null);
       setError(null);
     }
   };
-}
-
-interface ImportedApproval {
-  approving: boolean;
-  message: string | null;
-  error: string | null;
-  approve: () => Promise<void>;
-  clear: () => void;
-}
-
-/** Approves the imported hooks exactly as shown, by their hash. */
-function useImportedApproval(
-  { load, trustImported }: ProjectHooksDialogProps["actions"],
-  { imported, setImported }: Pick<HooksEditor, "imported" | "setImported">
-): ImportedApproval {
-  const [approving, setApproving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const clear = (): void => {
-    setMessage(null);
-    setError(null);
-  };
-  const approve = async (): Promise<void> => {
-    const hooksHash = imported?.trust?.hooksHash;
-    if (!hooksHash) return;
-    setApproving(true);
-    clear();
-    try {
-      const payload = await trustImported(hooksHash);
-      setImported(payload.imported ?? null);
-      if (payload.imported?.trust?.state === "trusted") {
-        setMessage(uiText("settings.hooks.importedApproved"));
-      }
-    } catch (err) {
-      setError(unknownErrorMessage(err));
-      // The source files may have changed since they were shown: show what is on
-      // disk now — only the imported block, so unsaved editor text stays.
-      const fresh = await load().catch(() => null);
-      if (fresh) setImported(fresh.imported ?? null);
-    } finally {
-      setApproving(false);
-    }
-  };
-  return { approving, message, error, approve, clear };
 }
 
 function EditorHeader({
@@ -276,7 +212,6 @@ export function ProjectHooksDialog({
   onClose
 }: ProjectHooksDialogProps): JSX.Element {
   const editor = useHooksEditor(actions);
-  const approval = useImportedApproval(actions, editor);
   return (
     <Dialog
       mode={mode}
@@ -292,26 +227,12 @@ export function ProjectHooksDialog({
       }
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {editor.imported !== null ? (
-          <ImportedClaudeHooksSection
-            mode={mode}
-            imported={editor.imported}
-            approving={approval.approving}
-            disabled={editor.busy !== null}
-            message={approval.message}
-            error={approval.error}
-            onApprove={() => void approval.approve()}
-          />
-        ) : null}
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <EditorHeader
             mode={mode}
             editor={editor}
-            locked={editor.busy !== null || approval.approving}
-            onReload={() => {
-              approval.clear();
-              void editor.reload();
-            }}
+            locked={editor.busy !== null}
+            onReload={() => void editor.reload()}
           />
           <TextArea
             mode={mode}

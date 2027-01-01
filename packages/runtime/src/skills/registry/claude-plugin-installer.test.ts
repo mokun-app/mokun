@@ -140,7 +140,9 @@ describe("Claude plugin install from a GitHub URL", () => {
     );
     const configDir = makeTempDirSync("mokun-plugin-config-");
     const hooks = loadImportedClaudeHooks({ configDir, workspaceRoot, homeDir: home });
-    expect(hooks.sources).toEqual([path.join(installPath, "hooks", "hooks.json")]);
+    expect(hooks.parts.map(({ path: file }) => file)).toEqual([
+      path.join(installPath, "hooks", "hooks.json")
+    ]);
 
     // Re-installing the same content is a no-op.
     const again = await installClaudePlugin(
@@ -213,7 +215,7 @@ describe("Claude plugin install from a GitHub URL", () => {
       describeProjectHooks(configDir, workspaceRoot, {
         homeDir: home,
         managedPath: path.join(configDir, "none.json")
-      }).imported?.trust.state;
+      }).sources[0]?.state;
     expect(state()).toBe("trusted");
     setMokunPluginHooks(home, "kit", false);
     expect(state()).toBe("untrusted");

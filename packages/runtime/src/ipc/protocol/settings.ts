@@ -235,8 +235,10 @@ export interface IpcSettingsMethods {
     params: { layer: string; decision: "allow" | "ask" | "deny"; rule: string };
     result: unknown;
   };
-  /** Approve hooks imported from Claude settings files (exactly the shown `imported.trust.hooksHash`). */
-  trustImportedHooks: { params: { hooksHash: string }; result: unknown };
+  /** Allow the hooks of one source, exactly as shown (`sources[].hash`). */
+  trustHookSource: { params: { sourceId: string; hash: string }; result: unknown };
+  /** Switch one hook (`sources[].hooks[].id`) or, without an id, every hook of the project. */
+  switchProjectHook: { params: { hookId?: string; on: boolean }; result: unknown };
   /** Skill packages whose hooks the user approved for the current workspace. */
   listSkillHookTrust: { params: undefined; result: unknown };
   /** Withdraw one skill's hook approval (and its snapshot) for the current workspace. */

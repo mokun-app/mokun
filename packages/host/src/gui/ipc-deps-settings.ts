@@ -14,7 +14,8 @@ import {
   removeProviderFromSettings,
   describeProjectHooks,
   saveTrustedProjectHooksJson,
-  trustImportedHooks,
+  switchProjectHook,
+  trustHookSource,
   createRecentCommandsStore,
   loadCommandFiles,
   listSkillHookApprovals,
@@ -213,7 +214,8 @@ function hookAndCommandIpcDeps(
   | "listCommandFiles"
   | "listRecentCommands"
   | "updateProjectHooks"
-  | "trustImportedHooks"
+  | "trustHookSource"
+  | "switchProjectHook"
   | "listSkillHookTrust"
   | "revokeSkillHookTrust"
 > {
@@ -231,9 +233,14 @@ function hookAndCommandIpcDeps(
       ctx.hookRunner?.reload();
       return payload;
     },
-    // The local user approved the imported Claude hooks they were shown.
-    trustImportedHooks: (hooksHash: string) => {
-      const payload = trustImportedHooks(ctx.configDir, ctx.workspaceRoot, hooksHash);
+    // The local user allowed the hooks they were shown.
+    trustHookSource: (source) => {
+      const payload = trustHookSource(ctx.configDir, ctx.workspaceRoot, source);
+      ctx.hookRunner?.reload();
+      return payload;
+    },
+    switchProjectHook: (change) => {
+      const payload = switchProjectHook(ctx.configDir, ctx.workspaceRoot, change);
       ctx.hookRunner?.reload();
       return payload;
     },
@@ -266,7 +273,8 @@ export function settingsIpcDeps(
   | "listCommandFiles"
   | "listRecentCommands"
   | "updateProjectHooks"
-  | "trustImportedHooks"
+  | "trustHookSource"
+  | "switchProjectHook"
   | "listSkillHookTrust"
   | "revokeSkillHookTrust"
   | "listProviders"

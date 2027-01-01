@@ -71,8 +71,10 @@ describe("Claude plugin components", () => {
     ]);
 
     const imported = loadImportedClaudeHooks({ configDir, workspaceRoot, homeDir: home });
-    const hook = imported.config.hooks?.PostToolUse?.[0]?.hooks[0];
-    expect(imported.sources).toEqual([path.join(installPath, "hooks", "hooks.json")]);
+    const hook = imported.parts[0]?.config.hooks?.PostToolUse?.[0]?.hooks[0];
+    expect(imported.parts.map(({ path: file }) => file)).toEqual([
+      path.join(installPath, "hooks", "hooks.json")
+    ]);
     expect(hook?.env).toEqual({ CLAUDE_PLUGIN_ROOT: path.resolve(installPath) });
 
     const mokunDir = path.join(workspaceRoot, ".mokun");

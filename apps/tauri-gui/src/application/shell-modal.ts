@@ -9,7 +9,8 @@
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../i18n/ui-text.js";
 
-export type CustomizePaneId = "memory" | "index" | "mcp" | "skills" | "security" | "docsync";
+export type CustomizePaneId =
+  "memory" | "index" | "mcp" | "skills" | "hooks" | "security" | "docsync";
 
 export type ShellModal = { kind: "settings" };
 
@@ -46,6 +47,12 @@ export const CUSTOMIZE_PANES: Readonly<Record<CustomizePaneId, CustomizePaneEntr
     glyph: "book-open",
     subtitle: uiText("shell.customize.skills.subtitle")
   },
+  hooks: {
+    id: "hooks",
+    title: uiText("shell.customize.hooks.title"),
+    glyph: "lightning",
+    subtitle: uiText("shell.customize.hooks.subtitle")
+  },
   security: {
     id: "security",
     title: uiText("shell.customize.security.title"),
@@ -65,6 +72,7 @@ const CODE_PANES: readonly CustomizePaneId[] = [
   "index",
   "mcp",
   "skills",
+  "hooks",
   "security",
   "docsync"
 ];

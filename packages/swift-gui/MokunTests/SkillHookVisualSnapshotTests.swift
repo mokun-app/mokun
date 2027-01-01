@@ -143,18 +143,19 @@ Any change to the package asks again. If you decline, the hooks stay off and Mok
         try await writeHosted(sheet, to: dir, name: "mac-shell-cleanup", scheme: .light)
     }
 
-    func testRenderProjectHooksRow() async throws {
+    func testRenderProjectHooksPage() async throws {
         let dir = try outputDirectory()
         let model = SettingsViewModel()
-        model.hooksJson = #"{"hooks":{"PreToolUse":[{"matcher":"shell_exec","hooks":[{"type":"command","command":"./scripts/check-command.sh"}]}]}}"#
-        model.projectHooksAreTrusted = true
+        model.projectHooks = try JSONDecoder().decode(ProjectHooksPayload.self, from: Data(ProjectHooksPayloadTests.wire.utf8))
         model.skillHookApprovals = try PreviewFixtures.decodeSkillHookApprovals()
         for scheme in [ColorScheme.light, .dark] {
-            let card = SettingsCard { ProjectHooksRow(model: model, isExpanded: true) }
+            let page = ProjectHooksPage(model: model)
                 .environment(MokunAPIService.shared)
+                .environment(\.settingsPaneTitle, ProjectHomeSection.hooks.paneTitle)
+                .toggleStyle(.mokunRow)
                 .padding(20)
                 .background(MokunTheme.windowBackground)
-            try await writeHosted(card, to: dir, name: "mac-project-hooks", scheme: scheme)
+            try await writeHosted(page, to: dir, name: "mac-project-hooks", scheme: scheme)
         }
     }
 

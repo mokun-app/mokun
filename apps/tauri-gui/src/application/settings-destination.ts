@@ -24,9 +24,11 @@ export function appLanding(category: string): SettingsLanding {
   return { destination: { kind: "app", category } };
 }
 
-/** A project pane lands on its own page; Security has none and lands on the app's Shell page. */
+/** A project pane lands on its own page; Security and Hooks have none here and land on the app's Shell page. */
 export function projectLanding(pane: CustomizePaneId): SettingsLanding {
-  return pane === "security" ? appLanding("shell") : { destination: { kind: "project", pane } };
+  return pane === "security" || pane === "hooks"
+    ? appLanding("shell")
+    : { destination: { kind: "project", pane } };
 }
 
 /**

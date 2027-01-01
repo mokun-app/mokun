@@ -76,7 +76,7 @@
   "packages/swift-gui/Mokun/Services/MokunAPIService+Design.swift": 429,
   "packages/swift-gui/Mokun/Services/MokunAPIService+PanelCache.swift": 488,
   "packages/swift-gui/Mokun/Services/MokunAPIService+Sessions.swift": 457,
-  "packages/swift-gui/Mokun/Services/MokunAPIService+Settings.swift": 478,
+  "packages/swift-gui/Mokun/Services/MokunAPIService+Settings.swift": 437,
   "packages/swift-gui/Mokun/Services/VoiceAudioDevices.swift": 490,
   "packages/swift-gui/Mokun/ViewModels/AgentsViewModel.swift": 639,
   "packages/swift-gui/Mokun/ViewModels/ChatTimelineViewModel.swift": 535,

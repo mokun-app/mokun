@@ -43,7 +43,7 @@ struct ProjectHomeSettingsTab: View {
             }
         case .memorySearch: SettingsPage { memorySearch(settings) }
         case .shell: SettingsPage { ShellSecurityPage(level: .chat(root: project.rootPath)) }
-        case .instructions, .sources, .memories: EmptyView()
+        case .instructions, .sources, .memories, .hooks: EmptyView()
         }
     }
 

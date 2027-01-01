@@ -2,6 +2,7 @@
 
 import type { App, Command } from "../app.js";
 import { factsOr } from "../ui/facts.js";
+import { hooks } from "./hooks.js";
 import { permissions } from "./permissions.js";
 import { records, str } from "./values.js";
 
@@ -67,8 +68,8 @@ export const safetyCommands: Command[] = [
   { name: "memory", description: "What Mokun remembers here", run: memory },
   {
     name: "hooks",
-    description: "Project hooks",
-    run: view("getProjectHooks", "Hooks", "This project has no hooks")
+    description: "Commands that run on their own here",
+    run: hooks
   },
   {
     name: "sandbox",

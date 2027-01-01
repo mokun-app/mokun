@@ -115,7 +115,7 @@ extension SettingsView {
         case .index: KnowledgeIndexView()
         case .mcp: MCPView()
         case .skills: SkillsView()
-        case .docsync, .security: EmptyView()
+        case .docsync, .hooks, .security: EmptyView()
         }
     }
 }

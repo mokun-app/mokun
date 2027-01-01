@@ -712,22 +712,6 @@ const en = {
     unavailable: "Settings are unavailable",
     noRecord: "The runtime did not return the settings record."
   },
-  importedHooks: {
-    noteUntrusted:
-      "Not approved — these imported hooks do not run. Review the commands, then approve them.",
-    noteChanged:
-      "Some are new or changed since you approved them. Those do not run until you approve.",
-    approved: "Approved",
-    changed: "Changed",
-    notApproved: "Not approved",
-    nothing: "Nothing to approve",
-    title: "Imported from Claude Code",
-    jsonLabel: "Imported hooks JSON (read-only)",
-    approveHint: "Allow exactly these commands to run in this project",
-    approving: "Approving",
-    approve: "Approve imported hooks",
-    note: "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. What is new or changed stays off until you approve it."
-  },
   index: {
     loadError: "The index status is not available — connect to the Mokun runtime.",
     title: "Indexed folders",
@@ -838,13 +822,7 @@ const en = {
     keptRule: "No longer in its file, still applies on {{device}}"
   },
   hooks: {
-    noteUntrusted:
-      "Not approved — these hooks do not run. Review the commands, then Save to approve them.",
-    noteChanged:
-      "Changed since you approved it — hooks are off. Review the commands, then Save to approve.",
-    savedApproved: "Hooks saved and approved.",
     saved: "Hooks saved.",
-    importedApproved: "Imported hooks approved.",
     title: "Project hooks",
     saving: "Saving",
     save: "Save",
@@ -1695,22 +1673,6 @@ export const settings: SectionCatalogs<typeof en> = {
       unavailable: "Einstellungen sind nicht verfügbar",
       noRecord: "Die Runtime hat keine Einstellungen zurückgegeben."
     },
-    importedHooks: {
-      noteUntrusted:
-        "Nicht freigegeben – diese importierten Hooks laufen nicht. Prüfe die Befehle und gib sie dann frei.",
-      noteChanged:
-        "Einige sind neu oder seit deiner Freigabe geändert. Die laufen erst, wenn du sie freigibst.",
-      approved: "Freigegeben",
-      changed: "Geändert",
-      notApproved: "Nicht freigegeben",
-      nothing: "Nichts freizugeben",
-      title: "Aus Claude Code importiert",
-      jsonLabel: "JSON der importierten Hooks (schreibgeschützt)",
-      approveHint: "Genau diese Befehle in diesem Projekt ausführen lassen",
-      approving: "Wird freigegeben",
-      approve: "Importierte Hooks freigeben",
-      note: "Aus den Claude-Code-Einstellungen gelesen und auf Mokun-Tool-Namen übertragen. Bearbeite sie in diesen Dateien; Mokun schreibt sie nie. Was neu oder geändert ist, bleibt aus, bis du es freigibst."
-    },
     index: {
       loadError: "Der Indexstatus ist nicht verfügbar – verbinde dich mit der Mokun-Runtime.",
       title: "Indexierte Ordner",
@@ -1822,13 +1784,7 @@ export const settings: SectionCatalogs<typeof en> = {
       keptRule: "Steht nicht mehr in der Datei, gilt auf {{device}} weiter"
     },
     hooks: {
-      noteUntrusted:
-        "Nicht freigegeben – diese Hooks laufen nicht. Prüfe die Befehle und gib sie dann mit „Speichern“ frei.",
-      noteChanged:
-        "Seit der Freigabe geändert – Hooks sind aus. Prüfe die Befehle und gib sie dann mit „Speichern“ frei.",
-      savedApproved: "Hooks gespeichert und freigegeben.",
       saved: "Hooks gespeichert.",
-      importedApproved: "Importierte Hooks freigegeben.",
       title: "Projekt-Hooks",
       saving: "Wird gespeichert",
       save: "Speichern",
@@ -2678,22 +2634,6 @@ export const settings: SectionCatalogs<typeof en> = {
       unavailable: "Los ajustes no están disponibles",
       noRecord: "El runtime no devolvió los ajustes."
     },
-    importedHooks: {
-      noteUntrusted:
-        "Sin aprobar: estos hooks importados no se ejecutan. Revisa los comandos y luego apruébalos.",
-      noteChanged:
-        "Algunos son nuevos o han cambiado desde que los aprobaste. Esos no se ejecutan hasta que los apruebes.",
-      approved: "Aprobados",
-      changed: "Modificados",
-      notApproved: "Sin aprobar",
-      nothing: "Nada que aprobar",
-      title: "Importados de Claude Code",
-      jsonLabel: "JSON de los hooks importados (solo lectura)",
-      approveHint: "Permitir que exactamente estos comandos se ejecuten en este proyecto",
-      approving: "Aprobando",
-      approve: "Aprobar hooks importados",
-      note: "Leídos de los ajustes de Claude Code y traducidos a nombres de herramientas de Mokun. Edítalos en esos archivos; Mokun nunca los escribe. Lo nuevo o modificado permanece desactivado hasta que lo apruebes."
-    },
     index: {
       loadError: "El estado del índice no está disponible: conéctate al runtime de Mokun.",
       title: "Carpetas indexadas",
@@ -2808,13 +2748,7 @@ export const settings: SectionCatalogs<typeof en> = {
       keptRule: "Ya no está en su archivo, sigue aplicándose en {{device}}"
     },
     hooks: {
-      noteUntrusted:
-        "Sin aprobar: estos hooks no se ejecutan. Revisa los comandos y haz clic en Guardar para aprobarlos.",
-      noteChanged:
-        "Cambió desde que lo aprobaste: los hooks están desactivados. Revisa los comandos y haz clic en Guardar para aprobar.",
-      savedApproved: "Hooks guardados y aprobados.",
       saved: "Hooks guardados.",
-      importedApproved: "Hooks importados aprobados.",
       title: "Hooks del proyecto",
       saving: "Guardando",
       save: "Guardar",
@@ -3670,22 +3604,6 @@ export const settings: SectionCatalogs<typeof en> = {
       unavailable: "Les paramètres ne sont pas disponibles",
       noRecord: "Le runtime n’a pas renvoyé les paramètres."
     },
-    importedHooks: {
-      noteUntrusted:
-        "Non approuvés — ces hooks importés ne s’exécutent pas. Vérifiez les commandes, puis approuvez-les.",
-      noteChanged:
-        "Certains sont nouveaux ou modifiés depuis votre approbation. Ceux-là ne s’exécutent pas tant que vous ne les approuvez pas.",
-      approved: "Approuvés",
-      changed: "Modifiés",
-      notApproved: "Non approuvés",
-      nothing: "Rien à approuver",
-      title: "Importés depuis Claude Code",
-      jsonLabel: "JSON des hooks importés (lecture seule)",
-      approveHint: "Autoriser exactement ces commandes à s’exécuter dans ce projet",
-      approving: "Approbation…",
-      approve: "Approuver les hooks importés",
-      note: "Lus depuis les paramètres de Claude Code et convertis en noms d’outils Mokun. Modifiez-les dans ces fichiers ; Mokun ne les écrit jamais. Ce qui est nouveau ou modifié reste désactivé jusqu’à votre approbation."
-    },
     index: {
       loadError: "L’état de l’index n’est pas disponible — connectez-vous au runtime Mokun.",
       title: "Dossiers indexés",
@@ -3801,13 +3719,7 @@ export const settings: SectionCatalogs<typeof en> = {
       keptRule: "N’est plus dans son fichier, s’applique toujours sur {{device}}"
     },
     hooks: {
-      noteUntrusted:
-        "Non approuvés — ces hooks ne s’exécutent pas. Vérifiez les commandes, puis cliquez sur Enregistrer pour les approuver.",
-      noteChanged:
-        "Modifié depuis votre approbation — les hooks sont désactivés. Vérifiez les commandes, puis cliquez sur Enregistrer pour approuver.",
-      savedApproved: "Hooks enregistrés et approuvés.",
       saved: "Hooks enregistrés.",
-      importedApproved: "Hooks importés approuvés.",
       title: "Hooks du projet",
       saving: "Enregistrement",
       save: "Enregistrer",
@@ -4630,20 +4542,6 @@ export const settings: SectionCatalogs<typeof en> = {
       unavailable: "设置不可用",
       noRecord: "运行时没有返回设置记录。"
     },
-    importedHooks: {
-      noteUntrusted: "未批准——这些导入的钩子不会运行。请检查命令后再批准。",
-      noteChanged: "其中一些是新的，或在你批准后有更改。这些在你批准之前不会运行。",
-      approved: "已批准",
-      changed: "已更改",
-      notApproved: "未批准",
-      nothing: "无需批准",
-      title: "从 Claude Code 导入",
-      jsonLabel: "导入的钩子 JSON（只读）",
-      approveHint: "仅允许这些命令在此项目中运行",
-      approving: "正在批准",
-      approve: "批准导入的钩子",
-      note: "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。新增或更改的内容在你批准之前保持关闭。"
-    },
     index: {
       loadError: "索引状态不可用——请连接到 Mokun 运行时。",
       title: "已索引的文件夹",
@@ -4750,11 +4648,7 @@ export const settings: SectionCatalogs<typeof en> = {
       keptRule: "原文件中已没有此项，但在{{device}}上仍然生效"
     },
     hooks: {
-      noteUntrusted: "未批准——这些钩子不会运行。请检查命令，然后点击“保存”以批准。",
-      noteChanged: "批准后已更改——钩子已关闭。请检查命令，然后点击“保存”以批准。",
-      savedApproved: "钩子已保存并批准。",
       saved: "钩子已保存。",
-      importedApproved: "导入的钩子已批准。",
       title: "项目钩子",
       saving: "正在保存",
       save: "保存",
@@ -5593,22 +5487,6 @@ export const settings: SectionCatalogs<typeof en> = {
       unavailable: "設定を利用できません",
       noRecord: "ランタイムが設定を返しませんでした。"
     },
-    importedHooks: {
-      noteUntrusted:
-        "未承認のため、読み込んだフックは実行されません。コマンドを確認してから承認してください。",
-      noteChanged:
-        "承認後に追加または変更されたものがあります。それらは承認するまで実行されません。",
-      approved: "承認済み",
-      changed: "変更あり",
-      notApproved: "未承認",
-      nothing: "承認するものはありません",
-      title: "Claude Code から読み込み",
-      jsonLabel: "読み込んだフックの JSON（読み取り専用）",
-      approveHint: "このプロジェクトで、これらのコマンドだけ実行を許可",
-      approving: "承認中",
-      approve: "読み込んだフックを承認",
-      note: "Claude Code の設定から読み込み、Mokun のツール名に変換したものです。編集はそれらのファイルで行ってください。Mokun が書き込むことはありません。追加または変更されたものは、承認するまでオフのままです。"
-    },
     index: {
       loadError: "インデックスの状態を取得できません。Mokun ランタイムに接続してください。",
       title: "インデックス済みのフォルダ",
@@ -5717,13 +5595,7 @@ export const settings: SectionCatalogs<typeof en> = {
       keptRule: "元のファイルからは削除されましたが、{{device}}では引き続き適用されます"
     },
     hooks: {
-      noteUntrusted:
-        "未承認のため、これらのフックは実行されません。コマンドを確認し、「保存」して承認してください。",
-      noteChanged:
-        "承認後に変更されたため、フックはオフです。コマンドを確認し、「保存」して承認してください。",
-      savedApproved: "フックを保存して承認しました。",
       saved: "フックを保存しました。",
-      importedApproved: "読み込んだフックを承認しました。",
       title: "プロジェクトのフック",
       saving: "保存中",
       save: "保存",

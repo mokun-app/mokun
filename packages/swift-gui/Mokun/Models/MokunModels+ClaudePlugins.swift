@@ -40,7 +40,7 @@ struct ClaudePluginHook: Decodable, Hashable, Sendable {
     let event: String
     let command: String
 
-    var moment: String { ProjectHookEntry.moment(of: event) }
+    var moment: String { ProjectHook.moment(of: event) }
 }
 
 struct ClaudePluginWarning: Decodable, Hashable, Sendable {

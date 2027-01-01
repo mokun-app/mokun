@@ -80,47 +80,6 @@ extension MokunAPIService {
         return decoded
     }
 
-    func getProjectHooks() async throws -> ProjectHooksPayload {
-        guard let result = try await performActionRaw(method: "getProjectHooks", params: [:]) as? [String: Any] else {
-            throw APIError.decodingError
-        }
-        return try IpcJSON.decode(result, decoder: decoder) as ProjectHooksPayload
-    }
-
-    func updateProjectHooks(json: String) async throws -> ProjectHooksPayload {
-        guard let result = try await performActionRaw(method: "updateProjectHooks", params: ["json": json]) as? [String: Any] else {
-            throw APIError.decodingError
-        }
-        return try IpcJSON.decode(result, decoder: decoder) as ProjectHooksPayload
-    }
-
-    /// Approve exactly the imported Claude hooks the user was shown. Throws when
-    /// the source files changed since — reload and show them again.
-    func trustImportedHooks(hooksHash: String) async throws -> ProjectHooksPayload {
-        guard let result = try await performActionRaw(method: "trustImportedHooks", params: ["hooksHash": hooksHash]) as? [String: Any] else {
-            throw APIError.decodingError
-        }
-        return try IpcJSON.decode(result, decoder: decoder) as ProjectHooksPayload
-    }
-
-    /// Skill-hook approvals the user gave for the open project.
-    func listSkillHookTrust() async throws -> [SkillHookApproval] {
-        try SkillHookApproval.decodeList(
-            from: try await performActionRaw(method: "listSkillHookTrust", params: [:])
-        )
-    }
-
-    /// Withdraw one skill's hook approval (local clients only); the next activation asks again.
-    func revokeSkillHookTrust(skillId: String) async throws -> Bool {
-        guard let result = try await performActionRaw(
-            method: "revokeSkillHookTrust",
-            params: ["skillId": skillId]
-        ) as? [String: Any] else {
-            throw APIError.decodingError
-        }
-        return result["revoked"] as? Bool ?? false
-    }
-
     /// Layered permission rules (managed / user / project / local / Claude Code
     /// imports), read-only. Missing fields decode as empty.
     func getPermissionRules() async throws -> PermissionRulesSnapshot {

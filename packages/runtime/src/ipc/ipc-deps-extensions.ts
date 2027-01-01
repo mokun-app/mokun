@@ -68,8 +68,10 @@ export interface IpcExtensionDeps {
   getProjectHooks?: () => ProjectHooksPayload;
   /** A local user's Settings save — writes the file AND records consent to it. */
   updateProjectHooks?: (json: string) => Promise<ProjectHooksPayload> | ProjectHooksPayload;
-  /** A local user approved the imported Claude hooks shown with `hooksHash`. */
-  trustImportedHooks?: (hooksHash: string) => Promise<ProjectHooksPayload> | ProjectHooksPayload;
+  /** A local user allowed the hooks of one source, shown with `hash`. */
+  trustHookSource?: (source: { sourceId: string; hash: string }) => ProjectHooksPayload;
+  /** A local user switched one hook, or every hook of the project (no `hookId`). */
+  switchProjectHook?: (change: { hookId?: string; on: boolean }) => ProjectHooksPayload;
   /** Skill-hook approvals for the current workspace (Mokun's config dir, never a repo file). */
   listSkillHookTrust?: () => SkillHookApproval[];
   /** Withdraw one skill's hook approval; running hooks stop, the next activation asks again. */

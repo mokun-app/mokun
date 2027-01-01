@@ -103,7 +103,7 @@ describe("SettingsView", () => {
     expect(screen.queryByRole("button", { name: "Memory" })).toBeNull();
     rerender(view({ project: code, query: "hooks" }));
     fireEvent.click(screen.getByText("Hooks"));
-    expect(onOpen).toHaveBeenCalledWith("security");
+    expect(onOpen).toHaveBeenCalledWith("hooks");
   });
 
   it("lists matching rows, stacks matching panes and project hits under the group", () => {

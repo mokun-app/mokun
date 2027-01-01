@@ -10,6 +10,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
     case general
     case mcp
     case skills
+    case hooks
     case memorySearch
     case shell
 
@@ -18,7 +19,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
     var tab: ProjectHomeTab {
         switch self {
         case .instructions, .sources, .memories: return .knowledge
-        case .general, .mcp, .skills, .memorySearch, .shell: return .settings
+        case .general, .mcp, .skills, .hooks, .memorySearch, .shell: return .settings
         }
     }
 
@@ -30,6 +31,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .general: return String(localized: "General")
         case .mcp: return String(localized: "Connectors")
         case .skills: return String(localized: "Skills")
+        case .hooks: return String(localized: "Hooks")
         case .memorySearch: return String(localized: "Memory & search")
         case .shell: return String(localized: "Shell & security")
         }
@@ -48,6 +50,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .general: return "gearshape"
         case .mcp: return CustomizePane.mcp.systemImage
         case .skills: return CustomizePane.skills.systemImage
+        case .hooks: return CustomizePane.hooks.systemImage
         case .memorySearch: return "magnifyingglass"
         case .shell: return CustomizePane.security.systemImage
         }
@@ -60,6 +63,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .memory, .index: return .memorySearch
         case .mcp: return .mcp
         case .skills: return .skills
+        case .hooks: return kind == .code ? .hooks : .general
         case .security: return .shell
         case .docsync: return kind == .code ? .memorySearch : .general
         case nil: return .general
@@ -73,22 +77,22 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .skills: return [.skillsEnabled]
         case .memorySearch: return [.autoMemoryEnabled, .projectKnowledgeEnabled, .projectRerankerEnabled]
         case .shell: return [.shellAutoApprove, .shellOsSandboxMode, .shellSandboxFullNetwork, .shellSandboxLocalServers]
-        case .instructions, .sources, .memories, .general: return []
+        case .instructions, .sources, .memories, .general, .hooks: return []
         }
     }
 }
 
 extension ProjectHomeTab {
-    /// The sections the tab's left list offers, the same in every kind of project; empty for the tabs that are one page.
-    var sections: [ProjectHomeSection] {
+    /// The sections the tab's left list offers; empty for the tabs that are one page. Only a code project has hooks.
+    func sections(for kind: ProjectKind) -> [ProjectHomeSection] {
         switch self {
         case .knowledge: return [.instructions, .sources, .memories]
-        case .settings: return [.general, .mcp, .skills, .memorySearch, .shell]
+        case .settings: return [.general, .mcp, .skills] + (kind == .code ? [.hooks] : []) + [.memorySearch, .shell]
         default: return []
         }
     }
 
-    var defaultSection: ProjectHomeSection? { sections.first }
+    var defaultSection: ProjectHomeSection? { sections(for: .code).first }
 }
 
 /// The section each tab of each project's home shows. Kept in memory while the app runs — switching projects

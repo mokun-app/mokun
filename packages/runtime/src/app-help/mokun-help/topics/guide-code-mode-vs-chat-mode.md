@@ -12,7 +12,7 @@ Mokun has three surfaces: **Code**, **Chat** and **Design**. The **Code / Chat /
 | **Checkpoints**      | **Restore checkpoint** on user messages; per-file **Undo** / **Redo** in the turn's Files Changed review | Hidden                                                                               |
 | **Regenerate**       | —                                                                                                        | Last assistant turn; earlier turns **Fork from here**                                |
 | **Chat projects**    | —                                                                                                        | **Projects** tree in the sidebar; a project's home opens from its row                |
-| **Project settings** | General, Connectors, Skills, Memory & search, Shell & security                                           | General, Connectors, Skills, Memory & search, Shell & security                       |
+| **Project settings** | General, Connectors, Skills, Memory & search, Shell & security                                           | General, Connectors, Skills, Hooks, Memory & search, Shell & security                |
 
 All three surfaces share: the session sidebar, providers, model and thinking pickers, approval modes, memory, skills, MCP, settings and voice I/O.
 

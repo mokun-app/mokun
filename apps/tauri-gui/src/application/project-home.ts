@@ -24,19 +24,30 @@ export const CODE_HOME_TABS: readonly ProjectHomeTab[] = [
 ];
 
 export type ProjectHomeSection =
-  "instructions" | "sources" | "memories" | "general" | "mcp" | "skills" | "memorySearch" | "shell";
+  | "instructions"
+  | "sources"
+  | "memories"
+  | "general"
+  | "mcp"
+  | "skills"
+  | "hooks"
+  | "memorySearch"
+  | "shell";
 
 const SECTIONS: Readonly<Record<ProjectHomeTab, readonly ProjectHomeSection[]>> = {
   chats: [],
   files: [],
   changes: [],
   knowledge: ["instructions", "sources", "memories"],
-  settings: ["general", "mcp", "skills", "memorySearch", "shell"]
+  settings: ["general", "mcp", "skills", "hooks", "memorySearch", "shell"]
 };
 
-/** The sections `tab`'s left list offers; empty for the tabs that are one page. */
-export function sectionsOfTab(tab: ProjectHomeTab): readonly ProjectHomeSection[] {
-  return SECTIONS[tab];
+/** The sections `tab`'s left list offers; empty for the tabs that are one page. Only a code project has hooks. */
+export function sectionsOfTab(
+  tab: ProjectHomeTab,
+  kind: "chat" | "code"
+): readonly ProjectHomeSection[] {
+  return kind === "code" ? SECTIONS[tab] : SECTIONS[tab].filter((section) => section !== "hooks");
 }
 
 export function tabOfSection(section: ProjectHomeSection): ProjectHomeTab {
@@ -77,6 +88,8 @@ export function sectionForPane(pane: CustomizePaneId | null): ProjectHomeSection
       return "mcp";
     case "skills":
       return "skills";
+    case "hooks":
+      return "hooks";
     case "security":
       return "shell";
     default:

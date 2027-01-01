@@ -30,7 +30,7 @@ extension SettingsView {
         case .skills:
             ProjectSkillsSettings(model: viewModel)
         // Their pages sit on a project's home.
-        case .security, .docsync:
+        case .hooks, .security, .docsync:
             EmptyView()
         }
     }
@@ -41,7 +41,7 @@ extension CustomizePane {
     var hasResourceView: Bool {
         switch self {
         case .memory, .index, .mcp, .skills: return true
-        case .security, .docsync: return false
+        case .hooks, .security, .docsync: return false
         }
     }
 }

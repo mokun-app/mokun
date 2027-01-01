@@ -20,11 +20,35 @@ extension SettingsViewModel {
         }
     }
 
-    /// The user approved the imported Claude hooks exactly as shown (their hash).
-    func approveImportedHooks(apiService: MokunAPIService) async {
-        guard let hooksHash = importedHooks?.trust?.hooksHash, !hooksHash.isEmpty else { return }
+    /// The user allowed the hooks of `source` exactly as shown (their hash).
+    func allowHooks(of source: ProjectHookSource, apiService: MokunAPIService) async {
+        guard let hash = source.hash else { return }
+        await answerAboutHooks(apiService) { try await apiService.trustHookSource(source.id, hash: hash) }
+    }
+
+    /// Switches one hook, or every hook of the project when `hook` is nil.
+    func switchHook(_ hook: ProjectHook?, on: Bool, apiService: MokunAPIService) async {
+        await answerAboutHooks(apiService) { try await apiService.switchProjectHook(hook?.id, on: on) }
+    }
+
+    private func answerAboutHooks(
+        _ apiService: MokunAPIService, _ call: @escaping () async throws -> ProjectHooksPayload
+    ) async {
         await runQueued(hooksMutations) { [weak self] in
-            await self?.performApproveImportedHooks(hooksHash: hooksHash, apiService: apiService)
+            guard let self else { return }
+            hookAnswerPending = true
+            projectHooksError = nil
+            defer { hookAnswerPending = false }
+            do {
+                let payload = try await call()
+                guard !Task.isCancelled else { return }
+                projectHooks = payload
+            } catch {
+                guard !Task.isCancelled else { return }
+                projectHooksError = error.localizedDescription
+                // The files may have changed since they were shown: show what is on disk now.
+                if let fresh = try? await apiService.getProjectHooks(), !Task.isCancelled { projectHooks = fresh }
+            }
         }
     }
 
@@ -86,16 +110,13 @@ extension SettingsViewModel {
             guard !Task.isCancelled else { return }
             hooksJson = payload.json
             hooksPath = payload.path
-            hooksMessage = payload.trustNote
-            projectHooksTrustNote = payload.trustNote
-            projectHooksAreTrusted = payload.isTrusted
-            importedHooks = payload.imported
-            importedHooksMessage = nil
-            importedHooksMessageIsError = false
+            projectHooks = payload
+            projectHooksError = nil
         } catch {
             guard !Task.isCancelled else { return }
             hooksMessage = String(localized: "Failed to load hooks: \(error.localizedDescription)")
             hooksMessageIsError = true
+            projectHooksError = hooksMessage
         }
     }
 
@@ -109,36 +130,12 @@ extension SettingsViewModel {
             guard !Task.isCancelled else { return }
             hooksJson = payload.json
             hooksPath = payload.path
-            projectHooksTrustNote = payload.trustNote
-            projectHooksAreTrusted = payload.isTrusted
-            hooksMessage = payload.isTrusted ? String(localized: "Hooks saved and approved.") : String(localized: "Hooks saved.")
-            importedHooks = payload.imported
+            projectHooks = payload
+            hooksMessage = String(localized: "Hooks saved and approved.")
         } catch {
             guard !Task.isCancelled else { return }
             hooksMessage = String(localized: "Failed to save hooks: \(error.localizedDescription)")
             hooksMessageIsError = true
-        }
-    }
-
-    private func performApproveImportedHooks(hooksHash: String, apiService: MokunAPIService) async {
-        importedHooksApproving = true
-        importedHooksMessage = nil
-        importedHooksMessageIsError = false
-        defer { importedHooksApproving = false }
-        do {
-            let payload = try await apiService.trustImportedHooks(hooksHash: hooksHash)
-            guard !Task.isCancelled else { return }
-            importedHooks = payload.imported
-            importedHooksMessage = payload.imported?.isTrusted == true ? String(localized: "Imported hooks approved.") : nil
-        } catch {
-            guard !Task.isCancelled else { return }
-            importedHooksMessage = String(localized: "Failed to approve imported hooks: \(error.localizedDescription)")
-            importedHooksMessageIsError = true
-            // The source files may have changed since they were shown: show what is on
-            // disk now (only the imported block — unsaved edits in the editor stay).
-            if let fresh = try? await apiService.getProjectHooks(), !Task.isCancelled {
-                importedHooks = fresh.imported
-            }
         }
     }
 

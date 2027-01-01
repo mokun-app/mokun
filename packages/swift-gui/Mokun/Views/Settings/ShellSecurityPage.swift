@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shell & security: how commands run, what is always allowed, rules and hooks, and the one exception. The same
+/// Shell & security: how commands run, what is always allowed, rules, and the one exception. The same
 /// page for the app and for a project (`ShellSecurityLevel`); a project shows what it decides itself and marks it.
 struct ShellSecurityPage: View {
     let level: ShellSecurityLevel
@@ -140,17 +140,10 @@ struct ShellSecurityPage: View {
         }
     }
 
-    // MARK: Rules, hooks, exception
+    // MARK: Rules, exception
 
-    @ViewBuilder private var rules: some View {
-        if level == .code {
-            settingsSection(String(localized: "Rules and hooks")) {
-                PermissionRulesRow(level: level)
-                ProjectHooksRow()
-            }
-        } else {
-            settingsSection(String(localized: "Rules")) { PermissionRulesRow(level: level) }
-        }
+    private var rules: some View {
+        settingsSection(String(localized: "Rules")) { PermissionRulesRow(level: level) }
     }
 
     private func exception(_ settings: ShellSettings) -> some View {

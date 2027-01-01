@@ -65,14 +65,12 @@ final class SettingsViewModel {
     var hooksMessage: String?
     /// The hooks message reports a failure (styled as an error, in any UI language).
     var hooksMessageIsError = false
-    /// Claude Code hooks shown read-only beside `.mokun/hooks.json`; nil when none are declared.
-    var importedHooks: ImportedProjectHooks?
-    var importedHooksApproving = false
-    var importedHooksMessage: String?
-    var importedHooksMessageIsError = false
-    /// The hooks file as saved runs; the note says why it does not.
-    var projectHooksAreTrusted = false
-    var projectHooksTrustNote: String?
+    /// The project's hooks by source; nil until the runtime has answered.
+    var projectHooks: ProjectHooksPayload?
+    /// An answer about a hook or a source is on its way.
+    var hookAnswerPending = false
+    /// Why the last load or answer of the Hooks page failed.
+    var projectHooksError: String?
     var skillHookApprovals: [SkillHookApproval] = []
     var skillHookApprovalsLoading = false
     var skillHookApprovalsError: String?
@@ -131,7 +129,7 @@ final class SettingsViewModel {
         languageServerInstalling = nil
         hooksLoading = false
         hooksSaving = false
-        importedHooksApproving = false
+        hookAnswerPending = false
         skillHookApprovalsLoading = false
         skillHookRevokingId = nil
         isResetting = false

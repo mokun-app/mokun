@@ -11,23 +11,25 @@ import {
 
 describe("project home sections", () => {
   it("lists the sections of the two tabs that have a section list", () => {
-    expect(sectionsOfTab("knowledge")).toEqual(["instructions", "sources", "memories"]);
-    expect(sectionsOfTab("settings")).toEqual([
+    expect(sectionsOfTab("knowledge", "code")).toEqual(["instructions", "sources", "memories"]);
+    expect(sectionsOfTab("settings", "code")).toEqual([
       "general",
       "mcp",
       "skills",
+      "hooks",
       "memorySearch",
       "shell"
     ]);
-    expect(sectionsOfTab("changes")).toEqual([]);
-    expect(sectionsOfTab("chats")).toEqual([]);
-    expect(sectionsOfTab("files")).toEqual([]);
+    expect(sectionsOfTab("settings", "chat")).not.toContain("hooks");
+    expect(sectionsOfTab("changes", "code")).toEqual([]);
+    expect(sectionsOfTab("chats", "code")).toEqual([]);
+    expect(sectionsOfTab("files", "code")).toEqual([]);
     expect(tabOfSection("mcp")).toBe("settings");
     expect(tabOfSection("memories")).toBe("knowledge");
   });
 
   it("holds Knowledge to content: no switch lives in its sections", () => {
-    const content = new Set(sectionsOfTab("knowledge"));
+    const content = new Set(sectionsOfTab("knowledge", "code"));
     for (const section of ["mcp", "skills", "memorySearch", "shell"] as const) {
       expect(content.has(section)).toBe(false);
     }

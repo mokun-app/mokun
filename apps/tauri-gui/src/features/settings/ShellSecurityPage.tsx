@@ -1,5 +1,5 @@
 /**
- * Shell & security (Swift `ShellSecurityPage`): how commands run, what is always allowed, rules and hooks,
+ * Shell & security (Swift `ShellSecurityPage`): how commands run, what is always allowed, rules,
  * and the one exception. The same page for the app and for a project; a project shows what it decides
  * itself and marks it.
  */
@@ -23,7 +23,6 @@ import { Spinner } from "../../ui/primitives/Spinner.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { NoticeCard } from "../interactions/NoticeCard.js";
 import { PermissionRulesRow } from "./PermissionRulesRow.js";
-import { ProjectHooksRow } from "./ProjectHooksRow.js";
 import { SandboxRow, useSandboxMachine, type SandboxMachine } from "./SandboxRow.js";
 import {
   SettingsAppLink,
@@ -236,19 +235,10 @@ function writeReviewRow(page: PageModel): JSX.Element {
 }
 
 function rulesSection(page: PageModel, level: "app" | "code"): JSX.Element {
-  const rules = <PermissionRulesRow mode={page.mode} level={level} actions={page.port.rules} />;
-  if (level === "app") {
-    return (
-      <SettingsPaneCard mode={page.mode} title={uiText("shellSecurity.rules.section")}>
-        {rules}
-      </SettingsPaneCard>
-    );
-  }
   return (
-    <SettingsPaneCard mode={page.mode} title={uiText("shellSecurity.rules.sectionWithHooks")}>
-      {writeReviewRow(page)}
-      {rules}
-      <ProjectHooksRow mode={page.mode} actions={page.port.hooks} />
+    <SettingsPaneCard mode={page.mode} title={uiText("shellSecurity.rules.section")}>
+      {level === "code" ? writeReviewRow(page) : null}
+      <PermissionRulesRow mode={page.mode} level={level} actions={page.port.rules} />
     </SettingsPaneCard>
   );
 }

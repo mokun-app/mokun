@@ -88,6 +88,10 @@ const en = {
       title: "Skills",
       subtitle: "Installed skills and what they may run"
     },
+    hooks: {
+      title: "Hooks",
+      subtitle: "Commands that run on their own while the agent works"
+    },
     security: {
       title: "Shell & security",
       subtitle: "What shell commands may do without asking"
@@ -189,6 +193,10 @@ export const shell: SectionCatalogs<typeof en> = {
         title: "Skills",
         subtitle: "Installierte Skills und was sie ausführen dürfen"
       },
+      hooks: {
+        title: "Hooks",
+        subtitle: "Befehle, die von selbst laufen, während der Agent arbeitet"
+      },
       security: {
         title: "Shell & Sicherheit",
         subtitle: "Was Shell-Befehle ohne Nachfrage tun dürfen"
@@ -287,6 +295,10 @@ export const shell: SectionCatalogs<typeof en> = {
       skills: {
         title: "Skills",
         subtitle: "Skills instalados y lo que pueden ejecutar"
+      },
+      hooks: {
+        title: "Hooks",
+        subtitle: "Comandos que se ejecutan solos mientras el agente trabaja"
       },
       security: {
         title: "Shell y seguridad",
@@ -388,6 +400,10 @@ export const shell: SectionCatalogs<typeof en> = {
         title: "Skills",
         subtitle: "Skills installés et ce qu’ils peuvent exécuter"
       },
+      hooks: {
+        title: "Hooks",
+        subtitle: "Des commandes qui s’exécutent seules pendant que l’agent travaille"
+      },
       security: {
         title: "Shell et sécurité",
         subtitle: "Ce que les commandes shell peuvent faire sans demander"
@@ -484,6 +500,10 @@ export const shell: SectionCatalogs<typeof en> = {
       skills: {
         title: "技能",
         subtitle: "已安装的技能及其可运行的内容"
+      },
+      hooks: {
+        title: "钩子",
+        subtitle: "智能体工作时自动运行的命令"
       },
       security: {
         title: "Shell 与安全",
@@ -582,6 +602,10 @@ export const shell: SectionCatalogs<typeof en> = {
       skills: {
         title: "スキル",
         subtitle: "インストール済みのスキルと実行できる内容"
+      },
+      hooks: {
+        title: "フック",
+        subtitle: "エージェントの作業中に自動で実行されるコマンド"
       },
       security: {
         title: "シェルとセキュリティ",

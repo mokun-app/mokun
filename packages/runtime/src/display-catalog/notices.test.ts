@@ -32,7 +32,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
   hook_message: [{ message: "lint ran" }, "Project hook: lint ran"],
   hooks_off: [
     { count: 5 },
-    "5 hooks of this project do not run until you approve them: project settings, Shell & security, Hooks."
+    "5 hooks of this project do not run until you allow them: project settings, Hooks."
   ],
   skill_hook_consent: [
     { skill: "evil", reason: "unpinnable", detail: "EACCES" },

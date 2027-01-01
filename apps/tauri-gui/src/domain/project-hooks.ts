@@ -1,104 +1,120 @@
 /**
- * The hooks of a project (runtime `getProjectHooks`): its own file, what Claude Code's settings declare
- * beside it, and whether the user approved exactly that. The runtime owns consent and execution.
+ * The hooks of a project by who declares them (runtime `getProjectHooks`), with their approval and
+ * their switches. The runtime owns consent, switches and execution.
  */
 
 import { isRecord } from "./is-record.js";
 import { uiText } from "../i18n/ui-text.js";
 
-const PROJECT_HOOKS_TRUST_STATES = ["inactive", "untrusted", "changed", "trusted"] as const;
-export type ProjectHooksTrustState = (typeof PROJECT_HOOKS_TRUST_STATES)[number];
-
-export interface ProjectHooksTrust {
-  state: ProjectHooksTrustState;
-  /** Hash of the config the user would approve (`trustImportedHooks` echoes it). */
-  hooksHash?: string;
+/** One command, with the moment it runs. */
+export interface ProjectHook {
+  /** Names the hook's switch. */
+  id: string;
+  event: string;
+  /** The tools it runs for; absent for all of them, or for an event without tools. */
+  matcher?: string;
+  command: string;
+  on: boolean;
 }
 
-/** Claude Code hooks, imported read-only and translated to Mokun tool names. */
-export interface ImportedProjectHooks {
-  sources: string[];
-  json: string;
-  trust?: ProjectHooksTrust;
-  /** Declared hooks Mokun has no equivalent for, by name; they do not run after the approval either. */
-  skipped: string[];
+/** The hooks one file or plugin declares. */
+export interface ProjectHookSource {
+  id: string;
+  /** `managed`, `user`, `project`, `claude`, `plugin` or `setup`. */
+  kind: string;
+  path: string;
+  /** Plugins only. */
+  name?: string;
+  state: "untrusted" | "changed" | "trusted";
+  /** What allowing exactly these hooks sends back; absent when nothing waits for the user. */
+  hash?: string;
+  hooks: ProjectHook[];
 }
 
 export interface ProjectHooksPayload {
+  /** `.mokun/hooks.json` and its text, for the JSON editor. */
   path: string;
   json: string;
-  /** Hooks only run once the user saved exactly this file here. */
-  trust?: ProjectHooksTrust;
-  /** Absent when no Claude settings file declares hooks (and on older runtimes). */
-  imported?: ImportedProjectHooks;
+  /** The project's main switch. */
+  enabled: boolean;
+  sources: ProjectHookSource[];
+  /** Declared hooks Mokun has no equivalent for, by name; they never run. */
+  skipped: string[];
 }
 
-function readTrust(value: unknown): ProjectHooksTrust | undefined {
-  if (!isRecord(value)) return undefined;
-  const state = PROJECT_HOOKS_TRUST_STATES.find((known) => known === value.state);
-  if (!state) return undefined;
-  return typeof value.hooksHash === "string" && value.hooksHash.length > 0
-    ? { state, hooksHash: value.hooksHash }
-    : { state };
-}
+const text = (value: unknown): string => (typeof value === "string" ? value : "");
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** "PreToolUse (Task)", or the event alone when that is what is not supported. */
-function readSkipped(value: unknown): string[] {
-  return (Array.isArray(value) ? value : []).flatMap((entry: unknown) => {
-    if (!isRecord(entry) || typeof entry.event !== "string") return [];
-    return [typeof entry.what === "string" ? `${entry.event} (${entry.what})` : entry.event];
-  });
+function readSkipped(entry: unknown): string[] {
+  if (!isRecord(entry) || typeof entry.event !== "string") return [];
+  return [typeof entry.what === "string" ? `${entry.event} (${entry.what})` : entry.event];
 }
 
-/** A malformed block reads as absent. */
-function readImported(value: unknown): ImportedProjectHooks | undefined {
-  if (!isRecord(value)) return undefined;
-  const trust = readTrust(value.trust);
-  return {
-    sources: Array.isArray(value.sources)
-      ? value.sources.filter((source): source is string => typeof source === "string")
-      : [],
-    json: typeof value.json === "string" ? value.json : "",
-    skipped: readSkipped(value.skipped),
-    ...(trust ? { trust } : {})
-  };
+function readHook(value: unknown): ProjectHook[] {
+  if (!isRecord(value) || typeof value.id !== "string") return [];
+  const { id, event, matcher, command, on } = value;
+  return [
+    {
+      id,
+      event: text(event),
+      command: text(command),
+      on: on !== false,
+      ...(typeof matcher === "string" ? { matcher } : {})
+    }
+  ];
+}
+
+function readSource(value: unknown): ProjectHookSource[] {
+  if (!isRecord(value) || typeof value.id !== "string") return [];
+  const { id, kind, path, name, state, hash, hooks } = value;
+  return [
+    {
+      id,
+      kind: text(kind),
+      path: text(path),
+      // A state this client does not know is no approval.
+      state: state === "trusted" || state === "changed" ? state : "untrusted",
+      hooks: list(hooks).flatMap(readHook),
+      ...(typeof name === "string" ? { name } : {}),
+      ...(typeof hash === "string" ? { hash } : {})
+    }
+  ];
 }
 
 export function readProjectHooksPayload(result: unknown): ProjectHooksPayload {
   const record = isRecord(result) ? result : {};
-  const trust = readTrust(record.trust);
-  const imported = readImported(record.imported);
   return {
-    path: typeof record.path === "string" ? record.path : "",
-    json: typeof record.json === "string" ? record.json : "",
-    ...(trust ? { trust } : {}),
-    ...(imported ? { imported } : {})
+    path: text(record.path),
+    json: text(record.json),
+    enabled: record.enabled !== false,
+    sources: list(record.sources).flatMap(readSource),
+    skipped: list(record.skipped).flatMap(readSkipped)
   };
 }
 
-/** Why the project's own hooks do not run; null when nothing needs the user. */
-export function projectHooksTrustNote(payload: ProjectHooksPayload): string | null {
-  switch (payload.trust?.state) {
-    case "untrusted":
-      return uiText("settings.hooks.noteUntrusted");
-    case "changed":
-      return uiText("settings.hooks.noteChanged");
+/** Who declares a group of hooks. */
+export function hookSourceTitle({ kind, name }: ProjectHookSource): string {
+  switch (kind) {
+    case "managed":
+    case "user":
+    case "project":
+    case "setup":
+      return uiText(`shellSecurity.hooks.${kind}`);
+    case "claude":
+      return "Claude Code";
     default:
-      return null;
+      return name ?? kind;
   }
 }
 
-/** The same for the imported ones. */
-export function importedHooksTrustNote(imported: ImportedProjectHooks): string | null {
-  switch (imported.trust?.state) {
-    case "untrusted":
-      return uiText("settings.importedHooks.noteUntrusted");
-    case "changed":
-      return uiText("settings.importedHooks.noteChanged");
-    default:
-      return null;
-  }
+/** Why the hooks of a source do not run; null when they do. */
+export function hookSourceNote({ state }: ProjectHookSource): string | null {
+  return state === "trusted" ? null : uiText(`shellSecurity.hooks.${state}`);
 }
+
+/** The organization's hooks run whatever the user switches. */
+export const canSwitchHooks = ({ kind }: ProjectHookSource): boolean => kind !== "managed";
 
 /** The moments of the agent's work a hook can run at, in the order the work reaches them. */
 const MOMENTS = [
@@ -114,53 +130,9 @@ const MOMENTS = [
   "Stop",
   "SessionEnd"
 ] as const;
-type Moment = (typeof MOMENTS)[number];
 
 /** When a hook of `event` runs, in words; the event's own name when Mokun does not know it. */
 export function hookMoment(event: string): string {
   const known = MOMENTS.find((moment) => moment === event);
   return known ? uiText(`shellSecurity.hooks.moment.${known}`) : event;
-}
-
-/** One command of a hooks file, with the moment it runs. */
-export interface ProjectHookEntry {
-  moment: string;
-  command: string;
-}
-
-function parsedEvents(json: string): Record<string, unknown> {
-  try {
-    const config: unknown = JSON.parse(json);
-    if (!isRecord(config) || config.enabled === false) return {};
-    return isRecord(config.hooks) ? config.hooks : {};
-  } catch {
-    // A half-written file lists nothing; saving it names the error.
-    return {};
-  }
-}
-
-function commandsOf(groups: unknown): string[] {
-  return (Array.isArray(groups) ? groups : [])
-    .flatMap((group: unknown) => (isRecord(group) && Array.isArray(group.hooks) ? group.hooks : []))
-    .flatMap((hook: unknown) =>
-      isRecord(hook) && typeof hook.command === "string" ? [hook.command] : []
-    );
-}
-
-/** The commands of a hooks file; none for one that is switched off or does not parse. */
-export function projectHookEntries(json: string): ProjectHookEntry[] {
-  const events = parsedEvents(json);
-  const known = MOMENTS.filter((moment) => moment in events);
-  const others = Object.keys(events)
-    .filter((event) => !MOMENTS.includes(event as Moment))
-    .sort();
-  return [...known, ...others].flatMap((event) =>
-    commandsOf(events[event]).map((command) => ({ moment: hookMoment(event), command }))
-  );
-}
-
-/** The commands of the project's own file; "inactive" is a file without any, sent as a template to fill in. */
-export function ownHookEntries(payload: ProjectHooksPayload | null): ProjectHookEntry[] {
-  if (!payload || payload.trust?.state === "inactive") return [];
-  return projectHookEntries(payload.json);
 }

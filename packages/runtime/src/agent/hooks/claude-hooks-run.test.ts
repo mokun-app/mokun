@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { describeProjectHooks, ProjectHookRunner, trustImportedHooks } from "./project-hooks.js";
+import { describeProjectHooks, ProjectHookRunner, trustHookSource } from "./project-hooks.js";
 
 type Settings = Record<string, unknown>;
 
@@ -25,8 +25,10 @@ async function project(hooks: Settings, approved = true) {
   };
   await mkdir(path.join(root, ".claude"), { recursive: true });
   await writeFile(path.join(root, ".claude", "settings.json"), JSON.stringify({ hooks }), "utf8");
-  const shown = describeProjectHooks(configDir, root, overrides).imported;
-  if (approved) trustImportedHooks(configDir, root, shown!.trust.hooksHash!, overrides);
+  const shown = describeProjectHooks(configDir, root, overrides);
+  for (const { id, hash } of approved ? shown.sources : []) {
+    trustHookSource(configDir, root, { sourceId: id, hash: hash! }, overrides);
+  }
   const runner = () =>
     new ProjectHookRunner(root, { configDir, ...overrides }).forSession("chat-1");
   return { root, shown, runner };
@@ -114,7 +116,7 @@ describe("a hook written for Claude Code", () => {
       PermissionRequest: [{ hooks: [command("true")] }],
       Stop: [{ hooks: [command("true")] }]
     });
-    expect(shown?.skipped).toEqual([
+    expect(shown.skipped).toEqual([
       { event: "PreToolUse", what: "Task" },
       { event: "PreToolUse", what: "if" },
       { event: "PreToolUse", what: "http" },

@@ -4,12 +4,14 @@ import {
   resolveProjectHooksTrust,
   type ProjectHooksTrustStatus
 } from "../../hooks/project-hooks-trust.js";
-import { loadImportedClaudeHooks, loadTrustedLayerHooks } from "./hook-layers.js";
+import { loadImportedClaudeHooks, loadTrustedLayerHooks, mergeHookConfigs } from "./hook-layers.js";
 import { judgeImportedHooks, type JudgedHookPart } from "./imported-hooks-consent.js";
+import { readHookSwitches, withoutSwitchedOff } from "./hook-switches.js";
 import {
   getProjectHooksPath,
   layerPaths,
   loadProjectHooks,
+  PROJECT_HOOKS_SOURCE,
   WITHHELD_CONFIG,
   type MokunProjectHooksConfig,
   type HookLayerOverrides
@@ -24,6 +26,8 @@ export interface ProjectHookRunnerOptions extends HookLayerOverrides {
 export interface LoadedProjectHooks {
   config: MokunProjectHooksConfig;
   trust: ProjectHooksTrustStatus;
+  /** The user switched every hook of this project off; only managed ones run. */
+  allOff: boolean;
   /** Managed + user files (outside every workspace): run without a consent record. */
   layers: MokunProjectHooksConfig[];
   /** Imported Claude hooks of the sources the user approved. */
@@ -56,23 +60,34 @@ export function loadHookSet(
   }
   const paths = layerPaths(options.configDir, workspaceRoot, options);
   const imported = loadImportedClaudeHooks(paths);
-  const verdict = judgeImportedHooks(options.configDir, workspaceRoot, imported);
-  const importedOff = verdict.parts.filter(({ state }) => state !== "trusted");
+  const switches = readHookSwitches(options.configDir, workspaceRoot);
+  const judged = judgeImportedHooks(options.configDir, workspaceRoot, imported);
+  const importedOff = judged.filter(({ state }) => state !== "trusted");
   if (importedOff.length > 0) {
     console.warn(
       `[hooks] hooks imported from ${importedOff.map(({ part }) => part.id).join(", ")} stay off until the user approves them in Project Hooks settings`
     );
   }
-  const config = runnable ? onDisk : WITHHELD_CONFIG;
+  const config = runnable
+    ? withoutSwitchedOff(onDisk, PROJECT_HOOKS_SOURCE, switches)
+    : WITHHELD_CONFIG;
+  const approved = mergeHookConfigs(
+    judged
+      .filter(({ state }) => state === "trusted")
+      .map(({ part }) => withoutSwitchedOff(part.config, part.id, switches))
+  );
   return {
     config,
     trust,
-    layers: loadTrustedLayerHooks(paths),
-    imported: verdict.runnable,
+    allOff: switches.allOff,
+    layers: loadTrustedLayerHooks(paths).map(({ id, config: layer }) =>
+      id === "managed" ? layer : withoutSwitchedOff(layer, id, switches)
+    ),
+    imported: approved,
     importedOff,
     pinnedScripts: {
       ...pinnedHookScripts(config, workspaceRoot),
-      ...pinnedHookScripts(verdict.runnable, workspaceRoot)
+      ...pinnedHookScripts(approved, workspaceRoot)
     },
     reportedProblems: new Set()
   };

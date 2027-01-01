@@ -196,6 +196,7 @@
 		APISESSION001 /* Services/MokunAPIService+Sessions.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISESSION011 /* Services/MokunAPIService+Sessions.swift */; };
 		B9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift */; };
 		APISETTING001 /* Services/MokunAPIService+Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISETTING011 /* Services/MokunAPIService+Settings.swift */; };
+		D1F5C0100190 /* Services/MokunAPIService+ProjectHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100191 /* Services/MokunAPIService+ProjectHooks.swift */; };
 		MCPBNDAPI01 /* Services/MokunAPIService+McpBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */; };
 		PRVR64B8C390 /* Services/MokunAPIService+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVR0FF44BDC /* Services/MokunAPIService+Providers.swift */; };
 		APISOUL000001 /* Services/MokunAPIService+ProjectKnowledge.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */; };
@@ -950,7 +951,7 @@
 		CB82F34EA8F391BAEA9D87AB /* MokunPulseDotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA76FA8D236D2FC1A6B649A /* MokunPulseDotTests.swift */; };
 		85285D9C0E10D2380C7070B6 /* ProjectContextSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4394D72F1209EEE31C781C9 /* ProjectContextSnapshotTests.swift */; };
 		SKHOOKTEST001 /* SkillHookApprovalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKTEST002 /* SkillHookApprovalsTests.swift */; };
-		SKHOOKVIEW001 /* ProjectHooksRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKVIEW002 /* ProjectHooksRow.swift */; };
+		SKHOOKVIEW001 /* ProjectHooksPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKVIEW002 /* ProjectHooksPage.swift */; };
 		SKHOOKVM001 /* SettingsViewModel+SkillHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKVM002 /* SettingsViewModel+SkillHooks.swift */; };
 		SKILLREG0001 /* SkillRegistryBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKILLREG0002 /* SkillRegistryBrowseView.swift */; };
 		SKREGDETSH001 /* SkillRegistryDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKREGDETSH002 /* SkillRegistryDetailSheet.swift */; };
@@ -1567,6 +1568,7 @@
 		APISESSION011 /* Services/MokunAPIService+Sessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Sessions.swift"; sourceTree = "<group>"; };
 		F9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+SessionWorktree.swift"; sourceTree = "<group>"; };
 		APISETTING011 /* Services/MokunAPIService+Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Settings.swift"; sourceTree = "<group>"; };
+		D1F5C0100191 /* Services/MokunAPIService+ProjectHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ProjectHooks.swift"; sourceTree = "<group>"; };
 		MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+McpBundle.swift"; sourceTree = "<group>"; };
 		PRVR0FF44BDC /* Services/MokunAPIService+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Providers.swift"; sourceTree = "<group>"; };
 		APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ProjectKnowledge.swift"; sourceTree = "<group>"; };
@@ -2323,7 +2325,7 @@
 		CBA76FA8D236D2FC1A6B649A /* MokunPulseDotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunPulseDotTests.swift; sourceTree = "<group>"; };
 		D4394D72F1209EEE31C781C9 /* ProjectContextSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectContextSnapshotTests.swift; sourceTree = "<group>"; };
 		SKHOOKTEST002 /* SkillHookApprovalsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillHookApprovalsTests.swift; sourceTree = "<group>"; };
-		SKHOOKVIEW002 /* ProjectHooksRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHooksRow.swift; sourceTree = "<group>"; };
+		SKHOOKVIEW002 /* ProjectHooksPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHooksPage.swift; sourceTree = "<group>"; };
 		SKHOOKVM002 /* SettingsViewModel+SkillHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsViewModel+SkillHooks.swift"; sourceTree = "<group>"; };
 		SKILLREG0002 /* SkillRegistryBrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillRegistryBrowseView.swift; sourceTree = "<group>"; };
 		SKREGDETSH002 /* SkillRegistryDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillRegistryDetailSheet.swift; sourceTree = "<group>"; };
@@ -2965,6 +2967,7 @@
 				APISESSION011 /* Services/MokunAPIService+Sessions.swift */,
 				F9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift */,
 				APISETTING011 /* Services/MokunAPIService+Settings.swift */,
+				D1F5C0100191 /* Services/MokunAPIService+ProjectHooks.swift */,
 				LMODSRVF0001 /* Services/MokunAPIService+LocalModels.swift */,
 				MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */,
 				PRVR0FF44BDC /* Services/MokunAPIService+Providers.swift */,
@@ -3708,7 +3711,7 @@
 				SETPROJ0002 /* SettingsView+Project.swift */,
 				SETAGENT0002 /* SettingsView+Agent.swift */,
 				SETSHELL0002 /* ProjectHooksEditorSheet.swift */,
-				SKHOOKVIEW002 /* ProjectHooksRow.swift */,
+				SKHOOKVIEW002 /* ProjectHooksPage.swift */,
 				RESIZESHELL2F /* SettingsView+Layout.swift */,
 				PRVRC0E66583 /* SettingsProviderSearch.swift */,
 				SETPRJGRP02 /* SettingsView+ProjectGroup.swift */,
@@ -4765,6 +4768,7 @@
 				APISESSION001 /* Services/MokunAPIService+Sessions.swift in Sources */,
 				B9CE60D05E016050417048AB /* Services/MokunAPIService+SessionWorktree.swift in Sources */,
 				APISETTING001 /* Services/MokunAPIService+Settings.swift in Sources */,
+				D1F5C0100190 /* Services/MokunAPIService+ProjectHooks.swift in Sources */,
 				MCPBNDAPI01 /* Services/MokunAPIService+McpBundle.swift in Sources */,
 				PRVR64B8C390 /* Services/MokunAPIService+Providers.swift in Sources */,
 				CGPTSERVC01 /* Services/MokunAPIService+ChatgptPlan.swift in Sources */,
@@ -4875,7 +4879,7 @@
 				SETPROJ0001 /* SettingsView+Project.swift in Sources */,
 				SETAGENT0001 /* SettingsView+Agent.swift in Sources */,
 				SETSHELL0001 /* ProjectHooksEditorSheet.swift in Sources */,
-				SKHOOKVIEW001 /* ProjectHooksRow.swift in Sources */,
+				SKHOOKVIEW001 /* ProjectHooksPage.swift in Sources */,
 				RESIZESHELL2B /* SettingsView+Layout.swift in Sources */,
 				PRVRE75A0C8D /* SettingsProviderSearch.swift in Sources */,
 				SETPRJGRP01 /* SettingsView+ProjectGroup.swift in Sources */,

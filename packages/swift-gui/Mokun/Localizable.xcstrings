@@ -3406,6 +3406,40 @@
         }
       }
     },
+    "Changed since you allowed them, so they do not run." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert, seit du sie erlaubt hast. Deshalb laufen sie nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Han cambiado desde que los permitiste, por eso no se ejecutan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiés depuis votre autorisation, ils ne s’exécutent donc pas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可した後に変更されたため、実行されません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自你允许后已更改，因此不会运行。"
+          }
+        }
+      }
+    },
     "Changed. They stay off until you allow them." : {
       "localizations" : {
         "de" : {
@@ -5001,6 +5035,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "命令可以启动开发服务器。监听所有网络接口的服务器可从你的网络访问。"
+          }
+        }
+      }
+    },
+    "Commands that run on their own while the agent works" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle, die von selbst laufen, während der Agent arbeitet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandos que se ejecutan solos mientras el agente trabaja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des commandes qui s’exécutent seules pendant que l’agent travaille"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントの作業中に自動で実行されるコマンド"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体工作时自动运行的命令"
+          }
+        }
+      }
+    },
+    "Commands that run on their own while the agent works, such as a check before every shell command." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle, die von selbst laufen, während der Agent arbeitet, zum Beispiel eine Prüfung vor jedem Shell-Befehl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandos que se ejecutan solos mientras el agente trabaja, como una comprobación antes de cada comando de shell."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des commandes qui s’exécutent seules pendant que l’agent travaille, comme une vérification avant chaque commande shell."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントの作業中に自動で実行されるコマンドです。例：シェルコマンドの前に毎回行うチェック。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体工作时自动运行的命令，例如在每条 Shell 命令之前进行检查。"
           }
         }
       }
@@ -6619,6 +6721,40 @@
         }
       }
     },
+    "Edit as JSON…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als JSON bearbeiten…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar como JSON…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier en JSON…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON で編集…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 JSON 编辑…"
+          }
+        }
+      }
+    },
     "edit in PowerPoint" : {
       "localizations" : {
         "de" : {
@@ -6649,40 +6785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可在 PowerPoint 中继续编辑"
-          }
-        }
-      }
-    },
-    "Edit project hooks as JSON…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt-Hooks als JSON bearbeiten…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar los hooks del proyecto como JSON…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier les hooks du projet en JSON…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクトのフックを JSON で編集…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以 JSON 编辑项目钩子…"
           }
         }
       }
@@ -7539,6 +7641,41 @@
         }
       }
     },
+    "From an imported setup" : {
+      "comment" : "Group of hooks",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus einem importierten Setup"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una configuración importada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’une configuration importée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込んだセットアップのフック"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自导入的配置"
+          }
+        }
+      }
+    },
     "from Claude Code" : {
       "localizations" : {
         "de" : {
@@ -7569,6 +7706,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来自 Claude Code"
+          }
+        }
+      }
+    },
+    "From your organization" : {
+      "comment" : "Group of hooks",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von deiner Organisation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tu organización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De votre organisation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組織のフック"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自你的组织"
           }
         }
       }
@@ -14264,40 +14436,6 @@
         }
       }
     },
-    "Review and approve…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfen und freigeben…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisar y aprobar…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifier et approuver…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確認して承認…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "检查并批准…"
-          }
-        }
-      }
-    },
     "Rule, e.g. Bash(git push:*) or Read(./secrets/**)" : {
       "localizations" : {
         "de" : {
@@ -14332,36 +14470,36 @@
         }
       }
     },
-    "Rules and hooks" : {
+    "Run hooks in this project" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regeln und Hooks"
+            "value" : "Hooks in diesem Projekt ausführen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reglas y hooks"
+            "value" : "Ejecutar hooks en este proyecto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Règles et hooks"
+            "value" : "Exécuter les hooks dans ce projet"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ルールとフック"
+            "value" : "このプロジェクトでフックを実行"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "规则和钩子"
+            "value" : "在此项目中运行钩子"
           }
         }
       }
@@ -15797,40 +15935,6 @@
         }
       }
     },
-    "Some are new or changed since you approved them. Those do not run until you approve." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einige sind neu oder seit deiner Freigabe geändert. Die laufen erst, wenn du sie freigibst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algunos son nuevos o han cambiado desde que los aprobaste. Esos no se ejecutan hasta que los apruebes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Certains sont nouveaux ou modifiés depuis votre approbation. Ceux-là ne s’exécutent pas tant que vous ne les approuvez pas."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "承認後に追加または変更されたものがあります。それらは承認するまで実行されません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其中一些是新的，或在你批准后有更改。这些在你批准之前不会运行。"
-          }
-        }
-      }
-    },
     "Someone comments" : {
       "localizations" : {
         "de" : {
@@ -16348,6 +16452,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由你停止"
+          }
+        }
+      }
+    },
+    "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you allow it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterstützte Ereignisse: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool-Ereignisse unterstützen Matcher-Werte wie shell_exec, workspace_write oder shell_exec|shell_start. Exit-Code 2 blockiert; JSON auf stdout kann decision/block oder additionalContext zurückgeben. Hooks führen Shell-Befehle mit deiner vollständigen Umgebung aus, daher bleibt eine Hooks-Datei aus einem geklonten Repo oder aus einer Agent-Änderung aus, bis du sie erlaubst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos admitidos: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Los eventos de herramientas admiten valores de matcher como shell_exec, workspace_write o shell_exec|shell_start. El código de salida 2 bloquea; el JSON de stdout puede devolver decision/block o additionalContext. Los hooks ejecutan comandos de shell con todo tu entorno, así que un archivo de hooks de un repositorio clonado o de una edición del agente permanece desactivado hasta que lo permitas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événements pris en charge : SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Les événements d’outils acceptent des valeurs de matcher comme shell_exec, workspace_write ou shell_exec|shell_start. Le code de sortie 2 bloque ; le JSON sur stdout peut renvoyer decision/block ou additionalContext. Les hooks exécutent des commandes shell avec tout votre environnement : un fichier de hooks issu d’un dépôt cloné ou d’une modification de l’agent reste donc désactivé jusqu’à ce que vous l’autorisiez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応イベント：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。ツールイベントでは shell_exec、workspace_write、shell_exec|shell_start などのマッチャー値を使えます。終了コード 2 でブロックし、stdout の JSON で decision/block または additionalContext を返せます。フックはお使いの環境でそのままシェルコマンドを実行するため、クローンしたリポジトリやエージェントの編集によるフックファイルは、許可するまでオフのままです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持的事件：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。工具事件支持 shell_exec、workspace_write 或 shell_exec|shell_start 等匹配值。退出码 2 表示阻止；stdout 中的 JSON 可以返回 decision/block 或 additionalContext。钩子会以你的完整环境运行 Shell 命令，因此来自克隆仓库或智能体编辑的钩子文件在你允许之前保持关闭。"
           }
         }
       }
@@ -17287,6 +17425,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可提交的更改。"
+          }
+        }
+      }
+    },
+    "These do not run until you allow them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie laufen erst, wenn du sie erlaubst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ejecutan hasta que los permitas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils ne s’exécutent pas sans votre autorisation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可するまで実行されません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你允许之前不会运行。"
           }
         }
       }
@@ -19771,6 +19943,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未提交的更改妨碍了此操作。请先提交或放弃这些更改，然后重试。"
+          }
+        }
+      }
+    },
+    "Yours, in every project" : {
+      "comment" : "Group of hooks",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine, in jedem Projekt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuyos, en todos los proyectos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vôtres, dans tous les projets"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のフック（すべてのプロジェクト）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的，适用于所有项目"
           }
         }
       }
@@ -40721,40 +40928,6 @@
         }
       }
     },
-    "Allow exactly these commands to run in this project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genau diese Befehle in diesem Projekt ausführen lassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir que exactamente estos comandos se ejecuten en este proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser exactement ces commandes à s’exécuter dans ce projet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトで、これらのコマンドだけ実行を許可"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅允许这些命令在此项目中运行"
-          }
-        }
-      }
-    },
     "Allow links to start @%@?" : {
       "localizations" : {
         "de" : {
@@ -42908,40 +43081,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要批准"
-          }
-        }
-      }
-    },
-    "Approve imported hooks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importierte Hooks freigeben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar hooks importados"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approuver les hooks importés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み込んだフックを承認"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "批准导入的钩子"
           }
         }
       }
@@ -50371,40 +50510,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已在你的应用中更改 · 查看"
-          }
-        }
-      }
-    },
-    "Changed since you approved it — hooks are off. Review the commands, then Save to approve." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seit der Freigabe geändert – Hooks sind aus. Prüfe die Befehle und gib sie dann mit „Speichern“ frei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambió desde que lo aprobaste: los hooks están desactivados. Revisa los comandos y pulsa Guardar para aprobar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifié depuis votre approbation — les hooks sont désactivés. Vérifiez les commandes, puis cliquez sur Enregistrer pour approuver."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "承認後に変更されたため、フックはオフです。コマンドを確認し、「保存」して承認してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "批准后已更改——钩子已关闭。请检查命令，然后点按“保存”以批准。"
           }
         }
       }
@@ -78406,40 +78511,6 @@
         }
       }
     },
-    "Failed to approve imported hooks: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importierte Hooks konnten nicht freigegeben werden: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron aprobar los hooks importados: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’approuver les hooks importés : %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み込んだフックを承認できませんでした：%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法批准导入的钩子：%@"
-          }
-        }
-      }
-    },
     "Failed to decode response" : {
       "localizations" : {
         "de" : {
@@ -86976,40 +87047,6 @@
         }
       }
     },
-    "Hooks saved." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hooks gespeichert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hooks guardados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hooks enregistrés."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フックを保存しました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "钩子已保存。"
-          }
-        }
-      }
-    },
     "hooks.json" : {
       "localizations" : {
         "de" : {
@@ -90066,74 +90103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已导入的自动化"
-          }
-        }
-      }
-    },
-    "Imported from Claude Code" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Claude Code importiert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importados de Claude Code"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importés depuis Claude Code"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude Code から読み込み"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 Claude Code 导入"
-          }
-        }
-      }
-    },
-    "Imported hooks approved." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importierte Hooks freigegeben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hooks importados aprobados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hooks importés approuvés."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み込んだフックを承認しました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入的钩子已批准。"
           }
         }
       }
@@ -111128,108 +111097,6 @@
         }
       }
     },
-    "Not approved" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht freigegeben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin aprobar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non approuvés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未承認"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未批准"
-          }
-        }
-      }
-    },
-    "Not approved — these hooks do not run. Review the commands, then Save to approve them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht freigegeben – diese Hooks laufen nicht. Prüfe die Befehle und gib sie dann mit „Speichern“ frei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin aprobar: estos hooks no se ejecutan. Revisa los comandos y pulsa Guardar para aprobarlos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non approuvés — ces hooks ne s’exécutent pas. Vérifiez les commandes, puis cliquez sur Enregistrer pour les approuver."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未承認のため、これらのフックは実行されません。コマンドを確認し、「保存」して承認してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未批准——这些钩子不会运行。请检查命令，然后点按“保存”以批准。"
-          }
-        }
-      }
-    },
-    "Not approved — these imported hooks do not run. Review the commands, then approve them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht freigegeben – diese importierten Hooks laufen nicht. Prüfe die Befehle und gib sie dann frei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin aprobar: estos hooks importados no se ejecutan. Revisa los comandos y luego apruébalos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non approuvés — ces hooks importés ne s’exécutent pas. Vérifiez les commandes, puis approuvez-les."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未承認のため、読み込んだフックは実行されません。コマンドを確認してから承認してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未批准——这些导入的钩子不会运行。请检查命令后再批准。"
-          }
-        }
-      }
-    },
     "Not attached to the brief: %@" : {
       "localizations" : {
         "de" : {
@@ -112428,40 +112295,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有发现障碍。"
-          }
-        }
-      }
-    },
-    "Nothing to approve" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts freizugeben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada que aprobar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à approuver"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "承認するものはありません"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无需批准"
           }
         }
       }
@@ -124354,40 +124187,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "朗读"
-          }
-        }
-      }
-    },
-    "Read from Claude Code settings and translated to Mokun tool names. Edit them in those files; Mokun never writes them. What is new or changed stays off until you approve it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus den Claude-Code-Einstellungen gelesen und auf Mokun-Tool-Namen übertragen. Bearbeite sie in diesen Dateien; Mokun schreibt sie nie. Was neu oder geändert ist, bleibt aus, bis du es freigibst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leídos de los ajustes de Claude Code y traducidos a nombres de herramientas de Mokun. Edítalos en esos archivos; Mokun nunca los escribe. Lo nuevo o modificado permanece desactivado hasta que lo apruebes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lus depuis les réglages de Claude Code et convertis en noms d’outils Mokun. Modifiez-les dans ces fichiers ; Mokun ne les écrit jamais. Ce qui est nouveau ou modifié reste désactivé jusqu’à votre approbation."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude Code の設定から読み込み、Mokun のツール名に変換したものです。編集はそれらのファイルで行ってください。Mokun が書き込むことはありません。追加または変更されたものは、承認するまでオフのままです。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。新增或更改的内容在你批准之前保持关闭。"
           }
         }
       }
@@ -149268,40 +149067,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "供应链、新依赖"
-          }
-        }
-      }
-    },
-    "Supported events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool events support matcher values like shell_exec, workspace_write, or shell_exec|shell_start. Exit code 2 blocks; stdout JSON can return decision/block or additionalContext. Hooks run shell commands with your full environment, so a hooks file from a cloned repo or an agent edit stays off until you save it here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unterstützte Ereignisse: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Tool-Ereignisse unterstützen Matcher-Werte wie shell_exec, workspace_write oder shell_exec|shell_start. Exit-Code 2 blockiert; JSON auf stdout kann decision/block oder additionalContext zurückgeben. Hooks führen Shell-Befehle mit deiner vollständigen Umgebung aus, daher bleibt eine Hooks-Datei aus einem geklonten Repo oder aus einer Agent-Änderung aus, bis du sie hier speicherst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eventos admitidos: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Los eventos de herramientas admiten valores de matcher como shell_exec, workspace_write o shell_exec|shell_start. El código de salida 2 bloquea; el JSON de stdout puede devolver decision/block o additionalContext. Los hooks ejecutan comandos de shell con todo tu entorno, así que un archivo de hooks de un repositorio clonado o de una edición del agente permanece desactivado hasta que lo guardes aquí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Événements pris en charge : SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PostToolBatch, Stop, SubagentStop, PreCompact, Notification, SessionEnd. Les événements d’outils acceptent des valeurs de matcher comme shell_exec, workspace_write ou shell_exec|shell_start. Le code de sortie 2 bloque ; le JSON sur stdout peut renvoyer decision/block ou additionalContext. Les hooks exécutent des commandes shell avec tout votre environnement : un fichier de hooks issu d’un dépôt cloné ou d’une modification de l’agent reste donc désactivé jusqu’à ce que vous l’enregistriez ici."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "対応イベント：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。ツールイベントでは shell_exec、workspace_write、shell_exec|shell_start などのマッチャー値を使えます。終了コード 2 でブロックし、stdout の JSON で decision/block または additionalContext を返せます。フックはお使いの環境でそのままシェルコマンドを実行するため、クローンしたリポジトリやエージェントの編集によるフックファイルは、ここで保存するまでオフのままです。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持的事件：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PostToolBatch、Stop、SubagentStop、PreCompact、Notification、SessionEnd。工具事件支持 shell_exec、workspace_write 或 shell_exec|shell_start 等匹配值。退出码 2 表示阻止；stdout 中的 JSON 可以返回 decision/block 或 additionalContext。钩子会以你的完整环境运行 Shell 命令，因此来自克隆仓库或智能体编辑的钩子文件在你于此处保存之前保持关闭。"
           }
         }
       }

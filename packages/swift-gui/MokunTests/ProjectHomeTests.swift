@@ -207,7 +207,7 @@ final class ProjectHomeTests: XCTestCase {
 
         let landings: [(CustomizePane, ProjectHomeSection)] = [
             (.mcp, .mcp), (.skills, .skills), (.memory, .memorySearch), (.index, .memorySearch),
-            (.security, .shell), (.docsync, .general)
+            (.hooks, .general), (.security, .shell), (.docsync, .general)
         ]
         for (pane, section) in landings {
             appState.presentCustomize(pane)
@@ -217,13 +217,13 @@ final class ProjectHomeTests: XCTestCase {
     }
 
     func testKnowledgeHoldsContentAndSettingsHoldsEverySwitch() {
-        XCTAssertEqual(ProjectHomeTab.knowledge.sections, [.instructions, .sources, .memories])
+        XCTAssertEqual(ProjectHomeTab.knowledge.sections(for: .chat), [.instructions, .sources, .memories])
         XCTAssertEqual(
-            ProjectHomeTab.settings.sections,
+            ProjectHomeTab.settings.sections(for: .chat),
             [.general, .mcp, .skills, .memorySearch, .shell]
         )
-        XCTAssertTrue(ProjectHomeTab.chats.sections.isEmpty)
-        XCTAssertTrue(ProjectHomeTab.files.sections.isEmpty)
+        XCTAssertTrue(ProjectHomeTab.chats.sections(for: .chat).isEmpty)
+        XCTAssertTrue(ProjectHomeTab.files.sections(for: .chat).isEmpty)
         // Every pane that carries a switch (memory, index, MCP, skills) is a Settings section.
         for pane in CustomizePane.chatPanes {
             XCTAssertEqual(ProjectHomeSection.section(for: pane).tab, .settings, "\(pane)")

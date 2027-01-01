@@ -85,7 +85,8 @@ export {
   getProjectHooksPath,
   loadProjectHooks,
   saveTrustedProjectHooksJson,
-  trustImportedHooks,
+  switchProjectHook,
+  trustHookSource,
   type MokunHookEvent,
   type MokunProjectHooksConfig,
   type ProjectHooksPayload

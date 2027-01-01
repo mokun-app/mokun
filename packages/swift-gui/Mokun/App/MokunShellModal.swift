@@ -20,6 +20,7 @@ enum CustomizePane: String, CaseIterable, Identifiable {
     case index = "Index"
     case mcp = "MCP"
     case skills = "Skills"
+    case hooks = "Hooks"
     case security = "Shell & security"
     case docsync = "DocSync"
 
@@ -31,6 +32,7 @@ enum CustomizePane: String, CaseIterable, Identifiable {
         case .memory: return String(localized: "Memory", comment: "Customize pane")
         case .index: return String(localized: "Index", comment: "Customize pane: indexed folders")
         case .skills: return String(localized: "Skills", comment: "Customize pane")
+        case .hooks: return String(localized: "Hooks")
         case .security: return String(localized: "Shell & security", comment: "Customize pane")
         case .docsync: return String(localized: "DocSync", comment: "Customize pane: library docs matching the project's stack")
         case .mcp: return String(localized: "Connectors", comment: "Customize pane")
@@ -43,6 +45,7 @@ enum CustomizePane: String, CaseIterable, Identifiable {
         case .index:     return "doc.text.magnifyingglass"
         case .mcp:       return MokunSymbol.mcp
         case .skills:    return MokunSymbol.skill
+        case .hooks:     return "bolt"
         case .security:  return "lock.shield"
         case .docsync:   return "doc.text.fill"
         }
@@ -54,18 +57,19 @@ enum CustomizePane: String, CaseIterable, Identifiable {
         case .index: return String(localized: "Which folders Mokun can search and quote")
         case .mcp: return String(localized: "Apps and services Mokun can use")
         case .skills: return String(localized: "Installed skills and what they may run")
+        case .hooks: return String(localized: "Commands that run on their own while the agent works")
         case .security: return String(localized: "What shell commands may do without asking")
         case .docsync: return String(localized: "Library docs matching this project's stack")
         }
     }
 
     static var codePanes: [CustomizePane] {
-        [.memory, .index, .mcp, .skills, .security, .docsync]
+        [.memory, .index, .mcp, .skills, .hooks, .security, .docsync]
     }
 
     /// The panes of a chat project, a design project and the shared space. A chat project shows them on its home's
     /// Knowledge and Settings tabs, the shared space on the Settings window's app pages; only an open design lists them in the Settings
-    /// window (`SettingsProjectGroup`). No DocSync.
+    /// window (`SettingsProjectGroup`). No DocSync and no hooks.
     static var chatPanes: [CustomizePane] {
         [.memory, .index, .mcp, .skills, .security]
     }

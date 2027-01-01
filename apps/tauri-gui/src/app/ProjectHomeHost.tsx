@@ -82,15 +82,17 @@ const SECTION_GLYPH: Readonly<Record<ProjectHomeSection, string>> = {
   mcp: "plug",
   skills: "book-open",
   memorySearch: "magnifying-glass",
+  hooks: "lightning",
   shell: "shield-check"
 };
 
 /** The section list of `tab`'s page, marked where the project decides something itself. */
 export function sectionEntries(
   tab: ProjectHomeTab,
-  own: ReadonlySet<ProjectHomeSection>
+  own: ReadonlySet<ProjectHomeSection>,
+  kind: "chat" | "code"
 ): SectionEntry[] {
-  return sectionsOfTab(tab).map((id) => ({
+  return sectionsOfTab(tab, kind).map((id) => ({
     id,
     title: uiText(`projectHome.section.${id}`),
     glyph: SECTION_GLYPH[id],
@@ -186,7 +188,7 @@ export function ProjectHomeHost(input: ProjectHomeHostInput): JSX.Element {
       <ProjectHomeSectionPage
         mode={mode}
         label={uiText(`projectHome.tab.${tab}`)}
-        sections={sectionEntries(tab, panes.ownSections)}
+        sections={sectionEntries(tab, panes.ownSections, "chat")}
         selection={section ?? "instructions"}
         onSelect={openSection}
       >

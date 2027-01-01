@@ -23,7 +23,7 @@ describe("useSettingsExtrasCommands skill-hook approvals", () => {
     });
     const { result } = renderHook(() => useSettingsExtrasCommands(store));
 
-    await expect(result.current.loadSkillHookApprovals()).resolves.toEqual([
+    await expect(result.current.projectHooks.loadSkillApprovals()).resolves.toEqual([
       { skillId: "format-guard", trustHash: HASH, sourceDir: "/ws/skills/format-guard" }
     ]);
     expect(executeRaw).toHaveBeenCalledWith("listSkillHookTrust", undefined);
@@ -37,7 +37,9 @@ describe("useSettingsExtrasCommands skill-hook approvals", () => {
     });
     const { result } = renderHook(() => useSettingsExtrasCommands(store));
 
-    await expect(result.current.revokeSkillHookApproval("format-guard")).resolves.toBe(true);
+    await expect(result.current.projectHooks.revokeSkillApproval("format-guard")).resolves.toBe(
+      true
+    );
     expect(executeRaw).toHaveBeenCalledWith("revokeSkillHookTrust", { skillId: "format-guard" });
   });
 
@@ -50,78 +52,41 @@ describe("useSettingsExtrasCommands skill-hook approvals", () => {
     });
     const { result } = renderHook(() => useSettingsExtrasCommands(store));
 
-    await expect(result.current.loadSkillHookApprovals()).rejects.toThrow(/not available/);
-    await expect(result.current.revokeSkillHookApproval("x")).rejects.toThrow(/not available/);
+    await expect(result.current.projectHooks.loadSkillApprovals()).rejects.toThrow(/not available/);
+    await expect(result.current.projectHooks.revokeSkillApproval("x")).rejects.toThrow(
+      /not available/
+    );
   });
 });
 
 describe("useSettingsExtrasCommands project hooks", () => {
-  it("reads the imported Claude hooks block tolerantly", async () => {
+  it("allows a source as shown and switches one hook or all", async () => {
     const { store, executeRaw } = storeReturning({
       kind: "ok",
       id: "4",
-      result: {
-        path: "/ws/.mokun/hooks.json",
-        json: "{}",
-        trust: { state: "trusted", hooksHash: HASH },
-        imported: {
-          sources: ["/Users/me/.claude/settings.json", 7],
-          json: "{}",
-          trust: { state: "untrusted", hooksHash: HASH },
-          skipped: [{ event: "PreToolUse", what: "Task" }, { event: "PermissionRequest" }, 7]
-        }
-      }
+      result: { path: "p", json: "{}", enabled: false }
     });
     const { result } = renderHook(() => useSettingsExtrasCommands(store));
-
-    await expect(result.current.loadProjectHooks()).resolves.toEqual({
-      path: "/ws/.mokun/hooks.json",
-      json: "{}",
-      trust: { state: "trusted", hooksHash: HASH },
-      imported: {
-        sources: ["/Users/me/.claude/settings.json"],
-        json: "{}",
-        trust: { state: "untrusted", hooksHash: HASH },
-        skipped: ["PreToolUse (Task)", "PermissionRequest"]
-      }
-    });
-    expect(executeRaw).toHaveBeenCalledWith("getProjectHooks", undefined);
+    expect((await result.current.projectHooks.allow("project", HASH)).enabled).toBe(false);
+    await result.current.projectHooks.turn("h1", false);
+    await result.current.projectHooks.turn(null, true);
+    expect(executeRaw.mock.calls).toEqual([
+      ["trustHookSource", { sourceId: "project", hash: HASH }],
+      ["switchProjectHook", { hookId: "h1", on: false }],
+      ["switchProjectHook", { on: true }]
+    ]);
   });
 
-  it("drops a malformed imported block and keeps the payload", async () => {
+  it("surfaces why the runtime refused", async () => {
     const { store } = storeReturning({
-      kind: "ok",
-      id: "5",
-      result: { path: "p", json: "{}", imported: "oops" }
-    });
-    const { result } = renderHook(() => useSettingsExtrasCommands(store));
-    await expect(result.current.loadProjectHooks()).resolves.toEqual({ path: "p", json: "{}" });
-  });
-
-  it("approves through trustImportedHooks with the shown hash and surfaces the error", async () => {
-    const { store, executeRaw } = storeReturning({
-      kind: "ok",
-      id: "6",
-      result: {
-        path: "p",
-        json: "{}",
-        imported: { sources: ["s"], json: "{}", trust: { state: "trusted", hooksHash: HASH } }
-      }
-    });
-    const { result } = renderHook(() => useSettingsExtrasCommands(store));
-    const payload = await result.current.trustImportedHooks(HASH);
-    expect(payload.imported?.trust?.state).toBe("trusted");
-    expect(executeRaw).toHaveBeenCalledWith("trustImportedHooks", { hooksHash: HASH });
-
-    const failing = storeReturning({
       kind: "envelopeError",
       id: "7",
       code: -32000,
-      message: "The imported hooks changed since they were shown — review them again."
+      message: "These hooks changed since they were shown — look at them again."
     });
-    const { result: failingResult } = renderHook(() => useSettingsExtrasCommands(failing.store));
-    await expect(failingResult.current.trustImportedHooks(HASH)).rejects.toThrow(
-      /review them again/
+    const { result } = renderHook(() => useSettingsExtrasCommands(store));
+    await expect(result.current.projectHooks.allow("project", HASH)).rejects.toThrow(
+      /look at them/
     );
   });
 });

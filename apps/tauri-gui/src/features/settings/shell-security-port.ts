@@ -6,8 +6,7 @@ import type {
   PermissionRuleSource,
   PermissionRulesView
 } from "../../domain/permission-rules.js";
-import type { ProjectHooksPayload } from "../../domain/project-hooks.js";
-import type { OsSandboxStatusView, SkillHookApprovalView } from "../../domain/settings-extras.js";
+import type { OsSandboxStatusView } from "../../domain/settings-extras.js";
 import type { ProjectShellOverrides } from "../../domain/shell-security.js";
 import type { StandingGrant, StandingGrants } from "../../domain/standing-grants.js";
 import type { SettingsRecordPort } from "./save-settings-patch.js";
@@ -36,15 +35,6 @@ export interface PermissionRulesActions {
   ) => Promise<PermissionRulesView>;
 }
 
-export interface ProjectHooksActions {
-  load: () => Promise<ProjectHooksPayload>;
-  save: (json: string) => Promise<ProjectHooksPayload>;
-  /** Approve the imported Claude hooks exactly as shown; rejects when they changed since. */
-  trustImported: (hooksHash: string) => Promise<ProjectHooksPayload>;
-  loadSkillApprovals: () => Promise<SkillHookApprovalView[]>;
-  revokeSkillApproval: (skillId: string) => Promise<boolean>;
-}
-
 export interface ShellSecurityPort {
   settings: SettingsRecordPort;
   sandbox: OsSandboxStatusActions;
@@ -52,7 +42,6 @@ export interface ShellSecurityPort {
   loadOverrides: () => Promise<ProjectShellOverrides[]>;
   grants: StandingGrantsActions;
   rules: PermissionRulesActions;
-  hooks: ProjectHooksActions;
 }
 
 /** Which switches the open project decides itself, and the way back. */

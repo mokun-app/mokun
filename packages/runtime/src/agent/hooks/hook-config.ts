@@ -2,17 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { normalizeHooksConfig } from "../../hooks/hooks-config-normalize.js";
-import {
-  recordProjectHooksTrust,
-  resolveProjectHooksTrust,
-  type ProjectHooksTrustStatus
-} from "../../hooks/project-hooks-trust.js";
-import {
-  loadImportedClaudeHooks,
-  type HookLayerPaths,
-  type SkippedClaudeHook
-} from "./hook-layers.js";
-import { approveImportedHooks, judgeImportedHooks } from "./imported-hooks-consent.js";
+import type { HookLayerPaths } from "./hook-layers.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type {
   HookTrustScope,
@@ -61,6 +51,8 @@ export const DEFAULT_PROJECT_HOOKS_JSON = JSON.stringify(
 
 const MOKUN_DIR = ".mokun";
 const HOOKS_FILE = "hooks.json";
+/** The source id of the project's own file. */
+export const PROJECT_HOOKS_SOURCE = "project";
 /** Workspace-relative location of the project hooks config. */
 export const PROJECT_HOOKS_RELATIVE_PATH = `${MOKUN_DIR}/${HOOKS_FILE}`;
 
@@ -92,25 +84,6 @@ export function saveProjectHooksJson(workspaceRoot: string, json: string): Mokun
   return parsed;
 }
 
-/** What the Project Hooks settings show: the file, and whether the user approved it. */
-export interface ProjectHooksPayload {
-  path: string;
-  json: string;
-  trust: ProjectHooksTrustStatus;
-  /**
-   * Hooks imported read-only from Claude settings files, translated to Mokun
-   * tool names — shown so the user approves exactly what would run
-   * (`trustImportedHooks`). Absent when no import file declares hooks.
-   */
-  imported?: {
-    sources: string[];
-    json: string;
-    trust: ProjectHooksTrustStatus;
-    /** Declared hooks Mokun has no equivalent for; they do not run after the approval either. */
-    skipped?: SkippedClaudeHook[];
-  };
-}
-
 /** Where the non-project hook files live; tests point these at temp dirs. */
 export type HookLayerOverrides = Pick<HookLayerPaths, "managedPath" | "homeDir">;
 
@@ -120,65 +93,6 @@ export function layerPaths(
   overrides?: HookLayerOverrides
 ): HookLayerPaths {
   return { configDir, workspaceRoot, ...overrides };
-}
-
-export function describeProjectHooks(
-  configDir: string,
-  workspaceRoot: string,
-  overrides?: HookLayerOverrides
-): ProjectHooksPayload {
-  const imported = loadImportedClaudeHooks(layerPaths(configDir, workspaceRoot, overrides));
-  const verdict = judgeImportedHooks(configDir, workspaceRoot, imported);
-  return {
-    path: getProjectHooksPath(workspaceRoot),
-    json: readProjectHooksJson(workspaceRoot),
-    trust: resolveProjectHooksTrust(configDir, workspaceRoot, loadProjectHooks(workspaceRoot)),
-    ...(imported.sources.length > 0
-      ? {
-          imported: {
-            sources: imported.sources,
-            json: JSON.stringify(imported.config, null, 2),
-            trust: verdict.trust,
-            ...(imported.skipped.length > 0 ? { skipped: imported.skipped } : {})
-          }
-        }
-      : {})
-  };
-}
-
-/**
- * The user approved the imported Claude hooks they were shown. Consent is
- * recorded only when `hooksHash` still matches the files on disk — an edit
- * between showing and approving needs a fresh look.
- */
-export function trustImportedHooks(
-  configDir: string,
-  workspaceRoot: string,
-  hooksHash: string,
-  overrides?: HookLayerOverrides
-): ProjectHooksPayload {
-  const imported = loadImportedClaudeHooks(layerPaths(configDir, workspaceRoot, overrides));
-  const current = judgeImportedHooks(configDir, workspaceRoot, imported);
-  if (current.trust.hooksHash !== hooksHash) {
-    throw new Error("The imported hooks changed since they were shown — review them again.");
-  }
-  approveImportedHooks(configDir, workspaceRoot, current);
-  return describeProjectHooks(configDir, workspaceRoot, overrides);
-}
-
-/**
- * The user saved this JSON from Mokun's Project Hooks settings: write it and
- * record consent to exactly that content (see `project-hooks-trust.ts`). The
- * only consent path — the model and repo checkouts only ever write the file.
- */
-export function saveTrustedProjectHooksJson(
-  configDir: string,
-  workspaceRoot: string,
-  json: string
-): ProjectHooksPayload {
-  const saved = saveProjectHooksJson(workspaceRoot, json);
-  recordProjectHooksTrust(configDir, workspaceRoot, saved);
-  return describeProjectHooks(configDir, workspaceRoot);
 }
 
 /** What a runner enforces while the user has not approved the file: nothing. */

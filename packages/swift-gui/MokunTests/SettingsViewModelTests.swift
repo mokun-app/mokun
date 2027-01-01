@@ -140,64 +140,6 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertNotNil(viewModel)
     }
 
-    func testProjectHooksPayloadDecodesConsentStateIntoANote() throws {
-        func decode(_ json: String) throws -> ProjectHooksPayload {
-            try JSONDecoder().decode(ProjectHooksPayload.self, from: Data(json.utf8))
-        }
-        let untrusted = try decode(#"{"path":"/ws/.mokun/hooks.json","json":"{}","trust":{"state":"untrusted","hooksHash":"sha256:x"}}"#)
-        XCTAssertEqual(untrusted.trustNote?.hasPrefix("Not approved"), true)
-        XCTAssertFalse(untrusted.isTrusted)
-        let changed = try decode(#"{"path":"p","json":"{}","trust":{"state":"changed"}}"#)
-        XCTAssertEqual(changed.trustNote?.hasPrefix("Changed since you approved it"), true)
-        let trusted = try decode(#"{"path":"p","json":"{}","trust":{"state":"trusted"}}"#)
-        XCTAssertNil(trusted.trustNote)
-        XCTAssertTrue(trusted.isTrusted)
-        // Older runtimes send no trust field.
-        XCTAssertNil(try decode(#"{"path":"p","json":"{}"}"#).trustNote)
-    }
-
-    func testProjectHooksPayloadDecodesImportedClaudeHooksTolerantly() throws {
-        func decode(_ json: String) throws -> ProjectHooksPayload {
-            try JSONDecoder().decode(ProjectHooksPayload.self, from: Data(json.utf8))
-        }
-        let untrusted = try decode(#"""
-        {"path":"p","json":"{}","trust":{"state":"inactive"},
-         "imported":{"sources":["/Users/me/.claude/settings.json","/ws/.claude/settings.local.json"],
-                     "json":"{\n  \"enabled\": true\n}",
-                     "trust":{"state":"untrusted","hooksHash":"sha256:abc"}}}
-        """#)
-        let imported = try XCTUnwrap(untrusted.imported)
-        XCTAssertEqual(imported.sources, ["/Users/me/.claude/settings.json", "/ws/.claude/settings.local.json"])
-        XCTAssertTrue(imported.json.contains("enabled"))
-        XCTAssertEqual(imported.trust?.hooksHash, "sha256:abc")
-        XCTAssertTrue(imported.needsApproval)
-        XCTAssertFalse(imported.isTrusted)
-        XCTAssertEqual(imported.trustNote?.hasPrefix("Not approved"), true)
-
-        let changed = try XCTUnwrap(try decode(#"{"path":"p","json":"{}","imported":{"sources":[],"json":"{}","trust":{"state":"changed","hooksHash":"h"}}}"#).imported)
-        XCTAssertTrue(changed.needsApproval)
-        XCTAssertEqual(changed.trustNote?.hasPrefix("Some are new or changed"), true)
-
-        let trusted = try XCTUnwrap(try decode(#"{"path":"p","json":"{}","imported":{"sources":["s"],"json":"{}","trust":{"state":"trusted","hooksHash":"h"}}}"#).imported)
-        XCTAssertTrue(trusted.isTrusted)
-        XCTAssertFalse(trusted.needsApproval)
-        XCTAssertNil(trusted.trustNote)
-
-        // No hash → nothing the user could approve exactly; never offer the button.
-        let hashless = try XCTUnwrap(try decode(#"{"path":"p","json":"{}","imported":{"sources":["s"],"json":"{}","trust":{"state":"untrusted"}}}"#).imported)
-        XCTAssertFalse(hashless.needsApproval)
-
-        // Absent (older runtime / no Claude hooks) and malformed blocks keep the pane loading.
-        XCTAssertNil(try decode(#"{"path":"p","json":"{}","trust":{"state":"trusted"}}"#).imported)
-        let malformed = try decode(#"{"path":"p","json":"{}","trust":{"state":"trusted"},"imported":"oops"}"#)
-        XCTAssertNil(malformed.imported)
-        XCTAssertTrue(malformed.isTrusted)
-        let partial = try XCTUnwrap(try decode(#"{"path":"p","json":"{}","imported":{"json":"{}"}}"#).imported)
-        XCTAssertEqual(partial.sources, [])
-        XCTAssertNil(partial.trust)
-        XCTAssertFalse(partial.needsApproval)
-    }
-
     func testBackupResultSurfacesRestoredConfigAndRedaction() throws {
         let imported = Data(#"{"success": true, "restoredConsentConfig": ["mcpServers", "permissionRules"], "skippedDecisions": ["trust:a", "seal:b"]}"#.utf8)
         let importResult = try JSONDecoder().decode(MokunAPIService.MokunBackupResult.self, from: imported)

@@ -282,10 +282,11 @@ final class CodeWorkspaceTreeTests: XCTestCase {
         XCTAssertEqual(attached.facts, [.index(.files(12)), .linkedFolders(2)])
     }
 
-    func testHomeTabsDifferByKindAndSectionsDoNot() {
+    func testHomeTabsAndSectionsByKind() {
         XCTAssertEqual(ProjectHomeTab.tabs(for: .code), [.chats, .changes, .knowledge, .settings])
         XCTAssertEqual(ProjectHomeTab.tabs(for: .chat), [.chats, .files, .knowledge, .settings])
-        XCTAssertEqual(ProjectHomeTab.settings.sections, [.general, .mcp, .skills, .memorySearch, .shell])
+        XCTAssertEqual(ProjectHomeTab.settings.sections(for: .code), [.general, .mcp, .skills, .hooks, .memorySearch, .shell])
+        XCTAssertEqual(ProjectHomeSection.section(for: .hooks, kind: .code), .hooks)
         for kind in [ProjectKind.code, .chat] {
             XCTAssertEqual(ProjectHomeSection.section(for: .security, kind: kind), .shell)
         }

@@ -56,8 +56,8 @@ enum SettingsProjectGroup {
         return CustomizePane.panes(for: mode).filter(isListed)
     }
 
-    /// Every pane but Security, whose page is the app's Shell & security.
-    static func isListed(_ pane: CustomizePane) -> Bool { pane != .security }
+    /// Every pane but Security, whose page is the app's Shell & security, and Hooks, which a design has none of.
+    static func isListed(_ pane: CustomizePane) -> Bool { pane != .security && pane != .hooks }
 
     /// "Project Settings…" entry points: the group's first pane.
     static func firstLanding(for mode: MokunSurfaceMode, onDesignTab: Bool = false) -> SettingsLanding? {

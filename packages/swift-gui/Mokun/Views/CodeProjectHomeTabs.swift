@@ -307,6 +307,7 @@ struct CodeHomeSettingsTab: View {
                     }
                 }
             }
+        case .hooks: SettingsPage { ProjectHooksPage() }
         case .shell: SettingsPage { ShellSecurityPage(level: .code) }
         default: EmptyView()
         }

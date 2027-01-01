@@ -223,7 +223,7 @@ export function CodeSectionTab(props: {
     <ProjectHomeSectionPage
       mode={props.mode}
       label={uiText(`projectHome.tab.${tab}`)}
-      sections={sectionEntries(tab, props.ownSections)}
+      sections={sectionEntries(tab, props.ownSections, "code")}
       selection={section ?? "instructions"}
       onSelect={props.onSelect}
     >

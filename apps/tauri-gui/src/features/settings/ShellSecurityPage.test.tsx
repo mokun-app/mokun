@@ -30,14 +30,7 @@ function page(
       revoke: vi.fn(),
       allowCommands: vi.fn()
     },
-    rules: { load: vi.fn().mockResolvedValue(EMPTY_PERMISSION_RULES), edit: vi.fn() },
-    hooks: {
-      load: vi.fn().mockResolvedValue({ path: "/work/hooks.json", json: "{}" }),
-      save: vi.fn(),
-      trustImported: vi.fn(),
-      loadSkillApprovals: vi.fn().mockResolvedValue([]),
-      revokeSkillApproval: vi.fn()
-    }
+    rules: { load: vi.fn().mockResolvedValue(EMPTY_PERMISSION_RULES), edit: vi.fn() }
   } satisfies ShellSecurityPort;
   render(
     <ShellSecurityPage
@@ -75,7 +68,6 @@ describe("ShellSecurityPage", () => {
     page("app");
     fireEvent.click(await screen.findByRole("button", { name: /Projects/ }));
     expect(screen.getByText("Lantern")).toBeTruthy();
-    expect(screen.queryByText("Hooks")).toBeNull();
   });
 
   it("marks a project's own switch and gives it back", async () => {
@@ -89,7 +81,6 @@ describe("ShellSecurityPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use the app setting" }));
     await waitFor(() => expect(followApp).toHaveBeenCalledWith("shellSandboxFullNetwork"));
     expect(port.loadOverrides).not.toHaveBeenCalled();
-    expect(await screen.findByText("Hooks")).toBeTruthy();
   });
 
   it("shows a chat project the app's values without letting it change them", async () => {

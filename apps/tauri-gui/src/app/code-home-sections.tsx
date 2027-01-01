@@ -129,6 +129,8 @@ export function codeSettingsSection(
           {customize.docsync?.settings}
         </>
       );
+    case "hooks":
+      return pane(customize.hooks?.settings);
     case "shell":
       return pane(customize.security?.settings);
     default:

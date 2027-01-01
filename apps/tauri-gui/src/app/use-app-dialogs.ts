@@ -42,6 +42,7 @@ import type { AppCommands } from "./use-app-commands.js";
 import { useCustomizeSurface } from "./use-customize-surface.js";
 import { projectScopedPort, type RuntimePort } from "../application/project-port.js";
 import { usePortPanes, type ProjectPaneEnv } from "./use-project-panes.js";
+import { projectHooksPane } from "./ProjectHooksPane.js";
 import { shellSecurityPane } from "./ShellSecurityPane.js";
 import type { UtilityActions } from "./use-ipc-actions.js";
 import type { PendingMcpQueue } from "./use-pending-mcp.js";
@@ -240,7 +241,7 @@ export function useAppDialogs(input: AppDialogsInput) {
 type ShellPage = Pick<
   Parameters<typeof shellSecurityPane>[0],
   "env" | "mode" | "platform" | "homeDir" | "onOpenAppSettings"
->;
+> & { env: { commands: Pick<AppCommands, "projectHooks"> } };
 
 /** What Shell & security needs on every level. */
 function shellPageOf(input: AppDialogsInput, onOpenAppSettings: () => void): ShellPage {
@@ -268,6 +269,7 @@ function codeSurfaceInput(
     own,
     settingsVersion,
     memoryFollowsApp: false,
+    hooks: projectHooksPane(shellPage),
     security: shellSecurityPane({
       ...shellPage,
       level: "code",

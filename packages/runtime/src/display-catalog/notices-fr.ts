@@ -66,8 +66,8 @@ export const NOTICES_FR: NoticeCatalog = {
     const n = countArg(a, "count");
     if (n === undefined) return undefined;
     return n === 1
-      ? "1 hook de ce projet ne s’exécute pas sans votre accord\u00a0: réglages du projet, Shell et sécurité, Hooks."
-      : `${n} hooks de ce projet ne s’exécutent pas sans votre accord\u00a0: réglages du projet, Shell et sécurité, Hooks.`;
+      ? "1 hook de ce projet ne s’exécute pas sans votre accord\u00a0: réglages du projet, Hooks."
+      : `${n} hooks de ce projet ne s’exécutent pas sans votre accord\u00a0: réglages du projet, Hooks.`;
   },
   skill_hook_consent: (a) => {
     const p = consentParts(a);

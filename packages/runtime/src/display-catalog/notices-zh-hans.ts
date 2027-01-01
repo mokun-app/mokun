@@ -48,7 +48,7 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
   hooks_off: (a) => {
     const n = countArg(a, "count");
     if (n === undefined) return undefined;
-    return `此项目的 ${n} 个钩子在你批准之前不会运行：项目设置 → Shell 与安全 → 钩子。`;
+    return `此项目的 ${n} 个钩子在你允许之前不会运行：项目设置 → 钩子。`;
   },
   skill_hook_consent: (a) => {
     const p = consentParts(a);

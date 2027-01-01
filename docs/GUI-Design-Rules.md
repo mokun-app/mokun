@@ -334,15 +334,15 @@ Keyboard), then walk this list on the installed app:
 
 ## Known violations (debt, with refs)
 
-| Rule | Where                                                                                                                                           | What                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| S4   | `swift-gui/Mokun/Views/Inspector/RightInspectorView.swift` `autoPinNewHtmlArtifacts`                                                            | A chat turn that creates HTML opens the Canvas unasked.                           |
-| S4   | `swift-gui/Mokun/Views/ContentView+McpTrust.swift` `refreshMcpProjectTrust` (`autoPresent: true`)                                               | Auto-presents the MCP trust sheet. Tauri is banner-first (`use-pending-mcp.ts`).  |
-| C3   | `swift-gui/Mokun/App/MokunUserNotification.swift` (focused permission body), Tauri `domain/attention-notifications.ts`                          | The notification body is the raw `toolName`.                                      |
-| C3   | `runtime/src/agent/presentation/permission-card.ts` `toolLabelPhrase`                                                                           | Permission subtitle and preview fall back to the tool name.                       |
-| C3   | Tauri `features/chat/turn-group-header.ts` `groupHeaderLabel`                                                                                   | Falls back to "`N` steps", an internal count.                                     |
-| P7   | Mac `ChatOverviewPanel.swift`, Tauri `ChatOverviewDetail.tsx` (`RemoveLibraryDialog`); Mac `ProjectHooksRow.swift`, Tauri `ProjectHooksRow.tsx` | Confirms on reversible actions (library remove, hook revoke).                     |
-| P2   | Mac `Views/Settings/*.swift` (non-lead `settingsSection`s), Tauri `settings-schema.ts` cards                                                    | A section header still carries a permanent subtitle line under it.                |
-| P4   | Tauri `features/settings/settings-categories.ts` `availableSettingsCategories`                                                                  | Drops the Voice pane when unavailable, which hides the disabled-with-reason rows. |
+| Rule | Where                                                                                                                                             | What                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| S4   | `swift-gui/Mokun/Views/Inspector/RightInspectorView.swift` `autoPinNewHtmlArtifacts`                                                              | A chat turn that creates HTML opens the Canvas unasked.                           |
+| S4   | `swift-gui/Mokun/Views/ContentView+McpTrust.swift` `refreshMcpProjectTrust` (`autoPresent: true`)                                                 | Auto-presents the MCP trust sheet. Tauri is banner-first (`use-pending-mcp.ts`).  |
+| C3   | `swift-gui/Mokun/App/MokunUserNotification.swift` (focused permission body), Tauri `domain/attention-notifications.ts`                            | The notification body is the raw `toolName`.                                      |
+| C3   | `runtime/src/agent/presentation/permission-card.ts` `toolLabelPhrase`                                                                             | Permission subtitle and preview fall back to the tool name.                       |
+| C3   | Tauri `features/chat/turn-group-header.ts` `groupHeaderLabel`                                                                                     | Falls back to "`N` steps", an internal count.                                     |
+| P7   | Mac `ChatOverviewPanel.swift`, Tauri `ChatOverviewDetail.tsx` (`RemoveLibraryDialog`); Mac `ProjectHooksPage.swift`, Tauri `ProjectHooksPage.tsx` | Confirms on reversible actions (library remove, hook revoke).                     |
+| P2   | Mac `Views/Settings/*.swift` (non-lead `settingsSection`s), Tauri `settings-schema.ts` cards                                                      | A section header still carries a permanent subtitle line under it.                |
+| P4   | Tauri `features/settings/settings-categories.ts` `availableSettingsCategories`                                                                    | Drops the Voice pane when unavailable, which hides the disabled-with-reason rows. |
 
 Retiring a row is a normal PR. Cite the rule id and delete the row.

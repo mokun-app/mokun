@@ -26,6 +26,8 @@ export function takeHooksOffNotice(
   options: { configDir: string },
   loaded: LoadedProjectHooks
 ): number | undefined {
+  // Nobody has to be told about hooks they switched off themselves.
+  if (loaded.allOff) return undefined;
   const off: MokunProjectHooksConfig[] = [];
   if (isOff(loaded.trust.state)) off.push(loadProjectHooks(workspaceRoot));
   // Hooks of the user's own Claude setup are no surprise; the project's are, and approved ones that went off.

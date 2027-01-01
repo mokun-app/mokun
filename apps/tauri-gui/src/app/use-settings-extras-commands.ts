@@ -1,5 +1,5 @@
 /**
- * Language-server, DocSync, allowed-command / MCP always-allow, permission rules, hooks (project + skill approvals), and advanced reset/import IPC
+ * Language-server, DocSync, allowed-command / MCP always-allow, permission rules, and advanced reset/import IPC
  * commands extracted from `use-app-commands.ts` to keep the container under the
  * structural-debt threshold. Pure plumbing: readers validate, the store executes.
  */
@@ -12,12 +12,10 @@ import {
   readLspServers,
   readOfficePackStatus,
   readOsSandboxStatus,
-  readSkillHookApprovals,
   type DocSyncStatusView,
   type LspServerView,
   type OfficePackStatusView,
-  type OsSandboxStatusView,
-  type SkillHookApprovalView
+  type OsSandboxStatusView
 } from "../domain/settings-extras.js";
 import {
   readPermissionRules,
@@ -26,9 +24,10 @@ import {
   type PermissionRuleSource,
   type PermissionRulesView
 } from "../domain/permission-rules.js";
-import { readProjectHooksPayload, type ProjectHooksPayload } from "../domain/project-hooks.js";
+import type { ProjectHooksActions } from "../features/settings/ProjectHooksPage.js";
 import { isRecord } from "../domain/is-record.js";
 import { uiText } from "../i18n/ui-text.js";
+import { useProjectHooksActions } from "./use-project-hooks-actions.js";
 
 export interface SettingsExtrasCommands {
   listLspServers: () => Promise<LspServerView[]>;
@@ -55,10 +54,7 @@ export interface SettingsExtrasCommands {
   ) => Promise<{ success: boolean; reason?: string }>;
   /** Persist MCP tool names into the runtime's always-allow list. */
   allowMcpTools: (toolNames: string[]) => Promise<{ success: boolean; reason?: string }>;
-  loadProjectHooks: () => Promise<ProjectHooksPayload>;
-  saveProjectHooks: (json: string) => Promise<ProjectHooksPayload>;
-  /** Approve the imported Claude hooks the user was shown (local clients only). */
-  trustImportedHooks: (hooksHash: string) => Promise<ProjectHooksPayload>;
+  projectHooks: ProjectHooksActions;
   /** Layered allow / ask / deny rules (`getPermissionRules`). */
   loadPermissionRules: () => Promise<PermissionRulesView>;
   /** Add / remove one rule in a layer the user owns; resolves to the refreshed view. */
@@ -68,8 +64,6 @@ export interface SettingsExtrasCommands {
     decision: PermissionRuleDecision,
     rule: string
   ) => Promise<PermissionRulesView>;
-  loadSkillHookApprovals: () => Promise<SkillHookApprovalView[]>;
-  revokeSkillHookApproval: (skillId: string) => Promise<boolean>;
   resetSettings: () => Promise<Record<string, unknown> | null>;
   importSettings: (settings: Record<string, unknown>) => Promise<void>;
 }
@@ -204,36 +198,6 @@ export function useSettingsExtrasCommands(chatStore: ChatStore): SettingsExtrasC
     [mutateAllowList]
   );
 
-  const loadProjectHooks = useCallback(async (): Promise<ProjectHooksPayload> => {
-    const outcome = await chatStore.executeRaw("getProjectHooks", undefined);
-    if (outcome.kind !== "ok") {
-      throw new Error(outcome.message || uiText("app.errors.loadHooks"));
-    }
-    return readProjectHooksPayload(outcome.result);
-  }, [chatStore]);
-
-  const saveProjectHooks = useCallback(
-    async (json: string): Promise<ProjectHooksPayload> => {
-      const outcome = await chatStore.executeRaw("updateProjectHooks", { json });
-      if (outcome.kind !== "ok") {
-        throw new Error(outcome.message || uiText("app.errors.saveHooks"));
-      }
-      return readProjectHooksPayload(outcome.result);
-    },
-    [chatStore]
-  );
-
-  const trustImportedHooks = useCallback(
-    async (hooksHash: string): Promise<ProjectHooksPayload> => {
-      const outcome = await chatStore.executeRaw("trustImportedHooks", { hooksHash });
-      if (outcome.kind !== "ok") {
-        throw new Error(outcome.message || uiText("app.errors.approveHooks"));
-      }
-      return readProjectHooksPayload(outcome.result);
-    },
-    [chatStore]
-  );
-
   const loadPermissionRules = useCallback(async (): Promise<PermissionRulesView> => {
     const outcome = await chatStore.executeRaw("getPermissionRules", undefined);
     if (outcome.kind !== "ok") {
@@ -255,25 +219,6 @@ export function useSettingsExtrasCommands(chatStore: ChatStore): SettingsExtrasC
         throw new Error(outcome.message || uiText("app.errors.updatePermissionRules"));
       }
       return readPermissionRules(outcome.result);
-    },
-    [chatStore]
-  );
-
-  const loadSkillHookApprovals = useCallback(async (): Promise<SkillHookApprovalView[]> => {
-    const outcome = await chatStore.executeRaw("listSkillHookTrust", undefined);
-    if (outcome.kind !== "ok") {
-      throw new Error(outcome.message || uiText("app.errors.loadSkillHookApprovals"));
-    }
-    return readSkillHookApprovals(outcome.result);
-  }, [chatStore]);
-
-  const revokeSkillHookApproval = useCallback(
-    async (skillId: string): Promise<boolean> => {
-      const outcome = await chatStore.executeRaw("revokeSkillHookTrust", { skillId });
-      if (outcome.kind !== "ok") {
-        throw new Error(outcome.message || uiText("app.errors.revokeSkillHookApproval"));
-      }
-      return isRecord(outcome.result) && outcome.result.revoked === true;
     },
     [chatStore]
   );
@@ -300,13 +245,9 @@ export function useSettingsExtrasCommands(chatStore: ChatStore): SettingsExtrasC
     removeOfficePack,
     addAllowedCommands,
     allowMcpTools,
-    loadProjectHooks,
-    saveProjectHooks,
-    trustImportedHooks,
+    projectHooks: useProjectHooksActions(chatStore),
     loadPermissionRules,
     editPermissionRule,
-    loadSkillHookApprovals,
-    revokeSkillHookApproval,
     resetSettings,
     importSettings
   };

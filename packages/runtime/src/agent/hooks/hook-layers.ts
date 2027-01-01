@@ -86,17 +86,24 @@ function readJson(filePath: string): unknown {
   }
 }
 
+/** A hook file outside every workspace: the organization's or the user's own. */
+export interface TrustedHookLayer {
+  id: "managed" | "user";
+  path: string;
+  config: MokunProjectHooksConfig;
+}
+
 /** Managed + user hooks (Mokun format), in that order; disabled or missing files add nothing. */
-export function loadTrustedLayerHooks(input: HookLayerPaths): MokunProjectHooksConfig[] {
-  const out: MokunProjectHooksConfig[] = [];
-  for (const filePath of [
-    input.managedPath ?? MANAGED_HOOKS_PATH,
-    userHooksPath(input.configDir)
-  ]) {
+export function loadTrustedLayerHooks(input: HookLayerPaths): TrustedHookLayer[] {
+  const out: TrustedHookLayer[] = [];
+  for (const [id, filePath] of [
+    ["managed", input.managedPath ?? MANAGED_HOOKS_PATH],
+    ["user", userHooksPath(input.configDir)]
+  ] as const) {
     const raw = readJson(filePath);
     if (raw === undefined) continue;
     const config = normalizeHooksConfig(raw);
-    if (config.enabled === true) out.push(config);
+    if (config.enabled === true) out.push({ id, path: filePath, config });
   }
   return out;
 }
@@ -201,6 +208,9 @@ export interface ImportedHookPart {
   /** What the approval is filed under: the plugin, else the file. */
   id: string;
   config: MokunProjectHooksConfig;
+  kind: "claude" | "plugin" | "setup";
+  /** The file that declares them. */
+  path: string;
   /** From a file inside the project, not from the user's own setup. */
   fromProject: boolean;
   /** Digest of the plugin files the commands run. */
@@ -210,11 +220,8 @@ export interface ImportedHookPart {
 }
 
 export interface ImportedClaudeHooks {
-  /** Translated hooks of every import file, in file order — what the user approves. */
-  config: MokunProjectHooksConfig;
+  /** Every source with hooks Mokun can run, in file order. */
   parts: ImportedHookPart[];
-  /** Files that declare hooks, in the same order. */
-  sources: string[];
   /** Declared hooks that do not run in Mokun. */
   skipped: SkippedClaudeHook[];
 }
@@ -258,20 +265,19 @@ function pluginHooks(config: unknown, installPath: string): TranslatedClaudeHook
 
 export function loadImportedClaudeHooks(input: HookLayerPaths): ImportedClaudeHooks {
   const parts: ImportedHookPart[] = [];
-  const sources: string[] = [];
   const skipped: SkippedClaudeHook[] = [];
   const add = (
     source: string,
     { hooks, skipped: left }: TranslatedClaudeHooks,
+    kind: ImportedHookPart["kind"],
     plugin?: ClaudePluginInstall
   ) => {
-    const runs = Object.keys(hooks).length > 0;
-    if (!runs && left.length === 0) return;
-    sources.push(source);
     skipped.push(...left);
-    if (!runs) return;
+    if (Object.keys(hooks).length === 0) return;
     parts.push({
       id: plugin ? `plugin:${plugin.key}` : source,
+      kind,
+      path: source,
       config: { enabled: true, hooks },
       fromProject: !plugin && isInside(input.workspaceRoot, source),
       ...(plugin?.contentDigest ? { contentDigest: plugin.contentDigest } : {}),
@@ -279,12 +285,13 @@ export function loadImportedClaudeHooks(input: HookLayerPaths): ImportedClaudeHo
     });
   };
   for (const filePath of claudeHookImportPaths(input))
-    add(filePath, translateClaudeHooks(readJson(filePath)));
+    add(filePath, translateClaudeHooks(readJson(filePath)), "claude");
   const setupFile = setupImportedHooksPath(input.configDir);
-  add(setupFile, setupBundleHooks(setupFile));
+  add(setupFile, setupBundleHooks(setupFile), "setup");
   const home = input.homeDir ?? os.homedir();
   for (const { install, hooks } of discoverClaudePluginComponents(home, input.workspaceRoot)) {
-    if (hooks) add(hooks.sourcePath, pluginHooks(hooks.config, install.installPath), install);
+    if (hooks)
+      add(hooks.sourcePath, pluginHooks(hooks.config, install.installPath), "plugin", install);
   }
-  return { config: mergeHookConfigs(parts.map((part) => part.config)), parts, sources, skipped };
+  return { parts, skipped };
 }

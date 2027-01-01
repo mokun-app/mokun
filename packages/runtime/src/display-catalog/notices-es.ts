@@ -61,8 +61,8 @@ export const NOTICES_ES: NoticeCatalog = {
     const n = countArg(a, "count");
     if (n === undefined) return undefined;
     return n === 1
-      ? "1 hook de este proyecto no se ejecuta hasta que lo apruebes: ajustes del proyecto, Shell y seguridad, Hooks."
-      : `${n} hooks de este proyecto no se ejecutan hasta que los apruebes: ajustes del proyecto, Shell y seguridad, Hooks.`;
+      ? "1 hook de este proyecto no se ejecuta hasta que lo permitas: ajustes del proyecto, Hooks."
+      : `${n} hooks de este proyecto no se ejecutan hasta que los permitas: ajustes del proyecto, Hooks.`;
   },
   skill_hook_consent: (a) => {
     const p = consentParts(a);

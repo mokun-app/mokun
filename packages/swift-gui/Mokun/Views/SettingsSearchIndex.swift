@@ -163,7 +163,7 @@ enum SettingsSearchIndex {
         .init(id: "customize.security.sandbox", pane: .security, title: SettingsRowLabel.sandbox.title, subtitle: SettingsRowLabel.internetAccess.title),
         .init(id: "customize.security.alwaysAllowed", pane: .security, title: SettingsRowLabel.alwaysAllowed.title, subtitle: String(localized: "Allowlist")),
         .init(id: "customize.security.rules", pane: .security, title: SettingsRowLabel.permissionRules.title, subtitle: nil, isCodeOnly: true),
-        .init(id: "customize.security.hooks", pane: .security, title: String(localized: "Hooks"), subtitle: String(localized: "hooks.json"), isCodeOnly: true),
+        .init(id: "customize.hooks", pane: .hooks, title: String(localized: "Hooks"), subtitle: String(localized: "hooks.json"), isCodeOnly: true),
         .init(id: "customize.security.npm", pane: .security, title: String(localized: "Block npm install scripts"), subtitle: String(localized: "Supply chain, new dependencies"), isCodeOnly: true),
         .init(id: "customize.mcp", pane: .mcp, title: String(localized: "Connectors"), subtitle: String(localized: "Use connectors in this project")),
         .init(id: "customize.skills", pane: .skills, title: String(localized: "Skills"), subtitle: String(localized: "Use skills in this project")),

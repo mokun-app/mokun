@@ -223,7 +223,9 @@ describe("setup bundle preview + import", () => {
       workspaceRoot,
       homeDir: makeTempDirSync("mokun-setup-home-")
     });
-    expect(imported.sources).toEqual([setupImportedHooksPath(targets.configDir)]);
+    expect(imported.parts.map(({ path: file }) => file)).toEqual([
+      setupImportedHooksPath(targets.configDir)
+    ]);
     expect(
       loadTrustedLayerHooks({
         configDir: targets.configDir,

@@ -60,8 +60,8 @@ export const NOTICES_DE: NoticeCatalog = {
     const n = countArg(a, "count");
     if (n === undefined) return undefined;
     return n === 1
-      ? "1 Hook dieses Projekts läuft erst, wenn du zustimmst: Projekteinstellungen, Shell & Sicherheit, Hooks."
-      : `${n} Hooks dieses Projekts laufen erst, wenn du zustimmst: Projekteinstellungen, Shell & Sicherheit, Hooks.`;
+      ? "1 Hook dieses Projekts läuft erst, wenn du zustimmst: Projekteinstellungen, Hooks."
+      : `${n} Hooks dieses Projekts laufen erst, wenn du zustimmst: Projekteinstellungen, Hooks.`;
   },
   skill_hook_consent: (a) => {
     const p = consentParts(a);
