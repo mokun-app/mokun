@@ -131,9 +131,9 @@ async function commitFiles(
     deletions: 0,
     ...inclusion(file)
   }));
-  return [...tracked, ...untracked].sort(
-    (a, b) => Number(b.included) - Number(a.included) || (a.path < b.path ? -1 : 1)
-  );
+  // The chat's own files that start unticked stay in sight, right below the ticked ones.
+  const rank = (file: GitCommitFile) => (file.included ? 0 : file.otherChanges ? 1 : 2);
+  return [...tracked, ...untracked].sort((a, b) => rank(a) - rank(b) || (a.path < b.path ? -1 : 1));
 }
 
 /** `chatFiles`: what the asking chat changed, relative to the folder; `history`: their earlier states. */

@@ -107,6 +107,7 @@ describe("the files of a commit", () => {
       ".gitignore": ".mokun\n"
     });
     write("shared.ts", "a\nsomebody else\n");
+    write("aside.ts", "never the chat's\n");
     write("untracked.ts", "somebody else\n");
     const checkpointManager = new CheckpointManager(root, "chat-1");
     checkpointManager.beginRun("tint it");
@@ -126,7 +127,8 @@ describe("the files of a commit", () => {
       ["new.ts", true, false],
       ["own.ts", true, false],
       ["shared.ts", false, true],
-      ["untracked.ts", false, true]
+      ["untracked.ts", false, true],
+      ["aside.ts", false, false]
     ]);
     git("add", "shared.ts");
     expect((await listed()).filter(([, included]) => included)).toEqual([
