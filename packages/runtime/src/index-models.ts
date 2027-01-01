@@ -80,7 +80,7 @@ export {
 } from "./models/chat-thinking-capabilities.js";
 export {
   appThinkingModeForModel,
-  resolveTurnThinkingMode,
+  resolveEffectiveThinkingLevel,
   type ThinkingSurface
 } from "./agent/thinking-mode-config.js";
 export {

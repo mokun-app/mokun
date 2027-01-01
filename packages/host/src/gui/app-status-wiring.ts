@@ -12,7 +12,7 @@ import {
   attachMcpToolInventory,
   DEFAULT_APPROVAL_MODE,
   isSelfHostedProviderUrl,
-  resolveTurnThinkingMode,
+  resolveEffectiveThinkingLevel,
   type AppConnectorState,
   type AppStatusSnapshot
 } from "@mokun/runtime";
@@ -25,6 +25,7 @@ import type { McpServerListEntry } from "@mokun/runtime";
 import { memoryEnabledFor, projectOf, projectRootOf } from "@mokun/runtime";
 import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
+import { lookupReasoningCapability } from "./model-catalog-wiring.js";
 import { thinkingSurfaceOf } from "./thinking-surface.js";
 import { mainConnectionOf, mainPickOf } from "@mokun/runtime";
 
@@ -70,13 +71,18 @@ export function appStatusFor(ctx: GuiRuntimeContext, scope: SessionScope): AppSt
   const pick = mainPickOf(ctx, scope.store);
   const turnedOff = projectDisabled(ctx, root);
   const thinking = pick.model
-    ? resolveTurnThinkingMode(
+    ? resolveEffectiveThinkingLevel(
         scope.store.getState(),
         appThinkingModeForModel(
           settings,
           { modelId: pick.model, provider: pick.provider },
           thinkingSurfaceOf(ctx, scope)
-        )
+        ),
+        {
+          modelId: pick.model,
+          provider: pick.provider,
+          discovered: lookupReasoningCapability(ctx, pick.model)
+        }
       )
     : undefined;
   // A chat that never picked a mode runs the permission settings' default, else the app's.
