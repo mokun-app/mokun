@@ -8,13 +8,24 @@ extension MokunAPIService {
         try await projectHooks("getProjectHooks")
     }
 
+    /// What the open project brings along: hooks that wait for a decision, and counts of the rest.
+    func getProjectExtras() async throws -> ProjectExtras {
+        guard let result = try await performActionRaw(method: "getProjectExtras", params: [:]) as? [String: Any] else {
+            throw APIError.decodingError
+        }
+        return try IpcJSON.decode(result, decoder: decoder) as ProjectExtras
+    }
+
     func updateProjectHooks(json: String) async throws -> ProjectHooksPayload {
         try await projectHooks("updateProjectHooks", ["json": json])
     }
 
     /// Allow exactly the hooks the user was shown. Throws when their files changed since: load and show them again.
-    func trustHookSource(_ sourceId: String, hash: String) async throws -> ProjectHooksPayload {
-        try await projectHooks("trustHookSource", ["sourceId": sourceId, "hash": hash])
+    /// With `hookIds` only these run; the others of the source are switched off.
+    func trustHookSource(_ sourceId: String, hash: String, hookIds: [String]? = nil) async throws -> ProjectHooksPayload {
+        var params: [String: Any] = ["sourceId": sourceId, "hash": hash]
+        if let hookIds { params["hookIds"] = hookIds }
+        return try await projectHooks("trustHookSource", params)
     }
 
     /// Switch one hook or, without an id, every hook of the project.

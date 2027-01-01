@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ChatStore } from "../application/chat-store.js";
 import { useIpcActions } from "./use-ipc-actions.js";
-import { usePendingMcp } from "./use-pending-mcp.js";
+import { readPendingMcpServer } from "../domain/project-trust.js";
+import { useProjectTrust } from "./use-project-trust.js";
+
+const waiting = (name: string) => ({
+  servers: [readPendingMcpServer({ server: { name }, launchDigest: "digest" })!],
+  hooks: []
+});
 
 /**
  * The renderer may not name a host path: `src-tauri/src/renderer_paths.rs` refuses any request
@@ -40,13 +46,15 @@ describe("Tauri MCP calls never carry workspaceRoot", () => {
     await ipc.addJson("{}", "project");
     await ipc.addJson("{}", "global");
     await ipc.remove("a");
-    const pending = renderHook(() => usePendingMcp(store, true, []));
+    const pending = renderHook(() =>
+      useProjectTrust(store, true, [], { root: "/chats/p1", name: null })
+    );
     await waitFor(() =>
       expect(calls.some(([m]) => m === "getPendingMcpProjectServers")).toBe(true)
     );
     await act(async () => {
-      await pending.result.current.start(["a"]);
-      await pending.result.current.block(["b"]);
+      await pending.result.current.start(waiting("a"));
+      await pending.result.current.block(waiting("b"));
     });
 
     expect(calls.length).toBeGreaterThanOrEqual(11);

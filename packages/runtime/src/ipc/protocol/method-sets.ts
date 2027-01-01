@@ -78,6 +78,7 @@ export const IPC_SETTINGS_METHODS = new Set<IpcMethod>([
   "installOfficeRenderingPack",
   "removeOfficeRenderingPack",
   "getProjectHooks",
+  "getProjectExtras",
   "updateProjectHooks",
   "trustHookSource",
   "switchProjectHook",

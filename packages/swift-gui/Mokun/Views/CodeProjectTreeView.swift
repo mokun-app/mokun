@@ -75,9 +75,11 @@ struct CodeProjectTreeContent<Row: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProjectTreeSectionHeader(title: String(localized: "Projects"), addHelp: "Open folder…") {
-                actions.openFolder()
-            }
+            ProjectTreeSectionHeader(
+                title: String(localized: "Projects"), addHelp: "Open folder…",
+                // An empty list offers it in its own row.
+                onAdd: tree.projects.isEmpty ? nil : { actions.openFolder() }
+            )
             ProjectTreeList(
                 tree: tree,
                 disclosure: disclosure,

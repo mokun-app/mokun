@@ -1,7 +1,8 @@
 import type { McpbInstallResult, McpbPreview } from "../mcp/mcpb-install.js";
 import type { McpProbeTarget, McpStdioProbeTarget } from "../mcp/mcp-preflight.js";
 import type { PendingMcpServerWire } from "../mcp/project-trust.js";
-import type { ProjectHooksPayload } from "../agent/hooks/project-hooks.js";
+import type { HookSourceApproval, ProjectHooksPayload } from "../agent/hooks/project-hooks.js";
+import type { ProjectExtras } from "../agent/project-extras.js";
 import type { SkillHookApproval } from "../skills/skill-hook-consent.js";
 import type { SkillExportResult } from "../skills/skill-exporter.js";
 import type { ClaudePluginPort, SetupSharePort } from "../backup/setup-share-port.js";
@@ -66,10 +67,12 @@ export interface IpcExtensionDeps {
   listMcpPromptCommands?: () => Promise<import("../mcp/mcp-bridged-tool.js").McpPromptCommand[]>;
   /** `.mokun/hooks.json` plus whether the user approved it (hooks run only then). */
   getProjectHooks?: () => ProjectHooksPayload;
+  /** What the open project brings along (`agent/project-extras.ts`). */
+  getProjectExtras?: () => ProjectExtras;
   /** A local user's Settings save — writes the file AND records consent to it. */
   updateProjectHooks?: (json: string) => Promise<ProjectHooksPayload> | ProjectHooksPayload;
   /** A local user allowed the hooks of one source, shown with `hash`. */
-  trustHookSource?: (source: { sourceId: string; hash: string }) => ProjectHooksPayload;
+  trustHookSource?: (source: HookSourceApproval) => ProjectHooksPayload;
   /** A local user switched one hook, or every hook of the project (no `hookId`). */
   switchProjectHook?: (change: { hookId?: string; on: boolean }) => ProjectHooksPayload;
   /** Skill-hook approvals for the current workspace (Mokun's config dir, never a repo file). */

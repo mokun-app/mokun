@@ -51,8 +51,8 @@ function scopesOf(transport: FakeTransport, method: string): unknown[] {
 describe("the Skills and Connectors pages", () => {
   it("show Skills in the chat column's place, speaking for every chat", async () => {
     const transport = await mount("Chat");
-    fireEvent.click(await screen.findByRole("button", { name: "Skills" }));
-    expect(await screen.findByRole("heading", { name: "Skills" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Skills & Plugins" }));
+    expect(await screen.findByRole("heading", { name: "Skills & Plugins" })).toBeTruthy();
     expect(await screen.findByRole("switch", { name: "Use skills" })).toBeTruthy();
     expect(screen.queryByText("Use skills in this project")).toBeNull();
     expect(await screen.findByText("Review")).toBeTruthy();
@@ -74,7 +74,7 @@ describe("the Skills and Connectors pages", () => {
   it("answer the same on the Code tab: the rows and the app's pages are there too", async () => {
     const transport = await mount("Code");
     expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
-    fireEvent.click(await screen.findByRole("button", { name: "Skills" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Skills & Plugins" }));
     expect(await screen.findByRole("switch", { name: "Use skills" })).toBeTruthy();
     expect((await screen.findAllByText("Review")).length).toBeGreaterThan(0);
     expect(scopesOf(transport, "listSkills")).toContain("global");
@@ -84,7 +84,7 @@ describe("the Skills and Connectors pages", () => {
     await mount("Chat");
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     const dialog = await screen.findByRole("dialog", { name: "Settings" });
-    expect(within(dialog).queryByRole("button", { name: "Skills" })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "Skills & Plugins" })).toBeNull();
     expect(within(dialog).queryByRole("button", { name: "Connectors" })).toBeNull();
   });
 });

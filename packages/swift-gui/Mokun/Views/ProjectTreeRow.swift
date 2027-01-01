@@ -201,7 +201,6 @@ struct ProjectTreeSectionHeader<MenuContent: View>: View {
     var isDropTarget = false
     @ViewBuilder let menu: () -> MenuContent
     var onAdd: (() -> Void)?
-    @State private var isHovered = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -211,9 +210,6 @@ struct ProjectTreeSectionHeader<MenuContent: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             controls
-                // Shown on hover only; kept in the layout and the accessibility tree so nothing shifts.
-                .opacity(isHovered ? 1 : 0)
-                .allowsHitTesting(isHovered)
         }
         .padding(.leading, SidebarMetrics.edgeA)
         .padding(.trailing, 8)
@@ -223,7 +219,6 @@ struct ProjectTreeSectionHeader<MenuContent: View>: View {
                 .fill(isDropTarget ? MokunTheme.accent.opacity(MokunOpacity.tint) : .clear)
         )
         .contentShape(Rectangle())
-        .onHover { hovering in withAnimation(MokunMotion.quick) { isHovered = hovering } }
         .padding(.top, SidebarMetrics.sectionGap)
     }
 
@@ -247,7 +242,7 @@ struct ProjectTreeSectionHeader<MenuContent: View>: View {
 }
 
 extension ProjectTreeSectionHeader where MenuContent == EmptyView {
-    init(title: String, addHelp: LocalizedStringResource, isDropTarget: Bool = false, onAdd: @escaping () -> Void) {
+    init(title: String, addHelp: LocalizedStringResource, isDropTarget: Bool = false, onAdd: (() -> Void)?) {
         self.init(title: title, addHelp: addHelp, isDropTarget: isDropTarget, menu: { EmptyView() }, onAdd: onAdd)
     }
 }

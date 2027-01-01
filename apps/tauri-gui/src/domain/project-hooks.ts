@@ -82,13 +82,16 @@ function readSource(value: unknown): ProjectHookSource[] {
   ];
 }
 
+export const readHookSources = (value: unknown): ProjectHookSource[] =>
+  list(value).flatMap(readSource);
+
 export function readProjectHooksPayload(result: unknown): ProjectHooksPayload {
   const record = isRecord(result) ? result : {};
   return {
     path: text(record.path),
     json: text(record.json),
     enabled: record.enabled !== false,
-    sources: list(record.sources).flatMap(readSource),
+    sources: readHookSources(record.sources),
     skipped: list(record.skipped).flatMap(readSkipped)
   };
 }

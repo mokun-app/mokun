@@ -681,6 +681,7 @@ describe("App", () => {
   });
 
   it("reviews pending MCP servers with risk acknowledgment", async () => {
+    const QUESTION = /wants? to start programs/;
     const transport = fakeTransport();
     let trusted = false;
     transport.respondOk("getPendingMcpProjectServers", () => ({
@@ -704,14 +705,17 @@ describe("App", () => {
     await waitFor(() =>
       expect(transport.methodsCalled("getPendingMcpProjectServers")).toHaveLength(1)
     );
-    // Swift: banner first (autoPresent false); Review opens the dialog.
+    // The question opens by itself; put off, it waits behind the page's Review.
+    expect(await screen.findByText(QUESTION)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    await waitFor(() => expect(screen.queryByText(QUESTION)).toBeNull());
     openCustomizePane("MCP");
     expect(await screen.findByText("Project connectors need trust")).toBeDefined();
     fireEvent.click(screen.getByLabelText("Review pending connectors"));
-    expect(await screen.findByText("Start this project’s connectors?")).toBeDefined();
+    expect(await screen.findByText(QUESTION)).toBeDefined();
     expect(screen.getByText("npx github-mcp")).toBeDefined();
     fireEvent.click(screen.getByLabelText("gh"));
-    fireEvent.click(screen.getByText("Start 1 connector"));
+    fireEvent.click(screen.getByText("Allow ticked"));
     await waitFor(() =>
       expect(
         transport.methodsCalled("trustMcpProjectServer").filter((action) => {
@@ -724,7 +728,7 @@ describe("App", () => {
       name: "gh",
       launchDigest: "digest-gh"
     });
-    await waitFor(() => expect(screen.queryByText("Start this project’s connectors?")).toBeNull());
+    await waitFor(() => expect(screen.queryByText(QUESTION)).toBeNull());
   });
 
   it("resolves permission prompts with verdicts", async () => {

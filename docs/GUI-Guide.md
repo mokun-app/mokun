@@ -87,7 +87,7 @@ and [inspector guidance](https://developer.apple.com/videos/play/wwdc2023/10161/
 │  Search         │  · user messages (right)                             │
 │  Library        │  · assistant answers (markdown)                      │
 │  Automations    │  · turn steps (collapsible rail)                     │
-│  Skills         │  · sub-agent runs, files changed, created files      │
+│  Skills & Plugins│ · sub-agent runs, files changed, created files      │
 │  Connectors     │                                                      │
 │  Projects       │                                                      │
 │   (chats under  │                                                      │
@@ -99,7 +99,7 @@ and [inspector guidance](https://developer.apple.com/videos/play/wwdc2023/10161/
 └─────────────────┴──────────────────────────────────────────────────────┘
 ```
 
-The **Library** row exists in Chat mode only; Code mode starts with **Automations**. **Automations**, **Skills** and **Connectors** open their page in the main area on both tabs, like Library; Skills and Connectors there speak for the app, whichever project is open. In **Chat mode**, opening an HTML artifact or whiteboard adds a Canvas column between the transcript and the inspector: sidebar · chat · canvas · inspector. Full screen Canvas fills the middle; Close restores the layout above.
+The **Library** row exists in Chat mode only; Code mode starts with **Automations**. **Automations**, **Skills & Plugins** and **Connectors** open their page in the main area on both tabs, like Library; Skills and Connectors there speak for the app, whichever project is open. In **Chat mode**, opening an HTML artifact or whiteboard adds a Canvas column between the transcript and the inspector: sidebar · chat · canvas · inspector. Full screen Canvas fills the middle; Close restores the layout above.
 
 ---
 
@@ -280,7 +280,7 @@ The main model and the thinking level are chosen in the composer only. Designs k
 
 ### Skills, Connectors and Memory
 
-Three pages hold what Mokun can do, use and remember in your general chats (the chats of no project): **Skills** and **Connectors** are sidebar rows under Automations and open in the main area; **Memory & search** is a Settings page.
+Three pages hold what Mokun can do, use and remember in your general chats (the chats of no project): **Skills & Plugins** and **Connectors** are sidebar rows under Automations and open in the main area; **Memory & search** is a Settings page.
 
 | Page            | What it holds                                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -294,14 +294,14 @@ A project's home (Settings tab) shows the same sections for that project only: i
 
 These are the **Settings** tab of a project's home (for an open design, the **This project** group of the Settings dialog). A value the project sets itself is marked **Only in this project**, with an arrow that gives it back to the app; a dot marks each section that holds one. Everything unmarked follows the app, and **App settings** leads to the app's page of the same settings.
 
-| Pane             | Modes | What it holds                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| General          | both  | A chat project's name, look, pin, working folder and design system; the project's folder; archive and delete                                                                                                                                                                                                                                                                     |
-| Connectors       | both  | Use connectors in this project; the project's custom connectors, Add for this project                                                                                                                                                                                                                                                                                            |
-| Skills           | both  | Use skills in this project; installed skills, add a skill, browse the registry, Claude Code plugins                                                                                                                                                                                                                                                                              |
-| Hooks            | code  | Commands that run on their own while the agent works, grouped by what declares them (the project, your own file, Claude Code, each plugin, your organization): one switch for the project, one per hook you allowed, **Allow hooks** for what is new or changed, **Edit as JSON…** for the project's file, and the skills whose hooks you allowed                                |
-| Memory & search  | both  | Remember automatically; a chat project's linked project memories; Search documents, sharper search everywhere (reranker) and the indexed files, with the ones that could not be read; for code projects DocSync: fetch docs for the project's stack, the detected libraries and Sync Now                                                                                         |
-| Shell & security | both  | Sandbox, internet access and local servers, the app's value until the project sets its own (a chat project always follows the app); code projects add Docker (Mac and Linux), project files writable or read-only and block npm install scripts; **Always allowed** in this project; code projects also ask before writes, permission rules and run every command without asking |
+| Pane             | Modes | What it holds                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| General          | both  | A chat project's name, look, pin, working folder and design system; the project's folder; archive and delete                                                                                                                                                                                                                                                                                  |
+| Connectors       | both  | Use connectors in this project; the project's custom connectors, Add for this project                                                                                                                                                                                                                                                                                                         |
+| Skills           | both  | Use skills in this project; installed skills, add a skill, browse the registry, Claude Code plugins                                                                                                                                                                                                                                                                                           |
+| Hooks            | code  | Commands that run on their own while the agent works, grouped by what declares them (the project, your own file, Claude Code, each plugin, your organization): one switch for the project, one per hook you allowed, **Allow hooks** for what is new or changed (Mokun also asks when you open the project), **Edit as JSON…** for the project's file, and the skills whose hooks you allowed |
+| Memory & search  | both  | Remember automatically; a chat project's linked project memories; Search documents, sharper search everywhere (reranker) and the indexed files, with the ones that could not be read; for code projects DocSync: fetch docs for the project's stack, the detected libraries and Sync Now                                                                                                      |
+| Shell & security | both  | Sandbox, internet access and local servers, the app's value until the project sets its own (a chat project always follows the app); code projects add Docker (Mac and Linux), project files writable or read-only and block npm install scripts; **Always allowed** in this project; code projects also ask before writes, permission rules and run every command without asking              |
 
 Sub-agents on the same local server as the main model slow it down unless the server serves several requests at once (llama.cpp `--parallel ≥ 2`); a separate provider or a remote model avoids this.
 
@@ -411,7 +411,7 @@ A model with a lock needs the agreement of its publisher first. **Find models** 
 
 The **Connectors** row in the sidebar (general chats and every project) and a project's home → Settings → **Connectors** (that project only). A connector is an app or service Mokun reaches through a Model Context Protocol (MCP) server. The page starts with the catalog of ready-made connectors — vendor-hosted remote MCP servers such as GitLab, Linear, Notion, Supabase or Canva — and lists your custom connectors below, with their connection status and their tools (individual tools can be switched off). **Add custom connector** accepts pasted MCP JSON. Mokun uses an enabled connector on its own when a task needs it; nothing has to be switched on per chat. Connect writes the same `mcp.json` as Add Server, labels the tile **Connected** when that recipe URL is installed, and opens the provider login in the browser when the server supports it. There is no plugin store.
 
-Servers live in `~/Library/Application Support/mokun/mcp.json` (all projects) and `.mokun/mcp.json` in a workspace (this project). When a project brings its own servers, one dialog lists them: tick the ones you know and choose **Start connectors**, **Block unticked** or **Not now**. A name Mokun has built in, such as `context7`, starts Mokun's own version. A blocked server is off in the project's connector list; switch it on there to be asked again. The Claude Desktop / Cursor format is accepted:
+Servers live in `~/Library/Application Support/mokun/mcp.json` (all projects) and `.mokun/mcp.json` in a workspace (this project). When you open a project that brings its own servers or hooks, one dialog lists everything that wants to start: tick what you know and choose **Allow ticked**, **Block unticked** or **Later**. **Later** leaves it all off and asks again the next time you open the project. The dialog also counts what the project brings that starts nothing: sub-agents, commands, skills and deny rules. A name Mokun has built in, such as `context7`, starts Mokun's own version. A blocked server is off in the project's connector list; switch it on there to be asked again. The Claude Desktop / Cursor format is accepted:
 
 ```json
 {
@@ -449,7 +449,7 @@ Before each message, the most relevant memories are retrieved (keyword + on-devi
 
 ## Skills
 
-The **Skills** row in the sidebar (every chat) and a project's home → Settings → **Skills** (that project only). Skills are `SKILL.md` packages that bring instructions, references and scripts the agent loads from the skill catalog when a task matches, or that you run as a `/` command.
+The **Skills & Plugins** row in the sidebar (every chat) and a project's home → Settings → **Skills** (that project only). Skills are `SKILL.md` packages that bring instructions, references and scripts the agent loads from the skill catalog when a task matches, or that you run as a `/` command.
 
 Mokun discovers skills in:
 

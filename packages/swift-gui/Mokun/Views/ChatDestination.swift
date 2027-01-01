@@ -26,7 +26,7 @@ enum ChatDestination: String, CaseIterable, Identifiable, Hashable {
         case .codeStart: return String(localized: "New chat")
         case .library: return String(localized: "Library", comment: "Promoted chat files")
         case .agents: return String(localized: "Automations", comment: "Saved recipes that run on request, on a schedule or when a file arrives")
-        case .skills: return String(localized: "Skills", comment: "Sidebar row and page: ready-made know-how")
+        case .skills: return String(localized: "Skills & Plugins", comment: "Sidebar row and page: ready-made know-how")
         case .connectors: return String(localized: "Connectors", comment: "Sidebar row and page: apps and services Mokun can use")
         case .archive: return String(localized: "archive.title")
         }

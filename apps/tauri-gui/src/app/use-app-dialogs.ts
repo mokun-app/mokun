@@ -45,7 +45,7 @@ import { usePortPanes, type ProjectPaneEnv } from "./use-project-panes.js";
 import { projectHooksPane } from "./ProjectHooksPane.js";
 import { shellSecurityPane } from "./ShellSecurityPane.js";
 import type { UtilityActions } from "./use-ipc-actions.js";
-import type { PendingMcpQueue } from "./use-pending-mcp.js";
+import type { ProjectTrustQueue } from "./use-project-trust.js";
 import { useSettingsSections } from "./use-settings-sections.js";
 import { useSettingsSurface, type SchemaPaneDeps } from "./use-settings-surface.js";
 import type { ShellLayoutWiring } from "./use-shell-layout.js";
@@ -63,7 +63,7 @@ export interface AppDialogsInput {
   setShell: Dispatch<SetStateAction<AppShellState>>;
   commands: AppCommands;
   ipcActions: UtilityActions;
-  mcpQueue: PendingMcpQueue;
+  projectTrust: ProjectTrustQueue;
   capabilities: ClientCapabilities;
   prefersDark: boolean;
   shellLayout: Pick<ShellLayoutWiring, "setInspectorMode">;
@@ -100,7 +100,7 @@ export function useAppDialogs(input: AppDialogsInput) {
     setShell,
     commands,
     ipcActions,
-    mcpQueue,
+    projectTrust,
     capabilities,
     prefersDark,
     shellLayout,
@@ -158,7 +158,7 @@ export function useAppDialogs(input: AppDialogsInput) {
     view,
     capabilities,
     workspaceRoot,
-    mcpQueue,
+    projectTrust,
     sharedChatSpace,
     skillsVersion,
     mcpServerCounts
@@ -222,7 +222,7 @@ export function useAppDialogs(input: AppDialogsInput) {
     schemaDeps: settingsSurface.deps,
     shellSecurity: shellPage.env,
     sections: settingsSections,
-    resources: resourceEnvOf(shell, view, mcpQueue, skillsVersion, mcpServerCounts)
+    resources: resourceEnvOf(shell, view, projectTrust, skillsVersion, mcpServerCounts)
   };
   return {
     projectPaneEnv,
@@ -298,7 +298,7 @@ interface UtilityInputFacts {
   view: ShellChatView;
   capabilities: ClientCapabilities;
   workspaceRoot: string;
-  mcpQueue: PendingMcpQueue;
+  projectTrust: ProjectTrustQueue;
   sharedChatSpace: boolean;
   skillsVersion: number | undefined;
   mcpServerCounts: ServerCounts;
@@ -317,7 +317,7 @@ function utilityInputOf(facts: UtilityInputFacts): UtilityPanesInput {
     workspaceRoot: facts.workspaceRoot,
     providerCatalogStatus: view.stream.providerCatalogStatus,
     ...providerPaneFacts(view.stream, facts.capabilities.platform),
-    mcpQueue: facts.mcpQueue,
+    projectTrust: facts.projectTrust,
     sharedChatSpace: facts.sharedChatSpace,
     chatRunning: view.stream.scalars.generating === true,
     skillsVersion: facts.skillsVersion,
@@ -351,14 +351,14 @@ function customizeEnvOf(
 function resourceEnvOf(
   shell: AppShellState,
   view: ShellChatView,
-  mcpQueue: PendingMcpQueue,
+  projectTrust: ProjectTrustQueue,
   skillsVersion: number | undefined,
   mcpServerCounts: ServerCounts
 ): ProjectPaneEnv["resources"] {
   return {
     theme: shell.theme,
     connectionId: view.stream.connectionId,
-    mcpQueue,
+    projectTrust,
     chatRunning: view.stream.scalars.generating === true,
     skillsVersion,
     mcpServerCounts

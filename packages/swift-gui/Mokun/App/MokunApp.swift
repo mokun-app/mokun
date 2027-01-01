@@ -57,7 +57,7 @@ struct MokunApp: App {
     @State private var gitStripStore = GitStripStore()
     @State private var chatFilesStore = ChatFilesStore()
     @State private var overviewDisclosure = OverviewDisclosureStore()
-    @State private var mcpProjectTrust = McpProjectTrustViewModel()
+    @State private var projectTrust = ProjectTrustViewModel()
     @State private var agentsBackground = AgentsBackgroundModel()
     @State private var runtimeConnection = RuntimeConnectionModel()
     @State private var loginItem = LoginItemModel()
@@ -104,7 +104,7 @@ struct MokunApp: App {
                 .environment(gitStripStore)
                 .environment(chatFilesStore)
                 .environment(overviewDisclosure)
-                .environment(mcpProjectTrust)
+                .environment(projectTrust)
                 .environment(\.chatFontSize, chatFontSize)
                 .onChange(of: chatFontSize, initial: true) { _, points in
                     MokunTextScale.shared.follow(chatPoints: points)

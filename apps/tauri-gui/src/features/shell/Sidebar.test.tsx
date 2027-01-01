@@ -101,12 +101,12 @@ describe("Sidebar", () => {
     expect(destinations.onOpenLibrary).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Automations" }));
     expect(destinations.onOpenAgents).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Skills" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skills & Plugins" }));
     expect(destinations.onOpenSkills).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Connectors" }));
     expect(destinations.onOpenConnectors).toHaveBeenCalled();
     // The rows sit in this order: Library, Automations, Skills, Connectors.
-    const order = ["Library", "Automations", "Skills", "Connectors"].map((name) =>
+    const order = ["Library", "Automations", "Skills & Plugins", "Connectors"].map((name) =>
       screen.getByRole("button", { name })
     );
     order.slice(1).forEach((row, index) => {
@@ -121,7 +121,7 @@ describe("Sidebar", () => {
     const { onOpenLibrary: _library, ...codeRows } = destinations;
     rerender(<Sidebar {...props({ destinations: codeRows })} />);
     expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
-    for (const name of ["Automations", "Skills", "Connectors"]) {
+    for (const name of ["Automations", "Skills & Plugins", "Connectors"]) {
       expect(screen.getByRole("button", { name })).toBeDefined();
     }
     rerender(<Sidebar {...props()} />);

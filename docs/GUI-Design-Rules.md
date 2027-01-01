@@ -108,7 +108,10 @@ canvas, settings) supports the conversation.
   exception: opening a design project in the Design tab shows its native design
   preview (Mac WKWebView, Tauri frame) in the browser companion slot — the
   preview is that tab's content, not a produced result, and never the browser
-  pane, which stays the agent's — and closing the project closes it.
+  pane, which stays the agent's — and closing the project closes it. Opening a project whose connectors or hooks wait for a
+  decision asks about all of them in one dialog, once per opening (Mac
+  `ProjectTrustViewModel`, Tauri `use-project-trust.ts`); "Later" leaves
+  everything off.
 - **S5** One action, one home. Keyboard, palette and visible control call the
   same command. Show chords for frequent actions (Return Allow, A Always, Esc
   Deny on the permission bar).
@@ -337,7 +340,6 @@ Keyboard), then walk this list on the installed app:
 | Rule | Where                                                                                                                                             | What                                                                              |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | S4   | `swift-gui/Mokun/Views/Inspector/RightInspectorView.swift` `autoPinNewHtmlArtifacts`                                                              | A chat turn that creates HTML opens the Canvas unasked.                           |
-| S4   | `swift-gui/Mokun/Views/ContentView+McpTrust.swift` `refreshMcpProjectTrust` (`autoPresent: true`)                                                 | Auto-presents the MCP trust sheet. Tauri is banner-first (`use-pending-mcp.ts`).  |
 | C3   | `swift-gui/Mokun/App/MokunUserNotification.swift` (focused permission body), Tauri `domain/attention-notifications.ts`                            | The notification body is the raw `toolName`.                                      |
 | C3   | `runtime/src/agent/presentation/permission-card.ts` `toolLabelPhrase`                                                                             | Permission subtitle and preview fall back to the tool name.                       |
 | C3   | Tauri `features/chat/turn-group-header.ts` `groupHeaderLabel`                                                                                     | Falls back to "`N` steps", an internal count.                                     |

@@ -26,7 +26,7 @@ and [inspector guidance](https://developer.apple.com/videos/play/wwdc2023/10161/
 │  Search         │  · user messages (right)                             │
 │  Library        │  · assistant answers (markdown)                      │
 │  Automations    │  · turn steps (collapsible rail)                     │
-│  Skills         │  · sub-agent runs, files changed, created files      │
+│  Skills & Plugins│ · sub-agent runs, files changed, created files      │
 │  Connectors     │                                                      │
 │  Projects       │                                                      │
 │   (chats under  │                                                      │
@@ -38,4 +38,4 @@ and [inspector guidance](https://developer.apple.com/videos/play/wwdc2023/10161/
 └─────────────────┴──────────────────────────────────────────────────────┘
 ```
 
-The **Library** row exists in Chat mode only; Code mode starts with **Automations**. **Automations**, **Skills** and **Connectors** open their page in the main area on both tabs, like Library; Skills and Connectors there speak for the app, whichever project is open. In **Chat mode**, opening an HTML artifact or whiteboard adds a Canvas column between the transcript and the inspector: sidebar · chat · canvas · inspector. Full screen Canvas fills the middle; Close restores the layout above.
+The **Library** row exists in Chat mode only; Code mode starts with **Automations**. **Automations**, **Skills & Plugins** and **Connectors** open their page in the main area on both tabs, like Library; Skills and Connectors there speak for the app, whichever project is open. In **Chat mode**, opening an HTML artifact or whiteboard adds a Canvas column between the transcript and the inspector: sidebar · chat · canvas · inspector. Full screen Canvas fills the middle; Close restores the layout above.

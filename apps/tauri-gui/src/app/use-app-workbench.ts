@@ -4,6 +4,7 @@
  * interaction answers, composer state and the chat overview facts.
  */
 
+import { workspaceNameFromPath } from "../application/workspace-store.js";
 import { chatFilesRoot } from "../domain/chat-roots.js";
 import type { Dispatch, SetStateAction } from "react";
 import type { AppShellState } from "../application/app-shell-store.js";
@@ -15,7 +16,7 @@ import { useFileLinkOpener } from "./use-file-link-opener.js";
 import { useFolderTranscription } from "./use-folder-transcription.js";
 import { useInspectorCommands } from "./use-inspector-commands.js";
 import { useInteractionResolve } from "./use-interaction-resolve.js";
-import { usePendingMcp } from "./use-pending-mcp.js";
+import { useProjectTrust } from "./use-project-trust.js";
 import { useChatOverviewFacts } from "./use-shell-nodes.js";
 import { useWhiteboardDeps } from "./use-whiteboard-deps.js";
 import { useWorkspaceFiles } from "./use-workspace-files.js";
@@ -49,10 +50,17 @@ export function useAppWorkbench(input: AppWorkbenchInput) {
   });
   const whiteboardDeps = useWhiteboardDeps(chatStore);
   const folderTranscription = useFolderTranscription(chatStore);
-  const mcpQueue = usePendingMcp(
+  const projectTrust = useProjectTrust(
     chatStore,
     commands.ready,
-    view.stream.toolDiagnostics.mcpMissingServerNames
+    view.stream.toolDiagnostics.mcpMissingServerNames,
+    {
+      root: view.stream.workspaceRoot ?? "",
+      name:
+        shell.surface === "code" && view.stream.workspaceRoot
+          ? workspaceNameFromPath(view.stream.workspaceRoot)
+          : null
+    }
   );
   const interaction = useInteractionResolve(chatStore, view, commands);
   const composerState = useComposerAppState({
@@ -73,7 +81,7 @@ export function useAppWorkbench(input: AppWorkbenchInput) {
     openFileLink,
     whiteboardDeps,
     folderTranscription,
-    mcpQueue,
+    projectTrust,
     interaction,
     composerState,
     chatOverview

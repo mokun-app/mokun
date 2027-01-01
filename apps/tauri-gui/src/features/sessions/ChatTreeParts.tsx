@@ -1,6 +1,6 @@
 /** Small parts of the Chat tree: a section header (with its "+"), the quiet action row of an empty section and the quiet "Show N more" row. */
 
-import { useState, type CSSProperties, type HTMLAttributes, type JSX } from "react";
+import { type HTMLAttributes, type JSX } from "react";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import {
   controlSizes,
@@ -31,24 +31,9 @@ export function ChatTreeSectionHeader(props: {
   drop?: HTMLAttributes<HTMLElement> | undefined;
 }): JSX.Element {
   const palette = paletteFor(props.mode);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  // The "+" shows on hover or keyboard focus only; it keeps its place so nothing shifts.
-  const revealed = hovered || focused;
-  const controls: CSSProperties = {
-    opacity: revealed ? 1 : 0,
-    pointerEvents: revealed ? undefined : "none",
-    transition: `opacity ${motion.quick}`
-  };
   return (
     <div
       {...props.drop}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
-      }}
       style={{
         display: "flex",
         alignItems: "center",
@@ -70,17 +55,15 @@ export function ChatTreeSectionHeader(props: {
       >
         {props.title}
       </h3>
-      <span style={{ display: "inline-flex", ...controls }}>
-        {props.add ? (
-          <ToolbarButton
-            mode={props.mode}
-            label={props.add.label}
-            glyph="plus"
-            size={controlSizes.miniIcon}
-            onClick={props.add.onAdd}
-          />
-        ) : null}
-      </span>
+      {props.add ? (
+        <ToolbarButton
+          mode={props.mode}
+          label={props.add.label}
+          glyph="plus"
+          size={controlSizes.miniIcon}
+          onClick={props.add.onAdd}
+        />
+      ) : null}
     </div>
   );
 }

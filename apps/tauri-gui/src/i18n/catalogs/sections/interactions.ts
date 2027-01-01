@@ -4,19 +4,31 @@ const en = {
   working: "Working…",
   dismiss: "Dismiss",
   dismissError: "Dismiss error",
-  mcpTrust: {
-    title: "Start this project’s connectors?",
+  projectTrust: {
+    title: "This project wants to start programs",
+    titleNamed: "“{{name}}” wants to start programs",
     explanation:
-      "They run on this computer with your permissions. Tick the ones you know; a change to what one starts asks again.",
+      "They run on this computer with your permissions. Tick what you know; a change to what starts asks again.",
+    connectors: "Connectors",
+    hooks: "Hooks (they run on their own)",
+    ready: "Ready already, starts nothing",
+    found: {
+      agents_one: "{{count}} sub-agent",
+      agents_other: "{{count}} sub-agents",
+      commands_one: "{{count}} command",
+      commands_other: "{{count}} commands",
+      skills_one: "{{count}} skill",
+      skills_other: "{{count}} skills",
+      denyRules_one: "{{count}} deny rule",
+      denyRules_other: "{{count}} deny rules"
+    },
     detailsUnavailable: "Details unavailable",
     noteChanged: "These tools changed since you allowed it and stay off until you tick it:",
     noteBuiltIn: "Built into Mokun: uses Mokun’s own version",
     noteReplaces: "Replaces your connector of the same name in this project",
     block: "Block unticked",
-    notNow: "Not now",
-    startNone: "Start connectors",
-    start_one: "Start {{count}} connector",
-    start_other: "Start {{count}} connectors"
+    later: "Later",
+    allow: "Allow ticked"
   },
   permission: {
     label: "Permission for {{tool}}",
@@ -64,20 +76,32 @@ export const interactions: SectionCatalogs<typeof en> = {
     working: "Wird ausgeführt…",
     dismiss: "Ausblenden",
     dismissError: "Fehler ausblenden",
-    mcpTrust: {
-      title: "Connectors dieses Projekts starten?",
+    projectTrust: {
+      title: "Dieses Projekt möchte Programme starten",
+      titleNamed: "„{{name}}“ möchte Programme starten",
       explanation:
-        "Sie laufen auf diesem Computer mit deinen Rechten. Hake die an, die du kennst. Ändert sich, was einer startet, fragt Mokun erneut.",
+        "Sie laufen auf diesem Computer mit deinen Rechten. Hake an, was du kennst. Ändert sich, was gestartet wird, fragt Mokun erneut.",
+      connectors: "Connectors",
+      hooks: "Hooks (laufen von selbst)",
+      ready: "Schon bereit, startet nichts",
+      found: {
+        agents_one: "{{count}} Sub-Agent",
+        agents_other: "{{count}} Sub-Agenten",
+        commands_one: "{{count}} Befehl",
+        commands_other: "{{count}} Befehle",
+        skills_one: "{{count}} Skill",
+        skills_other: "{{count}} Skills",
+        denyRules_one: "{{count}} Verbot",
+        denyRules_other: "{{count}} Verbote"
+      },
       detailsUnavailable: "Keine Details verfügbar",
       noteChanged:
         "Diese Tools haben sich seit deiner Freigabe geändert und bleiben aus, bis du ihn anhakst:",
       noteBuiltIn: "In Mokun eingebaut: nutzt Mokuns eigene Version",
       noteReplaces: "Ersetzt in diesem Projekt deinen gleichnamigen Connector",
       block: "Nicht angehakte blockieren",
-      notNow: "Nicht jetzt",
-      startNone: "Connectors starten",
-      start_one: "{{count}} Connector starten",
-      start_other: "{{count}} Connectors starten"
+      later: "Später",
+      allow: "Auswahl erlauben"
     },
     permission: {
       label: "Berechtigung für {{tool}}",
@@ -124,21 +148,36 @@ export const interactions: SectionCatalogs<typeof en> = {
     working: "Trabajando…",
     dismiss: "Descartar",
     dismissError: "Descartar error",
-    mcpTrust: {
-      title: "¿Iniciar los conectores de este proyecto?",
+    projectTrust: {
+      title: "Este proyecto quiere iniciar programas",
+      titleNamed: "«{{name}}» quiere iniciar programas",
       explanation:
-        "Se ejecutan en este equipo con tus permisos. Marca los que conozcas; si cambia lo que inicia alguno, Mokun vuelve a preguntar.",
+        "Se ejecutan en este equipo con tus permisos. Marca lo que conozcas; si cambia lo que se inicia, Mokun vuelve a preguntar.",
+      connectors: "Conectores",
+      hooks: "Hooks (se ejecutan solos)",
+      ready: "Ya disponible, no inicia nada",
+      found: {
+        agents_one: "{{count}} subagente",
+        agents_many: "{{count}} de subagentes",
+        agents_other: "{{count}} subagentes",
+        commands_one: "{{count}} comando",
+        commands_many: "{{count}} de comandos",
+        commands_other: "{{count}} comandos",
+        skills_one: "{{count}} skill",
+        skills_many: "{{count}} de skills",
+        skills_other: "{{count}} skills",
+        denyRules_one: "{{count}} prohibición",
+        denyRules_many: "{{count}} de prohibiciones",
+        denyRules_other: "{{count}} prohibiciones"
+      },
       detailsUnavailable: "Detalles no disponibles",
       noteChanged:
         "Estas herramientas cambiaron desde que lo permitiste y seguirán desactivadas hasta que lo marques:",
       noteBuiltIn: "Integrado en Mokun: usa la versión propia de Mokun",
       noteReplaces: "Sustituye en este proyecto a tu conector del mismo nombre",
       block: "Bloquear los no marcados",
-      notNow: "Ahora no",
-      startNone: "Iniciar conectores",
-      start_one: "Iniciar {{count}} conector",
-      start_many: "Iniciar {{count}} de conectores",
-      start_other: "Iniciar {{count}} conectores"
+      later: "Más tarde",
+      allow: "Permitir lo marcado"
     },
     permission: {
       label: "Permiso para {{tool}}",
@@ -187,21 +226,36 @@ export const interactions: SectionCatalogs<typeof en> = {
     working: "En cours…",
     dismiss: "Ignorer",
     dismissError: "Ignorer l’erreur",
-    mcpTrust: {
-      title: "Démarrer les connecteurs de ce projet ?",
+    projectTrust: {
+      title: "Ce projet veut démarrer des programmes",
+      titleNamed: "« {{name}} » veut démarrer des programmes",
       explanation:
-        "Ils s’exécutent sur cet ordinateur avec vos autorisations. Cochez ceux que vous connaissez. Si ce que l’un d’eux démarre change, Mokun redemande.",
+        "Ils s’exécutent sur cet ordinateur avec vos autorisations. Cochez ce que vous connaissez. Si ce qui est démarré change, Mokun redemande.",
+      connectors: "Connecteurs",
+      hooks: "Hooks (ils s’exécutent d’eux-mêmes)",
+      ready: "Déjà prêt, ne démarre rien",
+      found: {
+        agents_one: "{{count}} sous-agent",
+        agents_many: "{{count}} de sous-agents",
+        agents_other: "{{count}} sous-agents",
+        commands_one: "{{count}} commande",
+        commands_many: "{{count}} de commandes",
+        commands_other: "{{count}} commandes",
+        skills_one: "{{count}} skill",
+        skills_many: "{{count}} de skills",
+        skills_other: "{{count}} skills",
+        denyRules_one: "{{count}} interdiction",
+        denyRules_many: "{{count}} d’interdictions",
+        denyRules_other: "{{count}} interdictions"
+      },
       detailsUnavailable: "Détails indisponibles",
       noteChanged:
         "Ces outils ont changé depuis votre autorisation et restent désactivés tant que vous ne le cochez pas :",
       noteBuiltIn: "Intégré à Mokun : utilise la version de Mokun",
       noteReplaces: "Remplace dans ce projet votre connecteur du même nom",
       block: "Bloquer les non cochés",
-      notNow: "Plus tard",
-      startNone: "Démarrer les connecteurs",
-      start_one: "Démarrer {{count}} connecteur",
-      start_many: "Démarrer {{count}} de connecteurs",
-      start_other: "Démarrer {{count}} connecteurs"
+      later: "Plus tard",
+      allow: "Autoriser la sélection"
     },
     permission: {
       label: "Autorisation pour {{tool}}",
@@ -250,18 +304,27 @@ export const interactions: SectionCatalogs<typeof en> = {
     working: "正在处理…",
     dismiss: "关闭",
     dismissError: "关闭错误",
-    mcpTrust: {
-      title: "启动此项目的连接器？",
+    projectTrust: {
+      title: "此项目想要启动程序",
+      titleNamed: "“{{name}}”想要启动程序",
       explanation:
-        "它们会以你的权限在这台计算机上运行。请勾选你了解的连接器；启动内容发生变化时，Mokun 会再次询问。",
+        "它们会以你的权限在这台计算机上运行。请勾选你了解的内容；启动内容发生变化时，Mokun 会再次询问。",
+      connectors: "连接器",
+      hooks: "钩子（自动运行）",
+      ready: "已可使用，不会启动任何程序",
+      found: {
+        agents_other: "{{count}} 个子智能体",
+        commands_other: "{{count}} 个命令",
+        skills_other: "{{count}} 个技能",
+        denyRules_other: "{{count}} 条拒绝规则"
+      },
       detailsUnavailable: "暂无详细信息",
       noteChanged: "这些工具在你允许之后发生了变化，勾选前保持关闭：",
       noteBuiltIn: "Mokun 内置：使用 Mokun 自带的版本",
       noteReplaces: "在此项目中替换你的同名连接器",
       block: "屏蔽未勾选的",
-      notNow: "以后再说",
-      startNone: "启动连接器",
-      start_other: "启动 {{count}} 个连接器"
+      later: "稍后",
+      allow: "允许所选"
     },
     permission: {
       label: "{{tool}} 的权限",
@@ -306,18 +369,27 @@ export const interactions: SectionCatalogs<typeof en> = {
     working: "作業中…",
     dismiss: "閉じる",
     dismissError: "エラーを閉じる",
-    mcpTrust: {
-      title: "このプロジェクトのコネクタを起動しますか？",
+    projectTrust: {
+      title: "このプロジェクトがプログラムを起動しようとしています",
+      titleNamed: "「{{name}}」がプログラムを起動しようとしています",
       explanation:
-        "コネクタはこのコンピュータ上で、自分と同じ権限で動作します。知っているものにチェックを入れてください。起動する内容が変わると、Mokun が再度確認します。",
+        "プログラムはこのコンピュータ上で、自分と同じ権限で動作します。知っているものにチェックを入れてください。起動する内容が変わると、Mokun が再度確認します。",
+      connectors: "コネクタ",
+      hooks: "フック（自動で実行されます）",
+      ready: "すでに使えます（何も起動しません）",
+      found: {
+        agents_other: "{{count}} 個のサブエージェント",
+        commands_other: "{{count}} 件のコマンド",
+        skills_other: "{{count}} 件のスキル",
+        denyRules_other: "拒否ルール {{count}} 件"
+      },
       detailsUnavailable: "詳細はありません",
       noteChanged: "次のツールは許可後に変更されました。チェックを入れるまでオフのままです：",
       noteBuiltIn: "Mokun に内蔵：Mokun 独自のバージョンを使用します",
       noteReplaces: "このプロジェクトでは同じ名前の自分のコネクタを置き換えます",
       block: "チェックのないものをブロック",
-      notNow: "後で",
-      startNone: "コネクタを起動",
-      start_other: "{{count}} 件のコネクタを起動"
+      later: "後で",
+      allow: "選択したものを許可"
     },
     permission: {
       label: "{{tool}} の許可",

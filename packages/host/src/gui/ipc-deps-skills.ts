@@ -24,7 +24,11 @@ function projectSkills(ctx: GuiRuntimeContext, requested: string | undefined) {
   return { root, service };
 }
 
-function listSkillRows(ctx: GuiRuntimeContext, requested: string | undefined, scope?: SwitchScope) {
+export function listSkillRows(
+  ctx: GuiRuntimeContext,
+  requested: string | undefined,
+  scope?: SwitchScope
+) {
   const { root, service } = projectSkills(ctx, requested);
   const off = scope === "global" ? [] : projectDisabled(ctx, root).skills;
   // Bundled skills are part of the app, never listed. The app's list names no project's own skills.

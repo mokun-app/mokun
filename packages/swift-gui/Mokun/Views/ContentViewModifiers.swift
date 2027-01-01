@@ -66,26 +66,26 @@ struct ContentViewBanners: ViewModifier {
 struct ContentViewLifecycle: ViewModifier {
     var appState: MokunAppState
     var apiService: MokunAPIService
-    var mcpProjectTrust: McpProjectTrustViewModel
+    var projectTrust: ProjectTrustViewModel
     var vm: AppShellViewModel
     @Binding var isCompactSidebarPresented: Bool
-    let onRefreshMcpTrust: () -> Void
+    let onRefreshProjectTrust: () -> Void
     let onChromeActivity: () -> Void
     let onDisappear: () -> Void
 
     func body(content: Content) -> some View {
         content
-            .onAppear { onRefreshMcpTrust() }
+            .onAppear { onRefreshProjectTrust() }
             .onChange(of: apiService.isConnected) { _, connected in
-                if connected { onRefreshMcpTrust() }
+                if connected { onRefreshProjectTrust() }
             }
             .onChange(of: apiService.currentState?.toolDiagnostics?.mcpMissingServerNames ?? []) { _, _ in
                 // A repo server waiting for consent shows up as missing; ask for it now, not at the next launch.
-                onRefreshMcpTrust()
+                onRefreshProjectTrust()
             }
             .onChange(of: apiService.scope?.workspaceRoot) { _, newRoot in
-                mcpProjectTrust.noteWorkspaceChanged(newRoot)
-                onRefreshMcpTrust()
+                projectTrust.noteWorkspaceChanged(newRoot)
+                onRefreshProjectTrust()
             }
             .onChange(of: apiService.transcriptFacts.messageCount) { _, _ in
                 onChromeActivity()

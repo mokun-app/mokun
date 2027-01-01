@@ -10,7 +10,7 @@ struct ContentView: View {
     @Environment(RecentProjectsStore.self) private var recentProjects
     @Environment(ChatProjectStore.self) private var chatProjects
     @Environment(AgentsBackgroundModel.self) private var background: AgentsBackgroundModel?
-    @Environment(McpProjectTrustViewModel.self) var mcpProjectTrust
+    @Environment(ProjectTrustViewModel.self) var projectTrust
     @Environment(ChatCanvasStore.self) var canvasStore
     @Environment(ChatFilesStore.self) private var chatFiles
     @Environment(WorkspaceEditorStore.self) private var editorStore
@@ -51,8 +51,8 @@ struct ContentView: View {
         .mokunSheet(isPresented: $appManagementPermission.isPresented) {
             AppManagementPermissionSheet(model: appManagementPermission)
         }
-        .mokunSheet(isPresented: mcpTrustSheetBinding) {
-            mcpTrustSheet
+        .mokunSheet(isPresented: projectTrustSheetBinding) {
+            projectTrustSheet
         }
         // The one "Open in Design" dialog: every entry (Canvas, file cards, workspace, explorer) sets the request.
         .mokunSheet(item: $designStore.openInDesignRequest) { request in
@@ -69,10 +69,10 @@ struct ContentView: View {
         .modifier(ContentViewLifecycle(
             appState: appState,
             apiService: apiService,
-            mcpProjectTrust: mcpProjectTrust,
+            projectTrust: projectTrust,
             vm: vm,
             isCompactSidebarPresented: $isCompactSidebarPresented,
-            onRefreshMcpTrust: refreshMcpProjectTrust,
+            onRefreshProjectTrust: refreshProjectTrust,
             onChromeActivity: noteChromeSpawningActivity,
             onDisappear: handleContentDisappear
         ))
@@ -112,7 +112,7 @@ struct ContentView: View {
 
     private func handleContentDisappear() {
         vm.cancelPendingWork()
-        mcpProjectTrust.cancelPendingWork()
+        projectTrust.cancelPendingWork()
         chatFiles.cancelPendingWork()
     }
 

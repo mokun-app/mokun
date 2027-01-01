@@ -1364,6 +1364,41 @@
         }
       }
     },
+    "“%@” wants to start programs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ möchte Programme starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere iniciar programas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » veut démarrer des programmes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がプログラムを起動しようとしています"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”想要启动程序"
+          }
+        }
+      },
+      "comment" : "The name of a project folder"
+    },
     "A check fails" : {
       "localizations" : {
         "de" : {
@@ -2381,6 +2416,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许钩子"
+          }
+        }
+      }
+    },
+    "Allow ticked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir lo marcado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser la sélection"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択したものを許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许所选"
           }
         }
       }
@@ -6043,6 +6112,40 @@
         }
       }
     },
+    "Could not save your decision — %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Entscheidung konnte nicht gespeichert werden – %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar tu decisión: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer votre décision — %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択を保存できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存你的决定——%@"
+          }
+        }
+      }
+    },
     "Could not search the files" : {
       "localizations" : {
         "de" : {
@@ -8256,6 +8359,40 @@
         }
       }
     },
+    "Hooks (they run on their own)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hooks (laufen von selbst)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hooks (se ejecutan solos)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hooks (ils s’exécutent d’eux-mêmes)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フック（自動で実行されます）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "钩子（自动运行）"
+          }
+        }
+      }
+    },
     "How Mokun searches and reads the web, and the browser pane." : {
       "localizations" : {
         "de" : {
@@ -9516,6 +9653,40 @@
         }
       }
     },
+    "Later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后"
+          }
+        }
+      }
+    },
     "Later commits changed the same lines in %@. Nothing was changed." : {
       "localizations" : {
         "de" : {
@@ -10390,6 +10561,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 个文件包含值得查看的命令"
+          }
+        }
+      }
+    },
+    "%lld deny rules" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deny rule"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deny rules"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Verbot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Verbote"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prohibición"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de prohibiciones"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prohibiciones"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld interdiction"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld d’interdictions"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld interdictions"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "拒否ルール %lld 件"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 条拒绝规则"
+                }
+              }
+            }
           }
         }
       }
@@ -13959,6 +14242,40 @@
         }
       }
     },
+    "Ready already, starts nothing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon bereit, startet nichts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya disponible, no inicia nada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà prêt, ne démarre rien"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに使えます（何も起動しません）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已可使用，不会启动任何程序"
+          }
+        }
+      }
+    },
     "Recently used" : {
       "comment" : "Command palette section",
       "localizations" : {
@@ -15969,6 +16286,41 @@
         }
       }
     },
+    "Skills & Plugins" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills & Plugins"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills y plugins"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills et plugins"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキルとプラグイン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "技能与插件"
+          }
+        }
+      },
+      "comment" : "Sidebar row and page: ready-made know-how"
+    },
     "skills.sh skill registry" : {
       "localizations" : {
         "de" : {
@@ -16237,186 +16589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在提前标出棘手环节…"
-          }
-        }
-      }
-    },
-    "Start connectors" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectors starten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar conectores"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer les connecteurs"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コネクタを起動"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "启动连接器"
-          }
-        }
-      }
-    },
-    "Start %lld connectors" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Connector starten"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Connectors starten"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Start %lld connector"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Start %lld connectors"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Iniciar %lld de conectores"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Iniciar %lld conector"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Iniciar %lld conectores"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Démarrer %lld de connecteurs"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Démarrer %lld connecteur"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Démarrer %lld connecteurs"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 件のコネクタを起動"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "启动 %lld 个连接器"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Start this project's connectors?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectors dieses Projekts starten?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Iniciar los conectores de este proyecto?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer les connecteurs de ce projet ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトのコネクタを起動しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "启动此项目的连接器？"
           }
         }
       }
@@ -17813,36 +17985,36 @@
         }
       }
     },
-    "They run on your Mac with your permissions. Tick the ones you know; a change to what one starts asks again." : {
+    "They run on your Mac with your permissions. Tick what you know; a change to what starts asks again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie laufen auf deinem Mac mit deinen Rechten. Hake die an, die du kennst. Ändert sich, was einer startet, fragt Mokun erneut."
+            "value" : "Sie laufen auf deinem Mac mit deinen Rechten. Hake an, was du kennst. Ändert sich, was gestartet wird, fragt Mokun erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se ejecutan en tu Mac con tus permisos. Marca los que conozcas; si cambia lo que inicia alguno, Mokun vuelve a preguntar."
+            "value" : "Se ejecutan en tu Mac con tus permisos. Marca lo que conozcas; si cambia lo que se inicia, Mokun vuelve a preguntar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ils s’exécutent sur votre Mac avec vos autorisations. Cochez ceux que vous connaissez. Si ce que l’un d’eux démarre change, Mokun redemande."
+            "value" : "Ils s’exécutent sur votre Mac avec vos autorisations. Cochez ce que vous connaissez. Si ce qui est démarré change, Mokun redemande."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コネクタは Mac 上で、自分と同じ権限で動作します。知っているものにチェックを入れてください。起動する内容が変わると、Mokun が再度確認します。"
+            "value" : "プログラムは Mac 上で、自分と同じ権限で動作します。知っているものにチェックを入れてください。起動する内容が変わると、Mokun が再度確認します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它们会以你的权限在你的 Mac 上运行。请勾选你了解的连接器；启动内容发生变化时，Mokun 会再次询问。"
+            "value" : "它们会以你的权限在你的 Mac 上运行。请勾选你了解的内容；启动内容发生变化时，Mokun 会再次询问。"
           }
         }
       }
@@ -18081,6 +18253,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此插件链接到其文件夹之外的文件，因此 Mokun 不会安装它。"
+          }
+        }
+      }
+    },
+    "This project wants to start programs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt möchte Programme starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este proyecto quiere iniciar programas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet veut démarrer des programmes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトがプログラムを起動しようとしています"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目想要启动程序"
           }
         }
       }
@@ -32703,6 +32909,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld Sub-Agenten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sub-agent"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sub-agents"
                 }
               }
             }
@@ -65769,40 +65993,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更新 连接器工具——%@"
-          }
-        }
-      }
-    },
-    "Could not update connector trust — %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connector-Vertrauen konnte nicht aktualisiert werden – %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo actualizar la confianza del conector: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de mettre à jour la confiance du connecteur — %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コネクタの信頼設定を更新できませんでした：%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法更新 连接器信任设置——%@"
           }
         }
       }

@@ -263,7 +263,7 @@ final class SettingsDestinationTests: XCTestCase {
         XCTAssertEqual(state.chatDestinationRows, [.library, .agents, .skills, .connectors])
         state.surfaceMode = .code
         XCTAssertEqual(state.chatDestinationRows, [.agents, .skills, .connectors])
-        XCTAssertEqual(ChatDestination.skills.title, "Skills")
+        XCTAssertEqual(ChatDestination.skills.title, "Skills & Plugins")
         XCTAssertEqual(ChatDestination.connectors.title, "Connectors")
     }
 

@@ -63,6 +63,7 @@ export {
   saveTrustedProjectHooksJson,
   switchProjectHook,
   trustHookSource,
+  type HookSourceApproval,
   type HookSourceView,
   type ProjectHooksPayload
 } from "./hook-sources.js";

@@ -4,6 +4,8 @@ import {
   setupOsSandbox,
   type OsSandboxReadiness
 } from "../../sandbox/index.js";
+import type { HookSourceApproval } from "../../agent/hooks/project-hooks.js";
+import { NO_PROJECT_EXTRAS } from "../../agent/project-extras.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { OsSandboxStatus } from "../protocol.js";
 
@@ -49,6 +51,10 @@ export function getProjectHooks(deps: Pick<IpcServerDeps, "getProjectHooks">) {
   return deps.getProjectHooks();
 }
 
+export function getProjectExtras(deps: Pick<IpcServerDeps, "getProjectExtras">) {
+  return deps.getProjectExtras?.() ?? NO_PROJECT_EXTRAS;
+}
+
 export async function updateProjectHooks(
   deps: Pick<IpcServerDeps, "updateProjectHooks">,
   params: unknown
@@ -84,7 +90,7 @@ export function editPermissionRule(
 
 export function trustHookSource(deps: Pick<IpcServerDeps, "trustHookSource">, params: unknown) {
   if (!deps.trustHookSource) throw new Error("Project hooks are not available in this runtime");
-  return deps.trustHookSource(params as { sourceId: string; hash: string });
+  return deps.trustHookSource(params as HookSourceApproval);
 }
 
 export function switchProjectHook(deps: Pick<IpcServerDeps, "switchProjectHook">, params: unknown) {

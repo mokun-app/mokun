@@ -1,13 +1,16 @@
 import Foundation
 import Observation
 
-/// The connectors of the open project that wait for a decision (`getPendingMcpProjectServers` IPC).
+/// What the open project wants to start and the user has not decided on: its connectors
+/// (`getPendingMcpProjectServers`) and its hooks (`getProjectExtras`).
 @MainActor
 @Observable
-final class McpProjectTrustViewModel {
+final class ProjectTrustViewModel {
     enum Decision { case start, block }
 
-    private(set) var pendingServers: [PendingMcpServerInfo] = []
+    private(set) var waiting = ProjectTrustChoice()
+    private(set) var found = ProjectExtras.Found()
+    var pendingServers: [PendingMcpServerInfo] { waiting.servers }
     private(set) var isPresented = false
     private(set) var isMutating = false
     private(set) var mutationError: String?
@@ -27,23 +30,26 @@ final class McpProjectTrustViewModel {
         refreshSlot.start { [weak self] isCurrent in
             guard let self else { return }
             guard apiService.isConnected, let workspaceRoot, !workspaceRoot.isEmpty else {
-                show([], workspaceRoot: nil)
+                show(ProjectTrustChoice(), workspaceRoot: nil)
                 return
             }
             do {
-                let loaded = try await apiService.getPendingMcpProjectServers(workspaceRoot: workspaceRoot)
+                async let servers = apiService.getPendingMcpProjectServers(workspaceRoot: workspaceRoot)
+                async let extras = apiService.getProjectExtras()
+                let (pending, brought) = try await (servers, extras)
                 guard isCurrent() else { return }
-                show(loaded, workspaceRoot: workspaceRoot)
+                show(ProjectTrustChoice(servers: pending, hooks: brought.hooks), found: brought.found, workspaceRoot: workspaceRoot)
             } catch {
-                NSLog("[McpProjectTrust] refresh failed: %@", String(describing: error))
+                NSLog("[ProjectTrust] refresh failed: %@", String(describing: error))
             }
         }
     }
 
     /// Takes the runtime's list and asks about it once per workspace.
-    func show(_ servers: [PendingMcpServerInfo], workspaceRoot: String?) {
-        pendingServers = servers
-        if servers.isEmpty {
+    func show(_ waiting: ProjectTrustChoice, found: ProjectExtras.Found = .init(), workspaceRoot: String?) {
+        self.waiting = waiting
+        self.found = found
+        if waiting.isEmpty {
             isPresented = false
         } else if askedWorkspace != workspaceRoot {
             review()
@@ -52,7 +58,7 @@ final class McpProjectTrustViewModel {
 
     func review() {
         mutationError = nil
-        isPresented = !pendingServers.isEmpty
+        isPresented = !waiting.isEmpty
     }
 
     func dismiss(workspaceRoot: String?) {
@@ -62,13 +68,13 @@ final class McpProjectTrustViewModel {
 
     func noteWorkspaceChanged(_ workspaceRoot: String?) {
         askedWorkspace = nil
-        if workspaceRoot?.isEmpty != false { show([], workspaceRoot: nil) }
+        if workspaceRoot?.isEmpty != false { show(ProjectTrustChoice(), workspaceRoot: nil) }
     }
 
     /// Starting closes the question; blocking leaves the ticked ones on screen to be started.
     func decide(
         _ decision: Decision,
-        for servers: [PendingMcpServerInfo],
+        for choice: ProjectTrustChoice,
         apiService: MokunAPIService,
         workspaceRoot: String?
     ) {
@@ -77,7 +83,7 @@ final class McpProjectTrustViewModel {
         mutations.enqueue { [weak self] in
             defer { self?.isMutating = false }
             do {
-                for server in servers {
+                for server in choice.servers {
                     switch decision {
                     case .start:
                         _ = try await apiService.trustMcpProjectServer(
@@ -88,17 +94,37 @@ final class McpProjectTrustViewModel {
                     case .block:
                         _ = try await apiService.blockMcpProjectServer(name: server.name, workspaceRoot: workspaceRoot)
                     }
-                    self?.pendingServers.removeAll { $0.id == server.id }
+                    self?.waiting.servers.removeAll { $0.id == server.id }
                 }
-                if decision == .start || self?.pendingServers.isEmpty == true {
+                for source in choice.hooks {
+                    try await Self.decide(decision, for: source, apiService: apiService)
+                    let decided = Set(source.hooks.map(\.id))
+                    self?.waiting.hooks = self?.waiting.filter(
+                        server: { _ in false }, hook: { !decided.contains($0.id) }
+                    ).hooks ?? []
+                }
+                if decision == .start || self?.waiting.isEmpty == true {
                     self?.dismiss(workspaceRoot: workspaceRoot)
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                self?.mutationError = String(localized: "Could not update connector trust — \(error.localizedDescription)")
+                self?.mutationError = String(localized: "Could not save your decision — \(error.localizedDescription)")
             }
             apiService.invalidateMcpServersCache()
             self?.refresh(apiService: apiService, workspaceRoot: workspaceRoot)
+        }
+    }
+
+    /// Allowing switches the source's other hooks off; a blocked hook is switched off and not asked about again.
+    private static func decide(
+        _ decision: Decision, for source: ProjectHookSource, apiService: MokunAPIService
+    ) async throws {
+        switch decision {
+        case .start:
+            guard let hash = source.hash else { return }
+            _ = try await apiService.trustHookSource(source.id, hash: hash, hookIds: source.hooks.map(\.id))
+        case .block:
+            for hook in source.hooks { _ = try await apiService.switchProjectHook(hook.id, on: false) }
         }
     }
 }

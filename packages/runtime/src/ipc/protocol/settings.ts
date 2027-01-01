@@ -222,6 +222,8 @@ export interface IpcSettingsMethods {
     result: { status: OsSandboxStatus; cancelled: boolean; error?: string };
   };
   getProjectHooks: { params: undefined; result: unknown };
+  /** What the open project brings along: hooks that wait for a decision, and counts of the rest. */
+  getProjectExtras: { params: undefined; result: unknown };
   updateProjectHooks: { params: { json: string }; result: unknown };
   /** Layered permission rules of the workspace (files, rules, ignored allows, editable layers). */
   getPermissionRules: { params: undefined; result: unknown };
@@ -235,8 +237,11 @@ export interface IpcSettingsMethods {
     params: { layer: string; decision: "allow" | "ask" | "deny"; rule: string };
     result: unknown;
   };
-  /** Allow the hooks of one source, exactly as shown (`sources[].hash`). */
-  trustHookSource: { params: { sourceId: string; hash: string }; result: unknown };
+  /** Allow the hooks of one source, exactly as shown (`sources[].hash`); with `hookIds` only these. */
+  trustHookSource: {
+    params: { sourceId: string; hash: string; hookIds?: string[] };
+    result: unknown;
+  };
   /** Switch one hook (`sources[].hooks[].id`) or, without an id, every hook of the project. */
   switchProjectHook: { params: { hookId?: string; on: boolean }; result: unknown };
   /** Skill packages whose hooks the user approved for the current workspace. */

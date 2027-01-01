@@ -2,7 +2,7 @@ import type { SectionCatalogs } from "../section.js";
 
 const en = {
   page: {
-    title: "Skills",
+    title: "Skills & Plugins",
     description:
       "Ready-made know-how Mokun picks up for a task. Available in every chat; a project can add its own or turn them off."
   },
@@ -231,7 +231,7 @@ export const skills: SectionCatalogs<typeof en> = {
   en,
   de: {
     page: {
-      title: "Skills",
+      title: "Skills & Plugins",
       description:
         "Fertiges Know-how, das Mokun für eine Aufgabe aufgreift. In jedem Chat verfügbar; ein Projekt kann eigene ergänzen oder sie abschalten."
     },
@@ -462,7 +462,7 @@ export const skills: SectionCatalogs<typeof en> = {
   },
   es: {
     page: {
-      title: "Skills",
+      title: "Skills y plugins",
       description:
         "Conocimiento ya preparado que Mokun usa para una tarea. Disponible en todos los chats; un proyecto puede añadir los suyos o desactivarlos."
     },
@@ -698,7 +698,7 @@ export const skills: SectionCatalogs<typeof en> = {
   },
   fr: {
     page: {
-      title: "Skills",
+      title: "Skills et plugins",
       description:
         "Savoir-faire prêt à l’emploi que Mokun utilise pour une tâche. Disponible dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
     },
@@ -936,7 +936,7 @@ export const skills: SectionCatalogs<typeof en> = {
   },
   "zh-Hans": {
     page: {
-      title: "技能",
+      title: "技能与插件",
       description:
         "Mokun 会为某项任务调用的现成技能。在每个聊天中可用；项目可以添加自己的技能，或将其关闭。"
     },
@@ -1150,7 +1150,7 @@ export const skills: SectionCatalogs<typeof en> = {
   },
   ja: {
     page: {
-      title: "スキル",
+      title: "スキルとプラグイン",
       description:
         "Mokun がタスクに応じて使う、すぐ使えるノウハウです。すべてのチャットで使えます。プロジェクトは独自のものを追加したり、オフにしたりできます。"
     },

@@ -16,6 +16,8 @@ import {
   saveTrustedProjectHooksJson,
   switchProjectHook,
   trustHookSource,
+  describeProjectExtras,
+  NO_PROJECT_EXTRAS,
   createRecentCommandsStore,
   loadCommandFiles,
   listSkillHookApprovals,
@@ -24,6 +26,7 @@ import {
   type IpcServerDeps
 } from "@mokun/runtime";
 import { permissionRulesIpcDeps } from "./permission-settings-wiring.js";
+import { listSkillRows } from "./ipc-deps-skills.js";
 import { setupShareIpcDeps } from "./setup-share-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { clearSwitchOverrides } from "@mokun/runtime";
@@ -211,6 +214,7 @@ function hookAndCommandIpcDeps(
 ): Pick<
   IpcServerDeps,
   | "getProjectHooks"
+  | "getProjectExtras"
   | "listCommandFiles"
   | "listRecentCommands"
   | "updateProjectHooks"
@@ -221,6 +225,15 @@ function hookAndCommandIpcDeps(
 > {
   return {
     getProjectHooks: () => describeProjectHooks(ctx.configDir, ctx.workspaceRoot),
+    getProjectExtras: () =>
+      ctx.isChatMode
+        ? NO_PROJECT_EXTRAS
+        : describeProjectExtras({
+            configDir: ctx.configDir,
+            workspaceRoot: ctx.workspaceRoot,
+            skills: listSkillRows(ctx, undefined).filter((skill) => skill.scope === "project")
+              .length
+          }),
     listCommandFiles: () =>
       ctx.isChatMode
         ? []
@@ -270,6 +283,7 @@ export function settingsIpcDeps(
   | "discoverProviderModels"
   | "revalidateProviderCatalogs"
   | "getProjectHooks"
+  | "getProjectExtras"
   | "listCommandFiles"
   | "listRecentCommands"
   | "updateProjectHooks"

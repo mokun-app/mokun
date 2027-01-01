@@ -99,7 +99,7 @@
 		ABC1234567892 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567893 /* ContentView.swift */; };
 		W4SLOTB00011 /* ContentView+Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = W4SLOTF00011 /* ContentView+Inspector.swift */; };
 		B26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift */; };
-		CVMCPTB00001 /* ContentView+McpTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = CVMCPTF00001 /* ContentView+McpTrust.swift */; };
+		CVMCPTB00001 /* ContentView+ProjectTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = CVMCPTF00001 /* ContentView+ProjectTrust.swift */; };
 		ABC1234567894 /* Models/MokunModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567895 /* Models/MokunModels.swift */; };
 		ABC1234567896 /* Services/MokunAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567897 /* Services/MokunAPIService.swift */; };
 		ABC1234567898 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567899 /* ChatView.swift */; };
@@ -706,7 +706,7 @@
 		MCPEDITPNL001 /* McpServerEditorPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPEDITPNL002 /* McpServerEditorPanel.swift */; };
 		MCPROW000001 /* MCPServerRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPROW000002 /* MCPServerRow.swift */; };
 		PSRCARD01B /* MCPProjectServerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = PSRCARD01F /* MCPProjectServerCard.swift */; };
-		MCPTRUSTD01 /* McpProjectTrustDialogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPTRUSTD02 /* McpProjectTrustDialogView.swift */; };
+		MCPTRUSTD01 /* ProjectTrustDialogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPTRUSTD02 /* ProjectTrustDialogView.swift */; };
 		MDBLOCKS0001 /* MarkdownBlocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = MDBLOCKS0002 /* MarkdownBlocks.swift */; };
 		MDCODEBLK001 /* MarkdownCodeBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = MDCODEBLK002 /* MarkdownCodeBlock.swift */; };
 		MDFLOW0001 /* MarkdownFlowSegments.swift in Sources */ = {isa = PBXBuildFile; fileRef = MDFLOW0002 /* MarkdownFlowSegments.swift */; };
@@ -974,6 +974,7 @@
 		TESTTPG001 /* TurnPowerGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTPG002 /* TurnPowerGuardTests.swift */; };
 		SPLRPSIZ001 /* RuntimePoolSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLRPSIZ002 /* RuntimePoolSizing.swift */; };
 		SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */; };
+		D1F5C0100210 /* Models/MokunModels+ProjectTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100211 /* Models/MokunModels+ProjectTrust.swift */; };
 		STGRNTMD0001 /* Models/MokunModels+StandingGrants.swift in Sources */ = {isa = PBXBuildFile; fileRef = STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */; };
 		SHSECMDL0001 /* Models/MokunModels+ShellSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */; };
 		SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTPROV002 /* Models/MokunModels+Providers.swift */; };
@@ -1223,7 +1224,7 @@
 		B9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift */; };
 		VMMCP000001 /* MCPViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMCP000002 /* MCPViewModel.swift */; };
 		MCPBNDVM01 /* McpBundleInstallModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPBNDVM02 /* McpBundleInstallModel.swift */; };
-		VMMCPTRST1 /* McpProjectTrustViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMCPTRST2 /* McpProjectTrustViewModel.swift */; };
+		VMMCPTRST1 /* ProjectTrustViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMCPTRST2 /* ProjectTrustViewModel.swift */; };
 		VMMEMORY001 /* MemoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMMEMORY002 /* MemoryViewModel.swift */; };
 		VMPROVID001 /* ProvidersViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMPROVID002 /* ProvidersViewModel.swift */; };
 		PRVRB4F81A35 /* ViewModels/ProvidersViewModel+Autosave.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVRFC22A4E3 /* ViewModels/ProvidersViewModel+Autosave.swift */; };
@@ -1464,7 +1465,7 @@
 		ABC1234567893 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		W4SLOTF00011 /* ContentView+Inspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+Inspector.swift"; sourceTree = "<group>"; };
 		F26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+Titlebar.swift"; sourceTree = "<group>"; };
-		CVMCPTF00001 /* ContentView+McpTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+McpTrust.swift"; sourceTree = "<group>"; };
+		CVMCPTF00001 /* ContentView+ProjectTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+ProjectTrust.swift"; sourceTree = "<group>"; };
 		ABC1234567895 /* Models/MokunModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/MokunModels.swift; sourceTree = "<group>"; };
 		ABC1234567897 /* Services/MokunAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/MokunAPIService.swift; sourceTree = "<group>"; };
 		ABC1234567899 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
@@ -2076,7 +2077,7 @@
 		MCPEDITPNL002 /* McpServerEditorPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpServerEditorPanel.swift; sourceTree = "<group>"; };
 		MCPROW000002 /* MCPServerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServerRow.swift; sourceTree = "<group>"; };
 		PSRCARD01F /* MCPProjectServerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPProjectServerCard.swift; sourceTree = "<group>"; };
-		MCPTRUSTD02 /* McpProjectTrustDialogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpProjectTrustDialogView.swift; sourceTree = "<group>"; };
+		MCPTRUSTD02 /* ProjectTrustDialogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTrustDialogView.swift; sourceTree = "<group>"; };
 		MDBLOCKS0002 /* MarkdownBlocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownBlocks.swift; sourceTree = "<group>"; };
 		MDCODEBLK002 /* MarkdownCodeBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCodeBlock.swift; sourceTree = "<group>"; };
 		MDFLOW0002 /* MarkdownFlowSegments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFlowSegments.swift; sourceTree = "<group>"; };
@@ -2349,6 +2350,7 @@
 		TESTTPG002 /* TurnPowerGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPowerGuardTests.swift; sourceTree = "<group>"; };
 		SPLRPSIZ002 /* RuntimePoolSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimePoolSizing.swift; sourceTree = "<group>"; };
 		SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ProjectHooks.swift"; sourceTree = "<group>"; };
+		D1F5C0100211 /* Models/MokunModels+ProjectTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ProjectTrust.swift"; sourceTree = "<group>"; };
 		STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+StandingGrants.swift"; sourceTree = "<group>"; };
 		SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ShellSecurity.swift"; sourceTree = "<group>"; };
 		SPLSTPROV002 /* Models/MokunModels+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+Providers.swift"; sourceTree = "<group>"; };
@@ -2594,7 +2596,7 @@
 		F9143D21C913419FA64FCEF6 /* CommitHistoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommitHistoryModel.swift; sourceTree = "<group>"; };
 		VMMCP000002 /* MCPViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPViewModel.swift; sourceTree = "<group>"; };
 		MCPBNDVM02 /* McpBundleInstallModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpBundleInstallModel.swift; sourceTree = "<group>"; };
-		VMMCPTRST2 /* McpProjectTrustViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpProjectTrustViewModel.swift; sourceTree = "<group>"; };
+		VMMCPTRST2 /* ProjectTrustViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTrustViewModel.swift; sourceTree = "<group>"; };
 		VMMEMORY002 /* MemoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryViewModel.swift; sourceTree = "<group>"; };
 		VMPROVID002 /* ProvidersViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvidersViewModel.swift; sourceTree = "<group>"; };
 		PRVRFC22A4E3 /* ViewModels/ProvidersViewModel+Autosave.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProvidersViewModel+Autosave.swift"; sourceTree = "<group>"; };
@@ -2841,6 +2843,7 @@
 				SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */,
 				18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */,
 				SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */,
+				D1F5C0100211 /* Models/MokunModels+ProjectTrust.swift */,
 				D1F5C0100181 /* Models/MokunModels+ClaudePlugins.swift */,
 				STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */,
 				SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */,
@@ -3138,7 +3141,7 @@
 				ABC1234567893 /* ContentView.swift */,
 				W4SLOTF00011 /* ContentView+Inspector.swift */,
 				F26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift */,
-				CVMCPTF00001 /* ContentView+McpTrust.swift */,
+				CVMCPTF00001 /* ContentView+ProjectTrust.swift */,
 				RESIZESHELL0F /* MainShellLayout.swift */,
 				SHELLCHROME0F /* ShellChrome.swift */,
 				INCOGCHT0F /* IncognitoChat.swift */,
@@ -3167,7 +3170,7 @@
 				MCPROW000002 /* MCPServerRow.swift */,
 				PSRCARD01F /* MCPProjectServerCard.swift */,
 				MCPCATALOG02 /* McpConnectorCatalogView.swift */,
-				MCPTRUSTD02 /* McpProjectTrustDialogView.swift */,
+				MCPTRUSTD02 /* ProjectTrustDialogView.swift */,
 				ABC1234567909 /* MemoryView.swift */,
 				MEMROWS011 /* MemoryViewRows.swift */,
 				ABC1234567911 /* SkillsView.swift */,
@@ -4214,7 +4217,7 @@
 				VMSKILLDETAIL2 /* SkillDetailViewModel.swift */,
 				VMMCP000002 /* MCPViewModel.swift */,
 				MCPBNDVM02 /* McpBundleInstallModel.swift */,
-				VMMCPTRST2 /* McpProjectTrustViewModel.swift */,
+				VMMCPTRST2 /* ProjectTrustViewModel.swift */,
 				VMMEMORY002 /* MemoryViewModel.swift */,
 				KNOWIDX006 /* KnowledgeIndexViewModel.swift */,
 				VMPROVID002 /* ProvidersViewModel.swift */,
@@ -4697,7 +4700,7 @@
 				ABC1234567892 /* ContentView.swift in Sources */,
 				W4SLOTB00011 /* ContentView+Inspector.swift in Sources */,
 				B26B74D6D9765C4B952E5140 /* ContentView+Titlebar.swift in Sources */,
-				CVMCPTB00001 /* ContentView+McpTrust.swift in Sources */,
+				CVMCPTB00001 /* ContentView+ProjectTrust.swift in Sources */,
 				RESIZESHELL0B /* MainShellLayout.swift in Sources */,
 				SHELLCHROME0B /* ShellChrome.swift in Sources */,
 				INCOGCHT0B /* IncognitoChat.swift in Sources */,
@@ -4716,6 +4719,7 @@
 				SPLSTSESS001 /* Models/MokunModels+SessionSummary.swift in Sources */,
 				854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */,
 				SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */,
+				D1F5C0100210 /* Models/MokunModels+ProjectTrust.swift in Sources */,
 				D1F5C0100180 /* Models/MokunModels+ClaudePlugins.swift in Sources */,
 				STGRNTMD0001 /* Models/MokunModels+StandingGrants.swift in Sources */,
 				SHSECMDL0001 /* Models/MokunModels+ShellSecurity.swift in Sources */,
@@ -4853,7 +4857,7 @@
 				VMSKILLDETAIL1 /* SkillDetailViewModel.swift in Sources */,
 				VMMCP000001 /* MCPViewModel.swift in Sources */,
 				MCPBNDVM01 /* McpBundleInstallModel.swift in Sources */,
-				VMMCPTRST1 /* McpProjectTrustViewModel.swift in Sources */,
+				VMMCPTRST1 /* ProjectTrustViewModel.swift in Sources */,
 				VMMEMORY001 /* MemoryViewModel.swift in Sources */,
 				KNOWIDX005 /* KnowledgeIndexViewModel.swift in Sources */,
 				VMPROVID001 /* ProvidersViewModel.swift in Sources */,
@@ -4905,7 +4909,7 @@
 				MCPROW000001 /* MCPServerRow.swift in Sources */,
 				PSRCARD01B /* MCPProjectServerCard.swift in Sources */,
 				MCPCATALOG01 /* McpConnectorCatalogView.swift in Sources */,
-				MCPTRUSTD01 /* McpProjectTrustDialogView.swift in Sources */,
+				MCPTRUSTD01 /* ProjectTrustDialogView.swift in Sources */,
 				ABC1234567908 /* MemoryView.swift in Sources */,
 				MEMROWS001 /* MemoryViewRows.swift in Sources */,
 				ABC1234567910 /* SkillsView.swift in Sources */,

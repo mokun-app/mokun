@@ -120,7 +120,7 @@ final class PerfHarness {
             .environment(ChangesReviewStore())
             .environment(WorkspaceChangesModel())
             .environment(ChatFilesStore())
-            .environment(McpProjectTrustViewModel())
+            .environment(ProjectTrustViewModel())
             .environment(\.chatFontSize, ChatTextSize.defaultPoints)
             .frame(width: 1400, height: 900)
         host = NSHostingView(rootView: AnyView(root))

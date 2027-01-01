@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 struct MCPView: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
-    @Environment(McpProjectTrustViewModel.self) private var mcpProjectTrust
+    @Environment(ProjectTrustViewModel.self) private var projectTrust
     @State private var vm = MCPViewModel()
 
     var body: some View {
@@ -15,9 +15,9 @@ struct MCPView: View {
                 summaryHeader
             }
 
-            if !mcpProjectTrust.pendingServers.isEmpty {
-                McpProjectTrustNotice(pendingCount: mcpProjectTrust.pendingServers.count) {
-                    mcpProjectTrust.review()
+            if !projectTrust.pendingServers.isEmpty {
+                ProjectTrustNotice(pendingCount: projectTrust.pendingServers.count) {
+                    projectTrust.review()
                 }
                 .padding(.horizontal, ShellModalMetrics.contentInset)
                 .padding(.top, 10)
@@ -47,7 +47,7 @@ struct MCPView: View {
         .onChange(of: vm.mutationRevision) { _, _ in
             refreshPendingTrust()
         }
-        .onChange(of: mcpProjectTrust.pendingServers.count) { _, _ in
+        .onChange(of: projectTrust.pendingServers.count) { _, _ in
             vm.load(apiService: apiService, appState: appState, force: true)
         }
         .onChange(of: apiService.currentState?.mcpConnected) { _, _ in
@@ -263,7 +263,7 @@ struct MCPView: View {
 
 
     private func refreshPendingTrust() {
-        mcpProjectTrust.refresh(apiService: apiService, workspaceRoot: apiService.scope?.workspaceRoot)
+        projectTrust.refresh(apiService: apiService, workspaceRoot: apiService.scope?.workspaceRoot)
     }
 
     /// One scope (global / project) as a floating card of rows with inset hairlines.

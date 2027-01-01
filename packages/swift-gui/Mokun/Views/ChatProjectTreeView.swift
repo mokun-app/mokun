@@ -32,9 +32,11 @@ struct ChatProjectTreeContent<Row: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProjectTreeSectionHeader(title: String(localized: "Projects"), addHelp: "New project") {
-                appState.presentNewProject()
-            }
+            ProjectTreeSectionHeader(
+                title: String(localized: "Projects"), addHelp: "New project",
+                // An empty list offers it in its own row.
+                onAdd: tree.projects.isEmpty ? nil : { appState.presentNewProject() }
+            )
             if tree.projects.isEmpty {
                 SidebarQuietActionRow(title: String(localized: "New project"), showsPlus: true) { appState.presentNewProject() }
                     .padding(.horizontal, SidebarMetrics.treeInset)

@@ -9,7 +9,7 @@ import type { JSX, ReactNode } from "react";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { AppCommands } from "./use-app-commands.js";
 import type { UtilityActions } from "./use-ipc-actions.js";
-import type { PendingMcpQueue } from "./use-pending-mcp.js";
+import type { ProjectTrustQueue } from "./use-project-trust.js";
 import type { CredentialBridge } from "../infrastructure/tauri/credential-bridge.js";
 import type { LocalEngineStatus } from "../domain/local-engine.js";
 import type { ConnectedProviderRow } from "../domain/connected-providers.js";
@@ -43,7 +43,7 @@ export interface UtilityPanesInput {
   /** Runtime `localEngine`; null without the engine. */
   localEngine: LocalEngineStatus | null;
   platform: DesktopPlatform;
-  mcpQueue: PendingMcpQueue;
+  projectTrust: ProjectTrustQueue;
   /** Chat surface and the open project is the shared Mokun Chat space. */
   sharedChatSpace: boolean;
   /** The focused chat is generating. */
@@ -88,7 +88,7 @@ export type ResourceNodesInput = Pick<
   | "connectionId"
   | "memoryEnabled"
   | "workspaceRoot"
-  | "mcpQueue"
+  | "projectTrust"
   | "sharedChatSpace"
   | "chatRunning"
   | "skillsVersion"
@@ -141,8 +141,8 @@ export function customizeResourceNodes(
           key={input.skillsVersion}
           mode={input.theme}
           actions={actions.mcpActions}
-          pendingTrustCount={input.mcpQueue.pending.length}
-          onReviewPendingTrust={input.mcpQueue.present}
+          pendingTrustCount={input.projectTrust.waiting.servers.length}
+          onReviewPendingTrust={input.projectTrust.present}
           sharedChatSpace={input.sharedChatSpace}
           projectScope={input.projectScope === true}
           chatRunning={input.chatRunning}

@@ -189,7 +189,7 @@ final class McpServerInfoDecodeTests: XCTestCase {
 }
 
 @MainActor
-final class McpProjectTrustViewModelTests: XCTestCase {
+final class ProjectTrustViewModelTests: XCTestCase {
     private func samplePending(
         _ name: String = "repo-tools", reservedName: Bool = false
     ) -> PendingMcpServerInfo {
@@ -207,8 +207,8 @@ final class McpProjectTrustViewModelTests: XCTestCase {
     }
 
     func testAsksOnceAboutEveryServerOfAProject() {
-        let viewModel = McpProjectTrustViewModel()
-        let waiting = [samplePending("seeds"), samplePending("wikipedia", reservedName: true)]
+        let viewModel = ProjectTrustViewModel()
+        let waiting = ProjectTrustChoice(servers: [samplePending("seeds"), samplePending("wikipedia", reservedName: true)])
         viewModel.show(waiting, workspaceRoot: "/tmp/project")
         XCTAssertTrue(viewModel.isPresented)
 
@@ -225,9 +225,36 @@ final class McpProjectTrustViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.isPresented)
     }
 
+    private func sampleHooks() throws -> ProjectExtras {
+        try JSONDecoder().decode(ProjectExtras.self, from: Data("""
+        {"hooks": [{"id": "/tmp/project/.claude/settings.json", "kind": "claude", "state": "untrusted", "hash": "h1",
+          "path": "/tmp/project/.claude/settings.json", "hooks": [
+            {"id": "a", "event": "PreToolUse", "matcher": "Bash", "command": "sh check.sh", "on": true},
+            {"id": "b", "event": "Stop", "command": "npm test", "on": true}]}],
+         "found": {"agents": 1, "commands": 2, "skills": 0, "denyRules": 3}}
+        """.utf8))
+    }
+
+    func testAsksAboutHooksAloneAndNamesWhatElseIsThere() throws {
+        let extras = try sampleHooks()
+        let viewModel = ProjectTrustViewModel()
+        viewModel.show(ProjectTrustChoice(hooks: extras.hooks), found: extras.found, workspaceRoot: "/tmp/project")
+        XCTAssertTrue(viewModel.isPresented)
+        XCTAssertEqual(viewModel.found.lines.count, 3)
+    }
+
+    func testAChoiceKeepsOnlyTheTickedHooksOfASource() throws {
+        let waiting = ProjectTrustChoice(servers: [samplePending("seeds")], hooks: try sampleHooks().hooks)
+        let chosen = waiting.filter(server: { _ in false }, hook: { $0.id == "b" })
+        XCTAssertEqual(chosen.hooks.map(\.hash), ["h1"])
+        XCTAssertEqual(chosen.hooks.flatMap(\.hooks).map(\.id), ["b"])
+        XCTAssertTrue(waiting.filter(server: { _ in false }, hook: { _ in false }).isEmpty)
+        XCTAssertEqual(waiting.declaringFiles, ["/tmp/project/.mokun/mcp.json", "/tmp/project/.claude/settings.json"])
+    }
+
     func testClosesWhenNothingWaitsAnyMore() {
-        let viewModel = McpProjectTrustViewModel()
-        viewModel.show([samplePending()], workspaceRoot: "/tmp/project")
+        let viewModel = ProjectTrustViewModel()
+        viewModel.show(ProjectTrustChoice(servers: [samplePending()]), workspaceRoot: "/tmp/project")
         viewModel.noteWorkspaceChanged(nil)
         XCTAssertTrue(viewModel.pendingServers.isEmpty)
         XCTAssertFalse(viewModel.isPresented)

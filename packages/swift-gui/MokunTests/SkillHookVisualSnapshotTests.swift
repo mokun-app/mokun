@@ -173,9 +173,18 @@ Any change to the package asks again. If you decline, the hooks stay off and Mok
             server("ledger", "", changed: ["post_entry", "close_month"]),
             server("context7", "npx -y @upstash/context7-mcp", reserved: true)
         ]
+        let hooks = ProjectHookSource(
+            id: "claude", kind: "claude", path: "/Users/dev/Projects/acme-web/.claude/settings.json", name: nil,
+            state: "untrusted", hash: "digest", hooks: [
+                ProjectHook(id: "a", event: "PreToolUse", matcher: "Bash", command: "sh .claude/check.sh", on: true),
+                ProjectHook(id: "b", event: "Stop", matcher: nil, command: "npm test", on: true)
+            ]
+        )
         for scheme in [ColorScheme.light, .dark] {
-            let page = McpProjectTrustDialogView(
-                servers: servers, isMutating: false, mutationError: nil, onStart: { _ in }, onBlock: { _ in }, onNotNow: {}
+            let page = ProjectTrustDialogView(
+                projectName: "acme-web", waiting: ProjectTrustChoice(servers: servers, hooks: [hooks]),
+                found: ProjectExtras.Found(agents: 1, commands: 2, skills: 1, denyRules: 3),
+                isMutating: false, mutationError: nil, onStart: { _ in }, onBlock: { _ in }, onLater: {}
             )
             try await writeHosted(page, to: dir, name: "mac-project-connectors", scheme: scheme)
         }
@@ -265,7 +274,7 @@ final class SettingsPanesVisualSnapshotTests: XCTestCase {
             .environment(ComposerReferenceInbox())
             .environment(GitStripStore())
             .environment(ChatFilesStore())
-            .environment(McpProjectTrustViewModel())
+            .environment(ProjectTrustViewModel())
             .environment(DesignTabStore(defaults: DesignTestDefaults()))
             .environment(LoginItemModel())
             .environment(AppUpdateModel())
@@ -421,7 +430,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
             .environment(RuntimeManager())
             .environment(RecentProjectsStore())
             .environment(ChatProjectStore())
-            .environment(McpProjectTrustViewModel())
+            .environment(ProjectTrustViewModel())
             .frame(width: width, height: height)
             .background(MokunTheme.windowBackground)
             .environment(\.colorScheme, scheme)

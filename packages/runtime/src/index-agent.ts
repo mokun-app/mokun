@@ -78,6 +78,7 @@ export {
   type ParkedUserInput,
   type UserInputAskRequest
 } from "./agent/user-input-ask-queue.js";
+export { describeProjectExtras, NO_PROJECT_EXTRAS } from "./agent/project-extras.js";
 export {
   DEFAULT_PROJECT_HOOKS_JSON,
   ProjectHookRunner,

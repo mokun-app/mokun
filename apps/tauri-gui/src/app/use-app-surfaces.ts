@@ -201,7 +201,7 @@ export function useAppSurfaces(input: AppSurfacesInput) {
     setShell,
     commands,
     ipcActions,
-    mcpQueue: workbench.mcpQueue,
+    projectTrust: workbench.projectTrust,
     capabilities,
     prefersDark: ui.prefersDark,
     shellLayout,

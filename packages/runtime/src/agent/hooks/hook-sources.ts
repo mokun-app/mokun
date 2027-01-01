@@ -33,6 +33,7 @@ import {
   setHookSwitch,
   type HookSwitches
 } from "./hook-switches.js";
+import { isPathInsideRoot } from "../../utils/path-inside-root.js";
 import { approveImportedHooks, judgeImportedHooks } from "./imported-hooks-consent.js";
 
 export interface HookView {
@@ -58,6 +59,13 @@ export interface HookSourceView {
   /** What `trustHookSource` echoes to allow exactly these hooks; absent when nothing waits. */
   hash?: string;
   hooks: HookView[];
+}
+
+export interface HookSourceApproval {
+  sourceId: string;
+  hash: string;
+  /** The ticked ones, when the user chose among the hooks of the source. */
+  hookIds?: string[];
 }
 
 export interface ProjectHooksPayload {
@@ -148,28 +156,60 @@ export function describeProjectHooks(
 }
 
 /**
+ * Hooks the project waits with: its own ones nobody decided on, and ones that
+ * were allowed and changed since. What the user's own setup brings into every
+ * project is no news about this one; a hook that is switched off is decided.
+ */
+export function waitingProjectHooks(
+  configDir: string,
+  workspaceRoot: string,
+  overrides?: HookLayerOverrides
+): HookSourceView[] {
+  const { enabled, sources } = describeProjectHooks(configDir, workspaceRoot, overrides);
+  if (!enabled) return [];
+  return sources
+    .filter(
+      ({ hash, state, path }) =>
+        hash && (state === "changed" || isPathInsideRoot(workspaceRoot, path))
+    )
+    .map((source) => ({ ...source, hooks: source.hooks.filter(({ on }) => on) }))
+    .filter(({ hooks }) => hooks.length > 0);
+}
+
+/**
  * The user allowed the hooks of one source as they were shown. Recorded only
  * when `hash` still matches the files on disk: an edit between showing and
- * allowing needs a fresh look.
+ * allowing needs a fresh look. With `hookIds` only those may run: the others
+ * of the source are switched off before the approval counts.
  */
 export function trustHookSource(
   configDir: string,
   workspaceRoot: string,
-  { sourceId, hash }: { sourceId: string; hash: string },
+  { sourceId, hash, hookIds }: HookSourceApproval,
   overrides?: HookLayerOverrides
 ): ProjectHooksPayload {
   const changed = () =>
     new Error("These hooks changed since they were shown — look at them again.");
+  const keepOnly = (chosen: readonly string[] | undefined) => {
+    if (!chosen) return;
+    const { sources } = describeProjectHooks(configDir, workspaceRoot, overrides);
+    for (const { id, on } of sources.find((source) => source.id === sourceId)?.hooks ?? []) {
+      const wanted = chosen.includes(id);
+      if (wanted !== on) setHookSwitch(configDir, workspaceRoot, { hookId: id, on: wanted });
+    }
+  };
   if (sourceId === PROJECT_HOOKS_SOURCE) {
     const config = loadProjectHooks(workspaceRoot);
     const { hooksHash } = resolveProjectHooksTrust(configDir, workspaceRoot, config);
     if (hooksHash !== hash) throw changed();
+    keepOnly(hookIds);
     recordProjectHooksTrust(configDir, workspaceRoot, config);
   } else {
     const paths = layerPaths(configDir, workspaceRoot, overrides);
     const judged = judgeImportedHooks(configDir, workspaceRoot, loadImportedClaudeHooks(paths));
     const shown = judged.find((entry) => entry.part.id === sourceId && entry.hash === hash);
     if (!shown) throw changed();
+    keepOnly(hookIds);
     approveImportedHooks(configDir, workspaceRoot, shown);
   }
   return describeProjectHooks(configDir, workspaceRoot, overrides);

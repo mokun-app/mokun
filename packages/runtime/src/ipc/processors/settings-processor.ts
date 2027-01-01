@@ -28,6 +28,7 @@ import {
   editPermissionRule,
   getOsSandboxStatus,
   getPermissionRules,
+  getProjectExtras,
   getProjectHooks,
   listSkillHookTrust,
   revokeSkillHookTrust,
@@ -236,6 +237,7 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
   installOfficeRenderingPack: () => startOfficePackInstall(),
   removeOfficeRenderingPack: () => removeOfficePackRoute(),
   getProjectHooks: ({ deps }) => getProjectHooks(deps),
+  getProjectExtras: ({ deps }) => getProjectExtras(deps),
   updateProjectHooks: ({ deps }, params) => updateProjectHooks(deps, params),
   getPermissionRules: ({ deps }) => getPermissionRules(deps),
   addPermissionRule: ({ deps }, params, method) =>
