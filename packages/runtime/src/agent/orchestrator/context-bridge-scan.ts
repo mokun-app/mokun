@@ -16,10 +16,12 @@ import { COMPOSER_COMMAND_SENTINEL } from "../commands.js";
 import { isConfigKeysBullet } from "./context-bridge-config-keys.js";
 import {
   bridgeMessageText,
+  callFor,
   isUntrustedBridgeSource,
   toolNameFor,
   sanitizeBridgeFact
 } from "./context-bridge-source.js";
+import { noteCallOutcome, type UserWords } from "./context-bridge-outcomes.js";
 
 const PATH_RE =
   /(?:^|[\s`"'(])((?:\.\/)?(?:[\p{L}\p{N}_.-]+\/)+[\p{L}\p{N}_.-]+\.[\p{L}\p{N}]{1,12}|\.mokun\/[\p{L}\p{N}_./-]+)(?=[\s`"''),:]|$)/gu;
@@ -81,16 +83,19 @@ export function extractCarriedBridgeSections(text: string): CarriedBridgeSection
     const value = trimmed.slice(2).trim();
     if (!value || value === "(none)" || value === "(unknown)") continue;
     if (current === "criticalFacts" && isConfigKeysBullet(value)) continue;
-    out[current].push(value.slice(0, 180));
+    out[current].push(value.slice(0, current === "constraints" ? CARRIED_WORDS_CHARS : 180));
   }
   return out;
 }
+
+/** The user's words with their outcome behind them stay whole. @provenance cap */
+const CARRIED_WORDS_CHARS = 400;
 
 /** What one pass over the compacted region collects before it is capped and merged. */
 export interface RegionScan {
   files: Set<string>;
   errors: Set<string>;
-  userWords: string[];
+  userWords: UserWords[];
   toolReceipts: string[];
   attachmentFacts: string[];
   carried: CarriedBridgeSections[];
@@ -211,7 +216,7 @@ function scanTrustedMessage(
     for (const file of pathsIn(text)) scan.files.add(file);
     const flat = text.replace(/\s+/g, " ").trim();
     const words = flat.slice(0, latinEquivalentCutIndex(flat, 160));
-    if (words) scan.userWords.push(words);
+    if (words) scan.userWords.push({ words, calls: 0, changed: new Set() });
   }
   if (message.role === "tool") scanToolResult(scan, shellCommands, message, text, region);
 }
@@ -233,6 +238,11 @@ export function scanBridgeRegion(
     noteCarriedBridge(scan, message);
     noteCalls(scan, shellCommands, message);
     const text = messageContentText(message.content);
+    if (message.role === "tool") {
+      const call = callFor(messages, message.tool_call_id);
+      const failed = toolResultFailed(call?.name ?? "tool", text);
+      noteCallOutcome(scan.userWords.at(-1), call, text, failed);
+    }
     if (!text) continue;
     if (isUntrustedBridgeSource(message, text, messages)) {
       scanUntrustedMessage(scan, message, text, messages);

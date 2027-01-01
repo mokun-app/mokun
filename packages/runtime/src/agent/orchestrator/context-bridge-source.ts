@@ -13,7 +13,7 @@ import { hasOutsideContent, userAuthoredText } from "../provenance/user-authored
 const SYNTHETIC_VISION_TURN_RE = /^\[(?:Workspace vision|Browser verify vision)\]/;
 
 /** The assistant call a tool result answers: the result row itself carries only the call id. */
-function callFor(
+export function callFor(
   messages: readonly ProviderMessage[],
   toolCallId: string | undefined
 ): { name?: string; arguments?: string } | undefined {

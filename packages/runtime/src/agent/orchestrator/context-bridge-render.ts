@@ -214,6 +214,10 @@ Rules:
 - Preserve exact file paths, commands, error strings, and identifiers from the seed.
 - Under Key Decisions, record what was settled and why: above all what the user
   asked to change, objected to or turned down, with the limits they gave.
+- What the user asked for is not what happened. The brackets behind a message in the
+  seed name the files changed after it. Write down as changed only what was changed;
+  say so when a request needed no change. A correction does not prove an earlier
+  mistake: state one only if the conversation shows it.
 - Distinguish completed work from planned work; never mark unverified work as done.
 - Do not mention that you are summarizing or that context was compacted.
 

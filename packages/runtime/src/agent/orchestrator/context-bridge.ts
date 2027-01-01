@@ -19,6 +19,7 @@ import {
   parseConfigKeysBullets
 } from "./context-bridge-config-keys.js";
 import { bridgeMessageText, isUntrustedBridgeSource } from "./context-bridge-source.js";
+import { wordsWithOutcome } from "./context-bridge-outcomes.js";
 import { type RegionScan, scanBridgeRegion } from "./context-bridge-scan.js";
 import { WORKPLAN_BLOCK_MARKER, resolveBridgeGoals } from "./context-bridge-goals.js";
 
@@ -226,7 +227,7 @@ function assembleBridgeSeed(
   const errors = [...scan.errors].reverse();
   criticalFacts.push(...errors);
 
-  for (const words of scan.userWords.reverse()) constraints.add(words);
+  for (const message of scan.userWords.reverse()) constraints.add(wordsWithOutcome(message));
   // Earlier bridges come after this region's own facts: newer state wins the caps.
   for (const previous of scan.carried.reverse()) {
     for (const c of previous.constraints) constraints.add(c);
