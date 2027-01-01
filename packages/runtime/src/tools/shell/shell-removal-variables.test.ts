@@ -33,6 +33,40 @@ describe("a removal that names its target through a variable", () => {
     }
   });
 
+  it("is proven for a path into the folder a variable names", () => {
+    for (const command of [
+      "set -e\nD=.cache/tmp/check\nrm -rf $D/mig && mkdir -p $D/mig",
+      'd=build; rm -rf "$d/out"',
+      'd=build; rm -rf "$d"/out',
+      "d=build; rm -f ${d}/a.db $d/b-1.db",
+      "f=build/app; rm -f $f.db",
+      "d='my build'; rm -rf \"$d/out\""
+    ]) {
+      expect(proven(command), command).toHaveLength(1);
+    }
+  });
+
+  it("proves nothing where the path behind the variable leaves the root or is not spelled out", () => {
+    for (const command of [
+      "d=build; rm -rf $d/..",
+      'd=build; rm -rf "$d/../.."',
+      "d=build; rm -rf $d/../../x",
+      "d=.; rm -rf $d/.git",
+      "d=build; rm -rf $d/*",
+      "d=build; rm -rf $d/$x",
+      "d=build; rm -rf $d:h",
+      "d=build; rm -rf $dir/out",
+      "d='my build'; rm -rf $d/out",
+      "d=..; rm -rf $d/project",
+      "d=/; rm -rf $d/etc",
+      "d=~; rm -rf $d/x",
+      'tmp=$(mktemp -d); rm -rf "$tmp/a"',
+      "d=build; mkdir -p $d/out; rm -rf $d/out"
+    ]) {
+      expect(proven(command), command).toEqual([]);
+    }
+  });
+
   it("is proven whatever the line does after its last rm", () => {
     expect(proven('bin=out/app; f=out/a.json; rm -f "$f"; $bin add; f=..; $bin list "$f"')).toEqual(
       ['rm -f "$f"']
@@ -100,7 +134,7 @@ describe("a removal that names its target through a variable", () => {
     }
   });
 
-  it("reads only a whole quoted variable, and every operand", () => {
+  it("reads every operand, and a mktemp folder only whole and quoted", () => {
     for (const command of [
       'd=$(mktemp -d); rm -rf "$d/.."',
       "d=$(mktemp -d); rm -rf $d/*",

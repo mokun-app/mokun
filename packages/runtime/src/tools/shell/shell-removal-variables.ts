@@ -25,7 +25,9 @@ export type NamedValue =
 const ASSIGNMENT = /^([A-Za-z_]\w*)=(.*)$/s;
 /** A template always ends in a name nobody had, so the folder is new wherever it lies. */
 const FRESH_FOLDER = /^"?\$\(mktemp -d(?: -t [\w.-]+| [\w./-]*X{3,})?\)"?$/;
-const WHOLE_REFERENCE = /^("?)\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})\1$/;
+/** One variable, and after it at most a literal rest of the path: `$d`, `"${d}"`, `$d/out`, `"$d/a.db"`, `"$d"/out`. */
+const REFERENCE =
+  /^("?)\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?:\1((?:[./-][\w./-]*)?)|((?:[./-][\w./-]*)?)\1)$/;
 /** A value no shell splits or expands, so the variable may stand without quotes. */
 const PLAIN_VALUE = /^[\w./-]+$/;
 /** Names the shell itself reads, zsh's tied arrays included: setting one changes what later words mean. */
@@ -108,14 +110,19 @@ export function namedValues(parse: ShellParse): ReadonlyMap<string, NamedValue> 
   return named;
 }
 
-/** What the word stands for when it is one variable and nothing else. */
+/** What the word stands for when it is one variable, alone or with the rest of a path behind it. */
 export function valueOf(
   word: ShellWord,
   source: string,
   named: ReadonlyMap<string, NamedValue>
 ): NamedValue | undefined {
-  const reference = WHOLE_REFERENCE.exec(source.slice(word.start, word.end));
-  const value = reference ? named.get(reference[2] ?? reference[3] ?? "") : undefined;
-  if (!value || reference?.[1]) return value;
-  return value.kind === "literal" && PLAIN_VALUE.test(value.text) ? value : undefined;
+  const reference = REFERENCE.exec(source.slice(word.start, word.end));
+  if (!reference) return undefined;
+  const [, quote, bare, braced, outside, inside] = reference;
+  const value = named.get(bare ?? braced ?? "");
+  const rest = outside || inside || "";
+  // A path into a `mktemp` folder starts at the disk's root where `mktemp` failed.
+  if (value?.kind !== "literal") return quote && !rest ? value : undefined;
+  if (!quote && !PLAIN_VALUE.test(value.text)) return undefined;
+  return { kind: "literal", text: value.text + rest };
 }
