@@ -105,6 +105,44 @@ describe("a chat another process writes while it is live here", { timeout: 60_00
     expect(shown(scope)).toEqual(["one", "answer one"]);
   });
 
+  it("keeps an answer it has not saved yet when a peer only rewrote the record", () => {
+    const { ctx, scope } = savedChat();
+    const answer = row("a2", "assistant", "the last answer", 4);
+    scope.store.setState((prev) => ({
+      ...prev,
+      messages: [...prev.messages, row("u2", "user", "two", 3), answer]
+    }));
+    scope.dirty = true;
+    const record = loadSession(scope.sessionId)!;
+    saveSession(
+      scope.sessionId,
+      { messages: record.messages, chatMcpServers: ["notes"] },
+      ctx.settings,
+      record.workspaceRoot
+    );
+    syncScopeFromDisk(ctx, scope);
+    const all = ["one", "answer one", "two", "the last answer"];
+    expect(shown(scope)).toEqual(all);
+    expect(scope.dirty).toBe(true);
+    ctx.saveCurrentSession();
+    expect(stored(scope.sessionId)).toEqual(all);
+  });
+
+  it("keeps rewound rows away when a peer only rewrote the record", () => {
+    const { ctx, scope } = savedChat();
+    scope.store.setState((prev) => ({ ...prev, messages: prev.messages.slice(0, 1) }));
+    scope.dirty = true;
+    const record = loadSession(scope.sessionId)!;
+    saveSession(
+      scope.sessionId,
+      { messages: record.messages, chatMcpServers: ["notes"] },
+      ctx.settings,
+      record.workspaceRoot
+    );
+    syncScopeFromDisk(ctx, scope);
+    expect(shown(scope)).toEqual(["one"]);
+  });
+
   it("keeps its rows when only the record around the transcript changed", () => {
     const { ctx, scope } = savedChat();
     const { messages } = scope.store.getState();

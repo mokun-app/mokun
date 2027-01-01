@@ -79,8 +79,12 @@ function adoptPeerWrites(ctx: GuiRuntimeContext, scope: SessionScope): void {
     activeModel: pick.model,
     activeProvider: pick.provider
   }));
-  // A title or a pin moves the revision too; the same transcript keeps its rows and history.
-  if (!sameTranscript(scope.store.getState().messages, restored)) {
+  // A title or a pin moves the revision too; the same transcript keeps its rows and history,
+  // and so does one with rows of its own that wait for the next autosave.
+  if (
+    !sameTranscript(scope.store.getState().messages, restored) &&
+    !onlyLiveAdvanced(scope, restored)
+  ) {
     adoptTranscript(scope, disk, restored);
   }
   markScopeSynced(scope, revision);
@@ -94,6 +98,21 @@ function adoptPeerWrites(ctx: GuiRuntimeContext, scope: SessionScope): void {
 
 function sameTranscript(live: StoreMessage[], stored: StoreMessage[]): boolean {
   return live.length === stored.length && JSON.stringify(live) === JSON.stringify(stored);
+}
+
+/**
+ * This chat changed since it was last in step and the peer stored no message of
+ * its own: the stored transcript is merely older, and taking it over would drop
+ * the answer that just ended or bring rewound rows back.
+ */
+function onlyLiveAdvanced(
+  scope: Pick<SessionScope, "store" | "syncedMessages">,
+  stored: StoreMessage[]
+): boolean {
+  const { messages } = scope.store.getState();
+  if (scope.syncedMessages === messages) return false;
+  const known = new Set([...(scope.syncedMessages ?? []), ...messages].map((row) => row.id));
+  return stored.every((row) => known.has(row.id));
 }
 
 function adoptTranscript(scope: SessionScope, disk: SessionData, restored: StoreMessage[]): void {
