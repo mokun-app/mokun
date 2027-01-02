@@ -40,6 +40,7 @@ import {
   type GitDirs
 } from "./git-control-fingerprint.js";
 import type { GitControlStore } from "./git-control-store.js";
+import { foreignConfigKeys, keysBesideUpstream } from "./git-control-config.js";
 
 export interface GitControlChange {
   /** The repository (its git dir) the change belongs to. */
@@ -104,6 +105,12 @@ export interface GitControlTripwire {
    * a refused call re-accepts nothing.
    */
   run: <T>(cwd: string, fn: () => Promise<T>, refuse: (message: string) => T) => Promise<T>;
+  /**
+   * Run a shell command the user allowed. Of what changed while it ran, only an
+   * upstream (`git push -u`, `git branch -u`) is accepted: that is what the
+   * command was allowed for. A difference that was open before stays open.
+   */
+  runAllowedCommand: <T>(cwd: string, fn: () => Promise<T>) => Promise<T>;
 }
 
 /** What a tripwire knows: the accepted state per repository and where it comes from. */
@@ -240,18 +247,22 @@ export function createGitControlTripwire(
   ): Promise<T> {
     const refusal = gate(cwd);
     if (refusal !== null) return refuse(refusal);
+    return runAdopting(cwd, fn, foreignConfigKeys);
+  }
+
+  async function runAdopting<T>(
+    cwd: string,
+    fn: () => Promise<T>,
+    foreignKeys: typeof foreignConfigKeys
+  ): Promise<T> {
     const before = observe(cwd)?.state.observed.snapshot;
     try {
       return await fn();
     } finally {
       const seen = observe(cwd);
       if (seen && before) {
-        setAccepted(
-          memory,
-          seen.repository,
-          seen.state,
-          adoptOwnWrites(before, seen.state.observed.snapshot)
-        );
+        const adopted = adoptOwnWrites(before, seen.state.observed.snapshot, foreignKeys);
+        setAccepted(memory, seen.repository, seen.state, adopted);
         shareAcceptedConfig(memory, seen.repository);
       }
     }
@@ -262,6 +273,7 @@ export function createGitControlTripwire(
     accept,
     gate,
     run,
+    runAllowedCommand: (cwd, fn) => (check(cwd) ? fn() : runAdopting(cwd, fn, keysBesideUpstream)),
     neutralizingSettings(cwd) {
       const change = check(cwd);
       return change ? filterNeutralizingSettings(change.snapshot.filterDrivers) : [];

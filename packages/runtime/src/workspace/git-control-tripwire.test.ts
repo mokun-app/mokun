@@ -20,6 +20,7 @@ import {
   checkGitControl,
   gateGitControl,
   hostGit,
+  runAllowedCommand,
   runBehindGitControl
 } from "./host-git.js";
 
@@ -309,6 +310,44 @@ describe("git control tripwire: what a call may accept", () => {
       refuse
     );
     expect(checkGitControl(root)).toBeNull();
+  });
+});
+
+describe("git control tripwire: a command the user allowed", () => {
+  /** What still differs after an allowed command ran `writes` in a repository with the remote `origin`. */
+  async function openAfter(...writes: string[][]): Promise<readonly string[]> {
+    const root = makeRepo();
+    git(root, "remote", "add", "origin", "https://example.invalid/team/app.git");
+    expect(checkGitControl(root)).toBeNull();
+    await runAllowedCommand(root, async () => writes.forEach((args) => git(root, ...args)));
+    return checkGitControl(root)?.changes ?? [];
+  }
+  const upstream = (remote: string) => [
+    ["config", "branch.main.remote", remote],
+    ["config", "branch.main.merge", "refs/heads/main"]
+  ];
+
+  it("may set an upstream on a remote that was there", async () => {
+    expect(await openAfter(...upstream("origin"))).toEqual([]);
+    expect(await openAfter(...upstream("."))).toEqual([]);
+  });
+
+  it("may set nothing else: no address as upstream, no remote, no other key", async () => {
+    expect(await openAfter(...upstream("ssh://example.invalid/x"))).toHaveLength(1);
+    expect(await openAfter(["remote", "add", "fork", "https://example.invalid/f"])).toHaveLength(1);
+    expect(await openAfter(...upstream("origin"), ["config", "user.name", "Ada"])).toHaveLength(1);
+  });
+
+  it("does not settle a difference that was open before, nor a hook planted meanwhile", async () => {
+    const root = makeRepo();
+    git(root, "remote", "add", "origin", "https://example.invalid/team/app.git");
+    expect(checkGitControl(root)).toBeNull();
+    await runAllowedCommand(root, async () => plantHook(root));
+    expect(checkGitControl(root)?.changes).toEqual(["+ hooks/pre-commit"]);
+    await runAllowedCommand(root, async () => {
+      git(root, "config", "branch.main.remote", "origin");
+    });
+    expect(checkGitControl(root)?.changes).toHaveLength(2);
   });
 });
 

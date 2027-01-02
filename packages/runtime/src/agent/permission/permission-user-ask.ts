@@ -20,12 +20,13 @@ import {
   askModeBatch
 } from "./permission-batch-ask.js";
 import {
-  deniedByUser,
   formatPermissionRejection,
   type PermissionRejectCode,
   type PermissionResolution,
   normalizePermissionResolution
 } from "../../permissions/permission-resolution.js";
+import { declinedRejection } from "./permission-declined-text.js";
+import { callEscalates } from "../../permissions/session-shell-escalation.js";
 import { askDiff } from "./permission-ask-diff.js";
 import { hasChangePreview } from "../../tools/definitions/handlers/write-change-preview.js";
 import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
@@ -66,37 +67,6 @@ export type PermissionDecisionSink = (event: {
 export interface OpenedSandbox {
   /** Set for a plain yes: the store the approved call alone runs under. */
   once?: { store: SandboxWideningStore; label: string };
-}
-
-/** The rejection the model reads after the dialog ended without a yes. */
-function declinedRejection(
-  code: Extract<PermissionResolution, { allowed: false }>["code"],
-  preflight: ReturnType<typeof prepareAsk>["preflight"],
-  boundary: AssessedCall["boundary"],
-  owedAsk: AssessedCall["owedAsk"]
-): string {
-  // A no of the user is led by its own marker whatever the ask was about: the clients show a
-  // decision by it, not a call that failed.
-  const said = (text: string) => (code === "user_denied" ? deniedByUser(text) : text);
-  // A declining dialog must not tell the model less than the channel-less path would: the boundary
-  // verdict names the rejection, and a preflight code (e.g. workspace_file_access) outranks it.
-  if (preflight.kind === "ask" && preflight.denyCode) {
-    return said(formatPermissionRejection(preflight.denyCode));
-  }
-  if (boundary?.decision === "ask" && boundary.declined) {
-    return said(renderBlockedRefusal(boundary.declined));
-  }
-  if (owedAsk?.declinedMessage && code === "user_denied") {
-    return owedAsk.declinedMessage;
-  }
-  const widening =
-    preflight.kind === "ask"
-      ? parseWideningRule(preflight.prompt.rememberRule?.rule ?? "")
-      : undefined;
-  if (widening?.hosts.length && code === "user_denied") {
-    return said(renderBlockedRefusal(refusedNetworkRefusal(widening.hosts)));
-  }
-  return formatPermissionRejection(code);
 }
 
 /**
@@ -258,7 +228,8 @@ async function showAsk(
 
 /**
  * The ask path: preflight, then the dialog. Returns the rejection text the
- * model sees, or undefined when the call may run.
+ * model sees, or undefined when the call may run; `answered` when the user said
+ * yes, now or for the chat.
  */
 export async function askUserBeforeRun(input: {
   a: AssessedCall;
@@ -270,7 +241,7 @@ export async function askUserBeforeRun(input: {
   onRememberPath:
     ((event: { pathPrefix: string; tool: string; access: "read" | "write" }) => void) | undefined;
   onRememberRule: ((event: { rule: string; tool: string }) => void) | undefined;
-}): Promise<{ rejection?: string; opened?: OpenedSandbox | undefined }> {
+}): Promise<{ rejection?: string; opened?: OpenedSandbox | undefined; answered?: boolean }> {
   const { a, deps, controller, plan, onDecision, onSuspension, onRememberPath, onRememberRule } =
     input;
   const { toolCall, boundary, owedAsk, subjectAccess } = a;
@@ -329,7 +300,11 @@ export async function askUserBeforeRun(input: {
     });
     onDecision?.({ toolCall, decision: "allow", reason: "user-approved" });
   }
-  return { opened: withOpenedReads(opened, boundary, sessionGrants) };
+  return {
+    opened: withOpenedReads(opened, boundary, sessionGrants),
+    // A command that leaves the sandbox without a question does so on a grant of this chat.
+    answered: preflight.kind === "ask" || callEscalates(toolCall)
+  };
 }
 
 /**

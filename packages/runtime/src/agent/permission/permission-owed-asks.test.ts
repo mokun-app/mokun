@@ -78,6 +78,39 @@ describe("git control asks: running what the agent wrote into git's control file
     expect(gateGitControl(root)).toContain("hooks/pre-commit");
   });
 
+  it("takes the upstream of a shell command the user allowed, not of one that ran unasked", async () => {
+    const upstreamAfter = async (args: Record<string, unknown>) => {
+      const root = makeRepo();
+      const git = (...words: string[]) => execFileSync("git", words, { cwd: root });
+      git("remote", "add", "origin", "https://example.invalid/team/app.git");
+      expect(checkGitControl(root)).toBeNull();
+      const ask = vi.fn<PermissionController["ask"]>(async () => true);
+      const middleware = createPermissionMiddleware(
+        new PermissionPolicyEngine([]),
+        { ask },
+        { shell_exec: "medium" },
+        undefined,
+        undefined,
+        undefined,
+        root,
+        undefined,
+        undefined,
+        () => ({ osSandboxActive: true, shellAutoApprove: true, allowedCommands: [] })
+      );
+      const run = async () => {
+        git("config", "branch.main.remote", "origin");
+        return "ran";
+      };
+      await middleware(run)!(call("shell_exec", args));
+      return { asked: ask.mock.calls.length, settled: checkGitControl(root) === null };
+    };
+    expect(await upstreamAfter({ command: "git push --force -u origin main" })).toEqual({
+      asked: 1,
+      settled: true
+    });
+    expect(await upstreamAfter({ command: "npm test" })).toEqual({ asked: 0, settled: false });
+  });
+
   it("asks nothing for an unchanged repository or for a tool that is not git", async () => {
     const changed = makeRepo();
     expect(checkGitControl(changed)).toBeNull();

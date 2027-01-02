@@ -108,3 +108,25 @@ export function foreignConfigKeys(
   }
   return foreign;
 }
+
+const UPSTREAM_KEY = /^branch\..+\.(remote|merge)$/i;
+
+/**
+ * The keys that differ and are not an upstream: a branch following a branch of
+ * a remote that was configured before, or a local one (`.`). A remote given as
+ * an address is not one, since git would contact it from then on.
+ */
+export function keysBesideUpstream(
+  before: ReadonlyMap<string, string> | undefined,
+  after: ReadonlyMap<string, string> | undefined
+): string[] {
+  const isUpstream = (key: string, value: string) =>
+    key.toLowerCase().endsWith(".merge")
+      ? value.startsWith("refs/heads/")
+      : value === "." || before?.has(`remote.${value}.url`) === true;
+  return [...new Set([...(before?.keys() ?? []), ...(after?.keys() ?? [])])].filter((key) => {
+    const now = after?.get(key);
+    if (before?.get(key) === now) return false;
+    return !UPSTREAM_KEY.test(key) || (now !== undefined && !isUpstream(key, now));
+  });
+}

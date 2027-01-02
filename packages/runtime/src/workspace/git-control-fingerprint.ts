@@ -257,12 +257,13 @@ const OWN_WRITE_LABELS = ["config", "config.worktree"];
 /**
  * The fingerprint to accept after a git command ran from `before`: `after`,
  * except that only the repository config's own bookkeeping (upstreams, remotes
- * added) is taken over. A hook, attribute, include or any other config key that
+ * added; `foreignKeys` may narrow it) is taken over. A hook, attribute, include or any other config key that
  * changed meanwhile was not written by the command and stays a difference.
  */
 export function adoptOwnWrites(
   before: GitControlSnapshot,
-  after: GitControlSnapshot
+  after: GitControlSnapshot,
+  foreignKeys: typeof foreignConfigKeys = foreignConfigKeys
 ): GitControlSnapshot {
   const files = new Map(before.files);
   const settings = new Map(before.settings);
@@ -272,8 +273,7 @@ export function adoptOwnWrites(
       if (digest === before.files.get(label)) continue;
       // A file git does not read yet: nobody can say what its keys would run.
       if (digest !== undefined && !after.settings.has(label)) continue;
-      if (foreignConfigKeys(before.settings.get(label), after.settings.get(label)).length > 0)
-        continue;
+      if (foreignKeys(before.settings.get(label), after.settings.get(label)).length > 0) continue;
       if (digest === undefined) files.delete(label);
       else files.set(label, digest);
       const next = after.settings.get(label);

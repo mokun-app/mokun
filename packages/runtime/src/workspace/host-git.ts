@@ -195,6 +195,8 @@ export const gitRunsProjectCode = tripwire.runsProjectCode;
 export const gateGitControl = tripwire.gate;
 /** {@link gateGitControl} around a git tool call; see `GitControlTripwire.run`. */
 export const runBehindGitControl = tripwire.run;
+/** A shell command the user allowed; see `GitControlTripwire.runAllowedCommand`. */
+export const runAllowedCommand = tripwire.runAllowedCommand;
 
 function filterDriversOff(cwd: string): string[] {
   try {

@@ -10,7 +10,12 @@ import {
   withoutEscalate
 } from "../../permissions/session-shell-escalation.js";
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
-import { assessCall, assessedAsks, type AssessmentDeps } from "./permission-call-assessment.js";
+import {
+  assessCall,
+  assessedAsks,
+  type AssessedCall,
+  type AssessmentDeps
+} from "./permission-call-assessment.js";
 import { currentToolBatch, modeAskMemberOf, type BatchAskPlan } from "./permission-batch-ask.js";
 import { withholdDeniedListing } from "./permission-result-filter.js";
 import { hopRefusal } from "../../permissions/redirect-admission.js";
@@ -41,6 +46,7 @@ import {
   gateSettingsAllowedShell,
   type OpenedSandbox
 } from "./permission-user-ask.js";
+import { runAllowedCommand } from "../../workspace/host-git.js";
 import { withOneRunWidening } from "../../tools/approval/one-run-widening.js";
 
 /**
@@ -130,6 +136,14 @@ interface PermissionGate {
   onRememberRule: RememberRuleSink | undefined;
 }
 
+/** A shell command that runs on an answer or a rule of the user, not on the approval mode alone. */
+function allowedByUser(a: AssessedCall, answered: boolean): boolean {
+  return (
+    SHELL_WRITE_TOOLS.has(a.toolCall.function.name) &&
+    (answered || a.evaluation.fromSettingsRule === true)
+  );
+}
+
 /** Judge the call, ask where the plane owes a question, and only then run it. */
 async function runGatedCall(
   gate: PermissionGate,
@@ -148,6 +162,7 @@ async function runGatedCall(
   const a = assessment.assessed;
   const { toolCall, evaluation, workspaceRoot, hostContext } = a;
   let opened: OpenedSandbox | undefined;
+  let answered = false;
   if (assessedAsks(a)) {
     const answer = await askUserBeforeRun({
       a,
@@ -161,6 +176,7 @@ async function runGatedCall(
     });
     if (answer.rejection !== undefined) return answer.rejection;
     opened = answer.opened;
+    answered = answer.answered === true;
   } else if (evaluation.fromSettingsRule && SHELL_WRITE_TOOLS.has(toolCall.function.name)) {
     const rejection = await gateSettingsAllowedShell({
       toolCall,
@@ -182,9 +198,14 @@ async function runGatedCall(
   const run = admittedRunner(engine, toolCall, a.risk, workspaceRoot, evaluation, next);
   const sent = opened ? withoutEscalate(madeCall) : a.downgraded;
   const judged = sent ?? madeCall;
-  const ran = withOneRunWidening(opened?.once?.store, () =>
-    runPastThePlane(judged, toolCall, hostContext, run, a.owedAsk, workspaceRoot)
-  );
+  const execute = () =>
+    withOneRunWidening(opened?.once?.store, () =>
+      runPastThePlane(judged, toolCall, hostContext, run, a.owedAsk, workspaceRoot)
+    );
+  const ran =
+    workspaceRoot && allowedByUser(a, answered)
+      ? runAllowedCommand(workspaceRoot, execute)
+      : execute();
   // A command that never asked to leave ran where it was sent: nothing to explain.
   if (!sent || !callEscalates(madeCall)) return await ran;
   sessionGrants.noteSandboxRun(madeCall.id);
