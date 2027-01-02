@@ -14,7 +14,7 @@ import {
 } from "../../checkpoints/shell-ghost-checkpoint.js";
 import { formatShellCheckpointUnavailable } from "../../checkpoints/checkpoint-shell-record.js";
 import { disposeShellGhost, type ShellGhost } from "../../checkpoints/shell-ghost-snapshot.js";
-import { appendShellEffects, withoutNoiseShellEffects } from "./shell-effects.js";
+import { appendShellEffects, shellEffectPaths, withoutNoiseShellEffects } from "./shell-effects.js";
 import { isProvablyReadOnlyShellCommand } from "./shell-read-only.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { parseNormalizedToolArguments } from "../../agent/dialect/tool-arg-normalize.js";
@@ -114,7 +114,7 @@ function pendingFor(ghost: ShellGhost, context: ShellGovernanceContext): Pending
   let settlement: Promise<ShellGhostSettlement> | null = null;
   const settleOnce = async (): Promise<ShellGhostSettlement> => {
     const settled = await settleShellGhost(ghost, context.sink, context.wroteByOtherSession);
-    context.claimShellWrites?.([...settled.touched, ...settled.deleted]);
+    context.claimShellWrites?.(shellEffectPaths(settled));
     return settled;
   };
   return {
@@ -185,9 +185,11 @@ function appendSettlement(
   const toRel = (abs: string) => path.relative(root, abs).split(path.sep).join("/");
   const effects = withoutNoiseShellEffects({
     touched: settled.touched.map(toRel),
-    deleted: settled.deleted.map(toRel)
+    deleted: settled.deleted.map(toRel),
+    broughtByGit: settled.broughtByGit.map(toRel)
   });
-  for (const touchedPath of effects.touched) input.onTouched?.(touchedPath);
+  for (const touchedPath of [...effects.touched, ...(effects.broughtByGit ?? [])])
+    input.onTouched?.(touchedPath);
   const noted =
     settled.note && !output.includes(settled.note) ? `${output}\n${settled.note}` : output;
   return appendShellEffects(noted, effects);

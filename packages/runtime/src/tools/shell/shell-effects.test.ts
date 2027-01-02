@@ -28,6 +28,13 @@ describe("shell effect governance", () => {
     expect(parseShellEffects("Files changed by this command: many")).toBeNull();
   });
 
+  it("names what git brought apart from what the command changed", () => {
+    const effects = { touched: ["notes.txt"], deleted: [], broughtByGit: ["src/a.ts", "src/b.ts"] };
+    const output = appendShellEffects("ok", effects);
+    expect(output).toContain('Files git brought from existing commits: "src/a.ts", "src/b.ts"');
+    expect(parseShellEffects(output)).toEqual(effects);
+  });
+
   it("does not count Mokun's own files as the command's effects", () => {
     const output = appendShellEffects("ok", {
       touched: [

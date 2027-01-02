@@ -6,7 +6,11 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CheckpointManager } from "./checkpoint-manager.js";
-import { beginShellGhost, settleShellGhost } from "./shell-ghost-checkpoint.js";
+import {
+  beginShellGhost,
+  settleShellGhost,
+  type ShellGhostSettlement
+} from "./shell-ghost-checkpoint.js";
 
 const LONG_AGO = "2026-01-05T08:00:00Z";
 let root = "";
@@ -38,11 +42,11 @@ function commit(message: string, date?: string): void {
 }
 
 /** Runs `change` as a shell command of the chat. */
-async function command(change: () => void): Promise<void> {
+async function command(change: () => void): Promise<ShellGhostSettlement> {
   const before = await beginShellGhost(root);
   if (!before.ok) throw new Error(before.reason);
   change();
-  await settleShellGhost(before.ghost, manager);
+  return await settleShellGhost(before.ghost, manager);
 }
 
 function agentWrite(rel: string, text: string): void {
@@ -78,9 +82,11 @@ beforeEach(() => {
 
 describe("files git brought along", () => {
   it("are no work of the run, whether fast-forwarded or merged", async () => {
-    await command(() => git(["merge", "-q", "other"]));
+    const settled = await command(() => git(["merge", "-q", "other"]));
     expect(listed()).toEqual([]);
     expect(manager.listRunFiles(run)).toHaveLength(4);
+    expect(settled).toMatchObject({ touched: [], deleted: [] });
+    expect(settled.broughtByGit).toHaveLength(4);
   });
 
   it("leaves the resolved conflict of a merge that stopped", async () => {

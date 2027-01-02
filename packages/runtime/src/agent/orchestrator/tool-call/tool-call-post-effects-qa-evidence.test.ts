@@ -114,6 +114,45 @@ describe("applyQaEvidenceAndShellEffects shell mutation notch (L10)", () => {
     expect(subjectsAtRecord).toEqual(["src/gen.ts"]);
   });
 
+  it("does not hand the run the files a branch switch brought", async () => {
+    const loopCtx = new LoopTurnContext();
+    const epoch = loopCtx.files.writeEpoch();
+    const notchWorkspaceMutation = vi.fn();
+    const ctx = {
+      loopCtx,
+      workspaceRoot: "/tmp",
+      regularCalls: [
+        {
+          id: "1",
+          type: "function",
+          function: {
+            name: "shell_exec",
+            arguments: JSON.stringify({ command: "git checkout ferries" })
+          }
+        }
+      ],
+      results: [
+        {
+          id: "1",
+          name: "shell_exec",
+          content: appendShellEffects("Switched to branch 'ferries'", {
+            touched: [],
+            deleted: [],
+            broughtByGit: ["src/ferry.ts"]
+          })
+        }
+      ],
+      sink: { addSystemMessage: () => undefined },
+      loopGuard: { notchWorkspaceMutation }
+    } as unknown as PostEffectContext;
+
+    await applyQaEvidenceAndShellEffects(ctx);
+
+    expect(loopCtx.files.filesModifiedThisSession.size).toBe(0);
+    expect(loopCtx.files.writeEpoch()).not.toBe(epoch);
+    expect(notchWorkspaceMutation).toHaveBeenCalledOnce();
+  });
+
   it("does not notch when the shell touched nothing", async () => {
     const loopCtx = new LoopTurnContext();
     const notchWorkspaceMutation = vi.fn();

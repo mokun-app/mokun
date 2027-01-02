@@ -36,6 +36,8 @@ export interface ShellGhostSettlement {
   /** Workspace-absolute paths the command created/modified, and deleted. */
   touched: string[];
   deleted: string[];
+  /** Those git only brought along from commits older than the command, in neither list above. */
+  broughtByGit: string[];
   /** One short model-facing line (undefined when nothing changed). */
   note?: string;
 }
@@ -80,21 +82,31 @@ export async function settleShellGhost(
     const changes = observed.changes.filter(
       (c) => !sink?.isToolAuthored?.(c.absPath) && !wroteByOtherSession?.(c.absPath)
     );
-    const touched = changes.filter((c) => c.change !== "deleted").map((c) => c.absPath);
-    const deleted = changes.filter((c) => c.change === "deleted").map((c) => c.absPath);
+    const pathsOf = (kept: (change: ShellObservedChange) => boolean): string[] =>
+      changes.filter(kept).map((c) => c.absPath);
+    const paths = {
+      touched: pathsOf((c) => !c.broughtByGit && c.change !== "deleted"),
+      deleted: pathsOf((c) => !c.broughtByGit && c.change === "deleted"),
+      broughtByGit: pathsOf((c) => c.broughtByGit === true)
+    };
     if (!sink?.recordShellChanges) {
       if (changes.length > 0) sink?.markShellActivity?.();
-      return { touched, deleted };
+      return paths;
     }
     const recorded = sink.recordShellChanges(changes);
     if (recorded.undoable < recorded.changed || observed.omitted > 0) sink.markShellActivity?.();
     const note = formatShellCheckpointNote(recorded, { omitted: observed.omitted });
-    return { touched, deleted, ...(note ? { note } : {}) };
+    return { ...paths, ...(note ? { note } : {}) };
   } catch (error) {
     console.warn("[checkpoint] shell change observation failed:", error);
     sink?.markShellActivity?.();
     const reason = unknownErrorMessage(error, "observation failed");
-    return { touched: [], deleted: [], note: formatShellCheckpointUnavailable(reason) };
+    return {
+      touched: [],
+      deleted: [],
+      broughtByGit: [],
+      note: formatShellCheckpointUnavailable(reason)
+    };
   } finally {
     if (stageDir) rmSync(stageDir, { recursive: true, force: true });
   }

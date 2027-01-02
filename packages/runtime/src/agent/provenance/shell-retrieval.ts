@@ -12,7 +12,7 @@ import {
   stripLeadingEnvAssignments,
   tokenizeSegment
 } from "../../sandbox/shell/shell-command-segments.js";
-import { parseShellEffects } from "../../tools/shell/shell-effects.js";
+import { parseShellEffects, shellEffectPaths } from "../../tools/shell/shell-effects.js";
 import { parseShell } from "../../sandbox/shell/shell-parse.js";
 import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
 import { extractUrlsAndDomains } from "./named-urls.js";
@@ -370,5 +370,5 @@ export function downloadedPathsFromToolResult(
   if (domains.length === 0) return [];
   const outputs = retrievalOutputPaths(args.command, domains).filter((path) => !NO_FILE.test(path));
   if (outputs.length === 0 && !NAMES_DOWNLOADER.test(args.command)) return [];
-  return [...new Set([...outputs, ...(parseShellEffects(content)?.touched ?? [])])];
+  return [...new Set([...outputs, ...shellEffectPaths(parseShellEffects(content))])];
 }

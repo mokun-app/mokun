@@ -6,6 +6,28 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 export interface ShellWorkspaceEffects {
   touched: string[];
   deleted: string[];
+  /** Written or removed by git from commits older than the command: on disk, but nobody's work here. */
+  broughtByGit?: string[];
+}
+
+/** Every path that is no longer as it was before the command. */
+export function shellEffectPaths(effects: ShellWorkspaceEffects | null): string[] {
+  return effects ? [...effects.touched, ...effects.deleted, ...(effects.broughtByGit ?? [])] : [];
+}
+
+const EFFECT_KINDS = ["touched", "deleted", "broughtByGit"] as const;
+
+/** The same effects with each kind's paths mapped; an empty `broughtByGit` is left out. */
+function mapEffects(
+  effects: ShellWorkspaceEffects,
+  map: (paths: string[]) => string[]
+): ShellWorkspaceEffects {
+  const brought = map(effects.broughtByGit ?? []);
+  return {
+    touched: map(effects.touched),
+    deleted: map(effects.deleted),
+    ...(brought.length > 0 ? { broughtByGit: brought } : {})
+  };
 }
 
 /**
@@ -24,10 +46,7 @@ export function isNoiseShellEffectPath(relativePath: string): boolean {
 }
 
 export function withoutNoiseShellEffects(effects: ShellWorkspaceEffects): ShellWorkspaceEffects {
-  return {
-    touched: effects.touched.filter((p) => !isNoiseShellEffectPath(p)),
-    deleted: effects.deleted.filter((p) => !isNoiseShellEffectPath(p))
-  };
+  return mapEffects(effects, (paths) => paths.filter((p) => !isNoiseShellEffectPath(p)));
 }
 
 /**
@@ -36,26 +55,23 @@ export function withoutNoiseShellEffects(effects: ShellWorkspaceEffects): ShellW
  */
 const EFFECT_LABELS: Readonly<Record<keyof ShellWorkspaceEffects, string>> = {
   touched: "Files changed by this command: ",
-  deleted: "Files deleted by this command: "
+  deleted: "Files deleted by this command: ",
+  broughtByGit: "Files git brought from existing commits: "
 };
 
 /** Deduplicated, sorted effect paths (workspace-relative — the paths the model uses). */
 export function toModelFacingShellEffects(effects: ShellWorkspaceEffects): ShellWorkspaceEffects {
-  const mapPaths = (paths: string[]): string[] => [...new Set(paths)].sort();
-  return {
-    touched: mapPaths(effects.touched),
-    deleted: mapPaths(effects.deleted)
-  };
+  return mapEffects(effects, (paths) => [...new Set(paths)].sort());
 }
 
 export function appendShellEffects(output: string, effects: ShellWorkspaceEffects): string {
   const modelEffects = toModelFacingShellEffects(withoutNoiseShellEffects(effects));
   // One fact, once: the files the command changed (the checkpoint line adds that they are undoable).
-  const lines = (["touched", "deleted"] as const)
-    .filter((kind) => modelEffects[kind].length > 0)
-    .map(
-      (kind) => EFFECT_LABELS[kind] + modelEffects[kind].map((p) => JSON.stringify(p)).join(", ")
-    );
+  const lines = EFFECT_KINDS.flatMap((kind) => {
+    const paths = modelEffects[kind] ?? [];
+    if (paths.length === 0) return [];
+    return [EFFECT_LABELS[kind] + paths.map((p) => JSON.stringify(p)).join(", ")];
+  });
   return lines.length === 0 ? output : `${output}\n\n${lines.join("\n")}`;
 }
 
@@ -76,6 +92,11 @@ export function parseShellEffects(output: string): ShellWorkspaceEffects | null 
   const lines = output.split(/\r?\n/);
   const touched = lastEffectPaths(lines, EFFECT_LABELS.touched);
   const deleted = lastEffectPaths(lines, EFFECT_LABELS.deleted);
-  if (!touched && !deleted) return null;
-  return { touched: touched ?? [], deleted: deleted ?? [] };
+  const broughtByGit = lastEffectPaths(lines, EFFECT_LABELS.broughtByGit);
+  if (!touched && !deleted && !broughtByGit) return null;
+  return {
+    touched: touched ?? [],
+    deleted: deleted ?? [],
+    ...(broughtByGit ? { broughtByGit } : {})
+  };
 }

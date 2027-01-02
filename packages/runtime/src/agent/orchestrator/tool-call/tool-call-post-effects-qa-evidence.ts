@@ -10,7 +10,7 @@ import {
   recordVerificationEvidence
 } from "../../evidence/verification-evidence.js";
 import { markPathsAfterWrites } from "../../project-map/index.js";
-import { parseShellEffects } from "../../../tools/shell/shell-effects.js";
+import { parseShellEffects, shellEffectPaths } from "../../../tools/shell/shell-effects.js";
 import {
   evaluateSkillBuildRecoveryState,
   extractShellResultExitCode,
@@ -30,7 +30,10 @@ import {
 import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { hashEvidenceSubjects, hashEvidenceValue } from "../../evidence/evidence-ledger.js";
 
-/** Shell-authored writes: book them, remediate out-of-slice ones, mark the project map. */
+/**
+ * Shell-authored writes: book them, remediate out-of-slice ones, mark the project map.
+ * What git brought is not the run's work, so no check of it holds the answer.
+ */
 async function bookShellTouchedPaths(ctx: PostEffectContext): Promise<void> {
   const { regularCalls, results, loopCtx, workspaceRoot, sink } = ctx;
 
@@ -41,14 +44,11 @@ async function bookShellTouchedPaths(ctx: PostEffectContext): Promise<void> {
     if (!res || !SHELL_TOOLS.has(tc.function.name)) continue;
     const effects = parseShellEffects(res.content);
     if (!effects) continue;
-    for (const touchedPath of effects.touched) {
-      loopCtx.files.noteFileWrite(touchedPath, tc.function.name);
-      shellTouchedPaths.push(touchedPath);
+    for (const written of [...effects.touched, ...effects.deleted]) {
+      loopCtx.files.noteFileWrite(written, tc.function.name);
     }
-    for (const deletedPath of effects.deleted) {
-      loopCtx.files.noteFileWrite(deletedPath, tc.function.name);
-      shellTouchedPaths.push(deletedPath);
-    }
+    for (const arrived of effects.broughtByGit ?? []) loopCtx.files.noteFileArrived(arrived);
+    shellTouchedPaths.push(...shellEffectPaths(effects));
     if (loopCtx.plan.slicePlanState) {
       const remediation = remediateOutOfSliceShellEffects({
         workspaceRoot,

@@ -44,6 +44,11 @@ export class LoopTurnFileLedger {
     recordLedgerFileWrite(this, path, toolName);
   }
 
+  /** Git brought the file from an existing commit: the tree moved, by nobody's work in this run. */
+  noteFileArrived(path: string): void {
+    this.fileWriteGenerations.set(path, (this.fileWriteGenerations.get(path) ?? 0) + 1);
+  }
+
   /** Written paths, most recent first, then read-only paths (most recent first). */
   recentlyTouchedPaths(limit: number): string[] {
     const written = [...this.filesModifiedThisSession.keys()].reverse();
