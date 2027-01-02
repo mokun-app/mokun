@@ -46,7 +46,7 @@ const en = {
     runningFirst: "Stop the running turn first.",
     confirmTitle: "Discard this chat's worktree?",
     confirmMessage:
-      "Its folder is removed and its dev servers stop. The chat stays and continues in the project folder, so further edits land there.",
+      "Its folder is removed and its dev servers stop. The chat stays and continues in the project folder, so further edits land there. If work would be lost, Mokun asks once more.",
     alsoDeleteBranch: "Also delete the branch {{branch}}",
     dirtyTitle: "Discard uncommitted changes?",
     dirtyMessage_one: "{{count}} uncommitted file in this worktree will be lost.",
@@ -160,7 +160,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       runningFirst: "Stoppe zuerst den laufenden Durchgang.",
       confirmTitle: "Worktree dieses Chats verwerfen?",
       confirmMessage:
-        "Sein Ordner wird entfernt und seine Dev-Server werden beendet. Der Chat bleibt bestehen und arbeitet im Projektordner weiter, weitere Änderungen landen also dort.",
+        "Sein Ordner wird entfernt und seine Dev-Server werden beendet. Der Chat bleibt bestehen und arbeitet im Projektordner weiter, weitere Änderungen landen also dort. Ginge dabei Arbeit verloren, fragt Mokun noch einmal nach.",
       alsoDeleteBranch: "Auch den Branch {{branch}} löschen",
       dirtyTitle: "Nicht committete Änderungen verwerfen?",
       dirtyMessage_one: "{{count}} nicht committete Datei in diesem Worktree geht verloren.",
@@ -272,7 +272,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       runningFirst: "Detén primero el turno en curso.",
       confirmTitle: "¿Descartar el worktree de este chat?",
       confirmMessage:
-        "Se elimina su carpeta y se detienen sus servidores de desarrollo. El chat se conserva y continúa en la carpeta del proyecto, así que los cambios posteriores se aplican allí.",
+        "Se elimina su carpeta y se detienen sus servidores de desarrollo. El chat se conserva y continúa en la carpeta del proyecto, así que los cambios posteriores se aplican allí. Si se fuera a perder trabajo, Mokun vuelve a preguntar.",
       alsoDeleteBranch: "Eliminar también la rama {{branch}}",
       dirtyTitle: "¿Descartar los cambios sin commit?",
       dirtyMessage_one: "Se perderá {{count}} archivo sin commit de este worktree.",
@@ -394,7 +394,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       runningFirst: "Arrêtez d’abord le tour en cours.",
       confirmTitle: "Abandonner le worktree de ce chat ?",
       confirmMessage:
-        "Son dossier est supprimé et ses serveurs de développement s’arrêtent. Le chat est conservé et se poursuit dans le dossier du projet : les modifications suivantes y seront donc appliquées.",
+        "Son dossier est supprimé et ses serveurs de développement s’arrêtent. Le chat est conservé et se poursuit dans le dossier du projet : les modifications suivantes y seront donc appliquées. Si du travail devait être perdu, Mokun vous le demande encore une fois.",
       alsoDeleteBranch: "Supprimer aussi la branche {{branch}}",
       dirtyTitle: "Abandonner les modifications sans commit ?",
       dirtyMessage_one: "{{count}} fichier sans commit de ce worktree sera perdu.",
@@ -515,7 +515,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       runningFirst: "请先停止当前正在进行的回复。",
       confirmTitle: "放弃此聊天的工作树？",
       confirmMessage:
-        "它的文件夹会被移除，开发服务器也会停止。聊天会保留并在项目文件夹中继续，所以之后的修改会落在那里。",
+        "它的文件夹会被移除，开发服务器也会停止。聊天会保留并在项目文件夹中继续，所以之后的修改会落在那里。如果会丢失工作内容，Mokun 会再问一次。",
       alsoDeleteBranch: "同时删除分支 {{branch}}",
       dirtyTitle: "放弃未提交的更改？",
       dirtyMessage_other: "此工作树中有 {{count}} 个未提交的文件将会丢失。",
@@ -613,7 +613,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       runningFirst: "先に実行中のターンを停止してください。",
       confirmTitle: "このチャットのワークツリーを破棄しますか？",
       confirmMessage:
-        "フォルダは削除され、開発サーバは停止します。チャットは残り、プロジェクトのフォルダで続行されるため、以降の編集はそちらに反映されます。",
+        "フォルダは削除され、開発サーバは停止します。チャットは残り、プロジェクトのフォルダで続行されるため、以降の編集はそちらに反映されます。作業が失われる場合は、Mokun がもう一度確認します。",
       alsoDeleteBranch: "ブランチ {{branch}} も削除",
       dirtyTitle: "コミットされていない変更を破棄しますか？",
       dirtyMessage_other:

@@ -40,7 +40,7 @@ struct SessionWorktreeDiscardDialogs: ViewModifier {
         case .force(.unmergedCommits(let count)):
             Text(String(localized: "\(count) commits on this branch are not in the project folder's branch. Deleting the branch loses them."))
         case .confirm, nil:
-            Text("Its folder is removed and its dev servers stop. The chat stays and continues in the project folder, so further edits land there.")
+            Text("Its folder is removed and its dev servers stop. The chat stays and continues in the project folder, so further edits land there. If work would be lost, Mokun asks once more.")
         }
     }
 

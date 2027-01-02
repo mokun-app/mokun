@@ -95115,36 +95115,36 @@
         }
       }
     },
-    "Its folder is removed and its dev servers stop. The chat stays and continues in the project folder, so further edits land there." : {
+    "Its folder is removed and its dev servers stop. The chat stays and continues in the project folder, so further edits land there. If work would be lost, Mokun asks once more." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sein Ordner wird entfernt und seine Dev-Server werden beendet. Der Chat bleibt bestehen und arbeitet im Projektordner weiter, weitere Änderungen landen also dort."
+            "value" : "Sein Ordner wird entfernt und seine Dev-Server werden beendet. Der Chat bleibt bestehen und arbeitet im Projektordner weiter, weitere Änderungen landen also dort. Ginge dabei Arbeit verloren, fragt Mokun noch einmal nach."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se elimina su carpeta y se detienen sus servidores de desarrollo. El chat se conserva y continúa en la carpeta del proyecto, así que los cambios posteriores se aplican allí."
+            "value" : "Se elimina su carpeta y se detienen sus servidores de desarrollo. El chat se conserva y continúa en la carpeta del proyecto, así que los cambios posteriores se aplican allí. Si se fuera a perder trabajo, Mokun vuelve a preguntar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son dossier est supprimé et ses serveurs de développement s’arrêtent. Le chat est conservé et se poursuit dans le dossier du projet : les modifications suivantes y seront donc appliquées."
+            "value" : "Son dossier est supprimé et ses serveurs de développement s’arrêtent. Le chat est conservé et se poursuit dans le dossier du projet : les modifications suivantes y seront donc appliquées. Si du travail devait être perdu, Mokun vous le demande encore une fois."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダは削除され、開発サーバは停止します。チャットは残り、プロジェクトのフォルダで続行されるため、以降の編集はそちらに反映されます。"
+            "value" : "フォルダは削除され、開発サーバは停止します。チャットは残り、プロジェクトのフォルダで続行されるため、以降の編集はそちらに反映されます。作業が失われる場合は、Mokun がもう一度確認します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它的文件夹会被移除，开发服务器也会停止。聊天会保留并在项目文件夹中继续，所以之后的修改会落在那里。"
+            "value" : "它的文件夹会被移除，开发服务器也会停止。聊天会保留并在项目文件夹中继续，所以之后的修改会落在那里。如果会丢失工作内容，Mokun 会再问一次。"
           }
         }
       }
