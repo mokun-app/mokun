@@ -188,8 +188,8 @@ export interface GuiRuntimeContext {
   debounceIdleForkPass: (scope: SessionScope) => void;
   /** One exclusive idle lane: model titles, shared warm prefix. */
   scheduleIdleForkPass: (scope: SessionScope) => void;
-  /** Abort the in-flight idle fork pass when the user submits again. */
-  abortIdlePromptFork: () => void;
+  /** A run started in this chat: abort the fork pass in flight that it would stall or make stale. */
+  abortIdlePromptFork: (sessionId: string) => void;
   /** Alien consolidator — session-switch / true idle only (not after fork). */
   scheduleMemoryConsolidation: () => void;
 

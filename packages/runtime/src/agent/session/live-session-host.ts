@@ -60,8 +60,8 @@ export interface LiveSessionHostDeps<S extends HostedScope, I extends HostedScop
   offersUndo(scope: S): boolean;
   /** The conversation ended: stop the background work it started. */
   endSessionWork(sessionId: string): void;
-  /** A run started in some scope. */
-  runStarted(): void;
+  /** A run started in this chat. */
+  runStarted(sessionId: string): void;
   /** A run of the focused conversation ended. */
   focusedRunEnded(scope: S): void;
   /** `scope` is in the host's table; it owns its conversation's state from here on. */
@@ -148,7 +148,7 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
         ...(this.hasFocus() ? { appState: this.focused.store.getState() } : {})
       },
       {
-        onRunStarted: () => this.deps.runStarted(),
+        onRunStarted: () => this.deps.runStarted(init.sessionId),
         onRunEnded: (ended) => {
           if (ended.sessionId === this.focusedId) {
             this.deps.focusedRunEnded(ended);

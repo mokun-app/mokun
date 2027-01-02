@@ -1,5 +1,4 @@
 import {
-  IdlePromptForkGate,
   MemoryConsolidator,
   endpointBusyInOtherProcess,
   forwardingGateway,
@@ -17,16 +16,16 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { mcpProjectRoot } from "@mokun/runtime";
 import { focusedProject, memoryEnabledFor } from "@mokun/runtime";
 import { projectSettingsFor } from "@mokun/runtime";
-import type { SessionScope } from "./session-scope.js";
+import { IdleForkQueue } from "./idle-fork-queue.js";
+import { isScopeBusy, type SessionScope } from "./session-scope.js";
 import { mainGatewayOf, pinIdleForkServing } from "@mokun/runtime";
 
-// One exclusive fork per idle window: the chat title, then its outline request
-// titles, sharing ONE captured chat-stable prefix and ONE abort signal; last,
-// the approval sentences of its MCP tools, sent without that prefix.
-// The gate is sequential-with-abort, so the steps must live in the SAME
-// runExclusive — two separate calls would abort each other. Any user submit
-// aborts the whole pass (abortIdlePromptFork). Consolidation stays off this
-// lane (alien full rewrite, session-switch only).
+// One pass per idle window: the chat title, then its outline request titles,
+// sharing ONE captured chat-stable prefix and ONE abort signal; last, the
+// approval sentences of its MCP tools, sent without that prefix. A submit in
+// the chat aborts the whole pass (`idle-fork-queue.ts` says when another
+// chat's does). Consolidation stays off this lane (alien full rewrite,
+// session-switch only).
 interface IdleForkJob {
   sessionId: string;
   prefixPromise: Promise<Awaited<ReturnType<SessionScope["controller"]["getForkPrefix"]>>>;
@@ -83,52 +82,6 @@ function idleForkJobFor(ctx: GuiRuntimeContext, scope: SessionScope): IdleForkJo
   };
 }
 
-/**
- * @provenance cap — how often a fork held back by another runtime's submit on
- * the same self-hosted server looks again; that runtime sends no event here.
- */
-const FOREIGN_SUBMIT_RECHECK_MS = 15_000;
-
-/**
- * The fork lane's wait. A fork never runs while any chat of this runtime is
- * mid-run, nor while another Mokun runtime has a submit open on the job's
- * self-hosted server (one slot for all). A conversation that finished
- * meanwhile waits here — its prefix and serving were captured when it
- * finished, so it may already be disposed.
- */
-function createForkJobScheduler(
-  sessionHost: GuiRuntimeContext["sessionHost"],
-  runForkJob: (job: IdleForkJob) => void
-): (job: IdleForkJob | null) => void {
-  const deferred = new Map<string, IdleForkJob>();
-  let recheck: ReturnType<typeof setTimeout> | null = null;
-  const busyElsewhere = (job: IdleForkJob): boolean => {
-    const url = job.serving.gateway.getEndpointUrl?.();
-    return url ? endpointBusyInOtherProcess(url) : false;
-  };
-  const runDeferred = (): void => {
-    if (deferred.size === 0 || sessionHost.anyGenerating()) return;
-    for (const [sessionId, job] of deferred) {
-      if (busyElsewhere(job)) continue;
-      deferred.delete(sessionId);
-      runForkJob(job);
-    }
-    if (deferred.size > 0 && !recheck) {
-      recheck = setTimeout(() => {
-        recheck = null;
-        runDeferred();
-      }, FOREIGN_SUBMIT_RECHECK_MS);
-      recheck.unref?.();
-    }
-  };
-  sessionHost.onActivityChange(runDeferred);
-  return (job) => {
-    if (!job) return;
-    deferred.set(job.sessionId, job);
-    runDeferred();
-  };
-}
-
 /** The title side calls of one fork pass, on the pass's shared prefix. */
 async function runTitleSteps(
   job: IdleForkJob,
@@ -153,31 +106,26 @@ async function runTitleSteps(
   });
 }
 
-/** One fork pass in the gate's exclusive lane: titles on the chat's prefix, then tool sentences. */
-function createForkJobRunner(
+/** One fork pass: titles on the chat's prefix, then tool sentences. */
+async function runForkJob(
   ctx: GuiRuntimeContext,
-  idlePromptForkGate: IdlePromptForkGate
-): (job: IdleForkJob) => void {
-  return (job) => {
-    void idlePromptForkGate
-      .runExclusive(async (signal) => {
-        const prefix = await job.prefixPromise;
-        if (prefix.length === 0 || signal.aborted) return;
+  job: IdleForkJob,
+  signal: AbortSignal
+): Promise<void> {
+  const prefix = await job.prefixPromise;
+  if (prefix.length === 0 || signal.aborted) return;
 
-        // Model titles: the chat's, then its outline requests.
-        await runTitleSteps(job, prefix, signal, () => ctx.ipcServer.broadcastSessionListUpdated());
-        // Approval sentences of the chat's MCP tools: isolated, never on the chat's prefix.
-        if (job.sentenceTools.length > 0 && !signal.aborted) {
-          await runMcpToolSentencePass({
-            tools: job.sentenceTools,
-            serving: job.serving,
-            store: mcpToolSentenceStore(ctx.configDir),
-            signal
-          });
-        }
-      })
-      .catch((e) => console.error("[gui-server] idle fork pass failed:", e));
-  };
+  // Model titles: the chat's, then its outline requests.
+  await runTitleSteps(job, prefix, signal, () => ctx.ipcServer.broadcastSessionListUpdated());
+  // Approval sentences of the chat's MCP tools: isolated, never on the chat's prefix.
+  if (job.sentenceTools.length > 0 && !signal.aborted) {
+    await runMcpToolSentencePass({
+      tools: job.sentenceTools,
+      serving: job.serving,
+      store: mcpToolSentenceStore(ctx.configDir),
+      signal
+    });
+  }
 }
 
 /** Consolidates the focused project's memories; a session switch is its trigger. */
@@ -260,26 +208,22 @@ function createDebouncedForkPass(
  * session-switch memory consolidation onto `ctx`.
  */
 export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
-  // ── Idle fork pass (idle-time only) ───────────────────────────────────
-  // Idle background work (titles) calls the local model, so it
-  // must NOT fire while the model is actively generating — that would stall
-  // the conversation on a single-GPU setup. Two triggers: (1) session switch
-  // (natural idle point), (2) a debounce after the model stops generating and
-  // no new messages arrive. Both run in ONE exclusive lane sharing one
-  // warm prefix — see scheduleIdleForkPass below.
-
-  // ── Idle prompt-fork gate ─────────────────────────────────────────────
-  // Continues the chat-stable KV prefix with one ephemeral brief — never an
-  // alien short-prompt conversation that evicts the warm multi-GB cache.
-  // Aborted when a run starts (`runStarted` in session-host.ts).
-  const idlePromptForkGate = new IdlePromptForkGate();
-  ctx.abortIdlePromptFork = () => idlePromptForkGate.abortInFlight();
+  // Two triggers: a session switch (natural idle point) and a finished answer.
+  // The pass continues the chat-stable KV prefix with one ephemeral brief, never
+  // an alien short-prompt conversation that evicts the warm multi-GB cache.
+  const queue = new IdleForkQueue<IdleForkJob>({
+    isBusy: (sessionId) => {
+      const live = ctx.sessionHost.get(sessionId);
+      return live !== undefined && isScopeBusy(live);
+    },
+    anyGenerating: () => ctx.sessionHost.anyGenerating(),
+    onActivityChange: (listener) => ctx.sessionHost.onActivityChange(listener),
+    run: (job, signal) => runForkJob(ctx, job, signal)
+  });
+  const scheduleForkJob = (job: IdleForkJob | null) => queue.add(job);
+  ctx.abortIdlePromptFork = (sessionId) => queue.runStarted(sessionId);
 
   const consolidateMemory = createMemoryConsolidationTrigger(ctx);
-  const scheduleForkJob = createForkJobScheduler(
-    ctx.sessionHost,
-    createForkJobRunner(ctx, idlePromptForkGate)
-  );
 
   ctx.scheduleIdleForkPass = (scope) => scheduleForkJob(idleForkJobFor(ctx, scope));
 

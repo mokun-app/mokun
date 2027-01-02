@@ -27,7 +27,7 @@ export class SessionHost extends LiveSessionHost<SessionScope, Omit<SessionScope
       isBusy: (scope) => isScopeBusy(scope),
       offersUndo: (scope) => rewindUndoRow(scope.store) !== undefined,
       endSessionWork: (sessionId) => endShellSessionWork(sessionId),
-      runStarted: () => ctx.abortIdlePromptFork(),
+      runStarted: (sessionId) => ctx.abortIdlePromptFork(sessionId),
       focusedRunEnded: (scope) => ctx.debounceIdleForkPass(scope),
       // The live scope owns its project / folder / pins now.
       scopeRegistered: (scope) => ctx.unsavedSessions.forget(scope.sessionId),
