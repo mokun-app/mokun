@@ -17,8 +17,9 @@
  * of any container, `compose config`, `gh auth token`, `gh … --repo`,
  * `kubectl get`). The project's test and build runners are left out too:
  * their option lists were written for the sandbox, and unsandboxed they reach
- * further (`dotnet test -p:PostBuildEvent=…`, `xcodebuild -exportArchive`,
- * `mypy --install-types`).
+ * further (`dotnet test -p:PostBuildEvent=…`, `mypy --install-types`). Xcode is
+ * the exception, because the simulator exists only outside the sandbox:
+ * `shell-simulator-script.ts` reads its builds and the short scripts around them.
  *
  * A grant fixes the words, not the project: its code and files (a compose
  * file, a test) can change between runs, exactly as under an exact grant.
@@ -27,8 +28,10 @@
 import path from "node:path";
 
 import { parseShell, type ShellUnit } from "../../sandbox/shell/shell-parse.js";
+import { isResultFilter } from "./shell-result-filters.js";
 import { workspaceRelativeFile } from "./shell-runner-hazards.js";
 import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
+import { isSimulatorScript, SIMULATOR_OPERATION } from "./shell-simulator-script.js";
 import { physicalPath } from "./shell-workspace-removal.js";
 
 type WordCheck = (word: string) => boolean;
@@ -259,29 +262,9 @@ function operationOfUnit(unit: ShellUnit): string | undefined {
   return undefined;
 }
 
-const COUNT_ARGS = /^(?:-n|-c|-\d+|-n\d+|\d+)$/;
-/**
- * Filters a result may be piped into. They read standard input only: a file
- * operand would be read outside the sandbox, so none is covered.
- */
-const FILTERS: Readonly<Record<string, (args: readonly string[]) => boolean>> = {
-  tail: (args) => args.every((arg) => COUNT_ARGS.test(arg)),
-  head: (args) => args.every((arg) => COUNT_ARGS.test(arg)),
-  wc: (args) => args.every((arg) => /^-[lwcm]+$/.test(arg)),
-  sort: (args) => args.every((arg) => /^-[bdfgnru]+$/.test(arg)),
-  uniq: (args) => args.every((arg) => /^-[cdu]+$/.test(arg)),
-  cat: (args) => args.length === 0,
-  // Options that only shape matching, then exactly one pattern: no `-r`, no `-f`, no file.
-  grep: (args) =>
-    args.length > 0 &&
-    !args.at(-1)!.startsWith("-") &&
-    args.slice(0, -1).every((arg) => /^-[ivEFwxnco]+$/.test(arg))
-};
-
 function isFilterStage(unit: ShellUnit): boolean {
   const words = unit.connector === "|" ? plainWords(unit) : undefined;
-  const name = words?.[0];
-  return name !== undefined && Object.hasOwn(FILTERS, name) && FILTERS[name]!(words!.slice(1));
+  return words !== undefined && isResultFilter(words);
 }
 
 /**
@@ -309,11 +292,24 @@ function entersWorkspaceOnly(steps: readonly ShellUnit[], root?: string, cwd?: s
 /**
  * The operation a command line is, as the name its chat grant carries
  * (`git fetch`, `docker compose up`), or undefined when the line is anything
- * else. The line may enter a folder of the workspace first (`cd app &&`) and
+ * else.
+ */
+export function escalationOperationOf(
+  command: string,
+  workspaceRoot?: string,
+  cwd?: string
+): string | undefined {
+  const single = singleOperationOf(command, workspaceRoot, cwd);
+  if (single !== undefined || workspaceRoot === undefined) return single;
+  return isSimulatorScript(command, workspaceRoot, cwd) ? SIMULATOR_OPERATION : undefined;
+}
+
+/**
+ * A line with one operation. It may enter a folder of the workspace first (`cd app &&`) and
  * pipe the result into a filter (`| tail -20`). `cwd` is the directory the
  * call starts in.
  */
-export function escalationOperationOf(
+function singleOperationOf(
   command: string,
   workspaceRoot?: string,
   cwd?: string

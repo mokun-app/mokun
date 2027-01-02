@@ -370,6 +370,11 @@
       "count": 1,
       "kind": "code-or-enum",
       "note": "display-catalog keys of a test run's title — tokens, not words read from anyone"
+    },
+    "tools/shell/shell-simulator-script.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "action names of the xcodebuild command line, compared with whole arguments"
     }
   }
 }

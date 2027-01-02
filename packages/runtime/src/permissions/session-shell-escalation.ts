@@ -5,6 +5,8 @@
  */
 import path from "node:path";
 import { escalationOperationOf } from "../tools/shell/shell-escalation-operations.js";
+import { SIMULATOR_OPERATION } from "../tools/shell/shell-simulator-script.js";
+import { classifyShellSafety, isPermanentlyAllowable } from "../tools/shell/shell-safety-policy.js";
 import { isShellCommandAllowed } from "../tools/shell/shell-allowlist-policy.js";
 import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
 import type { SandboxWidening } from "../sandbox/types.js";
@@ -20,7 +22,7 @@ import type { SessionShellGrants } from "./session-shell-grants.js";
  * Whether the chat's escalation grants cover `command`. A grant is the exact
  * command the user approved, the bare name of an inert tool
  * (`suggestShellEscalationGrants`), or a reviewed operation
- * (`escalationOperationOf`: `git fetch`, `docker compose up`).
+ * (`escalationOperationOf`: `git fetch`, `docker compose up`, builds for the iOS simulator).
  * The exact one covers only that command, word for word, so a flag or operand
  * added later (`--upload-pack=...`) asks again; an operation covers the
  * wordings its table lists; an inert base covers what follows it. The allowlist matcher
@@ -37,6 +39,10 @@ export function escalationGrantCovers(
   const operation = escalationOperationOf(asked, workspaceRoot, cwd);
   // An operation grant covers this wording of it; the matcher's refusals still apply.
   if (operation !== undefined && granted.some((grant) => grant.trim() === operation)) {
+    // The matcher refuses every script that writes a log; this reader knows each of its commands.
+    if (operation === SIMULATOR_OPERATION) {
+      return isPermanentlyAllowable(classifyShellSafety(command, workspaceRoot));
+    }
     return isShellCommandAllowed(command, [asked], workspaceRoot);
   }
   const covering = granted.filter(
