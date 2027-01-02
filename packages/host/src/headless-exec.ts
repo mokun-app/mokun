@@ -299,11 +299,13 @@ async function bootAndRun(options: ExecOptions, stderr: ExecStderr): Promise<num
   }
   const started = !options.resume && !options.continueLast;
   const marked = started ? markStartedChat(scope, () => saveSessionScope(ctx, scope)) : undefined;
-  const stop = watchExecStop(
-    () => void disposeRuntimeProcessResources().finally(() => process.exit(stop.exitCode()))
-  );
+  const stop = watchExecStop(() => {
+    stderr.release(false);
+    void disposeRuntimeProcessResources().finally(() => process.exit(stop.exitCode()));
+  });
   const exitCode = await runInScope(ctx, options, scope, stderr.say, startedAt, stop);
-  if (exitCode !== 0) stderr.release(!stop.signal.aborted);
+  // Ctrl+C reaches the connector servers too: what they say about it stays held, nothing failed.
+  if (exitCode !== 0 && !stop.signal.aborted) stderr.release(true);
   await shutdownExecRuntime(ctx, stopKnowledgeFreshnessSync);
   marked?.();
   stop.release();
