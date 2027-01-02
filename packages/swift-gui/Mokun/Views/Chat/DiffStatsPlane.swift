@@ -19,11 +19,10 @@ enum DiffStatsPlane {
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
-    /// The hydration source for `msg` when it is a write tool whose path is new;
-    /// pathless writes always count, repeated paths hydrate once.
-    static func hydrationSource(for msg: StoreMessage, seenPaths: inout Set<String>) -> HydrationSource? {
+    /// The hydration source for `msg` when it is a write tool. Every write of a file counts: the
+    /// first alone would show a draft a later one replaced.
+    static func hydrationSource(for msg: StoreMessage) -> HydrationSource? {
         guard let path = writeTarget(of: msg) else { return nil }
-        if !path.isEmpty, !seenPaths.insert(path).inserted { return nil }
         return HydrationSource(messageId: msg.id, toolName: msg.toolName, pathHint: path.isEmpty ? nil : path)
     }
 
@@ -33,11 +32,8 @@ enum DiffStatsPlane {
         lowerOrder: Int,
         upperOrder: Int
     ) -> [HydrationSource] {
-        var sources: [HydrationSource] = []
-        var seenPaths = Set<String>()
-        for msg in messages where msg.order > lowerOrder && msg.order < upperOrder && msg.audience != .control {
-            if let source = hydrationSource(for: msg, seenPaths: &seenPaths) { sources.append(source) }
-        }
-        return sources
+        messages
+            .filter { $0.order > lowerOrder && $0.order < upperOrder && $0.audience != .control }
+            .compactMap(hydrationSource(for:))
     }
 }

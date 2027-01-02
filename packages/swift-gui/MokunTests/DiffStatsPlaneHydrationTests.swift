@@ -3,7 +3,7 @@ import XCTest
 @testable import Mokun
 
 final class DiffStatsPlaneHydrationTests: XCTestCase {
-    func testRepeatedPathsHydrateOnceAndPathlessWritesAlwaysCount() {
+    func testEveryWriteHydratesRepeatedPathsIncluded() {
         let messages = [
             write(id: "t1", order: 1, path: "src/a.txt"),
             write(id: "t2", order: 2, path: " src/a.txt "),
@@ -12,8 +12,20 @@ final class DiffStatsPlaneHydrationTests: XCTestCase {
             write(id: "t5", order: 5, path: "src/b.txt"),
         ]
         let sources = DiffStatsPlane.hydrationSources(in: messages, lowerOrder: 0, upperOrder: 10)
-        XCTAssertEqual(sources.map(\.messageId), ["t1", "t3", "t4", "t5"])
-        XCTAssertEqual(sources.map(\.pathHint), ["src/a.txt", nil, nil, "src/b.txt"])
+        XCTAssertEqual(sources.map(\.messageId), ["t1", "t2", "t3", "t4", "t5"])
+        XCTAssertEqual(sources.map(\.pathHint), ["src/a.txt", "src/a.txt", nil, nil, "src/b.txt"])
+    }
+
+    func testAFileWithoutANetChangeShowsEveryWriteNotOnlyTheFirst() {
+        func preview(_ id: String, _ path: String) -> ToolDiffPreviewData {
+            ToolDiffPreviewData(id: id, path: path, hunks: [])
+        }
+        let shown = DiffApplyPlane.previews(
+            ofRun: [preview("net", "src/a.txt")],
+            ofSteps: [preview("old", "src/a.txt"), preview("draft", "src/b.txt"), preview("final", "src/b.txt")],
+            seeds: [preview("draft", "src/b.txt"), preview("held", "src/c.txt")]
+        )
+        XCTAssertEqual(shown.map(\.id), ["net", "draft", "final", "held"])
     }
 
     func testNonWriteToolsAreNotWriteTargets() {

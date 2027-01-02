@@ -60,28 +60,21 @@ func assistantTurnArtifactSnapshots(
     return snapshots
 }
 
-/// The diff bodies of one user turn's write rows, one per path.
+/// The diff bodies of one user turn's write rows, in order.
 private struct TurnDiffSources {
     var previews: [ToolDiffPreviewData] = []
     var hydrationSources: [DiffStatsPlane.HydrationSource] = []
-    private var previewPaths = Set<String>()
-    private var hydrationPaths = Set<String>()
 
     mutating func collect(_ message: StoreMessage) {
         guard message.isTool || message.toolName != nil else { return }
-        if let source = DiffStatsPlane.hydrationSource(for: message, seenPaths: &hydrationPaths) {
+        if let source = DiffStatsPlane.hydrationSource(for: message) {
             hydrationSources.append(source)
         }
         guard let structured = message.presentation?.diff,
               !structured.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               message.textDeferred != true else { return }
-        for preview in ToolDiffPreviewData.parseAll(
-            toolName: message.toolName,
-            text: "",
-            structuredDiff: structured
-        ) where previewPaths.insert(preview.path).inserted {
-            previews.append(preview)
-        }
+        previews += ToolDiffPreviewData.parseAll(toolName: message.toolName, text: "", structuredDiff: structured)
+            .map { $0.ofStep(message.id) }
     }
 }
 

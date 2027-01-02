@@ -179,24 +179,21 @@ final class DiffApplyViewModel {
             let ofRun = await self.runPreviews(of: files, apiService: apiService)
             let told = Set(ofRun.map(\.path))
             let everyFileTold = files.allSatisfy { told.contains($0.path) }
-            var collected = ofRun + (everyFileTold ? [] : self.hydratedPreviews.filter { !told.contains($0.path) })
-            var seen = Set(collected.map(\.path))
+            var ofSteps: [ToolDiffPreviewData] = []
             for source in everyFileTold ? [] : self.hydrationSources {
                 guard !Task.isCancelled else { return }
                 guard let details = try? await apiService.fetchMessageDetails(
                     sessionId: sessionId,
                     messageId: source.messageId
                 ) else { continue }
-                for preview in ToolDiffPreviewData.parseAll(
+                ofSteps += ToolDiffPreviewData.parseAll(
                     toolName: source.toolName,
                     text: details.text ?? "",
                     structuredDiff: details.diff
-                ) where seen.insert(preview.path).inserted {
-                    collected.append(preview)
-                }
+                ).map { $0.ofStep(source.messageId) }
             }
             guard !Task.isCancelled else { return }
-            self.hydratedPreviews = collected
+            self.hydratedPreviews = DiffApplyPlane.previews(ofRun: ofRun, ofSteps: ofSteps, seeds: self.seedPreviews)
             self.hydrating = false
         }
     }
@@ -236,8 +233,29 @@ final class DiffApplyViewModel {
     }
 }
 
+extension ToolDiffPreviewData {
+    /// The same change twice in one answer is two entries of its list.
+    func ofStep(_ messageId: String) -> ToolDiffPreviewData {
+        ToolDiffPreviewData(id: "\(messageId)-\(id)", path: path, hunks: hunks)
+    }
+}
+
 /// Pure Diff-Apply helpers — testable without IPC.
 enum DiffApplyPlane {
+    /// What to show of each file: its net change, else every write step's, else what the transcript held.
+    static func previews(
+        ofRun: [ToolDiffPreviewData],
+        ofSteps: [ToolDiffPreviewData],
+        seeds: [ToolDiffPreviewData]
+    ) -> [ToolDiffPreviewData] {
+        var shown = ofRun
+        for source in [ofSteps, seeds] {
+            let told = Set(shown.map(\.path))
+            shown += source.filter { !told.contains($0.path) }
+        }
+        return shown
+    }
+
     static func visibleFiles(
         summary: TurnFilesChangedSummary,
         revertedPaths: Set<String>

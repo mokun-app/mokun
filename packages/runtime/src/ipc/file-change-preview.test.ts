@@ -11,6 +11,7 @@ import {
 } from "../tools/document/fixtures/cowork-corpus.js";
 import { assertIpcMethodParams } from "./parameter-validation.js";
 import { fileChangePreview } from "./file-change-preview.js";
+import { changePreview } from "./processors/workspace-inspector-actions.js";
 
 let corpus: CoworkCorpus;
 beforeAll(async () => {
@@ -89,5 +90,31 @@ describe("fileChangePreview", () => {
     expect(() => assertIpcMethodParams("fileChangePreview", { path: 3 })).toThrow(
       "fileChangePreview path must be a non-empty string"
     );
+  });
+
+  it("shows a worktree chat's final file, not the draft its run replaced", async () => {
+    const project = await makeTempDir("mokun-change-preview-project-");
+    const worktree = await makeTempDir("mokun-change-preview-worktree-");
+    const file = path.join(worktree, "src", "toll.js");
+    const manager = new CheckpointManager(worktree);
+    manager.beginRun("add the toll");
+    const runId = manager.currentRunId();
+    for (const content of ["export const toll = 300;\n", "export const toll = 330;\n"]) {
+      manager.recordBeforeWrite(file);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, content);
+    }
+
+    const shown = await changePreview(
+      {
+        checkpointManager: manager,
+        getPreviewRoots: () => [worktree],
+        getWorkingCopyRoot: () => worktree,
+        workspaceRoot: project
+      },
+      { path: "src/toll.js", sessionId: "s1", runId }
+    );
+    expect(shown).toMatchObject({ success: true, additions: 1, deletions: 0 });
+    expect((shown as { diff?: string }).diff).toContain("+export const toll = 330;");
   });
 });

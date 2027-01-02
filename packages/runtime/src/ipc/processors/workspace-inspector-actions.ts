@@ -37,6 +37,10 @@ function gitChatOf(params: unknown): string | undefined {
 const GIT_UNAVAILABLE = { success: false, error: "Workspace git inspector not available" };
 const PATH_REQUIRED = { success: false, error: "path is required" };
 
+/** What finding the file a preview names takes. */
+type PreviewFolders =
+  "getPreviewRoots" | "getWorkingCopyRoot" | "resolveChatProjectRoots" | "workspaceRoot";
+
 /** The user's terminal belongs to the project and opens in the folder the chat works in. */
 export function startShellTask(
   deps: Pick<IpcServerDeps, "getWorkingCopyRoot" | "workspaceRoot">,
@@ -165,10 +169,7 @@ export async function discardGitHunk(
   return result;
 }
 
-export async function documentPreview(
-  deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
-  params: unknown
-) {
+export async function documentPreview(deps: Pick<IpcServerDeps, PreviewFolders>, params: unknown) {
   const {
     path: filePath,
     sessionId,
@@ -187,10 +188,7 @@ type PreviewReader<T> = (root: string, path: string, roots: readonly string[]) =
 
 /** Reads the file an action names, wherever the chat may look. */
 function previewWith<T>(read: PreviewReader<T>) {
-  return async (
-    deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
-    params: unknown
-  ) => {
+  return async (deps: Pick<IpcServerDeps, PreviewFolders>, params: unknown) => {
     const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
     if (!filePath?.trim()) return PATH_REQUIRED;
     return await read(
@@ -205,10 +203,7 @@ export const tablePreview = previewWith(readTablePreview);
 export const notebookPreview = previewWith(readNotebookPreview);
 
 export async function changePreview(
-  deps: Pick<
-    IpcServerDeps,
-    "checkpointManager" | "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot"
-  >,
+  deps: Pick<IpcServerDeps, "checkpointManager" | PreviewFolders>,
   params: unknown
 ) {
   const {
@@ -230,10 +225,7 @@ export async function changePreview(
   return await (runId ? runFileChangePreview(...side, runId) : fileChangePreview(...side));
 }
 
-export async function mediaTranscript(
-  deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
-  params: unknown
-) {
+export async function mediaTranscript(deps: Pick<IpcServerDeps, PreviewFolders>, params: unknown) {
   const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
   if (!filePath?.trim()) return PATH_REQUIRED;
   return await readMediaTranscript(
@@ -296,17 +288,20 @@ export async function writeWorkspaceFileAction(
 }
 
 /**
- * Chat: a relative preview path is a chat file ref (`artifacts/x.docx`,
- * `library/…`) of the session's folder, not of the process root.
+ * A relative preview path is a chat file ref (`artifacts/x.docx`, `library/…`) of the session's
+ * folder in Chat mode, and a file of the folder the chat works in otherwise, which a worktree chat
+ * does not share with the project.
  */
 function chatPreviewPath(
-  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
+  deps: Pick<IpcServerDeps, "getWorkingCopyRoot" | "resolveChatProjectRoots">,
   requested: string,
   sessionId: string | undefined
 ): string {
-  if (!sessionId || path.isAbsolute(requested)) return requested;
-  const roots = deps.resolveChatProjectRoots?.(sessionId) ?? [];
-  if (roots.length === 0) return requested;
+  if (path.isAbsolute(requested)) return requested;
+  const roots = sessionId ? (deps.resolveChatProjectRoots?.(sessionId) ?? []) : [];
+  if (!sessionId || roots.length === 0) {
+    return path.join(deps.getWorkingCopyRoot?.() ?? "", requested);
+  }
   try {
     return resolveChatFileAcrossRoots(roots, sessionId, requested).abs;
   } catch {
