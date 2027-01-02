@@ -311,6 +311,8 @@ export async function askUserBeforeRun(input: {
       lifecycle.resume();
     }
     if (widening) noteWideningAnswer(sessionGrants, widening, decision, preflight.prompt.command);
+    // A no to a host is about the host.
+    if (!widening) sessionGrants.refusedCommands.noteAnswer(preflight.prompt.command, decision);
     noteReadAnswer(sessionGrants, boundary?.readPaths, decision);
     if (!decision.allowed) {
       onDecision?.({ toolCall, decision: "deny", reason: decision.code });

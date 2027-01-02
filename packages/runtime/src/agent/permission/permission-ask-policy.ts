@@ -189,6 +189,7 @@ function standingAllows(
 ): boolean {
   const { command, executesShellCommand, isStdinDelivery, escalate } = shape;
   const { forced, flagged, safety } = call;
+  if (command && input.refusedBefore?.(command)) return false;
   const answerable =
     !forced &&
     !escalate &&

@@ -322,6 +322,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.title_approval": "Se necesita aprobación",
   "ask.card.title_batch": "¿Aplicar {count} cambios?",
   "ask.card.mode_why": "Modo de aprobación: Preguntar antes de editar",
+  "ask.card.refused_before": "Rechazaste un comando parecido",
   "ask.card.publishes": "Publica fuera de este equipo, en tu nombre",
   "ask.card.asks_each_time":
     "Se pregunta cada vez: esta línea escribe un archivo o ejecuta un comando dentro de otro",

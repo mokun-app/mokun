@@ -41,7 +41,7 @@ import {
 import type { PermissionRememberRule } from "./permission-ask-types.js";
 import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
 import { callSubjectPhrase } from "./permission-ask-subject.js";
 import { refusedReadDenial } from "./permission-refused-read.js";
@@ -374,11 +374,16 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     sessionMcpGrants: sessionGrants.mcpGrants(),
     sessionBrowserSites: [...sessionGrants.browserSites],
     pendingSandboxWidening: (command) => sessionGrants.pending(command),
+    refusedBefore: (command) => sessionGrants.refusedCommands.covers(command),
     offeredHosts: a.offeredHosts,
     ...(a.asksForPackages ? { asksForPackages: true } : {}),
     ...(boundary?.opensForCommand ? { opensFolders: true } : {}),
     credentialWidened: sessionGrants.granted().credentialFiles.length > 0
   });
-  if (preflight.kind === "ask" && whyPhrase) preflight.prompt.whyPhrase = whyPhrase;
+  if (preflight.kind === "ask") {
+    const refused = sessionGrants.refusedCommands.covers(preflight.prompt.command);
+    const why = whyPhrase ?? (refused ? phrase("ask.card.refused_before") : undefined);
+    if (why) preflight.prompt.whyPhrase = why;
+  }
   return { reason, reasonPhrase, rememberablePathPrefix, forcedDialog, preflight };
 }

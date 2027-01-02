@@ -326,6 +326,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.title_approval": "Freigabe nötig",
   "ask.card.title_batch": "{count} Änderungen anwenden?",
   "ask.card.mode_why": "Freigabemodus: Vor Änderungen fragen",
+  "ask.card.refused_before": "Einen ähnlichen Befehl hast du abgelehnt",
   "ask.card.publishes": "Veröffentlicht außerhalb dieses Computers, in deinem Namen",
   "ask.card.asks_each_time":
     "Fragt jedes Mal nach: Diese Zeile schreibt eine Datei oder führt einen Befehl in einem anderen aus",

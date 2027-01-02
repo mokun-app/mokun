@@ -26,6 +26,7 @@ import type {
   SandboxWidening,
   SandboxWideningStore
 } from "../sandbox/types.js";
+import { RefusedCommands } from "./refused-commands.js";
 import { RefusedReads } from "./refused-reads.js";
 import { programsOf, SandboxDenials, type SandboxDenialsState } from "./session-sandbox-denials.js";
 import {
@@ -53,6 +54,8 @@ export interface SessionShellGrants extends SandboxWideningStore {
   readonly browserSites: Set<string>;
   /** What the user refused to open for reading: closed to this chat's commands too. */
   readonly refusedReads: RefusedReads;
+  /** The commands the user refused since they last wrote: a near copy is asked again. */
+  readonly refusedCommands: RefusedCommands;
   /**
    * What the sandbox's denials of this command, or of another line that runs
    * one of its programs, named and the user has not allowed yet: the widening
@@ -165,6 +168,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   private readonly gitGranted: Set<string>;
   private readonly mcpGranted: Set<string>;
   readonly browserSites: Set<string>;
+  readonly refusedCommands = new RefusedCommands();
   readonly refusedReads: RefusedReads;
   private readonly wideningFiles: Set<string>;
   private readonly wideningHosts: Set<string>;
@@ -289,6 +293,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   liftRefusal = (hosts: readonly string[]): void => this.denials.liftRefusal(hosts);
   userWrote = (): void => {
     this.refusedReads.userWrote();
+    this.refusedCommands.userWrote();
     this.denials.userWrote();
   };
   justRefusedHosts = (asked: readonly string[]): string[] => this.denials.justRefusedOf(asked);

@@ -175,6 +175,8 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
   sessionMcpGrants?: readonly string[];
   /** Allow rules for the sites the user already opened to the browser in this chat. */
   sessionBrowserSites?: readonly string[];
+  /** The user refused this command, or a near copy of it, since they last wrote: no standing consent answers it. */
+  refusedBefore?: (command: string) => boolean;
   /** What denials of this exact command named and the chat has not allowed: offered instead of leaving the sandbox. */
   pendingSandboxWidening?: (command: string) => SandboxWidening;
   /** Hosts the command spells out and the sandbox refuses: a yes to running it opens them with it. */
