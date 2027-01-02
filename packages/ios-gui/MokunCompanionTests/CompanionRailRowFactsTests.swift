@@ -25,11 +25,12 @@ final class CompanionRailRowFactsTests: XCTestCase {
             targetPath: "docs/plan.md", mcpServer: "Garden", subAgentId: "a1", resolvedPath: "/work/docs/plan.md",
             resolvedAccess: "write", command: "ls", startedAt: 1, completedAt: 2, thinkingDurationMs: 3,
             additions: 4, deletions: 5, diff: "+a", actions: ["opened"], activity: "Writing", liveOutput: "line",
-            mcpApp: McpAppBinding(serverId: "s", toolName: "t", resourceUri: "ui://a"),
+            shellTaskId: "shell_1", mcpApp: McpAppBinding(serverId: "s", toolName: "t", resourceUri: "ui://a"),
             designDraft: DesignDraftStep(ref: "artifacts/a/a.html", revision: 1),
             phrases: StepPhraseKeys(titleKey: "step.write"), browser: BrowserStepFacts(url: "http://localhost/"),
             outcome: "done", program: "ls", messageId: "m1", countsInDiff: true,
-            detail: StepDetail(list: StepDetailList(records: [StepDetailRecord(title: "Page", url: "https://example.com")], rawLabel: ""))
+            detail: StepDetail(list: StepDetailList(records: [StepDetailRecord(title: "Page", url: "https://example.com")], rawLabel: "")),
+            tone: .warning
         )
     }
 

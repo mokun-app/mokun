@@ -86,6 +86,19 @@ describe("session-scoped IPC methods", () => {
     expect([...IPC_SESSION_SCOPED_METHODS].sort()).toEqual([...contract.methods].sort());
   });
 
+  // The Swift test suites assert the same, but only an Xcode build runs those.
+  it.each([
+    "packages/swift-gui/Mokun/Services/MokunAPIService+Actions.swift",
+    "packages/ios-gui/MokunCompanion/CompanionSessionScope.swift"
+  ])("are the ones %s sends with a chat", (file) => {
+    const source = readFileSync(path.join(REPO_ROOT, file), "utf8");
+    const list = /sessionScopedMethods: Set<String> = \[([^\]]*)\]/u.exec(source)?.[1] ?? "";
+    const names = [...list.matchAll(/^(?!\s*\/\/).*$/gmu)].flatMap(([line]) =>
+      [...line.matchAll(/"(\w+)"/gu)].map((match) => match[1])
+    );
+    expect(names.sort()).toEqual([...IPC_SESSION_SCOPED_METHODS].sort());
+  });
+
   it("list every processor case that reads conversation-bound deps", () => {
     const dir = path.join(HERE, "processors");
     const unlisted: string[] = [];
