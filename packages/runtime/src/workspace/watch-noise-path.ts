@@ -92,6 +92,11 @@ export function isWatchNoisePath(
   return false;
 }
 
+export interface GitIgnoredEntries {
+  directories: IgnoredDirectories;
+  files: ReadonlySet<string>;
+}
+
 export type IgnoredDirectoryLoader = (root: string) => Promise<IgnoredDirectories>;
 
 /**
@@ -101,35 +106,47 @@ export type IgnoredDirectoryLoader = (root: string) => Promise<IgnoredDirectorie
  * after it, while a directory an ignore rule matches is never entered — so only
  * the entries with no listed descendant are rule-ignored directories.
  */
-function ignoredDirectoriesOf(entries: string[]): IgnoredDirectories {
+function ignoredEntriesOf(entries: string[]): GitIgnoredEntries {
   const sorted = entries.filter((entry) => entry && entry !== "./").sort();
   const directories = new Set<string>();
+  const files = new Set<string>();
   sorted.forEach((entry, index) => {
-    if (!entry.endsWith("/")) return;
-    if (sorted[index + 1]?.startsWith(entry)) return;
-    directories.add(trimTrailing(entry, "/"));
+    if (!entry.endsWith("/")) files.add(entry);
+    else if (!sorted[index + 1]?.startsWith(entry)) directories.add(trimTrailing(entry, "/"));
   });
-  return directories;
+  return { directories, files };
 }
 
-/**
- * Directories git ignores in `root`. Ignored files (`.env`) stay watched so an
- * open editor refreshes; a folder that is not a repository, or a failing git,
- * answers with the empty set and the name list alone decides.
- */
-export const loadGitIgnoredDirectories: IgnoredDirectoryLoader = async (root) => {
+/** What git ignores below `root`, relative to it; nothing outside a repository or when git fails. */
+export async function loadGitIgnoredEntries(root: string): Promise<GitIgnoredEntries> {
   try {
     const { stdout } = await hostGitLearned(
       ["ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"],
       { cwd: root, maxBuffer: 64 * 1024 * 1024 },
       gitDeadline("ls-files-ignored", 5_000)
     );
-    return ignoredDirectoriesOf(stdout.split("\0"));
+    return ignoredEntriesOf(stdout.split("\0"));
   } catch (error) {
     noteSuppressedError("watch-noise-path.gitignored", error, "probe");
-    return new Set();
+    return { directories: new Set(), files: new Set() };
   }
-};
+}
+
+/** Whether git ignores the file `relPath` (forward slashes, relative to the loaded root). */
+export function isGitIgnored({ directories, files }: GitIgnoredEntries, relPath: string): boolean {
+  if (files.has(relPath)) return true;
+  for (let end = relPath.indexOf("/"); end !== -1; end = relPath.indexOf("/", end + 1)) {
+    if (directories.has(relPath.slice(0, end))) return true;
+  }
+  return false;
+}
+
+/**
+ * Directories git ignores in `root`. Ignored files (`.env`) stay watched so an
+ * open editor refreshes; without an answer from git the name list alone decides.
+ */
+export const loadGitIgnoredDirectories: IgnoredDirectoryLoader = async (root) =>
+  (await loadGitIgnoredEntries(root)).directories;
 
 export interface WatchNoiseFilter {
   /** `absolutePath` is judged below the filter's root; see `isWatchNoisePath`. */

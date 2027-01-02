@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -175,5 +176,33 @@ describe("workspace-relative globs under a scope", () => {
     expect(prefixed.files).toEqual([path.join("sub", "a.py")]);
     const other = await rgGlob(scope, "src/**/*.py", 10, { globBases: [dir] });
     expect(other.files).toEqual([]);
+  });
+});
+
+describe("files git ignores", () => {
+  async function repository() {
+    const dir = await makeTempDir("mokun-rg-ignored-");
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    const files = ["src/main.rs", "src/run.tmp", "target/debug/main.d", "target/debug/main.rs"];
+    for (const file of files) {
+      await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+      await writeFile(path.join(dir, file), "x");
+    }
+    await writeFile(path.join(dir, ".gitignore"), "target/\n*.tmp\n");
+    return dir;
+  }
+
+  it("rgGlob leaves them out before the cut and counts them", async () => {
+    const dir = await repository();
+    const found = await rgGlob(dir, "**/*", 1);
+    expect(found).toEqual({ files: [expect.any(String)], total: 2, ignored: 3 });
+  });
+
+  it("rgGlob lists them when the pattern or the scope names nothing else", async () => {
+    const dir = await repository();
+    const scoped = await rgGlob(path.join(dir, "target"), "**/*", 10);
+    expect(scoped.total).toBe(2);
+    expect(scoped.ignored).toBeUndefined();
+    expect((await rgGlob(dir, "src/*.tmp", 10)).files).toEqual([path.join("src", "run.tmp")]);
   });
 });

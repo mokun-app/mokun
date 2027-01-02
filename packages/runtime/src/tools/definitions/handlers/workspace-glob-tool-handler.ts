@@ -86,7 +86,8 @@ export async function globTool(
       {
         totalEntries: page.total,
         truncated: page.truncated || globbed.total > matches.length || !!globbed.incomplete,
-        ...(page.nextOffset !== undefined ? { nextOffset: page.nextOffset } : {})
+        ...(page.nextOffset !== undefined ? { nextOffset: page.nextOffset } : {}),
+        ...(globbed.ignored ? { note: ignoredNote(globbed.ignored) } : {})
       }
     );
   }
@@ -107,6 +108,10 @@ function byNameThenPath(a: string, b: string): number {
   return path.basename(a).localeCompare(path.basename(b)) || a.localeCompare(b);
 }
 
+function ignoredNote(count: number): string {
+  return `${count} ${count === 1 ? "file" : "files"} ignored by git left out — give their folder as path, or their name as pattern, to list them`;
+}
+
 /** Bracketed notes (never counted as hits) for a glob that was cut or did not finish. */
 function globGapNotes(globbed: RgGlobResult, shown: number): string[] {
   const notes: string[] = [];
@@ -119,6 +124,7 @@ function globGapNotes(globbed: RgGlobResult, shown: number): string[] {
         : `${raise}page on in the same name order with offset=${shown}`;
     notes.push(`[showing the first ${shown} of ${total} files by name — ${next}]`);
   }
+  if (globbed.ignored) notes.push(`[${ignoredNote(globbed.ignored)}]`);
   if (globbed.incomplete) notes.push(`[search incomplete: ${globbed.incomplete}]`);
   return notes;
 }

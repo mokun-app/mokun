@@ -247,6 +247,22 @@ describe("handleWorkspaceReadTool deliverable scoping", () => {
     expect(viaLs).toBe(out);
   });
 
+  it("says how many files git ignores a glob left out", async () => {
+    ws = makeTempDirSync("mokun-ws-ignored-");
+    execFileSync("git", ["init", "-q"], { cwd: ws });
+    fs.writeFileSync(path.join(ws, ".gitignore"), "out/\n");
+    fs.mkdirSync(path.join(ws, "out"));
+    fs.writeFileSync(path.join(ws, "out", "app.js"), "x");
+    fs.writeFileSync(path.join(ws, "app.ts"), "x");
+    const glob = (args: Record<string, unknown>) =>
+      handleWorkspaceReadTool("workspace_glob", args, { workspaceRoot: ws });
+    const note =
+      "1 file ignored by git left out — give their folder as path, or their name as pattern, to list them";
+    expect(await glob({ pattern: "**/*" })).toBe(`.gitignore\napp.ts\n[${note}]`);
+    expect(await glob({ pattern: "**/*", details: true })).toContain(note);
+    expect(await glob({ pattern: "**/*", path: "out" })).toBe("out/app.js");
+  });
+
   it("honors include_anchors:false on hashline and does not inject Word§", async () => {
     ws = makeTempDirSync("mokun-ws-anchors-");
     fs.mkdirSync(path.join(ws, "css"), { recursive: true });

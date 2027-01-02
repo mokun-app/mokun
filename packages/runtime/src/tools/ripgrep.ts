@@ -18,6 +18,8 @@ import {
   CREDENTIAL_EXTENSIONS,
   CREDENTIAL_FILE_NAMES
 } from "../utils/redaction.js";
+import { isGitIgnored, loadGitIgnoredEntries } from "../workspace/watch-noise-path.js";
+import { normalizeRelPath } from "../workspace/workspace-scan-utils.js";
 import { resolveTool, toolExecEnv } from "../utils/bundled-tools.js";
 import {
   describeCut,
@@ -244,6 +246,25 @@ export interface RgGlobResult {
   total: number;
   /** Why the listing is partial or failed (timeout, output limit, rg error); undefined when complete. */
   incomplete?: string;
+  /** Matches left out of `files` and `total` because git ignores them. */
+  ignored?: number;
+}
+
+/**
+ * The matches git does not ignore. rg takes a glob that matches a folder
+ * (`**\/*`) as leave to enter an ignored one. A pattern or scope that names
+ * ignored files only asks for just those, so they all stay.
+ */
+async function withoutGitIgnored(
+  root: string,
+  matches: string[]
+): Promise<{ files: string[]; ignored: number }> {
+  if (matches.length === 0) return { files: matches, ignored: 0 };
+  const entries = await loadGitIgnoredEntries(root);
+  const files = matches.filter((file) => !isGitIgnored(entries, normalizeRelPath(file)));
+  return files.length === 0
+    ? { files: matches, ignored: 0 }
+    : { files, ignored: matches.length - files.length };
 }
 
 /**
@@ -298,10 +319,15 @@ export async function rgGlob(
     stdout = completeLines(err.stdout ?? "");
   }
 
-  const all = stdout.trim() ? stdout.trim().split("\n") : [];
+  const found = stdout.trim() ? stdout.trim().split("\n") : [];
+  const { files, ignored } =
+    options.ignoreProfile === "folder"
+      ? { files: found, ignored: 0 }
+      : await withoutGitIgnored(root, found);
   return {
-    files: all.slice(0, limit),
-    total: all.length,
+    files: files.slice(0, limit),
+    total: files.length,
+    ...(ignored > 0 ? { ignored } : {}),
     ...(incomplete ? { incomplete } : {})
   };
 }
