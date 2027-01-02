@@ -33,7 +33,9 @@ export interface SidebarSource {
 }
 
 function planRows(view: ChatStoreView, width: number): string[] {
-  const todos = view.stream.todos.filter((todo) => todo.current !== false);
+  const todos = view.stream.todos.filter(
+    (todo) => todo.current !== false && todo.status !== "cancelled"
+  );
   if (!todos.length) return [];
   const done = todos.filter((todo) => effectiveTodoStatus(todo) === "completed").length;
   const rows = [spread(paint.muted("Plan"), paint.muted(`${done}/${todos.length}`), width)];

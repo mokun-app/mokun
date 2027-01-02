@@ -6,6 +6,7 @@ import { paint } from "../ui/theme.js";
 import { chatCommands } from "./chat.js";
 import { extensionCommands } from "./extensions.js";
 import { modelCommands } from "./models.js";
+import { planCommands } from "./plan.js";
 import { safetyCommands } from "./safety.js";
 import { sessionCommands } from "./sessions.js";
 import { openSettings } from "./settings.js";
@@ -93,6 +94,7 @@ export function commands(): Command[] {
   return [
     ...sessionCommands,
     ...chatCommands,
+    ...planCommands,
     ...modelCommands,
     ...workCommands,
     ...extensionCommands,

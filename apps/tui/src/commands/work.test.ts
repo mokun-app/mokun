@@ -37,3 +37,45 @@ describe("/usage", () => {
     expect(await usage({})).toMatch(/Cost +not known/);
   });
 });
+
+describe("/tasks", () => {
+  const step = (id: string, phase: string, shellTaskId: string) => ({
+    id,
+    kind: "tool",
+    label: "Shell",
+    toolName: "shell_exec",
+    command: `make ${id}`,
+    phase,
+    shellTaskId
+  });
+  const liveTurn = {
+    turnId: "t1",
+    startedAt: 0,
+    steps: [step("tides", "running", "sh-1"), step("quay", "completed", "sh-2")]
+  };
+  const beside = [
+    {
+      taskId: "sh-3",
+      command: "npm run dev",
+      status: "killed",
+      origin: "start",
+      stoppedByUser: true
+    }
+  ];
+
+  it("puts the command the answer waits for first and stops that one alone", async () => {
+    const host = testHost(
+      { listInspectorShellTasks: { tasks: beside } },
+      { stream: { messages: [], liveTurn, scalars: {} } }
+    );
+    await command("tasks").run(host.app, "");
+    const { items, keys } = host.top().options;
+    expect(items.map(({ label, hint }) => [label, hint])).toEqual([
+      ["make tides", "the answer waits for it"],
+      ["npm run dev", "stopped by you · start"]
+    ]);
+    keys![0]!.run(items[0]!, 0);
+    await settle();
+    expect(host.calls.at(-1)).toEqual(["killInspectorShellTask", { taskId: "sh-1" }]);
+  });
+});

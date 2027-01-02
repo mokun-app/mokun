@@ -15,6 +15,8 @@ Type `mokun` in a project folder and Code mode opens there, with the same models
 
 **Keys.** Return sends (queued while a run works), Ctrl+J starts a new line, Esc stops the run or closes a box, Shift+Tab changes the approval mode, Ctrl+P lists every command, Ctrl+S the chats, Ctrl+T the settings, Ctrl+O expands steps and thinking, Ctrl+B shows or hides the sidebar, Ctrl+V adds a picture or files from the clipboard, and Ctrl+C twice quits. Type `/` for commands, `@` to add a file of the project and `!` to run a command yourself; once it is done, Return adds its output to your message. Text you type while its box is open goes to the input, and a command that still runs goes on. `/find` finds text in this chat. Arrow up brings back earlier messages, also after a restart. `/help` shows them all.
 
+**Commands, plans and quitting.** `/tasks` lists the command the answer waits for and those running beside the chat; Ctrl+D stops the highlighted one, and the answer goes on without it. Under a finished plan stand its steps: Space unticks one, and **Approve** leaves it out. The first Ctrl+C names the chats and commands that go on after you quit.
+
 **A question that was closed.** Esc on a permission question only closes the box: the run keeps waiting, and `/answer` brings the question back. If you were typing when it appeared, just go on: the text lands in the input, and the question returns once the input is empty.
 
 **Colors.** They are worked out from your terminal's own background and text color, so they fit light and dark themes.

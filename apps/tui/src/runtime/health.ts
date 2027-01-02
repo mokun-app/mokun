@@ -47,3 +47,15 @@ export function readHealth(body: unknown): RuntimeHealth {
     ...(typeof credential === "string" ? { modelCredential: credential } : {})
   };
 }
+
+/**
+ * What goes on once this client has left, by name; none from a runtime that does not say. The
+ * programs in the user's own terminals hold no runtime, so they are not among it.
+ */
+export function readRunning(body: unknown): string[] {
+  const running = isRecord(body) && Array.isArray(body.running) ? body.running : [];
+  return running
+    .filter(isRecord)
+    .filter(({ kind }) => kind !== "terminal")
+    .map(({ name }) => (typeof name === "string" && name ? name : "an untitled chat"));
+}

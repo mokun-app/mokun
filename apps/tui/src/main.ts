@@ -130,11 +130,12 @@ async function reach(folder: string) {
   try {
     const runtime = await discoverRuntime(folder);
     const view = runtime.views ? randomUUID() : null;
-    const store = new ChatStore(
-      createNodeTransport(runtime, UI_LANGUAGE, view, () => discoverRuntime(folder))
+    const transport = createNodeTransport(runtime, UI_LANGUAGE, view, () =>
+      discoverRuntime(folder)
     );
+    const store = new ChatStore(transport);
     await store.connect(folder, "code");
-    return { runtime, store };
+    return { runtime, store, running: transport.running };
   } finally {
     started();
   }
@@ -143,10 +144,11 @@ async function reach(folder: string) {
 async function open(options: StartOptions): Promise<void> {
   const { folder } = options;
   if (!process.stdin.isTTY) throw new Error("This needs a terminal; `mokun -p <text>` does not");
-  const { runtime, store } = await reach(folder);
+  const { runtime, store, running } = await reach(folder);
 
   const terminal = new WatchedTerminal();
   const app = createApp(terminal, store, folder);
+  app.running = running;
   // A runtime started for this client has no window on it yet; a running one may have the app's.
   app.sharedChat = !runtime.views && runtime.attached;
   const session = newSession(app);

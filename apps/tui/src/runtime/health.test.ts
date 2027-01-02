@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import contract from "../../../../contracts/companion-protocol-version.json" with { type: "json" };
-import { credentialNotice, protocolOutcome, readHealth } from "./health.js";
+import { credentialNotice, protocolOutcome, readHealth, readRunning } from "./health.js";
 import { createNodeTransport } from "./transport.js";
 
 let server: Server | null = null;
@@ -88,5 +88,17 @@ describe("a runtime that is gone or ending", () => {
     await expect(transport.connect("/w", "code", () => {})).rejects.toThrow("websocket failed");
     expect(rediscover).toHaveBeenCalledTimes(1);
     expect(next.seen[0]?.["x-mokun-token"]).toBe("t");
+  });
+});
+
+describe("readRunning", () => {
+  it("names what outlives this client and leaves the user's own terminals out", () => {
+    const running = [
+      { kind: "chat", name: "" },
+      { kind: "command", name: "npm run dev" },
+      { kind: "terminal", name: "vim" }
+    ];
+    expect(readRunning({ running })).toEqual(["an untitled chat", "npm run dev"]);
+    expect(readRunning({})).toEqual([]);
   });
 });

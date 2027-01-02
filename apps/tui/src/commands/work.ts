@@ -10,6 +10,8 @@ import {
   type UsageCostDisplay
 } from "../../../tauri-gui/src/domain/usage-honesty.js";
 
+import { isRunning } from "../../../tauri-gui/src/features/chat/rail-beats.js";
+
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
 import { contextReport } from "../ui/context.js";
@@ -89,14 +91,30 @@ async function output(app: App, taskId: string, command: string): Promise<void> 
   app.read(command, (width) => wrap(str(read.output, "(no output)"), width));
 }
 
+/** The commands the running answer waits for; the runtime lists only those beside the chat. */
+function awaitedCommands(app: App): Record<string, unknown>[] {
+  return (app.view().stream.liveTurn?.steps ?? []).flatMap((step) =>
+    isRunning(step.phase) && step.shellTaskId
+      ? [{ taskId: step.shellTaskId, command: step.command, status: "the answer waits for it" }]
+      : []
+  );
+}
+
+const taskState = (task: Record<string, unknown>): string =>
+  [task.stoppedByUser === true ? "stopped by you" : str(task.status), str(task.origin)]
+    .filter(Boolean)
+    .join(" · ");
+
 async function tasks(app: App): Promise<void> {
-  const all = records(await app.call("listInspectorShellTasks", {}), "tasks");
+  const beside = records(await app.call("listInspectorShellTasks", {}), "tasks");
+  const listed = new Set(beside.map((task) => task.taskId));
+  const all = [...awaitedCommands(app).filter((task) => !listed.has(task.taskId)), ...beside];
   app.list({
     title: "Shell tasks",
     empty: "No shell tasks",
     items: all.map((task) => ({
       label: str(task.command),
-      hint: `${str(task.status)} · ${str(task.origin)}`,
+      hint: taskState(task),
       run: () => app.attempt(() => output(app, str(task.taskId), str(task.command)))
     })),
     keys: [

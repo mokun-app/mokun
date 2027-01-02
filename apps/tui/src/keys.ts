@@ -18,6 +18,10 @@ import { editorTheme } from "./ui/theme.js";
 
 /** Window for the second press of ctrl+c or escape. @provenance design */
 const PRESS_AGAIN_MS = 1_500;
+/** The same window once it names what keeps running. @provenance design */
+const READ_MS = 5_000;
+/** Names beside the question; the rest is counted. @provenance design */
+const NAMED_ON_QUIT = 3;
 
 export function createPrompt(session: Session): PromptBox {
   const { app } = session;
@@ -142,9 +146,37 @@ function act(session: Session, prompt: PromptBox, data: string, escape: () => bo
   return true;
 }
 
+/** What goes on without this client, cut to the names that fit beside the question. */
+function goesOn(names: readonly string[]): string {
+  const more = names.length - NAMED_ON_QUIT;
+  const shown = names.slice(0, NAMED_ON_QUIT).join(", ");
+  return `goes on without you: ${shown}${more > 0 ? ` and ${more} more` : ""}`;
+}
+
+/** Quits on the second press; the first says what keeps running, and leaves the time to read it. */
+function quitKey(app: App, quit: () => void): () => void {
+  let until = 0;
+  const arm = (text: string, ms: number) => {
+    until = Date.now() + ms;
+    app.say(text, ms);
+  };
+  return () => {
+    if (Date.now() < until) return quit();
+    const ask = "Press ctrl+c again to quit";
+    arm(ask, PRESS_AGAIN_MS);
+    void app.running().then(
+      (names) => {
+        if (names.length && Date.now() < until) arm(`${ask} · ${goesOn(names)}`, READ_MS);
+      },
+      // A runtime that does not answer has nothing to name; quitting works without it.
+      () => {}
+    );
+  };
+}
+
 export function bindKeys(session: Session, prompt: PromptBox, quit: () => void): void {
   const { app } = session;
-  let lastInterrupt = 0;
+  const armed = quitKey(app, quit);
   const escape = escapeKey(app, prompt);
   const interrupt = () => {
     if (app.hasOverlay()) app.dismissTop();
@@ -152,12 +184,9 @@ export function bindKeys(session: Session, prompt: PromptBox, quit: () => void):
       // Cleared, not lost: arrow up brings it back.
       prompt.addToHistory(prompt.getExpandedText());
       prompt.setText("");
-    } else if (Date.now() - lastInterrupt < PRESS_AGAIN_MS) quit();
-    else {
-      // Only this press arms the quit: closing a box must not leave quit one key away.
-      lastInterrupt = Date.now();
-      app.say("Press ctrl+c again to quit");
     }
+    // Only this press arms the quit: closing a box must not leave quit one key away.
+    else armed();
   };
   app.tui.addInputListener((data) => {
     if (isKeyRelease(data)) return undefined;

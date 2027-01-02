@@ -30,7 +30,8 @@ chat is shared with the app.
 Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
 it back. Pressed just as the box appears, it still means the run and stops it. _Deny with a reason_ denies and lets the text into the running turn. Text typed while a box
 opens by itself belongs to the input: the box steps aside and comes back once the input is empty
-again. A finished plan opens by itself in the same way; `/plan` brings it back.
+again. A finished plan opens by itself in the same way; `/plan` brings it back. Its steps stand below
+_Approve and start_, ticked: space or enter unticks one, and an approval leaves it out.
 
 `/permissions` lists the permission rules and, below them, what was answered with _Always allow_
 in this project and in every project; ctrl+d takes either back after a question, and ctrl+n adds a
@@ -62,6 +63,10 @@ Messages sent while a run works wait above the input (`src/ui/queue.ts`), each w
 _Edit_ and _✕_. Enter with nothing typed sends the oldest one now: the agent reads it after its
 current step. Arrow up on an empty prompt takes the last one back to change it. `/queue` lists all of
 them and stays open while they are sent or removed.
+
+`/tasks` lists the commands the running answer waits for, then those beside the chat; ctrl+d stops
+the highlighted one, and the answer goes on without it. Ctrl+c on an empty prompt asks for a second
+press to quit and names the chats, commands and downloads that go on without this client.
 
 Shift+tab goes round Accept edits, Plan and Ask; Full auto is chosen in the command list.
 

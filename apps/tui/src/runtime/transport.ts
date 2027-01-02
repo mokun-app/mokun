@@ -5,6 +5,8 @@ import { WebSocket } from "undici";
 
 import type { TransportAdapter } from "../../../tauri-gui/src/infrastructure/runtime/runtime-client.js";
 
+import { readRunning } from "./health.js";
+
 export interface RuntimeEndpoint {
   port: number;
   token: string;
@@ -58,19 +60,28 @@ function runtimeLink(
   };
 }
 
+export interface NodeTransport extends TransportAdapter {
+  /** What runs in the runtime in use; asking starts none. */
+  running(): Promise<string[]>;
+}
+
 /** `view` is this process's own id; null for a runtime without per-view focus. */
 export function createNodeTransport(
   first: RuntimeEndpoint,
   locale: string,
   view: string | null = null,
   rediscover?: () => Promise<RuntimeEndpoint>
-): TransportAdapter {
+): NodeTransport {
   const link = runtimeLink(first, locale, view, rediscover);
   const sockets = new Map<string, WebSocket>();
   let next = 1;
 
   return {
     initialSnapshotBarrier: true,
+    running: async () => {
+      const { endpoint, headers } = link.current();
+      return readRunning(await healthOf(endpoint, headers));
+    },
     async connect(_workspaceRoot, _surfaceMode, onEvent, onLoss) {
       const health = await link.reach();
       const { endpoint, base, headers } = link.current();

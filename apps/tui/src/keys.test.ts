@@ -1,5 +1,5 @@
 import type { TUI } from "@earendil-works/pi-tui";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { bindKeys } from "./keys.js";
 import { newSession } from "./session.js";
@@ -35,8 +35,9 @@ function keyboard(
     isShowingAutocomplete: () => listing
   } as unknown as PromptBox;
   host.app.prompt = prompt;
-  bindKeys(newSession(host.app), prompt, () => {});
-  return { host, history, press: (data: string) => listen(data), text: () => text };
+  const quit = vi.fn();
+  bindKeys(newSession(host.app), prompt, quit);
+  return { host, quit, history, press: (data: string) => listen(data), text: () => text };
 }
 
 describe("ctrl+c", () => {
@@ -45,6 +46,29 @@ describe("ctrl+c", () => {
     keys.press("\x03");
     expect(keys.text()).toBe("");
     expect(keys.history).toEqual(["half a thought"]);
+  });
+
+  it("names what goes on before the second press quits", async () => {
+    const keys = keyboard("");
+    keys.host.app.running = () => Promise.resolve(["Tide table", "npm run dev", "a", "b", "c"]);
+    keys.press("\x03");
+    expect(keys.host.app.notice).toBe("Press ctrl+c again to quit");
+    await settle();
+    expect(keys.host.app.notice).toBe(
+      "Press ctrl+c again to quit · goes on without you: Tide table, npm run dev, a and 2 more"
+    );
+    expect(keys.quit).not.toHaveBeenCalled();
+    keys.press("\x03");
+    expect(keys.quit).toHaveBeenCalledOnce();
+  });
+
+  it("quits although the runtime does not answer", async () => {
+    const keys = keyboard("");
+    keys.host.app.running = () => Promise.reject(new Error("gone"));
+    keys.press("\x03");
+    await settle();
+    keys.press("\x03");
+    expect(keys.quit).toHaveBeenCalledOnce();
   });
 });
 

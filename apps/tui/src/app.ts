@@ -60,6 +60,8 @@ export class App {
   lastTyped = 0;
   /** Shows the runtime's waiting ask again after it was closed; set by the dialogs. */
   reopenAsk: () => void = () => {};
+  /** Names what runs in the runtime, in any chat; set by the connection. */
+  running: () => Promise<string[]> = () => Promise.resolve([]);
   private readonly onEmptied = new Set<() => void>();
   /** Searches what the chat on screen shows; set by the terminal that draws it. */
   find: (text: string) => void = () => {};

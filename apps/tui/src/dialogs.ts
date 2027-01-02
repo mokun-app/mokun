@@ -11,7 +11,7 @@ import {
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import type { App } from "./app.js";
-import { openPlan, waitingPlan } from "./commands/chat.js";
+import { openPlan, waitingPlan } from "./commands/plan.js";
 import { sendIntoRun } from "./commands/queue.js";
 import { original } from "./runtime/sanitize.js";
 import { diffLines } from "./ui/diff.js";

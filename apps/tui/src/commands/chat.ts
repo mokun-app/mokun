@@ -1,4 +1,4 @@
-/** The running conversation: stop, continue, edit, rewind, queue, plan. */
+/** The running conversation: stop, continue, edit, rewind, queue. */
 
 import {
   availableActionsFor,
@@ -15,7 +15,6 @@ import type { App, Command } from "../app.js";
 import { showAttachments } from "../attach.js";
 import { cleanText, original } from "../runtime/sanitize.js";
 import { copyText } from "../ui/clipboard.js";
-import { flatRows, Prose } from "../ui/prose.js";
 import { openQueue } from "./queue.js";
 import { isRecord, str } from "./values.js";
 
@@ -231,61 +230,6 @@ function copy(app: App): void {
   app.say("Copied the last answer");
 }
 
-/** The plan the runtime waits on; null while there is none. */
-export function waitingPlan(app: App): ChatMessage | null {
-  const raw = app.view().stream.messages.findLast((message) => message.planApproval === true);
-  return raw ? readChatMessage(raw) : null;
-}
-
-/** Returns what closes the box again. `onType` where it opened by itself. */
-export function openPlan(
-  app: App,
-  message: ChatMessage,
-  onType?: (data: string) => void
-): () => void {
-  const resolve = (decision: "approve" | "request_changes", feedback?: string) =>
-    app.call("resolvePlanApproval", {
-      messageId: message.id,
-      decision,
-      ...(feedback ? { feedback } : {})
-    });
-  const requestChanges = () =>
-    app.compose(
-      "Changes to the plan",
-      "",
-      async (text) => {
-        if (!text.trim()) throw new Error("Say what should change");
-        await resolve("request_changes", text);
-      },
-      { done: "Changes requested", escape: "pgup scrolls to it · esc cancels" }
-    );
-  const prose = new Prose();
-  const { close } = app.list({
-    title: "Plan",
-    filter: false,
-    escape: onType ? "later · /plan" : "close",
-    ...(onType ? { onType } : {}),
-    shown: (width) => flatRows(prose.rows("plan", message.text, width)),
-    items: [
-      {
-        label: "Approve and start",
-        run: () => {
-          app.closeAll();
-          app.attempt(() => resolve("approve"));
-        }
-      },
-      { label: "Request changes…", run: requestChanges }
-    ]
-  });
-  return close;
-}
-
-function plan(app: App): void {
-  const message = waitingPlan(app);
-  if (message) openPlan(app, message);
-  else app.say("No plan is waiting");
-}
-
 export const chatCommands: Command[] = [
   {
     name: "stop",
@@ -326,7 +270,6 @@ export const chatCommands: Command[] = [
   },
   { name: "attach", description: "Add a file or picture to the message", run: showAttachments },
   { name: "queue", description: "Queued follow-ups", run: openQueue },
-  { name: "plan", description: "Decide on the proposed plan", run: plan },
   {
     name: "older",
     description: "Load earlier messages",

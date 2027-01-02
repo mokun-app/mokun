@@ -1,5 +1,3 @@
-import { stripVTControlCharacters } from "node:util";
-
 import { describe, expect, it } from "vitest";
 
 import { settle, testHost, testPrompt } from "../test-support/host.js";
@@ -186,46 +184,6 @@ describe("/copy", () => {
     await command("copy").run(host.app, "");
     const [, encoded] = /52;c;(.*)\x07/.exec(host.written.join(""))!;
     expect(Buffer.from(encoded!, "base64").toString()).toBe("a\tb");
-  });
-});
-
-describe("/plan", () => {
-  const plan = row(1, "assistant", [], {
-    text: "## Steps\n\n1. Edit [tides.ts](file:///w/tides.ts)",
-    planApproval: true
-  });
-  const open = async () => {
-    const host = testHost({}, { stream: { messages: [plan], scalars: {} } });
-    host.app.prompt = testPrompt(host.app);
-    await command("plan").run(host.app, "");
-    return host;
-  };
-
-  it("draws the Markdown without the file addresses", async () => {
-    const host = await open();
-    const text = stripVTControlCharacters(host.top().render(80).join("\n"));
-    expect(text).toContain("tides.ts");
-    expect(text).not.toContain("file://");
-    expect(text).not.toContain("## ");
-  });
-
-  it("takes changes of several lines through the prompt", async () => {
-    const host = await open();
-    await host.pick("Request changes…");
-    expect(host.boxes).toEqual([]);
-    // The box is gone; the plan stands in the chat above the prompt.
-    expect(host.app.draft.editing?.escape).toContain("pgup");
-    const session = newSession(host.app);
-    await expect(send(session, "  ")).rejects.toThrow("Say what should change");
-    await send(session, "First this.\nThen that.");
-    await settle();
-    expect(host.calls).toEqual([
-      [
-        "resolvePlanApproval",
-        { messageId: "m1", decision: "request_changes", feedback: "First this.\nThen that." }
-      ]
-    ]);
-    expect(host.app.notice).toBe("Changes requested");
   });
 });
 
