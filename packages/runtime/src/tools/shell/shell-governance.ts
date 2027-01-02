@@ -86,17 +86,19 @@ export async function prepareShellGovernance(input: {
     const parsed = resolveArgs(input.toolCall, input.normalizedArgs);
     const command = typeof parsed.command === "string" ? parsed.command : "";
     if (isProvablyReadOnlyShellCommand(command)) return { mutationCovered: true };
+    const scope = input.sessionWrites;
+    const effectiveRoot = realWorkspaceRoot(input.workspaceRoot);
+    // Before the snapshot: what another session writes while it is taken may be missing from it.
+    const wroteByOtherSession = scope && openForeignWriteWindow({ ...scope, effectiveRoot });
     const capture = await beginShellGhost(input.workspaceRoot);
     const sink = input.checkpointSink;
     if (!capture.ok) return { unavailable: capture.reason, ...(sink ? { sink } : {}) };
-    const scope = input.sessionWrites;
-    const effectiveRoot = realWorkspaceRoot(input.workspaceRoot);
     return {
       ghost: capture.ghost,
       ...(sink ? { sink } : {}),
-      ...(scope
+      ...(scope && wroteByOtherSession
         ? {
-            wroteByOtherSession: openForeignWriteWindow({ ...scope, effectiveRoot }),
+            wroteByOtherSession,
             claimShellWrites: (filePaths: readonly string[]) => {
               noteSessionShellWrites({ ...scope, effectiveRoot, filePaths });
             }

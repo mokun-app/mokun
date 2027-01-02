@@ -1,8 +1,13 @@
-import { rm, writeFile } from "node:fs/promises";
+import { realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { finalizeShellGovernance, prepareShellGovernance } from "./shell-governance.js";
+import {
+  noteSessionFileWrite,
+  registerActiveSessionWriteScope,
+  resetSessionWriteConflictRegistryForTests
+} from "../workspace-write/session-write-conflict.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 function call(name: string, args: Record<string, unknown>): ProviderToolCall {
@@ -12,6 +17,7 @@ function call(name: string, args: Record<string, unknown>): ProviderToolCall {
 const roots: string[] = [];
 
 afterEach(async () => {
+  resetSessionWriteConflictRegistryForTests();
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
@@ -69,5 +75,36 @@ describe("finalizeShellGovernance — finished background task effects", () => {
       onTouched: (p) => touched.push(p)
     });
     expect(touched).toEqual([]);
+  });
+});
+
+describe("prepareShellGovernance", () => {
+  it("leaves out what another chat writes while the snapshot is taken", async () => {
+    const workspaceRoot = await realpath(await makeTempDir("mokun-shell-gov-"));
+    roots.push(workspaceRoot);
+    const scope = { repoRoot: workspaceRoot, effectiveRoot: workspaceRoot };
+    registerActiveSessionWriteScope({ sessionId: "other", ...scope });
+    registerActiveSessionWriteScope({ sessionId: "own", ...scope });
+
+    const toolCall = call("shell_exec", { command: "touch own.txt" });
+    const preparing = prepareShellGovernance({
+      workspaceRoot,
+      toolCall,
+      sessionWrites: { sessionId: "own", repoRoot: workspaceRoot }
+    });
+    noteSessionFileWrite({ sessionId: "other", ...scope, filePath: "theirs.txt" });
+    const context = await preparing;
+    await writeFile(path.join(workspaceRoot, "theirs.txt"), "theirs\n");
+    await writeFile(path.join(workspaceRoot, "own.txt"), "own\n");
+
+    const touched: string[] = [];
+    await finalizeShellGovernance({
+      workspaceRoot,
+      toolCall,
+      context,
+      output: "",
+      onTouched: (p) => touched.push(p)
+    });
+    expect(touched).toEqual(["own.txt"]);
   });
 });
