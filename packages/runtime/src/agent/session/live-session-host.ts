@@ -4,9 +4,10 @@
 // Focus is not a run: focusing never cancels — only an explicit cancel,
 // deleting the session or shutdown does. A scope that is neither focused nor
 // busy (running, or waiting on the user) is saved and disposed, so memory stays
-// bounded by what is actually live — except a background chat whose run failed
-// or stopped without finishing (`blocked`), kept until focused once so its row
-// (error / outcome) reaches the clients.
+// bounded by what is actually live — except a background chat with a message
+// still to send, and one whose run failed or stopped without finishing
+// (`blocked`), kept until focused once so its row (error / outcome) reaches the
+// clients.
 //
 // What a scope is made of belongs to the host process: it hands in how one is
 // built and taken down (`LiveSessionHostDeps`).
@@ -14,6 +15,7 @@ import type { AgentStore } from "../store/agent-store.js";
 import type { AgentState } from "../../contracts/agent-state.js";
 import type { AppScopedState } from "../store/agent-store-session-reducers.js";
 import type { SessionShellGrantsState } from "../../permissions/session-shell-grants.js";
+import { hasUnsentComposerItems } from "../composer-queue.js";
 import { sessionActivityKey } from "./session-activity.js";
 
 export type SessionEndReason = "deleted" | "shutdown";
@@ -347,18 +349,29 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
     }
   }
 
+  /**
+   * Whether an unfocused chat may leave memory now. A run that settles sends the next queued
+   * message only after its store has reported idle, so a waiting message keeps the chat.
+   */
+  private mayLeave(scope: S): boolean {
+    const { sessionId } = scope;
+    return (
+      sessionId !== this.focusedId &&
+      this.scopes.get(sessionId) === scope &&
+      !this.deps.isBusy(scope) &&
+      !hasUnsentComposerItems(scope.store.getState().composerQueue) &&
+      !this.deps.offersUndo(scope) &&
+      !this.unseenAttention.has(sessionId) &&
+      !this.holds.has(sessionId)
+    );
+  }
+
   private releaseIfIdle(scope: S): void {
-    if (scope.sessionId === this.focusedId) return;
-    if (this.scopes.get(scope.sessionId) !== scope || this.deps.isBusy(scope)) return;
-    if (this.deps.offersUndo(scope)) return;
-    if (this.unseenAttention.has(scope.sessionId) || this.holds.has(scope.sessionId)) return;
-    // Deferred: a store notification may still be dispatching to other listeners.
+    if (!this.mayLeave(scope)) return;
+    // Deferred: a store notification may still be dispatching to other listeners, and one of
+    // them may have given the chat a reason to stay.
     queueMicrotask(() => {
-      if (scope.sessionId === this.focusedId || this.deps.isBusy(scope)) return;
-      // Another listener of the same update may have marked it unseen.
-      if (this.unseenAttention.has(scope.sessionId)) return;
-      if (this.holds.has(scope.sessionId)) return;
-      if (this.scopes.get(scope.sessionId) !== scope) return;
+      if (!this.mayLeave(scope)) return;
       this.deps.beforeIdleRelease(scope);
       this.dispose(scope.sessionId, { save: true });
     });

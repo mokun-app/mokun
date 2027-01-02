@@ -317,6 +317,13 @@ export function isPassiveQueueItem(
   return item.notice !== undefined || item.fromSession?.intent === "inform";
 }
 
+/** Whether a message waits that is still to be sent; it lives in the chat's memory only. */
+export function hasUnsentComposerItems(
+  queue: readonly ComposerQueueItem[] | null | undefined
+): boolean {
+  return queue?.some((item) => !isPassiveQueueItem(item)) ?? false;
+}
+
 /** Whether the running agent has a steered item waiting at its next boundary. */
 export function hasSteeredComposerItems(
   queue: readonly ComposerQueueItem[] | null | undefined
