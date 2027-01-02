@@ -82,3 +82,6 @@ export function inSandboxSwitchNote(
 
 /** SwiftPM's own switch, for the note of a sandbox that could not nest. */
 export const SWIFT_IN_SANDBOX_FLAG = IN_SANDBOX_SWITCHES.swift!.flag;
+
+/** The Swift compiler's switch for its macro plugins, as a build setting that keeps the project's own flags. */
+export const XCODE_IN_SANDBOX_SETTING = "'OTHER_SWIFT_FLAGS=$(inherited) -disable-sandbox'";

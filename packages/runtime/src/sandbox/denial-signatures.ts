@@ -21,9 +21,12 @@ import type { ShellContainment } from "./types.js";
 
 /**
  * A program that starts its own Seatbelt sandbox (SwiftPM compiling
- * Package.swift, other build tools) cannot apply it inside this one.
+ * Package.swift, other build tools) cannot apply it inside this one. The Swift
+ * compiler starts its macro plugins that way; its error line names only the
+ * plugin server, and the refusal itself stands elsewhere in the build log.
  */
-export const NESTED_SANDBOX_DENIAL = /\bsandbox_apply: Operation not permitted\b/;
+export const NESTED_SANDBOX_DENIAL =
+  /\bsandbox_apply: Operation not permitted\b|\bswift-plugin-server' produced malformed response\b/;
 
 /**
  * The registries stay reachable from the sandbox, so a NuGet source that will

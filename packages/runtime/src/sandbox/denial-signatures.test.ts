@@ -444,6 +444,17 @@ describe("escalate hint notes keyed on the denied path", () => {
     expect(hint).not.toMatch(/COREPACK_HOME|no escalate needed/);
   });
 
+  it("keeps an Xcode build whose macros failed inside the sandbox", () => {
+    const output = [
+      "CoreSimulatorService connection became invalid.",
+      "Dock.swift:5:13: error: external macro implementation type 'DemoMacros.DemoMacro' could not be found for macro 'Demo()'; '/Applications/Xcode.app/usr/bin/swift-plugin-server' produced malformed response"
+    ].join("\n");
+    const hint = sandboxEscalateHint("sandbox-exec", { output, command: "xcodebuild build" });
+    expect(hint).toContain("'OTHER_SWIFT_FLAGS=$(inherited) -disable-sandbox'");
+    expect(hint).not.toContain("simulator services are closed");
+    expect(hint).toContain("Only if that does not work, retry with escalate=true");
+  });
+
   it("leads a nested sandbox refusal with its switch and keeps escalate as the fallback", () => {
     const output =
       "error: 'demo': Invalid manifest\nsandbox-exec: sandbox_apply: Operation not permitted";

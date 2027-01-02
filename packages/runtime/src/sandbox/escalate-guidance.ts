@@ -7,7 +7,7 @@ import { PACKAGE_DOWNLOADS } from "./network-policy.js";
 import { windowsLoopbackClosed } from "./windows-sandbox-session.js";
 import { splitShellCommandSegments, segmentCommandWord } from "./shell/shell-command-segments.js";
 import type { SandboxWidening, ReadOnlyDocument } from "./types.js";
-import { SWIFT_IN_SANDBOX_FLAG } from "./in-sandbox-switches.js";
+import { SWIFT_IN_SANDBOX_FLAG, XCODE_IN_SANDBOX_SETTING } from "./in-sandbox-switches.js";
 import {
   SCHANNEL_TLS_DENIAL,
   LAUNCH_REFUSAL_SHAPE,
@@ -206,10 +206,15 @@ function nugetAuditNote(helper: OsSandboxHelper | undefined, output: string | un
   return "NuGet's vulnerability audit fetches its data over HTTPS, and the sandbox closes the macOS trust service that checks certificates; no escalate needed when the packages are already in the local cache: add `-p:NuGetAudit=false` to the dotnet command. ";
 }
 
-/** Simulator runs have no in-sandbox form: they need the user's permission to leave it. */
+/**
+ * Simulator runs have no in-sandbox form: they need the user's permission to leave it.
+ * Compiling has one, so a build that got as far as the compiler is not sent out of the sandbox
+ * for the service lines `xcodebuild` prints beside it.
+ */
 function simulatorNote(helper: OsSandboxHelper | undefined, output: string | undefined): string {
   if (helper !== "sandbox-exec" || !output || !SIMULATOR_SERVICE_DENIAL.test(output)) return "";
-  return "The iOS simulator services are closed in this sandbox, so a build or test with a simulator destination cannot run here. Run the same xcodebuild command again with escalate=true: the user is asked first. A parse-only check (`swiftc -parse`) does not type-check the change. ";
+  if (NESTED_SANDBOX_DENIAL.test(output)) return "";
+  return "The iOS simulator services are closed in this sandbox, so a test, or a build for one named simulator, cannot run here. To only compile, no escalate is needed: `xcodebuild build -destination 'generic/platform=iOS Simulator'`. To run on a simulator, run the same command again with escalate=true: the user is asked first. A parse-only check (`swiftc -parse`) does not type-check the change. ";
 }
 
 /** Windows' TLS stack has no in-sandbox form; clients with their own TLS do. */
@@ -224,7 +229,7 @@ function nestedSandboxNote(
   output: string | undefined
 ): string {
   if (helper !== "sandbox-exec" || !output || !NESTED_SANDBOX_DENIAL.test(output)) return "";
-  return `The program tried to start its own macOS sandbox, which cannot run inside this one; no escalate needed: run it again with its switch for that (SwiftPM: \`swift build ${SWIFT_IN_SANDBOX_FLAG}\`, the same for \`swift test\` and \`swift run\`). The shell stays contained. Only your own calls need the switch: the user's terminal does not, so keep it out of the project's scripts and docs. `;
+  return `The program tried to start its own macOS sandbox, which cannot run inside this one; no escalate needed: run it again with its switch for that (SwiftPM: \`swift build ${SWIFT_IN_SANDBOX_FLAG}\`, the same for \`swift test\` and \`swift run\`; Xcode: add \`${XCODE_IN_SANDBOX_SETTING}\` to \`xcodebuild build\`). The shell stays contained. Only your own calls need the switch: the user's terminal does not, so keep it out of the project's scripts and docs. `;
 }
 
 /**
