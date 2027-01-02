@@ -44,6 +44,7 @@ import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
+import { refusedRemovalAsk } from "./permission-refused-removal.js";
 import { callSubjectPhrase } from "./permission-ask-subject.js";
 import { refusedReadDenial } from "./permission-refused-read.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
@@ -139,15 +140,17 @@ async function forcedReasonsOf(
   const { sessionGrants } = deps;
   const { name, arguments: args } = toolCall.function;
   const mcp = mcpAskFacts(name, hostContext, sessionGrants, evaluation);
-  const owedAsk = owedAskOf(
-    name,
-    args,
-    workspaceRoot,
-    risk,
-    mcp,
-    sessionGrants.refusedHosts(),
-    hostContext?.pullRequestPush
-  );
+  const owedAsk =
+    refusedRemovalAsk(toolCall, sessionGrants.refusedCommands) ??
+    owedAskOf(
+      name,
+      args,
+      workspaceRoot,
+      risk,
+      mcp,
+      sessionGrants.refusedHosts(),
+      hostContext?.pullRequestPush
+    );
   const { hosts: offeredHosts, asksForPackages } = networkOfferedWith(
     toolCall,
     evaluation,

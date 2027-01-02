@@ -42,6 +42,19 @@ describe("RefusedCommands", () => {
     expect(after(refused)(command)).toBe(false);
   });
 
+  it("holds for the file tool as for rm, however the path is spelled", () => {
+    const commands = new RefusedCommands();
+    commands.noteAnswer("cd app && rm -rf src/old && make", no);
+    expect(commands.coversRemoval(["/work/app/src/old"])).toBe(true);
+    expect(commands.coversRemoval(["src/old/a.ts"])).toBe(true);
+    expect(commands.coversRemoval(["src/older", "Makefile"])).toBe(false);
+
+    commands.noteRemoval(["src/old"], { allowed: true });
+    expect(commands.coversRemoval(["src/old"])).toBe(false);
+    commands.noteRemoval(["src/new.ts"], no);
+    expect(commands.covers("rm -f src/new.ts")).toBe(true);
+  });
+
   it("ends when the user writes, allows it, or never answered", () => {
     const commands = new RefusedCommands();
     commands.noteAnswer("rm -rf build", no);

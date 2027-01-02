@@ -311,7 +311,7 @@ export const ASK_PROSE_EN = {
   "ask.card.title_approval": "Approval needed",
   "ask.card.title_batch": "Apply {count} changes?",
   "ask.card.mode_why": "Approval mode: Ask before edits",
-  "ask.card.refused_before": "You said no to a command like this",
+  "ask.card.refused_before": "You said no to something like this",
   "ask.card.publishes": "Publishes outside this computer, in your name",
   "ask.card.asks_each_time":
     "Asked every time: this line writes a file or runs a command inside another one",

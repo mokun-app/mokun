@@ -25,6 +25,7 @@ import {
   type PermissionResolution,
   normalizePermissionResolution
 } from "../../permissions/permission-resolution.js";
+import { noteRefusal } from "./permission-refused-removal.js";
 import { declinedRejection } from "./permission-declined-text.js";
 import { callEscalates } from "../../permissions/session-shell-escalation.js";
 import { askDiff } from "./permission-ask-diff.js";
@@ -283,7 +284,8 @@ export async function askUserBeforeRun(input: {
     }
     if (widening) noteWideningAnswer(sessionGrants, widening, decision, preflight.prompt.command);
     // A no to a host is about the host.
-    if (!widening) sessionGrants.refusedCommands.noteAnswer(preflight.prompt.command, decision);
+    if (!widening)
+      noteRefusal(sessionGrants.refusedCommands, toolCall, preflight.prompt.command, decision);
     noteReadAnswer(sessionGrants, boundary?.readPaths, decision);
     if (!decision.allowed) {
       onDecision?.({ toolCall, decision: "deny", reason: decision.code });

@@ -291,7 +291,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.title_approval": "需要批准",
   "ask.card.title_batch": "应用 {count} 项更改？",
   "ask.card.mode_why": "批准模式：编辑前询问",
-  "ask.card.refused_before": "你刚才拒绝了类似的命令",
+  "ask.card.refused_before": "你刚才拒绝了类似的操作",
   "ask.card.publishes": "将以你的名义发布到此电脑之外",
   "ask.card.asks_each_time": "每次都会询问：此行会写入文件，或在一个命令中运行另一个命令",
   "ask.card.title_browser": "允许此浏览器操作？",

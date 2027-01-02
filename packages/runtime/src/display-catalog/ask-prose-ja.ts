@@ -317,7 +317,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.title_approval": "承認が必要",
   "ask.card.title_batch": "{count} 件の変更を適用しますか？",
   "ask.card.mode_why": "承認モード：編集前に確認",
-  "ask.card.refused_before": "同様のコマンドを先ほど拒否しました",
+  "ask.card.refused_before": "同様の操作を先ほど拒否しました",
   "ask.card.publishes": "このコンピュータの外に、本人の名義で公開します",
   "ask.card.asks_each_time":
     "毎回確認します：この行はファイルに書き込むか、コマンドの中で別のコマンドを実行します",

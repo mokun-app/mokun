@@ -45,12 +45,8 @@ function chat(answers: PermissionResolution[], approvalMode: ApprovalMode = "acc
     grants
   )!;
   const run = middleware(async () => "ran")!;
-  const send = (args: Record<string, unknown>) =>
-    run({
-      id: "c-1",
-      type: "function",
-      function: { name: "shell_exec", arguments: JSON.stringify(args) }
-    });
+  const send = (args: Record<string, unknown>, name = "shell_exec") =>
+    run({ id: "c-1", type: "function", function: { name, arguments: JSON.stringify(args) } });
   return { why, send, grants };
 }
 
@@ -68,6 +64,23 @@ describe("a refused command", () => {
 
       expect(await send({ command: "make docs" })).toBe("ran");
       expect(why).toHaveLength(2);
+    }
+  );
+
+  it.each(["accept-edits", "full-auto"] as const)(
+    "covers the file tool deleting the same file, until the user wrote (%s)",
+    async (mode) => {
+      const { why, send, grants } = chat([no, no, no], mode);
+      await send({ command: "make && rm -f src/states.ts", escalate: true });
+      for (const path of ["src/states.ts", "./src/states.ts"]) {
+        expect(await send({ path }, "workspace_delete")).toContain("[permission denied by user]");
+      }
+      expect(why.at(-1)?.key).toBe("ask.card.refused_before");
+
+      expect(await send({ path: "src/old.ts" }, "workspace_delete")).toBe("ran");
+      expect(why).toHaveLength(3);
+      grants.userWrote();
+      expect(await send({ path: "src/states.ts" }, "workspace_delete")).toBe("ran");
     }
   );
 
