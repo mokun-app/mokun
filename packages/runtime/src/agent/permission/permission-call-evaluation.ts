@@ -31,7 +31,9 @@ export function callRiskOf(
   hostContext: PermissionAskHostContext | undefined
 ): RiskTier {
   const { name, arguments: args } = toolCall.function;
-  if (gitCallIsInertLocalCommit(name, args, workspaceRoot)) return "low";
+  if (hostContext?.commitsAllowed && gitCallIsInertLocalCommit(name, args, workspaceRoot)) {
+    return "low";
+  }
   return (
     resolveToolCallRisk(name, args, toolRiskMap) ?? resolveToolRisk?.(name, hostContext) ?? "medium"
   );

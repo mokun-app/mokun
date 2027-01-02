@@ -70,6 +70,8 @@ export interface SessionShellGrants extends SandboxWideningStore {
   noteRefused(hosts: readonly string[]): void;
   /** The user allowed these again. */
   liftRefusal(hosts: readonly string[]): void;
+  /** The user sent `/commit` as the order this run works on: its commits are theirs. */
+  commitOrdered: boolean;
   /** The user wrote again: what they refused before may be asked about once more. */
   userWrote(): void;
   /** The hosts of `asked` the user refused since they last wrote. */
@@ -169,6 +171,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   private readonly mcpGranted: Set<string>;
   readonly browserSites: Set<string>;
   readonly refusedCommands = new RefusedCommands();
+  commitOrdered = false;
   readonly refusedReads: RefusedReads;
   private readonly wideningFiles: Set<string>;
   private readonly wideningHosts: Set<string>;

@@ -6,6 +6,7 @@
  */
 
 import { hostContextForCall } from "./permission-browser-ask.js";
+import { withCommitConsent } from "./permission-commit-ask.js";
 import { currentToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import {
   chatShellSandboxFacts,
@@ -171,6 +172,10 @@ async function forcedReasonsOf(
   };
 }
 
+/** What the host says about the chat, as this call is judged by it. */
+const contextOf = (deps: AssessmentDeps, call: ProviderToolCall) =>
+  withCommitConsent(hostContextForCall(deps.getPermissionAskContext?.(), call), deps.sessionGrants);
+
 /** The project and every folder open to the chat's reads. */
 function openReadRoots(deps: AssessmentDeps, workspaceRoot: string | undefined): string[] {
   return [
@@ -189,7 +194,7 @@ export async function assessCall(
   madeCall: ProviderToolCall
 ): Promise<Assessment> {
   const workspaceRoot = currentToolWorkspace()?.root ?? deps.sessionWorkspaceRoot;
-  const hostContext = hostContextForCall(deps.getPermissionAskContext?.(), madeCall);
+  const hostContext = contextOf(deps, madeCall);
   const openRoots = openReadRoots(deps, workspaceRoot);
   const needsToLeave = escalatesToChangeClosedPath(madeCall, hostContext, workspaceRoot, openRoots);
   const downgraded = downgradedEscalation(madeCall, deps.sessionGrants, hostContext, needsToLeave);
@@ -366,6 +371,7 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     ...(hostContext?.shippedEverywhere ? { shippedEverywhere: hostContext.shippedEverywhere } : {}),
     ...(hostContext?.generalChats ? { generalChats: true } : {}),
     approvalMode,
+    ...(hostContext?.commitsAllowed ? { commitsAllowed: true } : {}),
     forced: forcedDialog,
     ...(owedChatRule ? { owedChatRule } : {}),
     pathRulesGuardReads: workspaceRoot !== undefined && deps.engine.guardsPaths(workspaceRoot),

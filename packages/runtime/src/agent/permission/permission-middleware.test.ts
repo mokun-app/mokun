@@ -564,7 +564,15 @@ describe("permission middleware per-call risk", () => {
       undefined,
       undefined,
       undefined,
-      root
+      root,
+      undefined,
+      undefined,
+      () => ({
+        osSandboxActive: true,
+        shellAutoApprove: true,
+        allowedCommands: [],
+        commitsAllowed: true
+      })
     );
     const commit = (id: string) => ({
       id,

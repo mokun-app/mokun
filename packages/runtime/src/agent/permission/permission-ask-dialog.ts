@@ -3,6 +3,7 @@
  * prompt payload of an ask, built from what the preflight classified.
  */
 
+import { shellCommitRememberRule } from "./permission-commit-ask.js";
 import type {
   PermissionAskPreflight,
   PermissionAskPreflightInput,
@@ -272,7 +273,12 @@ function offeredRememberRule(
           input.workspaceRoot,
           shellStartDirectory(input.workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
         )
-      : wideningRule(offered);
+      : (wideningRule(offered) ??
+        shellCommitRememberRule(
+          input,
+          command,
+          shellStartDirectory(input.workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
+        ));
   if (input.asksForPackages && !shellRule) return wideningRule(offered);
   if (forced) {
     return shellRule && parseWideningRule(shellRule.rule) ? shellRule : input.owedChatRule;

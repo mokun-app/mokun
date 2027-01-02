@@ -128,7 +128,15 @@ describe("git commit runs on the host only after the permission plane let it thr
       undefined,
       undefined,
       undefined,
-      root
+      root,
+      undefined,
+      undefined,
+      () => ({
+        osSandboxActive: true,
+        shellAutoApprove: true,
+        allowedCommands: [],
+        commitsAllowed: true
+      })
     );
   const runHandler = (root: string) => (toolCall: typeof commitCall) =>
     handleGitTool("git", root, JSON.parse(toolCall.function.arguments)).then((out) => out ?? "");
@@ -147,7 +155,7 @@ describe("git commit runs on the host only after the permission plane let it thr
     );
   });
 
-  it("commits without a prompt where git starts nothing the repository names", async () => {
+  it("commits without a prompt where commits are allowed and git starts nothing of the repository", async () => {
     const root = repoWithChange(false);
     const ask = vi.fn<PermissionController["ask"]>(async () => true);
 

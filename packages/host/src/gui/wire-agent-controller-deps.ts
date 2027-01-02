@@ -285,6 +285,8 @@ export function permissionDeps(
             : undefined;
         },
         ...(approvalMode ? { approvalMode } : {}),
+        // A run with nobody there has no one to ask.
+        ...(ctx.headlessRun ? { commitsAllowed: true } : {}),
         ...chatFactsOf(ctx, scope, root)
       };
     }

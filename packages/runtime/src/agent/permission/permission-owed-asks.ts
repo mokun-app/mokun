@@ -155,8 +155,9 @@ function gitControlOwedAsk(
 /**
  * A commit that changes only local refs (the reflog keeps the old ones) in a
  * repository whose git starts nothing it names — no hook, no filter — and
- * whose control files are as accepted. Its risk tier does not ask; a push, a
- * PR or a commit that would run a hook on the host still does.
+ * whose control files are as accepted. Where commits are allowed
+ * (`withCommitConsent`) its risk tier does not ask; a push, a PR or a commit
+ * that would run a hook on the host still does.
  */
 export function gitCallIsInertLocalCommit(
   toolName: string,

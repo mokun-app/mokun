@@ -6,6 +6,7 @@
  * GUI must share this verdict model.
  */
 
+import { shellCommitOwesQuestion } from "./permission-commit-ask.js";
 import { pushIsAllowed } from "./permission-push-ask.js";
 import { asScalarString } from "../../utils/unknown-record.js";
 import type {
@@ -30,6 +31,7 @@ import { buildAskVerdict, consentWriteAsk } from "./permission-ask-dialog.js";
 import {
   askSafetyVerdict,
   sessionAllowsEscalation,
+  allowlistCovers,
   standingConsentAllows
 } from "./permission-ask-standing-consent.js";
 import {
@@ -190,6 +192,18 @@ function standingAllows(
   const { command, executesShellCommand, isStdinDelivery, escalate } = shape;
   const { forced, flagged, safety } = call;
   if (command && input.refusedBefore?.(command)) return false;
+  const startDirectory = shellStartDirectory(
+    input.workspaceRoot,
+    input.shellReach?.startDirectory,
+    parsedArgs
+  );
+  if (
+    executesShellCommand &&
+    shellCommitOwesQuestion(input, command, startDirectory) &&
+    !allowlistCovers(input, command, startDirectory)
+  ) {
+    return false;
+  }
   const answerable =
     !forced &&
     !escalate &&
@@ -204,11 +218,7 @@ function standingAllows(
       isStdinDelivery,
       flagged,
       escalate,
-      startDirectory: shellStartDirectory(
-        input.workspaceRoot,
-        input.shellReach?.startDirectory,
-        parsedArgs
-      )
+      startDirectory
     })
   ) {
     return true;

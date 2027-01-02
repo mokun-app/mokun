@@ -228,6 +228,8 @@ export async function sendComposerImpl(
   const skillArgumentBinding = await activateInvokedSkill(host, command, trimmed);
   const { skillBodies, skillActive, skillPolicyInputs } = activeSkillState(host);
   const commandContext = buildComposerCommandContext(command.commandHint);
+  const grants = host.deps.sessionShellGrants;
+  if (grants && !isResume) grants.commitOrdered = command.commandHint?.id === "commit";
   const { turnAttachments, skillTurnDirectives } = await prepareAttachmentTurn(host, {
     state: currentState,
     isResume,

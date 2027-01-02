@@ -121,12 +121,12 @@ The composer's **+** menu attaches files, sets a working folder (Chat mode), and
 
 The approval-mode picker sets how much the agent may do in this chat without asking; **Shift+Tab** in the message field goes round Accept edits, Plan and Ask; Full auto is only in the picker:
 
-| Mode                                       | Behavior                                                                                                                                                                                                  |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ask before edits** (`ask`)               | File edits and commands that may change files ask first                                                                                                                                                   |
-| **Accept edits** (`accept-edits`, default) | File edits, deletes and sandboxed commands run; flagged or unsandboxed commands and pushes ask, and so does a commit that starts one of your repo’s Git hooks                                             |
-| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                                                                                                                   |
-| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** (Return while the message is empty) switches back to Accept edits and continues; where the plan lists its steps, untick the ones to leave out |
+| Mode                                       | Behavior                                                                                                                                                                                                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ask before edits** (`ask`)               | File edits and commands that may change files ask first                                                                                                                                                                                                                    |
+| **Accept edits** (`accept-edits`, default) | File edits, deletes and sandboxed commands run; flagged or unsandboxed commands, commits and pushes ask. A commit can be allowed for the rest of the chat; `/commit` and **Look after it** already are your order to commit, unless it starts one of your repo’s Git hooks |
+| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                                                                                                                                                                                    |
+| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** (Return while the message is empty) switches back to Accept edits and continues; where the plan lists its steps, untick the ones to leave out                                                                  |
 
 ### File references (`#`)
 

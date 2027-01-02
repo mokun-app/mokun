@@ -55,6 +55,7 @@ export function resolveHeadlessPermissionAsk(input: {
     osSandboxActive: isOsShellSandboxActive(),
     shellAutoApprove: input.dangerouslySkipSandbox,
     allowedCommands: [],
+    commitsAllowed: true,
     forced,
     ...(input.ownedResources ? { ownedResources: input.ownedResources } : {})
   });
@@ -95,6 +96,7 @@ export function headlessPermissionWiring(input: {
       osSandboxActive: isOsShellSandboxActive(),
       shellAutoApprove: dangerouslySkipSandbox,
       allowedCommands: [],
+      commitsAllowed: true,
       ownedResources: ownedResourcesOfSession(sessionId),
       ownScratchFolder: sessionScratchRel(sessionId)
     })

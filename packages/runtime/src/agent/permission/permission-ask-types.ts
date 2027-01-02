@@ -134,6 +134,8 @@ export type PermissionAskHostContext = {
   ownedResources?: readonly OwnedResource[];
   /** This conversation's scratch folder (`session-scratch.ts`): an `rm` inside it is not flagged. */
   ownScratchFolder?: string;
+  /** Commits need no question of their own: the user ordered them, or nobody is there to ask. */
+  commitsAllowed?: boolean;
   /** Absent when the chat looks after no pull request. */
   pullRequestPush?: PullRequestPush;
   /** Where the chat's shell starts and what it may write beyond the workspace; the middleware fills it from the chat's grants. */
