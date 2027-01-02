@@ -74,3 +74,36 @@ export function segmentOperation(segment: string): string {
   if (!git) return segmentCommandWord(segment);
   return GIT_REMOTE_SUBCOMMANDS.has(git.subcommand) ? "git remote" : `git ${git.subcommand}`;
 }
+
+/** What `gh` and `glab` do to a repository, by the verb after the noun (`pr comment`). */
+const HOSTING_WRITES = new Set(
+  (
+    "approve archive cancel close comment create delete delete-asset develop disable edit enable " +
+    "fork link lock merge note pin ready rebase rename reopen rerun retry review revert run set " +
+    "sync transfer unarchive unlock unpin update update-branch upload"
+  ).split(" ")
+);
+const API_FIELD = /^(?:-[fF]|--(?:raw-)?field|--form|--input)(?:=|$)/;
+
+/** `gh api`: a method other than GET, or fields without a method, which make it a POST. */
+function apiCallWrites(args: readonly string[]): boolean {
+  const at = args.findIndex((arg) => /^(?:-X|--method)/.test(arg));
+  const given = at === -1 ? undefined : args[at]!.replace(/^(?:-X|--method)=?/, "");
+  const method = given === "" ? args[at + 1] : given;
+  if (method !== undefined) return method.toUpperCase() !== "GET";
+  // Every GraphQL call is a POST; only a mutation changes something.
+  if (args.includes("graphql")) return args.some((arg) => /\bmutation\b/.test(arg));
+  return args.some((arg) => API_FIELD.test(arg));
+}
+
+/** Whether the segment changes something at the hosting service under the user's name. */
+export function publishesSignedIn(segment: string): boolean {
+  const git = gitSegment(segment);
+  if (git) return git.subcommand === "push";
+  const program = segmentCommandWord(segment);
+  if (program !== "gh" && program !== "glab") return false;
+  const tokens = tokenizeSegment(stripLeadingEnvAssignments(segment));
+  const args = tokens.slice(tokens.findIndex((token) => path.basename(token) === program) + 1);
+  const [noun, verb] = args.filter((arg) => !arg.startsWith("-"));
+  return noun === "api" ? apiCallWrites(args) : HOSTING_WRITES.has(verb ?? "");
+}

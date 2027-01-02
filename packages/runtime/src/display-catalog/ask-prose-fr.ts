@@ -164,12 +164,10 @@ export const ASK_PROSE_FR: AskProseTable = {
     "Appuyer sur une touche (aucune touche indiquée\u202f; l’appel échouera)",
   "ask.browser.scroll_to": "Faire défiler vers {target}",
   "ask.browser.scroll_screen": "Faire défiler d’un écran vers le bas",
-  "ask.browser.scroll_up": "Faire défiler de {px}\u00a0px vers le haut",
-  "ask.browser.scroll_down": "Faire défiler de {px}\u00a0px vers le bas",
-  "ask.browser.scroll_up_at":
-    "Faire défiler de {px}\u00a0px vers le haut (position\u00a0: {target})",
-  "ask.browser.scroll_down_at":
-    "Faire défiler de {px}\u00a0px vers le bas (position\u00a0: {target})",
+  "ask.browser.scroll_up": "Défiler de {px}\u00a0px vers le haut",
+  "ask.browser.scroll_down": "Défiler de {px}\u00a0px vers le bas",
+  "ask.browser.scroll_up_at": "Défiler de {px}\u00a0px vers le haut (position\u00a0: {target})",
+  "ask.browser.scroll_down_at": "Défiler de {px}\u00a0px vers le bas (position\u00a0: {target})",
   "ask.browser.switch_tab": "Passer à l’onglet {tab}",
   "ask.browser.close_tab": "Fermer l’onglet {tab}",
   "ask.browser.switch_tab_none": "Changer d’onglet (aucun onglet indiqué)",
@@ -336,6 +334,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.card.title_approval": "Approbation requise",
   "ask.card.title_batch": "Appliquer {count} modifications\u202f?",
   "ask.card.mode_why": "Mode d’approbation\u00a0: Demander avant de modifier",
+  "ask.card.publishes": "Publie hors de cet ordinateur, en votre nom",
   "ask.card.asks_each_time":
     "Demandé à chaque fois\u00a0: cette ligne écrit un fichier ou exécute une commande dans une autre",
   "ask.card.title_browser": "Autoriser cette action du navigateur\u202f?",

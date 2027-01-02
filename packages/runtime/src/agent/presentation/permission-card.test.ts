@@ -51,6 +51,13 @@ describe("a command the sandbox was opened for", () => {
     expect(view.title).toBe("Run this command outside the sandbox?");
   });
 
+  it("says when a command publishes in the user's name, whatever stands before it", () => {
+    const post = "git status && gh pr comment 4 --body Done";
+    const view = (command: string) => card({ command, reason: command, leavesSandbox: true });
+    expect(view(post).subtitle).toBe("Publishes outside this computer, in your name");
+    expect(view("gh pr view 4").subtitle).toBe("");
+  });
+
   it("names package downloads in one word on the button, their registries above it", () => {
     const downloads = wideningRule({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] })!;
     const view = card({ command: "npm ci", reason: "npm ci", rememberRule: downloads });

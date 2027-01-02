@@ -27,6 +27,8 @@ import type {
 } from "../../contracts/permission-presentation.js";
 import { parseSessionShellRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
 import { PACKAGE_DOWNLOADS_LABEL } from "../../sandbox/network-policy.js";
+import { publishesSignedIn } from "../../sandbox/shell/git-segment.js";
+import { findMatchingSegment } from "../../sandbox/shell/shell-command-segments.js";
 
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
 
@@ -46,6 +48,11 @@ function isMcpTool(toolName: string): boolean {
 /** The tools whose card title already asks for exactly what they do. */
 function isCommandTool(toolName: string): boolean {
   return toolName === "shell_exec" || toolName === "shell_start";
+}
+
+/** Some part of the line changes something at the hosting service in the user's name. */
+function publishes(command: string): boolean {
+  return findMatchingSegment(command, publishesSignedIn) !== undefined;
 }
 
 /** The command or compound parts the card shows; empty for a question about what a call left behind. */
@@ -90,6 +97,9 @@ function toolLabelPhrase(ask: PendingAsk): DisplayPhrase | undefined {
   const { rememberRule } = ask;
   if (rememberRule && parseWideningRule(rememberRule.rule)) {
     return phrase("ask.card.widening_why", { what: rememberRule.label });
+  }
+  if (isCommandTool(ask.toolName) && publishes(ask.command ?? "")) {
+    return phrase("ask.card.publishes");
   }
   if (ask.asksEachTime) return phrase("ask.card.asks_each_time");
   if (isCommandTool(ask.toolName) || !ask.command?.trim()) return undefined;
