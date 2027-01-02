@@ -19,7 +19,7 @@ import { fileChangePreview, runFileChangePreview } from "../file-change-preview.
 import { readMediaTranscript } from "../media-transcript.js";
 import { readNotebookPreview } from "../notebook-preview.js";
 import { readTablePreview } from "../table-preview.js";
-import { gitDiscardNotice } from "../workspace-git-commit.js";
+import { gitDiscardNotice } from "../user-undo-notices.js";
 import { resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
 
 /** The caller's last `revision` of the git changes list, when it sent one. */

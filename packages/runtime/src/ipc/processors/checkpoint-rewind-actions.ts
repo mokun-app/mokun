@@ -8,6 +8,7 @@ import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
 import { filesCommittedSince, type LocalCommit } from "../workspace-git-committed.js";
+import { answerChangeNotice } from "../user-undo-notices.js";
 import { noteCommitsThatStay } from "./commits-that-stay.js";
 import { filesStashedSince } from "../workspace-git-stashed.js";
 import { cutConversation } from "../../agent/user-message-resubmit.js";
@@ -19,7 +20,7 @@ export type RewindParams = IpcGenerationMethods["rewindTo"]["params"];
 export type RevertFileParams = IpcGenerationMethods["revertCheckpointFile"]["params"];
 
 export function revertCheckpointFile(
-  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
+  deps: Pick<IpcServerDeps, "agentController" | "checkpointManager" | "store">,
   params: RevertFileParams
 ): IpcGenerationMethods["revertCheckpointFile"]["result"] {
   const runId = params.runId?.trim();
@@ -44,6 +45,12 @@ export function revertCheckpointFile(
     ? manager.redoFile(runId, relPath)
     : manager.revertFile(runId, relPath);
   if ("error" in result) return { success: false, reason: result.error };
+  // To the model the edit would just be gone, and it would restore it.
+  deps.agentController
+    .warmSideCallLane()
+    .noteHistoryFact(
+      answerChangeNotice(result.paths ?? [result.relPath], params.redo ? "redo" : "undo")
+    );
   return {
     success: true,
     outcome: result.outcome,

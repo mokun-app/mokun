@@ -18,6 +18,8 @@ import { writeWorkspaceFileAction } from "./workspace-inspector-actions.js";
 let root = "";
 let manager: CheckpointManager;
 let deps: IpcServerDeps;
+/** What the conversation was told. */
+let facts: string[];
 
 const at = (rel: string) => path.join(root, rel);
 const read = (rel: string) => readFileSync(at(rel), "utf8");
@@ -46,11 +48,15 @@ const rewind = (runId: string, onChanged?: RewindParams["onChanged"]) =>
 beforeEach(() => {
   root = makeTempDirSync("mokun-rewind-changed-");
   manager = new CheckpointManager(root, "chat-1");
+  facts = [];
   deps = {
     workspaceRoot: root,
     checkpointManager: manager,
     store: new AgentStore(),
-    agentController: { truncateConversationHistory: () => undefined }
+    agentController: {
+      truncateConversationHistory: () => undefined,
+      warmSideCallLane: () => ({ noteHistoryFact: (fact: string) => facts.push(fact) > 0 })
+    }
   } as unknown as IpcServerDeps;
   writeFileSync(at("plan.txt"), "original");
   writeFileSync(at("notes.txt"), "original notes");
@@ -200,6 +206,21 @@ describe("redoing one undone file", () => {
     revertCheckpointFile(deps, { runId, path: rel, onChanged: "overwrite" });
   const redo = (runId: string, rel: string, onChanged?: "overwrite") =>
     revertCheckpointFile(deps, { runId, path: rel, redo: true, ...(onChanged && { onChanged }) });
+
+  it("tells the conversation whose decision it was, and nothing when nothing was undone", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+    foreignWrite("plan.txt", "typed in another editor");
+    revertCheckpointFile(deps, { runId: run, path: "plan.txt" });
+    expect(facts).toEqual([]);
+
+    undo(run, "plan.txt");
+    redo(run, "plan.txt");
+    expect(facts).toHaveLength(2);
+    expect(facts[0]).toMatch(/^\[USER COMMIT\] The user undid your change in plan\.txt/);
+    expect(facts[0]).toContain("do not put it back unasked");
+    expect(facts[1]).toContain("had undone in plan.txt back in");
+  });
 
   it("puts the change back, and undo and redo can follow each other", async () => {
     const run = manager.beginRun("agent");
