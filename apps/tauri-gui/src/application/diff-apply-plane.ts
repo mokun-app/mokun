@@ -31,12 +31,19 @@ export function relativePathForEditor(
   return path;
 }
 
-export function filesChangedHeaderTitle(visibleCount: number, revertedCount: number): string {
+/** `stashedCount`: of the reverted files, those whose change lies on git's stash. */
+export function filesChangedHeaderTitle(
+  visibleCount: number,
+  revertedCount: number,
+  stashedCount = 0
+): string {
   if (visibleCount === 0 && revertedCount > 0) {
     const base = uiText("app.domain.diff.filesChanged", { count: revertedCount });
     return uiText("app.domain.diff.withUndone", {
       base,
-      undone: uiText("chat.filesChanged.undone")
+      undone: uiText(
+        stashedCount === revertedCount ? "chat.filesChanged.stashed" : "chat.filesChanged.undone"
+      )
     });
   }
   const base = uiText("app.domain.diff.filesChanged", { count: visibleCount });

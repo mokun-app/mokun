@@ -1,64 +1,15 @@
-import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { lstat, rm } from "node:fs/promises";
-import { isEscapingRelative } from "@mokun/core";
-
+import { resolveContainedWorkspacePath } from "./workspace-contained-path.js";
 import { validateHunkBody } from "./workspace-git-hunk.js";
+import { stashCount } from "./workspace-git-stashed.js";
 import { parsePatch, untrackedPatch, type WorkspaceDiffHunk } from "./workspace-git-patch.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { hostGitLearned, spawnHostGit } from "../workspace/host-git.js";
-import {
-  noteSuppressedError,
-  unknownErrorCode,
-  unknownErrorMessage
-} from "../utils/unknown-error.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asScalarString } from "../utils/unknown-record.js";
 import { childInput } from "../utils/child-input.js";
-
-/**
- * `abs` with symlinks followed as far as it exists: the nearest existing
- * ancestor is resolved and the missing tail re-appended, so a path that does
- * not exist yet is judged by where its parent really lives. Any other
- * filesystem error is returned as null.
- */
-function realPathOfNearestAncestor(abs: string): string | null {
-  const tail: string[] = [];
-  let cursor = abs;
-  for (;;) {
-    try {
-      return path.join(fs.realpathSync(cursor), ...tail.reverse());
-    } catch (error) {
-      const parent = path.dirname(cursor);
-      if (unknownErrorCode(error) !== "ENOENT" || parent === cursor) {
-        noteSuppressedError("workspace-git-inspector.realpath", error, "probe");
-        return null;
-      }
-      tail.push(path.basename(cursor));
-      cursor = parent;
-    }
-  }
-}
-
-/** True when `abs` lands inside the workspace once symlinks are followed; fails closed. */
-export function isRealPathInsideWorkspace(workspaceRoot: string, abs: string): boolean {
-  const realRoot = realPathOfNearestAncestor(workspaceRoot);
-  const real = realPathOfNearestAncestor(abs);
-  if (realRoot === null || real === null) return false;
-  return real === realRoot || real.startsWith(realRoot + path.sep);
-}
-
-export function resolveContainedWorkspacePath(
-  workspaceRoot: string,
-  filePath: string
-): { rel: string; abs: string } | { error: string } {
-  const abs = path.resolve(workspaceRoot, filePath);
-  const rel = path.relative(workspaceRoot, abs);
-  if (isEscapingRelative(rel) || !isRealPathInsideWorkspace(workspaceRoot, abs)) {
-    return { error: `Path escapes workspace root: ${filePath}` };
-  }
-  return { rel: rel.replace(/\\/g, "/"), abs };
-}
 
 export type WorkspaceDiffFile = {
   id: string;
@@ -219,7 +170,14 @@ async function diffFileFor(
 }
 
 export type WorkspaceGitChanges =
-  | { success: true; repo: true; files: WorkspaceDiffFile[]; revision: string }
+  | {
+      success: true;
+      repo: true;
+      files: WorkspaceDiffFile[];
+      /** Entries on git's stash, told only where no changed file is left to show. */
+      stashes?: number;
+      revision: string;
+    }
   | { success: true; repo: true; unchanged: true; revision: string }
   | { success: true; repo: false; files: []; revision: "" }
   | { success: false; error: string };
@@ -278,13 +236,15 @@ async function loadChanges(
     ]);
     const prefix = prefixText.trim();
     const entries = parseGitStatus(statusText, prefix);
-    const revision = await changesRevision(workspaceRoot, statusText, numstatText, entries);
+    const stashes = entries.length === 0 ? await stashCount(workspaceRoot) : 0;
+    const told = `${numstatText}\0${stashes}`;
+    const revision = await changesRevision(workspaceRoot, statusText, told, entries);
     if (ifRevisionNot === revision) return { success: true, repo: true, unchanged: true, revision };
     const stats = parseNumstat(numstatText, prefix);
     const files = await mapBounded(entries, PATCH_CONCURRENCY, (entry) =>
       diffFileFor(entry, workspaceRoot, stats, base)
     );
-    return { success: true, repo: true, files, revision };
+    return { success: true, repo: true, files, ...(stashes > 0 ? { stashes } : {}), revision };
   } catch (error) {
     return {
       success: false,

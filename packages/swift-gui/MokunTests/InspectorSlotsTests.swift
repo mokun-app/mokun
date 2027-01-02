@@ -72,13 +72,13 @@ final class InspectorSlotsTests: XCTestCase {
     func testChangesPollCarriesTheRepoVerdict() async throws {
         let api = MokunAPIService.shared
         let withRepo = Data(#"{"id":"1","result":{"success":true,"repo":false,"files":[]}}"#.utf8)
-        guard case .changed(let files, _, let repo) = try await api.decodeWorkspaceGitChangesResult(withRepo) else {
+        guard case .changed(let files, _, let repo, _) = try await api.decodeWorkspaceGitChangesResult(withRepo) else {
             return XCTFail("expected a changed poll")
         }
         XCTAssertTrue(files.isEmpty)
         XCTAssertEqual(repo, false)
         let old = Data(#"{"id":"1","result":{"success":true,"revision":"r1","files":[]}}"#.utf8)
-        guard case .changed(_, _, let missing) = try await api.decodeWorkspaceGitChangesResult(old) else {
+        guard case .changed(_, _, let missing, _) = try await api.decodeWorkspaceGitChangesResult(old) else {
             return XCTFail("expected a changed poll")
         }
         XCTAssertNil(missing, "no repo field: the client probes as before")

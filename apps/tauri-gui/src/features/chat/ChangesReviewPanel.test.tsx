@@ -30,7 +30,7 @@ function show(review: Partial<ChangesReview> = {}, actions: Partial<ChangesRevie
       }}
       actions={{
         revertFile: async () => true,
-        undoneFiles: async () => ({ paths: [], discarded: [] }),
+        undoneFiles: async () => ({ paths: [], discarded: [], stashed: [] }),
         openInEditor: vi.fn(),
         workspaceRoot: "/ws",
         fetchMessageDetails: async () => ({ diff: DIFF_A }),
@@ -70,13 +70,20 @@ describe("ChangesReviewPanel", () => {
   });
 
   it("offers Redo for what the runtime still knows as undone", async () => {
-    show({}, { undoneFiles: async () => ({ paths: ["src/b.ts"], discarded: [] }) });
+    show({}, { undoneFiles: async () => ({ paths: ["src/b.ts"], discarded: [], stashed: [] }) });
     expect(await screen.findByRole("button", { name: "Redo" })).toBeDefined();
     expect(screen.getByText("Undone")).toBeDefined();
   });
 
+  it("says of a change on the stash that it is stashed, not undone", async () => {
+    const stashed = ["src/b.ts"];
+    show({}, { undoneFiles: async () => ({ paths: [], discarded: stashed, stashed }) });
+    expect(await screen.findByText("Stashed")).toBeDefined();
+    expect(screen.queryByText("Undone")).toBeNull();
+  });
+
   it("calls a discarded file undone and offers nothing it cannot do", async () => {
-    show({}, { undoneFiles: async () => ({ paths: [], discarded: ["src/b.ts"] }) });
+    show({}, { undoneFiles: async () => ({ paths: [], discarded: ["src/b.ts"], stashed: [] }) });
     expect(await screen.findByText("Undone")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Redo" })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(1);

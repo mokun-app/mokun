@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   fileUndone,
   useDiscardedFiles,
+  useStashedFiles,
   useUndoneFiles,
   type ChangesReview,
   type UndoneRunFiles
@@ -75,6 +76,7 @@ export function useChangesReview(review: ChangesReview, actions: ChangesReviewAc
   const runId = review.checkpointRunId;
   const undone = useUndoneFiles(runId);
   const discarded = useDiscardedFiles(runId);
+  const stashed = useStashedFiles(runId);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const { diffs, hydrating } = useHydratedDiffs(review, actions);
@@ -112,6 +114,7 @@ export function useChangesReview(review: ChangesReview, actions: ChangesReviewAc
   return {
     undone,
     discarded,
+    stashed,
     pendingPath,
     failure,
     diffs,

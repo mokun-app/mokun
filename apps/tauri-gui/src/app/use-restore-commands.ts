@@ -135,8 +135,12 @@ export function useRestoreCommands(
     async (runId: string): Promise<UndoneRunFiles | null> => {
       const outcome = await chatStore.executeRaw("undoneCheckpointFiles", { runId });
       if (outcome.kind !== "ok" || !isRecord(outcome.result)) return null;
-      const { paths, discarded } = outcome.result;
-      return { paths: readStrings(paths), discarded: readStrings(discarded) };
+      const { paths, discarded, stashed } = outcome.result;
+      return {
+        paths: readStrings(paths),
+        discarded: readStrings(discarded),
+        stashed: readStrings(stashed)
+      };
     },
     [chatStore]
   );

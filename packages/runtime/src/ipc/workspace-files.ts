@@ -16,7 +16,7 @@ import { MAX_READ_MAX_BYTES } from "./browser.js";
 import {
   isRealPathInsideWorkspace,
   resolveContainedWorkspacePath
-} from "./workspace-git-inspector.js";
+} from "./workspace-contained-path.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** Hard cap per listing page; beyond it the client descends by subdirectory. */

@@ -39,7 +39,7 @@ const second = answer("a2", 3, "clover.md");
 
 const commands = {
   revertCheckpointFile: async () => true,
-  undoneCheckpointFiles: async () => ({ paths: [], discarded: [] }),
+  undoneCheckpointFiles: async () => ({ paths: [], discarded: [], stashed: [] }),
   fetchMessageDetailsBody: async () => null,
   gitHistory: {
     page: async () => null,

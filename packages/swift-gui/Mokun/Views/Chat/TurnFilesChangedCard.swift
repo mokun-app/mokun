@@ -100,7 +100,8 @@ struct TurnFilesChangedCard: View {
     private var headerTitle: String {
         DiffApplyPlane.headerTitle(
             visibleCount: visibleFiles.count,
-            revertedCount: summary.files.count - visibleFiles.count
+            revertedCount: summary.files.count - visibleFiles.count,
+            stashedCount: summary.files.count { applyModel.stashedPaths.contains($0.path) }
         )
     }
 

@@ -148,7 +148,7 @@ struct AnswerFileCard: View {
             isUndone: isReverted, isExpanded: $isExpanded
         ) {
             if isReverted {
-                Text("Undone")
+                Text(applyModel.stateOfGone(file.path))
                     .font(MokunType.chrome(MokunType.badge, weight: .semibold))
                     .foregroundStyle(MokunTheme.inkMuted)
                 if !applyModel.discardedPaths.contains(file.path) { redoButton }

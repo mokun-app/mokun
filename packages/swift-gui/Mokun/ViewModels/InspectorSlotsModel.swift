@@ -55,7 +55,7 @@ final class InspectorSlotsModel {
         do {
             switch try await api.loadWorkspaceGitChanges() {
             case .unchanged: isGitRepository = true
-            case .changed(_, _, let repo): isGitRepository = Self.repositoryVerdict(runtime: repo, localProbe: local)
+            case .changed(_, _, let repo, _): isGitRepository = Self.repositoryVerdict(runtime: repo, localProbe: local)
             }
         } catch {
             guard !Task.isCancelled else { return }

@@ -56,7 +56,7 @@ describe("TurnFilesChangedCard", () => {
         mode="light"
         summary={summary}
         checkpointRunId="run-discarded"
-        undoneFiles={async () => ({ paths: [], discarded })}
+        undoneFiles={async () => ({ paths: [], discarded, stashed: [] })}
         onReview={vi.fn()}
       />
     );

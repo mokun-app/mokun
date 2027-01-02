@@ -201,17 +201,17 @@ describe("redoing one undone file", () => {
   const redo = (runId: string, rel: string, onChanged?: "overwrite") =>
     revertCheckpointFile(deps, { runId, path: rel, redo: true, ...(onChanged && { onChanged }) });
 
-  it("puts the change back, and undo and redo can follow each other", () => {
+  it("puts the change back, and undo and redo can follow each other", async () => {
     const run = manager.beginRun("agent");
     agentWrite("plan.txt", "by agent");
 
     for (let round = 0; round < 2; round += 1) {
       expect(undo(run, "plan.txt")).toMatchObject({ success: true, redoable: true });
       expect(read("plan.txt")).toBe("original");
-      expect(undoneCheckpointFiles(deps, { runId: run }).paths).toEqual(["plan.txt"]);
+      expect((await undoneCheckpointFiles(deps, { runId: run })).paths).toEqual(["plan.txt"]);
       expect(redo(run, "plan.txt")).toMatchObject({ success: true, path: "plan.txt" });
       expect(read("plan.txt")).toBe("by agent");
-      expect(undoneCheckpointFiles(deps, { runId: run }).paths).toEqual([]);
+      expect((await undoneCheckpointFiles(deps, { runId: run })).paths).toEqual([]);
     }
   });
 
@@ -256,7 +256,7 @@ describe("redoing one undone file", () => {
     expect(read("plan.txt")).toBe("by agent");
   });
 
-  it("survives a restart although the run holds nothing else", () => {
+  it("survives a restart although the run holds nothing else", async () => {
     const run = manager.beginRun("agent");
     agentWrite("plan.txt", "by agent");
     undo(run, "plan.txt");
@@ -265,7 +265,7 @@ describe("redoing one undone file", () => {
     manager = new CheckpointManager(root, "chat-1");
     deps = { ...deps, checkpointManager: manager } as IpcServerDeps;
     manager.beginRun("the next message");
-    expect(undoneCheckpointFiles(deps, { runId: run }).paths).toEqual(["plan.txt"]);
+    expect((await undoneCheckpointFiles(deps, { runId: run })).paths).toEqual(["plan.txt"]);
     expect(redo(run, "plan.txt").success).toBe(true);
     expect(read("plan.txt")).toBe("by agent");
     expect(manager.listRuns().map((r) => r.runId)).toContain(run);

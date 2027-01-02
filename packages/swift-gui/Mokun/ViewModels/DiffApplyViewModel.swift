@@ -20,6 +20,8 @@ struct UndoneRunFiles: Equatable {
     var paths: Set<String>
     /// Back in an older state without this run's undo, so nothing can put them back.
     var discarded: Set<String>
+    /// Those of the discarded whose change lies on git's stash.
+    var stashed: Set<String> = []
 }
 
 /// Files undone or discarded per checkpoint run, for every card and review of that run.
@@ -39,11 +41,13 @@ final class UndoneFiles {
 
     func discarded(of run: String?) -> Set<String> { run.flatMap { byRun[$0]?.discarded } ?? [] }
 
+    func stashed(of run: String?) -> Set<String> { run.flatMap { byRun[$0]?.stashed } ?? [] }
+
     func noteDiscard() { discards += 1 }
 
     /// The runtime's answer: its undone files join those undone here since it was asked.
     func load(_ files: UndoneRunFiles, of run: String) {
-        let next = UndoneRunFiles(paths: self[run].union(files.paths), discarded: files.discarded)
+        let next = UndoneRunFiles(paths: self[run].union(files.paths), discarded: files.discarded, stashed: files.stashed)
         if byRun[run] != next { byRun[run] = next }
     }
 }
@@ -57,6 +61,11 @@ final class DiffApplyViewModel {
     var revertedPaths: Set<String> { UndoneFiles.shared[checkpointRunId].union(discardedPaths) }
     /// Those of them Redo cannot put back.
     var discardedPaths: Set<String> { UndoneFiles.shared.discarded(of: checkpointRunId) }
+    /// Those of the discarded whose change lies on git's stash.
+    var stashedPaths: Set<String> { UndoneFiles.shared.stashed(of: checkpointRunId) }
+    func stateOfGone(_ path: String) -> String {
+        stashedPaths.contains(path) ? String(localized: "Stashed") : String(localized: "Undone")
+    }
     var pendingPath: String?
     var failure: String?
     /// Waits for an answer: something other than this chat wrote the files since.
@@ -253,12 +262,15 @@ enum DiffApplyPlane {
         return path
     }
 
+    /// `stashedCount`: of the reverted files, those whose change lies on git's stash.
     static func headerTitle(
         visibleCount: Int,
-        revertedCount: Int
+        revertedCount: Int,
+        stashedCount: Int = 0
     ) -> String {
         guard visibleCount > 0 || revertedCount == 0 else {
-            return String(localized: "\(revertedCount) files changed") + " · " + String(localized: "Undone")
+            let state = stashedCount == revertedCount ? String(localized: "Stashed") : String(localized: "Undone")
+            return String(localized: "\(revertedCount) files changed") + " · " + state
         }
         let base = String(localized: "\(visibleCount) files changed")
         return revertedCount == 0 ? base : "\(base) · " + String(localized: "\(revertedCount) undone")

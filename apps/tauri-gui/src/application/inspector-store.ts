@@ -40,6 +40,8 @@ export interface InspectorState {
   gitFiles: GitDiffFile[];
   /** `revision` of the list in `gitFiles` (sent back as `ifRevisionNot`); null before the first full answer or after a failure. */
   gitRevision: string | null;
+  /** Entries on git's stash; told only while there is no changed file. */
+  gitStashes: number;
   /** Last `loadWorkspaceGitChanges` failure; null when the list is fresh. */
   gitError: string | null;
   /** Agent drilled into in the Agents tab; null shows the list. */
@@ -61,6 +63,7 @@ export const INITIAL_INSPECTOR: InspectorState = {
   selectedArtifactPath: null,
   gitFiles: [],
   gitRevision: null,
+  gitStashes: 0,
   gitError: null,
   selectedSubAgentId: null,
   gitAvailable: false,
@@ -157,6 +160,8 @@ function readGitDiffFile(value: unknown): GitDiffFile | null {
 /** The workspace's uncommitted files, loaded once for every place that shows them. */
 export interface WorkspaceChanges {
   files: GitDiffFile[];
+  /** Entries on git's stash; told only while there is no changed file. */
+  stashes: number;
   error: string | null;
   /** The runtime answered that the folder is no git repository. */
   notRepo: boolean;
@@ -198,6 +203,7 @@ export function gitCleared(state: InspectorState): InspectorState {
     ...state,
     gitFiles: [],
     gitRevision: null,
+    gitStashes: 0,
     gitError: null,
     gitAvailable: false,
     gitRepo: null
@@ -264,6 +270,7 @@ export function gitChangesListed(state: InspectorState, result: unknown): Inspec
     ...state,
     gitFiles: files,
     gitRevision,
+    gitStashes: typeof result.stashes === "number" ? result.stashes : 0,
     gitError: null,
     gitAvailable: true,
     gitRepo: true

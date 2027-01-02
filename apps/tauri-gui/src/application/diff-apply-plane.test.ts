@@ -25,6 +25,8 @@ describe("diff-apply-plane", () => {
     expect(filesChangedHeaderTitle(1, 0)).toBe("1 file changed");
     expect(filesChangedHeaderTitle(2, 1)).toBe("2 files changed · 1 undone");
     expect(filesChangedHeaderTitle(0, 1)).toBe("1 file changed · Undone");
+    expect(filesChangedHeaderTitle(0, 2, 2)).toBe("2 files changed · Stashed");
+    expect(filesChangedHeaderTitle(0, 2, 1)).toBe("2 files changed · Undone");
   });
 
   it("resolves editor-relative paths under the workspace root", () => {

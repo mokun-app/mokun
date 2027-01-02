@@ -22,7 +22,8 @@ import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error
 import { asRecordOrEmpty } from "../utils/unknown-record.js";
 import { runHostProgram } from "../workspace/host-git.js";
 import type { ChatFileHistory } from "./workspace-git-foreign-changes.js";
-import { applyPatch, resolveContainedWorkspacePath } from "./workspace-git-inspector.js";
+import { resolveContainedWorkspacePath } from "./workspace-contained-path.js";
+import { applyPatch } from "./workspace-git-inspector.js";
 import { parsePatch, type WorkspaceDiffHunk } from "./workspace-git-patch.js";
 
 const requireOwn = createRequire(import.meta.url);

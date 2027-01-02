@@ -477,6 +477,7 @@ const en = {
     review: "Review",
     changes: "Changes",
     undone: "Undone",
+    stashed: "Stashed",
     undoing: "Undoing…",
     undo: "Undo"
   },
@@ -1120,6 +1121,7 @@ export const chat: SectionCatalogs<typeof en> = {
       review: "Prüfen",
       changes: "Änderungen",
       undone: "Rückgängig gemacht",
+      stashed: "Im Stash",
       undoing: "Wird rückgängig gemacht…",
       undo: "Rückgängig"
     },
@@ -1765,6 +1767,7 @@ export const chat: SectionCatalogs<typeof en> = {
       review: "Revisar",
       changes: "Cambios",
       undone: "Deshecho",
+      stashed: "En el stash",
       undoing: "Deshaciendo…",
       undo: "Deshacer"
     },
@@ -2417,6 +2420,7 @@ export const chat: SectionCatalogs<typeof en> = {
       review: "Relire",
       changes: "Modifications",
       undone: "Annulé",
+      stashed: "Dans le stash",
       undoing: "Annulation…",
       undo: "Annuler"
     },
@@ -3049,6 +3053,7 @@ export const chat: SectionCatalogs<typeof en> = {
       review: "审查",
       changes: "更改",
       undone: "已撤销",
+      stashed: "已贮藏",
       undoing: "正在撤销…",
       undo: "撤销"
     },
@@ -3673,6 +3678,7 @@ export const chat: SectionCatalogs<typeof en> = {
       review: "確認",
       changes: "変更",
       undone: "元に戻しました",
+      stashed: "スタッシュ済み",
       undoing: "元に戻しています…",
       undo: "元に戻す"
     },

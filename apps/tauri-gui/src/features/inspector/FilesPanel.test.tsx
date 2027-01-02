@@ -89,6 +89,17 @@ describe("FilesPanel", () => {
     );
     expect(screen.queryByText("0 changed files")).toBeNull();
     expect(screen.getByText("No local changes.")).toBeDefined();
+    rerender(
+      <FilesPanel
+        mode="light"
+        changes={changesStub({ stashes: 2 })}
+        shownPath={null}
+        onShowFile={() => {}}
+        onShowCommits={() => {}}
+      />
+    );
+    expect(screen.getByText("No local changes.")).toBeDefined();
+    expect(screen.getByText("2 stashes keep work put aside.")).toBeDefined();
   });
 
   it("shows the loading state while the first load is in flight", () => {

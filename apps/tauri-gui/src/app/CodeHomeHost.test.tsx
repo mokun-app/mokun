@@ -58,6 +58,7 @@ function input(tab: ProjectHomeTab, overrides: Partial<CodeHomeHostInput> = {}):
     commands: {} as AppCommands,
     uncommitted: {
       files: [],
+      stashes: 0,
       error: null,
       notRepo: false,
       loading: false,

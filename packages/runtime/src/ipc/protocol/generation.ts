@@ -116,11 +116,12 @@ export interface IpcGenerationMethods {
   };
   /**
    * The files of a run whose change is no longer on disk: `paths` were undone and can be put
-   * back, as their undo named them; `discarded` hold a state from before the run without it.
+   * back, as their undo named them; `discarded` hold a state from before the run without it,
+   * and of those git's stash keeps the change of the `stashed`.
    */
   undoneCheckpointFiles: {
     params: { runId: string };
-    result: { paths: string[]; discarded: string[] };
+    result: { paths: string[]; discarded: string[]; stashed: string[] };
   };
   regenerateResponse: {
     params: { userMessageId: string; assistantMessageId: string };

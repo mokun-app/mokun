@@ -156,6 +156,7 @@ export function useGitChanges(
   const discards = useDiscards(chatStore, chat, loadGitChanges);
   return {
     files: inspector.gitFiles,
+    stashes: inspector.gitStashes,
     error: inspector.gitError,
     notRepo: inspector.gitRepo === false,
     loading: gitLoading || gitUnanswered(inspector),

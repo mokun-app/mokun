@@ -6,7 +6,11 @@
 import { Divider } from "../../ui/primitives/Divider.js";
 import type { JSX } from "react";
 import type { TurnFilesChangedFileView, TurnFilesChangedView } from "../../domain/presentation.js";
-import { useUndoneFiles, type ChangesReview } from "../../application/changes-review.js";
+import {
+  useStashedFiles,
+  useUndoneFiles,
+  type ChangesReview
+} from "../../application/changes-review.js";
 import {
   filesChangedHeaderTitle,
   visibleChangedFiles,
@@ -118,10 +122,15 @@ export function TurnFilesChangedCard({
 }: TurnFilesChangedCardProps): JSX.Element {
   const palette = paletteFor(mode);
   const undone = useUndoneFiles(checkpointRunId);
+  const stashed = useStashedFiles(checkpointRunId);
   useLoadUndoneFiles(checkpointRunId, undoneFiles);
   const visible = visibleChangedFiles(summary, undone);
   const listed = visible.length > LISTED_FILES + 1 ? visible.slice(0, LISTED_FILES) : visible;
-  const header = filesChangedHeaderTitle(visible.length, summary.files.length - visible.length);
+  const header = filesChangedHeaderTitle(
+    visible.length,
+    summary.files.length - visible.length,
+    summary.files.filter((file) => stashed.has(file.path)).length
+  );
   const review = (focus: string | null): void =>
     onReview({ files: summary.files, checkpointRunId, hydrationSources, focus });
 

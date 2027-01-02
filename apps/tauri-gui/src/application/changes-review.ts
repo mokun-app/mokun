@@ -58,6 +58,8 @@ interface RunUndone {
   undone: ReadonlySet<string>;
   /** Back in an older state without this run's undo, so nothing can put them back. */
   discarded: ReadonlySet<string>;
+  /** Those of the discarded whose change lies on git's stash. */
+  stashed: ReadonlySet<string>;
   all: ReadonlySet<string>;
 }
 
@@ -214,12 +216,18 @@ export function useDiscardedFiles(runId: string | null): ReadonlySet<string> {
   return useSyncExternalStore(subscribe, () => undone.get(runId ?? "")?.discarded ?? NO_PATHS);
 }
 
+/** Those of them that lie on git's stash. */
+export function useStashedFiles(runId: string | null): ReadonlySet<string> {
+  return useSyncExternalStore(subscribe, () => undone.get(runId ?? "")?.stashed ?? NO_PATHS);
+}
+
 function setUndone(
   runId: string,
   next: ReadonlySet<string>,
-  discarded: ReadonlySet<string> = undone.get(runId)?.discarded ?? NO_PATHS
+  discarded: ReadonlySet<string> = undone.get(runId)?.discarded ?? NO_PATHS,
+  stashed: ReadonlySet<string> = undone.get(runId)?.stashed ?? NO_PATHS
 ): void {
-  undone.set(runId, { undone: next, discarded, all: new Set([...next, ...discarded]) });
+  undone.set(runId, { undone: next, discarded, stashed, all: new Set([...next, ...discarded]) });
   changed();
 }
 
@@ -244,11 +252,17 @@ export function changesDiscarded(): void {
 export interface UndoneRunFiles {
   paths: readonly string[];
   discarded: readonly string[];
+  stashed: readonly string[];
 }
 
 /** What the runtime still knows as undone, so a review opened after a restart offers Redo again. */
 export function undoneFilesLoaded(runId: string, files: UndoneRunFiles): void {
   const known = undone.get(runId);
   if (!known && files.paths.length === 0 && files.discarded.length === 0) return;
-  setUndone(runId, new Set([...(known?.undone ?? []), ...files.paths]), new Set(files.discarded));
+  setUndone(
+    runId,
+    new Set([...(known?.undone ?? []), ...files.paths]),
+    new Set(files.discarded),
+    new Set(files.stashed)
+  );
 }

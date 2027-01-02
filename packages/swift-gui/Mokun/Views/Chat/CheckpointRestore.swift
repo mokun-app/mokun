@@ -122,7 +122,11 @@ extension MokunAPIService {
     func undoneCheckpointFiles(runId: String) async -> UndoneRunFiles? {
         let raw = try? await performActionRaw(method: "undoneCheckpointFiles", params: ["runId": runId])
         guard let answer = raw as? [String: Any], let paths = answer["paths"] as? [String] else { return nil }
-        return UndoneRunFiles(paths: Set(paths), discarded: Set(answer["discarded"] as? [String] ?? []))
+        return UndoneRunFiles(
+            paths: Set(paths),
+            discarded: Set(answer["discarded"] as? [String] ?? []),
+            stashed: Set(answer["stashed"] as? [String] ?? [])
+        )
     }
 
     private func restore(

@@ -103,7 +103,11 @@ struct WorkspaceChangesContent<Files: View>: View {
             } else if model.revision == nil {
                 InspectorLoadingState(text: String(localized: "Checking project changes"))
             } else if model.files.isEmpty {
-                MokunEmptyState(title: "No local changes", systemImage: "checkmark.seal")
+                MokunEmptyState(
+                    title: "No local changes",
+                    message: model.stashes > 0 ? "\(model.stashes) stashes keep work put aside" : nil,
+                    systemImage: "checkmark.seal"
+                )
             } else {
                 files()
             }

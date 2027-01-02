@@ -122,6 +122,15 @@ export function WorkspaceChangesContent({
     );
   }
   return (
-    <EmptyState mode={mode} glyph="seal-check" text={uiText("inspector.changes.cleanDetail")} />
+    <EmptyState
+      mode={mode}
+      glyph="seal-check"
+      {...(changes.stashes > 0
+        ? {
+            title: uiText("inspector.changes.cleanDetail"),
+            text: uiText("inspector.changes.stashes", { count: changes.stashes })
+          }
+        : { text: uiText("inspector.changes.cleanDetail") })}
+    />
   );
 }

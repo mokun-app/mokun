@@ -8,6 +8,7 @@ import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
 import { filesCommittedSince } from "../workspace-git-committed.js";
+import { filesStashedSince } from "../workspace-git-stashed.js";
 import { messageDraft } from "../../sessions/session-fork.js";
 import { backgroundCommandsSince } from "../../tools/shell/shell-task-registry.js";
 import { offerRewindUndo } from "./checkpoint-rewind-undo.js";
@@ -51,11 +52,19 @@ export function revertCheckpointFile(
   };
 }
 
-export function undoneCheckpointFiles(
+export async function undoneCheckpointFiles(
   deps: Pick<IpcServerDeps, "checkpointManager">,
   params: { runId: string }
-): { paths: string[]; discarded: string[] } {
-  return deps.checkpointManager?.undoneFiles(params.runId) ?? { paths: [], discarded: [] };
+): Promise<IpcGenerationMethods["undoneCheckpointFiles"]["result"]> {
+  const manager = deps.checkpointManager;
+  if (!manager) return { paths: [], discarded: [], stashed: [] };
+  const files = manager.undoneFiles(params.runId);
+  const since = manager.listRuns().find(({ runId }) => runId === params.runId)?.startedAt;
+  const stashed =
+    since === undefined
+      ? []
+      : await filesStashedSince(manager.workspaceRoot, files.discarded, since);
+  return { ...files, stashed };
 }
 
 type CheckpointManagerPort = NonNullable<IpcServerDeps["checkpointManager"]>;

@@ -100,7 +100,9 @@ function AnswerActions({
     <>
       {undone ? (
         <span style={{ ...sizeStyle("caption", "semibold"), color: palette.inkMuted }}>
-          {uiText("chat.filesChanged.undone")}
+          {uiText(
+            model.stashed.has(file.path) ? "chat.filesChanged.stashed" : "chat.filesChanged.undone"
+          )}
         </span>
       ) : (
         <>

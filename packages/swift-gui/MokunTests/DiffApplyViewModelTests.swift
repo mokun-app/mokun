@@ -44,5 +44,6 @@ final class DiffApplyViewModelTests: XCTestCase {
         XCTAssertEqual(DiffApplyPlane.headerTitle(visibleCount: 1, revertedCount: 0), "1 file changed")
         XCTAssertEqual(DiffApplyPlane.headerTitle(visibleCount: 2, revertedCount: 1), "2 files changed · 1 undone")
         XCTAssertEqual(DiffApplyPlane.headerTitle(visibleCount: 0, revertedCount: 1), "1 file changed · Undone")
+        XCTAssertEqual(DiffApplyPlane.headerTitle(visibleCount: 0, revertedCount: 1, stashedCount: 1), "1 file changed · Stashed")
     }
 }

@@ -5,10 +5,10 @@ import Foundation
 private struct WorkspaceGitChangesActionEnvelope: Decodable {
     struct Payload: Decodable {
         let success: Bool
-        let unchanged: Bool?
+        let unchanged, repo: Bool?
         let revision: String?
-        let repo: Bool?
         let files: [MokunAPIService.WorkspaceDiffFileDTO]?
+        let stashes: Int?
         let error: String?
     }
 
@@ -298,7 +298,7 @@ extension MokunAPIService {
             throw APIError.serverError(payload.error ?? String(localized: "Failed to load git changes"))
         }
         if payload.unchanged == true { return .unchanged }
-        return .changed(files: payload.files ?? [], revision: payload.revision, repo: payload.repo)
+        return .changed(payload.files ?? [], revision: payload.revision, repo: payload.repo, stashes: payload.stashes ?? 0)
     }
 
     func discardWorkspaceGitFile(path: String, isUntracked: Bool, chat: String?) async throws -> Bool {
@@ -317,8 +317,8 @@ extension MokunAPIService {
 
     enum WorkspaceGitChangesPoll {
         case unchanged
-        /// `repo` is nil when the runtime predates the field.
-        case changed(files: [WorkspaceDiffFileDTO], revision: String?, repo: Bool?)
+        /// `repo` is nil when the runtime predates the field; `stashes` are told only where no changed file is left.
+        case changed(_ files: [WorkspaceDiffFileDTO], revision: String?, repo: Bool?, stashes: Int)
     }
 
     struct WorkspaceDiffFileDTO: Decodable {

@@ -42,6 +42,7 @@ export function uncommittedFiles(): GitDiffFile[] {
 export function changesStub(overrides: Partial<WorkspaceChanges> = {}): WorkspaceChanges {
   return {
     files: [],
+    stashes: 0,
     error: null,
     notRepo: false,
     loading: false,

@@ -68,6 +68,8 @@ final class WorkspaceChangesModel {
     private(set) var isLoading = false
     /// `revision` of `files`, sent back so an unchanged tree skips the patches; nil until this project answered.
     private(set) var revision: String?
+    /// Entries on git's stash; told only while there is no changed file.
+    private(set) var stashes = 0
     private(set) var errorMessage: String?
     /// A failed discard, until the next action.
     private(set) var actionError: String?
@@ -117,13 +119,14 @@ final class WorkspaceChangesModel {
                 guard isCurrent(), root == workspaceRoot, chat == self.chat else { return }
                 errorMessage = nil
                 // `unchanged`: the list on screen is current.
-                guard case .changed(let loaded, let revision, let repo) = answer else { return }
+                guard case .changed(let loaded, let revision, let repo, let stashes) = answer else { return }
                 if repo == false {
                     self.revision = nil
                     files = []
                     errorMessage = String(localized: "Not a git repository", comment: "Inspector Changes slot tooltip and empty state")
                 } else {
                     self.revision = revision
+                    self.stashes = stashes
                     let next = loaded.map(DiffFile.init)
                     if next != files { files = next }
                 }
