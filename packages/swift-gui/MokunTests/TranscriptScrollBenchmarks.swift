@@ -1,4 +1,5 @@
 import AppKit
+import Network
 import SwiftUI
 import XCTest
 @testable import Mokun
@@ -556,10 +557,40 @@ final class TranscriptViewportCoverageTests: XCTestCase {
         await harness.deliver(PerfFixtures.envelope("state", try PerfFixtures.stateJSON(sessionId: "aimed", messages: messages("aimed"))))
         await harness.settle()
         for _ in 0..<60 { await harness.frame() }
+        try assertLanded(on: "aimed_m21", in: harness)
+    }
+
+    /// The hit lies before the loaded part of the chat: its page is fetched, and the chat opens on it all the same.
+    func testAChatOpenedFromASearchHitFetchesAnOlderMessage() async throws {
+        let harness = try PerfHarness.scrollFixture()
+        defer { harness.close() }
+        await harness.settle()
+        let messages = PerfFixtures.transcript(prefix: "aimed", rows: 120, assistantBytes: 1_500, seed: 8)
+        let server = try await OlderPageServer(page: Array(messages.prefix(60)))
+        let usual = harness.api.baseURL
+        harness.api.baseURL = server.baseURL
+        defer { (harness.api.baseURL, server.listener.newConnectionHandler) = (usual, nil); server.listener.cancel() }
+
+        harness.appState.highlightMessage("aimed_m21", inSession: "aimed")
+        let opened = try PerfFixtures.stateJSON(
+            sessionId: "aimed", messages: Array(messages.suffix(60)), extra: ["transcriptOlderAvailable": true])
+        // The switch paints the newest messages it has kept first; they do not say whether there are older ones.
+        let kept = try JSONDecoder().decode(AgentState.self, from: JSONSerialization.data(withJSONObject: opened)).messages
+        harness.api.sessionMessageCache["aimed"] = kept
+        XCTAssertTrue(harness.api.beginOptimisticSwitch(to: "aimed"))
+        XCTAssertTrue(harness.api.paintOptimisticSwitch(to: "aimed"))
+        for _ in 0..<30 { await harness.frame() }
+        await harness.deliver(PerfFixtures.envelope("state", opened))
+        await harness.settle()
+        for _ in 0..<120 { await harness.frame() }
+        try assertLanded(on: "aimed_m21", in: harness)
+    }
+
+    private func assertLanded(on messageId: String, in harness: PerfHarness) throws {
         let state = try XCTUnwrap(harness.api.currentState)
-        let blocks = ChatTimelineBuilder(mode: .chat, sessionId: "aimed").build(messages: state.messages)
+        let blocks = ChatTimelineBuilder(mode: .chat, sessionId: state.sessionId ?? "").build(messages: state.messages)
         let table = ChatOutlineRowTable(blocks: blocks, loadedCount: blocks.count)
-        let rowId = table.itemIds[try XCTUnwrap(table.rowByMessageId["aimed_m21"])]
+        let rowId = table.itemIds[try XCTUnwrap(table.rowByMessageId[messageId], "the message was not fetched")]
         let snap = try XCTUnwrap(harness.scrollSnapshot())
         let row = try XCTUnwrap(snap.rows.first { $0.id == rowId }, "the target row is not mounted")
         XCTAssertTrue(row.bottom > snap.clipTop && row.top < snap.clipTop + snap.visibleHeight)
@@ -687,5 +718,31 @@ final class TranscriptViewportCoverageTests: XCTestCase {
             "clipTop=\(Int(last.clipTop)) visible=\(Int(last.visibleHeight)) document=\(Int(last.documentHeight)) "
                 + "rows=\(last.rows.sorted { $0.top < $1.top }.map { "\(Int($0.top))-\(Int($0.bottom))" })"
         )
+    }
+}
+
+/// Answers every request on a local port with one page of older messages.
+private final class OlderPageServer: Sendable {
+    let listener: NWListener
+    let baseURL: String
+
+    init(page: [[String: Any]]) async throws {
+        let result: [String: Any] = ["success": true, "messages": page, "olderAvailable": false]
+        let body = try JSONSerialization.data(withJSONObject: ["result": result])
+        let head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+        let answer = Data(head.utf8) + body
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        let listener = try NWListener(using: parameters)
+        listener.newConnectionHandler = { connection in
+            connection.start(queue: .global())
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { _, _, _, _ in
+                connection.send(content: answer, completion: .contentProcessed { _ in connection.cancel() })
+            }
+        }
+        listener.start(queue: .global())
+        while listener.state != .ready { try await Task.sleep(for: .milliseconds(5)) }
+        self.listener = listener
+        baseURL = "http://127.0.0.1:\(listener.port?.rawValue ?? 0)"
     }
 }

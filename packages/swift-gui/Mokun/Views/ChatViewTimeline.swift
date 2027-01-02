@@ -460,6 +460,7 @@ extension ChatView {
             .onChange(of: appState.highlightMessageId) { _, messageId in
                 handleHighlightMessage(messageId, proxy: proxy)
             }
+            .onChange(of: apiService.pendingSwitchSessionId == nil) { _, _ in pageInHighlight() }
             .onChange(of: ChatChromePolicy.LiveGenerationKey(
                 sessionId: apiService.chromeState?.sessionId,
                 generating: apiService.chromeState?.generating

@@ -92,9 +92,10 @@ extension ChatView {
     }
 
     /// Fetch the older pages up to a highlighted message this chat has not loaded. One that exists nowhere is
-    /// dropped: it must not leave the next chat in browse mode.
-    private func pageInHighlight() {
-        guard let id = appState.highlightMessageId, highlightIsForThisChat,
+    /// dropped: it must not leave the next chat in browse mode. A chat painted from the cache while it opens does not
+    /// know yet whether there are older pages.
+    func pageInHighlight() {
+        guard let id = appState.highlightMessageId, highlightIsForThisChat, apiService.pendingSwitchSessionId == nil,
               apiService.currentState?.messages.isEmpty == false, !isMessageLoaded(id) else { return }
         appState.highlightMessageId = nil
         if apiService.currentState?.transcriptOlderAvailable == true { revealOutlineAnchor(id) }
