@@ -9,6 +9,8 @@
 import type { AgentStore } from "./store/agent-store.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import type { AttachmentPort, ReadmitResult } from "../attachments/attachment-types.js";
+import { settleTodosAtRunEnd } from "./store/agent-store-reducers.js";
+import { todosAfterCut } from "../sessions/session-restore.js";
 
 export interface UserMessageResubmitDeps {
   store: AgentStore;
@@ -25,6 +27,25 @@ export interface UserMessageResubmitDeps {
 export interface TruncateToUserMessageResult {
   userMessage: StoreMessage;
   userIndex: number;
+}
+
+/** Cuts the chat back to its first `kept` messages, its task list with it. */
+export function cutConversation(store: AgentStore, kept: number): StoreMessage[] {
+  const { messages } = store.getState();
+  const retained = messages.slice(0, kept);
+  store.setState((prev) => ({
+    ...prev,
+    messages: retained,
+    todos: settleTodosAtRunEnd(todosAfterCut(prev.todos, messages, kept)),
+    streamingText: null,
+    streamingReasoning: null,
+    activeTool: null,
+    activeToolCallId: null,
+    generating: false,
+    isLoading: false,
+    composerQueue: []
+  }));
+  return retained;
 }
 
 /**
@@ -46,18 +67,7 @@ export function truncateToUserMessage(
     throw new Error("Unable to find the user message to edit");
   }
   const userMessage = state.messages[userIndex]!;
-  const retainedMessages = state.messages.slice(0, userIndex);
-  deps.store.setState((prev) => ({
-    ...prev,
-    messages: retainedMessages,
-    streamingText: null,
-    streamingReasoning: null,
-    activeTool: null,
-    activeToolCallId: null,
-    generating: false,
-    isLoading: false,
-    composerQueue: []
-  }));
+  const retainedMessages = cutConversation(deps.store, userIndex);
   deps.truncateConversationHistory(retainedMessages, state.messages);
   return { userMessage, userIndex };
 }

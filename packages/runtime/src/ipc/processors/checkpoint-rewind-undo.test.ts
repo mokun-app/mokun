@@ -77,6 +77,44 @@ describe("undoing a restored checkpoint", () => {
     expect(undoRewind(deps, undefined).success).toBe(false);
   });
 
+  it("puts the task list back to where the chat was cut, and the undo returns it", () => {
+    const list = (...statuses: string[]) =>
+      statuses.map((status, n) => ({ id: `${n}`, content: `Step ${n}`, status }));
+    const writes = (id: string, todos: object[]) =>
+      store.setState((prev) => ({
+        ...prev,
+        todos: todos as never,
+        messages: prev.messages.map((message) =>
+          message.id === id
+            ? {
+                ...message,
+                toolCalls: [
+                  {
+                    id: `call-${id}`,
+                    type: "function" as const,
+                    function: { name: "update_todo_list", arguments: JSON.stringify({ todos }) }
+                  }
+                ]
+              }
+            : message
+        )
+      }));
+    const shown = () => store.getState().todos.map((todo) => todo.status);
+    writes("a1", list("in_progress", "pending"));
+    const manager = deps.checkpointManager as CheckpointManager;
+    const second = manager.beginRun("build");
+    say("u2", "user", "Go on", second);
+    say("a2", "assistant", "Built.");
+    writes("a2", list("completed", "completed"));
+
+    rewindTo(deps, { runId: second });
+    expect(shown()).toEqual(["pending", "pending"]);
+    undoRewind(deps, undefined);
+    expect(shown()).toEqual(["completed", "completed"]);
+    rewindTo(deps, { runId: run });
+    expect(shown()).toEqual([]);
+  });
+
   it("has the shown project page follow the files, both ways", async () => {
     const refreshAfterEdit = vi.fn(async () => undefined);
     const pane = {

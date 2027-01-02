@@ -5,6 +5,7 @@
  */
 
 import type { StoreMessage } from "../../contracts/store-message.js";
+import type { TodoItem } from "../../contracts/todo-types.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
@@ -15,6 +16,7 @@ export type UndoRewindParams = IpcGenerationMethods["undoRewind"]["params"];
 /** The conversation a restore cut. */
 interface CutConversation {
   messages: StoreMessage[];
+  todos: TodoItem[];
   /** Puts the model-facing history back. */
   restoreHistory: () => void;
   /** False when the cut turns changed no file: then only the conversation comes back. */
@@ -66,7 +68,11 @@ export function undoRewind(
   const undone = manager.undoRewind();
   if (!undone && pending.filesRestored) return gone;
   pendingByStore.delete(store);
-  store.setState((prev) => ({ ...prev, messages: pending.messages }));
+  store.setState((prev) => ({
+    ...prev,
+    messages: pending.messages,
+    todos: pending.todos
+  }));
   pending.restoreHistory();
   deps.persistSession?.();
   return {

@@ -10,6 +10,7 @@ import { changedRefusal } from "./checkpoint-changed-refusal.js";
 import { filesCommittedSince, type LocalCommit } from "../workspace-git-committed.js";
 import { noteCommitsThatStay } from "./commits-that-stay.js";
 import { filesStashedSince } from "../workspace-git-stashed.js";
+import { cutConversation } from "../../agent/user-message-resubmit.js";
 import { messageDraft } from "../../sessions/session-fork.js";
 import { backgroundCommandsSince } from "../../tools/shell/shell-task-registry.js";
 import { offerRewindUndo } from "./checkpoint-rewind-undo.js";
@@ -180,18 +181,7 @@ export function rewindTo(
   );
   let restoreHistory: (() => void) | undefined;
   if (messageIndex >= 0) {
-    const retainedMessages = state.messages.slice(0, messageIndex);
-    deps.store.setState((prev) => ({
-      ...prev,
-      messages: retainedMessages,
-      streamingText: null,
-      streamingReasoning: null,
-      activeTool: null,
-      activeToolCallId: null,
-      generating: false,
-      isLoading: false,
-      composerQueue: []
-    }));
+    const retainedMessages = cutConversation(deps.store, messageIndex);
     restoreHistory = deps.agentController.truncateConversationHistory(
       retainedMessages,
       state.messages
@@ -206,6 +196,7 @@ export function rewindTo(
   if (restoreHistory && restored.undoable) {
     offerRewindUndo(deps.store, {
       messages: state.messages,
+      todos: state.todos,
       restoreHistory,
       filesRestored: restored.runsUndone > 0,
       ...draft

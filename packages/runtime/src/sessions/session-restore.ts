@@ -180,11 +180,32 @@ export function restoreTodosFromSession(
   // A saved (even empty) list is the session's own answer; only a session
   // written before the field existed is rebuilt from its history.
   if (Array.isArray(rawTodos)) return [];
+  return replayTodos(restoredMessages);
+}
 
-  // Replay in order, as the live bridge applied them: a `merge: true` patch
-  // is not the whole list, and an empty write never clears a standing list.
+const writesTodos = (message: StoreMessage): boolean =>
+  (message.toolCalls ?? []).some((call) => call.function?.name === "update_todo_list");
+
+/**
+ * The task list of a chat cut back to its first `kept` messages: as it stood there.
+ * A list the cut part never wrote stays, with what the user took out of it.
+ */
+export function todosAfterCut(
+  todos: TodoItem[],
+  messages: readonly StoreMessage[],
+  kept: number
+): TodoItem[] {
+  if (!messages.slice(kept).some(writesTodos)) return todos;
+  return replayTodos(messages.slice(0, kept));
+}
+
+/**
+ * Replays the list in order, as the live bridge applied it: a `merge: true` patch
+ * is not the whole list, and an empty write never clears a standing list.
+ */
+function replayTodos(messages: readonly StoreMessage[]): TodoItem[] {
   let todos: TodoItem[] = [];
-  for (const message of restoredMessages) {
+  for (const message of messages) {
     if (message.role !== "assistant" || !Array.isArray(message.toolCalls)) continue;
     for (const call of message.toolCalls) {
       if (call.function?.name !== "update_todo_list") continue;
