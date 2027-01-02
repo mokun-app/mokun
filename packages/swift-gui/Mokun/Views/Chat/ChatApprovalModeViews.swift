@@ -37,7 +37,11 @@ struct PlanApprovalCard: View {
     @State private var showingFeedback = false
     @State private var feedback = ""
     @State private var leftOut: Set<String> = []
+    @State private var isArmed = false
     @FocusState private var feedbackFocused: Bool
+
+    /// Return belongs to the feedback field while it is open, and to the message once one is typed.
+    private var returnApproves: Bool { !showingFeedback && !busy }
 
     private var answerable: Bool { session.answerablePlanMessageId == messageId }
 
@@ -54,15 +58,17 @@ struct PlanApprovalCard: View {
                     .foregroundStyle(MokunTheme.ink)
                 Spacer(minLength: 8)
                 Button(action: { resolve(.approve, feedback: nil) }) {
-                    Label(
-                        busy ? String(localized: "Approving…") : approveLabel,
-                        systemImage: "checkmark"
-                    )
+                    HStack(spacing: 6) {
+                        Label(busy ? String(localized: "Approving…") : approveLabel, systemImage: "checkmark")
+                        if returnApproves {
+                            Text(verbatim: "⏎").font(MokunType.chrome(MokunType.caption)).opacity(MokunOpacity.strong)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
                 .buttonStyle(MokunPrimaryButtonStyle(size: .medium))
                 .disabled(busy || (!steps.isEmpty && takenCount == 0))
-                // Return belongs to the feedback field while it is open.
-                .keyboardShortcut(showingFeedback ? nil : KeyboardShortcut(.return, modifiers: []))
+                .keyboardShortcut(returnApproves && isArmed ? KeyboardShortcut(.return, modifiers: []) : nil)
             }
             Text("Changes are paused until you approve the plan.")
                 .font(MokunType.chrome(MokunType.caption))
@@ -97,6 +103,7 @@ struct PlanApprovalCard: View {
                     .disabled(busy)
             }
         }
+        .task { isArmed = await MokunKeyArming.waitUntilArmed() }
         .padding(12)
         .background(
             MokunTheme.panelBackground,

@@ -96,7 +96,10 @@ extension ChatInputView {
 
     var fieldKeys: ComposerFieldKeys {
         let chrome = apiService.chromeState
-        let waits = composerStart == nil && (chrome?.pendingPermission != nil || chrome?.pendingUserInput != nil)
+        let asks = chrome?.pendingPermission != nil || chrome?.pendingUserInput != nil
+        // A finished plan shows its approval in the transcript; without one on screen Return finds no taker.
+        let mayHoldPlan = chrome?.approvalMode == .plan && chrome?.generating == false
+        let waits = composerStart == nil && (asks || mayHoldPlan)
         return ComposerFieldKeys(
             escape: escapeAction, backTab: backTabAction,
             answersQuestion: waits && viewModel.inputText.isEmpty && pendingAttachments.isEmpty && changeComments.isEmpty)
