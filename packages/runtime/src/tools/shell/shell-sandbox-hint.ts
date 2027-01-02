@@ -4,7 +4,13 @@
  * chat's widening state.
  */
 
-import { showsSandboxDenial, storePlaceholderNote } from "../../sandbox/denial-signatures.js";
+import {
+  deniedResourceOf,
+  showsSandboxDenial,
+  storePlaceholderNote
+} from "../../sandbox/denial-signatures.js";
+import { asksRemoteSignedIn } from "../../sandbox/shell/git-segment.js";
+import { expandShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
 import { sandboxEscalateHint } from "../../sandbox/escalate-guidance.js";
 import { sandboxDenialFacts } from "../../sandbox/denial-targets.js";
 import { refusedHostsHint } from "../../sandbox/escalate-guidance.js";
@@ -79,8 +85,20 @@ function noteSandboxDenial(
     roots: scope.roots,
     refusedHosts: context.containment.offline ? takeProxyRefusals(scope.store.hostToken()) : []
   });
-  scope.store.noteDenied(facts, context.command ?? "");
+  const signInClosed = deniedResourceOf(output) === "credential";
+  scope.store.noteDenied(signInClosed ? { ...facts, signInClosed } : facts, context.command ?? "");
   return facts.credentialFiles.length > 0 || facts.hosts.length > 0 ? facts : undefined;
+}
+
+/**
+ * A command that asked a remote and found the user's sign-in closed. A pipeline
+ * or a list reports only its last command, so the failure may not show.
+ */
+function signInRefused(context: SandboxHintContext, output: string): boolean {
+  return (
+    deniedResourceOf(output) === "credential" &&
+    expandShellCommandSegments(context.command ?? "").some(asksRemoteSignedIn)
+  );
 }
 
 /** The registry proxy refused a host for this chat while the command ran: a network denial without any output. */
@@ -124,7 +142,7 @@ function refusedHostsNote(context: SandboxHintContext): string {
  * unsandboxed) a "not permitted" is the program's own error and escalating
  * cannot help; a silent failure (`which`, `cmp -s`) and a killed task are never
  * blamed on the sandbox, and a run that did not fail is told only the hosts the
- * proxy refused it (`refusedHostsNote`). The unified log carries no
+ * proxy refused it (`refusedHostsNote`) and a closed sign-in (`signInRefused`). The unified log carries no
  * violation record for a `sandbox-exec -p` profile (measured), so there is no
  * denial feed to read.
  */
@@ -139,7 +157,7 @@ export function appendOsSandboxHint(
   const hangNote = inSandboxSwitchNote(context.containment.helper, context.command);
   if (hangNote && !output.includes(hangNote)) return `${output.trimEnd()}\n\n${hangNote}`;
   const viewNote = processViewNote(context.containment.helper, context.command);
-  if (context.failed !== true) {
+  if (context.failed !== true && !signInRefused(context, hintSource)) {
     const note = [refusedHostsNote(context), viewNote].filter(Boolean).join("\n\n");
     return note ? `${output.trimEnd()}\n\n${note}` : output;
   }

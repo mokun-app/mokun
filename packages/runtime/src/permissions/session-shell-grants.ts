@@ -20,7 +20,12 @@
 
 import { randomBytes } from "node:crypto";
 import { releaseProxyIdentity, setProxyHostGrant } from "../sandbox/registry-proxy-grants.js";
-import type { ClosedReads, SandboxWidening, SandboxWideningStore } from "../sandbox/types.js";
+import type {
+  ClosedReads,
+  SandboxDenialFacts,
+  SandboxWidening,
+  SandboxWideningStore
+} from "../sandbox/types.js";
 import { RefusedReads } from "./refused-reads.js";
 import { programsOf, SandboxDenials, type SandboxDenialsState } from "./session-sandbox-denials.js";
 import {
@@ -264,7 +269,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
 
   closedReads = (): ClosedReads => this.refusedReads.current();
 
-  noteDenied = (facts: SandboxWidening, command: string): void => {
+  noteDenied = (facts: SandboxDenialFacts, command: string): void => {
     const key = command.trim();
     if (!key) return;
     this.deniedEpoch.delete(key);

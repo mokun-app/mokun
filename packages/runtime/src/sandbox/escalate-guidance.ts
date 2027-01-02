@@ -193,7 +193,7 @@ function gitConfigNote(output: string | undefined): string {
 
 function credentialHelperNote(output: string | undefined): string {
   if (!output || deniedResourceOf(output) !== "credential") return "";
-  return `git found no credentials it may use: the sandbox hides credential stores such as ~/.git-credentials and the gh config. Retry with escalate=true when the command needs them: the user is asked first. `;
+  return `The command found no sign-in it may use: the sandbox hides the keychain and credential stores such as ~/.git-credentials and the gh config, and opening the network does not change that. Retry the plain command with escalate=true when it needs them: the user is asked first. Do not read or pass a token yourself. `;
 }
 
 /**

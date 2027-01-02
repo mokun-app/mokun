@@ -163,6 +163,11 @@ const DENIAL_SHAPES: readonly DenialShape[] = [
       /could not read (?:Username|Password) for '[^']*': (?:terminal prompts disabled|Device not configured)/i,
     denied: "credential"
   },
+  // gh reads its sign-in from its config folder.
+  {
+    pattern: /failed to (?:load config|read configuration): open [^\n]*[\\/]gh[\\/][^\n]*:/i,
+    denied: "credential"
+  },
   // ssh finds `~/.ssh` hidden (or denied) when it loads the key.
   {
     pattern: /\bload key\b[^\n]*: (?:no such file or directory|operation not permitted)/i,

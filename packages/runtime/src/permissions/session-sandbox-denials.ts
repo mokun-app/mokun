@@ -4,8 +4,9 @@
  * offers to open exactly what was stopped.
  */
 
-import type { SandboxWidening } from "../sandbox/types.js";
+import type { SandboxDenialFacts, SandboxWidening } from "../sandbox/types.js";
 import { PACKAGE_DOWNLOADS } from "../sandbox/network-policy.js";
+import { asksRemoteSignedIn, segmentOperation } from "../sandbox/shell/git-segment.js";
 import { segmentCommandWord } from "../sandbox/shell/shell-command-segments.js";
 import { parseShell } from "../sandbox/shell/shell-parse.js";
 import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
@@ -34,27 +35,41 @@ function noteNewest(into: Set<string>, entries: readonly string[]): void {
  * stays the same is the program the sandbox stopped.
  */
 export function programsOf(command: string): Set<string> {
-  const programs = new Set<string>();
+  return programSegments(command, segmentCommandWord);
+}
+
+/** The same commands by what they do (`segmentOperation`): what a denial of one says about another. */
+function operationsOf(command: string): Set<string> {
+  return programSegments(command, segmentOperation);
+}
+
+function programSegments(
+  command: string,
+  nameOf: (segment: string) => string | undefined
+): Set<string> {
+  const names = new Set<string>();
   try {
     for (const unit of parseShell(command).units) {
       if (unit.kind !== "command") continue;
       const word = segmentCommandWord(unit.text);
       if (word && word !== "cd" && word !== "sleep" && !isBlanketSafeCommandBase(word)) {
-        programs.add(word);
+        const name = nameOf(unit.text);
+        if (name) names.add(name);
       }
     }
   } catch (error) {
     // The parser gives up on a line of thousands of chained commands: nothing is offered for it.
-    noteSuppressedError("session-sandbox-denials.programsOf", error, "probe");
-    programs.clear();
+    noteSuppressedError("session-sandbox-denials.programSegments", error, "probe");
+    names.clear();
   }
-  return programs;
+  return names;
 }
 
 export interface SandboxDenialsState {
   denied: Array<[string, SandboxWidening]>;
   answered?: string[];
   refused?: string[];
+  signInClosed?: string[];
 }
 
 const entriesOf = (widening: SandboxWidening): string[] => [
@@ -73,6 +88,8 @@ export class SandboxDenials {
   private readonly opened = new Set<string>();
   /** Hosts the user said no to and has not allowed since. */
   private readonly refused: Set<string>;
+  /** Operations that failed for the user's sign-in: an opened host would not help them. */
+  private readonly signInClosed: Set<string>;
   /** Refused since the user last wrote: no command asks about them again. */
   private readonly justRefused = new Set<string>();
 
@@ -80,9 +97,16 @@ export class SandboxDenials {
     this.byLine = new Map(saved?.denied);
     this.answered = new Set(saved?.answered);
     this.refused = new Set(saved?.refused);
+    this.signInClosed = new Set(saved?.signInClosed);
   }
 
-  note(facts: SandboxWidening, line: string): void {
+  note(facts: SandboxDenialFacts, line: string): void {
+    if (facts.signInClosed) {
+      const asking = programSegments(line, (text) =>
+        asksRemoteSignedIn(text) ? segmentOperation(text) : undefined
+      );
+      for (const operation of asking) this.signInClosed.add(operation);
+    }
     if (isEmptyWidening(facts)) return;
     for (const entry of entriesOf(facts)) this.answered.delete(entry);
     const before = this.byLine.get(line);
@@ -146,13 +170,14 @@ export class SandboxDenials {
    * named and `allowed` does not hold yet. Something the user already answered
    * for stays out unless this very line was stopped at it or spells it out. A
    * line that installs packages spells out their registries, whatever stopped it.
+   * No host is offered to an operation that failed for the user's sign-in.
    */
   pending(command: string, allowed: SandboxWidening): SandboxWidening {
     const asked = command.trim();
-    const programs = programsOf(asked);
+    const operations = operationsOf(asked);
     const own = this.byLine.get(asked);
     const related = [...this.byLine].filter(
-      ([line]) => line === asked || [...programsOf(line)].some((word) => programs.has(word))
+      ([line]) => line === asked || [...operationsOf(line)].some((name) => operations.has(name))
     );
     const open = (kind: keyof SandboxWidening): string[] => {
       const wanted = (entry: string): boolean =>
@@ -164,12 +189,15 @@ export class SandboxDenials {
           asked.includes(entry));
       return [...new Set(related.flatMap(([, facts]) => facts[kind]).filter(wanted))];
     };
+    if ([...operations].some((name) => this.signInClosed.has(name))) {
+      return { credentialFiles: open("credentialFiles"), hosts: [] };
+    }
     const hosts = open("hosts");
     const downloads =
       !allowed.hosts.includes(PACKAGE_DOWNLOADS) &&
       !hosts.includes(PACKAGE_DOWNLOADS) &&
       !this.opened.has(asked) &&
-      programs.size > 0 &&
+      operations.size > 0 &&
       downloadsPackages(asked);
     return {
       credentialFiles: open("credentialFiles"),
@@ -181,7 +209,8 @@ export class SandboxDenials {
     return {
       denied: [...this.byLine].map(([line, facts]) => [line, structuredClone(facts)]),
       answered: [...this.answered],
-      refused: [...this.refused]
+      refused: [...this.refused],
+      signInClosed: [...this.signInClosed]
     };
   }
 }

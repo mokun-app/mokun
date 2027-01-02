@@ -21,6 +21,7 @@ import {
   stripLeadingEnvAssignments,
   tokenizeSegment
 } from "../../sandbox/shell/shell-command-segments.js";
+import { gitSegment, type GitSegment } from "../../sandbox/shell/git-segment.js";
 import { segmentRedirectsToFile } from "../../tools/shell/shell-redirect-targets.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
@@ -101,15 +102,6 @@ const GIT_HISTORY_SUBCOMMANDS = new Set([
   "format-patch",
   "notes",
   "cat-file"
-]);
-/** Global options that take the next token as their value. */
-const GIT_GLOBAL_VALUE_FLAGS = new Set([
-  "-C",
-  "-c",
-  "--git-dir",
-  "--work-tree",
-  "--namespace",
-  "--exec-path"
 ]);
 /** A range, an ancestor, a reflog entry, a commit id or a fetched head — a diff against history, not against the index. */
 const REVISION_OPERAND_RE = /\.\.|[~^]|@\{|^[0-9a-f]{7,40}$|^(?:FETCH|MERGE|ORIG)_HEAD$/;
@@ -215,31 +207,6 @@ export function callListsMatchedFiles(
     command !== undefined &&
     expandShellCommandSegments(command).some(looksLikeWorkspaceFileSearchSegment)
   );
-}
-
-interface GitSegment {
-  subcommand: string;
-  args: string[];
-  /** The `-C <dir>` options in order: the folder the subcommand runs in, relative to the shell's. */
-  directories: string[];
-}
-
-/** `git [global options] <subcommand> …` — undefined when the segment is not a git call. */
-export function gitSegment(segment: string): GitSegment | undefined {
-  if (segmentCommandWord(segment) !== "git") return undefined;
-  const tokens = tokenizeSegment(stripLeadingEnvAssignments(segment));
-  let i = tokens.findIndex((token) => path.basename(token) === "git") + 1;
-  const directories: string[] = [];
-  for (; i < tokens.length; i += 1) {
-    const token = tokens[i]!;
-    if (GIT_GLOBAL_VALUE_FLAGS.has(token)) {
-      if (token === "-C" && tokens[i + 1] !== undefined) directories.push(tokens[i + 1]!);
-      i += 1;
-    } else if (!token.startsWith("-")) {
-      return { subcommand: token, args: tokens.slice(i + 1), directories };
-    }
-  }
-  return undefined;
 }
 
 function diffNamesHistory(args: readonly string[]): boolean {

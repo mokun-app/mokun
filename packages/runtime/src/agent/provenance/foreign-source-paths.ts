@@ -10,7 +10,8 @@
 import path from "node:path";
 
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
-import { gitSegment, shellCommandOfCall } from "./result-origin.js";
+import { gitSegment } from "../../sandbox/shell/git-segment.js";
+import { shellCommandOfCall } from "./result-origin.js";
 import {
   expandShellCommandSegments,
   segmentCommandWord,

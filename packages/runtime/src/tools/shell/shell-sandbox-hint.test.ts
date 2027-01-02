@@ -3,6 +3,7 @@ import net from "node:net";
 import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
+import { PACKAGE_DOWNLOADS } from "../../sandbox/network-policy.js";
 import { createSessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { ensureRegistryProxy } from "../../sandbox/registry-proxy.js";
 import { releaseProxyIdentity } from "../../sandbox/registry-proxy-grants.js";
@@ -219,6 +220,49 @@ describe("denials feed the chat's sandbox widening", () => {
     expect(pending.hosts).toEqual(["events.example.org"]);
     expect(store.pending("another command")).toEqual({ credentialFiles: [], hosts: [] });
     releaseProxyIdentity(token);
+  });
+});
+
+describe("a remote that wants the user's sign-in", () => {
+  const containment: ShellContainment = { helper: "sandbox-exec", offline: true };
+  const NO_LOGIN =
+    "fatal: failed to get: -50\nfatal: could not read Username for 'https://git.example.org': Device not configured";
+
+  const run = (command: string, output: string, failed: boolean) => {
+    const store = createSessionShellGrants();
+    store.noteDenied({ credentialFiles: [], hosts: [PACKAGE_DOWNLOADS] }, "git ls-remote origin");
+    const hint = appendOsSandboxHint(output, undefined, {
+      containment,
+      failed,
+      command,
+      widening: { store, roots: [] }
+    });
+    return { store, hint };
+  };
+
+  it("is named behind a pipe that reports success, and no host is offered for it again", () => {
+    const { store, hint } = run("git fetch origin --prune 2>&1 | tail -3", NO_LOGIN, false);
+    expect(hint).toContain("found no sign-in it may use");
+    expect(store.pending("git -C . pull origin main").hosts).toEqual([]);
+  });
+
+  it("is recognised when gh cannot read its config", () => {
+    const denied =
+      "failed to read configuration: open /home/dev/.config/gh/config.yml: operation not permitted";
+    const { store, hint } = run("gh pr view 4", denied, true);
+    expect(hint).toContain("found no sign-in it may use");
+    store.noteDenied({ credentialFiles: [], hosts: ["api.example.org"] }, "gh pr list");
+    expect(store.pending("gh pr checks 4").hosts).toEqual([]);
+  });
+
+  it("is not read into a file that only quotes the words", () => {
+    expect(run("cat notes.log", NO_LOGIN, false).hint).toBe(NO_LOGIN);
+  });
+
+  it("leaves a refused host on offer to what asks a remote, not to a local git command", () => {
+    const { store } = run("git status", "", false);
+    expect(store.pending("git fetch origin").hosts).toEqual([PACKAGE_DOWNLOADS]);
+    expect(store.pending("git branch --set-upstream-to=origin/next next").hosts).toEqual([]);
   });
 });
 

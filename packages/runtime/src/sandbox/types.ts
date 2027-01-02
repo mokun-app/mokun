@@ -86,6 +86,11 @@ export interface SandboxWidening {
   hosts: string[];
 }
 
+/** What one denial named, and whether it was for the user's sign-in, which nothing opened in the sandbox brings. */
+export interface SandboxDenialFacts extends SandboxWidening {
+  signInClosed?: true;
+}
+
 /** Paths outside the project the user refused to open for reading, and what they allowed again inside them. */
 export interface ClosedReads {
   closed: readonly string[];
@@ -97,7 +102,7 @@ export interface SandboxWideningStore {
   /** Everything the user allowed for this chat so far. */
   granted(): SandboxWidening;
   /** A denial of `command` named these; its next escalate ask may offer them. */
-  noteDenied(facts: SandboxWidening, command: string): void;
+  noteDenied(facts: SandboxDenialFacts, command: string): void;
   /** Whether a denial of this chat already named `host`. */
   hostDenied(host: string): boolean;
   /** This chat's identity at the registry proxy (credentials of the proxy URL). */
