@@ -67,21 +67,12 @@ export interface PendingUserInputOption {
 }
 
 /** Discriminant for HITL step UI. Missing ≡ choice/text back-compat. */
-export type PendingUserInputStepKind = "choice" | "text" | "treeSelect" | "fileSelect" | "form";
+export type PendingUserInputStepKind = "choice" | "text" | "treeSelect" | "fileSelect";
 
 export interface PendingUserInputTreeNode {
   name: string;
   value?: string;
   children?: PendingUserInputTreeNode[];
-}
-
-export interface PendingUserInputFormField {
-  id: string;
-  kind: "choice" | "text";
-  label: string;
-  options?: PendingUserInputOption[];
-  allowFreeform?: boolean;
-  placeholder?: string;
 }
 
 export interface PendingUserInputStep {
@@ -97,7 +88,6 @@ export interface PendingUserInputStep {
   tree?: PendingUserInputTreeNode[];
   allowFiles?: boolean;
   allowDirectories?: boolean;
-  formFields?: PendingUserInputFormField[];
   /** Catalog phrases behind the runtime's own text (runtime-only, never on the wire). */
   phrases?: UserInputStepPhrases;
 }
@@ -302,7 +292,6 @@ export interface AgentState {
         tree?: PendingUserInputTreeNode[];
         allowFiles?: boolean;
         allowDirectories?: boolean;
-        formFields?: PendingUserInputFormField[];
         resolve: (result: PendingUserInputResolution | null) => void;
       }
     | undefined;

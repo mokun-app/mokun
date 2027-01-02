@@ -287,8 +287,6 @@ function fallbackHintOf(kind: string): string | undefined {
       return uiText("interactions.userInput.fallbackTree");
     case "fileSelect":
       return uiText("interactions.userInput.fallbackFile");
-    case "form":
-      return uiText("interactions.userInput.fallbackForm");
     default:
       return undefined;
   }

@@ -139,15 +139,6 @@ struct PendingUserInputTreeNode: Codable, Identifiable, Sendable {
     var id: String { "\(name)|\(value ?? "")" }
 }
 
-struct PendingUserInputFormField: Codable, Identifiable, Sendable {
-    let id: String
-    let kind: String
-    let label: String
-    let options: [PendingUserInputOption]?
-    let allowFreeform: Bool?
-    let placeholder: String?
-}
-
 struct PendingUserInput: Codable, Sendable {
     let id: String
     let kind: String?
@@ -161,7 +152,6 @@ struct PendingUserInput: Codable, Sendable {
     let tree: [PendingUserInputTreeNode]?
     let allowFiles: Bool?
     let allowDirectories: Bool?
-    let formFields: [PendingUserInputFormField]?
     /// 0-based index when the runtime walks a multi-step questionnaire.
     let stepIndex: Int?
     let stepCount: Int?

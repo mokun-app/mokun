@@ -2097,40 +2097,6 @@
         }
       }
     },
-    "File pickers are not available in this build — type a project-relative path." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateiauswahl ist in diesem Build nicht verfügbar – gib einen Pfad relativ zum Projekt ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los selectores de archivos no están disponibles en esta versión: escribe una ruta relativa al proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les sélecteurs de fichiers ne sont pas disponibles dans cette version — saisissez un chemin relatif au projet."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このビルドではファイルピッカーを利用できません。プロジェクトからの相対パスを入力してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此版本不支持文件选择器——请输入项目相对路径。"
-          }
-        }
-      }
-    },
     "Finish what matters, then enjoy your weekend." : {
       "comment" : "Welcome greeting",
       "localizations" : {
@@ -2232,40 +2198,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "晨光初现，灵光一闪。"
-          }
-        }
-      }
-    },
-    "Form layout is not available in this build — type answers as key=value lines." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formularansicht ist in diesem Build nicht verfügbar – gib Antworten als key=value-Zeilen ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El diseño de formulario no está disponible en esta versión: escribe las respuestas como líneas key=value."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La mise en page de formulaire n’est pas disponible dans cette version — saisissez les réponses sous forme de lignes key=value."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このビルドではフォーム表示を利用できません。回答を key=value 形式で 1 行ずつ入力してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此版本不支持表单布局——请按 key=value 逐行输入答案。"
           }
         }
       }
@@ -7317,6 +7249,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "起得真早，趁这股劲儿开启今天吧。"
+          }
+        }
+      }
+    },
+    "Type a path inside the project." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen Pfad im Projekt ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una ruta dentro del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un chemin dans le projet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト内のパスを入力してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入项目内的路径。"
           }
         }
       }

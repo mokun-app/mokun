@@ -160,14 +160,6 @@ export interface StateSnapshot extends CatalogSnapshotFields {
         }>;
         allowFiles?: boolean;
         allowDirectories?: boolean;
-        formFields?: Array<{
-          id: string;
-          kind: string;
-          label: string;
-          options?: Array<{ id: string; label: string; description?: string }>;
-          allowFreeform?: boolean;
-          placeholder?: string;
-        }>;
         stepIndex?: number;
         stepCount?: number;
         /** The visible step's earlier answer, when the person went back to it (shown as chosen). */

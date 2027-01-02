@@ -34,7 +34,6 @@ export interface UserInputParkRequest {
     tree?: unknown;
     allowFiles?: boolean;
     allowDirectories?: boolean;
-    formFields?: unknown;
     phrases?: UserInputStepPhrases;
   }>;
 }

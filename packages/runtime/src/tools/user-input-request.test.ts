@@ -82,19 +82,39 @@ describe("normalizeRequestUserInputArgs kinds (M3)", () => {
     expect(result.steps[0]?.kind).toBe("choice");
   });
 
-  it("normalizes form fields", () => {
+  it("asks a form field by field, with its question as the reason", () => {
     const result = normalizeRequestUserInputArgs({
-      kind: "form",
-      question: "Configure",
-      fields: [
-        { id: "title", kind: "text", label: "Title" },
-        { id: "mode", kind: "choice", label: "Mode", options: ["fast", "careful"] }
+      questions: [
+        {
+          id: "report",
+          kind: "form",
+          question: "How should the report look?",
+          reason: "It is sent out today.",
+          fields: [
+            { id: "title", kind: "text", label: "Title", placeholder: "Spring" },
+            { kind: "choice", label: "Mode", options: ["fast", "careful"], allow_freeform: false }
+          ]
+        },
+        { question: "Send it?", options: ["Yes", "No"] }
       ]
     });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.steps[0]?.kind).toBe("form");
-    expect(result.steps[0]?.formFields).toHaveLength(2);
+    const reason = "How should the report look?\nIt is sent out today.";
+    expect(result.ok && result.steps).toMatchObject([
+      { id: "report.title", kind: "text", question: "Title", reason, placeholder: "Spring" },
+      { id: "report.field_2", kind: "choice", question: "Mode", reason, allowFreeform: false },
+      { id: "step_2", question: "Send it?" }
+    ]);
+  });
+
+  it("counts a form as one question and refuses one without fields", () => {
+    const fields = Array.from({ length: 8 }, (_, i) => ({ label: `Field ${i + 1}` }));
+    const form = (list: unknown) =>
+      normalizeRequestUserInputArgs({
+        questions: [{ kind: "form", question: "Setup", fields: list }]
+      });
+    const full = form(fields);
+    expect(full.ok && full.steps).toHaveLength(8);
+    expect(form([]).ok).toBe(false);
   });
 });
 

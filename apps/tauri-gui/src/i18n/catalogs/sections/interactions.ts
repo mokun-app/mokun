@@ -52,8 +52,7 @@ const en = {
     placeholder: "Type your answer…",
     send: "Send answer",
     fallbackTree: "Tree pickers are not available in this build — type the selected value.",
-    fallbackFile: "File pickers are not available in this build — type a project-relative path.",
-    fallbackForm: "Form layout is not available in this build — type answers as key=value lines.",
+    fallbackFile: "Type a path inside the project.",
     previous: "Previous question",
     next: "Next question",
     sendAll: "Send every answer"
@@ -125,10 +124,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       placeholder: "Antwort eingeben…",
       send: "Antwort senden",
       fallbackTree: "Baumauswahl ist in diesem Build nicht verfügbar – gib den gewählten Wert ein.",
-      fallbackFile:
-        "Dateiauswahl ist in diesem Build nicht verfügbar – gib einen Pfad relativ zum Projekt ein.",
-      fallbackForm:
-        "Formularansicht ist in diesem Build nicht verfügbar – gib Antworten als key=value-Zeilen ein.",
+      fallbackFile: "Gib einen Pfad im Projekt ein.",
       previous: "Vorherige Frage",
       next: "Nächste Frage",
       sendAll: "Alle Antworten senden"
@@ -203,10 +199,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       send: "Enviar respuesta",
       fallbackTree:
         "Los selectores de árbol no están disponibles en esta versión: escribe el valor seleccionado.",
-      fallbackFile:
-        "Los selectores de archivos no están disponibles en esta versión: escribe una ruta relativa al proyecto.",
-      fallbackForm:
-        "El diseño de formulario no está disponible en esta versión: escribe las respuestas como líneas key=value.",
+      fallbackFile: "Escribe una ruta dentro del proyecto.",
       previous: "Pregunta anterior",
       next: "Siguiente pregunta",
       sendAll: "Enviar todas las respuestas"
@@ -281,10 +274,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       send: "Envoyer la réponse",
       fallbackTree:
         "Les sélecteurs arborescents ne sont pas disponibles dans cette version : saisissez la valeur choisie.",
-      fallbackFile:
-        "Les sélecteurs de fichiers ne sont pas disponibles dans cette version : saisissez un chemin relatif au projet.",
-      fallbackForm:
-        "La mise en page de formulaire n’est pas disponible dans cette version : saisissez les réponses sous forme de lignes key=value.",
+      fallbackFile: "Saisissez un chemin dans le projet.",
       previous: "Question précédente",
       next: "Question suivante",
       sendAll: "Envoyer toutes les réponses"
@@ -348,8 +338,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       placeholder: "输入你的回答…",
       send: "发送回答",
       fallbackTree: "此版本不支持树形选择器——请输入所选的值。",
-      fallbackFile: "此版本不支持文件选择器——请输入相对于项目的路径。",
-      fallbackForm: "此版本不支持表单布局——请按 key=value 逐行输入答案。",
+      fallbackFile: "输入项目内的路径。",
       previous: "上一个问题",
       next: "下一个问题",
       sendAll: "发送所有回答"
@@ -413,10 +402,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       placeholder: "回答を入力…",
       send: "回答を送信",
       fallbackTree: "このビルドではツリーピッカーを利用できません。選択した値を入力してください。",
-      fallbackFile:
-        "このビルドではファイルピッカーを利用できません。プロジェクトからの相対パスを入力してください。",
-      fallbackForm:
-        "このビルドではフォーム表示を利用できません。回答を key=value 形式で 1 行ずつ入力してください。",
+      fallbackFile: "プロジェクト内のパスを入力してください。",
       previous: "前の質問",
       next: "次の質問",
       sendAll: "すべての回答を送信"

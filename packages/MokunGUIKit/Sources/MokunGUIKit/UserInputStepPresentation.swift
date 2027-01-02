@@ -7,7 +7,6 @@ public enum UserInputStepKind: String, Codable, Sendable {
     case text
     case treeSelect
     case fileSelect
-    case form
 }
 
 /// After an answer in a walked questionnaire: show the next step or send every answer
@@ -18,7 +17,7 @@ public enum UserInputMove: String, Sendable {
 }
 
 /// Shared presentation rules for the blocking user-input prompt (Mac + Companion).
-/// Native UI owns choice + text; tree/file/form fall back to a typed answer the
+/// Native UI owns choice + text; tree/file fall back to a typed answer the
 /// runtime parses (`interaction-processor.ts` `resolveUserInput`).
 public struct UserInputStepPresentation: Equatable, Sendable {
     public let kind: UserInputStepKind
@@ -52,7 +51,7 @@ public struct UserInputStepPresentation: Equatable, Sendable {
     public var usesNativeKindUI: Bool {
         switch kind {
         case .choice, .text: return true
-        case .treeSelect, .fileSelect, .form: return false
+        case .treeSelect, .fileSelect: return false
         }
     }
 
@@ -91,9 +90,7 @@ public struct UserInputStepPresentation: Equatable, Sendable {
         case .treeSelect:
             return String(localized: "Tree pickers are not available in this build — type the selected value.", bundle: .module)
         case .fileSelect:
-            return String(localized: "File pickers are not available in this build — type a project-relative path.", bundle: .module)
-        case .form:
-            return String(localized: "Form layout is not available in this build — type answers as key=value lines.", bundle: .module)
+            return String(localized: "Type a path inside the project.", bundle: .module)
         case .choice, .text:
             return nil
         }

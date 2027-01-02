@@ -54,7 +54,6 @@ export function userInputStepEntry(
     ...(step.tree ? { tree: step.tree } : {}),
     ...(step.allowFiles !== undefined ? { allowFiles: step.allowFiles } : {}),
     ...(step.allowDirectories !== undefined ? { allowDirectories: step.allowDirectories } : {}),
-    ...(step.formFields ? { formFields: step.formFields } : {}),
     resolve: base.resolve
   };
 }

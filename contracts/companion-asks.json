@@ -232,29 +232,6 @@
       }
     },
     {
-      "name": "forms fall back to a typed answer",
-      "kind": "form",
-      "hasOptions": true,
-      "allowFreeform": true,
-      "multiSelect": true,
-      "stepIndex": null,
-      "stepCount": null,
-      "expect": {
-        "kind": "form",
-        "usesNativeKindUI": false,
-        "showsOptions": false,
-        "showsFreeformField": true,
-        "isMultiSelect": false,
-        "showsAnswerRow": true,
-        "walksSteps": false,
-        "isFirstStep": true,
-        "isLastStep": true,
-        "forwardMove": "submit",
-        "progress": null,
-        "fallbackHint": "form"
-      }
-    },
-    {
       "name": "a multi-select choice needs a send button",
       "kind": "choice",
       "hasOptions": true,

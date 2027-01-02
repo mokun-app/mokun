@@ -20,7 +20,6 @@ import type {
   UserInputStepKind,
   NormalizedUserInputOption,
   NormalizedUserInputTreeNode,
-  NormalizedUserInputFormField,
   UserInputStepPhrases
 } from "../contracts/user-input-request.js";
 
@@ -42,8 +41,6 @@ export interface NormalizedUserInputStep {
   /** fileSelect */
   allowFiles?: boolean;
   allowDirectories?: boolean;
-  /** form */
-  formFields?: NormalizedUserInputFormField[];
   /** Catalog phrases behind runtime-authored text (`display-catalog/user-input-phrases.ts`). */
   phrases?: UserInputStepPhrases;
 }
@@ -108,7 +105,10 @@ function normalizeTreeNodes(
   return nodes;
 }
 
-const USER_INPUT_KINDS: readonly UserInputStepKind[] = [
+/** What a call may declare: a `form` becomes one step per field. */
+type DeclaredKind = UserInputStepKind | "form";
+
+const USER_INPUT_KINDS: readonly DeclaredKind[] = [
   "choice",
   "text",
   "treeSelect",
@@ -120,7 +120,7 @@ const USER_INPUT_KINDS: readonly UserInputStepKind[] = [
 function resolveKind(
   raw: Record<string, unknown>,
   options: NormalizedUserInputOption[]
-): UserInputStepKind {
+): DeclaredKind {
   const declared = USER_INPUT_KINDS.find((kind) => kind === raw.kind);
   if (declared) return declared;
   if (Array.isArray(raw.tree) && raw.tree.length > 0) return "treeSelect";
@@ -128,38 +128,45 @@ function resolveKind(
   return options.length > 0 ? "choice" : "text";
 }
 
-function normalizeFormFields(fields: unknown): NormalizedUserInputFormField[] {
-  const fieldsRaw: unknown[] = Array.isArray(fields) ? fields : [];
-  const formFields: NormalizedUserInputFormField[] = [];
-  for (let i = 0; i < Math.min(fieldsRaw.length, USER_INPUT_MAX_FORM_FIELDS); i++) {
-    const field = fieldsRaw[i];
-    if (!field || typeof field !== "object") continue;
+/**
+ * The steps of a form: one question per field, asked like any other, with the
+ * form's own question as the reason of each.
+ */
+function formSteps(
+  fields: unknown,
+  formId: string,
+  question: string,
+  reason: string | undefined
+): NormalizedUserInputStep[] {
+  const declared: unknown[] = Array.isArray(fields) ? fields : [];
+  return declared.slice(0, USER_INPUT_MAX_FORM_FIELDS).flatMap((field, i) => {
+    if (!field || typeof field !== "object") return [];
     const record = field as Record<string, unknown>;
     const label = typeof record.label === "string" ? record.label.trim() : "";
-    if (!label) continue;
-    const fieldKind = record.kind === "choice" ? "choice" : "text";
-    const fieldOptions = normalizeOptions(record.options);
-    formFields.push({
-      id: typeof record.id === "string" && record.id.trim() ? record.id.trim() : `field_${i + 1}`,
-      kind: fieldKind,
-      label: truncate(label, 120, "…"),
-      ...(fieldOptions.length ? { options: fieldOptions } : {}),
-      ...(typeof record.allow_freeform === "boolean"
-        ? { allowFreeform: record.allow_freeform }
-        : {}),
-      ...(typeof record.placeholder === "string" && record.placeholder.trim()
-        ? { placeholder: truncate(record.placeholder.trim(), 160, "…") }
-        : {})
-    });
-  }
-  return formFields;
+    if (!label) return [];
+    const id = typeof record.id === "string" ? record.id.trim() : "";
+    const options = record.kind === "text" ? [] : normalizeOptions(record.options);
+    const placeholder = typeof record.placeholder === "string" ? record.placeholder.trim() : "";
+    const choice = options.length > 0;
+    return [
+      {
+        id: `${formId}.${id || `field_${i + 1}`}`,
+        kind: choice ? ("choice" as const) : ("text" as const),
+        question: truncate(label, 1_000, "…"),
+        reason: reason ? `${question}\n${reason}` : question,
+        options,
+        allowFreeform: !choice || record.allow_freeform !== false,
+        ...(placeholder ? { placeholder: truncate(placeholder, 160, "…") } : {})
+      }
+    ];
+  });
 }
 
 function normalizeStep(
   raw: Record<string, unknown>,
   index: number,
   defaults: { reason?: string; allowFreeform?: boolean; placeholder?: string }
-): NormalizedUserInputStep | { error: string } {
+): NormalizedUserInputStep[] | { error: string } {
   const question = typeof raw.question === "string" ? raw.question.trim() : "";
   if (!question) return { error: `questions[${index}] requires question` };
   const options = normalizeOptions(raw.options);
@@ -181,12 +188,18 @@ function normalizeStep(
     typeof raw.placeholder === "string" && raw.placeholder.trim()
       ? truncate(raw.placeholder.trim(), 160, "…")
       : defaults.placeholder;
-  const rawId = typeof raw.id === "string" ? raw.id.trim() : "";
+  const id = (typeof raw.id === "string" ? raw.id.trim() : "") || `step_${index + 1}`;
+  const shown = truncate(question, 1_000, "…");
+
+  if (kind === "form") {
+    const steps = formSteps(raw.fields, id, shown, reason);
+    return steps.length > 0 ? steps : { error: `questions[${index}] form requires fields[]` };
+  }
 
   const step: NormalizedUserInputStep = {
-    id: rawId || `step_${index + 1}`,
+    id,
     kind,
-    question: truncate(question, 1_000, "…"),
+    question: shown,
     ...(reason ? { reason } : {}),
     options: kind === "choice" ? options : kind === "text" ? [] : options,
     allowFreeform: kind === "text" ? true : allowFreeform,
@@ -211,16 +224,7 @@ function normalizeStep(
     }
   }
 
-  if (kind === "form") {
-    const formFields = normalizeFormFields(raw.fields);
-    if (formFields.length === 0) {
-      return { error: `questions[${index}] form requires fields[]` };
-    }
-    step.formFields = formFields;
-    step.options = [];
-  }
-
-  return step;
+  return [step];
 }
 
 /**
@@ -248,7 +252,7 @@ export function normalizeRequestUserInputArgs(
   };
 
   const rawQuestions = args.questions;
-  const steps: NormalizedUserInputStep[] = [];
+  const asked: NormalizedUserInputStep[][] = [];
 
   if (Array.isArray(rawQuestions) && rawQuestions.length > 0) {
     for (let i = 0; i < Math.min(rawQuestions.length, USER_INPUT_MAX_STEPS + 1); i++) {
@@ -256,16 +260,16 @@ export function normalizeRequestUserInputArgs(
       if (!item || typeof item !== "object") {
         return { ok: false, reason: `questions[${i}] must be an object` };
       }
-      const step = normalizeStep(item as Record<string, unknown>, i, defaults);
-      if ("error" in step) return { ok: false, reason: step.error };
-      steps.push(step);
+      const steps = normalizeStep(item as Record<string, unknown>, i, defaults);
+      if ("error" in steps) return { ok: false, reason: steps.error };
+      asked.push(steps);
     }
   } else {
     const question = typeof args.question === "string" ? args.question.trim() : "";
     if (!question) {
       return { ok: false, reason: missingTargetError("request_user_input") };
     }
-    const step = normalizeStep(
+    const steps = normalizeStep(
       {
         question,
         options: args.options,
@@ -285,18 +289,18 @@ export function normalizeRequestUserInputArgs(
       0,
       defaults
     );
-    if ("error" in step) return { ok: false, reason: step.error };
-    steps.push(step);
+    if ("error" in steps) return { ok: false, reason: steps.error };
+    asked.push(steps);
   }
 
   const gate = assessUserInputSteps(
-    steps.map((s) => ({
-      question: s.question,
-      optionCount: s.kind === "choice" ? s.options.length : 0
+    asked.map(([first]) => ({
+      question: first?.question ?? "",
+      optionCount: first?.kind === "choice" ? first.options.length : 0
     }))
   );
   if (!gate.ok) return { ok: false, reason: gate.reason ?? "Invalid questions" };
-  return { ok: true, steps };
+  return { ok: true, steps: asked.flat() };
 }
 
 /**
@@ -341,9 +345,4 @@ export function sanitizeFileSelectAnswer(
   return { ok: true, answer: sanitized.join("\n") };
 }
 
-export type {
-  UserInputStepKind,
-  NormalizedUserInputOption,
-  NormalizedUserInputTreeNode,
-  NormalizedUserInputFormField
-};
+export type { UserInputStepKind, NormalizedUserInputOption, NormalizedUserInputTreeNode };

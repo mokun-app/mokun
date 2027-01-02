@@ -19,7 +19,7 @@ export interface UserInputStepPhrases {
   options?: Readonly<Record<string, UserInputOptionPhrases>>;
 }
 
-export type UserInputStepKind = "choice" | "text" | "treeSelect" | "fileSelect" | "form";
+export type UserInputStepKind = "choice" | "text" | "treeSelect" | "fileSelect";
 
 export interface NormalizedUserInputOption {
   id: string;
@@ -31,15 +31,6 @@ export interface NormalizedUserInputTreeNode {
   name: string;
   value?: string;
   children?: NormalizedUserInputTreeNode[];
-}
-
-export interface NormalizedUserInputFormField {
-  id: string;
-  kind: "choice" | "text";
-  label: string;
-  options?: NormalizedUserInputOption[];
-  allowFreeform?: boolean;
-  placeholder?: string;
 }
 
 export interface UserInputOption {
@@ -61,7 +52,6 @@ export interface UserInputStep {
   tree?: NormalizedUserInputTreeNode[];
   allowFiles?: boolean;
   allowDirectories?: boolean;
-  formFields?: NormalizedUserInputFormField[];
   phrases?: UserInputStepPhrases;
 }
 

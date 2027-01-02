@@ -290,7 +290,6 @@ function pendingUserInputWire(
     ...(pending.allowDirectories !== undefined
       ? { allowDirectories: pending.allowDirectories }
       : {}),
-    ...(pending.formFields ? { formFields: pending.formFields } : {}),
     stepIndex: pending.stepIndex,
     stepCount: pending.steps.length,
     ...answeredWire(pending)

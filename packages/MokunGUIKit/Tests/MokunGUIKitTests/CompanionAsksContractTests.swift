@@ -35,8 +35,7 @@ final class CompanionAsksContractTests: EnglishUITestCase {
     func testStepPresentation() throws {
         let hints = [
             "treeSelect": "Tree pickers are not available in this build — type the selected value.",
-            "fileSelect": "File pickers are not available in this build — type a project-relative path.",
-            "form": "Form layout is not available in this build — type answers as key=value lines."
+            "fileSelect": "Type a path inside the project."
         ]
         for entry in try cases("presentation") {
             let p = UserInputStepPresentation(
