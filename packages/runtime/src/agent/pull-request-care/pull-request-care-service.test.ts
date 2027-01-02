@@ -147,6 +147,18 @@ describe("PullRequestCareService", () => {
     expect(loadPullRequestCare(CHAT)).toBeUndefined();
   });
 
+  it("says so in the chat when the user ends it, and only when there was something to end", async () => {
+    const { world, start } = careWorld(lookOf("a", status({ unit: "" })));
+    const service = start();
+    await service.set(CHAT, status({ unit: "" }), OPTIONS);
+    service.end(CHAT);
+    service.end(CHAT);
+    world.now = lookOf("b", status({ unit: "FAILURE" }));
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(world.notices).toEqual([["pull_request_care", { number: 42, news: "stopped" }]]);
+    expect(world.sent).toEqual([]);
+  });
+
   it("shows a pull request it cannot reach and goes on when it can", async () => {
     const pending = status({ unit: "" });
     const { world, start } = careWorld(lookOf("a", pending));

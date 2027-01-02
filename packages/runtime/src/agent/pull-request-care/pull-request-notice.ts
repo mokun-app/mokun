@@ -37,7 +37,7 @@ export function tellPullRequestNews(
   if (!notice) return;
   store.applyNotice("pull_request_care", notice);
   const { news } = notice;
-  if (news === "merged" || news === "closed") return;
+  if (news === "merged" || news === "closed" || news === "stopped") return;
   const waits = { ...notice, news, id: randomUUID() };
   store.setState((prev) => ({ ...prev, pullRequestWaits: waits }));
 }

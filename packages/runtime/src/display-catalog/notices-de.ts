@@ -172,6 +172,7 @@ export const NOTICES_DE: NoticeCatalog = {
         `#${n} steht im Konflikt mit seinem Basis-Branch. Schreibe hier, wie er gelöst werden soll.`,
       merged: (n) => `#${n} wurde gemergt. Mokun betreut ihn nicht mehr.`,
       closed: (n) => `#${n} wurde geschlossen. Mokun betreut ihn nicht mehr.`,
+      stopped: (n) => `Mokun betreut #${n} nicht mehr.`,
       stuck: (n, c) =>
         `In #${n} nach einer Korrektur erneut fehlgeschlagen: ${c}. Schreibe hier, wie es weitergehen soll.`
     }),

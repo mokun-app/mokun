@@ -184,6 +184,7 @@ export const NOTICES_FR: NoticeCatalog = {
         `#${n} est en conflit avec sa branche de base. Écrivez ici comment le résoudre.`,
       merged: (n) => `#${n} a été fusionnée. Mokun ne s’en occupe plus.`,
       closed: (n) => `#${n} a été fermée. Mokun ne s’en occupe plus.`,
+      stopped: (n) => `Mokun ne s’occupe plus de #${n}.`,
       stuck: (n, c) =>
         `Nouvel échec dans #${n} après une correction\u00a0: ${c}. Écrivez ici comment continuer.`
     }),

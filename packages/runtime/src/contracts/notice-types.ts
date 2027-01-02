@@ -117,11 +117,12 @@ export type NoticeArgsByKind = {
   session_request_waiting: { chat: string; reason: string };
   /**
    * News on the pull request the chat looks after that nobody works on: it can be merged, it conflicts with
-   * its base, it was merged or closed (the care ends), or `checks` failed again after a fix.
+   * its base, it was merged or closed (the care ends), the user ended the care, or `checks` failed again
+   * after a fix.
    */
   pull_request_care: {
     number: number;
-    news: "ready" | "conflict" | "merged" | "closed" | "stuck";
+    news: "ready" | "conflict" | "merged" | "closed" | "stopped" | "stuck";
     checks?: string;
   };
   /** The result of a script run (`mode: script`): the command, its exit code and the output tail. */

@@ -160,6 +160,7 @@ export const NOTICES_EN: NoticeCatalog = {
       conflict: (n) => `#${n} conflicts with its base branch. Write here how to resolve it.`,
       merged: (n) => `#${n} was merged. Mokun no longer looks after it.`,
       closed: (n) => `#${n} was closed. Mokun no longer looks after it.`,
+      stopped: (n) => `Mokun no longer looks after #${n}.`,
       stuck: (n, c) => `Failed again in #${n} after a fix: ${c}. Write here how to go on.`
     }),
   chat_forked: (a) =>

@@ -121,7 +121,20 @@ export class PullRequestCareService {
     this.schedule(sessionId, 0);
   }
 
+  /** The user ends the care: a line in the chat says so, as it does when the pull request ends. */
   end(sessionId: string): void {
+    const care = this.load(sessionId);
+    this.drop(sessionId);
+    const chat = care && this.host.openChat(sessionId);
+    if (!chat) return;
+    try {
+      chat.store.applyNotice("pull_request_care", { number: care.number, news: "stopped" });
+    } finally {
+      chat.release();
+    }
+  }
+
+  private drop(sessionId: string): void {
     this.save(sessionId, null);
     this.forget(sessionId);
   }
@@ -237,7 +250,7 @@ export class PullRequestCareService {
       }
     }
     if (ended) {
-      this.end(sessionId);
+      this.drop(sessionId);
       return false;
     }
     if (JSON.stringify(memory) !== JSON.stringify(care.memory)) {

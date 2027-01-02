@@ -178,6 +178,7 @@ export const NOTICES_ES: NoticeCatalog = {
       conflict: (n) => `#${n} tiene conflictos con su rama base. Escribe aquí cómo resolverlos.`,
       merged: (n) => `#${n} se ha fusionado. Mokun ya no se ocupa de él.`,
       closed: (n) => `#${n} se ha cerrado. Mokun ya no se ocupa de él.`,
+      stopped: (n) => `Mokun ya no se ocupa de #${n}.`,
       stuck: (n, c) =>
         `Ha vuelto a fallar en #${n} tras una corrección: ${c}. Escribe aquí cómo seguir.`
     }),

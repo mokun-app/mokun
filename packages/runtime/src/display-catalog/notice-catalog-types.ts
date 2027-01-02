@@ -15,6 +15,7 @@
 
 import {
   START_FAILED_SOURCES,
+  type NoticeArgsByKind,
   type NoticeKind,
   type ProviderRetryFailure,
   type StartFailedSource
@@ -38,17 +39,25 @@ export function sessionRequestParts(
   return chat === undefined || reason === undefined ? undefined : { chat, reason };
 }
 
+type PullRequestNews = NoticeArgsByKind["pull_request_care"]["news"];
+
 /** The text of a `pull_request_care` notice, from the language's sentence per kind of news. */
 export function pullRequestCareText(
   args: NoticeRenderArgs,
-  texts: Record<"ready" | "conflict" | "merged" | "closed", (number: number) => string> & {
+  texts: Record<Exclude<PullRequestNews, "stuck">, (number: number) => string> & {
     stuck: (number: number, checks: string) => string;
   }
 ): string | undefined {
   const number = countArg(args, "number");
   const news = textArg(args, "news");
   if (number === undefined) return undefined;
-  if (news === "ready" || news === "conflict" || news === "merged" || news === "closed") {
+  if (
+    news === "ready" ||
+    news === "conflict" ||
+    news === "merged" ||
+    news === "closed" ||
+    news === "stopped"
+  ) {
     return texts[news](number);
   }
   const checks = textArg(args, "checks");

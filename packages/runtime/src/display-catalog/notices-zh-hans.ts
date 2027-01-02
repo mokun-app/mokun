@@ -146,6 +146,7 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
       conflict: (n) => `#${n} 与其基础分支有冲突。请在此写明如何解决。`,
       merged: (n) => `#${n} 已合并，Mokun 不再跟进。`,
       closed: (n) => `#${n} 已关闭，Mokun 不再跟进。`,
+      stopped: (n) => `Mokun 不再跟进 #${n}。`,
       stuck: (n, c) => `#${n} 修复后再次失败：${c}。请在此写明如何继续。`
     }),
   chat_forked: (a) =>
