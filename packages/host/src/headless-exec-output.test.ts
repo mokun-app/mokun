@@ -157,6 +157,11 @@ describe("mokun exec with a command outside any turn", () => {
     expect(commandOutcome(earlier, after("compaction_failed"))).toBe("failed");
   });
 
+  it("answers with that notice", () => {
+    const notice = row("new", { noticeKind: "compaction_done", text: "Context compacted." });
+    expect(runEnding([notice], 0).answers).toEqual([notice]);
+  });
+
   it("says nothing about a prompt that was none", () => {
     expect(commandOutcome(earlier, earlier)).toBeUndefined();
     const asked = row("new", { role: "user", text: "count the boats" });

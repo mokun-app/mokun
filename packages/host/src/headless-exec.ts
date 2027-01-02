@@ -12,6 +12,7 @@
 // (a run-goal confirmation is accepted, as the GUI's default would be).
 
 import { randomUUID } from "node:crypto";
+import { statSync } from "node:fs";
 
 import {
   appDefaultPickOf,
@@ -37,6 +38,7 @@ import type { ExecOptions } from "./headless-exec-args.js";
 import { answerAsksHeadless, type Refusal } from "./headless-exec-refusals.js";
 import { commandOutcome, writeExecResult } from "./headless-exec-result.js";
 import { captureStderr, type ExecStderr } from "./headless-exec-stderr.js";
+import { watchExecStop, type ExecStop } from "./headless-exec-stop.js";
 import { streamMessages } from "./headless-stream.js";
 
 export { answerAsksHeadless };
@@ -177,20 +179,24 @@ export function markStartedChat(
   };
 }
 
-/** One submit in `scope`; a throw is a harness error. */
+/** One submit in `scope`; a throw is a harness error. `stop` ends it as the Stop button does. */
 export async function runExecPrompt(
   ctx: GuiRuntimeContext,
   scope: SessionScope,
   prompt: string,
-  say: ExecStderr["say"]
+  say: ExecStderr["say"],
+  stop?: AbortSignal
 ): Promise<{ exitCode: number; outcome: string | undefined }> {
   let exitCode = 2;
   let outcome: string | undefined;
+  const cancel = () => scope.controller.cancel();
+  stop?.addEventListener("abort", cancel, { once: true });
   try {
     await ctx.ensureWorkspaceBoundaryReady();
     await ctx.mcpStacks.ensure(ctx.mcpStacks.rootFor(scope));
     // Asked again: a peer may have started or finished a turn while the servers connected.
     if (!claimScopeForRun(ctx, scope)) throw new Error(RUNNING_ELSEWHERE);
+    if (stop?.aborted) return { exitCode: 1, outcome: "cancelled" };
     const before = scope.store.getState().messages;
     await scope.controller.sendComposer(prompt);
     outcome =
@@ -200,6 +206,8 @@ export async function runExecPrompt(
     say(`[mokun exec] run failed: ${unknownErrorMessage(error)}`);
     outcome = "failed";
     exitCode = 2;
+  } finally {
+    stop?.removeEventListener("abort", cancel);
   }
   return { exitCode, outcome };
 }
@@ -228,7 +236,8 @@ async function runInScope(
   options: ExecOptions,
   scope: SessionScope,
   say: ExecStderr["say"],
-  startedAt: number
+  startedAt: number,
+  stop: ExecStop
 ): Promise<number> {
   if (options.permissionMode) {
     scope.store.setState((prev) => ({ ...prev, approvalMode: options.permissionMode! }));
@@ -245,10 +254,14 @@ async function runInScope(
 
   let run: { exitCode: number; outcome: string | undefined };
   try {
-    run = await runExecPrompt(ctx, scope, options.prompt, say);
+    run = await runExecPrompt(ctx, scope, options.prompt, say, stop.signal);
   } finally {
     stopAnswering();
     stopStreaming?.();
+  }
+  if (run.outcome === "cancelled" && stop.signal.aborted) {
+    run.exitCode = stop.exitCode() ?? run.exitCode;
+    say(`[mokun exec] stopped; to continue: mokun exec --resume ${scope.sessionId}`);
   }
   writeExecResult(ctx, options, { scope, ...run, startedAt, before, asked }, { write, say });
   return run.exitCode;
@@ -258,6 +271,10 @@ async function bootAndRun(options: ExecOptions, stderr: ExecStderr): Promise<num
   const rules = sessionRules(options);
   if ("error" in rules) {
     stderr.say(`[mokun exec] ${rules.error}`);
+    return 2;
+  }
+  if (!statSync(options.workspace, { throwIfNoEntry: false })?.isDirectory()) {
+    stderr.say(`[mokun exec] --workspace: no folder ${options.workspace}`);
     return 2;
   }
   setSessionPermissionRules(rules);
@@ -282,10 +299,14 @@ async function bootAndRun(options: ExecOptions, stderr: ExecStderr): Promise<num
   }
   const started = !options.resume && !options.continueLast;
   const marked = started ? markStartedChat(scope, () => saveSessionScope(ctx, scope)) : undefined;
-  const exitCode = await runInScope(ctx, options, scope, stderr.say, startedAt);
-  if (exitCode !== 0) stderr.release(true);
+  const stop = watchExecStop(
+    () => void disposeRuntimeProcessResources().finally(() => process.exit(stop.exitCode()))
+  );
+  const exitCode = await runInScope(ctx, options, scope, stderr.say, startedAt, stop);
+  if (exitCode !== 0) stderr.release(!stop.signal.aborted);
   await shutdownExecRuntime(ctx, stopKnowledgeFreshnessSync);
   marked?.();
+  stop.release();
   return exitCode;
 }
 

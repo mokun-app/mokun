@@ -44,6 +44,7 @@ along with the task, or is the task: git diff | mokun -p "review this"
       --                         all that follows is the task
 
 Exit codes: 0 completed, 1 stopped before it was done, 2 error.
+Ctrl+C ends the run's commands too, saves the chat and prints how to continue it.
 Nobody can answer a question here, so what would be asked is refused. A completed
 run still exits 0: text output names each refusal on stderr with the option that
 allows it, json lists them as permission_denials. A run that fails says why on

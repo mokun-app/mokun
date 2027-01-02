@@ -52,9 +52,13 @@ export function runEnding(
   produced: readonly StoreMessage[],
   exitCode: number
 ): { answers: StoreMessage[]; error?: string } {
-  const answers = produced.filter(
-    (message) => message.role === "assistant" && message.text.trim() && !message.toolCalls?.length
-  );
+  const notice = commandNotice(produced);
+  const answers = notice
+    ? [notice]
+    : produced.filter(
+        (message) =>
+          message.role === "assistant" && message.text.trim() && !message.toolCalls?.length
+      );
   const failure = produced.findLast((message) => message.isError && message.role !== "tool");
   return {
     answers,
@@ -90,18 +94,19 @@ export function execResult(
   };
 }
 
-/**
- * How a command that runs outside any turn (`/compact`) ended: it leaves no run outcome, only its
- * notice. Undefined when the prompt was no such command.
- */
+/** What a command that runs outside any turn (`/compact`) says: its notice. */
+function commandNotice(produced: readonly StoreMessage[]): StoreMessage | undefined {
+  if (produced.some((message) => message.role !== "system")) return undefined;
+  return produced.findLast((message) => message.noticeKind?.startsWith("compaction_"));
+}
+
+/** How such a command ended; it leaves no run outcome. Undefined when the prompt was none. */
 export function commandOutcome(
   before: readonly StoreMessage[],
   after: readonly StoreMessage[]
 ): "completed" | "failed" | undefined {
   const known = new Set(before.map((message) => message.id));
-  const produced = after.filter((message) => !known.has(message.id));
-  if (produced.some((message) => message.role !== "system")) return undefined;
-  const last = produced.findLast((message) => message.noticeKind?.startsWith("compaction_"));
+  const last = commandNotice(after.filter((message) => !known.has(message.id)));
   if (!last) return undefined;
   return last.noticeKind === "compaction_done" ? "completed" : "failed";
 }
