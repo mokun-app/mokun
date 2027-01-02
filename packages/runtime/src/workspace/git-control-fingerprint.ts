@@ -270,6 +270,8 @@ export function adoptOwnWrites(
     for (const label of OWN_WRITE_LABELS) {
       const digest = after.files.get(label);
       if (digest === before.files.get(label)) continue;
+      // A file git does not read yet: nobody can say what its keys would run.
+      if (digest !== undefined && !after.settings.has(label)) continue;
       if (foreignConfigKeys(before.settings.get(label), after.settings.get(label)).length > 0)
         continue;
       if (digest === undefined) files.delete(label);

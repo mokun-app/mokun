@@ -61,6 +61,8 @@ function stage(root: string, text = "two\n"): void {
   git(root, "add", ".");
 }
 
+const refuse = (message: string): string => message;
+
 describe("git control tripwire: the git tool", () => {
   it("never asks while the control files are as accepted", () => {
     const root = makeRepo();
@@ -162,6 +164,26 @@ describe("git control tripwire: linked worktrees", () => {
     writeFileSync(path.join(gitDir, "config.worktree"), "[core]\n\teditor = true\n");
     expect(checkGitControl(worktree)?.changes).toEqual(["+ config.worktree", "+ hooks/pre-commit"]);
   });
+
+  it("accepts the shared config in every worktree once one call wrote it, and only the config", async () => {
+    const root = makeRepo();
+    const worktree = path.join(makeTempDirSync("git-control-wt-"), "wt");
+    git(root, "worktree", "add", "-q", "-b", "side", worktree);
+    expect(checkGitControl(root)).toBeNull();
+    expect(checkGitControl(worktree)).toBeNull();
+
+    const setUpstream = async () => git(worktree, "config", "branch.side.remote", "origin");
+    await runBehindGitControl(worktree, setUpstream, refuse);
+    expect(checkGitControl(root)).toBeNull();
+
+    plantHook(root);
+    git(root, "config", "core.editor", "true");
+    await runBehindGitControl(worktree, setUpstream, refuse);
+    expect(checkGitControl(root)?.changes).toEqual([
+      "~ config (core.editor)",
+      "+ hooks/pre-commit"
+    ]);
+  });
 });
 
 describe("git control tripwire: host inspect calls", () => {
@@ -217,8 +239,6 @@ describe("git control tripwire: host inspect calls", () => {
 });
 
 describe("git control tripwire: what a call may accept", () => {
-  const refuse = (message: string): string => message;
-
   it("accepts the upstream and remote a call wrote, not a hook planted during it", async () => {
     const root = makeRepo();
     expect(checkGitControl(root)).toBeNull();

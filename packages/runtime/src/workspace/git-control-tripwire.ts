@@ -16,7 +16,9 @@
  *    configured filter driver off instead.
  *
  * State is per repository (the real git dir), not per session: an approval the
- * user gave in one chat holds for the others on the same repository. With a
+ * user gave in one chat holds for the others on the same repository. Linked
+ * worktrees have a git dir each and one config: what was accepted of that file
+ * in one holds in all of them. With a
  * store (`git-control-store.ts`) the accepted fingerprint also survives a
  * restart, so the first look after one compares instead of accepting.
  */
@@ -50,11 +52,16 @@ export interface GitControlChange {
 }
 
 interface RepositoryState {
+  /** The git dir this one shares its config with (its own, but for a linked worktree). */
+  commonDir: string;
   accepted: GitControlSnapshot;
   observed: { snapshot: GitControlSnapshot; statKey: string };
   /** Digest of the accepted fingerprint last written to the store. */
   persisted?: string;
 }
+
+/** The snapshot label of the repository's config. */
+const SHARED_CONFIG = "config";
 
 const approvals = new AsyncLocalStorage<GitControlChange>();
 
@@ -121,6 +128,23 @@ function setAccepted(
   target.save(repository, snapshot);
 }
 
+/** The config file all worktrees of a repository share, as accepted in one of them, holds in the others. */
+function shareAcceptedConfig(memory: TripwireMemory, repository: string): void {
+  const from = memory.repositories.get(repository);
+  const digest = from?.accepted.files.get(SHARED_CONFIG);
+  const values = from?.accepted.settings.get(SHARED_CONFIG);
+  if (!from || !digest || !values) return;
+  for (const [sibling, state] of memory.repositories) {
+    if (sibling === repository || state.commonDir !== from.commonDir) continue;
+    if (state.accepted.files.get(SHARED_CONFIG) === digest) continue;
+    setAccepted(memory, sibling, state, {
+      ...state.accepted,
+      files: new Map(state.accepted.files).set(SHARED_CONFIG, digest),
+      settings: new Map(state.accepted.settings).set(SHARED_CONFIG, values)
+    });
+  }
+}
+
 /**
  * The files are read again until the set of files read matches the set whose
  * stat was taken beforehand: a write landing during a read then always shows
@@ -159,6 +183,7 @@ function observeRepository(
   }
   const stored = memory.store?.()?.load(dirs.gitDir);
   const state: RepositoryState = {
+    commonDir: dirs.commonDir,
     accepted: stored ? adoptOwnWrites(stored, observed.snapshot) : observed.snapshot,
     observed
   };
@@ -192,7 +217,9 @@ export function createGitControlTripwire(
 
   function accept(change: GitControlChange): void {
     const state = memory.repositories.get(change.repository);
-    if (state) setAccepted(memory, change.repository, state, change.snapshot);
+    if (!state) return;
+    setAccepted(memory, change.repository, state, change.snapshot);
+    shareAcceptedConfig(memory, change.repository);
   }
 
   function gate(cwd: string): string | null {
@@ -225,6 +252,7 @@ export function createGitControlTripwire(
           seen.state,
           adoptOwnWrites(before, seen.state.observed.snapshot)
         );
+        shareAcceptedConfig(memory, seen.repository);
       }
     }
   }
