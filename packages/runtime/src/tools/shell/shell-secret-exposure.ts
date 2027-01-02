@@ -141,7 +141,30 @@ const MACOS_SECRET_TOOLS: Readonly<Record<string, (args: string[]) => StepProseK
       : null
 };
 
-/** Secret exposure decided from the segment's parsed command: a printed credential variable, a macOS credential tool. */
+/** Programs that print the access token they are signed in with, by the words that do it. */
+const TOKEN_PRINTERS: Readonly<Record<string, readonly string[]>> = {
+  gh: ["auth token", "auth git-credential", "auth status --show-token", "auth status -t"],
+  glab: ["auth token", "auth git-credential", "auth status --show-token", "auth status -t"],
+  gcloud: ["auth print-access-token", "auth print-identity-token"],
+  az: ["account get-access-token"],
+  aws: ["ecr get-login-password", "configure export-credentials", "sts get-session-token"],
+  git: ["credential fill"]
+};
+
+/** The words of one entry stand in the command in that order, whatever options lie between. */
+function printsAccessToken(line: CommandLine): boolean {
+  const printers = Object.hasOwn(TOKEN_PRINTERS, line.word) ? TOKEN_PRINTERS[line.word]! : [];
+  return printers.some((entry) => {
+    let from = 0;
+    return entry.split(" ").every((word) => {
+      const at = line.args.indexOf(word, from);
+      from = at + 1;
+      return at !== -1;
+    });
+  });
+}
+
+/** Secret exposure decided from the segment's parsed command: a printed credential variable, a tool that hands out a login. */
 export function secretCommandReason(segment: string): StepProseKey | null {
   const line = commandOf(commandLineWords(segment));
   if (!line) return null;
@@ -153,6 +176,7 @@ export function secretCommandReason(segment: string): StepProseKey | null {
     );
     if (printed) return "ask.safety_reason.prints_credential_var";
   }
+  if (printsAccessToken(line)) return "ask.safety_reason.prints_access_token";
   const tool = Object.hasOwn(MACOS_SECRET_TOOLS, line.word)
     ? MACOS_SECRET_TOOLS[line.word]
     : undefined;

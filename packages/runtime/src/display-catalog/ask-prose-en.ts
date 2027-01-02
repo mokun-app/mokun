@@ -256,6 +256,7 @@ export const ASK_PROSE_EN = {
   "ask.safety_reason.prints_credential_var": "prints a credential environment variable",
   "ask.safety_reason.reads_credentials_file": "reads a credentials file",
   "ask.safety_reason.reads_key_file": "reads a key/certificate file",
+  "ask.safety_reason.prints_access_token": "prints an access token",
   "ask.safety_reason.reads_keychain": "reads macOS Keychain credentials",
   "ask.safety_reason.reads_defaults": "reads macOS preference plist secrets",
   "ask.safety_reason.osascript": "osascript can access Keychain, dialogs, and network",

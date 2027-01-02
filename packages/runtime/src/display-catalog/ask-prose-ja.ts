@@ -261,6 +261,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.safety_reason.prints_credential_var": "認証情報を含む環境変数を出力します",
   "ask.safety_reason.reads_credentials_file": "認証情報ファイルを読み取ります",
   "ask.safety_reason.reads_key_file": "鍵または証明書ファイルを読み取ります",
+  "ask.safety_reason.prints_access_token": "アクセストークンを出力します",
   "ask.safety_reason.reads_keychain": "macOS キーチェーンの認証情報を読み取ります",
   "ask.safety_reason.reads_defaults": "macOS の設定ファイル（plist）の機密情報を読み取ります",
   "ask.safety_reason.osascript":

@@ -97,13 +97,25 @@ describe("credential exposure is flagged (question 4a/4b)", () => {
     "echo $OPENAI_API_KEY",
     "cat .env",
     "cat ~/.ssh/id_rsa",
-    "cat cert.pem"
+    "cat cert.pem",
+    "gh auth token",
+    'TOKEN=$(gh auth token) && git -c http.extraheader="Bearer $TOKEN" fetch origin',
+    "gh auth status --hostname git.example.org --show-token",
+    "gcloud auth print-access-token",
+    "printf 'host=git.example.org\\n' | git credential fill"
   ])("flags %s", (cmd) => {
     expect(classify(cmd).level).toBe("secret_exposure");
   });
 
   it("does not flag ordinary variables or filenames", () => {
-    for (const cmd of ["echo $PATH", "echo $HOME", "cat environment.md", "node env-check.js"]) {
+    for (const cmd of [
+      "gh auth status",
+      "gh pr view 4",
+      "echo $PATH",
+      "echo $HOME",
+      "cat environment.md",
+      "node env-check.js"
+    ]) {
       expect(classify(cmd).level, cmd).toBe("none");
     }
   });

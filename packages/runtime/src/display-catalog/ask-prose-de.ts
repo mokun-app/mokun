@@ -268,6 +268,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.safety_reason.prints_credential_var": "gibt eine Umgebungsvariable mit Zugangsdaten aus",
   "ask.safety_reason.reads_credentials_file": "liest eine Datei mit Zugangsdaten",
   "ask.safety_reason.reads_key_file": "liest eine Schlüssel- oder Zertifikatsdatei",
+  "ask.safety_reason.prints_access_token": "gibt ein Zugriffstoken aus",
   "ask.safety_reason.reads_keychain": "liest Zugangsdaten aus dem macOS-Schlüsselbund",
   "ask.safety_reason.reads_defaults": "liest Zugangsdaten aus macOS-Einstellungsdateien (plist)",
   "ask.safety_reason.osascript":

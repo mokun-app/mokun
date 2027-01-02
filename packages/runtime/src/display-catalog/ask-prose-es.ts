@@ -264,6 +264,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.safety_reason.prints_credential_var": "muestra una variable de entorno con credenciales",
   "ask.safety_reason.reads_credentials_file": "lee un archivo de credenciales",
   "ask.safety_reason.reads_key_file": "lee un archivo de clave o certificado",
+  "ask.safety_reason.prints_access_token": "muestra un token de acceso",
   "ask.safety_reason.reads_keychain": "lee credenciales del llavero de macOS",
   "ask.safety_reason.reads_defaults": "lee secretos de archivos de preferencias (plist) de macOS",
   "ask.safety_reason.osascript":

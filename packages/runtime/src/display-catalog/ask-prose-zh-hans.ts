@@ -237,6 +237,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.safety_reason.prints_credential_var": "会输出包含凭据的环境变量",
   "ask.safety_reason.reads_credentials_file": "会读取凭据文件",
   "ask.safety_reason.reads_key_file": "会读取密钥或证书文件",
+  "ask.safety_reason.prints_access_token": "会输出访问令牌",
   "ask.safety_reason.reads_keychain": "会读取 macOS 钥匙串中的凭据",
   "ask.safety_reason.reads_defaults": "会读取 macOS 偏好设置（plist）中的敏感信息",
   "ask.safety_reason.osascript": "使用 osascript（可访问钥匙串、系统对话框和网络）",

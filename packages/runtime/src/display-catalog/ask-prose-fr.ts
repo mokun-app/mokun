@@ -267,8 +267,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.safety_reason.helm_uninstall": "désinstallation d’une release Helm",
   "ask.safety_reason.redis_flush": "FLUSHALL / FLUSHDB efface les données Redis",
   "ask.safety_reason.pipe_to_shell": "exécution de contenu téléchargé dans un shell",
-  "ask.safety_reason.shell_substitution":
-    "exécution de contenu téléchargé par substitution de shell",
+  "ask.safety_reason.shell_substitution": "exécution de contenu téléchargé (substitution de shell)",
   "ask.safety_reason.process_substitution":
     "exécution de contenu téléchargé par substitution de processus",
   "ask.safety_reason.secret_into_file":
@@ -278,6 +277,7 @@ export const ASK_PROSE_FR: AskProseTable = {
     "affiche une variable d’environnement contenant des identifiants",
   "ask.safety_reason.reads_credentials_file": "lit un fichier d’identifiants",
   "ask.safety_reason.reads_key_file": "lit un fichier de clé ou de certificat",
+  "ask.safety_reason.prints_access_token": "affiche un jeton d’accès",
   "ask.safety_reason.reads_keychain": "lit des identifiants dans le trousseau macOS",
   "ask.safety_reason.reads_defaults":
     "lit des secrets dans les fichiers de préférences (plist) de macOS",
