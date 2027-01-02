@@ -9,18 +9,19 @@ struct PermissionScrollBox<Content: View>: View {
 
     var body: some View {
         ClampedHeightLayout(maxHeight: maxHeight) {
-            ScrollView(.vertical) { content() }.mokunScrollCue()
+            ScrollView(.vertical) { content() }
+                .mokunScrollCue()
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
         }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                    .fill(MokunTheme.panelBackground)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                            .stroke(MokunTheme.borderSoft, lineWidth: 1)
-                    )
-            )
+        .background(
+            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                .fill(MokunTheme.panelBackground)
+                .overlay(
+                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                        .stroke(MokunTheme.borderSoft, lineWidth: 1)
+                )
+        )
     }
 }
 

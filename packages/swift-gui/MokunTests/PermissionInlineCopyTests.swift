@@ -1,4 +1,5 @@
 import MokunGUIKit
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -129,5 +130,44 @@ final class PermissionInlineCopyTests: XCTestCase {
         XCTAssertNil(PermissionInlineCopy.agentPurpose(for: permission))
         permission.purpose = "  submit the order to test checkout "
         XCTAssertEqual(PermissionInlineCopy.agentPurpose(for: permission), "submit the order to test checkout")
+    }
+
+    /// The dock cuts whatever is taller than its share, and the answers stand last.
+    @MainActor
+    func testALongAskLeavesRoomForItsAnswers() async throws {
+        let lines = (1...90).map { "echo step \($0)" }.joined(separator: "\n")
+        let diff = "--- a/list.txt\n+++ b/list.txt\n@@ -1,90 +1,90 @@\n"
+            + (1...90).map { "-old \($0)\n+new \($0)\n" }.joined()
+        let fields = (1...40).map { ["label": "Field \($0)", "value": "Value \($0)", "depth": 0, "block": false] as [String: Any] }
+        let asks: [(String, [String: Any])] = [
+            ("command", ["preview": lines]),
+            ("form", ["preview": "Books the berth", "sentence": "Adds an entry to the list.", "fields": fields]),
+            ("change", ["preview": "list.txt", "diff": diff]),
+        ]
+        let windowHeight: CGFloat = 900
+        for (name, ask) in asks {
+            let frame: [String: Any] = ["title": "Run this?", "subtitle": "", "alwaysLabel": "Always", "alwaysOptions": [[String: Any]]()]
+            let presentation = ask.merging(frame) { own, _ in own }
+            let json: [String: Any] = ["toolCallId": name, "toolName": "demo", "reason": "", "presentation": presentation]
+            let permission = try JSONDecoder().decode(
+                PendingPermission.self, from: JSONSerialization.data(withJSONObject: json))
+            let card = PermissionInlineBar(
+                permission: permission, onAllow: {}, onAllowAlways: { _ in }, onAllowAlwaysPath: { _ in },
+                onAllowAlwaysRule: { _ in }, onAllowAlwaysMode: { _ in }, onDeny: {})
+                .frame(width: 760)
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.composerWindowHeight, windowHeight)
+                .environment(MokunAppState())
+                .environment(MokunAPIService.shared)
+            let host = NSHostingView(rootView: AnyView(card))
+            host.frame = NSRect(x: 0, y: 0, width: 760, height: windowHeight)
+            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+            window.contentView = host
+            try await Task.sleep(for: .milliseconds(500))
+            let cap = ComposerLayoutBudget.dockMaxHeight(windowHeight: windowHeight)
+            XCTAssertLessThanOrEqual(host.fittingSize.height, cap, name)
+            XCTAssertGreaterThan(host.fittingSize.height, cap * 0.8, "\(name) uses the room it has")
+            window.orderOut(nil)
+        }
     }
 }

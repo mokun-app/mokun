@@ -83,6 +83,8 @@ struct PermissionInlineBar: View {
     @Environment(\.composerWindowHeight) private var windowHeight
     /// Height of what stands under the subject (purpose, warning, answers).
     @State private var footerHeight: CGFloat = 0
+    /// Height of the sentences over a form, with the gap to it.
+    @State private var introHeight: CGFloat = 0
     @State private var diffMemo = PermissionDiffMemo()
 
     /// A very short window still shows a few lines of what is asked.
@@ -91,7 +93,7 @@ struct PermissionInlineBar: View {
 
     /// What the dock's share of the window leaves once the answers have their room.
     private var subjectMaxHeight: CGFloat {
-        max(Self.subjectMinHeight, ComposerLayoutBudget.dockMaxHeight(windowHeight: windowHeight) - footerHeight - 10)
+        max(Self.subjectMinHeight, ComposerLayoutBudget.dockMaxHeight(windowHeight: windowHeight) - introHeight - footerHeight - 10)
     }
 
     private var isRefused: Bool { PermissionInlineCopy.isRefused(permission) }
@@ -126,8 +128,12 @@ struct PermissionInlineBar: View {
         case .dryRun:
             if let dryRun = permission.dryRun { dryRunNote(dryRun) }
         case .fields:
-            if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
-            proseLine(PermissionInlineCopy.commandPreview(for: permission))
+            VStack(alignment: .leading, spacing: 10) {
+                if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
+                proseLine(PermissionInlineCopy.commandPreview(for: permission))
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height + 10 } action: { introHeight = $0 }
+            .onDisappear { introHeight = 0 }
             PermissionFieldList(fields: permission.presentation?.fields ?? [], maxHeight: subjectMaxHeight)
         case .diff(let files):
             PermissionDiffBox(files: files, maxHeight: subjectMaxHeight)
