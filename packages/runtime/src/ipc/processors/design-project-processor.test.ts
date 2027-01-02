@@ -129,7 +129,7 @@ describe("design-project-processor: Continue in Code", () => {
     await handleDesignProjectAction(context, "prepareDesignHandoff", { id: "p1", target });
     expect(readFileSync(path.join(target, ".gitignore"), "utf8")).toBe("node_modules/\n");
     const exclude = readFileSync(path.join(target, ".git", "info", "exclude"), "utf8");
-    expect(exclude.match(/^\.mokun\/$/gm)).toHaveLength(1);
+    expect(exclude.match(/^\*\*\/\.mokun\/\*$/gm)).toHaveLength(1);
   });
 
   it("answers a code folder that cannot be written with a typed failure", async () => {

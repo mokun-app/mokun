@@ -100,6 +100,7 @@ Keep it under ten lines. Extra wishes: $ARGUMENTS
 ```
 
 - **Where:** `.mokun/commands/` in the project, or `commands/` in Mokun's own folder for every project (macOS `~/Library/Application Support/mokun/`, Linux `~/.config/mokun/`, Windows `%APPDATA%\mokun\`); on the same name the project's file wins. `.claude/commands/` in the project and in your home folder is read too.
+- **In Git:** commands, skills, agents and hooks in a project's `.mokun` folder show up as new files, so a team can commit them. Everything else there is Mokun's own data and stays hidden from Git
 - **Arguments:** `$ARGUMENTS` is everything typed after the command, `$1` to `$9` are its single words. A file without any of these gets the typed text added at the end.
 - **Frontmatter** is optional: `description` is the line in the palette (else the first line of the text), `argument-hint` shows what to type.
 - **Names** use letters, digits, `.`, `_` and `-`. Built-in commands and skills keep their names: a file called `review.md` does not replace `/review`.

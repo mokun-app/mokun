@@ -4,6 +4,9 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
+import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../contracts/agent-definition-dirs.js";
+import { PROJECT_COMMAND_REL_DIRS } from "../contracts/command-file-dirs.js";
+import { PROJECT_SKILL_REL_DIRS } from "../utils/skill-paths.js";
 import {
   ensureHarnessOwnedExclude,
   excludeCoversDirectory,
@@ -57,9 +60,11 @@ describe("excludeCoversDirectory", () => {
 describe("harnessExcludeAddition", () => {
   it("writes the comment once and only the missing directories", () => {
     const first = harnessExcludeAddition("");
-    expect(first?.text).toBe(
-      `${HARNESS_EXCLUDE_COMMENT}\n${HARNESS_OWNED_DIRECTORIES.map((d) => `${d}/`).join("\n")}\n`
-    );
+    expect(first?.text.startsWith(`${HARNESS_EXCLUDE_COMMENT}\n.codegraph/\n`)).toBe(true);
+    for (const dir of HARNESS_OWNED_DIRECTORIES) {
+      expect(excludeCoversDirectory(first!.text, dir), dir).toBe(true);
+    }
+    expect(harnessExcludeAddition(first!.text)).toBeUndefined();
     const partial = harnessExcludeAddition(`${HARNESS_EXCLUDE_COMMENT}\n.mokun/\n`);
     expect(partial?.added).toEqual([".codegraph/"]);
     expect(partial?.text).toBe("\n.codegraph/\n");
@@ -80,6 +85,39 @@ describe("ensureHarnessOwnedExclude", () => {
     expect(readFileSync(path.join(root, ".gitignore"), "utf8")).toBe("node_modules/\n");
     expect(isIgnored(root, ".mokun/x")).toBe(true);
     expect(isIgnored(root, ".codegraph/x")).toBe(true);
+  });
+
+  it("leaves what a team shares from .mokun to git, in a subfolder too", async () => {
+    const root = repo();
+    await ensureHarnessOwnedExclude(root);
+    const shared = [
+      ...PROJECT_SKILL_REL_DIRS.map((dir) => `${dir}/tides/SKILL.md`),
+      `${PROJECT_COMMAND_REL_DIRS.mokun}/release.md`,
+      `${PROJECT_AGENT_DEFINITION_REL_DIRS.mokun}/reviewer.md`,
+      ".mokun/hooks.json"
+    ];
+    for (const file of shared) {
+      expect(isIgnored(root, file), file).toBe(false);
+      expect(isIgnored(root, `apps/web/${file}`), file).toBe(false);
+    }
+    for (const file of [".mokun/sessions/a.json", ".mokun/mcp.json", "apps/web/.mokun/tmp/x"]) {
+      expect(isIgnored(root, file), file).toBe(true);
+    }
+  });
+
+  it("opens a block that hid the whole folder and keeps the user's own lines", async () => {
+    const root = repo();
+    const exclude = path.join(root, ".git", "info", "exclude");
+    const block = `${HARNESS_EXCLUDE_COMMENT}\n.codegraph/\n.mokun/\n`;
+    writeFileSync(exclude, `scratch/\n\n${block}`);
+    expect((await ensureHarnessOwnedExclude(root)).applied).toBe(true);
+    expect(excludeOf(root).startsWith("scratch/\n\n")).toBe(true);
+    expect(isIgnored(root, ".mokun/commands/release.md")).toBe(false);
+    expect(isIgnored(root, ".mokun/sessions/a.json")).toBe(true);
+    expect((await ensureHarnessOwnedExclude(root)).applied).toBe(false);
+
+    writeFileSync(exclude, `.mokun/\n\n${HARNESS_EXCLUDE_COMMENT}\n.codegraph/\n`);
+    expect((await ensureHarnessOwnedExclude(root)).applied).toBe(false);
   });
 
   it("does not create a .gitignore", async () => {
@@ -144,7 +182,7 @@ describe("ensureHarnessOwnedExclude", () => {
     git(root, "worktree", "add", "-q", linked);
     const result = await ensureHarnessOwnedExclude(linked);
     expect(result.applied).toBe(true);
-    expect(excludeOf(root)).toContain(".mokun/");
+    expect(excludeOf(root)).toContain(HARNESS_EXCLUDE_COMMENT);
     expect(isIgnored(linked, ".mokun/x")).toBe(true);
     expect(isIgnored(linked, ".codegraph/x")).toBe(true);
     expect(existsSync(path.join(linked, ".gitignore"))).toBe(false);

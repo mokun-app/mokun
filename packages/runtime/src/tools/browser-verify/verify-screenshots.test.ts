@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
@@ -15,8 +15,8 @@ describe.skipIf(process.platform === "win32")("tool screenshots", () => {
 
     expect((await stat(file)).mode & 0o777).toBe(0o600);
     expect((await stat(path.dirname(file))).mode & 0o777).toBe(0o700);
-    expect(await readFile(path.join(root, ".git", "info", "exclude"), "utf8")).toMatch(
-      /^\.mokun\/?$/m
-    );
+    expect(
+      execFileSync("git", ["status", "--porcelain", "-uall"], { cwd: root, encoding: "utf8" })
+    ).toBe("");
   });
 });
