@@ -1,4 +1,5 @@
 import { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
+import type { ProviderUsageReport } from "../../../contracts/provider-usage.js";
 import { observeTurnCost, snapshotTaskBudget } from "../task-budget.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
@@ -36,25 +37,32 @@ export function applyTaskBudgetObservation(
     turnElapsedMs
   });
 
-  const snap = snapshotTaskBudget(tctx.loopCtx.taskBudget, modelBudget);
-  // An unpriced hosted turn gets a models.dev estimate; local stays tokens-only.
+  // A request nobody answered (host out of reach, refused) used nothing: entering it without
+  // numbers would make the sums of the whole run unknown.
+  const answered = tctx.lastProviderUsage !== undefined || completionTokens > 0;
+  host.eventEmitter.emit({
+    type: "stream_telemetry",
+    orchestratorId: host.id,
+    taskBudget: snapshotTaskBudget(tctx.loopCtx.taskBudget, modelBudget),
+    ...(answered
+      ? { usageTurn: { submitId: host.submitInput.traceSubmitId, ...turnUsage(host, tctx) } }
+      : {})
+  });
+
+  return undefined;
+}
+
+/** An unpriced hosted turn gets a models.dev estimate; local stays tokens-only. */
+function turnUsage(
+  host: Pick<OrchestratorHost, "gateway" | "gatewayForRole">,
+  tctx: TurnContext
+): ProviderUsageReport {
   const gateway = host.gatewayForRole?.(tctx.role) ?? host.gateway;
   const provider = gateway.getProviderIdentity?.();
   const endpointUrl = gateway.getEndpointUrl?.();
-  const usage = withEstimatedCost(tctx.lastProviderUsage ?? {}, {
+  return withEstimatedCost(tctx.lastProviderUsage ?? {}, {
     model: tctx.selectedModel,
     ...(provider ? { provider } : {}),
     ...(endpointUrl ? { endpointUrl } : {})
   });
-  host.eventEmitter.emit({
-    type: "stream_telemetry",
-    orchestratorId: host.id,
-    taskBudget: snap,
-    usageTurn: {
-      submitId: host.submitInput.traceSubmitId,
-      ...usage
-    }
-  });
-
-  return undefined;
 }
