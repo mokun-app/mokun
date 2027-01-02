@@ -772,6 +772,36 @@ describe.skipIf(!darwinWithSandbox)("OS shell sandbox integration (macOS)", () =
     }
   }, 20_000);
 
+  it("lets a local server send a file with sendfile and still reaches nothing outside", async () => {
+    setShellSandboxRuntimeConfig({ mode: "prefer", fullNetwork: false, localServers: true });
+    const workspace = makeTempDirSync("mokun-sandbox-sendfile-");
+    writeFileSync(
+      path.join(workspace, "probe.py"),
+      `import errno, os, socket
+page = open("page.txt", "w+b"); page.write(b"x" * 5000); page.flush()
+server = socket.socket(); server.bind(("127.0.0.1", 0)); server.listen()
+client = socket.create_connection(server.getsockname()); accepted, _ = server.accept()
+print("sent", os.sendfile(accepted.fileno(), page.fileno(), 0, 5000))
+def refused(kind, source, call):
+    s = socket.socket(socket.AF_INET, kind); s.settimeout(3); s.bind((source, 0))
+    try: call(s); print("OPEN", kind, source)
+    except OSError as e: print("refused" if e.errno == errno.EPERM else e)
+for source in ("0.0.0.0", "127.0.0.1"):
+    refused(socket.SOCK_STREAM, source, lambda s: s.connect(("192.0.2.1", 443)))
+    refused(socket.SOCK_DGRAM, source, lambda s: s.sendto(b"x", ("192.0.2.1", 9)))
+`
+    );
+    try {
+      const result = await runSandboxed("/usr/bin/python3 probe.py", workspace);
+      expect(result.stdout.trim().split("\n")).toEqual([
+        "sent 5000",
+        ...Array.from({ length: 4 }, () => "refused")
+      ]);
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   /** Listen on the first free port of `candidates` (a real service must not be shadowed). */
   async function listenOnFirstFree(candidates: readonly number[]) {
     for (const port of candidates) {

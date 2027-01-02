@@ -140,7 +140,13 @@ export interface OfflineNetworkRuleInput {
  * (`buildSecretDenyRules`).
  */
 export function buildOfflineNetworkRules(input: OfflineNetworkRuleInput = {}): string[] {
-  const rules = [`(allow network-outbound (remote ip "localhost:*"))`];
+  const rules = [
+    // `sendfile` on a connection a local server accepted asks for an outbound
+    // right without a remote address. First, so the port denies below still win;
+    // measured on macOS: `(local ip "localhost:*")` alone opens every remote host.
+    `(allow network-outbound (require-all (local tcp "localhost:*") (require-not (remote tcp "*:*"))))`,
+    `(allow network-outbound (remote ip "localhost:*"))`
+  ];
   const protectedPorts = new Set([
     ...PROXY_LOOPBACK_PORTS,
     ...(input.dockerAccess ? [] : DOCKER_TCP_API_PORTS),
