@@ -22,12 +22,24 @@ final class WorkspaceCodeTextView: NSTextView {
         guard let menu, selectedRange().length > 0 else { return menu }
         let item = NSMenuItem(title: String(localized: "Add to chat"), action: #selector(addToChat), keyEquivalent: "")
         item.target = self
+        if let shortcut = MokunHotKeys.keyboardShortcut(for: .focusComposer), shortcut.modifiers == .command {
+            item.keyEquivalent = String(shortcut.key.character)
+        }
         menu.insertItem(item, at: 0)
         menu.insertItem(.separator(), at: 1)
         return menu
     }
 
     @objc private func addToChat() { onAddToChat() }
+
+    /// The key that goes to the message field takes the selected lines along.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard window?.firstResponder === self, selectedRange().length > 0,
+              MokunHotKeys.spec(from: event) == MokunHotKeys.spec(for: .focusComposer)
+        else { return super.performKeyEquivalent(with: event) }
+        onAddToChat()
+        return true
+    }
 
     override func insertNewline(_ sender: Any?) {
         apply(EditorTextCommands.newline(in: string, selection: selectedRange(), indentation: indentation))

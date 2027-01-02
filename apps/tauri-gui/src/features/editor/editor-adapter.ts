@@ -44,6 +44,8 @@ export interface EditorCreateOptions {
   onCursorChange: (info: EditorCursorInfo) => void;
   /** Mod-S inside the editor. */
   onSave: () => void;
+  /** Mod-L inside the editor: to the message field, with the selected lines if there are any. */
+  onToChat?: (selectedLines: EditorCursorInfo["selectedLines"]) => void;
 }
 
 export type EditorCommand = "find" | "findReplace" | "gotoLine" | "toggleComment";

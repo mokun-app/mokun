@@ -105,6 +105,31 @@ enum EditorTextCommands {
         return (first + 1)...(last + 1)
     }
 
+    /// Where a selection of `old` lies after the file became `new` outside the editor: on the same text,
+    /// around what changed within it, else a caret where the change begins.
+    static func carried(_ selection: NSRange, from old: String, to new: String) -> NSRange {
+        let before = Array(old.utf16), after = Array(new.utf16)
+        let end = NSMaxRange(selection)
+        guard end <= before.count else { return NSRange(location: 0, length: 0) }
+        let head = zip(before, after).prefix { $0 == $1 }.count
+        let tail = zip(before.reversed(), after.reversed())
+            .prefix(min(before.count, after.count) - head).prefix { $0 == $1 }.count
+        let moved = after.count - before.count, changeEnd = before.count - tail
+        if selection.location >= changeEnd { return NSRange(location: selection.location + moved, length: selection.length) }
+        if end <= head { return selection }
+        let text = new as NSString
+        let marked = (old as NSString).substring(with: selection)
+        let found = text.range(of: marked, options: .literal)
+        if found.location != NSNotFound {
+            let rest = NSRange(location: found.location + 1, length: text.length - found.location - 1)
+            if text.range(of: marked, options: .literal, range: rest).location == NSNotFound { return found }
+        }
+        if selection.location <= head, end >= changeEnd {
+            return NSRange(location: selection.location, length: selection.length + moved)
+        }
+        return NSRange(location: min(selection.location, head), length: 0)
+    }
+
     /// How a message names `selection` of a file: `@path:12-18`.
     static func mention(of selection: NSRange, in text: String, path: String) -> String {
         let lines = lines(of: selection, in: text)

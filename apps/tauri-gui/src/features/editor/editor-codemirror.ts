@@ -186,6 +186,13 @@ class CodeMirrorHandle implements EditorHandle {
         indentUnit.of(indent),
         keymap.of([
           { key: "Mod-s", preventDefault: true, run: () => (this.options.onSave(), true) },
+          {
+            key: "Mod-l",
+            run: ({ state }) => {
+              this.options.onToChat?.(cursorInfo(state).selectedLines);
+              return this.options.onToChat !== undefined;
+            }
+          },
           // VS Code: Ctrl+G is Go to Line on every platform (Cmd+G stays Find Next on macOS).
           { key: "Ctrl-g", preventDefault: true, run: gotoLine },
           ...closeBracketsKeymap,

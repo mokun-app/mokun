@@ -53,6 +53,25 @@ describe("codeMirrorEngine", () => {
     el.remove();
   });
 
+  it("hands the selected lines to the chat on Mod-L, and none for a bare caret", () => {
+    const onToChat = vi.fn();
+    const { el, handle } = mount({ onToChat });
+    handle.showDocument("a.ts", init("one\ntwo\nthree\n"));
+    const press = () =>
+      el
+        .querySelector(".cm-content")!
+        .dispatchEvent(
+          new KeyboardEvent("keydown", { key: "l", code: "KeyL", ctrlKey: true, bubbles: true })
+        );
+    press();
+    expect(onToChat).toHaveBeenLastCalledWith(null);
+    EditorView.findFromDOM(el)?.dispatch({ selection: { anchor: 4, head: 13 } });
+    press();
+    expect(onToChat).toHaveBeenLastCalledWith({ first: 2, last: 3 });
+    handle.destroy();
+    el.remove();
+  });
+
   it("tracks dirtiness against the clean baseline per document", () => {
     const { el, handle, options } = mount();
     handle.showDocument("a.ts", init("x"));

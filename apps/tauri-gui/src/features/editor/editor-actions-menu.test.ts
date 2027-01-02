@@ -5,7 +5,13 @@ function input(overrides: Partial<EditorActionsInput> = {}): EditorActionsInput 
   return {
     active: { dirty: true, isText: true, loading: false },
     wordWrap: true,
-    shortcuts: { save: "Ctrl+S", find: "Ctrl+F", gotoLine: "Ctrl+G", toggleComment: "Ctrl+/" },
+    shortcuts: {
+      save: "Ctrl+S",
+      find: "Ctrl+F",
+      gotoLine: "Ctrl+G",
+      toggleComment: "Ctrl+/",
+      addToChat: "Ctrl+L"
+    },
     revealInOsLabel: "Show in Explorer",
     save: vi.fn(),
     reload: vi.fn(),

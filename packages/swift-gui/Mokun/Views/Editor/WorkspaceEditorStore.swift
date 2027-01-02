@@ -451,6 +451,9 @@ final class WorkspaceEditorStore {
             }
             finishLoad(tabId: tabId) { tab in
                 tab.kind = .text
+                tab.selection = preserveSelection
+                    ? EditorTextCommands.carried(tab.selection, from: tab.content, to: text)
+                    : NSRange(location: 0, length: 0)
                 tab.content = text
                 tab.savedContent = text
                 tab.expectedDiskContent = raw
@@ -461,9 +464,6 @@ final class WorkspaceEditorStore {
                 tab.diskState = .inSync
                 tab.lineEnding = lineEnding
                 tab.indentation = indentation
-                if !preserveSelection || NSMaxRange(tab.selection) > (text as NSString).length {
-                    tab.selection = NSRange(location: 0, length: 0)
-                }
             }
         }
     }

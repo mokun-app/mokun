@@ -13,6 +13,7 @@ import { AlertDialog, destructiveAction } from "../../ui/primitives/AlertDialog.
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { mentionInComposer } from "../inspector/composer-mention.js";
 import { explorerAbsolutePath } from "../inspector/explorer-context-menu.js";
+import { focusComposer } from "../shell/document-commands.js";
 import type { EditorCursorInfo, EditorHandle } from "./editor-adapter.js";
 import type { EditorActionsInput } from "./editor-actions-menu.js";
 import { closeTargets } from "./editor-tabs.js";
@@ -46,6 +47,15 @@ const mentionLines =
   (): void =>
     void mentionInComposer(`${path}:${first === last ? first : `${first}-${last}`}`);
 
+/** The editor's Mod+L: names the selected lines in the message, or only goes there. */
+export function editorToChat(
+  path: string | null | undefined,
+  lines: { first: number; last: number } | null
+): void {
+  if (path && lines) mentionLines(path, lines)();
+  else focusComposer();
+}
+
 export function useEditorActions(params: EditorActionsParams): EditorActions {
   const { mode, platform, session, workspaceRoot, onOpenExternal, onRevealInOs } = params;
   const [reloadAsk, setReloadAsk] = useState<string | null>(null);
@@ -69,7 +79,8 @@ export function useEditorActions(params: EditorActionsParams): EditorActions {
       save: shortcutLabel({ key: "S", mods: ["mod"] }, platform),
       find: shortcutLabel({ key: "F", mods: ["mod"] }, platform),
       gotoLine: shortcutLabel({ key: "G", mods: ["ctrl"] }, platform),
-      toggleComment: shortcutLabel({ key: "/", mods: ["mod"] }, platform)
+      toggleComment: shortcutLabel({ key: "/", mods: ["mod"] }, platform),
+      addToChat: shortcutLabel({ key: "L", mods: ["mod"] }, platform)
     },
     revealInOsLabel,
     save: () => activePath && void session.save(activePath),

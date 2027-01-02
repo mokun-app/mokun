@@ -189,4 +189,20 @@ final class EditorGutterLayoutTests: XCTestCase {
         XCTAssertEqual((text as NSString).substring(with: EditorTextCommands.range(of: 2...3, in: text)), "two\nthree\n")
         XCTAssertEqual((text as NSString).substring(with: EditorTextCommands.range(of: 3...99, in: text)), "three\nfour")
     }
+
+    func testSelectionFollowsItsTextWhenTheFileChangesOutside() {
+        let old = "a\nprice\ntotal\nz\n"
+        let marked = (old as NSString).range(of: "price\ntotal\n")
+        func text(after new: String, _ selection: NSRange) -> String {
+            (new as NSString).substring(with: EditorTextCommands.carried(selection, from: old, to: new))
+        }
+        XCTAssertEqual(text(after: "new\n" + old, marked), "price\ntotal\n")
+        XCTAssertEqual(text(after: old + "new\n", marked), "price\ntotal\n")
+        XCTAssertEqual(text(after: "a\nprice\ndog\ntotal\nz\n", marked), "price\ndog\ntotal\n")
+        XCTAssertEqual(text(after: "a\nq\nprice\ntotal\nq\nz\n", marked), "price\ntotal\n")
+        // Changes on both sides: the marked text is found again, in one place only.
+        XCTAssertEqual(text(after: "b\nx\nprice\ntotal\ny\n", marked), "price\ntotal\n")
+        XCTAssertEqual(text(after: "b\nnothing\ny\n", marked), "")
+        XCTAssertEqual(EditorTextCommands.carried(marked, from: old, to: "").length, 0)
+    }
 }

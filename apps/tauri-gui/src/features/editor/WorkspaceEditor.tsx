@@ -36,7 +36,7 @@ import { EditorBanner, EditorBreadcrumb, EditorStatusBar } from "./EditorChrome.
 import { svgDataUrl } from "./editor-file-kind.js";
 import { EditorBody } from "./EditorBody.js";
 import { EditorHeader } from "./EditorHeader.js";
-import { useEditorActions } from "./use-editor-actions.js";
+import { editorToChat, useEditorActions } from "./use-editor-actions.js";
 import { useEditorPreview, type RenderFile } from "./use-editor-preview.js";
 import { closeTargets, cycleTab } from "./editor-tabs.js";
 import type { EditorFileIO, EditorOpenRequest } from "./editor-file-io.js";
@@ -148,10 +148,10 @@ export function WorkspaceEditor({
       },
       onCursorChange: setCursor,
       onSave: () => {
-        const session = sessionRef.current;
-        const path = session?.tabs.activePath;
-        if (session && path) void session.save(path);
-      }
+        const path = sessionRef.current?.tabs.activePath;
+        if (path) void sessionRef.current?.save(path);
+      },
+      onToChat: (lines) => editorToChat(sessionRef.current?.tabs.activePath, lines)
     });
     innerHandle.current = handle;
     if (handleRef) handleRef.current = handle;
@@ -228,7 +228,7 @@ export function WorkspaceEditor({
       event.stopPropagation();
       if (activePath && !event.defaultPrevented) void session.save(activePath);
     } else if (event.defaultPrevented) {
-      // The engine consumed the key (e.g. Mod+L select line): global chrome
+      // The engine consumed the key (e.g. Mod+L, to the chat): global chrome
       // hotkeys must not fire on top of it.
       event.stopPropagation();
     }

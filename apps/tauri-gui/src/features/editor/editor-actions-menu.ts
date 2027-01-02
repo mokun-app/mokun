@@ -13,7 +13,7 @@ export interface EditorActionsInput {
   active: { dirty: boolean; isText: boolean; loading: boolean } | null;
   wordWrap: boolean;
   /** Platform spelling of each chord, "" where the engine has none. */
-  shortcuts: Readonly<Record<"save" | "find" | "gotoLine" | "toggleComment", string>>;
+  shortcuts: Readonly<Record<"save" | "find" | "gotoLine" | "toggleComment" | "addToChat", string>>;
   /** "Show in Explorer" / "Show in Files" … from the platform copy. */
   revealInOsLabel: string;
   save: () => void;
@@ -77,6 +77,7 @@ export function editorActionsEntries(input: EditorActionsInput): MenuEntry[] {
     }),
     { kind: "separator", id: "editor-sep-reveal" },
     item("editor-add-to-chat", uiText("inspector.terminal.addToChat"), input.addToChat, {
+      shortcut: input.shortcuts.addToChat,
       disabled: !text
     }),
     item("editor-reveal-explorer", uiText("editor.tabMenu.reveal"), input.revealInExplorer),

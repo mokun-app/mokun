@@ -604,7 +604,7 @@ App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard s
 | **⇧⌘N**              | New incognito chat                                                            |
 | **⌘O**               | Open folder                                                                   |
 | **⌘K**               | Search                                                                        |
-| **⌘L**               | Focus composer                                                                |
+| **⌘L**               | Focus composer; from the code editor with the selected lines                  |
 | **⇧⌘M**              | Choose a model and its thinking level                                         |
 | **⌘.**               | Stop generation                                                               |
 | **⌘F**               | Find in the open thread                                                       |
