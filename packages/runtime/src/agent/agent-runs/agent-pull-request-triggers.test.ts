@@ -10,6 +10,10 @@ import type { AgentRunRequest, AgentRunStart } from "./agent-run-start.js";
 import type { AgentTriggerDiagnosticWire } from "./agent-run-wire.js";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
+vi.mock("../pull-request-care/own-comments.js", () => ({
+  chatWrote: (chat: string, body: string) => body === `written by ${chat}`
+}));
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-03-02T09:00:00Z"));
@@ -56,6 +60,7 @@ async function watcher(trigger: PullRequestTrigger, codeProjects = true) {
     answer: "started" as "started" | "busy",
     paused: false,
     offline: false,
+    comments: [] as string[],
     diagnostics: [] as AgentTriggerDiagnosticWire[]
   };
   const started: AgentRunRequest[] = [];
@@ -88,7 +93,13 @@ async function watcher(trigger: PullRequestTrigger, codeProjects = true) {
           ? Promise.reject(new Error("gh: not signed in"))
           : Promise.resolve({ pullRequests: state.open, complete: true }),
       login: () => Promise.resolve("ada"),
-      comments: () => Promise.resolve({ counted: [], ids: [] })
+      comments: (_root, _number, known, _since, wroteText) =>
+        Promise.resolve({
+          counted: state.comments
+            .filter((body) => !known.includes(body) && !wroteText(body))
+            .map((body) => ({ id: body, author: "ada", body, at: "2026-03-02T09:05:00Z" })),
+          ids: [...state.comments]
+        })
     }
   });
   /** One poll interval passes. */
@@ -102,6 +113,24 @@ async function watcher(trigger: PullRequestTrigger, codeProjects = true) {
 }
 
 describe("AgentPullRequestTriggers", () => {
+  it("starts no run for what an earlier run answered on the pull request", async () => {
+    const w = await watcher({ kind: "pull_request", on: ["commented"] });
+    const touched = (times: number) => [{ ...pullRequest(1), updatedAt: `look ${times}` }];
+    w.state.open = touched(0);
+    await w.look();
+    w.state.open = touched(1);
+    w.state.comments = ["Please name the unit."];
+    await w.look();
+    w.state.open = touched(2);
+    w.state.comments.push("written by run-1");
+    await w.look();
+    expect(w.numbers()).toEqual([1]);
+    w.state.open = touched(3);
+    w.state.comments.push("written by somebody else");
+    await w.look();
+    expect(w.numbers()).toEqual([1, 1]);
+  });
+
   it("starts one run per pull request opened after it was switched on", async () => {
     const w = await watcher({ kind: "pull_request", on: ["opened"] });
     w.state.open = [pullRequest(1)];

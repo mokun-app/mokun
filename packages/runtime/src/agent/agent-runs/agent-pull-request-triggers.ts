@@ -9,6 +9,7 @@ import { listOpenPullRequests, readGithubLogin } from "../../tools/git/git-pr-li
 import type { OpenPullRequest } from "../../tools/git/git-pr-list.js";
 import { PULL_REQUEST_POLL_IDLE_MS } from "../../tools/git/git-pr-poll.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import { chatWrote } from "../pull-request-care/own-comments.js";
 import { readNewPullRequestComments } from "../pull-request-care/pull-request-look.js";
 import type { FailedCheck } from "../pull-request-care/pull-request-events.js";
 import { dueStep, retryDelayMs, type DueStep } from "./due-policy.js";
@@ -334,7 +335,8 @@ export class AgentPullRequestTriggers {
             target.root,
             number,
             known?.memory.commentIds ?? [],
-            watch.since
+            watch.since,
+            (body) => (known?.chats ?? []).some((chat) => chatWrote(chat, body))
           )
         : undefined;
     return judgePullRequest(on, known, pullRequest, comments);

@@ -85,13 +85,15 @@ export async function lookAtPullRequest(
 
 /**
  * The comments of pull request `number` written after `since` that count and
- * are not in `known`, with the ids to pass as known at the next look.
+ * are not in `known`, with the ids to pass as known at the next look. `wroteText`
+ * knows the words of the chats that worked on it: their replies there are no news.
  */
 export async function readNewPullRequestComments(
   workspaceRoot: string,
   number: number,
   known: readonly string[],
-  since: string
+  since: string,
+  wroteText: (body: string) => boolean
 ): Promise<{ counted: PullRequestComment[]; ids: string[] }> {
   const view = await readPullRequestView(
     workspaceRoot,
@@ -101,5 +103,10 @@ export async function readNewPullRequestComments(
   if (!view) throw new Error(`Pull request #${number} was not found.`);
   const all = await readPullRequestComments(workspaceRoot, number, view.payload);
   const old = firstMemory(all, since).commentIds;
-  return newCommentsThatCount(workspaceRoot, all, new Set([...known, ...old]));
+  const { counted, ids } = await newCommentsThatCount(
+    workspaceRoot,
+    all,
+    new Set([...known, ...old])
+  );
+  return { counted: await withoutOwnComments(workspaceRoot, counted, wroteText), ids };
 }
