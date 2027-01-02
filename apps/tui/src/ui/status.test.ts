@@ -34,6 +34,17 @@ describe("run state", () => {
     expect(runState(source(undefined))).toBe("");
   });
 
+  it("names the list that stops a command alone while the answer waits for one", () => {
+    const at = (phase: string) => {
+      const running = source({ status: "running" });
+      const steps = [{ id: "s", phase, shellTaskId: "sh-1" }];
+      Object.assign(running.view().stream, { liveTurn: { turnId: "t", startedAt: 0, steps } });
+      return runState(running);
+    };
+    expect(at("running")).toContain("/tasks");
+    expect(at("completed")).not.toContain("/tasks");
+  });
+
   it("says in the header that the chat is shared with the app", () => {
     expect(new Header(source(undefined, true)).render(80)[0]).toContain(
       "shared with the Mokun app"

@@ -38,6 +38,20 @@ describe("/usage", () => {
   });
 });
 
+describe("/subagents", () => {
+  it("says that one is starting while its call is still written", async () => {
+    const empty = async (phase: string) => {
+      const steps = [{ id: "a", kind: "tool", label: "", toolName: "spawn_subagent", phase }];
+      const liveTurn = { turnId: "t1", startedAt: 0, steps };
+      const host = testHost({}, { stream: { messages: [], liveTurn, scalars: {} } });
+      await command("subagents").run(host.app, "");
+      return host.top().options.empty;
+    };
+    expect(await empty("running")).toBe("A sub-agent is starting");
+    expect(await empty("completed")).toBe("No sub-agents in this chat");
+  });
+});
+
 describe("/tasks", () => {
   const step = (id: string, phase: string, shellTaskId: string) => ({
     id,

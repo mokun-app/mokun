@@ -3,6 +3,7 @@
 import type { Component } from "@earendil-works/pi-tui";
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
+import { isRunning } from "../../../tauri-gui/src/features/chat/rail-beats.js";
 
 import { contextShare, percent } from "./context.js";
 import { INSET } from "./grid.js";
@@ -66,6 +67,9 @@ export function waitsForPerson(view: ChatStoreView): boolean {
   return status === "waiting_permission" || status === "waiting_input";
 }
 
+const waitsForCommand = (view: ChatStoreView): boolean =>
+  (view.stream.liveTurn?.steps ?? []).some((step) => isRunning(step.phase) && step.shellTaskId);
+
 /** The runtime's one status word for the focused chat, in this client's words. */
 export function runState(source: Pick<StatusSource, "view" | "runningSince">): string {
   const view = source.view();
@@ -75,7 +79,13 @@ export function runState(source: Pick<StatusSource, "view" | "runningSince">): s
   if (activity?.status === "running") {
     const since = source.runningSince();
     return paint.muted(
-      ["esc stop", since ? elapsed(Date.now() - since) : ""].filter(Boolean).join(" · ")
+      [
+        "esc stop",
+        since ? elapsed(Date.now() - since) : "",
+        waitsForCommand(view) ? "/tasks stops the command only" : ""
+      ]
+        .filter(Boolean)
+        .join(" · ")
     );
   }
   if (activity?.status === "failed") return paint.danger(activity.error ?? "failed");

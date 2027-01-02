@@ -90,6 +90,12 @@ function stopSubAgent(app: App, run: SubAgentRun): void {
   }, `Stopped ${run.name}`);
 }
 
+/** The call that starts one is still being written. */
+const startsAgent = (app: App): boolean =>
+  (app.view().stream.liveTurn?.steps ?? []).some(
+    (step) => isRunning(step.phase) && step.toolName === "spawn_subagent"
+  );
+
 function subagents(app: App): void {
   const live = () =>
     runs(app).map((run) => ({
@@ -100,7 +106,7 @@ function subagents(app: App): void {
     }));
   app.list({
     title: "Sub-agents",
-    empty: "No sub-agents in this chat",
+    empty: startsAgent(app) ? "A sub-agent is starting" : "No sub-agents in this chat",
     items: live(),
     live,
     keys: [
