@@ -186,6 +186,8 @@ export const NOTICES_EN: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_commits_stay: (a) =>
+    withTexts(a, ["commits"], ({ commits }) => `Commits made since then stay: ${commits}.`),
   checkpoint_still_running: (a) =>
     withTexts(
       a,

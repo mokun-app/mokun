@@ -13,6 +13,7 @@ import type { ReadmitResult } from "../../attachments/attachment-types.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { commitsSinceRun, noteCommitsThatStay } from "./commits-that-stay.js";
 import {
   noticeRestoredFiles,
   restoreCheckpointFiles,
@@ -147,6 +148,8 @@ export async function editUserMessage(
   const resolved = await resolveAttachmentsForSend(deps.attachments, explicitIds);
   if (!resolved.ok) return resolved.result;
 
+  const edited = deps.store.getState().messages.find(({ id }) => id === params.messageId);
+  const commits = await commitsSinceRun(deps.checkpointManager, edited?.checkpointRunId);
   const restored = params.restoreFiles ? restoreBeforeEdit(deps, params) : undefined;
   if (restored && !restored.success) return restored;
 
@@ -158,8 +161,9 @@ export async function editUserMessage(
     },
     params.messageId
   );
+  if (restored) noticeRestoredFiles(deps.store, restored, true);
+  noteCommitsThatStay(deps, commits);
   if (restored) {
-    noticeRestoredFiles(deps.store, restored, true);
     // The files are restored already; a chat that came back whole would describe changes long undone.
     deps.persistSession?.();
   }

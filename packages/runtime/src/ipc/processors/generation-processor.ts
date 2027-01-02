@@ -1,3 +1,4 @@
+import { commitsSinceRun } from "./commits-that-stay.js";
 import { APPROVAL_MODES, parseApprovalMode } from "../../permissions/approval-mode.js";
 import { setSessionApprovalMode } from "../../agent/session/session-approval-mode.js";
 import { resolvePlanApprovalAction } from "./plan-approval-processor.js";
@@ -76,14 +77,14 @@ export async function handleGenerationAction(
     case "rewindTo":
     case "undoRewind":
     case "revertCheckpointFile": {
-      const result = checkpointAction(deps, method, params);
+      const result = await checkpointAction(deps, method, params);
       showRestoredPage(deps, result);
       return { handled: true, result };
     }
 
     case "previewRewind":
     case "undoneCheckpointFiles":
-      return { handled: true, result: checkpointAction(deps, method, params) };
+      return { handled: true, result: await checkpointAction(deps, method, params) };
 
     case "regenerateResponse":
       return {
@@ -123,15 +124,17 @@ export async function handleGenerationAction(
   return { handled: false };
 }
 
-function checkpointAction(
+async function checkpointAction(
   deps: IpcServerDeps,
   method:
     "rewindTo" | "previewRewind" | "undoRewind" | "revertCheckpointFile" | "undoneCheckpointFiles",
   params: unknown
-): unknown {
+): Promise<unknown> {
   switch (method) {
-    case "rewindTo":
-      return rewindTo(deps, params as RewindParams);
+    case "rewindTo": {
+      const rewind = params as RewindParams;
+      return rewindTo(deps, rewind, await commitsSinceRun(deps.checkpointManager, rewind.runId));
+    }
     case "previewRewind":
       return previewRewind(deps, params as { runId: string });
     case "undoRewind":

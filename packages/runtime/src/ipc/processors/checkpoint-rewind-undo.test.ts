@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -95,6 +96,32 @@ describe("undoing a restored checkpoint", () => {
     expect(refreshAfterEdit).toHaveBeenCalledTimes(2);
     await handleGenerationAction(context, "undoRewind", undefined);
     expect(refreshAfterEdit).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells the user and the model which commits stay", async () => {
+    const noteHarnessNotice = vi.fn();
+    Object.assign(deps.agentController, { noteHarnessNotice });
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.name=Sam Example", "-c", "user.email=sam@example.com", ...args],
+        { cwd: path.dirname(file), encoding: "utf8" }
+      ).trim();
+    git("init", "-q");
+    git("add", "plan.txt");
+    git("-c", "commit.gpgsign=false", "commit", "-qm", "Rewrite the plan in short");
+    const hash = git("rev-parse", "--short", "HEAD");
+    const context = { deps, broadcastState: vi.fn() };
+
+    await handleGenerationAction(context, "rewindTo", { runId: run });
+
+    const [notice, modelText] = noteHarnessNotice.mock.calls[0]!;
+    expect(notice).toEqual({
+      kind: "checkpoint_commits_stay",
+      args: { commits: `${hash} Rewrite the plan in short` }
+    });
+    expect(modelText).toContain(hash);
+    expect(modelText).not.toContain("Rewrite the plan");
   });
 
   it("is offered on the restore's notice until the next message", () => {

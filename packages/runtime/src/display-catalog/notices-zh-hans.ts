@@ -170,6 +170,8 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
       (p.shellRan ? " ⚠️ 所撤销的运行中执行过 Shell 命令，它们造成的文件变动未一并撤销。" : "")
     );
   },
+  checkpoint_commits_stay: (a) =>
+    withTexts(a, ["commits"], ({ commits }) => `此后创建的提交会保留：${commits}。`),
   checkpoint_still_running: (a) =>
     withTexts(
       a,

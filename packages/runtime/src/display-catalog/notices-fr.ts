@@ -211,6 +211,12 @@ export const NOTICES_FR: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_commits_stay: (a) =>
+    withTexts(
+      a,
+      ["commits"],
+      ({ commits }) => `Les commits créés depuis sont conservés\u00a0: ${commits}.`
+    ),
   checkpoint_still_running: (a) =>
     withTexts(
       a,

@@ -5,7 +5,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { filesCommittedSince } from "./workspace-git-committed.js";
+import { commitsSince, filesCommittedSince } from "./workspace-git-committed.js";
 
 const START = Date.UTC(2031, 0, 10, 12);
 let root = "";
@@ -58,5 +58,15 @@ describe("filesCommittedSince", () => {
   it("is empty outside a repository", async () => {
     const plain = makeTempDirSync("mokun-no-repo-");
     expect(await filesCommittedSince(plain, ["a.txt"], START)).toEqual([]);
+  });
+});
+
+describe("commitsSince", () => {
+  it("lists the commits made since the moment, newest first", async () => {
+    commit(START + 60_000, "a.txt", "1");
+    commit(START + 90_000, "b.txt", "1");
+    const commits = await commitsSince(root, START);
+    expect(commits.map(({ subject }) => subject)).toEqual(["change b.txt", "change a.txt"]);
+    expect(commits[0]!.hash).toMatch(/^[0-9a-f]{7,}$/);
   });
 });

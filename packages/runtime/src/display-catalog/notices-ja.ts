@@ -193,6 +193,12 @@ export const NOTICES_JA: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_commits_stay: (a) =>
+    withTexts(
+      a,
+      ["commits"],
+      ({ commits }) => `それ以降のコミットはそのまま残ります：${commits}。`
+    ),
   checkpoint_still_running: (a) =>
     withTexts(
       a,

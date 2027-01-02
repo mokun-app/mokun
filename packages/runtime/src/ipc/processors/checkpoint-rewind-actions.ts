@@ -7,7 +7,8 @@
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcGenerationMethods } from "../protocol/generation.js";
 import { changedRefusal } from "./checkpoint-changed-refusal.js";
-import { filesCommittedSince } from "../workspace-git-committed.js";
+import { filesCommittedSince, type LocalCommit } from "../workspace-git-committed.js";
+import { noteCommitsThatStay } from "./commits-that-stay.js";
 import { filesStashedSince } from "../workspace-git-stashed.js";
 import { messageDraft } from "../../sessions/session-fork.js";
 import { backgroundCommandsSince } from "../../tools/shell/shell-task-registry.js";
@@ -155,7 +156,8 @@ export async function previewRewind(
 
 export function rewindTo(
   deps: Pick<IpcServerDeps, "agentController" | "checkpointManager" | "persistSession" | "store">,
-  params: RewindParams
+  params: RewindParams,
+  commits: readonly LocalCommit[] = []
 ): unknown {
   const { runId, onChanged } = params;
   if (!runId || typeof runId !== "string") {
@@ -200,6 +202,7 @@ export function rewindTo(
   const rewoundTo = state.messages[messageIndex];
   const draft = rewoundTo ? messageDraft(rewoundTo) : {};
   noticeRestoredFiles(deps.store, restored, conversationRewound);
+  if (conversationRewound) noteCommitsThatStay(deps, commits);
   if (restoreHistory && restored.undoable) {
     offerRewindUndo(deps.store, {
       messages: state.messages,

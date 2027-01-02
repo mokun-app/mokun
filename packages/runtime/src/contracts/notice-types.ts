@@ -140,6 +140,8 @@ export type NoticeArgsByKind = {
   checkpoint_kept: { keptFiles: string };
   /** Programs the undone part of the chat started and a rewind did not stop; `commands` is "; "-joined. */
   checkpoint_still_running: { commands: string };
+  /** Commits made in the part of the conversation that was taken back. */
+  checkpoint_commits_stay: { commits: string };
   command_unavailable: { command: string };
   mcp_prompt_unavailable: { command: string };
   mcp_prompt_failed: FailureViewArgs & { command: string; error: string };
