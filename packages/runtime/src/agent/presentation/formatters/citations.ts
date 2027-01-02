@@ -44,9 +44,6 @@ export function extractWebCitations(
     return dedupe(extractKnowledgeCitations(rawOutput), Number.POSITIVE_INFINITY);
   }
   if (toolName === "run_analysis") return dedupe(extractAnalysisCitations(rawOutput));
-  if (toolName === "git" && args?.action === "pr_review") {
-    return dedupe(extractGitPrReviewCitations(rawOutput));
-  }
   // MCP tools declare no result shape; their linked resources arrive through
   // the dual channel (`sources`), and text results list their own sources.
   if (toolName?.startsWith("mcp_")) return dedupe(extractListedSourceCitations(rawOutput));
@@ -169,32 +166,6 @@ function extractDeepResearchCitations(output: string): MessageCitation[] {
     citations.push({ url, label: head[1]!, ...(title ? { title } : {}) });
   }
   return citations;
-}
-
-// ── git_pr_review: PR URL for GUI source chips ───────────────────────────────
-
-function extractGitPrReviewCitations(output: string): MessageCitation[] {
-  if (!output.trim().startsWith("{")) return [];
-  try {
-    const parsed = JSON.parse(leadingJsonText(output)) as Record<string, unknown>;
-    if (parsed.success !== true) return [];
-    const url = typeof parsed.url === "string" ? parsed.url.trim() : "";
-    if (!url || !/^https?:\/\//i.test(url)) return [];
-    const title = typeof parsed.title === "string" ? parsed.title.trim() : undefined;
-    const comments = parsed.comments;
-    let snippet: string | undefined;
-    if (Array.isArray(comments) && comments.length > 0) {
-      const first: unknown = comments[0];
-      if (first && typeof first === "object" && "body" in first) {
-        const body = String((first as { body?: string }).body ?? "").trim();
-        if (body) snippet = truncate(body, 160, "");
-      }
-    }
-    return [{ url, ...(title ? { title } : {}), ...(snippet ? { snippet } : {}) }];
-  } catch (error) {
-    noteSuppressedError("citations.extractGitPrReviewCitations", error, "probe");
-    return [];
-  }
 }
 
 function dedupe(citations: MessageCitation[], cap = MAX_CITATIONS): MessageCitation[] {

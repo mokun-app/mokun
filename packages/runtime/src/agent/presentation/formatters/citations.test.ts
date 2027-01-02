@@ -118,25 +118,15 @@ describe("extractWebCitations — web_fetch", () => {
   });
 });
 
-describe("extractWebCitations — git pr_review", () => {
-  it("extracts PR url and snippet from structured output", () => {
-    const output = JSON.stringify({
-      success: true,
-      url: "https://github.com/org/repo/pull/42",
-      title: "Add git workflow",
-      comments: [{ author: "reviewer", body: "Please add tests for push safety.", kind: "review" }]
-    });
-    const citations = extractWebCitations("git", output, { action: "pr_review" });
-    expect(citations).toHaveLength(1);
-    expect(citations[0]?.url).toBe("https://github.com/org/repo/pull/42");
-    expect(citations[0]?.snippet).toMatch(/push safety/);
-  });
-});
-
 describe("extractWebCitations — other tools", () => {
   it("returns empty for non-web tools", () => {
     expect(extractWebCitations("shell_exec", "https://example.com in output")).toEqual([]);
     expect(extractWebCitations(undefined, "anything")).toEqual([]);
+  });
+
+  it("takes a pull request for the subject of the answer, whose link stays one", () => {
+    const output = JSON.stringify({ success: true, url: "https://github.com/acme/tiles/pull/42" });
+    expect(extractWebCitations("git", output, { action: "pr_review" })).toEqual([]);
   });
 });
 

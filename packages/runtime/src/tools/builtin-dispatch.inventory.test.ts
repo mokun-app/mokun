@@ -323,15 +323,7 @@ describe("built-in dispatch and presentation completeness", () => {
       web_fetch: { output: "# Example\nAn example page.", args: page },
       web_scrape: { output: "# Example\nAn example page.", args: page },
       web_monitor: { output: "# Example\nAn example page.", args: page },
-      deep_research: { output: `[S1] Example page — ${page.url}` },
-      git: {
-        output: JSON.stringify({
-          success: true,
-          url: "https://example.com/org/repo/pull/1",
-          title: "Fix"
-        }),
-        args: { action: "pr_review" }
-      }
+      deep_research: { output: `[S1] Example page — ${page.url}` }
     };
     const missing = Object.entries(samples)
       .filter(
