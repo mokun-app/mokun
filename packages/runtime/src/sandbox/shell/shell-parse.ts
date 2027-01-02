@@ -10,9 +10,10 @@
  * run anything, so a parse failure never reads as harmless.
  */
 
-import { Parser, type Language } from "web-tree-sitter";
+import { Parser, type Language, type Node } from "web-tree-sitter";
 import { loadGrammarLanguage } from "../../symbols/language-parser.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { childNodes } from "./shell-dequote.js";
 import { wordsOf } from "./shell-parse-words.js";
 import { visit, scan } from "./shell-parse-units.js";
 
@@ -142,6 +143,55 @@ const WRITE_OPERATOR = /^(?:>>?|>\||&>>?|>&|<>)$/;
 /** `\<newline>` between two word characters joins them in the shell; the grammar reads two words. */
 const JOINED_CONTINUATION = /(?<=[^\s\\])\\\n(?=\S)/g;
 
+/** Nodes that end at a line break unless a backslash carries them over it. */
+const ONE_LINE_NODES = [
+  "command",
+  "redirected_statement",
+  "file_redirect",
+  "herestring_redirect",
+  "declaration_command",
+  "unset_command",
+  "variable_assignments"
+];
+
+/**
+ * After a pipeline of three or more commands the grammar can read the next
+ * line as more words of the last one (`a | b | c⏎d 2>f | e`). The same text
+ * with a `;` at every such break: it means the same and is read right.
+ * Comments are blanked first, since a `;` behind one would be part of it.
+ */
+function withSwallowedBreaksMarked(root: Node, source: string): string {
+  let plain = source;
+  for (const note of root.descendantsOfType("comment")) {
+    const blank = " ".repeat(note!.endIndex - note!.startIndex);
+    plain = plain.slice(0, note!.startIndex) + blank + plain.slice(note!.endIndex);
+  }
+  const breaks = new Set<number>();
+  for (const node of root.descendantsOfType(ONE_LINE_NODES)) {
+    const kids = childNodes(node!).filter((kid) => kid.type !== "comment");
+    for (const [i, next] of kids.entries()) {
+      const before = kids[i - 1];
+      if (!before || before.type === "heredoc_redirect") continue;
+      const gap = plain.slice(before.endIndex, next.startIndex).replaceAll("\\\n", "  ");
+      const at = gap.indexOf("\n");
+      if (at >= 0) breaks.add(before.endIndex + at);
+    }
+  }
+  if (breaks.size === 0) return source;
+  for (const at of breaks) plain = `${plain.slice(0, at)};${plain.slice(at + 1)}`;
+  return plain;
+}
+
+/** A here-document the grammar reads past its closing line: what follows is lost in it. */
+function runsPastItsEnd(heredoc: Node): boolean {
+  const kids = childNodes(heredoc);
+  const textOf = (type: string) => kids.find((kid) => kid.type === type)?.text ?? "";
+  if (textOf("heredoc_end") !== "") return false;
+  const close = textOf("heredoc_start").replace(/['"\\]/g, "");
+  const body = textOf("heredoc_body").split("\n");
+  return body.some((line) => line.replace(/^\t+/, "") === close);
+}
+
 function build(source: string, flattened = false): ShellParse {
   if (!source.trim()) return { ...OPAQUE(source), ok: true };
   if (!parser) return OPAQUE(source);
@@ -159,6 +209,9 @@ function build(source: string, flattened = false): ShellParse {
   try {
     const root = tree.rootNode;
     if (root.hasError) return OPAQUE(source);
+    if (root.descendantsOfType("heredoc_redirect").some((node) => runsPastItsEnd(node!))) {
+      return OPAQUE(source);
+    }
     if (!flattened && new RegExp(JOINED_CONTINUATION).test(source)) {
       const literal = root
         .descendantsOfType(["raw_string", "ansi_c_string", "heredoc_body"])
@@ -168,6 +221,8 @@ function build(source: string, flattened = false): ShellParse {
       );
       return build(joined, true);
     }
+    const marked = withSwallowedBreaksMarked(root, source);
+    if (marked !== source) return { ...build(marked, true), source };
     const parse: ShellParse = { ...OPAQUE(source), ok: true };
     parse.words = wordsOf(root);
     visit(root, { source, parse }, null);
