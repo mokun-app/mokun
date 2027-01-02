@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import http from "node:http";
 import net from "node:net";
 import { PACKAGE_DOWNLOADS } from "./network-policy.js";
@@ -191,6 +192,23 @@ describe("per-chat host grants", () => {
     expect(takeProxyRefusals("chat-a")).toEqual(["events.invalid"]);
     expect(takeProxyRefusals("chat-a")).toEqual([]);
     expect(takeProxyRefusals("chat-b")).toEqual(["elsewhere.invalid"]);
+  });
+
+  it("knows git by its chat: git sends the token without being asked for it", async () => {
+    const port = await listen();
+    const run = (env: Record<string, string>) =>
+      new Promise<string>((resolve) => {
+        execFile(
+          "git",
+          ["ls-remote", "https://events.invalid/tiles.git"],
+          { env: { PATH: process.env.PATH, GIT_TERMINAL_PROMPT: "0", ...env } },
+          (_error, _stdout, stderr) => resolve(stderr)
+        );
+      });
+    expect(await run(registryProxyEnv(port, "chat-a"))).toContain("403");
+    expect(takeProxyRefusals("chat-a")).toEqual(["events.invalid"]);
+    setProxyHostGrant("chat-a", ["events.invalid"]);
+    expect(await run(registryProxyEnv(port, "chat-a"))).not.toContain("403");
   });
 
   it("puts the token in the proxy URL only when the spawn has one", () => {

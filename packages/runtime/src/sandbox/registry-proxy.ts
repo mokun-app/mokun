@@ -336,7 +336,9 @@ export function registryProxySocketPath(): string | undefined {
 /**
  * Env that routes proxy-aware clients through the registry proxy. With a
  * `token` the URL carries it as the password, which identifies the chat to the
- * proxy (its grants, its refusals).
+ * proxy (its grants, its refusals). git holds the password back until a proxy
+ * asks for it, which this one never does: the method named here makes it send
+ * the password at once.
  */
 export function registryProxyEnv(port: number, token?: string): Record<string, string> {
   const url = `http://${token ? `${PROXY_USER}:${token}@` : ""}127.0.0.1:${port}`;
@@ -350,6 +352,7 @@ export function registryProxyEnv(port: number, token?: string): Record<string, s
     no_proxy: "localhost,127.0.0.1,::1",
     npm_config_proxy: url,
     npm_config_https_proxy: url,
-    NODE_USE_ENV_PROXY: "1"
+    NODE_USE_ENV_PROXY: "1",
+    ...(token ? { GIT_HTTP_PROXY_AUTHMETHOD: "basic" } : {})
   };
 }
