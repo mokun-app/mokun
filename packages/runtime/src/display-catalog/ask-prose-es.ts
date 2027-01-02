@@ -42,6 +42,8 @@ export const ASK_PROSE_ES: AskProseTable = {
     "`{tool}` quiere ejecutar git, pero los archivos de control de git del repositorio cambiaron desde tu última aprobación ({changes}). Los hooks, los filtros y los comandos de configuración ejecutan programas en tu equipo. Necesita tu confirmación.",
   "ask.permission.publish_git_push":
     "`{tool}` quiere hacer push de la rama {branch} a {remote}. Esto publica cambios fuera de este equipo y necesita tu confirmación.",
+  "ask.permission.publish_git_push_commits":
+    "`{tool}` quiere hacer push de la rama {branch} a {remote}. Commits que se envían: {commits}. Esto publica cambios fuera de este equipo y necesita tu confirmación.",
   "ask.permission.publish_git_pr":
     "`{tool}` quiere abrir el pull request «{title}» en el servicio de alojamiento. Esto publica cambios fuera de este equipo y necesita tu confirmación.",
   "ask.permission.publish_mcp_write":

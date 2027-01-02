@@ -42,6 +42,8 @@ export const ASK_PROSE_JA: AskProseTable = {
     "`{tool}` が git を実行しようとしていますが、前回の承認以降にリポジトリの git 制御ファイルが変更されています（{changes}）。フック、フィルタ、設定内のコマンドはお使いのコンピュータ上でプログラムを実行します。確認が必要です。",
   "ask.permission.publish_git_push":
     "`{tool}` がブランチ {branch} を {remote} にプッシュしようとしています。このコンピュータの外に公開されるため、確認が必要です。",
+  "ask.permission.publish_git_push_commits":
+    "`{tool}` がブランチ {branch} を {remote} にプッシュしようとしています。送信するコミット：{commits}。このコンピュータの外に公開されるため、確認が必要です。",
   "ask.permission.publish_git_pr":
     "`{tool}` がホスティングサービスでプルリクエスト「{title}」を作成しようとしています。このコンピュータの外に公開されるため、確認が必要です。",
   "ask.permission.publish_mcp_write":

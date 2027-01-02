@@ -47,6 +47,8 @@ export const ASK_PROSE_EN = {
     "`{tool}` wants to run git, but the repository's git control files changed since you last accepted them ({changes}). Hooks, filters and config commands run programs on your machine. This needs your confirmation.",
   "ask.permission.publish_git_push":
     "`{tool}` wants to push branch {branch} to {remote}. This publishes outside this computer and needs your confirmation.",
+  "ask.permission.publish_git_push_commits":
+    "`{tool}` wants to push branch {branch} to {remote}. Commits it sends: {commits}. This publishes outside this computer and needs your confirmation.",
   "ask.permission.publish_git_pr":
     "`{tool}` wants to open a pull request “{title}” on the hosting service. This publishes outside this computer and needs your confirmation.",
   "ask.permission.publish_mcp_write":

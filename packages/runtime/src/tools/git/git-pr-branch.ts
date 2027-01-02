@@ -143,3 +143,24 @@ export function pushTargetOf(
   const branch = asked.branch || current;
   return { local: branch, remote: asked.remote || DEFAULT_REMOTE, branch };
 }
+
+/**
+ * Subjects of the commits a push of `local` sends that `remote` does not hold
+ * yet, newest first, as the last fetch knows it. Undefined when git cannot tell.
+ */
+export function unpublishedSubjects(
+  root: string,
+  { local, remote }: Pick<PushTarget, "local" | "remote">
+): string[] | undefined {
+  const ref = local === "HEAD" ? local : `${BRANCH_REF}${local}`;
+  try {
+    return hostGitSync(["log", "--format=%s", ref, "--not", `--remotes=${remote}`, "--"], {
+      cwd: root
+    })
+      .split("\n")
+      .filter(Boolean);
+  } catch (error) {
+    noteSuppressedError("git-pr-branch.unpublished", error, "probe");
+    return undefined;
+  }
+}

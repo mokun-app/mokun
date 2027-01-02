@@ -43,6 +43,8 @@ export const ASK_PROSE_DE: AskProseTable = {
     "`{tool}` möchte Git ausführen, doch die Git-Steuerdateien des Repositorys haben sich seit deiner letzten Freigabe geändert ({changes}). Hooks, Filter und Konfigurationsbefehle können Programme auf deinem Rechner ausführen. Dafür ist deine Freigabe nötig.",
   "ask.permission.publish_git_push":
     "`{tool}` möchte den Branch {branch} nach {remote} pushen. Dabei werden Änderungen über deinen Computer hinaus veröffentlicht – dafür ist deine Freigabe nötig.",
+  "ask.permission.publish_git_push_commits":
+    "`{tool}` möchte den Branch {branch} nach {remote} pushen. Gesendete Commits: {commits}. Dabei werden Änderungen über deinen Computer hinaus veröffentlicht – dafür ist deine Freigabe nötig.",
   "ask.permission.publish_git_pr":
     "`{tool}` möchte den Pull Request „{title}“ beim Hosting-Dienst öffnen. Dabei werden Inhalte über deinen Computer hinaus veröffentlicht – dafür ist deine Freigabe nötig.",
   "ask.permission.publish_mcp_write":

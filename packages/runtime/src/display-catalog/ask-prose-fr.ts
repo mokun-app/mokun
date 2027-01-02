@@ -42,6 +42,8 @@ export const ASK_PROSE_FR: AskProseTable = {
     "`{tool}` souhaite exécuter git, mais les fichiers de contrôle git du dépôt ont changé depuis votre dernière approbation ({changes}). Les hooks, filtres et commandes de configuration exécutent des programmes sur votre ordinateur. Votre confirmation est requise.",
   "ask.permission.publish_git_push":
     "`{tool}` souhaite pousser la branche {branch} vers {remote}. Cette action publie en dehors de cet ordinateur\u202f; votre confirmation est requise.",
+  "ask.permission.publish_git_push_commits":
+    "`{tool}` souhaite pousser la branche {branch} vers {remote}. Commits envoyés\u00a0: {commits}. Cette action publie en dehors de cet ordinateur\u202f; votre confirmation est requise.",
   "ask.permission.publish_git_pr":
     "`{tool}` souhaite ouvrir une pull request «\u202f{title}\u202f» sur le service d’hébergement. Cette action publie en dehors de cet ordinateur\u202f; votre confirmation est requise.",
   "ask.permission.publish_mcp_write":

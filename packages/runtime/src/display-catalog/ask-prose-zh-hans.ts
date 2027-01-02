@@ -38,6 +38,8 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
     "`{tool}` 想运行 git，但自你上次批准以来，仓库的 git 控制文件已发生变化（{changes}）。其中的钩子、过滤器或配置命令可能会在你的电脑上执行程序。这需要你的确认。",
   "ask.permission.publish_git_push":
     "`{tool}` 想将分支 {branch} 推送到 {remote}。该操作会将内容发布到本机之外，需要你的确认。",
+  "ask.permission.publish_git_push_commits":
+    "`{tool}` 想将分支 {branch} 推送到 {remote}。将发送的提交：{commits}。该操作会将内容发布到本机之外，需要你的确认。",
   "ask.permission.publish_git_pr":
     "`{tool}` 想在代码托管平台上创建拉取请求“{title}”。该操作会将内容发布到本机之外，需要你的确认。",
   "ask.permission.publish_mcp_write":

@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
+
 import type { PullRequestPush } from "./permission-ask-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { APPROVAL_MODES, type ApprovalMode } from "../../permissions/approval-mode.js";
@@ -7,6 +11,7 @@ import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { createPermissionMiddleware } from "./permission-middleware.js";
+import { pushQuestion } from "./permission-push-ask.js";
 import { type PermissionController } from "./permission-ask-types.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 import {
@@ -15,7 +20,7 @@ import {
 } from "../../permissions/session-shell-grants.js";
 import { parseSessionMcpRule, sessionMcpRule } from "../../permissions/session-shell-rules.js";
 import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
-import { textPhrase } from "../../display-catalog/render-phrase.js";
+import { renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 
 const READ_ONLY_TOOL = "mcp_pantry_list_jars";
 const WRITE_TOOL = "mcp_pantry_post_note";
@@ -168,6 +173,30 @@ describe("a call that publishes beyond this machine asks in every approval mode"
 
     expect(ask).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe("pushQuestion", () => {
+  it("names every commit the remote does not have yet, and only those", () => {
+    const root = makeTempDirSync("mokun-push-ask-");
+    const identity = ["-c", "user.name=Sam Example", "-c", "user.email=sam@example.com"];
+    const run = (...args: string[]) =>
+      execFileSync("git", [...identity, "-c", "commit.gpgsign=false", ...args], { cwd: root });
+    const commit = (subject: string) => run("commit", "-q", "--allow-empty", "-m", subject);
+    const question = () =>
+      renderBasePhrase(pushQuestion("git", { action: "push" }, root, undefined)!.phrase);
+    run("init", "-q", "-b", "beds");
+    commit("Start");
+    run("update-ref", "refs/remotes/origin/beds", "HEAD");
+    expect(question()).not.toContain("Commits it sends");
+
+    commit("Round up");
+    commit("Date the `price` table");
+    expect(question()).toContain(
+      "push branch beds to origin. Commits it sends: `Date the 'price' table`, `Round up`. This"
+    );
+    for (const n of [1, 2, 3, 4, 5]) commit(`Step ${n}`);
+    expect(question()).toContain("`Step 1`, +2.");
   });
 });
 
