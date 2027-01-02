@@ -31,6 +31,29 @@ async function admitVerifiedUrl(
   return undefined;
 }
 
+/**
+ * Chromium keeps a page from opening sockets to this computer or the LAN unless it is granted,
+ * the page's own server included: a dev server's live reload would fail as a console error. The
+ * verified origin gets the grant when it is such a server; each socket is still judged below.
+ */
+async function grantOwnNetwork(
+  context: BrowserContext,
+  verifiedUrl: string,
+  resolveHost?: ResolveHost
+): Promise<void> {
+  const own = await validateBrowserVerifyUrlResolved(verifiedUrl, {
+    allowPrivateNetwork: true,
+    ...(resolveHost ? { resolveHost } : {})
+  });
+  if (!own.ok || (own.hostClass !== "private" && own.hostClass !== "loopback")) return;
+  const { origin } = new URL(verifiedUrl);
+  await context
+    .grantPermissions(["local-network-access"], { origin })
+    .catch((error: unknown) =>
+      noteSuppressedError("verify-network-guard.grant", error, "best-effort")
+    );
+}
+
 export async function installVerifyNetworkGuard(
   context: BrowserContext,
   verifiedUrl: string,
@@ -40,6 +63,7 @@ export async function installVerifyNetworkGuard(
   const refusal = await admitVerifiedUrl(guard, verifiedUrl, resolveHost);
   if (refusal) throw new Error(refusal);
   await guard.install(context);
+  await grantOwnNetwork(context, verifiedUrl, resolveHost);
   await context.routeWebSocket(/.*/, async (socket) => {
     try {
       const verdict = await guard.admit(socket.url().replace(/^ws/i, "http"), {

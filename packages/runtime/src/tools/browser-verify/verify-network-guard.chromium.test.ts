@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Browser } from "playwright";
@@ -42,6 +43,40 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("verify network gu
     );
     expect(blocked).toBe("blocked");
     await expect(page.goto(`${base}/leak`)).rejects.toThrow(/ERR_BLOCKED_BY_CLIENT/);
+  }, 30_000);
+
+  it("lets a local page open its own socket, as a dev server's live reload does", async () => {
+    const playwright = await loadPlaywrightModule();
+    if (!playwright) return;
+    server = createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "text/html" }).end("<title>local</title>");
+    });
+    server.on("upgrade", (request, socket) => {
+      const accept = createHash("sha1")
+        .update(`${request.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+        .digest("base64");
+      socket.end(
+        "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+          `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
+      );
+    });
+    await new Promise<void>((resolve) => server!.listen(0, "localhost", resolve));
+    const origin = `localhost:${(server.address() as AddressInfo).port}`;
+    browser = await playwright.chromium.launch({ headless: true });
+    const context = await browser.newContext();
+    await installVerifyNetworkGuard(context, `http://${origin}/`);
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    await page.goto(`http://${origin}/`);
+    const outcome = await page.evaluate(
+      `new Promise((resolve) => {
+        const socket = new WebSocket("ws://${origin}/");
+        socket.onopen = () => resolve("open");
+        socket.onerror = () => resolve("error");
+      })`
+    );
+    expect({ outcome, errors }).toEqual({ outcome: "open", errors: [] });
   }, 30_000);
 
   it("keeps loopback out of reach when the verified page is public", async () => {
