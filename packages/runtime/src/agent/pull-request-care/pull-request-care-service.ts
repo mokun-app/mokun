@@ -11,6 +11,7 @@ import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { SendComposerOptions } from "../send-composer-options.js";
 import type { AgentStore } from "../store/agent-store.js";
 import { listSessionPullRequestCare } from "../../sessions/session-pull-request-care.js";
+import { chatWrote } from "./own-comments.js";
 import {
   loadPullRequestCare,
   savePullRequestCare,
@@ -126,7 +127,12 @@ export class PullRequestCareService {
   }
 
   private look(sessionId: string, number: number, memory: PullRequestCare["memory"] | undefined) {
-    return (this.host.look ?? lookAtPullRequest)(this.host.folderOf(sessionId), number, memory);
+    return (this.host.look ?? lookAtPullRequest)(
+      this.host.folderOf(sessionId),
+      number,
+      memory,
+      (body) => chatWrote(sessionId, body)
+    );
   }
 
   private load(sessionId: string): PullRequestCare | undefined {

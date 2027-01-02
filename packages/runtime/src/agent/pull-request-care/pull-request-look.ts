@@ -5,7 +5,8 @@ import {
   type PullRequestComment,
   PULL_REQUEST_COMMENT_FIELDS,
   readCommitTime,
-  readPullRequestComments
+  readPullRequestComments,
+  withoutOwnComments
 } from "../../tools/git/git-pr-comments.js";
 import { readPullRequestView } from "../../tools/git/git-pr-tools.js";
 import { gitDeadline } from "../../platform/learned-exec.js";
@@ -47,11 +48,13 @@ export async function holdsUnpushed(
 /**
  * One look at pull request `number`. `memory` is what earlier looks left; the
  * first look has none and starts from what the newest commit already answered.
+ * `wroteText` knows the chat's own words: its replies on GitHub are no news.
  */
 export async function lookAtPullRequest(
   workspaceRoot: string,
   number: number,
-  memory: PullRequestMemory | undefined
+  memory: PullRequestMemory | undefined,
+  wroteText: (body: string) => boolean = () => false
 ): Promise<{ look: PullRequestLook; memory: PullRequestMemory }> {
   const view = await readPullRequestView(workspaceRoot, { pr: number }, LOOK_FIELDS);
   if (!view) throw new Error(`Pull request #${number} was not found.`);
@@ -73,7 +76,7 @@ export async function lookAtPullRequest(
       mergeable: mergeable === "MERGEABLE" && asScalarString(payload.mergeStateStatus) === "CLEAN",
       ...(workedOut ? { conflicted: mergeable === "CONFLICTING" } : {}),
       unpushed: await holdsUnpushed(workspaceRoot, status.branch, headSha),
-      comments: counted,
+      comments: await withoutOwnComments(workspaceRoot, counted, wroteText),
       commentIds: ids
     },
     memory: known

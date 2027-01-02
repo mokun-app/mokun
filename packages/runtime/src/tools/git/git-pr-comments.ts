@@ -158,6 +158,28 @@ export async function newCommentsThatCount(
   };
 }
 
+/** The account `gh` is signed in with; undefined when GitHub gave no answer. */
+async function signedInLogin(workspaceRoot: string): Promise<string | undefined> {
+  try {
+    return loginOf(await ghJson(workspaceRoot, ["api", "user"], "user"));
+  } catch (error) {
+    noteSuppressedError("git-pr-comments.signedIn", error, "probe");
+    return undefined;
+  }
+}
+
+/** `comments` without those written here: text this side wrote, under the signed-in account. */
+export async function withoutOwnComments(
+  workspaceRoot: string,
+  comments: readonly PullRequestComment[],
+  wroteText: (body: string) => boolean
+): Promise<PullRequestComment[]> {
+  const written = new Set(comments.filter((comment) => wroteText(comment.body)));
+  if (written.size === 0) return [...comments];
+  const login = await signedInLogin(workspaceRoot);
+  return comments.filter((comment) => !written.has(comment) || comment.author !== login);
+}
+
 /** When the commit was made, as an ISO time. */
 export async function readCommitTime(workspaceRoot: string, sha: string): Promise<string> {
   const answer = asRecord(
