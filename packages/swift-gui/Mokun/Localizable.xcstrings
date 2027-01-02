@@ -57351,36 +57351,36 @@
         }
       }
     },
-    "Mokun reads AGENTS.md, CLAUDE.md, .cursorrules or mokun.md from the project folder — the first it finds." : {
+    "Mokun reads AGENTS.md, CLAUDE.md, .cursorrules or mokun.md from the project folder — the first it finds. Rules in .cursor/rules, .clinerules and .github/instructions count too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun liest AGENTS.md, CLAUDE.md, .cursorrules oder mokun.md aus dem Projektordner – die erste, die es findet."
+            "value" : "Mokun liest AGENTS.md, CLAUDE.md, .cursorrules oder mokun.md aus dem Projektordner – die erste, die es findet. Regeln in .cursor/rules, .clinerules und .github/instructions gelten ebenfalls."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun lee AGENTS.md, CLAUDE.md, .cursorrules o mokun.md de la carpeta del proyecto: el primero que encuentre."
+            "value" : "Mokun lee AGENTS.md, CLAUDE.md, .cursorrules o mokun.md de la carpeta del proyecto: el primero que encuentre. Las reglas de .cursor/rules, .clinerules y .github/instructions también cuentan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun lit AGENTS.md, CLAUDE.md, .cursorrules ou mokun.md dans le dossier du projet, le premier trouvé."
+            "value" : "Mokun lit AGENTS.md, CLAUDE.md, .cursorrules ou mokun.md dans le dossier du projet, le premier trouvé. Les règles de .cursor/rules, .clinerules et .github/instructions comptent aussi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun はプロジェクトフォルダから AGENTS.md、CLAUDE.md、.cursorrules、mokun.md のうち最初に見つかったものを読み込みます。"
+            "value" : "Mokun はプロジェクトフォルダから AGENTS.md、CLAUDE.md、.cursorrules、mokun.md のうち最初に見つかったものを読み込みます。.cursor/rules、.clinerules、.github/instructions にあるルールも適用されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun 会读取项目文件夹中的 AGENTS.md、CLAUDE.md、.cursorrules 或 mokun.md，取最先找到的一个。"
+            "value" : "Mokun 会读取项目文件夹中的 AGENTS.md、CLAUDE.md、.cursorrules 或 mokun.md，取最先找到的一个。.cursor/rules、.clinerules 和 .github/instructions 中的规则同样有效。"
           }
         }
       }

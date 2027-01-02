@@ -67,7 +67,7 @@ const en = {
     startHint: "Start it to see and change what belongs to this project.",
     start: "Start",
     instructionsHint:
-      "Mokun reads AGENTS.md, CLAUDE.md, .cursorrules or mokun.md from the project folder — the first it finds.",
+      "Mokun reads AGENTS.md, CLAUDE.md, .cursorrules or mokun.md from the project folder — the first it finds. Rules in .cursor/rules, .clinerules and .github/instructions count too.",
     openInEditor: "Open in editor"
   }
 } as const;
@@ -142,7 +142,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       startHint: "Starte das Projekt, um seine Dateien und Einstellungen anzuzeigen.",
       start: "Starten",
       instructionsHint:
-        "Mokun liest AGENTS.md, CLAUDE.md, .cursorrules oder mokun.md aus dem Projektordner – die erste Datei, die es findet.",
+        "Mokun liest AGENTS.md, CLAUDE.md, .cursorrules oder mokun.md aus dem Projektordner – die erste Datei, die es findet. Regeln in .cursor/rules, .clinerules und .github/instructions gelten ebenfalls.",
       openInEditor: "Im Editor öffnen"
     }
   },
@@ -215,7 +215,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       startHint: "Inícialo para ver y cambiar lo que pertenece a este proyecto.",
       start: "Iniciar",
       instructionsHint:
-        "Mokun lee AGENTS.md, CLAUDE.md, .cursorrules o mokun.md de la carpeta del proyecto: el primero que encuentra.",
+        "Mokun lee AGENTS.md, CLAUDE.md, .cursorrules o mokun.md de la carpeta del proyecto: el primero que encuentra. Las reglas de .cursor/rules, .clinerules y .github/instructions también cuentan.",
       openInEditor: "Abrir en el editor"
     }
   },
@@ -289,7 +289,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       startHint: "Démarrez-le pour voir et modifier ce qui appartient à ce projet.",
       start: "Démarrer",
       instructionsHint:
-        "Mokun lit AGENTS.md, CLAUDE.md, .cursorrules ou mokun.md dans le dossier du projet : le premier qu’il trouve.",
+        "Mokun lit AGENTS.md, CLAUDE.md, .cursorrules ou mokun.md dans le dossier du projet : le premier qu’il trouve. Les règles de .cursor/rules, .clinerules et .github/instructions comptent aussi.",
       openInEditor: "Ouvrir dans l’éditeur"
     }
   },
@@ -360,7 +360,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       startHint: "開始すると、このプロジェクトに属するものを表示・変更できます。",
       start: "開始",
       instructionsHint:
-        "Mokun はプロジェクトフォルダ内の AGENTS.md、CLAUDE.md、.cursorrules、mokun.md のうち、最初に見つかったものを読み込みます。",
+        "Mokun はプロジェクトフォルダ内の AGENTS.md、CLAUDE.md、.cursorrules、mokun.md のうち、最初に見つかったものを読み込みます。.cursor/rules、.clinerules、.github/instructions にあるルールも適用されます。",
       openInEditor: "エディタで開く"
     }
   },
@@ -429,7 +429,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       startHint: "启动后即可查看和修改此项目的相关内容。",
       start: "启动",
       instructionsHint:
-        "Mokun 会读取项目文件夹中的 AGENTS.md、CLAUDE.md、.cursorrules 或 mokun.md，以找到的第一个为准。",
+        "Mokun 会读取项目文件夹中的 AGENTS.md、CLAUDE.md、.cursorrules 或 mokun.md，以找到的第一个为准。.cursor/rules、.clinerules 和 .github/instructions 中的规则同样有效。",
       openInEditor: "在编辑器中打开"
     }
   }

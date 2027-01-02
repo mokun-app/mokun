@@ -216,7 +216,7 @@ struct CodeHomeKnowledgeTab: View {
                         .homeCard()
                 }
             } else {
-                Text("Mokun reads AGENTS.md, CLAUDE.md, .cursorrules or mokun.md from the project folder — the first it finds.")
+                Text("Mokun reads AGENTS.md, CLAUDE.md, .cursorrules or mokun.md from the project folder — the first it finds. Rules in .cursor/rules, .clinerules and .github/instructions count too.")
                     .font(MokunType.chrome(MokunType.body))
                     .foregroundStyle(MokunTheme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
