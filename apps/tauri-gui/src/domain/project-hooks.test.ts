@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  canSwitchHooks,
   hookMoment,
   hookSourceNote,
   hookSourceTitle,
@@ -14,7 +13,7 @@ describe("readProjectHooksPayload", () => {
       json: "{}",
       enabled: false,
       sources: [
-        { id: "managed", kind: "managed", path: "/m.json", state: "trusted", hooks: [] },
+        { id: "user", kind: "user", path: "/m.json", state: "trusted", hooks: [] },
         {
           id: "plugin:kit@market",
           kind: "plugin",
@@ -29,8 +28,7 @@ describe("readProjectHooksPayload", () => {
       skipped: [{ event: "PreToolUse", what: "Task" }, { event: "PermissionRequest" }, 7]
     });
     expect(enabled).toBe(false);
-    expect(sources.map(hookSourceTitle)).toEqual(["From your organization", "kit"]);
-    expect(sources.map(canSwitchHooks)).toEqual([false, true]);
+    expect(sources.map(hookSourceTitle)).toEqual(["Yours, in every project", "kit"]);
     expect(sources.map((source) => hookSourceNote(source) === null)).toEqual([true, false]);
     expect(sources[1]!.hooks).toEqual([
       { id: "k", event: "Stop", command: "notify.sh", on: false }

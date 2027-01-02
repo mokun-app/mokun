@@ -1,4 +1,3 @@
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
@@ -7,8 +6,7 @@ import { MAX_HELD_PRE_VERDICTS, ProjectHookRunner } from "./project-hooks.js";
 async function emptyRunner(): Promise<ProjectHookRunner> {
   const dir = (name: string) => makeTempDir(`mokun-held-verdicts-${name}-`);
   const [root, configDir, homeDir] = await Promise.all([dir("ws"), dir("cfg"), dir("home")]);
-  const managedPath = path.join(configDir, "managed.json");
-  return new ProjectHookRunner(root, { configDir, homeDir, managedPath });
+  return new ProjectHookRunner(root, { configDir, homeDir });
 }
 
 describe("held PreToolUse verdicts", () => {

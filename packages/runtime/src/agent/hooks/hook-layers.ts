@@ -1,7 +1,6 @@
 /**
  * Hook files beside the project's `.mokun/hooks.json`.
  *
- *   managed  /Library/Application Support/Mokun/managed-hooks.json
  *   user     <configDir>/hooks.json
  *   imports  ~/.claude/settings.json, <ws>/.claude/settings.json,
  *            <ws>/.claude/settings.local.json — read-only, `hooks` key only —
@@ -9,8 +8,8 @@
  *            setup bundle carried (<configDir>/imported-setup-hooks.json,
  *            Mokun format — someone else's hooks, so never a trusted layer)
  *
- * Managed and user files live outside every workspace (the agent sandbox never
- * writes there), so they run like the user's own shell profile. Imported Claude
+ * The user's file lives outside every workspace (the agent sandbox never
+ * writes there), so it runs like their own shell profile. Imported Claude
  * hooks are translated by the skill-hook matcher owner (`skill-hook-matcher.ts`:
  * Claude tool names → Mokun tools, untranslatable matchers skipped; timeout
  * seconds → ms)
@@ -43,13 +42,9 @@ import type {
 import { asRecord } from "../../utils/unknown-record.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
-export const MANAGED_HOOKS_PATH = "/Library/Application Support/Mokun/managed-hooks.json";
-
 export interface HookLayerPaths {
   configDir: string;
   workspaceRoot: string;
-  /** Test seam — production uses `MANAGED_HOOKS_PATH`. */
-  managedPath?: string;
   homeDir?: string;
 }
 
@@ -86,26 +81,17 @@ function readJson(filePath: string): unknown {
   }
 }
 
-/** A hook file outside every workspace: the organization's or the user's own. */
-export interface TrustedHookLayer {
-  id: "managed" | "user";
-  path: string;
-  config: MokunProjectHooksConfig;
-}
+/** What the user's own file is called where hooks are switched and listed. */
+export const USER_HOOKS_SOURCE = "user";
 
-/** Managed + user hooks (Mokun format), in that order; disabled or missing files add nothing. */
-export function loadTrustedLayerHooks(input: HookLayerPaths): TrustedHookLayer[] {
-  const out: TrustedHookLayer[] = [];
-  for (const [id, filePath] of [
-    ["managed", input.managedPath ?? MANAGED_HOOKS_PATH],
-    ["user", userHooksPath(input.configDir)]
-  ] as const) {
-    const raw = readJson(filePath);
-    if (raw === undefined) continue;
-    const config = normalizeHooksConfig(raw);
-    if (config.enabled === true) out.push({ id, path: filePath, config });
-  }
-  return out;
+/** The user's own hooks (Mokun format); undefined when the file is missing or switched off. */
+export function loadUserHooks(
+  configDir: string
+): { path: string; config: MokunProjectHooksConfig } | undefined {
+  const file = userHooksPath(configDir);
+  const raw = readJson(file);
+  const config = raw === undefined ? undefined : normalizeHooksConfig(raw);
+  return config?.enabled === true ? { path: file, config } : undefined;
 }
 
 /** Claude ignores matchers outside the tool events (skill hooks share the rule). */

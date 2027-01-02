@@ -9,7 +9,7 @@ const shown = {
   json: "{}",
   enabled: true,
   sources: [
-    { id: "managed", kind: "managed", path: "/m", state: "trusted", hooks: [hook("m", "audit")] },
+    { id: "user", kind: "user", path: "/m", state: "trusted", hooks: [hook("m", "audit")] },
     {
       id: "project",
       kind: "project",
@@ -40,7 +40,7 @@ describe("/hooks", () => {
   it("lists every hook with its state under who declares it", async () => {
     const host = await open();
     expect(host.top().options.items.map(({ section, label }) => [section, label])).toEqual([
-      ["From your organization", "on  audit"],
+      ["Yours, in every project", "on  audit"],
       ["Project", "on  ./check.sh"],
       ["Project", "off ./format.sh"],
       ["kit · These do not run until you allow them.", "not allowed notify.sh"]
@@ -65,11 +65,5 @@ describe("/hooks", () => {
       "trustHookSource",
       { sourceId: "plugin:kit", hash: "sha256:1" }
     ]);
-  });
-
-  it("leaves the organization's hooks alone", async () => {
-    const host = await open();
-    await host.pick("on  audit");
-    expect(host.calls.map(([method]) => method)).not.toContain("switchProjectHook");
   });
 });

@@ -12,7 +12,7 @@ import { claudeHookCalls, type ClaudeHookCall } from "./claude-hook-io.js";
 import type { MokunCommandHook, MokunHookMatcherGroup } from "./hook-config.js";
 import type { LoadedProjectHooks } from "./hook-load.js";
 
-/** Where a hook group came from; only `user` (managed + user files) may grant `allow`. */
+/** Where a hook group came from; only `user` (their own file) may grant `allow`. */
 export type HookLayer = "user" | "project" | "imported" | "skill";
 
 export interface LayeredHookGroup {

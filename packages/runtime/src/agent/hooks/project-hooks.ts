@@ -215,9 +215,9 @@ export class ProjectHookRunner {
   }
 
   /**
-   * Managed → user → project → imported Claude hooks → active skills, each
-   * tagged with its layer. Only the user's own layers (managed + user files,
-   * outside every workspace) may answer `allow`; repository, imported, plugin
+   * User → project → imported Claude hooks → active skills, each
+   * tagged with its layer. Only the user's own file (outside every
+   * workspace) may answer `allow`; repository, imported, plugin
    * and skill hooks may block, never grant.
    */
   private async groupsFor(event: MokunHookEvent): Promise<LayeredHookGroup[]> {
@@ -227,7 +227,7 @@ export class ProjectHookRunner {
         layer
       }));
     const project = [
-      ...this.loaded.layers.flatMap((config) => fileGroups(config, "user")),
+      ...fileGroups(this.loaded.user, "user"),
       ...fileGroups(this.config, "project"),
       ...fileGroups(this.loaded.imported, "imported")
     ];

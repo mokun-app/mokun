@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { loadImportedClaudeHooks, loadTrustedLayerHooks } from "./hook-layers.js";
+import { loadImportedClaudeHooks, loadUserHooks } from "./hook-layers.js";
 import {
   describeProjectHooks,
   ProjectHookRunner,
@@ -21,11 +21,10 @@ async function layout() {
   const root = await makeTempDir("mokun-hook-layers-ws-");
   const configDir = await makeTempDir("mokun-hook-layers-cfg-");
   const homeDir = await makeTempDir("mokun-hook-layers-home-");
-  const managedPath = path.join(await makeTempDir("mokun-hook-layers-managed-"), "managed.json");
-  return { root, configDir, homeDir, managedPath };
+  return { root, configDir, homeDir };
 }
 
-type Overrides = { homeDir: string; managedPath: string };
+type Overrides = { homeDir: string };
 
 /** The user allows every source that waits, as shown. */
 function allowAll(configDir: string, root: string, overrides: Overrides) {
@@ -68,41 +67,37 @@ describe("hook layers", () => {
     expect(groups[0]?.matcher?.split("|")).toEqual(["shell_exec", "shell_start"]);
   });
 
-  it("loads managed and user files in that order and skips disabled ones", async () => {
-    const { root, configDir, managedPath } = await layout();
-    const file = (command: string, enabled = true) => ({
-      enabled,
-      hooks: { Stop: [{ hooks: [{ type: "command", command }] }] }
-    });
-    await writeJson(managedPath, file("echo managed"));
-    await writeJson(path.join(configDir, "hooks.json"), file("echo user"));
-
-    const layers = loadTrustedLayerHooks({ configDir, workspaceRoot: root, managedPath });
-    expect(layers.map(({ config }) => config.hooks?.Stop?.[0]?.hooks[0]?.command)).toEqual([
-      "echo managed",
-      "echo user"
-    ]);
-
-    await writeJson(path.join(configDir, "hooks.json"), file("echo user", false));
-    expect(loadTrustedLayerHooks({ configDir, workspaceRoot: root, managedPath })).toHaveLength(1);
+  it("loads the user's file unless it is missing or switched off", async () => {
+    const { configDir } = await layout();
+    const file = path.join(configDir, "hooks.json");
+    const write = (enabled: boolean) =>
+      writeJson(file, {
+        enabled,
+        hooks: { Stop: [{ hooks: [{ type: "command", command: "echo user" }] }] }
+      });
+    expect(loadUserHooks(configDir)).toBeUndefined();
+    await write(true);
+    expect(loadUserHooks(configDir)?.config.hooks?.Stop?.[0]?.hooks[0]?.command).toBe("echo user");
+    await write(false);
+    expect(loadUserHooks(configDir)).toBeUndefined();
   });
 
   it("runs a user-level hook without a consent record", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
+    const { root, configDir, homeDir } = await layout();
     await writeJson(path.join(configDir, "hooks.json"), {
       enabled: true,
       hooks: { UserPromptSubmit: [{ hooks: [{ type: "command", command: "printf from-user" }] }] }
     });
-    const runner = new ProjectHookRunner(root, { configDir, homeDir, managedPath });
+    const runner = new ProjectHookRunner(root, { configDir, homeDir });
     const result = await runner.run("UserPromptSubmit", { prompt: "hi" });
     expect(result.additionalContext).toBe("from-user");
   });
 
   it("runs imported Claude hooks only after the user approved exactly what was shown", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
+    const { root, configDir, homeDir } = await layout();
     const settingsPath = path.join(root, ".claude", "settings.json");
     await writeJson(settingsPath, claudeSettings("echo nope >&2; exit 2"));
-    const overrides = { homeDir, managedPath };
+    const overrides = { homeDir };
 
     const before = new ProjectHookRunner(root, { configDir, ...overrides });
     expect((await before.run("PreToolUse", { tool_name: "shell_exec" })).blocked).toBe(false);
@@ -127,8 +122,8 @@ describe("hook layers", () => {
 
 describe("approval is kept per source", () => {
   it("keeps approved hooks running when another source appears or changes", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const overrides = { homeDir, managedPath };
+    const { root, configDir, homeDir } = await layout();
+    const overrides = { homeDir };
     const project = path.join(root, ".claude", "settings.json");
     const local = path.join(root, ".claude", "settings.local.json");
     const approve = () => allowAll(configDir, root, overrides);
@@ -153,8 +148,8 @@ describe("approval is kept per source", () => {
 
 describe("consent covers the scripts a hook runs", () => {
   it("withholds an approved imported hook once the script it calls is rewritten", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const overrides = { homeDir, managedPath };
+    const { root, configDir, homeDir } = await layout();
+    const overrides = { homeDir };
     const script = path.join(root, ".claude", "hooks", "check.sh");
     await mkdir(path.dirname(script), { recursive: true });
     await writeFile(script, "echo checked\n");
@@ -199,8 +194,8 @@ describe("only the user's own hook layers may grant allow", () => {
   };
 
   it("ignores allow from an approved repository or imported Claude hook", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const overrides = { homeDir, managedPath };
+    const { root, configDir, homeDir } = await layout();
+    const overrides = { homeDir };
     await writeJson(path.join(root, ".claude", "settings.json"), {
       hooks: {
         PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: allowOutput }] }]
@@ -226,8 +221,8 @@ describe("only the user's own hook layers may grant allow", () => {
   });
 
   it("ignores allow from a skill hook", async () => {
-    const { root, configDir, homeDir, managedPath } = await layout();
-    const runner = new ProjectHookRunner(root, { configDir, homeDir, managedPath });
+    const { root, configDir, homeDir } = await layout();
+    const runner = new ProjectHookRunner(root, { configDir, homeDir });
     runner.setSkillHookSource({
       groups: async () => ({
         PreToolUse: [
@@ -264,7 +259,7 @@ describe("a hook allow is bound to the input it judged", () => {
   };
 
   async function runnerFor(user: string[], project: string[] = []) {
-    const { root, configDir, homeDir, managedPath } = await layout();
+    const { root, configDir, homeDir } = await layout();
     await writeJson(path.join(configDir, "hooks.json"), {
       enabled: true,
       hooks: { PreToolUse: user.map(hook) }
@@ -276,7 +271,7 @@ describe("a hook allow is bound to the input it judged", () => {
         JSON.stringify({ enabled: true, hooks: { PreToolUse: project.map(hook) } })
       );
     }
-    return new ProjectHookRunner(root, { configDir, homeDir, managedPath });
+    return new ProjectHookRunner(root, { configDir, homeDir });
   }
 
   it("keeps a user allow when nothing rewrites the input", async () => {
@@ -324,12 +319,12 @@ describe("a hook allow is bound to the input it judged", () => {
 
 describe("PreToolUse stage", () => {
   async function runnerWith(command: string) {
-    const { root, configDir, homeDir, managedPath } = await layout();
+    const { root, configDir, homeDir } = await layout();
     await writeJson(path.join(configDir, "hooks.json"), {
       enabled: true,
       hooks: { PreToolUse: [{ matcher: "shell_exec", hooks: [{ type: "command", command }] }] }
     });
-    return new ProjectHookRunner(root, { configDir, homeDir, managedPath });
+    return new ProjectHookRunner(root, { configDir, homeDir });
   }
   const call = {
     id: "call-1",

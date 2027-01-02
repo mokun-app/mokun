@@ -35,7 +35,7 @@ async function gardenProject() {
   await write(path.join(own, "settings.json"), JSON.stringify(claudeStop("printf mine")));
   await write(path.join(own, "agents", "mine.md"), agent("mine"));
   await write(path.join(own, "commands", "mine.md"), "My own.\n");
-  const overrides = { homeDir: home, managedPath: path.join(configDir, "managed.json") };
+  const overrides = { homeDir: home };
   return {
     shown: () => describeProjectExtras({ configDir, workspaceRoot: root, skills: 1 }, overrides),
     allow: (source: { sourceId: string; hash: string; hookIds?: string[] }) =>

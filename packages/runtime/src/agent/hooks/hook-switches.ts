@@ -21,7 +21,7 @@ import type {
 const STORE_FILE = "hook-switches.json";
 
 export interface HookSwitches {
-  /** No hook of the project runs, except those the organization manages. */
+  /** No hook runs in the project. */
   allOff: boolean;
   off: ReadonlySet<string>;
 }

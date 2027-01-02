@@ -1,7 +1,6 @@
 /** The hooks of the open project: what runs on its own, allowing what is new, and the switches. */
 
 import {
-  canSwitchHooks,
   hookMoment,
   hookSourceNote,
   hookSourceTitle,
@@ -20,7 +19,6 @@ interface Row {
 
 function stateOf({ source, hook }: Row, projectOn: boolean): string {
   if (source.state !== "trusted") return "not allowed";
-  if (!canSwitchHooks(source)) return "on";
   return hook.on && projectOn ? "on" : "off";
 }
 
@@ -48,7 +46,6 @@ export async function hooks(app: App): Promise<void> {
   const rows = sources.flatMap((source) => source.hooks.map((hook): Row => ({ source, hook })));
   const turn = ({ source, hook }: Row): void => {
     if (source.state !== "trusted") return allow(app, source);
-    if (!canSwitchHooks(source)) return app.say("Your organization decides about this one");
     if (!enabled) return app.say("All hooks are off here · ctrl+o turns them on");
     answer(app, "switchProjectHook", { hookId: hook.id, on: !hook.on });
   };

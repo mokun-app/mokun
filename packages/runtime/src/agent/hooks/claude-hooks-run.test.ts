@@ -20,8 +20,7 @@ async function project(hooks: Settings, approved = true) {
   const root = await makeTempDir("mokun-claude-hooks-ws-");
   const configDir = await makeTempDir("mokun-claude-hooks-cfg-");
   const overrides = {
-    homeDir: await makeTempDir("mokun-claude-hooks-home-"),
-    managedPath: path.join(configDir, "none.json")
+    homeDir: await makeTempDir("mokun-claude-hooks-home-")
   };
   await mkdir(path.join(root, ".claude"), { recursive: true });
   await writeFile(path.join(root, ".claude", "settings.json"), JSON.stringify({ hooks }), "utf8");

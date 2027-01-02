@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   loadImportedClaudeHooks,
-  loadTrustedLayerHooks,
+  loadUserHooks,
   setupImportedHooksPath
 } from "../agent/hooks/hook-layers.js";
 import type { SetupMcpServer } from "./setup-bundle-format.js";
@@ -226,13 +226,7 @@ describe("setup bundle preview + import", () => {
     expect(imported.parts.map(({ path: file }) => file)).toEqual([
       setupImportedHooksPath(targets.configDir)
     ]);
-    expect(
-      loadTrustedLayerHooks({
-        configDir: targets.configDir,
-        workspaceRoot,
-        managedPath: path.join(workspaceRoot, "none.json")
-      })
-    ).toEqual([]);
+    expect(loadUserHooks(targets.configDir)).toBeUndefined();
     expect(readSetupImports(targets.configDir)).toHaveLength(1);
   });
 

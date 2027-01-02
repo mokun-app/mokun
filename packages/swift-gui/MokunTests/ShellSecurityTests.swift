@@ -227,7 +227,7 @@ final class ProjectHooksPayloadTests: XCTestCase {
     static let wire = #"""
     {"path":"/ws/.mokun/hooks.json","json":"{}","trust":{"state":"trusted"},"enabled":true,
      "sources":[
-       {"id":"managed","kind":"managed","path":"/Library/managed.json","state":"trusted",
+       {"id":"user","kind":"user","path":"/config/hooks.json","state":"trusted",
         "hooks":[{"id":"m1","event":"Stop","command":"audit","on":true}]},
        {"id":"project","kind":"project","path":"/ws/.mokun/hooks.json","state":"trusted",
         "hooks":[{"id":"p1","event":"PreToolUse","matcher":"shell_exec","command":"./scripts/check-command.sh","on":true},
@@ -239,7 +239,6 @@ final class ProjectHooksPayloadTests: XCTestCase {
 
     func testReadsEverySourceWithItsApprovalAndSwitches() throws {
         let hooks = try JSONDecoder().decode(ProjectHooksPayload.self, from: Data(Self.wire.utf8))
-        XCTAssertEqual(hooks.sources.map(\.canSwitch), [false, true, true])
         XCTAssertEqual(hooks.sources.map(\.runs), [true, true, false])
         XCTAssertEqual(hooks.sources.map { $0.note == nil }, [true, true, false])
         XCTAssertEqual(hooks.sources[1].hooks.map(\.on), [true, false])

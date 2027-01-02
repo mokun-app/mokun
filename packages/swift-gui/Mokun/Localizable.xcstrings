@@ -8153,41 +8153,6 @@
         }
       }
     },
-    "From your organization" : {
-      "comment" : "Group of hooks",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von deiner Organisation"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De tu organización"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De votre organisation"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "組織のフック"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来自你的组织"
-          }
-        }
-      }
-    },
     "Git does not know who you are yet. Set user.name and user.email in git, then commit again." : {
       "localizations" : {
         "de" : {

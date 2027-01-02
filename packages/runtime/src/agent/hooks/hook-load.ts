@@ -4,7 +4,12 @@ import {
   resolveProjectHooksTrust,
   type ProjectHooksTrustStatus
 } from "../../hooks/project-hooks-trust.js";
-import { loadImportedClaudeHooks, loadTrustedLayerHooks, mergeHookConfigs } from "./hook-layers.js";
+import {
+  loadImportedClaudeHooks,
+  loadUserHooks,
+  mergeHookConfigs,
+  USER_HOOKS_SOURCE
+} from "./hook-layers.js";
 import { judgeImportedHooks, type JudgedHookPart } from "./imported-hooks-consent.js";
 import { readHookSwitches, withoutSwitchedOff } from "./hook-switches.js";
 import {
@@ -26,10 +31,10 @@ export interface ProjectHookRunnerOptions extends HookLayerOverrides {
 export interface LoadedProjectHooks {
   config: MokunProjectHooksConfig;
   trust: ProjectHooksTrustStatus;
-  /** The user switched every hook of this project off; only managed ones run. */
+  /** The user switched every hook of this project off. */
   allOff: boolean;
-  /** Managed + user files (outside every workspace): run without a consent record. */
-  layers: MokunProjectHooksConfig[];
+  /** The user's own file (outside every workspace): runs without a consent record. */
+  user: MokunProjectHooksConfig;
   /** Imported Claude hooks of the sources the user approved. */
   imported: MokunProjectHooksConfig;
   /** Imported sources that wait for the user's approval. */
@@ -80,8 +85,10 @@ export function loadHookSet(
     config,
     trust,
     allOff: switches.allOff,
-    layers: loadTrustedLayerHooks(paths).map(({ id, config: layer }) =>
-      id === "managed" ? layer : withoutSwitchedOff(layer, id, switches)
+    user: withoutSwitchedOff(
+      loadUserHooks(options.configDir)?.config ?? WITHHELD_CONFIG,
+      USER_HOOKS_SOURCE,
+      switches
     ),
     imported: approved,
     importedOff,

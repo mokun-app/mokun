@@ -99,7 +99,6 @@ export function readProjectHooksPayload(result: unknown): ProjectHooksPayload {
 /** Who declares a group of hooks. */
 export function hookSourceTitle({ kind, name }: ProjectHookSource): string {
   switch (kind) {
-    case "managed":
     case "user":
     case "project":
     case "setup":
@@ -115,9 +114,6 @@ export function hookSourceTitle({ kind, name }: ProjectHookSource): string {
 export function hookSourceNote({ state }: ProjectHookSource): string | null {
   return state === "trusted" ? null : uiText(`shellSecurity.hooks.${state}`);
 }
-
-/** The organization's hooks run whatever the user switches. */
-export const canSwitchHooks = ({ kind }: ProjectHookSource): boolean => kind !== "managed";
 
 /** The moments of the agent's work a hook can run at, in the order the work reaches them. */
 const MOMENTS = [

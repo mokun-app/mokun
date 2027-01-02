@@ -93,7 +93,7 @@ type DynamicToolRisk = (
 type AskContextSource = () => PermissionAskHostContext;
 
 /**
- * A PreToolUse hook of the user's own layers (managed / user hooks file —
+ * A PreToolUse hook of the user's own file (`<configDir>/hooks.json` —
  * never a repository, imported Claude, plugin or skill hook; see
  * `ProjectHookRunner.run`) answered `allow` for this call id: it counts like
  * a settings allow rule — deny rules (matched per shell segment), plan mode,

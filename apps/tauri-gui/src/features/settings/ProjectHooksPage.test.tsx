@@ -11,13 +11,6 @@ const hooks: ProjectHooksPayload = {
   enabled: true,
   sources: [
     {
-      id: "managed",
-      kind: "managed",
-      path: "/managed.json",
-      state: "trusted",
-      hooks: [hook("m", "audit")]
-    },
-    {
       id: "project",
       kind: "project",
       path: "/work/.mokun/hooks.json",
@@ -63,9 +56,6 @@ describe("ProjectHooksPage", () => {
     expect(claude.getByText("~/.claude/settings.json")).toBeTruthy();
     expect(claude.getByText(/Changed since you allowed them/)).toBeTruthy();
     expect(screen.getByText(/never run: PreToolUse \(Task\)/)).toBeTruthy();
-    // The organization's hooks carry no switch.
-    const managed = within(screen.getByRole("region", { name: "From your organization" }));
-    expect(managed.queryByRole("switch")).toBeNull();
   });
 
   it("allows one source exactly as shown", async () => {

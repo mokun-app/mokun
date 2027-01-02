@@ -42,7 +42,7 @@ struct ProjectHooksPayload: Decodable {
 /// The hooks one file or plugin declares.
 struct ProjectHookSource: Decodable, Identifiable, Equatable {
     let id: String
-    /// `managed` | `user` | `project` | `claude` | `plugin` | `setup`
+    /// `user` | `project` | `claude` | `plugin` | `setup`
     let kind: String
     let path: String
     /// Plugins only.
@@ -55,7 +55,6 @@ struct ProjectHookSource: Decodable, Identifiable, Equatable {
 
     var title: String {
         switch kind {
-        case "managed": return String(localized: "From your organization", comment: "Group of hooks")
         case "user": return String(localized: "Yours, in every project", comment: "Group of hooks")
         case "project": return String(localized: "Project")
         case "claude": return PermissionRuleSource.claudeImport.title
@@ -65,8 +64,6 @@ struct ProjectHookSource: Decodable, Identifiable, Equatable {
     }
 
     var runs: Bool { state == "trusted" }
-    /// The organization's hooks run whatever the user switches.
-    var canSwitch: Bool { kind != "managed" }
 
     /// Why the hooks do not run; nil when they do.
     var note: String? {

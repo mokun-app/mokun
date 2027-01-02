@@ -192,12 +192,11 @@ User-defined commands can run at lifecycle events: `SessionStart`, `UserPromptSu
 
 | Layer   | File                                                                   |
 | ------- | ---------------------------------------------------------------------- |
-| managed | `/Library/Application Support/Mokun/managed-hooks.json`                |
 | user    | `<configDir>/hooks.json`                                               |
 | project | `<workspace>/.mokun/hooks.json`                                        |
 | imports | Claude settings and plugin hooks, read-only, behind a separate consent |
 
-Project hooks run unsandboxed with your environment, and the file lives in the repository — so being in the workspace is never consent. Consent is stored outside the workspace (`<configDir>/project-hooks-trust.json`) and **pinned to a hash of the config and of every workspace script its commands run**; any edit needs consent again. Only managed and user hooks may answer `allow`.
+Project hooks run unsandboxed with your environment, and the file lives in the repository — so being in the workspace is never consent. Consent is stored outside the workspace (`<configDir>/project-hooks-trust.json`) and **pinned to a hash of the config and of every workspace script its commands run**; any edit needs consent again. Only user hooks may answer `allow`.
 
 ---
 

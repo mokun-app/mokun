@@ -213,8 +213,7 @@ describe("Claude plugin install from a GitHub URL", () => {
     );
     const state = () =>
       describeProjectHooks(configDir, workspaceRoot, {
-        homeDir: home,
-        managedPath: path.join(configDir, "none.json")
+        homeDir: home
       }).sources[0]?.state;
     expect(state()).toBe("trusted");
     setMokunPluginHooks(home, "kit", false);

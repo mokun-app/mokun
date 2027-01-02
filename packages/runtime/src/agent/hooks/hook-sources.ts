@@ -23,7 +23,8 @@ import {
 } from "./hook-config.js";
 import {
   loadImportedClaudeHooks,
-  loadTrustedLayerHooks,
+  loadUserHooks,
+  USER_HOOKS_SOURCE,
   type ImportedHookPart,
   type SkippedClaudeHook
 } from "./hook-layers.js";
@@ -50,7 +51,7 @@ export interface HookView {
 /** The hooks of one file or plugin. */
 export interface HookSourceView {
   id: string;
-  kind: "managed" | "user" | "project" | ImportedHookPart["kind"];
+  kind: "user" | "project" | ImportedHookPart["kind"];
   /** The declaring file. */
   path: string;
   /** Plugins only. */
@@ -113,16 +114,21 @@ export function describeProjectHooks(
   const project = loadProjectHooks(workspaceRoot);
   const trust = resolveProjectHooksTrust(configDir, workspaceRoot, project);
   const imported = loadImportedClaudeHooks(paths);
+  const user = loadUserHooks(configDir);
   const waiting = (state: ProjectHooksTrustState, hash: string | undefined) =>
     hash && state !== "trusted" ? { hash } : {};
   const sources: HookSourceView[] = [
-    ...loadTrustedLayerHooks(paths).map(({ id, path, config }) => ({
-      id,
-      kind: id,
-      path,
-      state: "trusted" as const,
-      hooks: hookViews(id, config, switches)
-    })),
+    ...(user
+      ? [
+          {
+            id: USER_HOOKS_SOURCE,
+            kind: "user" as const,
+            path: user.path,
+            state: "trusted" as const,
+            hooks: hookViews(USER_HOOKS_SOURCE, user.config, switches)
+          }
+        ]
+      : []),
     ...(trust.state === "inactive"
       ? []
       : [

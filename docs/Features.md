@@ -350,7 +350,7 @@ See [Guardrails](Guardrails.md), [Skill System](Skill-System.md).
 
 - Events: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `Stop`, `SubagentStop`, `PreCompact`, `Notification`, `SessionEnd`
 - Project hooks run only after you approve them; the approval pins the config and the scripts it runs
-- Managed and user-level hook files; Claude Code hooks (settings files, plugins) are imported read-only; each source (your Claude settings, the project's, every plugin) has its own approval, so a change in one leaves the others running
+- A hook file of your own for every project; Claude Code hooks (settings files, plugins) are imported read-only; each source (your Claude settings, the project's, every plugin) has its own approval, so a change in one leaves the others running
 - An imported hook gets Claude's tool names and fields (`Bash`, `Edit`, `tool_input.file_path`, …) and its `updatedInput` is turned back into the Mokun call; an edit of several files runs it once per file. What Mokun has no equivalent for (other events and hook types, `if`, some matchers) is listed in the settings
 - `SessionStart` runs with the first message of a chat (`startup`, `resume`, `clear`) and after a compaction (`compact`); its context reaches the model
 - `permissionDecision: "ask"` puts the call to the user in every approval mode

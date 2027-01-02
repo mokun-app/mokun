@@ -15,17 +15,16 @@ const stopHooks = (...commands: string[]) => ({
   hooks: { Stop: [{ hooks: commands.map((command) => ({ type: "command", command })) }] }
 });
 
-/** A project with two hooks of its own, one of the user's and one the organization manages. */
+/** A project with two hooks of its own and one of the user's. */
 async function project() {
   const root = await makeTempDir("mokun-hook-sources-ws-");
   const configDir = await makeTempDir("mokun-hook-sources-cfg-");
-  const overrides = { homeDir: root, managedPath: path.join(configDir, "managed.json") };
+  const overrides = { homeDir: root };
   await mkdir(path.join(root, ".mokun"));
   const file = path.join(root, ".mokun", "hooks.json");
   const write = (target: string, value: unknown) => writeFile(target, JSON.stringify(value));
   await write(file, stopHooks("printf seeds", "printf tools"));
   await write(path.join(configDir, "hooks.json"), stopHooks("printf mine"));
-  await write(overrides.managedPath, stopHooks("printf company"));
   const shown = () => describeProjectHooks(configDir, root, overrides);
   const own = () => shown().sources.find(({ id }) => id === "project")!;
   const allow = (hash: string) =>
@@ -54,7 +53,7 @@ describe("the hooks page", () => {
     const { own, allow, said, edit } = await project();
     const { hash, state } = own();
     expect(state).toBe("untrusted");
-    expect(await said()).toEqual(["company", "mine"]);
+    expect(await said()).toEqual(["mine"]);
 
     await edit(stopHooks("printf other"));
     expect(() => allow(hash!)).toThrow(/changed/);
@@ -64,7 +63,7 @@ describe("the hooks page", () => {
       hooks: [{ command: "printf other", on: true }]
     });
     expect(own().hash).toBeUndefined();
-    expect(await said()).toEqual(["company", "mine", "other"]);
+    expect(await said()).toEqual(["mine", "other"]);
   });
 
   it("shows an imported hook's matcher as its file spells it", async () => {
@@ -85,12 +84,12 @@ describe("the hooks page", () => {
     const [seeds] = own().hooks;
     turn(false, seeds!.id);
     expect(own()).toMatchObject({ state: "trusted", hooks: [{ on: false }, { on: true }] });
-    expect(await said()).toEqual(["company", "mine", "tools"]);
+    expect(await said()).toEqual(["mine", "tools"]);
     turn(true, seeds!.id);
-    expect(await said()).toEqual(["company", "mine", "seeds", "tools"]);
+    expect(await said()).toEqual(["mine", "seeds", "tools"]);
   });
 
-  it("the main switch stops all but the managed hooks and keeps the single switches", async () => {
+  it("the main switch stops every hook and keeps the single switches", async () => {
     const { shown, own, allow, turn, runner, said } = await project();
     turn(false);
     runner.reload();
@@ -98,9 +97,9 @@ describe("the hooks page", () => {
     allow(own().hash!);
     turn(false, own().hooks[1]!.id);
     expect(shown().enabled).toBe(false);
-    expect(await said()).toEqual(["company"]);
+    expect(await said()).toEqual([]);
     turn(true);
-    expect(await said()).toEqual(["company", "mine", "seeds"]);
+    expect(await said()).toEqual(["mine", "seeds"]);
   });
 
   it("an edited command starts switched on and waits for the user", async () => {

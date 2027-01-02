@@ -137,7 +137,6 @@ const en = {
     runAll: "Run hooks in this project",
     runAllDetail:
       "Commands that run on their own while the agent works, such as a check before every shell command.",
-    managed: "From your organization",
     user: "Yours, in every project",
     setup: "From an imported setup",
     skills: "Skills",
@@ -301,7 +300,6 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       runAll: "Hooks in diesem Projekt ausführen",
       runAllDetail:
         "Befehle, die von selbst laufen, während der Agent arbeitet, zum Beispiel eine Prüfung vor jedem Shell-Befehl.",
-      managed: "Von deiner Organisation",
       user: "Deine, in jedem Projekt",
       setup: "Aus einem importierten Setup",
       skills: "Skills",
@@ -466,7 +464,6 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       runAll: "Ejecutar hooks en este proyecto",
       runAllDetail:
         "Comandos que se ejecutan solos mientras el agente trabaja, como una comprobación antes de cada comando de shell.",
-      managed: "De tu organización",
       user: "Tuyos, en todos los proyectos",
       setup: "De una configuración importada",
       skills: "Skills",
@@ -631,7 +628,6 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       runAll: "Exécuter les hooks dans ce projet",
       runAllDetail:
         "Des commandes qui s’exécutent seules pendant que l’agent travaille, comme une vérification avant chaque commande shell.",
-      managed: "De votre organisation",
       user: "Les vôtres, dans tous les projets",
       setup: "D’une configuration importée",
       skills: "Skills",
@@ -786,7 +782,6 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       project: "项目",
       runAll: "在此项目中运行钩子",
       runAllDetail: "智能体工作时自动运行的命令，例如在每条 Shell 命令之前进行检查。",
-      managed: "来自你的组织",
       user: "你的，适用于所有项目",
       setup: "来自导入的配置",
       skills: "技能",
@@ -947,7 +942,6 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       runAll: "このプロジェクトでフックを実行",
       runAllDetail:
         "エージェントの作業中に自動で実行されるコマンドです。例：シェルコマンドの前に毎回行うチェック。",
-      managed: "組織のフック",
       user: "自分のフック（すべてのプロジェクト）",
       setup: "読み込んだセットアップのフック",
       skills: "スキル",

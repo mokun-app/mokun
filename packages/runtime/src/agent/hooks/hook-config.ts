@@ -85,7 +85,7 @@ export function saveProjectHooksJson(workspaceRoot: string, json: string): Mokun
 }
 
 /** Where the non-project hook files live; tests point these at temp dirs. */
-export type HookLayerOverrides = Pick<HookLayerPaths, "managedPath" | "homeDir">;
+export type HookLayerOverrides = Pick<HookLayerPaths, "homeDir">;
 
 export function layerPaths(
   configDir: string,

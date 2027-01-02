@@ -87,7 +87,7 @@ struct ProjectHooksPage: View {
     }
 
     private func row(_ hook: ProjectHook, of source: ProjectHookSource, isOn: Bool) -> some View {
-        let runs = source.runs && hook.on && (isOn || !source.canSwitch)
+        let runs = source.runs && hook.on && isOn
         return HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text([hook.moment, hook.matcher].compactMap { $0 }.joined(separator: " · "))
@@ -105,7 +105,7 @@ struct ProjectHooksPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Before the user allowed them nothing here runs, so no switch reads as on.
-            if source.canSwitch, source.runs {
+            if source.runs {
                 Toggle(hook.command, isOn: Binding(get: { hook.on }, set: { set(hook, on: $0) }))
                     .labelsHidden()
                     .toggleStyle(.mokunSwitch)

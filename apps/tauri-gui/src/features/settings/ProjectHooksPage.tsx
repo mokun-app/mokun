@@ -6,7 +6,6 @@
 
 import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
 import {
-  canSwitchHooks,
   hookMoment,
   hookSourceNote,
   hookSourceTitle,
@@ -126,7 +125,7 @@ function HookRow({
 }): JSX.Element {
   const palette = paletteFor(mode);
   const allowed = source.state === "trusted";
-  const runs = allowed && hook.on && (projectOn || !canSwitchHooks(source));
+  const runs = allowed && hook.on && projectOn;
   const moment = hookMoment(hook.event);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16, minHeight: controlSizes.row }}>
@@ -160,7 +159,7 @@ function HookRow({
         </span>
       </div>
       {/* Before the user allowed them nothing here runs, so no switch reads as on. */}
-      {allowed && canSwitchHooks(source) ? (
+      {allowed ? (
         <span style={{ display: "inline-flex", opacity: projectOn ? 1 : opacity.dimmed }}>
           <Switch
             mode={mode}
