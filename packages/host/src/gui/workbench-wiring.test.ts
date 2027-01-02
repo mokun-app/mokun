@@ -15,6 +15,8 @@ vi.mock("./session-worktree-wiring.js", () => ({
   getEffectiveWorkspaceRoot: (_ctx: unknown, scope: { root: string }) => scope.root
 }));
 
+import { GitStripMonitor } from "@mokun/runtime";
+
 import type { FocusCell } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { hostFocusCell } from "./focus-cell.js";
@@ -93,5 +95,38 @@ describe("git strip per view", () => {
     foldersChanged();
 
     await vi.waitFor(() => expect(deps.getGitStrip()?.branch).toBe("project-branch"));
+  });
+
+  it("asks for the pull request when the shown chat's run ends, and only then", () => {
+    const asked = vi.spyOn(GitStripMonitor.prototype, "refreshPullRequest");
+    const state = { generating: false };
+    const scope = {
+      root: repoOnBranch("chat-branch"),
+      sessionId: "chat-1",
+      store: { getState: () => state }
+    };
+    let activity = (): void => undefined;
+    const ctx = {
+      isChatMode: false,
+      sessionHost: {
+        onActivityChange: (listener: () => void) => {
+          activity = listener;
+          return () => {};
+        },
+        onFoldersChange: () => () => {}
+      }
+    } as unknown as GuiRuntimeContext;
+    const cell = { ...cellShowing(scope.root), focused: () => scope } as unknown as FocusCell;
+    workbenchIpcDeps(ctx, cell).getGitStrip();
+
+    activity();
+    state.generating = true;
+    activity();
+    expect(asked).not.toHaveBeenCalled();
+    state.generating = false;
+    activity();
+    activity();
+    expect(asked).toHaveBeenCalledTimes(1);
+    asked.mockRestore();
   });
 });

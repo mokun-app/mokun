@@ -18,6 +18,7 @@ import type { FocusCell } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { openBackgroundSession } from "./ipc-session-deps.js";
 import { setPullRequestCare, stripWithCare } from "./pull-request-care-wiring.js";
+import { isScopeBusy } from "./session-scope.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import { workbenchHub, type WorkbenchHub } from "./workbench-hub.js";
 
@@ -64,11 +65,22 @@ function startGitStrip(
     }
     strip.refresh();
   };
+  // A finished run may have pushed or opened a pull request: that is asked for now, not at the next poll.
+  let running: string | null = null;
+  const followRun = () => {
+    strip.refresh();
+    const shown = focus.hasFocus() ? focus.focused() : undefined;
+    const before = running;
+    running = shown && isScopeBusy(shown) ? shown.sessionId : null;
+    if (before !== null && running === null && shown?.sessionId === before) {
+      strip.refreshPullRequest();
+    }
+  };
   const stops = [
     focus.onChange(follow),
     // The shown chat can get or lose its worktree without the focus moving.
     ctx.sessionHost.onFoldersChange(follow),
-    ctx.sessionHost.onActivityChange(() => strip.refresh())
+    ctx.sessionHost.onActivityChange(followRun)
   ];
   // A closed view takes its strip and everything it followed with it.
   focus.onDispose?.(() => {
