@@ -26,14 +26,23 @@ import { inlinePromptWellStyle } from "./inline-prompt-chrome.js";
 /**
  * The box around what will run. Its text takes the room the window has and fades where it is
  * cut, so nobody allows lines without knowing that they are there. The fade sits inside the
- * border, which would fade with it.
+ * border, which would fade with it. Short text never gives way; `long` text does, down to a few lines.
  */
-function Well({ mode, children }: { mode: ThemeMode; children: ReactNode }): JSX.Element {
+function Well({
+  mode,
+  long,
+  children
+}: {
+  mode: ThemeMode;
+  long: boolean;
+  children: ReactNode;
+}): JSX.Element {
   return (
-    <div style={inlinePromptWellStyle(mode)}>
-      <ScrollArea tabIndex={0} style={{ maxHeight: "max(180px, 32vh)" }}>
-        {children}
-      </ScrollArea>
+    <div
+      className="cx-permission-subject"
+      style={{ ...inlinePromptWellStyle(mode), ...(long ? { minHeight: 64 } : {}) }}
+    >
+      <ScrollArea tabIndex={0}>{children}</ScrollArea>
     </div>
   );
 }
@@ -51,7 +60,7 @@ function FieldList({
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
-    <Well mode={mode}>
+    <Well mode={mode} long={fields.length > 1 || fields.some((field) => field.block)}>
       <dl
         data-selectable=""
         style={{ margin: 0, display: "flex", flexDirection: "column", gap: 8 }}
@@ -114,7 +123,7 @@ function ChangeList({ mode, files }: { mode: ThemeMode; files: readonly DiffFile
       aria-live="off"
       // Keyboard scrolling: not every webview focuses a scroller by itself.
       tabIndex={0}
-      className="cx-permission-diff"
+      className="cx-permission-subject cx-permission-diff"
       style={{ minHeight: 64 }}
     >
       {files.map((file) => (
@@ -169,7 +178,7 @@ export function PermissionCallDetail({
       {fields ? <FieldList mode={mode} fields={fields} /> : null}
       {changes ? <ChangeList mode={mode} files={files} /> : null}
       {preview === undefined || fields || changes ? null : (
-        <Well mode={mode}>
+        <Well mode={mode} long={preview.includes("\n") || preview.length > 200}>
           <pre
             data-selectable=""
             style={{

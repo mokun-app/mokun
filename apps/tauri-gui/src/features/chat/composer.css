@@ -48,21 +48,23 @@
   background: var(--mokun-chrome-raised);
 }
 
-/* A change to read needs more room than a command: on a short window the dock
-   grows past 40vh for it. The card stays inside (less the dock's padding and
-   border), so the diff gives way and scrolls, never the answers. */
-.cx-composer-dock:has(> :not([hidden]) > .cx-permission-card > .cx-permission-diff) {
-  --cx-diff-dock-height: max(40vh, min(360px, 55vh));
-  max-height: var(--cx-diff-dock-height);
+/* What is asked about (a command, a form, a change) needs room to be read: on a
+   short window the dock grows past 40vh for it. The card stays inside (less the
+   dock's padding and border), so that text gives way and scrolls, never the answers. */
+.cx-composer-dock:has(> :not([hidden]) > .cx-permission-card > .cx-permission-subject) {
+  --cx-subject-dock-height: max(40vh, min(360px, 55vh));
+  max-height: var(--cx-subject-dock-height);
 }
-.cx-permission-card:has(> .cx-permission-diff) {
-  max-height: calc(var(--cx-diff-dock-height, 40vh) - 24px);
+.cx-permission-card:has(> .cx-permission-subject) {
+  max-height: calc(var(--cx-subject-dock-height, 40vh) - 24px);
 }
-.cx-permission-diff {
+.cx-permission-subject {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   flex: 0 1 auto;
+}
+.cx-permission-diff {
+  gap: 10px;
   /* What is being approved is shown whole, never cut after two lines. */
   --cx-diff-line-clamp: none;
 }
