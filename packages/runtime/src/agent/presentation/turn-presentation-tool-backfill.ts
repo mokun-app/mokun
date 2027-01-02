@@ -4,6 +4,7 @@
  */
 import type { MessagePresentation } from "../../contracts/presentation-types.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
+import { stoppedCallText } from "../../tools/tool-result/tool-result-outcome.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { observeRowWrites } from "./build-deliverable-files.js";
 import { isWriteDiffStep } from "./build-files-changed-summary.js";
@@ -38,9 +39,20 @@ function withCallId(message: StoreMessage): StoreMessage {
   return { ...message, toolCallId: `migrated_call_${message.id}` };
 }
 
+function leftRunning(presentation: MessagePresentation): boolean {
+  return presentation.phase === "running" || presentation.phase === "pending";
+}
+
+/** The text of a call left running is its step title, which the model would read as its result. */
+function withStoppedResult(message: StoreMessage, answered: ReadonlySet<string>): StoreMessage {
+  if (!message.presentation || !leftRunning(message.presentation)) return message;
+  if (message.toolCallId && answered.has(message.toolCallId)) return message;
+  return { ...message, modelText: stoppedCallText(message.toolName) };
+}
+
 /** A restored session has no live executor: a call left running was cancelled. */
 function settled(message: StoreMessage, presentation: MessagePresentation): MessagePresentation {
-  if (presentation.phase !== "running" && presentation.phase !== "pending") return presentation;
+  if (!leftRunning(presentation)) return presentation;
   return {
     ...presentation,
     phase: "cancelled",
@@ -163,8 +175,12 @@ function withDiffFlag(message: StoreMessage, presentation: MessagePresentation) 
   return { ...presentation, countsInDiff: true as const };
 }
 
-function upgradeToolRow(message: StoreMessage, call: StoredCall | undefined): StoreMessage {
-  const row = withCallId(message);
+function upgradeToolRow(
+  message: StoreMessage,
+  call: StoredCall | undefined,
+  answered: ReadonlySet<string>
+): StoreMessage {
+  const row = withStoppedResult(withCallId(message), answered);
   const args = argumentsReader(call);
   const stored = row.presentation;
   let presentation = stored ? settled(row, stored) : synthesizeToolPresentation(row, args());
@@ -177,10 +193,22 @@ function upgradeToolRow(message: StoreMessage, call: StoredCall | undefined): St
   return presentation === stored ? row : { ...row, presentation };
 }
 
+/** The calls a row holds a result of; an old chat stored the start and the result as two rows. */
+function answeredCalls(messages: readonly StoreMessage[]): Set<string> {
+  return new Set(
+    messages.flatMap(({ role, toolCallId, presentation }) =>
+      role === "tool" && toolCallId && !(presentation && leftRunning(presentation))
+        ? [toolCallId]
+        : []
+    )
+  );
+}
+
 /** Tool rows: call id, settled phase, presentation and the facts read off the result. Returns the upgrade count. */
 export function upgradeToolMessages(next: StoreMessage[]): number {
   let upgraded = 0;
   const calls = new Map<string, StoredCall>();
+  const answered = answeredCalls(next);
   for (let i = 0; i < next.length; i++) {
     const message = next[i]!;
     if (message.role === "assistant") {
@@ -189,7 +217,7 @@ export function upgradeToolMessages(next: StoreMessage[]): number {
       }
     }
     if (!isToolMessage(message)) continue;
-    const row = upgradeToolRow(message, calls.get(message.toolCallId ?? ""));
+    const row = upgradeToolRow(message, calls.get(message.toolCallId ?? ""), answered);
     if (row === message) continue;
     next[i] = row;
     upgraded += 1;

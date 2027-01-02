@@ -163,6 +163,7 @@ describe("AgentEventBridge streaming preservation", () => {
       .getState()
       .messages.find((message) => message.toolCallId === "call-analysis");
     expect(cancelledTool?.presentation?.phase).toBe("cancelled");
+    expect(cancelledTool?.modelText).toBe("[run_analysis stopped before it finished: no result]");
     expect(store.getState().liveTurnPresentation?.steps).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ toolCallId: "call-analysis", phase: "cancelled" })

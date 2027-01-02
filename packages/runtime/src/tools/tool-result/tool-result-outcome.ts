@@ -189,6 +189,11 @@ export function declaresCancelledResult(content: string): boolean {
   return parseLeadingEnvelope(trimmed)?.cancelled === true;
 }
 
+/** What the model reads for a call that was stopped before its result arrived. */
+export function stoppedCallText(toolName: string | undefined): string {
+  return `[${toolName ?? "call"} stopped before it finished: no result]`;
+}
+
 /** True for policy blocks and envelope failures (UI / isToolError / store). */
 export function isToolResultFailure(content: string, toolName?: string): boolean {
   const status = classifyToolResultOutcome(content, toolName).status;

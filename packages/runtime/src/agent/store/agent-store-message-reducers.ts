@@ -30,7 +30,8 @@ import type {
 import { capMessages } from "./agent-store-reducers.js";
 import {
   declaresCancelledResult,
-  isPresentedToolResultError
+  isPresentedToolResultError,
+  stoppedCallText
 } from "../../tools/tool-result/tool-result-outcome.js";
 import { truncate } from "../../utils/text-utils.js";
 
@@ -279,6 +280,8 @@ export function updateToolPresentationByCallIdState(
     ...(base.phase === "failed" || base.phase === "cancelled"
       ? {
           text: base.summary?.trim() || current.text,
+          // The row's text is its step title until a result replaces the row.
+          ...(base.phase === "cancelled" ? { modelText: stoppedCallText(current.toolName) } : {}),
           ...(base.phase === "failed" ? { isError: true } : {})
         }
       : {})

@@ -256,6 +256,29 @@ describe("every visible tool row has one step", () => {
     expect(stepsFor(out, "migrated_call_bare")).toHaveLength(1);
   });
 
+  it("tells the model that a call left running has no result", () => {
+    const left = (phase: "running" | "completed") =>
+      row(
+        "tool",
+        {
+          id: phase,
+          toolCallId: phase,
+          toolName: "shell_exec",
+          presentation: {
+            kind: "tool",
+            phase,
+            title: "Running a command",
+            summary: "",
+            icon: "terminal"
+          }
+        },
+        "Running a command…"
+      );
+    const out = migrate([user(), left("running"), left("completed"), answer()]);
+    expect(out[1]!.modelText).toBe("[shell_exec stopped before it finished: no result]");
+    expect(out[2]!.modelText).toBeUndefined();
+  });
+
   it("gives no shared call id to rows that have no id of their own", () => {
     const bare = () => ({ ...row("tool", {}, "x"), id: undefined as unknown as string });
     const out = migrateTurnPresentations([user(), bare(), bare(), answer()]).messages;
