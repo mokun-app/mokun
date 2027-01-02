@@ -304,7 +304,8 @@ const en = {
     lookAfter: "Look after it",
     lookingAfter: "Looking after it",
     lookAfterTitle: "Look after #{{number}}",
-    lookAfterText: "Until it is merged or closed, while Mokun is running.",
+    lookAfterText:
+      "Commits what it changes and writes nothing on GitHub by itself. Ends when the pull request is merged or closed, and pauses while Mokun is not running.",
     fixChecks: "Fix failing checks",
     answerComments: "Work on review comments",
     pushWithoutAsking: "Push without asking",
@@ -947,7 +948,8 @@ export const chat: SectionCatalogs<typeof en> = {
       lookAfter: "Betreuen",
       lookingAfter: "Wird betreut",
       lookAfterTitle: "#{{number}} betreuen",
-      lookAfterText: "Bis er gemergt oder geschlossen ist, solange Mokun läuft.",
+      lookAfterText:
+        "Committet, was es ändert, und schreibt von sich aus nichts auf GitHub. Endet, wenn der Pull Request gemergt oder geschlossen ist, und pausiert, solange Mokun nicht läuft.",
       fixChecks: "Fehlgeschlagene Checks beheben",
       answerComments: "Review-Kommentare bearbeiten",
       pushWithoutAsking: "Ohne Nachfrage pushen",
@@ -1591,7 +1593,8 @@ export const chat: SectionCatalogs<typeof en> = {
       lookAfter: "Ocuparse de él",
       lookingAfter: "Ocupándose de él",
       lookAfterTitle: "Ocuparse de #{{number}}",
-      lookAfterText: "Hasta que se fusione o se cierre, mientras Mokun esté en marcha.",
+      lookAfterText:
+        "Hace commit de lo que cambia y no escribe nada en GitHub por su cuenta. Termina cuando la pull request se fusiona o se cierra, y se detiene mientras Mokun no esté en marcha.",
       fixChecks: "Arreglar las comprobaciones fallidas",
       answerComments: "Atender los comentarios de revisión",
       pushWithoutAsking: "Hacer push sin preguntar",
@@ -2244,7 +2247,8 @@ export const chat: SectionCatalogs<typeof en> = {
       lookAfter: "S’en occuper",
       lookingAfter: "Suivi en cours",
       lookAfterTitle: "S’occuper de la n° {{number}}",
-      lookAfterText: "Jusqu’à sa fusion ou sa fermeture, tant que Mokun est ouvert.",
+      lookAfterText:
+        "Commite ses modifications et n’écrit rien de lui-même sur GitHub. S’arrête quand la pull request est fusionnée ou fermée, et se met en pause quand Mokun n’est pas ouvert.",
       fixChecks: "Corriger les vérifications en échec",
       answerComments: "Traiter les commentaires de revue",
       pushWithoutAsking: "Pousser sans demander",
@@ -2883,7 +2887,8 @@ export const chat: SectionCatalogs<typeof en> = {
       lookAfter: "交给 Mokun 跟进",
       lookingAfter: "正在跟进",
       lookAfterTitle: "跟进 #{{number}}",
-      lookAfterText: "直到它被合并或关闭，且仅在 Mokun 运行时。",
+      lookAfterText:
+        "会提交所做的更改，不会自行在 GitHub 上发表内容。拉取请求被合并或关闭后结束；Mokun 未运行时暂停。",
       fixChecks: "修复失败的检查",
       answerComments: "处理评审评论",
       pushWithoutAsking: "推送前不询问",
@@ -3508,7 +3513,8 @@ export const chat: SectionCatalogs<typeof en> = {
       lookAfter: "見守りを頼む",
       lookingAfter: "見守り中",
       lookAfterTitle: "#{{number}} の見守り",
-      lookAfterText: "マージされるか閉じられるまで、Mokun の起動中に見守ります。",
+      lookAfterText:
+        "変更をコミットし、GitHub に自分から書き込むことはありません。プルリクエストがマージされるか閉じられると終了し、Mokun が起動していない間は一時停止します。",
       fixChecks: "失敗したチェックを修正",
       answerComments: "レビューコメントに対応",
       pushWithoutAsking: "確認せずにプッシュ",

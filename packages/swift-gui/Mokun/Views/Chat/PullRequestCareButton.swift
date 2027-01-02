@@ -69,7 +69,7 @@ struct PullRequestCareBox: View {
                     .font(MokunType.chrome(MokunType.body, weight: .semibold))
                     .foregroundStyle(MokunTheme.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(care.flatMap(GitStripPolicy.careProblem) ?? String(localized: "Until it is merged or closed, while Mokun is running."))
+                Text(care.flatMap(GitStripPolicy.careProblem) ?? String(localized: "Commits what it changes and writes nothing on GitHub by itself. Ends when the pull request is merged or closed, and pauses while Mokun is not running."))
                     .font(MokunType.chrome(MokunType.caption))
                     .foregroundStyle(MokunTheme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
