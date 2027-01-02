@@ -34,7 +34,7 @@ struct SessionActivity: Codable, Hashable {
     struct PullRequestWaits: Codable, Hashable {
         let id: String
         let number: Int
-        /// `ready` / `stuck`.
+        /// `ready` / `conflict` / `stuck`.
         let news: String
         /// The checks that failed again after a fix.
         var checks: String?

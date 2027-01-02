@@ -120,6 +120,26 @@ describe("pullRequestNews", () => {
     ]);
   });
 
+  it("is not ready while the chat's branch holds commits that were not pushed", () => {
+    const green = look("a", { unit: "SUCCESS" }, { mergeable: true });
+    expect(run([{ ...green, unpushed: true }, green])).toEqual([[], ["ready"]]);
+  });
+
+  it("tells of a conflict once until it is gone, whatever GitHub still has to work out", () => {
+    const at = (conflicted?: boolean) => ({
+      ...look("a", { unit: "" }),
+      ...(conflicted === undefined ? {} : { conflicted })
+    });
+    expect(run([at(false), at(true), at(), at(true), at(false), at(true)])).toEqual([
+      [],
+      ["conflict"],
+      [],
+      [],
+      [],
+      ["conflict"]
+    ]);
+  });
+
   it("ends with the pull request and reports nothing else", () => {
     expect(run([look("a", { unit: "FAILURE" }, { state: "merged" })])).toEqual([["ended"]]);
   });

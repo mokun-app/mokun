@@ -175,6 +175,7 @@ export const NOTICES_ES: NoticeCatalog = {
   pull_request_care: (a) =>
     pullRequestCareText(a, {
       ready: (n) => `#${n} se puede fusionar.`,
+      conflict: (n) => `#${n} tiene conflictos con su rama base. Escribe aquí cómo resolverlos.`,
       merged: (n) => `#${n} se ha fusionado. Mokun ya no se ocupa de él.`,
       closed: (n) => `#${n} se ha cerrado. Mokun ya no se ocupa de él.`,
       stuck: (n, c) =>

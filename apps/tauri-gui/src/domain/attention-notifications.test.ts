@@ -205,6 +205,13 @@ describe("pullRequestNotifications", () => {
     expect(posted).toMatchObject({ focused: true, body: expect.stringContaining("unit") });
   });
 
+  it("says that the branch conflicts", () => {
+    const waits = { id: "w3", number: 42, news: "conflict" } as const;
+    expect(readPullRequestWaits(waits)).toEqual(waits);
+    const [posted] = pullRequestNotifications(ready, { s1: flags({ pullRequest: waits }) }, "s1");
+    expect(posted?.body).toBe("#42 needs you. It conflicts with its base branch.");
+  });
+
   it("reads only well-formed waits", () => {
     expect(readPullRequestWaits({ id: "w1", number: 42, news: "merged" })).toBeNull();
     expect(readPullRequestWaits({ id: "w1", number: 42, news: "ready", checks: 3 })).toEqual({

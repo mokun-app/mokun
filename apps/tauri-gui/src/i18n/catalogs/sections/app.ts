@@ -210,6 +210,7 @@ const en = {
       chatWaitingAnswer: "{{chat}} is waiting for your answer",
       responseReady: "Response ready.",
       pullRequestReady: "#{{number}} is ready to merge.",
+      pullRequestConflict: "#{{number}} needs you. It conflicts with its base branch.",
       pullRequestStuck: "#{{number}} needs you. Failed again after a fix: {{checks}}",
       stoppedEarly: "Stopped before finishing — open the chat to continue.",
       runFailed: "The run failed."
@@ -1165,6 +1166,8 @@ export const app: SectionCatalogs<typeof en> = {
         chatWaitingAnswer: "{{chat}} wartet auf deine Antwort",
         responseReady: "Antwort bereit.",
         pullRequestReady: "#{{number}} kann gemergt werden.",
+        pullRequestConflict:
+          "#{{number}} braucht dich. Er steht im Konflikt mit seinem Basis-Branch.",
         pullRequestStuck:
           "#{{number}} braucht dich. Nach einer Korrektur erneut fehlgeschlagen: {{checks}}",
         stoppedEarly: "Vor dem Abschluss gestoppt – öffne den Chat, um fortzufahren.",
@@ -2122,6 +2125,7 @@ export const app: SectionCatalogs<typeof en> = {
         chatWaitingAnswer: "{{chat}} espera tu respuesta",
         responseReady: "Respuesta lista.",
         pullRequestReady: "#{{number}} está listo para fusionarse.",
+        pullRequestConflict: "#{{number}} te necesita. Tiene conflictos con su rama base.",
         pullRequestStuck:
           "#{{number}} te necesita. Volvió a fallar tras una corrección: {{checks}}",
         stoppedEarly: "Se detuvo antes de terminar: abre el chat para continuar.",
@@ -3107,6 +3111,8 @@ export const app: SectionCatalogs<typeof en> = {
         chatWaitingAnswer: "{{chat}} attend votre réponse",
         responseReady: "Réponse prête.",
         pullRequestReady: "#{{number}} est prête à être fusionnée.",
+        pullRequestConflict:
+          "#{{number}} a besoin de vous. Elle est en conflit avec sa branche de base.",
         pullRequestStuck:
           "#{{number}} a besoin de vous. Nouvel échec après une correction : {{checks}}",
         stoppedEarly: "Arrêté avant la fin — ouvrez le chat pour continuer.",
@@ -4094,6 +4100,7 @@ export const app: SectionCatalogs<typeof en> = {
         chatWaitingAnswer: "{{chat}} 正在等待你的回答",
         responseReady: "回复已就绪。",
         pullRequestReady: "#{{number}} 可以合并了。",
+        pullRequestConflict: "#{{number}} 需要你处理。它与基础分支有冲突。",
         pullRequestStuck: "#{{number}} 需要你处理。修复后再次失败：{{checks}}",
         stoppedEarly: "在完成前已停止——打开聊天以继续。",
         runFailed: "运行失败。"
@@ -5008,6 +5015,7 @@ export const app: SectionCatalogs<typeof en> = {
         chatWaitingAnswer: "{{chat}} が回答を待っています",
         responseReady: "応答の準備ができました。",
         pullRequestReady: "#{{number}} はマージできます。",
+        pullRequestConflict: "#{{number}} の確認が必要です。ベースブランチと競合しています。",
         pullRequestStuck: "#{{number}} の確認が必要です。修正後に再び失敗：{{checks}}",
         stoppedEarly: "完了前に停止しました。続けるにはチャットを開いてください。",
         runFailed: "実行に失敗しました。"

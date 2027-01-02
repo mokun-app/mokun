@@ -143,6 +143,7 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
   pull_request_care: (a) =>
     pullRequestCareText(a, {
       ready: (n) => `#${n} 可以合并了。`,
+      conflict: (n) => `#${n} 与其基础分支有冲突。请在此写明如何解决。`,
       merged: (n) => `#${n} 已合并，Mokun 不再跟进。`,
       closed: (n) => `#${n} 已关闭，Mokun 不再跟进。`,
       stuck: (n, c) => `#${n} 修复后再次失败：${c}。请在此写明如何继续。`

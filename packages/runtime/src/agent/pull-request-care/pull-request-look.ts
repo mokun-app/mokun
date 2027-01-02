@@ -8,6 +8,9 @@ import {
   readPullRequestComments
 } from "../../tools/git/git-pr-comments.js";
 import { readPullRequestView } from "../../tools/git/git-pr-tools.js";
+import { gitDeadline } from "../../platform/learned-exec.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { hostGitLearned } from "../../workspace/host-git.js";
 import { asScalarString } from "../../utils/unknown-record.js";
 import {
   firstMemory,
@@ -21,6 +24,25 @@ const LOOK_FIELDS = [
   "mergeStateStatus",
   ...PULL_REQUEST_COMMENT_FIELDS
 ] as const;
+
+/** Whether the folder's branch of that name holds commits beyond `headSha`; false when git cannot tell. */
+export async function holdsUnpushed(
+  root: string,
+  branch: string,
+  headSha: string
+): Promise<boolean> {
+  try {
+    const { stdout } = await hostGitLearned(
+      ["rev-list", "--count", `${headSha}..refs/heads/${branch}`, "--"],
+      { cwd: root },
+      gitDeadline("rev-list", 10_000)
+    );
+    return Number(stdout) > 0;
+  } catch (error) {
+    noteSuppressedError("pull-request-look.holdsUnpushed", error, "probe");
+    return false;
+  }
+}
 
 /**
  * One look at pull request `number`. `memory` is what earlier looks left; the
@@ -42,13 +64,15 @@ export async function lookAtPullRequest(
     all,
     new Set(known.commentIds)
   );
+  const mergeable = asScalarString(payload.mergeable);
+  const workedOut = mergeable === "MERGEABLE" || mergeable === "CONFLICTING";
   return {
     look: {
       status,
       headSha,
-      mergeable:
-        asScalarString(payload.mergeable) === "MERGEABLE" &&
-        asScalarString(payload.mergeStateStatus) === "CLEAN",
+      mergeable: mergeable === "MERGEABLE" && asScalarString(payload.mergeStateStatus) === "CLEAN",
+      ...(workedOut ? { conflicted: mergeable === "CONFLICTING" } : {}),
+      unpushed: await holdsUnpushed(workspaceRoot, status.branch, headSha),
       comments: counted,
       commentIds: ids
     },

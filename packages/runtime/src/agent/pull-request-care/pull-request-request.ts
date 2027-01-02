@@ -86,7 +86,8 @@ export function pullRequestWorkParts(events: readonly PullRequestWorkEvent[]): {
     const text = neutralizeControlMarkers(commentText(event));
     parts.push(
       "New comments by people who may write to this repository. Do what they ask as far as it concerns this pull " +
-        "request's change; where you disagree or it is a question, answer in this chat instead of changing code.",
+        "request's change; where you disagree or it is a question, answer in this chat instead of changing code. Where they need a fact that " +
+        "neither the repository nor the comment holds, ask for it in this chat; do not fill it in yourself.",
       wrapOutsideContent("external_input", text)
     );
     outside.push(text);

@@ -128,7 +128,7 @@ export type RunOutcome = "completed" | "blocked" | "failed" | "cancelled";
 export interface PullRequestWaits {
   id: string;
   number: number;
-  news: "ready" | "stuck";
+  news: "ready" | "conflict" | "stuck";
   /** The checks that failed again after a fix. */
   checks?: string;
 }
@@ -136,8 +136,8 @@ export interface PullRequestWaits {
 export function readPullRequestWaits(value: unknown): PullRequestWaits | null {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.number !== "number")
     return null;
-  if (value.news !== "ready" && value.news !== "stuck") return null;
   const { id, number, news, checks } = value;
+  if (news !== "ready" && news !== "conflict" && news !== "stuck") return null;
   return { id, number, news, ...(typeof checks === "string" ? { checks } : {}) };
 }
 
@@ -248,7 +248,13 @@ export function runEndNotifications(
   return result;
 }
 
-/** Swift `pullRequestActions`: a pull request is ready to merge, or a check of it needs the user. */
+const WAITS_TEXT = {
+  ready: "app.domain.attention.pullRequestReady",
+  conflict: "app.domain.attention.pullRequestConflict",
+  stuck: "app.domain.attention.pullRequestStuck"
+} as const;
+
+/** Swift `pullRequestActions`: a pull request is ready to merge, or something about it needs the user. */
 export function pullRequestNotifications(
   previous: ChatActivityByChat,
   next: ChatActivityByChat,
@@ -262,11 +268,7 @@ export function pullRequestNotifications(
       {
         id: `mokun.pullRequest.${sessionId}`,
         title: titleOf?.(sessionId)?.trim() || "Mokun",
-        body: truncateNotificationBody(
-          waits.news === "ready"
-            ? uiText("app.domain.attention.pullRequestReady", { number })
-            : uiText("app.domain.attention.pullRequestStuck", { number, checks })
-        ),
+        body: truncateNotificationBody(uiText(WAITS_TEXT[waits.news], { number, checks })),
         sessionId,
         event: "needs_you" as const,
         focused: sessionId === focusedSessionId

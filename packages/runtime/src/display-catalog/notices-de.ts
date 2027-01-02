@@ -168,6 +168,8 @@ export const NOTICES_DE: NoticeCatalog = {
   pull_request_care: (a) =>
     pullRequestCareText(a, {
       ready: (n) => `#${n} kann gemergt werden.`,
+      conflict: (n) =>
+        `#${n} steht im Konflikt mit seinem Basis-Branch. Schreibe hier, wie er gelöst werden soll.`,
       merged: (n) => `#${n} wurde gemergt. Mokun betreut ihn nicht mehr.`,
       closed: (n) => `#${n} wurde geschlossen. Mokun betreut ihn nicht mehr.`,
       stuck: (n, c) =>

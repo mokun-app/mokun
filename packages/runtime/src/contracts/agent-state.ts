@@ -162,7 +162,7 @@ export interface ComposerQueueState {
 export interface PullRequestWaits {
   id: string;
   number: number;
-  news: "ready" | "stuck";
+  news: "ready" | "conflict" | "stuck";
   /** The checks that failed again after a fix. */
   checks?: string;
 }

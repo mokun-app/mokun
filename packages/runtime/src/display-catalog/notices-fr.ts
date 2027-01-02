@@ -180,6 +180,8 @@ export const NOTICES_FR: NoticeCatalog = {
   pull_request_care: (a) =>
     pullRequestCareText(a, {
       ready: (n) => `#${n} peut être fusionnée.`,
+      conflict: (n) =>
+        `#${n} est en conflit avec sa branche de base. Écrivez ici comment le résoudre.`,
       merged: (n) => `#${n} a été fusionnée. Mokun ne s’en occupe plus.`,
       closed: (n) => `#${n} a été fermée. Mokun ne s’en occupe plus.`,
       stuck: (n, c) =>

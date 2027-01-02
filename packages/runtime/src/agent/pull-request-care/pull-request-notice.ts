@@ -19,7 +19,8 @@ function noticeOf(
         checks: event.checks.map((check) => check.name).join(", ")
       };
     case "ready":
-      return { number, news: "ready" };
+    case "conflict":
+      return { number, news: event.kind };
     case "ended":
       return { number, news: event.how };
     default:
@@ -36,7 +37,7 @@ export function tellPullRequestNews(
   if (!notice) return;
   store.applyNotice("pull_request_care", notice);
   const { news } = notice;
-  if (news !== "ready" && news !== "stuck") return;
+  if (news === "merged" || news === "closed") return;
   const waits = { ...notice, news, id: randomUUID() };
   store.setState((prev) => ({ ...prev, pullRequestWaits: waits }));
 }

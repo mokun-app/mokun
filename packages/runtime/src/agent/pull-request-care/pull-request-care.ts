@@ -53,7 +53,8 @@ export function parsePullRequestMemory(value: unknown): PullRequestMemory {
       )
     ),
     stuckChecks: strings(row.stuckChecks),
-    ...(readyFor ? { readyFor } : {})
+    ...(readyFor ? { readyFor } : {}),
+    ...(row.conflicted === true ? { conflicted: true as const } : {})
   };
 }
 

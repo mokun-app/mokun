@@ -164,6 +164,7 @@ export const NOTICES_JA: NoticeCatalog = {
   pull_request_care: (a) =>
     pullRequestCareText(a, {
       ready: (n) => `#${n} はマージできます。`,
+      conflict: (n) => `#${n} はベースブランチと競合しています。解決方法をここに書いてください。`,
       merged: (n) => `#${n} はマージされました。Mokun による対応は終了しました。`,
       closed: (n) => `#${n} はクローズされました。Mokun による対応は終了しました。`,
       stuck: (n, c) => `#${n} で修正後に再び失敗しました：${c}。続け方をここに書いてください。`

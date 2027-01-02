@@ -7,6 +7,8 @@
  *   commit without a green run in between means the fix did not hold: that is
  *   `check_stuck`, which asks the user instead of trying again.
  * - A comment is news once, by its id.
+ * - A conflict with the base is told once until it is gone; how it is resolved
+ *   is the user's decision.
  * - Merged or closed ends the care.
  */
 
@@ -19,6 +21,10 @@ export interface PullRequestLook {
   headSha: string;
   /** GitHub would merge it now: no conflict, required checks and reviews there. */
   mergeable: boolean;
+  /** It conflicts with its base; absent while GitHub has not worked that out. */
+  conflicted?: boolean;
+  /** The chat's branch holds commits GitHub does not have. */
+  unpushed?: boolean;
   /** Comments that count and were not known yet. */
   comments: PullRequestComment[];
   /** Ids to pass as known at the next look. */
@@ -34,6 +40,8 @@ export interface PullRequestMemory {
   stuckChecks: string[];
   /** The commit the user was told is ready to merge. */
   readyFor?: string;
+  /** The user was told of the conflict with the base that is still there. */
+  conflicted?: true;
 }
 
 export interface FailedCheck {
@@ -46,6 +54,7 @@ export type PullRequestEvent =
   | { kind: "check_stuck"; checks: FailedCheck[] }
   | { kind: "commented"; comments: PullRequestComment[] }
   | { kind: "ready" }
+  | { kind: "conflict" }
   | { kind: "ended"; how: "merged" | "closed" };
 
 /** Which kinds of news the user wants worked on. */
@@ -129,16 +138,20 @@ export function pullRequestNews(
     events.push({ kind: "commented", comments: look.comments });
   }
   const green = checks.state === "passing" || checks.state === "none";
-  const ready = state === "open" && green && look.mergeable && look.comments.length === 0;
+  const ready =
+    state === "open" && green && look.mergeable && !look.unpushed && look.comments.length === 0;
   if (ready && memory.readyFor !== look.headSha) events.push({ kind: "ready" });
   const readyFor = ready ? look.headSha : memory.readyFor;
+  const conflicted = look.conflicted ?? memory.conflicted === true;
+  if (conflicted && !memory.conflicted) events.push({ kind: "conflict" });
   return {
     events,
     memory: {
       failedChecks: judged?.next.failedChecks ?? memory.failedChecks,
       stuckChecks: judged?.next.stuckChecks ?? memory.stuckChecks,
       commentIds: [...new Set([...look.commentIds, ...look.comments.map((comment) => comment.id)])],
-      ...(readyFor ? { readyFor } : {})
+      ...(readyFor ? { readyFor } : {}),
+      ...(conflicted ? { conflicted } : {})
     }
   };
 }

@@ -10992,6 +10992,40 @@
         }
       }
     },
+    "#%lld needs you. It conflicts with its base branch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%lld braucht dich. Er steht im Konflikt mit seinem Basis-Branch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%lld te necesita. Tiene conflictos con su rama base."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%lld a besoin de vous. Elle est en conflit avec sa branche de base."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%lld 需要你处理。它与基础分支有冲突。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%lld の確認が必要です。ベースブランチと競合しています。"
+          }
+        }
+      }
+    },
     "Local servers" : {
       "localizations" : {
         "de" : {
