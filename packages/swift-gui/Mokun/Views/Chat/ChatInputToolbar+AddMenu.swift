@@ -110,7 +110,7 @@ struct ComposerAddButton: View {
                 ComposerMenuRow(
                     icon: MokunAction.fileMention.symbol,
                     title: MokunAction.fileMention.text(),
-                    subtitle: "#",
+                    subtitle: "@",
                     action: pick(onInsertFileTrigger)
                 )
             }

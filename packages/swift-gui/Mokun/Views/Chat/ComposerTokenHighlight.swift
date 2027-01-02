@@ -1,10 +1,10 @@
 import AppKit
 import MokunGUIKit
 
-/// Composer draft highlighting — `#file` references render tinted so they read
-/// as structure, not prose; the rule mirrors the `#` file popup. A leading
+/// Composer draft highlighting — `@file` and `#file` references render tinted so
+/// they read as structure, not prose; the rule mirrors the file popup. A leading
 /// `/command` stays plain: its chip above the field shows it once.
-/// A path with whitespace is written `#"path"`: the quote
+/// A path with whitespace is written `@"path"`: the quote
 /// pair must close on the same line around at least one character, otherwise
 /// the token is the plain non-whitespace run. Cross-client table:
 /// `contracts/composer-highlight.json` (Tauri `domain/composer-highlight.ts`).
@@ -21,9 +21,9 @@ struct ComposerTokenHighlight: Equatable {
         var index = 0
         while index < units.count {
             defer { index += 1 }
-            guard units[index] == hash else { continue }
+            guard units[index] == hash || units[index] == at else { continue }
             if index > 0, !isWhitespace(units[index - 1]) { continue }
-            let end = quotedEnd(units, hashAt: index) ?? runEnd(units, from: index + 1)
+            let end = quotedEnd(units, signAt: index) ?? runEnd(units, from: index + 1)
             if end > index + 1 {
                 tokens.append(.init(kind: .file, range: NSRange(location: index, length: end - index)))
             }
@@ -54,16 +54,17 @@ struct ComposerTokenHighlight: Equatable {
         textView.typingAttributes[.backgroundColor] = nil
     }
 
-    /// The reference for `path`: `#path`, or `#"path"` when it holds whitespace
+    /// The reference for `path`: `@path`, or `@"path"` when it holds whitespace
     /// and can be quoted (no `"` or line break inside).
     static func fileToken(for path: String) -> String {
         let scalars = path.unicodeScalars
         let hasWhitespace = scalars.contains { $0.properties.isWhitespace }
         let quotable = !scalars.contains { $0.value == UInt32(quote) || CharacterSet.newlines.contains($0) }
-        return hasWhitespace && quotable ? "#\"\(path)\"" : "#\(path)"
+        return hasWhitespace && quotable ? "@\"\(path)\"" : "@\(path)"
     }
 
     private static let hash = UInt16(UnicodeScalar("#").value)
+    private static let at = UInt16(UnicodeScalar("@").value)
     private static let quote = UInt16(UnicodeScalar("\"").value)
 
     private static func isWhitespace(_ unit: UInt16) -> Bool {
@@ -71,9 +72,9 @@ struct ComposerTokenHighlight: Equatable {
         return scalar.properties.isWhitespace
     }
 
-    /// End (exclusive) of the `#"…"` token starting at `hashAt`, nil when it is not one.
-    private static func quotedEnd(_ units: [UInt16], hashAt: Int) -> Int? {
-        let open = hashAt + 1
+    /// End (exclusive) of the `@"…"` token starting at `signAt`, nil when it is not one.
+    private static func quotedEnd(_ units: [UInt16], signAt: Int) -> Int? {
+        let open = signAt + 1
         guard open < units.count, units[open] == quote else { return nil }
         var close = open + 1
         while close < units.count, units[close] != quote, !isLineBreak(units[close]) { close += 1 }

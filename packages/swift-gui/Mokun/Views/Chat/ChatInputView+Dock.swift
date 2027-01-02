@@ -126,11 +126,12 @@ extension ChatInputView {
         focusComposer()
     }
 
-    /// "#" at the end of the draft opens the file mentions.
+    /// Opens the file mentions at the end of the draft. A leading `@` lists the agents first, so an
+    /// empty draft takes `#`.
     func insertFileTrigger() {
         let text = viewModel.inputText
-        let needsSpace = !text.isEmpty && !(text.last?.isWhitespace ?? true)
-        viewModel.inputText = text + (needsSpace ? " #" : "#")
+        let needsSpace = text.last?.isWhitespace == false
+        viewModel.inputText = text.isEmpty ? "#" : text + (needsSpace ? " @" : "@")
         viewModel.handleAutocompleteEvent(.hashTyped(cursorUtf16Offset: viewModel.inputText.utf16.count))
         focusComposer()
     }

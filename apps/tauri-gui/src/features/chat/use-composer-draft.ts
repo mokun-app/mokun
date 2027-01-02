@@ -31,6 +31,7 @@ import {
 } from "../../domain/agent-mention.js";
 import type { AgentView } from "../../domain/agents.js";
 import { composerHighlightTokens } from "../../domain/composer-highlight.js";
+import { draftOpeningFiles } from "../../domain/file-mention.js";
 import type { SubmitTopic } from "../../domain/submit-topic.js";
 import { pickWhimsicalPlaceholder } from "./composer-placeholders.js";
 import type { ProviderRemedy } from "../../domain/failure-notice.js";
@@ -320,16 +321,9 @@ export function useComposerDraft(input: ComposerDraftInput) {
     if (!slash.open) recallKey(event);
   };
 
-  /** The "+" menu's typing triggers: `/` opens the palette (empty draft), `#` a file reference. */
-  const insertTrigger = (trigger: "/" | "#"): void => {
-    const next =
-      trigger === "/"
-        ? draft.trim() === ""
-          ? "/"
-          : null
-        : draft === "" || /\s$/.test(draft)
-          ? `${draft}#`
-          : `${draft} #`;
+  /** The "+" menu's typing triggers: `/` opens the palette (empty draft), `@` the files. */
+  const insertTrigger = (trigger: "/" | "@"): void => {
+    const next = trigger === "@" ? draftOpeningFiles(draft) : draft.trim() === "" ? "/" : null;
     if (next === null) return;
     update(next);
     inputRef.current?.focus();

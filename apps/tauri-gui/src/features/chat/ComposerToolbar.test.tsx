@@ -283,7 +283,7 @@ describe("Composer bar", () => {
     // The palette only works from the start of the draft: no Commands row once text exists.
     expect(screen.queryByRole("menuitem", { name: "Commands" })).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Mention a file" }));
-    expect(box.value).toBe("look at #");
+    expect(box.value).toBe("look at @");
   });
 
   it("shows the active slash command as a chip once its arguments start", () => {

@@ -42,7 +42,7 @@ struct ChatInputToolbar: View {
     var recordingStartedAt: Date?
     /// Commands lead the draft, so the "Commands" entry exists only while it is empty.
     var canInsertCommand = false
-    /// Types the "/" (command palette) or "#" (file mention) trigger into the field.
+    /// Types the "/" (command palette) or "@" (file mention) trigger into the field.
     var onInsertCommandTrigger: () -> Void = {}
     var onInsertFileTrigger: () -> Void = {}
     var catalogGroups: [ProviderModelGroup] = []

@@ -33,7 +33,7 @@ struct ExplorerActions {
     }
 
     func mentionInChat(_ node: WorkspaceFileNode) {
-        Self.mention("@\(node.relativePath)")
+        Self.mention(ComposerTokenHighlight.fileToken(for: node.relativePath))
     }
 
     /// Adds `reference` to the draft of the shown chat and puts the caret there.
@@ -103,7 +103,7 @@ struct ExplorerActions {
 
     /// A file URL: the tree moves it on drop, Finder copies it, and the chat
     /// composer attaches it. A working-folder row also carries a
-    /// `ComposerFileReference`, which the composer reads first and writes as a `#` reference.
+    /// `ComposerFileReference`, which the composer reads first and writes as an `@` reference.
     func dragProvider(for node: WorkspaceFileNode) -> NSItemProvider {
         guard let path = absolutePath(node) else { return NSItemProvider() }
         let provider = NSItemProvider(object: URL(fileURLWithPath: path) as NSURL)

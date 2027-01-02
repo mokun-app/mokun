@@ -1,6 +1,6 @@
 /**
  * Attachment plumbing for the generation processor: one id list per message
- * (kind-agnostic), `#path` references admitted like any other attachment, a
+ * (kind-agnostic), `@path` references admitted like any other attachment, a
  * loud failure for ids the registry no longer knows, and release after the
  * run that consumed them.
  */
@@ -32,8 +32,9 @@ export function collectComposerAttachmentIds(params: ComposerAttachmentParams): 
 }
 
 /**
- * `#relative/path.png` in composer text attaches that workspace image. The
- * reference stays sandboxed to the workspace; an unresolved reference is left
+ * `@relative/path.png` (or `#…`, or quoted: `@"my shot.png"`) in composer text
+ * attaches that workspace image. An `@` counts at the start of a word only, so an
+ * e-mail address is none. The reference stays sandboxed to the workspace; an unresolved reference is left
  * as typed so the model still sees the user's words.
  */
 export async function admitComposerReferences(input: {
@@ -44,15 +45,15 @@ export async function admitComposerReferences(input: {
 }): Promise<{ text: string; ids: string[] }> {
   let text = input.text;
   const ids: string[] = [];
-  for (const match of [...input.text.matchAll(/#([^\s]+)/g)]) {
-    const refPath = match[1];
+  for (const match of [...input.text.matchAll(/(?:#|(?<!\S)@)(?:"([^"\n]+)"|(\S+))/g)]) {
+    const refPath = match[1] ?? match[2];
     if (!refPath || !isWorkspaceVisionImagePath(refPath)) continue;
     let fullPath: string;
     try {
       fullPath = validateSandbox(input.workspaceRoot, refPath, []);
     } catch (error) {
       console.warn(
-        `[attachments] #${refPath} is outside the workspace: ${unknownErrorMessage(error)}`
+        `[attachments] ${refPath} is outside the workspace: ${unknownErrorMessage(error)}`
       );
       continue;
     }
@@ -66,7 +67,7 @@ export async function admitComposerReferences(input: {
       text = replaceLiteral(text, match[0], `[Image: ${path.basename(refPath)}]`);
     } catch (error) {
       if (!(error instanceof AttachmentAdmissionError)) throw error;
-      console.warn(`[attachments] #${refPath} not attached: ${error.message}`);
+      console.warn(`[attachments] ${refPath} not attached: ${error.message}`);
     }
   }
   return { text, ids };

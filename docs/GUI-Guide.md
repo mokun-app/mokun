@@ -128,15 +128,15 @@ The approval-mode picker sets how much the agent may do in this chat without ask
 | **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                                                                                                                                                                                    |
 | **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** (Return while the message is empty) switches back to Accept edits and continues; where the plan lists its steps, untick the ones to leave out                                                                  |
 
-### File references (`#`)
+### File references (`@`)
 
-Type `#` in the composer to open the file autocomplete popup (workspace files):
+Type `@` or `#` in the composer to open the file autocomplete popup (workspace files). At the very start of a message `@` lists your agents first:
 
 - **↑↓** — navigate suggestions
-- **Return** / **Tab** — insert the selected path as `#path`
+- **Return** / **Tab** — insert the selected path as `@path` (`@"my path"` when it holds a space)
 - **Esc** — dismiss
 
-A `#path` reference to a workspace **image** is attached as an image; any other path stays in the text, and the agent reads the file with its tools. **Mention in Chat** in the Files explorer inserts the same reference.
+An `@path` reference (or `#path`) to a workspace **image** is attached as an image; any other path stays in the text, and the agent reads the file with its tools. **Mention in Chat** in the Files explorer inserts the same reference.
 
 ### Attachments
 

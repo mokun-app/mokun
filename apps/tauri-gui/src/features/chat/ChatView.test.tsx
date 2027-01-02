@@ -240,7 +240,7 @@ describe("ChatView", () => {
       expect(document.querySelector("[data-reference-drop]")).toBeNull();
     };
 
-    it("inserts a Folder-tab row as a # reference at the caret, not as an attachment", () => {
+    it("inserts a Folder-tab row as an @ reference at the caret, not as an attachment", () => {
       const attachFiles = vi.fn();
       render(
         <ChatView
@@ -255,7 +255,7 @@ describe("ChatView", () => {
       box.setSelectionRange(5, 5);
       dropRow("Kunden/Nordlicht GmbH/Angebot.docx");
       expect(screen.queryByRole("status", { name: "Drop files to attach" })).toBeNull();
-      expect(box.value).toBe('read #"Kunden/Nordlicht GmbH/Angebot.docx" now');
+      expect(box.value).toBe('read @"Kunden/Nordlicht GmbH/Angebot.docx" now');
       expect(box.selectionStart).toBe(43);
       expect(attachFiles).not.toHaveBeenCalled();
     });
@@ -266,7 +266,7 @@ describe("ChatView", () => {
       fireEvent.change(box, { target: { value: "see" } });
       box.setSelectionRange(3, 3);
       dropRow("docs/plans");
-      expect(box.value).toBe("see #docs/plans ");
+      expect(box.value).toBe("see @docs/plans ");
     });
 
     it("still attaches OS files dropped on the chat", () => {

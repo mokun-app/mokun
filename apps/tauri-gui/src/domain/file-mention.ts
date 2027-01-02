@@ -1,9 +1,9 @@
 /**
- * `#file` (and `@file`) references in the composer — Swift `ChatInputViewModel`
- * (`handleTextChange` / `acceptSuggestion`): a `#` opens the file popup, the
- * characters up to the caret are the query, whitespace closes it, and
- * accepting replaces `#query…` / `@query…` (up to the next space/newline) with
- * `#<path> ` — the reference keeps its one canonical spelling. Ranking is runtime-owned (`searchWorkspaceFiles`); this module
+ * `@file` references in the composer — Swift `ChatInputViewModel`
+ * (`handleTextChange` / `acceptSuggestion`): an `@` or a `#` opens the file
+ * popup, the characters up to the caret are the query, whitespace closes it,
+ * and accepting replaces `@query…` / `#query…` (up to the next space/newline)
+ * with `@<path> ` — the reference keeps its one canonical spelling. Ranking is runtime-owned (`searchWorkspaceFiles`); this module
  * only finds the active token and splices the accepted path.
  */
 
@@ -50,15 +50,15 @@ export function activeFileMention(
 }
 
 /**
- * The reference text of a path: `#path`, or `#"path"` when the path has
+ * The reference text of a path: `@path`, or `@"path"` when the path has
  * whitespace (the composer-highlight rule). A path holding a `"` or a newline
  * cannot be quoted and stays in the plain form.
  */
 export function fileReferenceToken(path: string): string {
-  return WHITESPACE.test(path) && !/["\n]/.test(path) ? `#"${path}"` : `#${path}`;
+  return WHITESPACE.test(path) && !/["\n]/.test(path) ? `@"${path}"` : `@${path}`;
 }
 
-/** Replaces the active `#` / `@` token with `#<path> ` and returns the next caret. */
+/** Replaces the active `#` / `@` token with `@<path> ` and returns the next caret. */
 export function applyFileMention(
   text: string,
   token: FileMentionToken,
@@ -73,6 +73,12 @@ export function applyFileMention(
     text: text.slice(0, token.start) + inserted + tail,
     caret: token.start + inserted.length
   };
+}
+
+/** The draft with a trigger at its end. A leading `@` lists the agents first, so an empty draft takes `#`. */
+export function draftOpeningFiles(draft: string): string {
+  if (draft === "") return "#";
+  return `${draft}${/\s$/.test(draft) ? "" : " "}@`;
 }
 
 /** Dimmed parent (`src/app/`) + emphasized file name, like Swift `FileSuggestion`. */

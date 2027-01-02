@@ -50,7 +50,7 @@ describe("Composer #file references", () => {
 
     fireEvent.keyDown(box, { key: "ArrowDown" });
     fireEvent.keyDown(box, { key: "Enter" });
-    expect(box.value).toBe("open #src/app/AppRoot.tsx ");
+    expect(box.value).toBe("open @src/app/AppRoot.tsx ");
     expect(onSend).not.toHaveBeenCalled();
     expect(screen.queryByRole("listbox", { name: "File references" })).toBeNull();
   });
@@ -78,7 +78,7 @@ describe("Composer #file references", () => {
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
     expect(onSearchFiles).toHaveBeenLastCalledWith("app");
     fireEvent.keyDown(box, { key: "Enter" });
-    expect(box.value).toBe("open #src/app/App.tsx ");
+    expect(box.value).toBe("open @src/app/App.tsx ");
   });
 
   it("keeps a leading @ for the agents, and gives files every other @", async () => {

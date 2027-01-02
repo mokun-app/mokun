@@ -8,7 +8,7 @@ The heart of Mokun is the **Agent Loop**, managed by `AgentOrchestrator`. It tra
 
 A single task execution follows this state machine:
 
-1. **Prompt initialization** — inline `#path` references are admitted through the attachment registry like any other attachment, and the user message is committed to history; a **checkpoint run** begins (file pre-images snapshot before the agent's first write — see [Guardrails](Guardrails.md))
+1. **Prompt initialization** — inline `@path` references are admitted through the attachment registry like any other attachment, and the user message is committed to history; a **checkpoint run** begins (file pre-images snapshot before the agent's first write — see [Guardrails](Guardrails.md))
 2. **Skill restore** — `SkillService` restores skills loaded earlier in the session (via `load_skill` or a `/skill` command); there is no keyword auto-activation — the model picks from the AVAILABLE SKILLS catalog; [AGENTS.md project rules](Guardrails.md#project-rules-agentsmd) are loaded (mtime-cached) and the **memory snapshot** is prepared query-aware against the user's message (hybrid FTS + embedding retrieval) and committed once into history for the submit — see [Knowledge Systems](Knowledge-Systems.md)
 3. **Turn generation** (`phases/assemble-request.ts` → `phases/stream-turn.ts`)
    - The orchestrator calls the LLM gateway

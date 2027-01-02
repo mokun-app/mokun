@@ -49,7 +49,7 @@ final class ComposerTokenHighlightTests: XCTestCase {
     @MainActor
     func testApplyTintsTokensAndResetsTypingAttributes() {
         let textView = NSTextView()
-        textView.string = "/review #a.md ok"
+        textView.string = "/review @a.md ok"
         ComposerTokenHighlight.apply(to: textView)
         let storage = textView.textStorage!
         XCTAssertEqual(storage.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor, MokunTheme.editorText, "the command's chip shows it")
@@ -80,7 +80,7 @@ final class ComposerTokenHighlightTests: XCTestCase {
 
     func testQuotedAndPlainReferencesShareOneDraft() {
         XCTAssertEqual(
-            fileTokens("see #\"x y\" and #z.md"),
+            fileTokens("see @\"x y\" and #z.md"),
             [NSRange(location: 4, length: 6), NSRange(location: 15, length: 5)]
         )
     }
@@ -91,9 +91,9 @@ final class ComposerTokenHighlightTests: XCTestCase {
     }
 
     func testFileTokenQuotesOnlyWhatNeedsIt() {
-        XCTAssertEqual(ComposerTokenHighlight.fileToken(for: "docs/a.md"), "#docs/a.md")
-        XCTAssertEqual(ComposerTokenHighlight.fileToken(for: "Nordlicht GmbH/a b.md"), "#\"Nordlicht GmbH/a b.md\"")
-        XCTAssertEqual(ComposerTokenHighlight.fileToken(for: "say \"hi\" now.md"), "#say \"hi\" now.md", "no way to quote a quote")
+        XCTAssertEqual(ComposerTokenHighlight.fileToken(for: "docs/a.md"), "@docs/a.md")
+        XCTAssertEqual(ComposerTokenHighlight.fileToken(for: "Nordlicht GmbH/a b.md"), "@\"Nordlicht GmbH/a b.md\"")
+        XCTAssertEqual(ComposerTokenHighlight.fileToken(for: "say \"hi\" now.md"), "@say \"hi\" now.md", "no way to quote a quote")
         let draft = "x " + ComposerTokenHighlight.fileToken(for: "Nordlicht GmbH/a b.md") + " y"
         XCTAssertEqual(fileTokens(draft).first?.length, 24, "the quoted token reads back as one reference")
     }

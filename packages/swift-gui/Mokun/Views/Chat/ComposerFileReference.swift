@@ -1,7 +1,7 @@
 // Chat/ComposerFileReference.swift
 // A Folder-tab row dragged toward the composer. It travels beside the row's
 // file URL, so the tree keeps moving files and Finder keeps copying them,
-// while the composer reads this type first and writes a `#` reference instead
+// while the composer reads this type first and writes an `@` reference instead
 // of attaching a copy.
 
 import AppKit
@@ -33,7 +33,7 @@ struct ComposerFileReference: Codable, Equatable {
         return try? JSONDecoder().decode(Self.self, from: data)
     }
 
-    /// The `#` token for the draft. Relative paths resolve into the chat's
+    /// The `@` token for the draft. Relative paths resolve into the chat's
     /// working folder, so the short form holds only for a drag from that
     /// folder; any other root is written out absolute.
     func token(workingFolder: String?) -> String {
@@ -45,7 +45,7 @@ struct ComposerFileReference: Codable, Equatable {
     }
 
     /// What replaces `range` in `text`: the token plus a closing space, led by
-    /// one when the caret sits against a word (a `#` only starts a token after whitespace).
+    /// one when the caret sits against a word (an `@` only starts a token after whitespace).
     static func insertion(of token: String, into text: String, replacing range: NSRange) -> String {
         let units = Array(text.utf16)
         var needsLead = false

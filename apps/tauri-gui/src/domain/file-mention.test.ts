@@ -64,7 +64,7 @@ describe("activeFileMention with @", () => {
     const text = "fix @comp please";
     const token = activeFileMention(text, 9)!;
     expect(applyFileMention(text, token, "src/Composer.tsx").text).toBe(
-      "fix #src/Composer.tsx please"
+      "fix @src/Composer.tsx please"
     );
   });
 });
@@ -74,7 +74,7 @@ describe("applyFileMention", () => {
     const text = "fix #comp please";
     const token = activeFileMention(text, 7)!;
     expect(applyFileMention(text, token, "src/Composer.tsx")).toEqual({
-      text: "fix #src/Composer.tsx please",
+      text: "fix @src/Composer.tsx please",
       caret: 22
     });
   });
@@ -82,7 +82,7 @@ describe("applyFileMention", () => {
   it("appends a trailing space at the end of the draft", () => {
     const token = activeFileMention("#re", 3)!;
     expect(applyFileMention("#re", token, "README.md")).toEqual({
-      text: "#README.md ",
+      text: "@README.md ",
       caret: 11
     });
   });
@@ -90,21 +90,21 @@ describe("applyFileMention", () => {
 
 describe("fileReferenceToken", () => {
   it("quotes a path with whitespace and leaves other paths plain", () => {
-    expect(fileReferenceToken("src/app.ts")).toBe("#src/app.ts");
+    expect(fileReferenceToken("src/app.ts")).toBe("@src/app.ts");
     expect(fileReferenceToken("Kunden/Nordlicht GmbH/Angebot.docx")).toBe(
-      '#"Kunden/Nordlicht GmbH/Angebot.docx"'
+      '@"Kunden/Nordlicht GmbH/Angebot.docx"'
     );
   });
 
   it("keeps a path that cannot be quoted in the plain form", () => {
-    expect(fileReferenceToken('odd "name" here.md')).toBe('#odd "name" here.md');
-    expect(fileReferenceToken("a\nb")).toBe("#a\nb");
+    expect(fileReferenceToken('odd "name" here.md')).toBe('@odd "name" here.md');
+    expect(fileReferenceToken("a\nb")).toBe("@a\nb");
   });
 
   it("is what the popup inserts for a path with whitespace", () => {
     const token = activeFileMention("see #ang", 8)!;
     expect(applyFileMention("see #ang", token, "Kunden/Angebot neu.docx")).toEqual({
-      text: 'see #"Kunden/Angebot neu.docx" ',
+      text: 'see @"Kunden/Angebot neu.docx" ',
       caret: 31
     });
   });

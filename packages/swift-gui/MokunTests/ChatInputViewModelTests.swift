@@ -131,7 +131,7 @@ final class ChatInputViewModelTests: XCTestCase {
 
         viewModel.handleAutocompleteEvent(.tabOrEnter)
 
-        XCTAssertEqual(viewModel.inputText, "open #src/App.swift ")
+        XCTAssertEqual(viewModel.inputText, "open @src/App.swift ")
         XCTAssertFalse(viewModel.showAutocomplete)
         XCTAssertNil(viewModel.hashUtf16Offset)
     }

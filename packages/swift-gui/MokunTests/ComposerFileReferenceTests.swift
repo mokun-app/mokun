@@ -29,33 +29,33 @@ final class ComposerFileReferenceTests: XCTestCase {
     // MARK: - Token
 
     func testTokenIsFolderRelativeInsideTheChatsWorkingFolder() {
-        XCTAssertEqual(reference("docs/a.md").token(workingFolder: root + "/"), "#docs/a.md")
-        XCTAssertEqual(reference("docs", isDirectory: true).token(workingFolder: root), "#docs")
+        XCTAssertEqual(reference("docs/a.md").token(workingFolder: root + "/"), "@docs/a.md")
+        XCTAssertEqual(reference("docs", isDirectory: true).token(workingFolder: root), "@docs")
     }
 
     func testTokenQuotesPathsWithWhitespace() {
         XCTAssertEqual(
             reference("Kunden/Nordlicht GmbH/Angebot.docx").token(workingFolder: root),
-            "#\"Kunden/Nordlicht GmbH/Angebot.docx\""
+            "@\"Kunden/Nordlicht GmbH/Angebot.docx\""
         )
     }
 
     func testTokenFromAnotherRootIsAbsolute() {
         XCTAssertEqual(
             reference("a b.md", root: "/Users/test/Other").token(workingFolder: root),
-            "#\"/Users/test/Other/a b.md\""
+            "@\"/Users/test/Other/a b.md\""
         )
-        XCTAssertEqual(reference("a.md").token(workingFolder: nil), "#/Users/test/Project/a.md")
+        XCTAssertEqual(reference("a.md").token(workingFolder: nil), "@/Users/test/Project/a.md")
     }
 
     // MARK: - Insertion
 
     func testInsertionEndsWithASpaceAndLeadsOneAgainstAWord() {
-        let token = "#a.md"
-        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "", replacing: NSRange(location: 0, length: 0)), "#a.md ")
-        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "read ", replacing: NSRange(location: 5, length: 0)), "#a.md ")
-        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "read\n", replacing: NSRange(location: 5, length: 0)), "#a.md ")
-        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "read", replacing: NSRange(location: 4, length: 0)), " #a.md ")
+        let token = "@a.md"
+        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "", replacing: NSRange(location: 0, length: 0)), "@a.md ")
+        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "read ", replacing: NSRange(location: 5, length: 0)), "@a.md ")
+        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "read\n", replacing: NSRange(location: 5, length: 0)), "@a.md ")
+        XCTAssertEqual(ComposerFileReference.insertion(of: token, into: "read", replacing: NSRange(location: 4, length: 0)), " @a.md ")
     }
 
     func testTextViewInsertsAtTheEndWhileUnfocusedAndNotifiesTheEditor() {
@@ -70,7 +70,7 @@ final class ComposerFileReferenceTests: XCTestCase {
 
         textView.insertFileReference(reference("Nordlicht GmbH/Angebot.docx"))
 
-        XCTAssertEqual(textView.string, "summarize #\"Nordlicht GmbH/Angebot.docx\" ")
+        XCTAssertEqual(textView.string, "summarize @\"Nordlicht GmbH/Angebot.docx\" ")
         XCTAssertEqual(changed.value, 1, "the binding hears about the insertion like a keystroke")
         XCTAssertEqual(textView.selectedRange().location, (textView.string as NSString).length)
     }

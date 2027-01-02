@@ -157,7 +157,7 @@ export class WorkspaceRead {
         relativePath,
         `Image file: ${relativePath}\n` +
           "No text could be read from the image itself. " +
-          "For visual inspection, attach the image via #path/to/image.png in your next message or use the composer attachment control."
+          "For visual inspection, attach the image via @path/to/image.png in your next message or use the composer attachment control."
       );
     }
 

@@ -350,7 +350,7 @@ export function Composer(props: ComposerProps): JSX.Element {
                 ? () => field.insertTrigger("/")
                 : undefined
             }
-            onInsertFileReference={props.onSearchFiles ? () => field.insertTrigger("#") : undefined}
+            onInsertFileReference={props.onSearchFiles ? () => field.insertTrigger("@") : undefined}
             send={{
               generating,
               stopping,

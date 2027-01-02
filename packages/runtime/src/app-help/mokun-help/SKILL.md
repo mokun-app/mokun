@@ -50,7 +50,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/guide-overview.md` — Overview
 - `topics/guide-getting-started.md` — Getting started (Installation; Workspace)
 - `topics/guide-layout.md` — Layout
-- `topics/guide-chat.md` — Chat (Sending messages; Approval modes; File references (`#`); Attachments; Slash commands & composer intents; Working folder; Regenerate, edit and fork; Checkpoints (Code mode))
+- `topics/guide-chat.md` — Chat (Sending messages; Approval modes; File references (`@`); Attachments; Slash commands & composer intents; Working folder; Regenerate, edit and fork; Checkpoints (Code mode))
 - `topics/guide-sessions.md` — Sessions
 - `topics/guide-code-agent.md` — Code agent
 - `topics/guide-settings-and-projects.md` — Settings and projects (Settings (all projects); Skills, Connectors and Memory; Project panes (this project); Shell approvals; On-device models; Backup)

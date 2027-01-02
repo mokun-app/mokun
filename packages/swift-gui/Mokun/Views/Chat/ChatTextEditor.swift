@@ -279,7 +279,7 @@ class SendableTextView: NSTextView {
         setSelectedRange(edit.selection)
     }
 
-    /// Tints the `#file` runs (`ComposerTokenHighlight`).
+    /// Tints the `@file` runs (`ComposerTokenHighlight`).
     func applyTokenHighlight() {
         ComposerTokenHighlight.apply(to: self)
     }

@@ -1,9 +1,9 @@
 /**
- * Composer draft highlighting — `#file` references render tinted so they read
+ * Composer draft highlighting — `@file` and `#file` references render tinted so they read
  * as structure, not prose. Pure tokenizer; the rule mirrors the trigger it
  * decorates (`activeFileMention` in `file-mention.ts`). A leading `/command`
  * stays plain: its chip above the field shows it once. A path with whitespace
- * is the quoted form `#"my folder/a b.md"`.
+ * is the quoted form `@"my folder/a b.md"`.
  * Cross-client table: `contracts/composer-highlight.json` (Swift
  * `ComposerTokenHighlight`). Offsets are UTF-16 code units.
  */
@@ -28,15 +28,15 @@ function isWhitespace(ch: string | undefined): boolean {
 }
 
 /**
- * End (exclusive) of the quoted reference `#"…"` whose `#` sits at `hash`: one
+ * End (exclusive) of the quoted reference `@"…"` whose sign sits at `sign`: one
  * or more characters other than `"` and a newline, then the closing quote.
  * Null without a closing quote on that line.
  */
-function quotedEnd(text: string, hash: number): number | null {
-  if (text[hash + 1] !== '"') return null;
-  let end = hash + 2;
+function quotedEnd(text: string, sign: number): number | null {
+  if (text[sign + 1] !== '"') return null;
+  let end = sign + 2;
   while (end < text.length && text[end] !== '"' && text[end] !== "\n") end += 1;
-  return end > hash + 2 && text[end] === '"' ? end + 1 : null;
+  return end > sign + 2 && text[end] === '"' ? end + 1 : null;
 }
 
 /** End (exclusive) of the non-whitespace run starting at `from`. */
@@ -49,7 +49,7 @@ function runEnd(text: string, from: number): number {
 export function composerHighlightTokens(text: string): ComposerHighlightToken[] {
   const tokens: ComposerHighlightToken[] = [];
   for (let index = 0; index < text.length; index += 1) {
-    if (text[index] !== "#") continue;
+    if (text[index] !== "#" && text[index] !== "@") continue;
     if (index > 0 && !isWhitespace(text[index - 1])) continue;
     const end = quotedEnd(text, index) ?? runEnd(text, index + 1);
     if (end > index + 1) tokens.push({ kind: "file", start: index, length: end - index });

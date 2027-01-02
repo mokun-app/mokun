@@ -1,6 +1,6 @@
 import Foundation
 
-/// The `#file` popup: its keys, the runtime lookup behind it and the token it writes into the draft.
+/// The `@file` popup: its keys, the runtime lookup behind it and the token it writes into the draft.
 extension ChatInputViewModel {
     func handleAutocompleteEvent(_ event: AutocompleteEvent) {
         switch event {

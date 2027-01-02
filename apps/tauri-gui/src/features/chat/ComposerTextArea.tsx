@@ -27,7 +27,7 @@ export interface ComposerTextAreaProps {
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   onPaste?: ((event: ClipboardEvent<HTMLTextAreaElement>) => void) | undefined;
-  /** Tinted `#file` runs (`composerHighlightTokens`); a leading `/command` stays plain. */
+  /** Tinted `@file` runs (`composerHighlightTokens`); a leading `/command` stays plain. */
   highlights?: readonly ComposerHighlightToken[];
 }
 

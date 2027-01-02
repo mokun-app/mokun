@@ -1,5 +1,5 @@
 {
-  "description": "Composer draft token highlighting shared by the Mac (ComposerTokenHighlight.swift) and Tauri (domain/composer-highlight.ts) clients. Offsets are UTF-16 code units. A #file reference is # at draft start or after whitespace plus the non-whitespace run after it, matching the #file popup trigger; #\"…\" (closing quote on the same line, no quote or newline inside) spans through the closing quote, for paths with whitespace. A leading /command stays plain text: its chip above the field already shows it.",
+  "description": "Composer draft token highlighting shared by the Mac (ComposerTokenHighlight.swift) and Tauri (domain/composer-highlight.ts) clients. Offsets are UTF-16 code units. A file reference is @ or # at draft start or after whitespace plus the non-whitespace run after it, matching the file popup triggers; @\"…\" (closing quote on the same line, no quote or newline inside) spans through the closing quote, for paths with whitespace. A leading /command stays plain text: its chip above the field already shows it.",
   "cases": [
     {
       "name": "plain text",
@@ -107,6 +107,38 @@
           "length": 5
         }
       ]
+    },
+    {
+      "name": "at sign file reference",
+      "text": "look at @src/app.ts please",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 8,
+          "length": 11
+        }
+      ]
+    },
+    {
+      "name": "quoted at sign reference with spaces",
+      "text": "see @\"x y\" and @z.md",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 4,
+          "length": 6
+        },
+        {
+          "kind": "file",
+          "start": 15,
+          "length": 5
+        }
+      ]
+    },
+    {
+      "name": "an e-mail address and a bare at sign are not references",
+      "text": "mia@example.org @ noon",
+      "tokens": []
     }
   ]
 }

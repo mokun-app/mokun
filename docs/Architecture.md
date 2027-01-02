@@ -168,7 +168,7 @@ ChatInputView.sendMessage()
 IpcServer.executeAction("sendMessage")
     │  ComposerAdmissionLedger: a repeated clientMessageId returns the first admission
     │  AttachmentRegistry.resolve(ids) → images + documents (kind-agnostic; unknown id → loud failure)
-    │  admits inline #path.png references through the same registry
+    │  admits inline @path.png references through the same registry
     │  replies at once — never waits for MCP / workspace readiness
     ▼
 AgentController.sendComposer(text, { imageAttachments, documentAttachments })
@@ -225,7 +225,7 @@ Each submit is classified as `investigate` (findings/answer) or `change` (edit t
 
 ### Attachment and vision pipeline
 
-Every client (Mac path, Tauri path/base64, iOS base64, `#path.png` references, resume / regenerate / edit re-admission) goes through one runtime owner:
+Every client (Mac path, Tauri path/base64, iOS base64, `@path.png` references, resume / regenerate / edit re-admission) goes through one runtime owner:
 
 1. **Admission** — `AttachmentRegistry.admit` (`runtime/src/attachments/`): regular-file / size gate (`ATTACHMENT_LIMITS`), **content-sniffed** kind and media class (image, document, tabular, archive, audio, video, binary), a **content-addressed durable copy** (chat `chats/<sessionId>/uploads/`, code `.mokun/attachments/<sessionId>/`; files already in the workspace are referenced in place), then decoding — pixels via `ImageIngestionService` (HEIC/AVIF/GIF/TIFF/BMP converted), documents via the document plane (cached by hash). Invisible Unicode is stripped and hidden-content / executable-looking (shell, tool-call) / credential signals become a structured limitation.
 2. **Registration** — pending records are the active session's `state.attachments` (all kinds); sent records are released after the run. Tool-attached images (workspace_read vision, browser screenshots, page previews) live in `MediaService`'s capped tool lane.

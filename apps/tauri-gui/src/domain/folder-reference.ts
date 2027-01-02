@@ -1,5 +1,5 @@
 /**
- * A Folder-tab row dragged into the composer becomes a `#` file reference,
+ * A Folder-tab row dragged into the composer becomes an `@` file reference,
  * not an attachment: the composer inserts the row's folder-relative path at
  * the caret. Relative paths resolve into the chat's working folder in the runtime.
  */
@@ -7,7 +7,7 @@
 import { fileReferenceToken } from "./file-mention.js";
 
 /**
- * Replaces the selection with the reference and a trailing space. A `#` only
+ * Replaces the selection with the reference and a trailing space. An `@` only
  * starts a reference after whitespace, so a space goes in front when the
  * text before the selection does not end in one.
  */
