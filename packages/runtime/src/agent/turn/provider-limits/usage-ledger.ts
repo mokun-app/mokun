@@ -201,6 +201,16 @@ export class UsageLedger {
     return summarizeUsageLedger(this.events, input.submitId);
   }
 
+  /** The chat's own last request (not a sub-agent's) whose size the host reported. */
+  lastRequest(): { promptTokens: number; at: number } | undefined {
+    for (const event of this.events.toReversed()) {
+      if (event.agentId === undefined && event.promptTokens !== undefined) {
+        return { promptTokens: event.promptTokens, at: event.at };
+      }
+    }
+    return undefined;
+  }
+
   summarize(submitId?: string): UsageLedgerView {
     return summarizeUsageLedger(this.events, submitId);
   }

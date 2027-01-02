@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { cutAssistantTextInHistory } from "./agent-controller-history.js";
+import { makeTempDir } from "@mokun/core/test-support";
+import { AgentStore } from "../store/agent-store.js";
+import { UsageLedger } from "../turn/provider-limits/usage-ledger.js";
+import {
+  cutAssistantTextInHistory,
+  restoreConversationHistory
+} from "./agent-controller-history.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
+import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
 
 const ANSWER = "The ferry leaves at nine. Bring a coat, it gets windy on deck.";
 const KEPT = "The ferry leaves at nine.";
@@ -57,5 +64,49 @@ describe("cutAssistantTextInHistory", () => {
     ];
     const { session } = sessionWith(history);
     expect(cutAssistantTextInHistory(session, ANSWER, KEPT)).toBe(false);
+  });
+});
+
+describe("restoreConversationHistory", () => {
+  const sessionId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+
+  async function contextAfterOpening(compactedLater: boolean): Promise<number | undefined> {
+    const sessionsDir = await makeTempDir("mokun-reopen-");
+    const ledger = new UsageLedger({ persistDir: sessionsDir });
+    ledger.bindSession(sessionId);
+    const turn = { sessionId, submitId: "sub-1" };
+    ledger.recordTurn({ ...turn, usage: { promptTokens: 9_000, completionTokens: 40 } });
+    ledger.recordTurn({ ...turn, usage: { promptTokens: 12_500, completionTokens: 60 } });
+    ledger.recordTurn({ ...turn, agentId: "helper", usage: { promptTokens: 700 } });
+    const store = new AgentStore();
+    store.setState((prev) => ({
+      ...prev,
+      sessionId,
+      messages: [
+        {
+          id: "m1",
+          order: 1,
+          role: "system",
+          text: "",
+          createdAt: Date.now() + (compactedLater ? 60_000 : -60_000),
+          compaction: { status: "completed", trigger: "manual" }
+        }
+      ]
+    }));
+    const session = {
+      currentOrchestrator: null,
+      resetContextEpoch: () => undefined
+    } as unknown as ControllerSessionState;
+    const surface = { resetForSession: () => undefined } as unknown as ControllerToolSurface;
+    restoreConversationHistory(session, surface, { sessionsDir }, store, []);
+    return store.getState().contextTokens;
+  }
+
+  it("shows how full the context was at the chat's own last request", async () => {
+    expect(await contextAfterOpening(false)).toBe(12_500);
+  });
+
+  it("claims nothing when the chat was compacted after that request", async () => {
+    expect(await contextAfterOpening(true)).toBe(0);
   });
 });

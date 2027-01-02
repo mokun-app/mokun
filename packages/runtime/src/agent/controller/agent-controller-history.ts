@@ -42,17 +42,30 @@ export function restoreConversationHistory(
   // Task-enabled / held MCP must not leak across conversations.
   toolSurface.resetForSession();
   deps.skillService?.clearSessionSkills?.();
-  const usageLedger = new UsageLedger(
+  const ledger = new UsageLedger(
     deps.sessionsDir === undefined ? {} : { persistDir: deps.sessionsDir }
-  ).bindSession(store.getState().sessionId);
+  );
+  const usageLedger = ledger.bindSession(store.getState().sessionId);
+  const contextTokens = contextOfLastRequest(ledger, store.getState().messages);
   store.setState((prev) => ({
     ...prev,
     activeSkills: undefined,
     toolCallLifecycleLog: [],
     toolCallRecords: [],
     composerQueue: [],
+    contextTokens,
     usageLedger
   }));
+}
+
+/** How full the context was at the chat's last request; 0 (not known) once it was compacted after that. */
+function contextOfLastRequest(ledger: UsageLedger, messages: readonly StoreMessage[]): number {
+  const last = ledger.lastRequest();
+  if (!last) return 0;
+  const compacted = messages.some(
+    (message) => message.compaction?.status === "completed" && message.createdAt > last.at
+  );
+  return compacted ? 0 : last.promptTokens;
 }
 
 /**
