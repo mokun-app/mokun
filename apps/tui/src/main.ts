@@ -26,7 +26,15 @@ import { readPreferences } from "./runtime/preferences.js";
 import { createNodeTransport } from "./runtime/transport.js";
 import { createNotifier } from "./notify.js";
 import { layout } from "./screen.js";
-import { applyStart, follow, greet, newSession, refreshCatalog, resumeHint } from "./session.js";
+import {
+  applyStart,
+  follow,
+  greet,
+  newSession,
+  refreshCatalog,
+  resumeHint,
+  stillRunningHint
+} from "./session.js";
 import { copyText } from "./ui/clipboard.js";
 import { selectedText } from "./ui/grid.js";
 import { PictureLayer } from "./ui/picture.js";
@@ -35,6 +43,8 @@ import { followTerminal, paint } from "./ui/theme.js";
 
 /** Wait for the terminal to report its colours. @provenance design */
 const COLOR_QUERY_MS = 500;
+/** How long leaving waits for the runtime to name what goes on. @provenance design */
+const GOODBYE_MS = 500;
 /** ctrl+shift+f, the only way into the search full screen mode brings along. */
 const SEARCH_KEY = "\x1b[102;6u";
 
@@ -112,8 +122,12 @@ function createQuit(
     // Printed once the screen is the shell's again, so that it stays.
     const back = resumeHint(app.view(), app.folder, startedIn);
     if (back) process.stdout.write(`${back}\n`);
+    const named = stillRunningHint(app).then((line) => line && process.stdout.write(`${line}\n`));
+    const late = new Promise((done) => setTimeout(done, GOODBYE_MS));
     // Only the sockets close: the runtime is shared and ends by itself.
-    void app.store.disconnect().finally(() => process.exit(0));
+    void Promise.race([named, late])
+      .then(() => app.store.disconnect())
+      .finally(() => process.exit(0));
   };
   for (const signal of ["SIGTERM", "SIGHUP", "SIGINT"] as const) process.on(signal, quit);
   process.on("uncaughtException", (error) => {

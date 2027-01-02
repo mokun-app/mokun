@@ -80,6 +80,20 @@ export function resumeHint(view: ChatStoreView, folder: string, cwd: string): st
   return `Back to this chat: ${words.join(" ")}`;
 }
 
+/** The chat's commands that go on without the client; null when there are none or nobody answers. */
+export async function stillRunningHint(app: Pick<App, "call">): Promise<string | null> {
+  try {
+    const running = records(await app.call("listInspectorShellTasks", {}), "tasks").filter(
+      (task) => task.status === "running"
+    );
+    if (!running.length) return null;
+    const commands = running.map((task) => str(task.command).split("\n", 1)[0]);
+    return `Still running, /tasks stops it: ${commands.join("; ")}`;
+  } catch {
+    return null;
+  }
+}
+
 /** Nothing was said in this chat yet. */
 export function isEmptyChat(app: App): boolean {
   const { stream } = app.view();

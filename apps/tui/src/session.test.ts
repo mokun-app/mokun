@@ -6,7 +6,14 @@ import type { ChatStoreView } from "../../tauri-gui/src/application/chat-store.j
 import { INITIAL_CHAT_STORE_VIEW } from "../../tauri-gui/src/application/chat-store-view.js";
 
 import type { StartOptions } from "./args.js";
-import { applyStart, chatToOpen, newSession, resumeHint, serverWatch } from "./session.js";
+import {
+  applyStart,
+  chatToOpen,
+  newSession,
+  resumeHint,
+  serverWatch,
+  stillRunningHint
+} from "./session.js";
 import { settle, testHost, testPrompt } from "./test-support/host.js";
 import { HomeFooter } from "./ui/home.js";
 
@@ -140,5 +147,26 @@ describe("servers on the start screen", () => {
     await settle();
     expect(session.mcpFailing).toBe(1);
     expect(host.calls).toHaveLength(1);
+  });
+});
+
+describe("stillRunningHint", () => {
+  const hint = (tasks: unknown[]) =>
+    stillRunningHint({ call: async () => ({ tasks }) } as unknown as Parameters<
+      typeof stillRunningHint
+    >[0]);
+
+  it("names the commands that go on, each by its first line", async () => {
+    const tasks = [
+      { taskId: "a", command: "cargo run --bin relay\n# port 4100", status: "running" },
+      { taskId: "b", command: "cargo test", status: "completed" }
+    ];
+    expect(await hint(tasks)).toBe("Still running, /tasks stops it: cargo run --bin relay");
+  });
+
+  it("says nothing when nothing runs or the runtime is gone", async () => {
+    expect(await hint([])).toBeNull();
+    const gone = { call: () => Promise.reject(new Error("closed")) };
+    expect(await stillRunningHint(gone as never)).toBeNull();
   });
 });
