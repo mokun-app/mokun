@@ -42,7 +42,7 @@ internal fun extensionOf(path: String): String {
 
 /** Which renderer previews a file: the one table every client reads (`contracts/canvas-renderers.json`). */
 internal enum class CanvasRenderer {
-    Html, Markdown, Image, Pdf, Office, Table, Audio, Video, Source;
+    Html, Markdown, Image, Pdf, Office, Table, Notebook, Audio, Video, Source;
 
     companion object {
         private val byExtension: Map<String, CanvasRenderer> = buildMap {
@@ -53,6 +53,7 @@ internal enum class CanvasRenderer {
             put(Pdf, "pdf")
             put(Office, "docx", "docm", "doc", "rtf", "odt", "pptx", "pptm", "ppt", "odp", "xlsm")
             put(Table, "csv", "tsv", "xlsx", "xls", "ods")
+            put(Notebook, "ipynb")
             put(Audio, "mp3", "m4a", "aac", "wav", "flac")
             put(Video, "mp4", "m4v", "mov")
         }
@@ -88,7 +89,7 @@ internal enum class ViewerKind {
             CanvasRenderer.Html -> Web
             CanvasRenderer.Image -> if (extensionOf(path) == "svg") Web else Image
             CanvasRenderer.Markdown -> Markdown
-            CanvasRenderer.Source -> Text
+            CanvasRenderer.Source, CanvasRenderer.Notebook -> Text
             CanvasRenderer.Pdf -> Pdf
             CanvasRenderer.Office, CanvasRenderer.Table, CanvasRenderer.Audio, CanvasRenderer.Video, null -> System
         }

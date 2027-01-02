@@ -47,6 +47,7 @@ class FilesPolicyTest {
         assertEquals(ViewerKind.Image, ViewerKind.of("artifacts/chart.PNG"))
         assertEquals(ViewerKind.Markdown, ViewerKind.of("library/notes.md"))
         assertEquals(ViewerKind.Text, ViewerKind.of("artifacts/app.kt"))
+        assertEquals(ViewerKind.Text, ViewerKind.of("artifacts/tides.ipynb"))
         assertEquals(ViewerKind.Pdf, ViewerKind.of("uploads/paper.pdf"))
         assertEquals(ViewerKind.System, ViewerKind.of("artifacts/deck.pptx"))
         assertEquals(ViewerKind.System, ViewerKind.of("artifacts/clip.mp4"))
