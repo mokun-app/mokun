@@ -36,7 +36,7 @@ import { ContextMenu } from "../../ui/primitives/Menu.js";
 import { ChatDeleteDialog } from "./ChatDeleteDialog.js";
 import { chatDisplayTitle } from "../../application/session-title.js";
 import { SessionListRow } from "./SessionListRow.js";
-import { sessionMenuEntries } from "./session-menu.js";
+import { deleteMessage, sessionMenuEntries } from "./session-menu.js";
 import { SessionWorktreeDiscardDialogs } from "./SessionWorktreeDiscardDialogs.js";
 import { useWorktreeDiscard, type DiscardSend } from "./use-worktree-discard.js";
 import { SidebarDestinationRows, type SidebarDestinations } from "./SidebarDestinationRows.js";
@@ -111,9 +111,7 @@ export function DeleteSessionDialog({
       title={uiText("library.chatDelete.title")}
       plain={{
         title: uiText("nav.sessionList.deleteTitle"),
-        message: uiText("nav.sessionList.deleteMessage", {
-          title: chatDisplayTitle(session.title)
-        }),
+        message: deleteMessage(session),
         cancel: uiText("nav.sessionList.cancel"),
         confirm: uiText("nav.sessionList.delete")
       }}

@@ -82,6 +82,8 @@ const en = {
     actions: "Chat actions",
     deleteTitle: "Delete conversation?",
     deleteMessage: "“{{title}}” will be permanently deleted.",
+    deleteKeepsWorktree:
+      "“{{title}}” will be permanently deleted. Its worktree and branch stay on your computer.",
     cancel: "Cancel",
     delete: "Delete",
     rename: "Rename",
@@ -268,6 +270,8 @@ export const nav: SectionCatalogs<typeof en> = {
       actions: "Chat-Aktionen",
       deleteTitle: "Chat löschen?",
       deleteMessage: "„{{title}}“ wird endgültig gelöscht.",
+      deleteKeepsWorktree:
+        "„{{title}}“ wird endgültig gelöscht. Worktree und Branch bleiben auf deinem Computer.",
       cancel: "Abbrechen",
       delete: "Löschen",
       rename: "Umbenennen",
@@ -455,6 +459,8 @@ export const nav: SectionCatalogs<typeof en> = {
       actions: "Acciones del chat",
       deleteTitle: "¿Eliminar el chat?",
       deleteMessage: "«{{title}}» se eliminará de forma permanente.",
+      deleteKeepsWorktree:
+        "«{{title}}» se eliminará de forma permanente. Su worktree y su rama se quedan en tu equipo.",
       cancel: "Cancelar",
       delete: "Eliminar",
       rename: "Renombrar",
@@ -642,6 +648,8 @@ export const nav: SectionCatalogs<typeof en> = {
       actions: "Actions du chat",
       deleteTitle: "Supprimer le chat ?",
       deleteMessage: "« {{title}} » sera supprimée définitivement.",
+      deleteKeepsWorktree:
+        "« {{title}} » sera supprimée définitivement. Son worktree et sa branche restent sur votre ordinateur.",
       cancel: "Annuler",
       delete: "Supprimer",
       rename: "Renommer",
@@ -822,6 +830,7 @@ export const nav: SectionCatalogs<typeof en> = {
       actions: "聊天操作",
       deleteTitle: "删除聊天？",
       deleteMessage: "“{{title}}”将被永久删除。",
+      deleteKeepsWorktree: "“{{title}}”将被永久删除。其工作树和分支会保留在你的电脑上。",
       cancel: "取消",
       delete: "删除",
       rename: "重命名",
@@ -1000,6 +1009,8 @@ export const nav: SectionCatalogs<typeof en> = {
       actions: "チャットの操作",
       deleteTitle: "会話を削除しますか？",
       deleteMessage: "「{{title}}」は完全に削除されます。",
+      deleteKeepsWorktree:
+        "「{{title}}」は完全に削除されます。ワークツリーとブランチはコンピュータに残ります。",
       cancel: "キャンセル",
       delete: "削除",
       rename: "名前を変更",

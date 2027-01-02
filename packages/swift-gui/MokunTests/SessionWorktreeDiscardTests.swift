@@ -54,6 +54,11 @@ final class SessionWorktreeDiscardTests: XCTestCase {
         )
     }
 
+    func testDeletingSaysThatAWorktreeStays() {
+        XCTAssertTrue(SessionWorktreeDiscardPolicy.deleteMessage(for: session()).contains("worktree"))
+        XCTAssertFalse(SessionWorktreeDiscardPolicy.deleteMessage(for: session(worktreePath: nil)).contains("worktree"))
+    }
+
     func testOfferedOnlyForAChatWithItsOwnWorktreeAndNotWhileBusy() {
         XCTAssertTrue(SessionWorktreeDiscardPolicy.isOffered(for: session()))
         XCTAssertFalse(SessionWorktreeDiscardPolicy.isOffered(for: session(worktreePath: nil)))

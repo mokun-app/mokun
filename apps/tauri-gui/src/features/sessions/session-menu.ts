@@ -6,6 +6,7 @@
 
 import type { SessionRowStatus } from "../../application/session-activity.js";
 import type { SessionSummary } from "../../application/session-store.js";
+import { chatDisplayTitle } from "../../application/session-title.js";
 import { hasOwnWorktree } from "../../domain/session-worktree.js";
 import { uiText } from "../../i18n/ui-text.js";
 import type { MenuEntry } from "../../ui/primitives/Menu.js";
@@ -129,3 +130,9 @@ export function sessionMenuEntries(
     }
   ];
 }
+
+/** Deleting a chat removes no git work, so the question says where that stays. */
+export const deleteMessage = (session: SessionSummary): string =>
+  uiText(`nav.sessionList.${hasOwnWorktree(session) ? "deleteKeepsWorktree" : "deleteMessage"}`, {
+    title: chatDisplayTitle(session.title)
+  });

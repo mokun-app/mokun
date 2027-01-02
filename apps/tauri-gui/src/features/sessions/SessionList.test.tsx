@@ -347,6 +347,15 @@ describe("SessionList", () => {
     expect(screen.queryByLabelText("Session title")).toBeNull();
   });
 
+  it("says that the worktree of a deleted chat stays", () => {
+    const own = props().sessions.map((session) => ({ ...session, worktreePath: "/w/.mokun/wt" }));
+    render(<SessionList {...props({ sessions: own, onDeleteSession: vi.fn() })} />);
+    openMenu("Beta");
+    fireEvent.click(screen.getByRole("menuitem", { name: /Delete/ }));
+    const alert = screen.getByRole("alertdialog", { name: "Delete conversation?" });
+    expect(alert.textContent).toContain("Its worktree and branch stay on your computer.");
+  });
+
   it("deletes only after the Swift confirmation alert", () => {
     const onDelete = vi.fn();
     render(<SessionList {...props({ onDeleteSession: onDelete })} />);

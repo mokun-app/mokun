@@ -1399,6 +1399,40 @@
       },
       "comment" : "The name of a project folder"
     },
+    "\"%@\" will be permanently deleted. Its worktree and branch stay on your computer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird endgültig gelöscht. Worktree und Branch bleiben auf deinem Computer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» se eliminará de forma permanente. Su worktree y su rama se quedan en tu equipo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » sera supprimé définitivement. Son worktree et sa branche restent sur votre ordinateur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は完全に削除されます。ワークツリーとブランチはコンピュータに残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”将永久删除。其工作树和分支会保留在你的电脑上。"
+          }
+        }
+      }
+    },
     "A check fails" : {
       "localizations" : {
         "de" : {

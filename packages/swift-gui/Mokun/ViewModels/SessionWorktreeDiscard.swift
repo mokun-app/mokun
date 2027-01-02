@@ -64,6 +64,14 @@ enum SessionWorktreeDiscardPolicy {
         session.worktreePath?.nilIfEmpty != nil
     }
 
+    /// The question before a chat is deleted. That removes no git work, so it says where a worktree stays.
+    static func deleteMessage(for session: SessionSummary) -> String {
+        let title = SessionListCatalog.displayTitle(for: session)
+        return isOffered(for: session)
+            ? String(localized: "\"\(title)\" will be permanently deleted. Its worktree and branch stay on your computer.")
+            : String(localized: "\"\(title)\" will be permanently deleted.")
+    }
+
     /// Why the item is disabled, and the runtime's `session_running` refusal in words.
     static var runningText: String { String(localized: "Stop the running turn first.") }
 

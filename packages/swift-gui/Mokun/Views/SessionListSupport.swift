@@ -387,7 +387,7 @@ struct SessionDeleteAlertHost: ViewModifier {
                 Button("Delete", role: .destructive) { viewModel.performDelete(candidate, apiService: apiService, appState: appState) }
                 Button("Cancel", role: .cancel) {}
             } message: { candidate in
-                Text("\"\(SessionListCatalog.displayTitle(for: candidate))\" will be permanently deleted.")
+                Text(SessionWorktreeDiscardPolicy.deleteMessage(for: candidate))
             }
             .mokunSheet(isPresented: Binding(get: { viewModel.showDeleteAlert && files.phase == .sheet }, set: { viewModel.showDeleteAlert = $0 })) {
                 if let candidate = viewModel.deleteCandidate {
