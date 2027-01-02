@@ -96,6 +96,7 @@ enum LocalImageCache {
 struct MarkdownImageBlock: View {
     let alt: String
     let url: String
+    @Environment(MokunAppState.self) private var appState: MokunAppState?
     /// Display width of the fitted image; prompt + border shrink-wrap to this.
     @State private var fittedWidth: CGFloat?
     /// Decoded image delivered by the off-main cold-load task.
@@ -195,7 +196,7 @@ struct MarkdownImageBlock: View {
         // NSImage(contentsOf:) in the body hitched the main thread once per
         // un-cached row (long transcripts re-decoded on every cache miss).
         if let cached = LocalImageCache.cached(for: fileURL) {
-            fittedLocalImage(cached)
+            fittedLocalImage(cached, fileURL: fileURL)
         } else {
             Color.clear
                 .frame(width: Self.placeholderSide, height: Self.placeholderSide * 0.66)
@@ -226,13 +227,22 @@ struct MarkdownImageBlock: View {
             }
     }
 
-    private func fittedLocalImage(_ nsImage: NSImage) -> some View {
+    /// A click shows the picture large, as it does for the picture of a step.
+    private func fittedLocalImage(_ nsImage: NSImage, fileURL: URL) -> some View {
         let size = Self.fitSize(nsImage.size, maxSide: Self.maxImageSide)
-        return Image(nsImage: nsImage)
-            .resizable()
-            .scaledToFit()
-            .frame(width: size.width, height: size.height)
-            .onAppear { publishFittedWidth(size.width) }
+        return Button {
+            appState?.presentImage(path: fileURL.path)
+        } label: {
+            Image(nsImage: nsImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size.width, height: size.height)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .pointerStyle(.link)
+        .accessibilityLabel(alt.isEmpty ? fileURL.lastPathComponent : alt)
+        .onAppear { publishFittedWidth(size.width) }
     }
 
     private func publishFittedWidth(_ width: CGFloat) {
