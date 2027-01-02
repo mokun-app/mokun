@@ -89,6 +89,13 @@ export class PullRequestCareService {
     };
   }
 
+  /** Whether another chat of the project looks after the pull request at `url`. */
+  lookedAfterElsewhere(sessionId: string, url: string): boolean {
+    const chats = new Set([...listSessionPullRequestCare(), ...this.unsaved.keys()]);
+    chats.delete(sessionId);
+    return [...chats].some((id) => this.host.serves(id) && this.load(id)?.url === url);
+  }
+
   /** Whether a push of `branch` from this chat needs no question; undefined when it looks after none. */
   pushConsent(sessionId: string): { number: number; branch: string; granted: boolean } | undefined {
     const care = this.load(sessionId);

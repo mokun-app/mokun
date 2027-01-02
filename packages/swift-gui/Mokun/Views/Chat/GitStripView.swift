@@ -142,7 +142,7 @@ struct GitStripBar: View {
 
     private func pullRequestChip(_ pr: GitPullRequestStatus) -> some View {
         let shape = RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-        let glyph = GitStripCheckGlyph(wire: pr.checks.state)
+        let glyph = GitStripCheckGlyph(pr)
         return Button {
             if let url = URL(string: pr.url) { onCommand(.viewPullRequest(url)) }
         } label: {
@@ -178,6 +178,9 @@ struct GitStripBar: View {
         case .failing:
             MokunSymbolImage(name: "xmark", pointSize: MokunIconSize.tiny, weight: .bold)
                 .foregroundStyle(MokunTheme.danger)
+        case .conflicted:
+            MokunSymbolImage(name: "exclamationmark.triangle", pointSize: MokunIconSize.tiny, weight: .bold)
+                .foregroundStyle(MokunTheme.warning)
         }
     }
 
@@ -186,6 +189,7 @@ struct GitStripBar: View {
         case .none: return String(localized: "No checks")
         case .pending: return String(localized: "Checks running: \(pr.checks.passed) of \(pr.checks.total) passed")
         case .passing: return String(localized: "Checks passed")
+        case .conflicted: return String(localized: "Conflicts with its base branch")
         case .failing:
             let names = pr.checks.failing.map(\.name).prefix(3).joined(separator: ", ")
             return names.isEmpty ? String(localized: "Checks failing") : String(localized: "Failing: \(names)")
@@ -193,7 +197,9 @@ struct GitStripBar: View {
     }
 
     private func pullRequestHelp(_ pr: GitPullRequestStatus, glyph: GitStripCheckGlyph) -> String {
-        "\(pr.title)\n\(checksSummary(pr, glyph: glyph))\n\(String(localized: "Open in browser"))"
+        let elsewhere = strip.careElsewhere == true ? [String(localized: "Another chat looks after it")] : []
+        return ([pr.title, checksSummary(pr, glyph: glyph)] + elsewhere + [String(localized: "Open in browser")])
+            .joined(separator: "\n")
     }
 
     private var splitButton: some View {

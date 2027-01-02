@@ -31,6 +31,8 @@ export interface GitStripPullRequestView {
   state: GitStripPrState;
   branch: string;
   checks: GitStripChecksView;
+  /** It conflicts with its base branch. */
+  conflicted?: true;
 }
 
 export interface PullRequestCareOptions {
@@ -69,6 +71,8 @@ export interface GitStripView {
   ghAvailable: boolean;
   pullRequest: GitStripPullRequestView | null;
   care?: GitStripCareView;
+  /** Another chat looks after the pull request. */
+  careElsewhere?: true;
   unfinished?: GitUnfinishedView;
 }
 
@@ -116,7 +120,8 @@ function readPullRequest(value: unknown): GitStripPullRequestView | null {
         ? (value.state as GitStripPrState)
         : "open",
     branch: typeof value.branch === "string" ? value.branch : "",
-    checks: readChecks(value.checks)
+    checks: readChecks(value.checks),
+    ...(value.conflicted === true ? { conflicted: true as const } : {})
   };
 }
 
@@ -182,6 +187,7 @@ export function readGitStrip(value: unknown): GitStripView | null {
     ghAvailable: value.ghAvailable === true,
     pullRequest: readPullRequest(value.pullRequest),
     ...(care ? { care } : {}),
+    ...(value.careElsewhere === true ? { careElsewhere: true as const } : {}),
     ...(unfinished ? { unfinished } : {})
   };
 }
@@ -216,7 +222,7 @@ export type GitStripPrimary =
   | { kind: "merge"; label: string }
   | { kind: "open"; url: string; label: string };
 
-function prIsLive(pr: GitStripPullRequestView): boolean {
+export function prIsLive(pr: GitStripPullRequestView): boolean {
   return pr.state === "open" || pr.state === "draft";
 }
 

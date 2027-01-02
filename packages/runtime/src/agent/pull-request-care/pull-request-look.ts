@@ -19,12 +19,7 @@ import {
   type PullRequestMemory
 } from "./pull-request-events.js";
 
-const LOOK_FIELDS = [
-  "headRefOid",
-  "mergeable",
-  "mergeStateStatus",
-  ...PULL_REQUEST_COMMENT_FIELDS
-] as const;
+const LOOK_FIELDS = ["headRefOid", "mergeStateStatus", ...PULL_REQUEST_COMMENT_FIELDS] as const;
 
 /** Whether the folder's branch of that name holds commits beyond `headSha`; false when git cannot tell. */
 export async function holdsUnpushed(

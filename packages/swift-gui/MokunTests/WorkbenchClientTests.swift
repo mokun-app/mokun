@@ -21,12 +21,20 @@ final class WorkbenchClientTests: XCTestCase {
         )
     }
 
-    private func pr(state: String = "open", checks: String = "passing") -> GitPullRequestStatus {
+    private func pr(state: String = "open", checks: String = "passing", conflicted: Bool? = nil) -> GitPullRequestStatus {
         GitPullRequestStatus(
             number: 12, url: "https://github.com/o/r/pull/12", title: "Fix", state: state, branch: "main",
             checks: GitPullRequestChecks(state: checks, total: 2, passed: 1, failed: 1, pending: 0,
-                                         failing: [GitFailingCheck(name: "lint")])
+                                         failing: [GitFailingCheck(name: "lint")]),
+            conflicted: conflicted
         )
+    }
+
+    func testAConflictStandsInFrontOfPassedChecks() {
+        XCTAssertEqual(GitStripCheckGlyph(pr(conflicted: true)), .conflicted)
+        XCTAssertEqual(GitStripCheckGlyph(pr(checks: "failing", conflicted: true)), .failing)
+        XCTAssertEqual(GitStripCheckGlyph(pr(state: "merged", conflicted: true)), .passing)
+        XCTAssertEqual(GitStripCheckGlyph(pr()), .passing)
     }
 
     func testPrimaryActionWithoutPullRequest() {
@@ -67,6 +75,9 @@ final class WorkbenchClientTests: XCTestCase {
         var watched = strip(pr: pr(state: "merged"))
         watched.care = care()
         XCTAssertTrue(GitStripPolicy.offersCare(watched))
+        var elsewhere = strip(pr: pr())
+        elsewhere.careElsewhere = true
+        XCTAssertFalse(GitStripPolicy.offersCare(elsewhere))
     }
 
     private func care(stuck: [String] = [], unreachable: Bool? = nil) -> PullRequestCare {

@@ -53,6 +53,8 @@ export interface PullRequestStatus {
   state: "open" | "draft" | "merged" | "closed";
   branch: string;
   checks: PullRequestCheckSummary;
+  /** It conflicts with its base branch; absent too while GitHub has not worked it out. */
+  conflicted?: true;
 }
 
 const FAILED_CONCLUSIONS = new Set([
@@ -131,7 +133,8 @@ export function pullRequestStatusOf(payload: Record<string, unknown>): PullReque
     title: asScalarString(payload.title),
     state: normalizePullRequestState(payload.state, payload.isDraft),
     branch: asScalarString(payload.headRefName),
-    checks: summarizeCheckRollup(payload.statusCheckRollup)
+    checks: summarizeCheckRollup(payload.statusCheckRollup),
+    ...(asScalarString(payload.mergeable) === "CONFLICTING" ? { conflicted: true as const } : {})
   };
 }
 
@@ -163,7 +166,13 @@ export async function readPullRequestView(
 ): Promise<{ status: PullRequestStatus; payload: Record<string, unknown> } | null> {
   try {
     const { stdout } = await ghExecFile(
-      ["pr", "view", ...prRefArg(args), "--json", [PR_STATUS_FIELDS, ...fields].join(",")],
+      [
+        "pr",
+        "view",
+        ...prRefArg(args),
+        "--json",
+        [PR_STATUS_FIELDS, "mergeable", ...fields].join(",")
+      ],
       {
         cwd: workspaceRoot,
         learn: {

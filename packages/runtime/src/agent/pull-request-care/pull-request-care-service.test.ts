@@ -182,6 +182,19 @@ describe("PullRequestCareService", () => {
     expect(service.view("session_care_new")?.number).toBe(42);
   });
 
+  it("tells the other chats that a pull request is looked after", async () => {
+    const pr = status({ unit: "SUCCESS" });
+    const { start } = careWorld(lookOf("a", pr));
+    const service = start();
+    expect(service.lookedAfterElsewhere("other", pr.url)).toBe(false);
+    await service.set(CHAT, pr, OPTIONS);
+    expect(service.lookedAfterElsewhere("other", pr.url)).toBe(true);
+    expect(service.lookedAfterElsewhere("other", `${pr.url}0`)).toBe(false);
+    expect(service.lookedAfterElsewhere(CHAT, pr.url)).toBe(false);
+    service.end(CHAT);
+    expect(service.lookedAfterElsewhere("other", pr.url)).toBe(false);
+  });
+
   it("lets go of an archived chat", async () => {
     const red = status({ unit: "" });
     const { world, start } = careWorld(lookOf("a", red));

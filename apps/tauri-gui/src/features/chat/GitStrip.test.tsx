@@ -45,6 +45,29 @@ describe("GitStripSlot", () => {
     await waitFor(() => expect(onNotice).toHaveBeenLastCalledWith(null));
   });
 
+  it("shows a conflict in front of passed checks, and no care another chat already gives", () => {
+    const checks = { state: "passing", total: 1, passed: 1, failed: 0, pending: 0, failing: [] };
+    const url = "https://github.com/o/r/pull/9";
+    const pullRequest = { number: 9, url, title: "T", state: "open", branch: "main", checks };
+    const bar = (extra: object, pr: object = {}) => (
+      <GitStripSlot
+        mode="light"
+        value={{ ...snapshot, ...extra, pullRequest: { ...pullRequest, ...pr } }}
+        sessionId="s1"
+        port={port({ ok: true })}
+        onNotice={vi.fn()}
+      />
+    );
+    const { rerender } = render(bar({}));
+    expect(screen.getByLabelText("Checks passing")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Look after it" })).toBeTruthy();
+    rerender(bar({ careElsewhere: true }, { conflicted: true }));
+    expect(screen.queryByLabelText("Checks passing")).toBeNull();
+    expect(screen.getByLabelText("Conflicts with its base branch")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Look after it" })).toBeNull();
+    expect(screen.getByTitle(/Another chat looks after it/)).toBeTruthy();
+  });
+
   it("reports a refused action and opens an existing PR in the browser", async () => {
     const fake = port({ ok: false, reason: "nothing to commit" });
     const onNotice = vi.fn();

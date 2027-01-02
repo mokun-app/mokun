@@ -173,7 +173,8 @@ export function PullRequestCareControl({
   const [open, setOpen] = useState(false);
   const { care, pullRequest: pr } = strip;
   const live = pr?.state === "open" || pr?.state === "draft";
-  const number = care?.number ?? (live ? pr.number : undefined);
+  const offered = live && !strip.careElsewhere;
+  const number = care?.number ?? (offered ? pr.number : undefined);
   if (number === undefined) return null;
   const trouble = care ? troubleOf(care) : undefined;
   return (

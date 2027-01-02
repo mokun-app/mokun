@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   actionsRunIdFromUrl,
   normalizePullRequestState,
+  pullRequestStatusOf,
   summarizeCheckRollup
 } from "./git-pr-tools.js";
 
@@ -53,6 +54,14 @@ describe("pull request helpers", () => {
     expect(actionsRunIdFromUrl("https://github.com/o/r/actions/runs/123456/job/9")).toBe("123456");
     expect(actionsRunIdFromUrl("https://ci.example.com/build/1")).toBeUndefined();
     expect(actionsRunIdFromUrl(undefined)).toBeUndefined();
+  });
+
+  it("says that the pull request conflicts only once GitHub knows", () => {
+    const row = { number: 4, state: "OPEN", statusCheckRollup: [] };
+    expect(pullRequestStatusOf({ ...row, mergeable: "CONFLICTING" }).conflicted).toBe(true);
+    for (const mergeable of ["MERGEABLE", "UNKNOWN", undefined]) {
+      expect(pullRequestStatusOf({ ...row, mergeable })).not.toHaveProperty("conflicted");
+    }
   });
 
   it("normalizes the PR state", () => {

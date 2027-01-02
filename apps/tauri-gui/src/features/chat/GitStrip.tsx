@@ -12,6 +12,7 @@ import { useRef, useState, type CSSProperties, type JSX } from "react";
 import {
   gitStripMenuItems,
   readGitStrip,
+  prIsLive,
   resolveGitStripPrimary,
   truncateMiddle,
   unfinishedLabel,
@@ -55,7 +56,20 @@ const CONTROL_HEIGHT = 26;
 
 function CheckGlyph({ mode, strip }: { mode: ThemeMode; strip: GitStripView }): JSX.Element | null {
   const palette = paletteFor(mode);
-  const state = strip.pullRequest?.checks.state ?? "none";
+  const pullRequest = strip.pullRequest;
+  const state = pullRequest?.checks.state ?? "none";
+  if (pullRequest?.conflicted && prIsLive(pullRequest) && state !== "failing") {
+    const label = uiText("chat.git.conflicted");
+    return (
+      <span
+        aria-label={label}
+        title={label}
+        style={{ display: "inline-flex", color: palette.warning }}
+      >
+        <PhosphorGlyph id="warning" size={iconSizes.caption} />
+      </span>
+    );
+  }
   if (state === "none") return null;
   if (state === "pending") {
     return <Spinner size="mini" label={uiText("chat.git.checksRunning")} tone="muted" />;
@@ -116,15 +130,14 @@ function PullRequestChip({
 }): JSX.Element | null {
   const pr = strip.pullRequest;
   if (!pr) return null;
+  const title = pr.title
+    ? `${pr.title} (#${pr.number})`
+    : uiText("chat.git.pullRequest", { number: pr.number });
   return (
     <button
       type="button"
       className="cx-chrome-btn"
-      title={
-        pr.title
-          ? `${pr.title} (#${pr.number})`
-          : uiText("chat.git.pullRequest", { number: pr.number })
-      }
+      title={strip.careElsewhere ? `${title}\n${uiText("chat.git.careElsewhere")}` : title}
       aria-label={uiText("chat.git.openPullRequest", { number: pr.number })}
       onClick={() => onOpenUrl(pr.url)}
       style={{

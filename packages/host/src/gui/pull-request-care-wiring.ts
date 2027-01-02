@@ -54,14 +54,20 @@ export function startPullRequestCare(ctx: GuiRuntimeContext): () => void {
   };
 }
 
-/** The strip of a chat with the pull request it looks after. */
+/** The strip of a chat with the pull request it, or another chat, looks after. */
 export function stripWithCare(
   ctx: GuiRuntimeContext,
   sessionId: string,
   strip: GitStripSnapshot | null
 ): GitStripSnapshot | null {
-  const care = strip && services.get(ctx)?.view(sessionId);
-  return care ? { ...strip, care } : strip;
+  const service = services.get(ctx);
+  if (!strip || !service) return strip;
+  const care = service.view(sessionId);
+  if (care) return { ...strip, care };
+  const url = strip.pullRequest?.url;
+  return url && service.lookedAfterElsewhere(sessionId, url)
+    ? { ...strip, careElsewhere: true }
+    : strip;
 }
 
 export function setPullRequestCare(
@@ -78,6 +84,8 @@ export function setPullRequestCare(
     const pullRequest = strip()?.pullRequest;
     if (pullRequest?.state !== "open" && pullRequest?.state !== "draft")
       return { success: false, reason: "This branch has no open pull request." };
+    if (service.lookedAfterElsewhere(sessionId, pullRequest.url))
+      return { success: false, reason: "Another chat looks after this pull request." };
     try {
       await service.set(sessionId, pullRequest, options);
       return { success: true };

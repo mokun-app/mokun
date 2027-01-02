@@ -50,9 +50,14 @@ export interface GitStripSnapshot {
   pullRequest: PullRequestStatus | null;
   /** The pull request the shown chat looks after; absent when it looks after none. */
   care?: PullRequestCareView;
+  /** Another chat looks after this pull request, so this one is not offered to. */
+  careElsewhere?: true;
 }
 
-type GitStripLocal = Omit<GitStripSnapshot, "ghAvailable" | "pullRequest" | "care">;
+type GitStripLocal = Omit<
+  GitStripSnapshot,
+  "ghAvailable" | "pullRequest" | "care" | "careElsewhere"
+>;
 
 async function git(root: string, args: string[], timeout = 8000): Promise<string> {
   // `args[0]` is a literal git verb at every call site.

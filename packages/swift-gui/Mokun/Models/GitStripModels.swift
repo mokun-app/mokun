@@ -17,6 +17,8 @@ struct GitStripSnapshot: Codable, Hashable, Sendable {
     let pullRequest: GitPullRequestStatus?
     /// Set while the chat looks after a pull request.
     var care: PullRequestCare? = nil
+    /// Another chat looks after the pull request.
+    var careElsewhere: Bool? = nil
     /// Set while git is in the middle of a rebase, merge, pick or revert.
     var unfinished: GitUnfinishedOperation? = nil
 }
@@ -60,6 +62,8 @@ struct GitPullRequestStatus: Codable, Hashable, Sendable {
     let state: String
     let branch: String
     let checks: GitPullRequestChecks
+    /// It conflicts with its base branch.
+    var conflicted: Bool? = nil
 
     var isOpenOrDraft: Bool { state == "open" || state == "draft" }
 }

@@ -60,15 +60,20 @@ struct GitStripMerge: Equatable, Sendable {
     }
 }
 
-/// CI glyph next to the PR chip; `none` draws nothing.
+/// What stands next to the PR number, the most pressing first; `none` draws nothing.
 enum GitStripCheckGlyph: Equatable, Sendable {
     case none
     case pending
     case passing
     case failing
+    case conflicted
 
-    init(wire: String) {
-        switch wire {
+    init(_ pr: GitPullRequestStatus) {
+        if pr.conflicted == true, pr.isOpenOrDraft, pr.checks.state != "failing" {
+            self = .conflicted
+            return
+        }
+        switch pr.checks.state {
         case "pending": self = .pending
         case "passing": self = .passing
         case "failing": self = .failing
@@ -86,12 +91,12 @@ enum GitStripPolicy {
 
     static func checksFailing(_ strip: GitStripSnapshot) -> Bool {
         guard let pr = strip.pullRequest, pr.isOpenOrDraft else { return false }
-        return GitStripCheckGlyph(wire: pr.checks.state) == .failing
+        return GitStripCheckGlyph(pr) == .failing
     }
 
-    /// Offered for an open pull request, and as long as one is looked after.
+    /// Offered for an open pull request no other chat looks after, and as long as one is looked after.
     static func offersCare(_ strip: GitStripSnapshot) -> Bool {
-        strip.care != nil || strip.pullRequest?.isOpenOrDraft == true
+        strip.care != nil || (strip.pullRequest?.isOpenOrDraft == true && strip.careElsewhere != true)
     }
 
     /// What keeps the care from going on by itself.
