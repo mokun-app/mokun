@@ -448,7 +448,7 @@ describe("migrateTurnPresentations", () => {
         turnPresentation: {
           turnId: "t",
           startedAt: 1,
-          steps: [step("s1", "write", "workspace_edit"), step("s2", "read", "workspace_read")]
+          steps: [step("s1", "write", "workspace_replace"), step("s2", "read", "workspace_read")]
         }
       })
     ];

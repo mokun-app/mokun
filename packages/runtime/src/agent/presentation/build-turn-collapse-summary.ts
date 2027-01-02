@@ -1,7 +1,8 @@
 import { foldBrowserSteps } from "./browser-step-card.js";
 import { isPreview } from "./preview-step.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
-import { buildTurnGroups, stepEditsFile } from "./build-turn-groups.js";
+import { stepEditsFile } from "./build-files-changed-summary.js";
+import { buildTurnGroups } from "./build-turn-groups.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { withoutLiveFields } from "./live-step-fields.js";
 import { isDeclinedStep, isStoppedTitle } from "./tool-rail-titles.js";

@@ -1,11 +1,12 @@
 import { isDeclinedStep } from "./tool-rail-titles.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { isOutlineStep } from "./conversation-outline.js";
+import { stepEditsFile } from "./build-files-changed-summary.js";
 import { isPreview } from "./preview-step.js";
 import { buildTurnRuns, type TurnRunsAnalysis } from "./build-turn-runs.js";
 import { mcpServerLabel } from "./mcp-step-phrases.js";
 import { canonicalTargetPath } from "./tool-display-target.js";
-import { toolCallWritesTodoList, toolWritesFiles } from "../../tools/tool-effects.js";
+import { toolCallWritesTodoList } from "../../tools/tool-effects.js";
 import {
   hasRunningThinking,
   thinkingDurationPhrase,
@@ -48,15 +49,6 @@ const KIND_BY_ICON: Partial<Record<PresentationIcon, ActivityKind>> = {
   memory: "knowledge",
   document: "artifact"
 };
-
-/**
- * The step wrote a file. The pencil alone does not say so: a question to the user, a mail draft
- * and a follow-up carry it too, so the effects table answers for a tool of our own.
- */
-export function stepEditsFile(step: TurnStepSnapshot): boolean {
-  if (step.icon !== "write") return false;
-  return step.targetPath !== undefined || !step.toolName || toolWritesFiles(step.toolName);
-}
 
 function classifyTool(step: TurnStepSnapshot): ActivityKind {
   if (step.icon === "write" && !stepEditsFile(step)) return "other";

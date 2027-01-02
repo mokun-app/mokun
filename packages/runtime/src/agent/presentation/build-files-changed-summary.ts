@@ -5,15 +5,27 @@ import type {
 } from "../../contracts/presentation-types.js";
 import type { RunNetChanges } from "../../contracts/run-net-changes.js";
 import { isHarnessScratchPath } from "../../workspace/harness-owned-paths.js";
+import { toolWritesFiles } from "../../tools/tool-effects.js";
 import { carriesLineCounts } from "./diff-stats.js";
 import { isPreview } from "./preview-step.js";
 
+/**
+ * The step wrote a file. The pencil alone does not say so: a question to the user, a mail draft
+ * and a follow-up carry it too, so the effects table answers for a tool of our own.
+ */
+export function stepEditsFile(
+  step: Pick<TurnStepSnapshot, "icon" | "toolName" | "targetPath">
+): boolean {
+  if (step.icon !== "write") return false;
+  return step.targetPath !== undefined || !step.toolName || toolWritesFiles(step.toolName);
+}
+
 /** A write that is done: one that failed, was refused or never finished changed no file. */
 export function isWriteDiffStep(
-  step: Pick<TurnStepSnapshot, "kind" | "phase" | "icon" | "toolName" | "phrases">
+  step: Pick<TurnStepSnapshot, "kind" | "phase" | "icon" | "toolName" | "phrases" | "targetPath">
 ): boolean {
   if (step.kind !== "tool" || step.phase !== "completed" || isPreview(step)) return false;
-  if (step.icon === "write") return true;
+  if (stepEditsFile(step)) return true;
   const name = step.toolName?.toLowerCase() ?? "";
   return (
     name === "workspace_replace" ||

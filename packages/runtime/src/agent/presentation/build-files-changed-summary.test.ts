@@ -34,6 +34,15 @@ describe("withDiffCounts", () => {
     expect(stale[0]).not.toHaveProperty("countsInDiff");
   });
 
+  it("does not take a message to another chat or a question to the user for a file", () => {
+    const steps = [
+      step({ icon: "write", toolName: "session", subtitle: "Heads-up: I switched the branch" }),
+      step({ icon: "write", toolName: "request_user_input", subtitle: "Which port?" })
+    ];
+    expect(buildFilesChangedSummary(steps)).toBeUndefined();
+    expect(withDiffCounts(steps)).toEqual(steps);
+  });
+
   it("agrees with the files changed card on which steps write", () => {
     const steps = [
       step({ icon: "write", toolName: "workspace_create", targetPath: "a.txt", additions: 2 }),
