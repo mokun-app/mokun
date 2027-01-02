@@ -282,8 +282,12 @@ describe.skipIf(SKIPPED || !BUILT)(
         })()`
       );
       await untilTrue(() => host.holdsBorrowedTab());
-      const shared = await ask(host, { action: "tabs" });
-      expect(shared.tabs?.map((tab) => tab.url)).toContain(`${base}/?mine`);
+      // The tab joins before its address is known.
+      let shared = await ask(host, { action: "tabs" });
+      await untilTrue(async () => {
+        shared = await ask(host, { action: "tabs" });
+        return shared.tabs?.some((tab) => tab.url === `${base}/?mine`) === true;
+      });
       expect(shared.connection?.note).toBeUndefined();
 
       await manage.getByRole("button", { name: "Disconnect" }).first().click();
