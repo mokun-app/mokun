@@ -327,7 +327,7 @@ struct PermissionDiffBox: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .mokunScrollCue()
         }
     }
 }

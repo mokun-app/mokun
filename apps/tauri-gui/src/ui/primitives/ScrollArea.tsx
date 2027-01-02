@@ -4,20 +4,24 @@
  * fits neither scrolls nor fades. Swift twin: `MokunScrollArea`.
  */
 
-import type { CSSProperties, JSX, ReactNode } from "react";
+import type { HTMLAttributes, JSX, ReactNode } from "react";
 import { useRef } from "react";
 import { useEdgeFade } from "./edge-fade.js";
 
 /** @provenance derived — the scroll bar's width in `globals.css`. */
 const SCROLLBAR_WIDTH = 8;
 
-export interface ScrollAreaProps {
+export interface ScrollAreaProps extends HTMLAttributes<HTMLElement> {
   children: ReactNode;
   as?: "div" | "main";
-  style?: CSSProperties;
 }
 
-export function ScrollArea({ children, as: Tag = "div", style }: ScrollAreaProps): JSX.Element {
+export function ScrollArea({
+  children,
+  as: Tag = "div",
+  style,
+  ...rest
+}: ScrollAreaProps): JSX.Element {
   const ref = useRef<HTMLElement | null>(null);
   const { maskImage } = useEdgeFade(ref, "y");
   const mask = maskImage ? `${maskImage}, linear-gradient(black, black)` : undefined;
@@ -27,6 +31,7 @@ export function ScrollArea({ children, as: Tag = "div", style }: ScrollAreaProps
       ref={(element: HTMLElement | null) => {
         ref.current = element;
       }}
+      {...rest}
       data-scroll-area=""
       style={{
         minHeight: 0,

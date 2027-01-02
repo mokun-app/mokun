@@ -4,11 +4,12 @@
  * replaces the preview, which only repeats tool and path.
  */
 
-import { useMemo, type JSX } from "react";
+import { useMemo, type JSX, type ReactNode } from "react";
 import type {
   PermissionFieldView,
   PermissionPresentationView
 } from "../../application/interaction-store.js";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import { uiText } from "../../i18n/ui-text.js";
 import {
   fontStacks,
@@ -23,6 +24,21 @@ import { DiffStatBadges } from "../chat/TurnFilesChangedParts.js";
 import { inlinePromptWellStyle } from "./inline-prompt-chrome.js";
 
 /**
+ * The box around what will run. Its text takes the room the window has and fades where it is
+ * cut, so nobody allows lines without knowing that they are there. The fade sits inside the
+ * border, which would fade with it.
+ */
+function Well({ mode, children }: { mode: ThemeMode; children: ReactNode }): JSX.Element {
+  return (
+    <div style={inlinePromptWellStyle(mode)}>
+      <ScrollArea tabIndex={0} style={{ maxHeight: "max(180px, 32vh)" }}>
+        {children}
+      </ScrollArea>
+    </div>
+  );
+}
+
+/**
  * The call's arguments as a read-only form: a label above each value, a long or
  * multi-line value in a monospaced block, nested fields indented under their group.
  */
@@ -35,58 +51,52 @@ function FieldList({
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
-    <dl
-      data-selectable=""
-      style={{
-        ...inlinePromptWellStyle(mode),
-        margin: 0,
-        maxHeight: 240,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8
-      }}
-    >
-      {fields.map((field, index) => (
-        <div
-          key={index}
-          title={field.hint}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-            paddingLeft: field.depth * 12
-          }}
-        >
-          <dt
+    <Well mode={mode}>
+      <dl
+        data-selectable=""
+        style={{ margin: 0, display: "flex", flexDirection: "column", gap: 8 }}
+      >
+        {fields.map((field, index) => (
+          <div
+            key={index}
+            title={field.hint}
             style={{
-              ...sizeStyle("caption", "semibold"),
-              color: field.value ? palette.inkMuted : palette.ink
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+              paddingLeft: field.depth * 12
             }}
           >
-            {field.label}
-          </dt>
-          {field.value ? (
-            <dd
+            <dt
               style={{
-                margin: 0,
-                color: palette.ink,
-                overflowWrap: "anywhere",
-                ...(field.block
-                  ? {
-                      fontFamily: fontStacks.mono,
-                      ...sizeStyle("monoCaption"),
-                      whiteSpace: "pre-wrap"
-                    }
-                  : roleStyle("bodySmall", "inherit"))
+                ...sizeStyle("caption", "semibold"),
+                color: field.value ? palette.inkMuted : palette.ink
               }}
             >
-              {field.value}
-            </dd>
-          ) : null}
-        </div>
-      ))}
-    </dl>
+              {field.label}
+            </dt>
+            {field.value ? (
+              <dd
+                style={{
+                  margin: 0,
+                  color: palette.ink,
+                  overflowWrap: "anywhere",
+                  ...(field.block
+                    ? {
+                        fontFamily: fontStacks.mono,
+                        ...sizeStyle("monoCaption"),
+                        whiteSpace: "pre-wrap"
+                      }
+                    : roleStyle("bodySmall", "inherit"))
+                }}
+              >
+                {field.value}
+              </dd>
+            ) : null}
+          </div>
+        ))}
+      </dl>
+    </Well>
   );
 }
 
@@ -97,7 +107,7 @@ function FieldList({
 function ChangeList({ mode, files }: { mode: ThemeMode; files: readonly DiffFile[] }): JSX.Element {
   const palette = paletteFor(mode);
   return (
-    <div
+    <ScrollArea
       role="region"
       aria-label={uiText("chat.tool.diff")}
       // The dock is a live region; a whole diff must not be read out on arrival.
@@ -105,6 +115,7 @@ function ChangeList({ mode, files }: { mode: ThemeMode; files: readonly DiffFile
       // Keyboard scrolling: not every webview focuses a scroller by itself.
       tabIndex={0}
       className="cx-permission-diff"
+      style={{ minHeight: 64 }}
     >
       {files.map((file) => (
         <div
@@ -132,7 +143,7 @@ function ChangeList({ mode, files }: { mode: ThemeMode; files: readonly DiffFile
           <ToolDiffView mode={mode} diff={file.diff} />
         </div>
       ))}
-    </div>
+    </ScrollArea>
   );
 }
 
@@ -158,22 +169,21 @@ export function PermissionCallDetail({
       {fields ? <FieldList mode={mode} fields={fields} /> : null}
       {changes ? <ChangeList mode={mode} files={files} /> : null}
       {preview === undefined || fields || changes ? null : (
-        <pre
-          data-selectable=""
-          style={{
-            ...inlinePromptWellStyle(mode),
-            margin: 0,
-            maxHeight: 180,
-            overflowY: "auto",
-            fontFamily: fontStacks.mono,
-            ...sizeStyle("monoCaption"),
-            color: palette.ink,
-            whiteSpace: "pre-wrap",
-            overflowWrap: "anywhere"
-          }}
-        >
-          {preview}
-        </pre>
+        <Well mode={mode}>
+          <pre
+            data-selectable=""
+            style={{
+              margin: 0,
+              fontFamily: fontStacks.mono,
+              ...sizeStyle("monoCaption"),
+              color: palette.ink,
+              whiteSpace: "pre-wrap",
+              overflowWrap: "anywhere"
+            }}
+          >
+            {preview}
+          </pre>
+        </Well>
       )}
     </>
   );

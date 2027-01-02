@@ -57,6 +57,19 @@ describe("PermissionInlineBar with a diff", () => {
     expect(screen.queryByRole("region", { name: "Diff" })).toBeNull();
   });
 
+  it("holds command, form and change in an area that shows when more lies below", () => {
+    const command = card({});
+    expect(command.container.querySelector("pre")?.closest("[data-scroll-area]")).not.toBeNull();
+    command.unmount();
+    const form = card({ fields: [{ label: "City", value: "Kiel", depth: 0, block: false }] });
+    expect(form.container.querySelector("dl")?.closest("[data-scroll-area]")).not.toBeNull();
+    form.unmount();
+    card({ diff: GREETING });
+    expect(screen.getByRole("region", { name: "Diff" }).hasAttribute("data-scroll-area")).toBe(
+      true
+    );
+  });
+
   it("keeps the preview when the diff holds nothing to show", () => {
     const { container } = card({ diff: "[binary or non-text content — diff omitted]" });
     expect(container.querySelector("pre")).not.toBeNull();

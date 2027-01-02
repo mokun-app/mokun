@@ -52,6 +52,13 @@ extension View {
         }
     }
 
+    /// The cue that the vertical `ScrollView` this is applied to holds more than it shows: its
+    /// cut edge fades and the scroll bar shows itself once. Goes inside any background or border,
+    /// which would fade with it.
+    public func verticalScrollCue(animation: Animation?) -> some View {
+        modifier(VerticalScrollCue(animation: animation))
+    }
+
     /// Fades the edge of a scroller that has content beyond it; an edge
     /// with nothing hidden stays crisp. `animation` is the client's own motion
     /// token (it already honours Reduce Motion).
@@ -78,5 +85,19 @@ extension View {
             .animation(animation, value: extent.hidesLeading)
             .animation(animation, value: extent.hidesTrailing)
         }
+    }
+}
+
+private struct VerticalScrollCue: ViewModifier {
+    let animation: Animation?
+    @State private var extent = ScrollEdgeExtent()
+
+    func body(content: Content) -> some View {
+        content
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+            .scrollIndicatorsFlash(trigger: extent.maxOffset > 0)
+            .onScrollEdgeExtentChange(.vertical) { extent = $0 }
+            .scrollEdgeFade(extent, axis: .vertical, animation: animation)
     }
 }

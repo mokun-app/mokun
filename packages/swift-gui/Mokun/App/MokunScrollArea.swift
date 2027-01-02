@@ -16,20 +16,7 @@ struct MokunScrollArea<Content: View>: View {
 extension View {
     /// The cue that a vertical `ScrollView` holds more than it shows. Goes on the scroll view itself, inside
     /// any background or border, which would fade with it.
-    func mokunScrollCue() -> some View { modifier(ScrollCue()) }
-}
-
-private struct ScrollCue: ViewModifier {
-    @State private var extent = ScrollEdgeExtent()
-
-    func body(content: Content) -> some View {
-        content
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicatorsFlash(onAppear: true)
-            .scrollIndicatorsFlash(trigger: extent.maxOffset > 0)
-            .onScrollEdgeExtentChange(.vertical) { extent = $0 }
-            .scrollEdgeFade(extent, axis: .vertical, animation: MokunMotion.quick)
-    }
+    func mokunScrollCue() -> some View { verticalScrollCue(animation: MokunMotion.quick) }
 }
 
 /// Gives a scroll view its content's height, capped by the height on offer.

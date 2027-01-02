@@ -197,6 +197,7 @@ private struct CommandBox: View {
                 }
             }
         }
+        .verticalScrollCue(animation: CompanionMotion.quick)
         .frame(maxHeight: CommandBox.maxHeight)
         .padding(CompanionSpace.s10)
         .background(
@@ -220,7 +221,7 @@ private struct DiffBox: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .verticalScrollCue(animation: CompanionMotion.quick)
         .frame(maxHeight: DiffBox.maxHeight)
     }
 
@@ -255,6 +256,7 @@ private struct FieldList: View {
                 }
             }
         }
+        .verticalScrollCue(animation: CompanionMotion.quick)
         .frame(maxHeight: FieldList.maxHeight)
         .padding(CompanionSpace.s10)
         .background(

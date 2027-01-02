@@ -85,13 +85,13 @@ struct PermissionInlineBar: View {
     @State private var footerHeight: CGFloat = 0
     @State private var diffMemo = PermissionDiffMemo()
 
-    /// A very short window still shows a few lines of a diff.
+    /// A very short window still shows a few lines of what is asked.
     /// @provenance design
-    private static let diffMinHeight: CGFloat = 72
+    private static let subjectMinHeight: CGFloat = 72
 
     /// What the dock's share of the window leaves once the answers have their room.
-    private var diffMaxHeight: CGFloat {
-        max(Self.diffMinHeight, ComposerLayoutBudget.dockMaxHeight(windowHeight: windowHeight) - footerHeight - 10)
+    private var subjectMaxHeight: CGFloat {
+        max(Self.subjectMinHeight, ComposerLayoutBudget.dockMaxHeight(windowHeight: windowHeight) - footerHeight - 10)
     }
 
     private var isRefused: Bool { PermissionInlineCopy.isRefused(permission) }
@@ -128,9 +128,9 @@ struct PermissionInlineBar: View {
         case .fields:
             if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
             proseLine(PermissionInlineCopy.commandPreview(for: permission))
-            PermissionFieldList(fields: permission.presentation?.fields ?? [])
+            PermissionFieldList(fields: permission.presentation?.fields ?? [], maxHeight: subjectMaxHeight)
         case .diff(let files):
-            PermissionDiffBox(files: files, maxHeight: diffMaxHeight)
+            PermissionDiffBox(files: files, maxHeight: subjectMaxHeight)
                 .id(permission.toolCallId)
         case .preview:
             commandBox
@@ -138,7 +138,7 @@ struct PermissionInlineBar: View {
     }
 
     private var commandBox: some View {
-        ScrollView(.vertical) {
+        PermissionScrollBox(maxHeight: subjectMaxHeight) {
             Text(PermissionInlineCopy.commandPreview(for: permission))
                 .font(MokunType.mono(MokunType.monoCaption))
                 .foregroundStyle(MokunTheme.ink)
@@ -146,17 +146,6 @@ struct PermissionInlineBar: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxHeight: 180)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                .fill(MokunTheme.panelBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                        .stroke(MokunTheme.borderSoft, lineWidth: 1)
-                )
-        )
     }
 
     /// What the call does, in the connector's words as the runtime learned them.

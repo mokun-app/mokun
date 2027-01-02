@@ -1,13 +1,37 @@
 import MokunGUIKit
 import SwiftUI
 
+/// The card's text of what will run: as tall as the dock has room for, and where it is cut it
+/// fades, so nobody allows lines without knowing that they are there.
+struct PermissionScrollBox<Content: View>: View {
+    let maxHeight: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ClampedHeightLayout(maxHeight: maxHeight) {
+            ScrollView(.vertical) { content() }.mokunScrollCue()
+        }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                    .fill(MokunTheme.panelBackground)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                            .stroke(MokunTheme.borderSoft, lineWidth: 1)
+                    )
+            )
+    }
+}
+
 /// The call's arguments as a read-only form: a label above each value, a long or
 /// multi-line value in a monospaced block, nested fields indented under their group.
 struct PermissionFieldList: View {
     let fields: [PermissionField]
+    let maxHeight: CGFloat
 
     var body: some View {
-        ScrollView(.vertical) {
+        PermissionScrollBox(maxHeight: maxHeight) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
                     row(field)
@@ -16,18 +40,6 @@ struct PermissionFieldList: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxHeight: 240)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                .fill(MokunTheme.panelBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                        .stroke(MokunTheme.borderSoft, lineWidth: 1)
-                )
-        )
     }
 
     @ViewBuilder
