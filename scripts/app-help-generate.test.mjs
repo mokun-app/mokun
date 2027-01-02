@@ -25,6 +25,9 @@ const MANUAL = [
   "Type to search.",
   "",
   "```md",
+  "---",
+  "name: sample",
+  "---",
   "## not a heading",
   "```",
   "",
@@ -43,7 +46,7 @@ describe("splitSections", () => {
     ]);
     expect(sections[0].body).toBe("How the sample app works.");
     expect(sections[1].subheadings).toEqual(["Search"]);
-    expect(sections[1].body).toContain("## not a heading");
+    expect(sections[1].body).toContain("---\nname: sample\n---\n## not a heading");
   });
 });
 

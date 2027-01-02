@@ -48,8 +48,10 @@ Type `/` in the composer. Built-in commands (from `packages/runtime/src/agent/co
 A Markdown file is a command: its name without `.md` is what you type after `/`, its text is the message that is sent. `.mokun/commands/changelog.md` makes `/changelog`:
 
 ```markdown
+---
 description: Draft the changelog of a version
 argument-hint: <version>
+---
 
 Write the changelog for version $1 from the commits since the last tag.
 Keep it under ten lines. Extra wishes: $ARGUMENTS

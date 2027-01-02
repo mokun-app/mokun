@@ -66,16 +66,14 @@ export function splitSections(markdown) {
       current = { heading: h2[1].trim(), lines: [] };
       continue;
     }
-    current.lines.push(line);
+    // A rule between sections goes; inside an example `---` is part of the file shown.
+    current.lines.push(!fenced && /^\s*---\s*$/.test(line) ? "" : line);
   }
   sections.push(current);
   return sections
     .map((section) => ({
       heading: section.heading || `About the ${title || "manual"}`,
-      body: section.lines
-        .join("\n")
-        .replace(/^\s*---\s*$/gm, "")
-        .trim(),
+      body: section.lines.join("\n").trim(),
       subheadings: section.lines
         .filter((line) => /^### /.test(line))
         .map((line) => line.slice(4).trim())
