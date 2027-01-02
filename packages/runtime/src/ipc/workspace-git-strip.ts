@@ -196,7 +196,10 @@ export interface GitStripMonitorOptions {
 
 /** Keeps the focused session's strip current; one per runtime process. */
 export class GitStripMonitor {
-  private snapshot: GitStripSnapshot | null = null;
+  /** The last strip of each root: a chat shown again starts from its own, never from another's. */
+  private readonly strips = new Map<string, GitStripSnapshot>();
+  /** The root the pull request timer runs for. */
+  private polledRoot: string | null = null;
   private localTimer: ReturnType<typeof setTimeout> | undefined;
   private prTimer: ReturnType<typeof setTimeout> | undefined;
   private generation = 0;
@@ -204,8 +207,10 @@ export class GitStripMonitor {
 
   constructor(private readonly options: GitStripMonitorOptions) {}
 
+  /** The strip of the shown root; null until it was read once. */
   current(): GitStripSnapshot | null {
-    return this.snapshot;
+    const root = this.options.resolveRoot();
+    return root ? (this.strips.get(root) ?? null) : null;
   }
 
   /** Re-read the local half soon (debounced); the PR half follows when the branch moved. */
@@ -228,10 +233,17 @@ export class GitStripMonitor {
     if (this.prTimer) clearTimeout(this.prTimer);
   }
 
-  private publish(next: GitStripSnapshot | null): void {
-    if (JSON.stringify(next) === JSON.stringify(this.snapshot)) return;
-    this.snapshot = next;
+  private publish(next: GitStripSnapshot): void {
+    if (JSON.stringify(next) === JSON.stringify(this.strips.get(next.root))) return;
+    this.strips.set(next.root, next);
     this.options.onChange();
+  }
+
+  private clear(root: string | null): void {
+    if (this.prTimer) clearTimeout(this.prTimer);
+    this.prTimer = undefined;
+    this.polledRoot = null;
+    if (root && this.strips.delete(root)) this.options.onChange();
   }
 
   private async readLocal(): Promise<void> {
@@ -244,13 +256,9 @@ export class GitStripMonitor {
       console.warn(`[git-strip] local read failed: ${unknownErrorMessage(error)}`);
     }
     if (generation !== this.generation || this.disposed) return;
-    if (!local) {
-      if (this.prTimer) clearTimeout(this.prTimer);
-      this.publish(null);
-      return;
-    }
-    const previous = this.snapshot;
-    const sameBranch = previous?.root === local.root && previous.branch === local.branch;
+    if (!local) return this.clear(root);
+    const previous = this.strips.get(local.root);
+    const sameBranch = previous?.branch === local.branch;
     const ghAvailable = local.hasRemote ? await isGhAvailable() : false;
     if (generation !== this.generation || this.disposed) return;
     this.publish({
@@ -258,10 +266,11 @@ export class GitStripMonitor {
       ghAvailable,
       pullRequest: sameBranch ? (previous?.pullRequest ?? null) : null
     });
-    if (!sameBranch || !this.prTimer)
-      this.schedulePullRequest(
-        sameBranch ? nextPullRequestPollMs(previous?.pullRequest ?? null) : 0
-      );
+    // What was known of a root shown again may be old by now.
+    const known = sameBranch && this.polledRoot === local.root;
+    this.polledRoot = local.root;
+    if (!known || !this.prTimer)
+      this.schedulePullRequest(known ? nextPullRequestPollMs(previous.pullRequest) : 0);
   }
 
   private schedulePullRequest(delayMs: number): void {
@@ -272,7 +281,7 @@ export class GitStripMonitor {
 
   private async readPullRequest(): Promise<void> {
     this.prTimer = undefined;
-    const current = this.snapshot;
+    const current = this.current();
     if (!current || !current.ghAvailable || !current.branch) return;
     let pullRequest: PullRequestStatus | null = current.pullRequest;
     try {
@@ -282,9 +291,11 @@ export class GitStripMonitor {
       console.warn(`[git-strip] PR read failed: ${unknownErrorMessage(error)}`);
     }
     if (this.disposed) return;
-    const latest = this.snapshot;
-    if (!latest || latest.root !== current.root || latest.branch !== current.branch) return;
+    const latest = this.strips.get(current.root);
+    if (latest?.branch !== current.branch) return;
     this.publish({ ...latest, pullRequest });
+    // Another root is shown by now: the timer is its own.
+    if (this.polledRoot !== current.root) return;
     this.schedulePullRequest(nextPullRequestPollMs(pullRequest));
   }
 }

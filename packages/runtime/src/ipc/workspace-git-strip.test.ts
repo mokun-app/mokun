@@ -7,8 +7,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
-import { describe, expect, it } from "vitest";
-import { readGitStripLocal, sumNumstat } from "./workspace-git-strip.js";
+import { describe, expect, it, vi } from "vitest";
+import { GitStripMonitor, readGitStripLocal, sumNumstat } from "./workspace-git-strip.js";
 import type { PullRequestStatus } from "../tools/git/git-pr-tools.js";
 
 function git(cwd: string, ...args: string[]): void {
@@ -162,5 +162,31 @@ describe("readGitStripLocal", () => {
       additions: 1,
       changedFiles: 1
     });
+  });
+});
+
+describe("GitStripMonitor", () => {
+  it("never shows the strip of the folder that was shown before", async () => {
+    const [harbour, weekly] = [await makeTempDir("strip-a-"), await makeTempDir("strip-b-")];
+    git(harbour, "init", "-q", "-b", "electricity");
+    git(weekly, "init", "-q", "-b", "weekly");
+    let root: string | null = harbour;
+    const strip = new GitStripMonitor({ resolveRoot: () => root, onChange: () => {} });
+    const settled = (branch: string) =>
+      vi.waitFor(() => expect(strip.current()?.branch).toBe(branch), { timeout: 5000 });
+    try {
+      strip.refresh();
+      await settled("electricity");
+      root = weekly;
+      expect(strip.current()).toBeNull();
+      strip.refresh();
+      await settled("weekly");
+      root = harbour;
+      expect(strip.current()?.branch).toBe("electricity");
+      root = null;
+      expect(strip.current()).toBeNull();
+    } finally {
+      strip.dispose();
+    }
   });
 });
