@@ -107,7 +107,7 @@ struct GlobalSearchHost: View {
         case .command(let command): run(command)
         case .hit(let hit):
             switch hit.kind {
-            case .chat: router.openChat(sessionId: hit.sessionId ?? hit.hitId, projectId: hit.projectId)
+            case .chat: router.openChat(sessionId: hit.sessionId ?? hit.hitId, projectId: hit.projectId, messageId: hit.messageId)
             case .project: router.openProject(id: hit.projectId ?? hit.hitId)
             case .artifact: openArtifact(hit)
             }

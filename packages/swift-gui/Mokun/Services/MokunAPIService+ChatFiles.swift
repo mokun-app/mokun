@@ -395,8 +395,8 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
     let archived: Bool
     /// Milliseconds since the epoch; chats the runtime lists as archived.
     let archivedAt: Double?
-    /// Chats: `title`, `semantic`, `lexical` or `recent`.
-    let matchType: String?
+    /// Chats: `title`, `semantic`, `lexical` or `recent`, and the message `subtitle` quotes.
+    let matchType: String?, messageId: String?
     /// A Design tab project, or a chat / file of one.
     let isDesign: Bool
     let icon: String?
@@ -429,7 +429,7 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
         sessionId = text("sessionId")
         archived = wire["archived"] as? Bool ?? false
         archivedAt = (wire["archivedAt"] as? NSNumber)?.doubleValue
-        matchType = text("matchType")
+        (matchType, messageId) = (text("matchType"), text("messageId"))
         isDesign = wire["design"] as? Bool ?? false
         icon = text("icon")
         color = text("color")

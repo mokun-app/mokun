@@ -31,6 +31,8 @@ export interface SearchHit {
   projectId?: string;
   projectName?: string;
   sessionId?: string;
+  /** Chats: the message `subtitle` quotes; the chat opens there. */
+  messageId?: string;
   archived?: boolean;
   /** Chat: when it was archived (ms epoch), present with `archived`. */
   archivedAt?: number;
@@ -109,6 +111,7 @@ function readHit(value: unknown, kind: SearchHit["kind"]): SearchHit | null {
     "projectId",
     "projectName",
     "sessionId",
+    "messageId",
     "icon",
     "path",
     "absolutePath",

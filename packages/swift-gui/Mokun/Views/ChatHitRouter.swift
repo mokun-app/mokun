@@ -52,8 +52,9 @@ struct ChatHitRouter {
     }
 
     /// A chat this runtime lists is focused in place; a chat of another chat
-    /// project opens that project first (the Library page's "Go to chat").
-    func openChat(sessionId: String, projectId: String?) {
+    /// project opens that project first (the Library page's "Go to chat"). It opens at `messageId`, else at its end.
+    func openChat(sessionId: String, projectId: String?, messageId: String? = nil) {
+        if let messageId { appState.highlightMessage(messageId, inSession: sessionId) }
         guard let projectId,
               !(inChatTab && projectId == chatProjects.activeProject?.id) else {
             SessionListViewModel.focusSession(id: sessionId, apiService: apiService, appState: appState)

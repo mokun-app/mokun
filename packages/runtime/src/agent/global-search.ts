@@ -53,7 +53,6 @@ import {
 } from "./global-search-scope.js";
 import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
 import {
-  SNIPPET_CHARS,
   byScoreThenRecency,
   type SnapshotChat,
   type Snapshot,
@@ -62,6 +61,7 @@ import {
   withRanges,
   chatHit,
   projectHit,
+  quote,
   artifactHit
 } from "./global-search-hits.js";
 import { workspaceFileHits } from "./global-search-files.js";
@@ -278,13 +278,13 @@ export class GlobalSearchService {
       const literal = found.matchType === "lexical";
       if (existing) {
         if (!existing.subtitle && passage) {
-          existing.subtitle = passage.slice(0, SNIPPET_CHARS);
+          quote(existing, passage, found.messageId);
           if (literal) withRanges(existing, query, { subtitle: true });
         }
         continue;
       }
       const hit = chatHit(chat, found.score, found.matchType);
-      if (passage) hit.subtitle = passage.slice(0, SNIPPET_CHARS);
+      if (passage) quote(hit, passage, found.messageId);
       hits.set(
         found.sessionId,
         literal ? withRanges(hit, query, { title: true, subtitle: true }) : hit

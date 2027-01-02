@@ -68,6 +68,12 @@ export function withPreview(
   return hit;
 }
 
+/** Put a transcript passage under a chat, with the message it is from. */
+export function quote(hit: GlobalSearchHit, passage: string, messageId: string | undefined): void {
+  hit.subtitle = passage.slice(0, SNIPPET_CHARS);
+  if (messageId) hit.messageId = messageId;
+}
+
 /** Attach the spans of the query in the named fields; an empty span list leaves the field off. */
 export function withRanges(
   hit: GlobalSearchHit,

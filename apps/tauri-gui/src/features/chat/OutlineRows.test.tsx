@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { JSX } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { ChatTimeline } from "./ChatTimeline.js";
+import { aimAtMessage } from "./transcript-aim.js";
 import { SideTaskCard, type SideTaskActions } from "./OutlineRows.js";
 
 const sideTask = {
@@ -124,5 +126,36 @@ describe("ChatTimeline outline rows", () => {
     screen.getByRole("navigation", { name: "Conversation outline" });
     fireEvent.click(screen.getByRole("button", { name: "Scaffolding" }));
     expect(scrolled.at(-1)?.id).toBe("message-ch");
+  });
+
+  it("opens at the message a search hit aims at, and only in that chat", () => {
+    const scrolled: string[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+    onTestFinished(() => {
+      Element.prototype.scrollIntoView = original;
+    });
+    const timeline = (sessionId: string): JSX.Element => (
+      <ChatTimeline
+        key={sessionId}
+        sessionId={sessionId}
+        mode="light"
+        messages={messages}
+        liveTurn={null}
+        streamingText={null}
+      />
+    );
+    aimAtMessage("aimed", "u1");
+    const { rerender } = render(timeline("other"));
+    expect(scrolled).toEqual([]);
+    rerender(timeline("aimed"));
+    expect(scrolled).toEqual(["message-u1"]);
+    act(() => aimAtMessage("aimed", "a1"));
+    expect(scrolled).toEqual(["message-u1", "message-a1"]);
+    rerender(timeline("other"));
+    rerender(timeline("aimed"));
+    expect(scrolled).toHaveLength(2);
   });
 });

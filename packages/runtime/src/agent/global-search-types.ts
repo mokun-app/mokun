@@ -28,6 +28,8 @@ export interface GlobalSearchHit {
   sessionId?: string;
   /** Chats: how they matched (`recent` = empty query). */
   matchType?: "title" | "semantic" | "lexical" | "recent";
+  /** Chats: the message `subtitle` quotes; a client opens the chat there. */
+  messageId?: string;
   /** Archived chats are found by a query; only the `archived` scope lists them without one. */
   archived?: true;
   /** Archived chats: ms epoch of the archiving. */

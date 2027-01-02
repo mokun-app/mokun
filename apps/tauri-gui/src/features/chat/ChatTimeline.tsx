@@ -285,9 +285,8 @@ function TimelineFrameView({
   sentCount = 0
 }: TimelineFrameProps): JSX.Element {
   const palette = paletteFor(mode);
-  const prefs = useChatAppearancePrefs();
-  const revealMode = streamRevealMode ?? prefs.chatStreamRevealMode;
-  const chatFontSize = prefs.chatFontSize;
+  const { chatFontSize, chatStreamRevealMode } = useChatAppearancePrefs();
+  const revealMode = streamRevealMode ?? chatStreamRevealMode;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [pinned, setPinned] = useState(true);
 
@@ -305,6 +304,7 @@ function TimelineFrameView({
   // The committed answer is held back while its stream is still revealing.
   const hold = useSettledAnswerHold(visible);
   const jumpToAnchor = useOutlineJump({
+    sessionId,
     containerRef,
     resolveAnchor,
     rowCount: visible.length,

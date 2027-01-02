@@ -540,6 +540,32 @@ final class TranscriptViewportCoverageTests: XCTestCase {
         }
     }
 
+    /// A search hit is picked while another chat is open: that chat leaves the aim alone, the one it names opens there.
+    func testAChatOpenedFromASearchHitLandsOnItsMessage() async throws {
+        let harness = try PerfHarness.scrollFixture()
+        defer { harness.close() }
+        await harness.settle()
+        let messages = { PerfFixtures.transcript(prefix: $0, rows: 120, assistantBytes: 1_500, seed: 8) }
+        await harness.deliver(PerfFixtures.envelope("state", try PerfFixtures.stateJSON(sessionId: "open", messages: messages("open"))))
+        await harness.settle()
+
+        harness.appState.highlightMessage("aimed_m21", inSession: "aimed")
+        for _ in 0..<10 { await harness.frame() }
+        XCTAssertEqual(harness.appState.highlightMessageId, "aimed_m21")
+
+        await harness.deliver(PerfFixtures.envelope("state", try PerfFixtures.stateJSON(sessionId: "aimed", messages: messages("aimed"))))
+        await harness.settle()
+        for _ in 0..<60 { await harness.frame() }
+        let state = try XCTUnwrap(harness.api.currentState)
+        let blocks = ChatTimelineBuilder(mode: .chat, sessionId: "aimed").build(messages: state.messages)
+        let table = ChatOutlineRowTable(blocks: blocks, loadedCount: blocks.count)
+        let rowId = table.itemIds[try XCTUnwrap(table.rowByMessageId["aimed_m21"])]
+        let snap = try XCTUnwrap(harness.scrollSnapshot())
+        let row = try XCTUnwrap(snap.rows.first { $0.id == rowId }, "the target row is not mounted")
+        XCTAssertTrue(row.bottom > snap.clipTop && row.top < snap.clipTop + snap.visibleHeight)
+        XCTAssertNil(harness.appState.highlightMessageId)
+    }
+
     /// Opening a chat issues one programmatic scroll; the anchor registry carries the clip the rest of the way.
     func testOpeningAChatEndsAtTheTail() async throws {
         let harness = try PerfHarness.scrollFixture()

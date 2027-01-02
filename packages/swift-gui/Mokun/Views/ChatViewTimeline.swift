@@ -441,11 +441,9 @@ extension ChatView {
                 recomputeBlocks(scrollToBottomWith: proxy)
             }
             .onChange(of: messagesRenderRevision) { _, _ in
-                if shouldAutoFollow() {
-                    recomputeBlocks(scrollToBottomWith: proxy)
-                } else {
-                    recomputeBlocks()
-                }
+                // This build replaces the one an opening chat started: a message still aimed at goes with it.
+                let lands = shouldAutoFollow() || appState.highlightMessageId != nil
+                recomputeBlocks(scrollToBottomWith: lands ? proxy : nil)
             }
             .onChange(of: composerDraft.sentCount) { _, _ in followOwnMessage(with: proxy) }
             .onChange(of: apiService.liveTurn.activeTool) { _, _ in

@@ -27,6 +27,33 @@ describe("SessionSearchService", () => {
     expect(hits.every((hit) => hit.matchType === "lexical")).toBe(true);
   });
 
+  it("names the message a passage is from, and none for a tool's output", async () => {
+    const service = new SessionSearchService({
+      listSessions: () => [
+        { id: "said", title: "Harbour", messageCount: 2 },
+        { id: "printed", title: "Pier", messageCount: 1 }
+      ],
+      loadSession: (id) => ({
+        messages:
+          id === "said"
+            ? [
+                { id: "m1", role: "user", text: "How deep is the basin?" },
+                { id: "m2", role: "assistant", text: "The quay wall is nine metres deep." }
+              ]
+            : [{ id: "t1", role: "tool", text: "quay wall: 9" }]
+      }),
+      embed: async (texts) => texts.map((text) => (/quay|berth/.test(text) ? [1, 0] : [0, 1]))
+    });
+    const places = async (query: string) =>
+      (await service.search(query)).map((hit) => [hit.sessionId, hit.matchType, hit.messageId]);
+
+    expect(await places("quay")).toEqual([
+      ["said", "lexical", "m2"],
+      ["printed", "lexical", undefined]
+    ]);
+    expect(await places("berth height")).toEqual([["said", "semantic", "m2"]]);
+  });
+
   it("finds a chat whose message holds every query word apart, behind a chat that holds the phrase", async () => {
     const texts: Record<string, string> = {
       scattered: "For the launch we still need a price list; the German one comes later.",

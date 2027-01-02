@@ -280,7 +280,7 @@ struct ChatView: View {
             scrollToBottomWith: proxy,
             pauseAutoFollow: { pauseAutoFollowForUserScroll() },
             scrollToEnd: { proxy in
-                scrollToEnd(proxy: proxy, animated: false)
+                landWithoutTarget(proxy: proxy)
             },
             sessionStillDisplayed: { expected in
                 apiService.displayedSessionId == expected

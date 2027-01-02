@@ -53,7 +53,8 @@ export function setupSessionSearch(ctx: GuiRuntimeContext): void {
       const session = loadSession(id);
       if (!session) return null;
       return {
-        messages: session.messages.map(({ role, text, modelText }) => ({
+        messages: session.messages.map(({ id, role, text, modelText }) => ({
+          ...(typeof id === "string" ? { id } : {}),
           role,
           text,
           ...(typeof modelText === "string" ? { modelText } : {})

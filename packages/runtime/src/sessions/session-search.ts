@@ -45,6 +45,8 @@ export interface SessionSearchHit {
   snippet: string;
   score: number;
   matchType: "semantic" | "lexical";
+  /** The user or assistant message the snippet is from; absent for a title and for a tool's output. */
+  messageId?: string;
 }
 
 export interface SessionLike {
@@ -55,6 +57,7 @@ export interface SessionLike {
 
 /** A stored row as search reads it; `modelText` is an answer without its citation links. */
 interface SearchedMessage {
+  id?: string;
   role: string;
   text: string;
   modelText?: string;
@@ -64,15 +67,21 @@ interface SessionContent {
   messages: SearchedMessage[];
 }
 
+/** A passage and the message it is from. */
+interface SearchedChunk {
+  text: string;
+  messageId?: string;
+}
+
 interface IndexedSession {
   messageCount: number;
-  chunks: Array<{ text: string; vector: number[] }>;
+  chunks: Array<SearchedChunk & { vector: number[] }>;
 }
 
 /** A transcript's messages, raw (snippets) and folded (matching). */
 interface LexicalSession {
   messageCount: number;
-  messages: Array<{ role: string; raw: string; folded: string }>;
+  messages: Array<{ role: string; raw: string; folded: string; messageId?: string }>;
 }
 
 const MAX_CHUNKS_PER_SESSION = 60; // @provenance cap
@@ -99,15 +108,22 @@ const searchedText = (message: SearchedMessage): string =>
 const snippetOf = (passage: string): string =>
   truncate(passage.replace(/\s+/g, " ").trim(), SNIPPET_CHARS, "");
 
+const isConversation = (message: { role: string }): boolean =>
+  message.role === "user" || message.role === "assistant";
+
+/** Only what somebody said has a place of its own in the transcript a client shows. */
+const messageIdOf = (message: SearchedMessage): { messageId?: string } =>
+  message.id && isConversation(message) ? { messageId: message.id } : {};
+
 /** Split conversational messages into embeddable chunks. */
-export function chunkMessages(messages: SearchedMessage[]): string[] {
-  const chunks: string[] = [];
+export function chunkMessages(messages: SearchedMessage[]): SearchedChunk[] {
+  const chunks: SearchedChunk[] = [];
   for (const message of messages) {
-    if (message.role !== "user" && message.role !== "assistant") continue;
+    if (!isConversation(message)) continue;
     const text = searchedText(message).trim();
     if (text.length === 0) continue;
     for (let i = 0; i < text.length; i += CHUNK_CHARS) {
-      chunks.push(text.slice(i, i + CHUNK_CHARS));
+      chunks.push({ text: text.slice(i, i + CHUNK_CHARS), ...messageIdOf(message) });
       if (chunks.length >= MAX_CHUNKS_PER_SESSION) return chunks;
     }
   }
@@ -195,21 +211,22 @@ export class SessionSearchService {
       const indexed = this.index.get(session.id);
       if (!indexed || indexed.chunks.length === 0) continue;
       let best = 0;
-      let bestText = "";
+      let bestChunk: SearchedChunk = { text: "" };
       for (const chunk of indexed.chunks) {
         const score = cosineSimilarity(queryVector, chunk.vector);
         if (score > best) {
           best = score;
-          bestText = chunk.text;
+          bestChunk = chunk;
         }
       }
       if (best >= SESSION_SEMANTIC_MIN_SCORE) {
         semantic.push({
           sessionId: session.id,
           title: session.title ?? "Untitled",
-          snippet: snippetOf(bestText),
+          snippet: snippetOf(bestChunk.text),
           score: best,
-          matchType: "semantic"
+          matchType: "semantic",
+          ...(bestChunk.messageId ? { messageId: bestChunk.messageId } : {})
         });
       }
     }
@@ -250,9 +267,7 @@ export class SessionSearchService {
       }
       const read = this.lexicalSession(session);
       if (!read) continue;
-      const content = conversationOnly
-        ? { messages: read.messages.filter((m) => m.role === "user" || m.role === "assistant") }
-        : read;
+      const content = conversationOnly ? { messages: read.messages.filter(isConversation) } : read;
       const hit = (message: LexicalSession["messages"][number], at: number): SessionSearchHit => {
         const start = Math.max(0, rawIndexAtFolded(message.raw, at) - 40);
         return {
@@ -260,7 +275,8 @@ export class SessionSearchService {
           title: title || "Untitled",
           snippet: snippetOf(message.raw.slice(start)),
           score: 0.3,
-          matchType: "lexical"
+          matchType: "lexical",
+          ...(message.messageId ? { messageId: message.messageId } : {})
         };
       };
       const phrase = content.messages.find((message) => message.folded.includes(needle));
@@ -312,7 +328,7 @@ export class SessionSearchService {
         .filter((message) => message.text.length > 0)
         .map((message) => {
           const raw = searchedText(message);
-          return { role: message.role, raw, folded: foldForMatch(raw) };
+          return { role: message.role, raw, folded: foldForMatch(raw), ...messageIdOf(message) };
         })
     };
     this.lexicalIndex.set(session.id, entry);
@@ -340,10 +356,13 @@ export class SessionSearchService {
         continue;
       }
 
-      const vectors = await this.deps.embed(newChunks, "document");
+      const vectors = await this.deps.embed(
+        newChunks.map((chunk) => chunk.text),
+        "document"
+      );
       if (!vectors) return; // embeddings went away mid-search — keep what we have
       const embedded = newChunks
-        .map((text, i) => ({ text, vector: vectors[i] ?? [] }))
+        .map((chunk, i) => ({ ...chunk, vector: vectors[i] ?? [] }))
         .filter((c) => c.vector.length > 0);
       this.index.set(session.id, {
         messageCount: session.messageCount,

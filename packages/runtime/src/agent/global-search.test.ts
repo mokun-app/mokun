@@ -239,6 +239,7 @@ describe("GlobalSearchService", () => {
         sessionId: "s-receipts",
         title: "Belege sortieren",
         snippet: "the tomato receipts",
+        messageId: "m-7",
         score: 0.3,
         matchType: "lexical" as const
       },
@@ -258,6 +259,7 @@ describe("GlobalSearchService", () => {
       ["s-receipts", "lexical"]
     ]);
     expect(result.chats[1]?.subtitle).toBe("the tomato receipts");
+    expect(result.chats.map((hit) => hit.messageId)).toEqual([undefined, "m-7"]);
     // The transcript search sees every searchable chat, not just one project's.
     const passed = searchSessions.mock.calls[0]?.[2] ?? [];
     expect(passed.map((session) => session.id).sort()).toEqual(["s-old", "s-receipts", "s-tomato"]);

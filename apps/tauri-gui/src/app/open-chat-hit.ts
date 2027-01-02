@@ -9,6 +9,7 @@
 
 import type { ChatStore } from "../application/chat-store.js";
 import type { ChatProjectSummary } from "../application/session-store.js";
+import { aimAtMessage } from "../features/chat/transcript-aim.js";
 import { paletteOpenPlan, type SearchHit } from "../features/search/search-palette-model.js";
 import { focusChatInProject } from "./use-library-commands.js";
 
@@ -62,6 +63,7 @@ export function openChatHit(context: OpenChatContext, hit: SearchHit): void {
     activeProjectId: context.inChatTab ? context.activeProjectId : null,
     displayedSessionId: context.displayedSessionId
   });
+  if (hit.messageId) aimAtMessage(hit.sessionId ?? hit.id, hit.messageId);
   if (plan.kind === "chat") {
     context.leave();
     void context.selectSession(plan.sessionId);

@@ -64,7 +64,8 @@ extension ChatView {
     }
 
     func handleHighlightMessage(_ messageId: String?, proxy: ScrollViewProxy) {
-        guard let msgId = messageId else { return }
+        // A search hit in another chat: the chat it aims at takes it when it opens.
+        guard let msgId = messageId, highlightIsForThisChat else { return }
         let expectedSessionId = apiService.displayedSessionId
         let jumped = timeline.jumpToMessage(
             msgId,
@@ -74,14 +75,29 @@ extension ChatView {
             isStillCurrent: { apiService.displayedSessionId == expectedSessionId }
         )
         guard jumped else {
-            // A target that exists nowhere in the loaded chat must not leave the next chat in browse mode.
-            let loaded = apiService.currentState?.messages.contains { $0.id == msgId } == true
-            if !loaded, apiService.currentState?.transcriptOlderAvailable != true {
-                appState.highlightMessageId = nil
-            }
+            pageInHighlight()
             return
         }
         appState.highlightMessageId = nil
+    }
+
+    private var highlightIsForThisChat: Bool {
+        appState.highlightSessionId == nil || appState.highlightSessionId == apiService.currentState?.sessionId
+    }
+
+    /// A rebuilt transcript that does not hold the message aimed at, or was not aimed at one: show its end.
+    func landWithoutTarget(proxy: ScrollViewProxy) {
+        scrollToEnd(proxy: proxy, animated: false)
+        pageInHighlight()
+    }
+
+    /// Fetch the older pages up to a highlighted message this chat has not loaded. One that exists nowhere is
+    /// dropped: it must not leave the next chat in browse mode.
+    private func pageInHighlight() {
+        guard let id = appState.highlightMessageId, highlightIsForThisChat,
+              apiService.currentState?.messages.isEmpty == false, !isMessageLoaded(id) else { return }
+        appState.highlightMessageId = nil
+        if apiService.currentState?.transcriptOlderAvailable == true { revealOutlineAnchor(id) }
     }
 
     func handleGeneratingChange(
