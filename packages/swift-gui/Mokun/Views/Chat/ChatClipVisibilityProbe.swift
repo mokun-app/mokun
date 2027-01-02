@@ -248,6 +248,7 @@ struct ChatScrollIntentObserver: NSViewRepresentable {
         var onClipMetricsChanged: (ChatClipMetrics) -> Void = { _ in }
         private var clipObservation: ChatClipObservation?
         private var clipMetricsReportScheduled = false
+        private var stepToken: NSObjectProtocol?
 
         /// Sits inside the document; must never take a click away from a row.
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -255,6 +256,23 @@ struct ChatScrollIntentObserver: NSViewRepresentable {
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             observeScrollView()
+            observeScrollKeys()
+        }
+
+        private func observeScrollKeys() {
+            stepToken.map(NotificationCenter.default.removeObserver)
+            stepToken = window.map { window in
+                NotificationCenter.default.addObserver(
+                    forName: TranscriptScrollStep.requested, object: window, queue: nil
+                ) { [weak self] note in
+                    let step = note.userInfo?["step"] as? TranscriptScrollStep
+                    MainActor.assumeIsolated {
+                        guard let self, let step, let scrollView = self.enclosingScrollView else { return }
+                        self.onUserScroll()
+                        step.scroll(scrollView)
+                    }
+                }
+            }
         }
 
         private func reportClipMetrics() {

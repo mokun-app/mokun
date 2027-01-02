@@ -609,6 +609,7 @@ App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard s
 | **⌘.**               | Stop generation                                                               |
 | **⌘F**               | Find in the open thread                                                       |
 | **↑ / ↓**            | Earlier sent messages, in an empty composer                                   |
+| **Page Up / Down**   | Scroll the chat; **Home / End** go to its start and end in an empty composer  |
 | **⌘⇧F**              | Find in chats; in Code mode, search in files                                  |
 | **⌘P**               | Go to File (Code mode)                                                        |
 | **⌘W**               | Close the open file in the editor; with none open, the window                 |

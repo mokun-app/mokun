@@ -38,6 +38,7 @@ import type { ComposerSendResult } from "./composer-types.js";
 import { answerPromptFromComposer } from "../interactions/inline-prompt-chrome.js";
 import { useSessionDrafts } from "./use-session-drafts.js";
 import { useFileMention, type FileMentionSearch } from "./use-file-mention.js";
+import { scrollTranscriptWith } from "./transcript-scroll-keys.js";
 import { useMessageRecall, type RecallSource } from "./use-message-recall.js";
 import { uiText } from "../../i18n/ui-text.js";
 
@@ -85,6 +86,7 @@ function fieldKey(
   event: KeyboardEvent<HTMLTextAreaElement>,
   input: Pick<ComposerDraftInput, "editing" | "onStop" | "onCycleMode">
 ): boolean {
+  if (scrollTranscriptWith(event)) return true;
   const backTab = event.key === "Tab" && event.shiftKey;
   const act =
     event.key === "Escape"

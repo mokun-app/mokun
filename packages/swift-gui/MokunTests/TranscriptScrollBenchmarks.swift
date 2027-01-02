@@ -566,6 +566,49 @@ final class TranscriptViewportCoverageTests: XCTestCase {
         XCTAssertNil(harness.appState.highlightMessageId)
     }
 
+    private func messageField(in view: NSView) -> SendableTextView? {
+        if let field = view as? SendableTextView { return field }
+        for child in view.subviews {
+            if let field = messageField(in: child) { return field }
+        }
+        return nil
+    }
+
+    private func press(_ key: NSEvent.SpecialKey, in field: SendableTextView) {
+        let typed = String(key.unicodeScalar)
+        guard let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: field.window?.windowNumber ?? 0,
+            context: nil, characters: typed, charactersIgnoringModifiers: typed, isARepeat: false, keyCode: 0
+        ) else { return XCTFail("no key event") }
+        field.keyDown(with: event)
+    }
+
+    func testPageKeysInTheMessageFieldScrollTheTranscript() async throws {
+        let harness = try PerfHarness.scrollFixture()
+        defer { harness.close() }
+        await harness.settle()
+        let messages = PerfFixtures.transcript(prefix: "keys", rows: 60, assistantBytes: 1_500, seed: 8)
+        await harness.deliver(PerfFixtures.envelope("state", try PerfFixtures.stateJSON(sessionId: "keys", messages: messages)))
+        await harness.settle()
+        for _ in 0..<30 { await harness.frame() }
+        let composer = try XCTUnwrap(messageField(in: harness.host))
+        var seen: [PerfScrollSnapshot] = []
+        for key in [NSEvent.SpecialKey.pageUp, .pageUp, .pageDown, .home, .end, .home] {
+            // The last Home meets a draft and belongs to its text.
+            if seen.count == 5 { composer.string = "A draft" }
+            press(key, in: composer)
+            for _ in 0..<40 { await harness.frame() }
+            seen.append(try XCTUnwrap(harness.scrollSnapshot()))
+        }
+        let half = seen[0].visibleHeight / 2
+        XCTAssertGreaterThan(seen[0].distanceFromBottom, half)
+        XCTAssertGreaterThan(seen[1].distanceFromBottom, seen[0].distanceFromBottom + half)
+        XCTAssertLessThan(seen[2].distanceFromBottom, seen[1].distanceFromBottom - half)
+        XCTAssertLessThan(seen[3].clipTop, 12)
+        XCTAssertLessThan(seen[4].distanceFromBottom, 12)
+        XCTAssertLessThan(seen[5].distanceFromBottom, 12)
+    }
+
     /// Opening a chat issues one programmatic scroll; the anchor registry carries the clip the rest of the way.
     func testOpeningAChatEndsAtTheTail() async throws {
         let harness = try PerfHarness.scrollFixture()

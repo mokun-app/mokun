@@ -307,6 +307,7 @@
 		CHATATTACH001 /* ChatAttachmentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATATTACH011 /* ChatAttachmentSupport.swift */; };
 		CHATCHROME1 /* ChatChromeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATCHROME2 /* ChatChromeViews.swift */; };
 		CHATCLIPVIS01 /* ChatClipVisibilityProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATCLIPVIS11 /* ChatClipVisibilityProbe.swift */; };
+		D1F5C0100220 /* TranscriptScrollKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F5C0100221 /* TranscriptScrollKeys.swift */; };
 		CHATCOMMAND01 /* ChatCommandControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATCOMMAND11 /* ChatCommandControls.swift */; };
 		CHATCQLIST001 /* ComposerDockQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATCQLIST002 /* ComposerDockQueue.swift */; };
 		CHATDELIV001 /* ChatDeliverablePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATDELIV011 /* ChatDeliverablePolicy.swift */; };
@@ -1679,6 +1680,7 @@
 		CHATATTACH011 /* ChatAttachmentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatAttachmentSupport.swift; sourceTree = "<group>"; };
 		CHATCHROME2 /* ChatChromeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatChromeViews.swift; sourceTree = "<group>"; };
 		CHATCLIPVIS11 /* ChatClipVisibilityProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatClipVisibilityProbe.swift; sourceTree = "<group>"; };
+		D1F5C0100221 /* TranscriptScrollKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptScrollKeys.swift; sourceTree = "<group>"; };
 		CHATCOMMAND11 /* ChatCommandControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCommandControls.swift; sourceTree = "<group>"; };
 		CHATCQLIST002 /* ComposerDockQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerDockQueue.swift; sourceTree = "<group>"; };
 		CHATDELIV011 /* ChatDeliverablePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDeliverablePolicy.swift; sourceTree = "<group>"; };
@@ -3443,6 +3445,7 @@
 				CHATRENDER11 /* ChatRenderState.swift */,
 				CHATRENDERPG11 /* ChatRenderState+OlderPagination.swift */,
 				CHATCLIPVIS11 /* ChatClipVisibilityProbe.swift */,
+				D1F5C0100221 /* TranscriptScrollKeys.swift */,
 				CHATHISTISO11 /* ChatHistoryIsolation.swift */,
 				CHROMEPL011 /* ChatChromePolicy.swift */,
 				EMPTYCONV011 /* EmptyConversationView.swift */,
@@ -5145,6 +5148,7 @@
 				CHATRENDER01 /* ChatRenderState.swift in Sources */,
 				CHATRENDERPG01 /* ChatRenderState+OlderPagination.swift in Sources */,
 				CHATCLIPVIS01 /* ChatClipVisibilityProbe.swift in Sources */,
+				D1F5C0100220 /* TranscriptScrollKeys.swift in Sources */,
 				CHATHISTISO01 /* ChatHistoryIsolation.swift in Sources */,
 				CHROMEPL001 /* ChatChromePolicy.swift in Sources */,
 				EMPTYCONV001 /* EmptyConversationView.swift in Sources */,

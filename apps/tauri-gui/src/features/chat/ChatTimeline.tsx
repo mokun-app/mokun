@@ -355,7 +355,7 @@ function TimelineFrameView({
     <div ref={frameRef} style={{ position: "relative", height: "100%", minHeight: 0 }}>
       <div
         ref={containerRef}
-        aria-label={uiText("chat.timeline.transcript")}
+        {...{ "aria-label": uiText("chat.timeline.transcript"), "data-transcript": "" }}
         onScroll={(event) => {
           setPinned(isNearBottom(event.currentTarget));
           onScrollTop(event.currentTarget.scrollTop);

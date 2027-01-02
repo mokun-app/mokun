@@ -22,6 +22,10 @@ struct ComposerFieldKeys {
             act()
             return true
         }
+        if let step = TranscriptScrollStep(event, fieldIsEmpty: field.string.isEmpty) {
+            step.request(in: field.window)
+            return true
+        }
         return answersQuestion && field.string.isEmpty && Self.answers(event)
             && field.window?.performKeyEquivalent(with: event) == true
     }
