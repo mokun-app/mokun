@@ -226,7 +226,7 @@ struct TurnCollapsedExploreGroup: View {
                     )
                     headerCluster(headerSourceSteps, trailing: trailing, showsDiff: shipped.showsDiff)
                     if !stoppable.isEmpty {
-                        let room = StopCommandButton.room(for: stoppable.count)
+                        let room = StopButton.room(for: stoppable.count)
                         Color.clear.frame(width: room.width, height: room.height)
                             .anchorPreference(key: StopCommandSlot.self, value: .bounds) { $0 }
                     }

@@ -40,7 +40,7 @@ describe("SubAgentCups", () => {
   it("draws a cup per running agent with a tooltip and opens the agent on click", () => {
     const open = vi.fn();
     render(
-      <SubAgentInspectorProvider shown open={open}>
+      <SubAgentInspectorProvider shown open={open} stop={vi.fn()}>
         <SubAgentCups mode="light" runs={runsOf(["a1", "Latte", "running"])} />
       </SubAgentInspectorProvider>
     );

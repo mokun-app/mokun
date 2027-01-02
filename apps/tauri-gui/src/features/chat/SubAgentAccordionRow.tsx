@@ -137,6 +137,7 @@ export function SubAgentAccordionRow({
           name={run.name}
           model={model}
           now={now}
+          stop={inspector && agentId ? () => inspector.stop(agentId) : undefined}
           onClose={() => setDetailOpen(false)}
         />
       ) : null}

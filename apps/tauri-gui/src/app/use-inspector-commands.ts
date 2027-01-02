@@ -42,13 +42,18 @@ import { readFileChangeResult, type FileChangeView } from "../domain/file-change
 import { shellTaskApiFor } from "./shell-task-api.js";
 import type { BackgroundTaskApi } from "../features/inspector/use-background-tasks.js";
 import { uiText } from "../i18n/ui-text.js";
+import { stopSubAgent } from "./sub-agent-stop.js";
 import { useGitChanges } from "./use-git-changes.js";
 
-type PanelCommands = Pick<InspectorCommands, "selectPanel" | "selectSubAgent" | "openSubAgent">;
+type PanelCommands = Pick<
+  InspectorCommands,
+  "selectPanel" | "selectSubAgent" | "openSubAgent" | "stopSubAgent"
+>;
 
-/** Tab and Agents-tab selection: pure state moves plus the persisted tab. */
+/** Tab and Agents-tab selection, pure state moves plus the persisted tab, and the stop of an agent. */
 function panelCommands(
-  setInspector: (update: (prev: InspectorState) => InspectorState) => void
+  setInspector: (update: (prev: InspectorState) => InspectorState) => void,
+  chatStore: ChatStore
 ): PanelCommands {
   return {
     selectPanel: (panel) => {
@@ -59,7 +64,8 @@ function panelCommands(
     openSubAgent: (agentId) => {
       persistInspectorPanel("agents");
       setInspector((prev) => panelSelected(subAgentSelected(prev, agentId), "agents"));
-    }
+    },
+    stopSubAgent: (agentId) => stopSubAgent(chatStore, agentId)
   };
 }
 
@@ -71,6 +77,8 @@ export interface InspectorCommands {
   selectSubAgent: (agentId: string | null) => void;
   /** Shows an agent in the Sub-Agents tab. */
   openSubAgent: (agentId: string) => void;
+  /** Ends one running agent of the shown chat; false when it could not be stopped. */
+  stopSubAgent: (agentId: string) => Promise<boolean>;
   /** Selects (null: clears) the artifact — the chat Overview drills into the selection. */
   selectArtifact: (path: string | null) => void;
   /** The chat Overview is on screen: clears the unread dot. */
@@ -219,7 +227,7 @@ export function useInspectorCommands(
   return {
     inspector,
     workspaceChanges,
-    ...panelCommands(setInspector),
+    ...panelCommands(setInspector, chatStore),
     selectArtifact: (path) => setInspector((prev) => artifactSelected(prev, path)),
     markArtifactsSeen,
     promoteArtifact,

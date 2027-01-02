@@ -4,6 +4,7 @@
  * dialogs. Plain functions over the model — no state or effects here.
  */
 
+import { inspectorReveals } from "./inspector-reveals.js";
 import type { JSX } from "react";
 import { selectGenerating } from "../application/chat-store.js";
 import { shellDesignPreviewOpen } from "../application/design-shell.js";
@@ -159,23 +160,6 @@ function chatColumnNode(
       </SurfaceTransition>
     </ProviderWarningProvider>
   );
-}
-
-/** What the chat opens in the inspector beside it. */
-function inspectorReveals({ inspectorCommands, shellLayout }: AppModel) {
-  return {
-    subAgentInspector: {
-      shown: shellLayout.layout.showsRightInspector,
-      open: (agentId: string): void => {
-        inspectorCommands.openSubAgent(agentId);
-        shellLayout.panels.revealInspector();
-      }
-    },
-    showWorkingFolder: (): void => {
-      inspectorCommands.selectPanel("folder");
-      shellLayout.panels.revealInspector();
-    }
-  };
 }
 
 /** "Open provider" on the pill's warning: Settings › Providers with the unreachable provider selected. */

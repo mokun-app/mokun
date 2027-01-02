@@ -37,12 +37,20 @@ export interface AgentsPanelProps {
   runs: ReadonlyArray<SubAgentRun>;
   selectedId: string | null;
   onSelect: (agentId: string | null) => void;
+  /** Ends a running agent; false when it could not be stopped. */
+  onStop?: ((agentId: string) => Promise<boolean>) | undefined;
 }
 
 /** Side padding of the Agents tab. @provenance design */
 const INSET = 14;
 
-export function AgentsPanel({ mode, runs, selectedId, onSelect }: AgentsPanelProps): JSX.Element {
+export function AgentsPanel({
+  mode,
+  runs,
+  selectedId,
+  onSelect,
+  onStop
+}: AgentsPanelProps): JSX.Element {
   const running = runs.filter(isSubAgentRunning);
   const now = useNow(running.length > 0);
   const selected = selectedId === null ? null : runs.find((run) => run.agentId === selectedId);
@@ -56,6 +64,7 @@ export function AgentsPanel({ mode, runs, selectedId, onSelect }: AgentsPanelPro
           model={selected.model}
           now={now}
           inset={INSET}
+          stop={onStop && (() => onStop(selected.agentId))}
           stepsOpen={false}
         />
       </div>

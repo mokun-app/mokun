@@ -1,4 +1,4 @@
-/** Stops the one command a running call waits on; the answer goes on without it. */
+/** Stops one running command or sub-agent; the answer goes on without it. */
 
 import { useState, type JSX } from "react";
 import type { ChatStepView } from "../../domain/presentation.js";
@@ -12,38 +12,39 @@ export function StopCommandButtons({ steps }: { steps: readonly ChatStepView[] }
   return steps.flatMap((step) =>
     isRunning(step.phase) && step.shellTaskId
       ? [
-          <StopCommandButton
+          <StopButton
             key={step.shellTaskId}
-            taskId={step.shellTaskId}
-            {...(step.command ? { command: step.command } : {})}
-            stop={stop}
+            label={uiText("chat.turn.stopCommand")}
+            {...(step.command ? { of: step.command } : {})}
+            stop={() => stop(step.shellTaskId!)}
           />
         ]
       : []
   );
 }
 
-function StopCommandButton({
-  taskId,
-  command,
+export function StopButton({
+  label,
+  of,
   stop
 }: {
-  taskId: string;
-  command?: string;
-  stop: (taskId: string) => Promise<boolean>;
+  label: string;
+  /** What it stops, where the row does not show it whole. */
+  of?: string;
+  /** False when it could not be stopped. */
+  stop: () => Promise<boolean>;
 }): JSX.Element {
   const [stopping, setStopping] = useState(false);
-  const label = uiText("chat.turn.stopCommand");
   return (
     <button
       type="button"
       className="cx-stop-command cx-xfade-in"
       disabled={stopping}
       aria-label={label}
-      title={command ? `${label}\n${command}` : label}
+      title={of ? `${label}\n${of}` : label}
       onClick={() => {
         setStopping(true);
-        void stop(taskId).then((stopped) => {
+        void stop().then((stopped) => {
           if (!stopped) setStopping(false);
         });
       }}

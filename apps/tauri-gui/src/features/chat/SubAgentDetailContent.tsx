@@ -8,13 +8,7 @@
 
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import {
-  SUB_AGENT_OUTCOME_LABEL,
-  subAgentElapsedLabel,
-  subAgentStepCountLabel,
-  subAgentTokensLabel,
-  type SubAgentRowModel
-} from "../../domain/sub-agents.js";
+import { subAgentElapsedLabel, type SubAgentRowModel } from "../../domain/sub-agents.js";
 import { Icon } from "../../ui/icons/Icon.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
@@ -24,14 +18,13 @@ import {
   radii,
   iconSizes,
   lineHeights,
-  roleStyle,
   sizeStyle,
   typeScale
 } from "../../ui/theme/tokens.js";
 import type { PresentationIcon } from "../../domain/presentation.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
-import { SubAgentIcon, SubAgentTypeFact } from "./SubAgentIcon.js";
-import { SubAgentStatusGlyph, subAgentStatusTint } from "./SubAgentStatusGlyph.js";
+import { SubAgentDetailHeader } from "./SubAgentDetailHeader.js";
+import { SubAgentStatusGlyph } from "./SubAgentStatusGlyph.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 /** Step node diameter on the rail. @provenance design */
@@ -50,6 +43,8 @@ export interface SubAgentDetailContentProps {
   inset: number;
   /** Extra trailing room in the header (the dialog's close button). */
   headerEndInset?: number;
+  /** Ends the run while it goes on; false when it could not be stopped. */
+  stop?: (() => Promise<boolean>) | undefined;
   /** The step list starts open (the dialog) or folded (the inspector). */
   stepsOpen: boolean;
 }
@@ -72,13 +67,14 @@ export function SubAgentDetailContent(props: SubAgentDetailContentProps): JSX.El
       data-role="sub-agent-detail"
       style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}
     >
-      <DetailHeader
+      <SubAgentDetailHeader
         mode={mode}
         name={name}
         model={model}
         now={now}
         inset={inset}
         endInset={headerEndInset}
+        stop={running ? props.stop : undefined}
       />
       <TaskSection mode={mode} brief={model.brief.trim()} inset={inset} />
       <ReportSection mode={mode} model={model} inset={inset} />
@@ -96,86 +92,6 @@ export function SubAgentDetailContent(props: SubAgentDetailContentProps): JSX.El
 
 function sectionTitleStyle(mode: ThemeMode): CSSProperties {
   return { ...sizeStyle("body", "medium"), color: paletteFor(mode).inkMuted };
-}
-
-function DetailHeader({
-  mode,
-  name,
-  model,
-  now,
-  inset,
-  endInset
-}: {
-  mode: ThemeMode;
-  name: string;
-  model: SubAgentRowModel;
-  now: number;
-  inset: number;
-  endInset: number;
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  const tokens = subAgentTokensLabel(model.tokens);
-  const facts = [
-    SUB_AGENT_OUTCOME_LABEL[model.status],
-    subAgentStepCountLabel(model.rail.length + model.omittedSteps),
-    subAgentElapsedLabel(model.startedAt, model.endedAt ?? now),
-    ...(tokens ? [tokens] : [])
-  ];
-  return (
-    <header
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
-        padding: `22px ${inset}px 16px`,
-        paddingInlineEnd: inset + endInset,
-        boxShadow: `inset 0 -1px 0 ${withAlpha(palette.borderSoft, 0.6)}`
-      }}
-    >
-      <SubAgentIcon icon={model.icon} size={48} muted={model.status === "interrupted"} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-        <h2
-          style={{
-            margin: 0,
-            ...roleStyle("panelTitle"),
-            color: palette.ink,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis"
-          }}
-        >
-          {name}
-        </h2>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            columnGap: 6,
-            ...sizeStyle("body"),
-            color: palette.inkMuted,
-            fontVariantNumeric: "tabular-nums"
-          }}
-        >
-          <SubAgentTypeFact model={model} />
-          {facts.map((fact, index) => (
-            <span key={index} style={{ display: "inline-flex", gap: 6, whiteSpace: "nowrap" }}>
-              {index > 0 ? <span aria-hidden="true">·</span> : null}
-              <span
-                style={
-                  index === 0
-                    ? { color: withAlpha(subAgentStatusTint(model.status, mode), 0.9) }
-                    : undefined
-                }
-              >
-                {fact}
-              </span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </header>
-  );
 }
 
 function TaskSection({

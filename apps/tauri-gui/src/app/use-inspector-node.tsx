@@ -44,6 +44,7 @@ function useInspectorActions(input: ShellNodesInput) {
   return useStableActions({
     selectPanel: inspectorCommands.selectPanel,
     selectSubAgent: inspectorCommands.selectSubAgent,
+    stopSubAgent: inspectorCommands.stopSubAgent,
     selectArtifact: inspectorCommands.selectArtifact,
     markArtifactsSeen: inspectorCommands.markArtifactsSeen,
     renderDocumentPages: inspectorCommands.canvasReaders.pages,
@@ -76,6 +77,19 @@ function usePageInDesign(
     const copy = relativeUnder(project, files);
     return copy === null ? undefined : (page) => open(page && `${copy}/${page}`);
   }, [open, project, files]);
+}
+
+/** The Sub-Agents slot: the chat's agents, or the one drilled into. */
+function agentsPanel(input: ShellNodesInput, actions: InspectorActions): JSX.Element {
+  return (
+    <AgentsPanel
+      mode={input.theme}
+      runs={input.chatOverview.subAgentRuns}
+      selectedId={input.inspectorCommands.inspector.selectedSubAgentId}
+      onSelect={actions.selectSubAgent}
+      onStop={actions.stopSubAgent}
+    />
+  );
 }
 
 /** The Uncommitted-files slot: the list whose rows open in the changes column. */
@@ -278,14 +292,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
                 openPageInDesign
               }),
           changes: changesPanel(input, actions),
-          agents: (
-            <AgentsPanel
-              mode={theme}
-              runs={subAgentRuns}
-              selectedId={inspector.selectedSubAgentId}
-              onSelect={actions.selectSubAgent}
-            />
-          ),
+          agents: agentsPanel(input, actions),
           runlog: backgroundPanel
         }}
       />

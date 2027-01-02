@@ -7,6 +7,7 @@ import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-g
 import type { ProviderGateway } from "../../models/provider-types.js";
 import { endpointDecodeWidth, servingEndpointKey } from "../../provider/serving-slots.js";
 import { runSubAgentSession } from "../sub-agent/sub-agent-executor.js";
+import { cancelMarker } from "../sub-agent/sub-agent-user-stop.js";
 import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree-merge.js";
 import type { SubAgentEventHandler, SubAgentRunResult } from "../sub-agent/types.js";
 import type { ProjectHookRunner } from "../hooks/project-hooks.js";
@@ -72,7 +73,7 @@ export async function executeSubAgentRun(
     if (!releaseSlot) {
       return {
         result: {
-          output: "[sub-agent cancelled before it started]",
+          output: `${cancelMarker(signal)} before it started`,
           finalMessage: "",
           completedNaturally: false,
           stoppedBy: "cancelled",

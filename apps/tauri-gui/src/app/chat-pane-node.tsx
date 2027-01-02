@@ -34,7 +34,10 @@ import { ChatView } from "../features/chat/ChatView.js";
 import { runStateActions } from "./run-state-actions.js";
 import { IncognitoChip } from "../features/chat/IncognitoChip.js";
 import type { ComposerProps } from "../features/chat/composer-types.js";
-import { SubAgentInspectorProvider } from "../features/chat/sub-agent-inspector.js";
+import {
+  SubAgentInspectorProvider,
+  type SubAgentInspectorPort
+} from "../features/chat/sub-agent-inspector.js";
 import { StepImageHostProvider } from "../features/chat/step-image-host.js";
 import { BrowserStepHostProvider } from "../features/chat/browser-step-host.js";
 import type { BrowserPanePort } from "../features/browser/browser-pane-port.js";
@@ -114,7 +117,7 @@ export interface ChatPaneInput {
   /** Opens an agent's editor on the Agents page (a run chat's trigger link). */
   openAgentEditor: (name: string) => void;
   /** Opens a sub-agent in the inspector; `shown`: the inspector is on screen with an Agents tab. */
-  subAgentInspector: { shown: boolean; open: (agentId: string) => void };
+  subAgentInspector: SubAgentInspectorPort;
   /** A chat project's home on a tab and section (the composer's project tag leads there). */
   openProjectHome?: ChatDestinationCommands["openProjectHome"] | undefined;
   /** Selects the inspector's Folder tab (opening the inspector when it is hidden). */
@@ -304,10 +307,7 @@ function renderImageHost(input: ChatPaneInput): ReactNode {
       sessionId={input.view.focusedSessionId}
       workspaceRoot={chatFilesRoot(input.view.stream)}
     >
-      <SubAgentInspectorProvider
-        shown={input.subAgentInspector.shown}
-        open={input.subAgentInspector.open}
-      >
+      <SubAgentInspectorProvider {...input.subAgentInspector}>
         {renderChatView(input)}
       </SubAgentInspectorProvider>
     </StepImageHostProvider>

@@ -24,12 +24,14 @@ export function SubAgentDetailDialog({
   name,
   model,
   now,
+  stop,
   onClose
 }: {
   mode: ThemeMode;
   name: string;
   model: SubAgentRowModel;
   now: number;
+  stop?: (() => Promise<boolean>) | undefined;
   onClose: () => void;
 }): JSX.Element {
   return (
@@ -57,6 +59,7 @@ export function SubAgentDetailDialog({
           now={now}
           inset={SHELL_MODAL_METRICS.contentInset}
           headerEndInset={CLOSE_BUTTON_INSET}
+          stop={stop}
           stepsOpen
         />
       </div>

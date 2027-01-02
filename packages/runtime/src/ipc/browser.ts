@@ -68,6 +68,7 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "fetchTurnDetails",
   "fetchMessageDetails",
   "fetchSubAgentChat",
+  "stopSubAgent",
   "fetchOlderMessages",
   "saveWhiteboard",
   "workspaceFileOperation",

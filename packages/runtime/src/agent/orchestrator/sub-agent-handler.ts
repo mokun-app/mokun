@@ -1,3 +1,4 @@
+import { allowUserStop } from "../sub-agent/sub-agent-user-stop.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { appendParentMessage } from "../sub-agent/sub-agent-executor.js";
 import type {
@@ -284,6 +285,7 @@ export class SubAgentHandler {
     parentSignal?.addEventListener("abort", onParentAbort, { once: true });
     if (parentSignal?.aborted) abort.abort();
     entry.abort = abort;
+    const closeUserStop = allowUserStop(state.id, abort);
     entry.runSignal = parentSignal;
     entry.resultSeen = false;
     const observer = this.runObserver;
@@ -298,7 +300,10 @@ export class SubAgentHandler {
         entry,
         abort.signal,
         onProgress,
-        () => parentSignal?.removeEventListener("abort", onParentAbort)
+        () => {
+          closeUserStop();
+          parentSignal?.removeEventListener("abort", onParentAbort);
+        }
       );
       noteOutsideText();
       return settleRun(events, entry, executed, carried, observer);

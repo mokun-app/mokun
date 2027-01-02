@@ -5,6 +5,7 @@ import type { StoreMessage } from "../../contracts/store-message.js";
 import { handleSessionAction } from "../../ipc/processors/session-processor.js";
 import { projectMessagesForWire } from "../../ipc/turn-fidelity-plane.js";
 import type { AgentEventHandler, AnyAgentEvent } from "../events.js";
+import { allowUserStop } from "../sub-agent/sub-agent-user-stop.js";
 import { AgentStore } from "../store/agent-store.js";
 import { AgentEventBridge } from "./agent-event-bridge.js";
 
@@ -219,5 +220,20 @@ describe("a sub-agent's own chat", () => {
   it("refuses an agent the chat does not know", async () => {
     const { fetch } = world();
     await expect(fetch("fetchSubAgentChat")).rejects.toThrow(`Sub-agent not found: ${AGENT}`);
+  });
+
+  it("is stopped only through the chat it works for", async () => {
+    const { start, fetch } = world();
+    const abort = new AbortController();
+    const close = allowUserStop(AGENT, abort);
+    expect(await fetch("stopSubAgent")).toEqual({ success: false });
+    start("Check the tides");
+    expect(await fetch("stopSubAgent", { id: "s2" })).toEqual({ success: false });
+    expect(abort.signal.aborted).toBe(false);
+
+    expect(await fetch("stopSubAgent")).toEqual({ success: true });
+
+    expect(abort.signal.aborted).toBe(true);
+    close();
   });
 });

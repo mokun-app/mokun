@@ -14,6 +14,7 @@ import { SubAgentHandler } from "./sub-agent-handler.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { buildUnavailableParentBrief } from "../sub-agent/sub-agent-per-call-guards.js";
 import { queuedText } from "./sub-agent-run-report.js";
+import { stopRunningSubAgent } from "../sub-agent/sub-agent-user-stop.js";
 import { RunSlots } from "./sub-agent-run-slots.js";
 
 type Request = { model: string; messages: ProviderMessage[] };
@@ -380,6 +381,22 @@ describe("SubAgentHandler", () => {
     expect(outcome).not.toBe("timeout");
     expect(outcome).toMatch(/\[sub-agent \S+ returned partial or interrupted result/);
     expect(outcome).toContain(`subagent_task action="message" with agent_id "${agentId}"`);
+  });
+
+  it("gives the main agent the user as the one who stopped an agent", async () => {
+    const gateway = fakeGateway(() => new Promise<string>(() => undefined));
+    const { handler, events } = makeHandler(gateway);
+    const report = handler.handleSpawnSubAgent(
+      call("spawn_subagent", { prompt: "Long job", agent_type: "explore" })
+    );
+    await vi.waitFor(() => expect(gateway.requests).toHaveLength(1));
+    const started = events.find((event) => event.type === "child_added")!;
+    const { childId } = started as { childId: string };
+
+    expect(stopRunningSubAgent(childId)).toBe(true);
+
+    expect((await report).output).toContain("[sub-agent stopped by the user]");
+    expect(stopRunningSubAgent(childId)).toBe(false);
   });
 
   it("answers unknown agents and lists the roster", async () => {

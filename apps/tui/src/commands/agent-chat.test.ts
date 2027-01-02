@@ -95,4 +95,17 @@ describe("an opened sub-agent", () => {
     expect(shown()).toContain("✓ Read tide.ts");
     expect(shown()).toContain("It lists two tides.");
   });
+
+  it("is stopped by a key while it works, and not once it is done", async () => {
+    const stops = (host: ReturnType<typeof opened>["host"]) =>
+      host.calls.filter(([method]) => method === "stopSubAgent");
+    const answers = { fetchSubAgentChat: chat([]), stopSubAgent: { success: true } };
+    const working = opened("running", answers);
+    working.panel.handleInput("\u0004");
+    expect(stops(working.host)).toEqual([["stopSubAgent", { id: "s1", agentId: "heron" }]]);
+
+    const finished = opened("completed", answers);
+    finished.panel.handleInput("\u0004");
+    expect(stops(finished.host)).toEqual([]);
+  });
 });

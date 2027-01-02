@@ -115,7 +115,7 @@ extension CompanionAPI {
         "resolvePermission", "resolvePlanApproval", "resolveUserInput", "chooseInlineWidgetReply",
         "setTaskMcpServers", "setModel", "setChatWorkingFolder",
         "patchSessionPins", "fetchTurnDetails", "fetchMessageDetails",
-        "fetchSubAgentChat", "fetchOlderMessages",
+        "fetchSubAgentChat", "stopSubAgent", "fetchOlderMessages",
         "saveWhiteboard", "workspaceFileOperation", "writeWorkspaceFile",
         "getMcpAppView", "callMcpAppTool",
         "loadGitHistory", "loadGitHistoryCommit", "loadGitCommitFiles", "loadGitCommitHunks",

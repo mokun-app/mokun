@@ -112,6 +112,12 @@ private struct SubAgentDetailContent: View {
                 facts(display)
             }
             Spacer(minLength: 0)
+            if display.status == .running {
+                StopButton(
+                    label: String(localized: "Stop this sub-agent"),
+                    failure: String(localized: "The sub-agent could not be stopped")
+                ) { try await $0.stopSubAgent(run.record.agentId) }
+            }
         }
         .padding(.trailing, max(0, metrics.headerTrailing - metrics.trailing))
     }

@@ -1,6 +1,9 @@
 /** What the run produces: diff, subagents, shell tasks, context. */
 
-import { collectSubAgentRuns } from "../../../tauri-gui/src/domain/sub-agent-runs.js";
+import {
+  collectSubAgentRuns,
+  type SubAgentRun
+} from "../../../tauri-gui/src/domain/sub-agent-runs.js";
 import {
   readActiveSubAgents,
   SUB_AGENT_OUTCOME_LABEL
@@ -70,7 +73,22 @@ export function runs(app: App) {
 }
 
 export const openSubAgent = (app: App, agentId: string): void =>
-  openAgentChat(app, agentId, () => runs(app).find((run) => run.agentId === agentId));
+  openAgentChat(
+    app,
+    agentId,
+    () => runs(app).find((run) => run.agentId === agentId),
+    (run) => stopSubAgent(app, run)
+  );
+
+/** Ends one agent; the answer that started it goes on. */
+function stopSubAgent(app: App, run: SubAgentRun): void {
+  if (run.model.status !== "running") return app.say(`${run.name} is not running`);
+  const chat = { id: app.view().focusedSessionId ?? "", agentId: run.agentId };
+  app.attempt(async () => {
+    const answer = await app.call("stopSubAgent", chat);
+    if (!isRecord(answer) || answer.success !== true) throw new Error(`${run.name} had ended`);
+  }, `Stopped ${run.name}`);
+}
 
 function subagents(app: App): void {
   const live = () =>
@@ -80,7 +98,22 @@ function subagents(app: App): void {
       detail: run.model.title,
       run: () => openSubAgent(app, run.agentId)
     }));
-  app.list({ title: "Sub-agents", empty: "No sub-agents in this chat", items: live(), live });
+  app.list({
+    title: "Sub-agents",
+    empty: "No sub-agents in this chat",
+    items: live(),
+    live,
+    keys: [
+      {
+        key: "ctrl+d",
+        label: "stop",
+        run: (_item, index) => {
+          const run = runs(app)[index];
+          if (run) stopSubAgent(app, run);
+        }
+      }
+    ]
+  });
 }
 
 async function output(app: App, taskId: string, command: string): Promise<void> {

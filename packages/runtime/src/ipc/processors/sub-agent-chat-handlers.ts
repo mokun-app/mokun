@@ -3,6 +3,7 @@ import {
   finishedSubAgentRows,
   runningSubAgentChat
 } from "../../agent/event-bridge/sub-agent-chat.js";
+import { stopRunningSubAgent } from "../../agent/sub-agent/sub-agent-user-stop.js";
 import type { AgentState } from "../../contracts/agent-state.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 import type { SessionData } from "../../sessions/session-data.js";
@@ -65,6 +66,16 @@ export function handleFetchSubAgentChat(context: SessionProcessorContext, params
     streamingText: live?.streamingText ?? null,
     streamingReasoning: live?.streamingReasoning ?? null
   };
+}
+
+/** Only an agent of the chat named is stopped. */
+export function handleStopSubAgent({ deps }: SessionProcessorContext, params: unknown) {
+  const { id, agentId } = (params ?? {}) as { id?: string; agentId?: string };
+  if (!id || !agentId) throw new Error("stopSubAgent requires id and agentId");
+  const own =
+    deps.store.getState().sessionId === id &&
+    runningSubAgentChat(deps.store, agentId) !== undefined;
+  return { success: own && stopRunningSubAgent(agentId) };
 }
 
 /** A sub-agent turn's whole steps, for `fetchTurnDetails` with an `agentId`. */

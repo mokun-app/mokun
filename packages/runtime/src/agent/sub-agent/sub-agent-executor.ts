@@ -1,3 +1,4 @@
+import { cancelMarker } from "./sub-agent-user-stop.js";
 import type {
   ProviderMessage,
   ProviderToolDefinition
@@ -290,7 +291,7 @@ function finishSubAgentRun(
     stopMarker ??= marker;
   };
   if (config.abortSignal?.aborted && !completedNaturally) {
-    stop("cancelled", "[sub-agent cancelled]");
+    stop("cancelled", cancelMarker(config.abortSignal));
   } else if (!completedNaturally && progress.turnCount >= setup.maxTurns) {
     stop("turnLimit", `[Reached maximum turn limit (${setup.maxTurns}) — task may be incomplete]`);
   }
@@ -324,7 +325,7 @@ function failedSubAgentRun(
   // run is interrupted, not failed, and the session stays resumable.
   if (config.abortSignal?.aborted) {
     state.status = "completed";
-    const stopMarker = "[sub-agent cancelled]";
+    const stopMarker = cancelMarker(config.abortSignal);
     const cancelledOutput = `${progress.output.trim()}\n${stopMarker}`.trim();
     return {
       output: cancelledOutput,

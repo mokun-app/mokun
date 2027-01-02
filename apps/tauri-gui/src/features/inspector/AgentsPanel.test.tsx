@@ -92,4 +92,23 @@ describe("AgentsPanel", () => {
     render(ui);
     expect(screen.getByText("Running · 1")).toBeTruthy();
   });
+
+  it("stops a running agent and offers no stop once it is done", async () => {
+    const runs = collectSubAgentRuns(messages, [], 0);
+    const onStop = vi.fn(async () => true);
+    const shown = (selectedId: string) => (
+      <AgentsPanel
+        mode="light"
+        runs={runs}
+        selectedId={selectedId}
+        onSelect={vi.fn()}
+        onStop={onStop}
+      />
+    );
+    const { rerender } = render(shown("a2"));
+    fireEvent.click(screen.getByRole("button", { name: "Stop this sub-agent" }));
+    expect(onStop).toHaveBeenCalledWith("a2");
+    rerender(shown("a1"));
+    expect(screen.queryByRole("button", { name: "Stop this sub-agent" })).toBeNull();
+  });
 });

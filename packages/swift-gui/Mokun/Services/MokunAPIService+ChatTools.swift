@@ -76,6 +76,14 @@ protocol ActiveToolCatalogReading: AnyObject {
     func chatToolCatalog() async throws -> ActiveToolCatalog
 }
 
+extension MokunAPIService {
+    /// Ends one running sub-agent of the shown chat; the answer that started it goes on.
+    func stopSubAgent(_ agentId: String) async throws -> Bool {
+        guard let chat = currentState?.sessionId else { return false }
+        return try await performAction(method: "stopSubAgent", params: ["id": chat, "agentId": agentId])
+    }
+}
+
 extension MokunAPIService: ActiveToolCatalogReading {
     func chatToolCatalog() async throws -> ActiveToolCatalog {
         let raw = try await performActionRaw(method: "listChatToolCatalog", params: [:])

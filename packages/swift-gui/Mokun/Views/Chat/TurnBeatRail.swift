@@ -52,7 +52,7 @@ struct TurnBeatView: View {
             if !chips.isEmpty {
                 FlowLayout(spacing: 14) {
                     ForEach(chips) { item in
-                        HStack(spacing: StopCommandButton.spacing) {
+                        HStack(spacing: StopButton.spacing) {
                             TurnBeatCall(
                                 item: item, opens: bodies[item.id]?.opens ?? false, isOpen: open.contains(item.id)
                             ) { toggleChip(item.id) }

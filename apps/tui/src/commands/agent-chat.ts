@@ -101,7 +101,8 @@ export class AgentChat {
 export function openAgentChat(
   app: App,
   agentId: string,
-  find: () => SubAgentRun | undefined
+  find: () => SubAgentRun | undefined,
+  stop: (run: SubAgentRun) => void
 ): void {
   const chat = new AgentChat(app, agentId, () => find()?.model.status === "running");
   const prose = new Prose();
@@ -130,7 +131,17 @@ export function openAgentChat(
         const run = find();
         return run ? [paint.muted(agentFacts(run, Date.now())), ""] : [];
       },
-      keys: [{ key: "ctrl+o", label: "open all steps", run: () => folds.toggleAll() }],
+      keys: [
+        { key: "ctrl+o", label: "open all steps", run: () => folds.toggleAll() },
+        {
+          key: "ctrl+d",
+          label: "stop",
+          run: () => {
+            const run = find();
+            if (run) stop(run);
+          }
+        }
+      ],
       end: true,
       steady: true,
       pointer: (event) => (event ? transcript.handleMouse(event) : void transcript.leave())

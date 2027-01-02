@@ -372,6 +372,12 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
       streamingReasoning: string | null;
     };
   };
+  /** The user's stop of one running sub-agent; the answer that started it goes on. */
+  stopSubAgent: {
+    params: { id: string; agentId: string };
+    /** False when it had ended already. */
+    result: { success: boolean };
+  };
   /**
    * Older light-projected messages before the client's current window
    * (`transcriptOlderAvailable`). Store stays full; wire is windowed.

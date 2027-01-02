@@ -126,5 +126,6 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
   fetchTurnDetails: { id: "string", turnId: "string", "agentId?": "string" },
   fetchMessageDetails: { id: "string", messageId: "string", "agentId?": "string" },
   fetchSubAgentChat: { id: "string", agentId: "string" },
+  stopSubAgent: { id: "string", agentId: "string" },
   fetchOlderMessages: { id: "string", beforeOrder: "number", "limit?": "number" }
 };

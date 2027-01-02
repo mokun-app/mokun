@@ -140,7 +140,7 @@ describe("SubAgentAccordionRow opening", () => {
   it("opens the agent in the inspector when it is shown, not in a dialog", () => {
     const open = vi.fn();
     render(
-      <SubAgentInspectorProvider shown open={open}>
+      <SubAgentInspectorProvider shown open={open} stop={vi.fn()}>
         <MessageRows mode="light" chatFontSize={14} messages={[withRecord("completed")]} />
       </SubAgentInspectorProvider>
     );
@@ -152,7 +152,7 @@ describe("SubAgentAccordionRow opening", () => {
   it("falls back to the dialog while the inspector is collapsed", () => {
     const open = vi.fn();
     render(
-      <SubAgentInspectorProvider shown={false} open={open}>
+      <SubAgentInspectorProvider shown={false} open={open} stop={vi.fn()}>
         <MessageRows mode="light" chatFontSize={14} messages={[withRecord("completed")]} />
       </SubAgentInspectorProvider>
     );

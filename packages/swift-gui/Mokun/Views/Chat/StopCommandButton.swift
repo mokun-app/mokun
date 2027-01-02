@@ -11,7 +11,11 @@ struct StopCommandButtons: View {
 
     var body: some View {
         ForEach(Self.stoppable(steps)) { step in
-            StopCommandButton(taskId: step.shellTaskId ?? "", command: step.command)
+            StopButton(
+                label: String(localized: "Stop this command"),
+                failure: String(localized: "The command could not be stopped"),
+                of: step.command
+            ) { try await $0.killInspectorShellTask(step.shellTaskId ?? "") }
         }
     }
 }
@@ -27,7 +31,7 @@ extension View {
         overlayPreferenceValue(StopCommandSlot.self) { slot in
             GeometryReader { row in
                 if let slot {
-                    HStack(spacing: StopCommandButton.spacing) { StopCommandButtons(steps: steps) }
+                    HStack(spacing: StopButton.spacing) { StopCommandButtons(steps: steps) }
                         .position(x: row[slot].midX, y: row[slot].midY)
                 }
             }
@@ -35,11 +39,15 @@ extension View {
     }
 }
 
-/// Stops the one command a running call waits on; the answer goes on without it.
+/// Stops one running command or sub-agent; the answer goes on without it.
 /// The composer's stop square, one size down.
-struct StopCommandButton: View {
-    let taskId: String
-    let command: String?
+struct StopButton: View {
+    let label: String
+    let failure: String
+    /// What it stops, where the row does not show it whole.
+    var of: String?
+    /// False when it could not be stopped.
+    let action: (MokunAPIService) async throws -> Bool
     @Environment(MokunAPIService.self) private var apiService: MokunAPIService?
     @Environment(MokunAppState.self) private var appState: MokunAppState?
     @State private var stopping = false
@@ -55,7 +63,7 @@ struct StopCommandButton: View {
     }
 
     private var help: String {
-        [String(localized: "Stop this command"), command].compactMap { $0 }.joined(separator: "\n")
+        [label, of].compactMap { $0 }.joined(separator: "\n")
     }
 
     var body: some View {
@@ -73,7 +81,7 @@ struct StopCommandButton: View {
         .opacity(stopping ? MokunOpacity.dimmed : 1)
         .onHover { isHovered = $0 }
         .help(help)
-        .accessibilityLabel("Stop this command")
+        .accessibilityLabel(label)
         .transition(.opacity)
     }
 
@@ -81,10 +89,10 @@ struct StopCommandButton: View {
         guard let apiService else { return }
         stopping = true
         Task {
-            let stopped = (try? await apiService.killInspectorShellTask(taskId)) ?? false
+            let stopped = (try? await action(apiService)) ?? false
             guard !stopped else { return }
             stopping = false
-            appState?.showToast(String(localized: "The command could not be stopped"), isError: true)
+            appState?.showToast(failure, isError: true)
         }
     }
 }

@@ -424,6 +424,8 @@ const en = {
     off: "off"
   },
   subAgent: {
+    stop: "Stop this sub-agent",
+    stopFailed: "The sub-agent could not be stopped",
     showSteps: "Show {{name}}'s steps",
     details: "{{name}} details",
     explore: "Explore",
@@ -1068,6 +1070,8 @@ export const chat: SectionCatalogs<typeof en> = {
       off: "aus"
     },
     subAgent: {
+      stop: "Diesen Sub-Agenten stoppen",
+      stopFailed: "Der Sub-Agent ließ sich nicht stoppen",
       showSteps: "Schritte von {{name}} anzeigen",
       details: "Details zu {{name}}",
       explore: "Erkunden",
@@ -1713,6 +1717,8 @@ export const chat: SectionCatalogs<typeof en> = {
       off: "desactivado"
     },
     subAgent: {
+      stop: "Detener este subagente",
+      stopFailed: "No se pudo detener el subagente",
       showSteps: "Mostrar los pasos de {{name}}",
       details: "Detalles de {{name}}",
       explore: "Exploración",
@@ -2367,6 +2373,8 @@ export const chat: SectionCatalogs<typeof en> = {
       off: "désactivé"
     },
     subAgent: {
+      stop: "Arrêter ce sous-agent",
+      stopFailed: "Impossible d’arrêter le sous-agent",
       showSteps: "Afficher les étapes de {{name}}",
       details: "Détails de {{name}}",
       explore: "Exploration",
@@ -3007,6 +3015,8 @@ export const chat: SectionCatalogs<typeof en> = {
       off: "关闭"
     },
     subAgent: {
+      stop: "停止此子智能体",
+      stopFailed: "无法停止该子智能体",
       showSteps: "显示 {{name}} 的步骤",
       details: "{{name}} 详情",
       explore: "探索",
@@ -3633,6 +3643,8 @@ export const chat: SectionCatalogs<typeof en> = {
       off: "オフ"
     },
     subAgent: {
+      stop: "このサブエージェントを停止",
+      stopFailed: "サブエージェントを停止できませんでした",
       showSteps: "{{name}} のステップを表示",
       details: "{{name}} の詳細",
       explore: "探索",
