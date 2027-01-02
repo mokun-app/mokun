@@ -61,7 +61,7 @@ export const TOOL_DISPLAY_TARGETS: Readonly<Record<string, TargetDeclaration>> =
   web_collect: files("url", { list: "urls" }),
   web_monitor: files("url"),
   download_file: files("url"),
-  git: labels("message", "file", { list: "paths" }, "branch", "action"),
+  git: labels("message", "title", "file", { list: "paths" }, "branch"),
   debug_program: labels("program", "module", "expression", "action"),
   read_skill_file: labels("path"),
   read_terminal: labels("terminal"),

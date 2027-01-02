@@ -85,7 +85,7 @@ export function extractToolQuery(
     );
   }
   if (name.startsWith("git_") || name === "git") {
-    keys.push("message", "file", "branch", "action");
+    keys.push("message", "file", "branch");
   }
   if (
     name === "create_document" ||

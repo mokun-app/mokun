@@ -152,6 +152,16 @@ describe("declared target shapes", () => {
     expect(running.subtitle).toBe("lib/x.ts and 1 more");
   });
 
+  it("gives a git call no detail line that only repeats its action", () => {
+    expect(rows("git", { action: "pr_review", operation: "checks" }).completed.subtitle).toBe(
+      undefined
+    );
+    expect(
+      rows("git", { action: "pr_review", operation: "create", title: "Round the fee" }).completed
+        .subtitle
+    ).toBe("Round the fee");
+  });
+
   it("shows a move as source and destination", () => {
     const { completed } = rows("workspace_move", { from: "old/a.ts", to: "new/a.ts" });
     expect(completed.subtitle).toBe("old/a.ts → new/a.ts");
