@@ -7,7 +7,7 @@
  */
 
 import type { RunHandleHost } from "../host-run-state.js";
-import { PLAN_MODE_NOTICE } from "../../../permissions/approval-mode.js";
+import { PLAN_MODE_NOTICE, PLAN_STEPS_NOTICE } from "../../../permissions/approval-mode.js";
 import { TALK_MODE_NOTICE } from "../../../speech/talk/talk-mode-notice.js";
 import { fromProvider, inRequestPreparation } from "../../../provider/openai-error-mapping.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
@@ -49,6 +49,7 @@ import { renderProviderControlBlock } from "../../../provider/history-message-sa
 import { type TurnToolSurface, publishSettledRequest } from "./assemble-request-publish.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { clearRunControl } from "../run-controls.js";
+import { countPendingTodos } from "../../turn/history/todo-tail-reminder.js";
 
 const MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes @provenance derived
 
@@ -164,7 +165,7 @@ export function refreshTurnRunControls(
   host: TurnRunControlsHost,
   loopCtx: Pick<
     LoopTurnContext,
-    "bootstrapRecord" | "responseMode" | "taskHarness" | "workplanScope"
+    "bootstrapRecord" | "output" | "responseMode" | "taskHarness" | "workplanScope"
   >
 ): void {
   if (loopCtx.responseMode === "code") {
@@ -188,6 +189,18 @@ export function refreshTurnRunControls(
       family: "informational_note",
       everyMessage: true
     });
+    const { getTodos, getActiveTodoObligationEpochId } = host.owner;
+    const openSteps = countPendingTodos({
+      ...(getTodos ? { getTodos } : {}),
+      ...(getActiveTodoObligationEpochId ? { getActiveTodoObligationEpochId } : {}),
+      registry: host.registry
+    });
+    if (openSteps > 0 && loopCtx.output.turnCount === 1) {
+      host.setRunControl("plan-steps", PLAN_STEPS_NOTICE, {
+        family: "informational_note",
+        oneShot: true
+      });
+    }
   } else {
     clearRunControl(host, "plan-mode");
   }

@@ -50,6 +50,7 @@ export const HARNESS_NOTICE_HEADS: readonly string[] = [
   "PAGE CHECK",
   "PARALLEL SESSION",
   "PLAN MODE",
+  "PLAN STEPS",
   "POLICY STEER",
   "PROJECT CONTRACTS",
   "PROJECT HOOK",

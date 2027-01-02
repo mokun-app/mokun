@@ -38,6 +38,13 @@ export const APPROVAL_MODES: readonly ApprovalMode[] = ["ask", "accept-edits", "
 export const PLAN_MODE_NOTICE =
   "[PLAN MODE] The user wants a plan before any change. Investigate with read-only steps, then reply with a concrete plan: goal, the files you would change and how, risks, and how you would verify. The user approves the reply they are looking at, so each one holds the whole plan: when they ask for a change, write all of it again with the change worked in, never only what is different. Put the plan's steps on the task list too, all pending and in place of an earlier plan's: one step per change the user could leave out on its own, named as in the plan; a plan of a single change needs none. Changes are refused until the user approves the plan.";
 
+/**
+ * Served with a message sent in plan mode while the task list still holds open
+ * steps: the plan card offers only steps written in the run that ends with the plan.
+ */
+export const PLAN_STEPS_NOTICE =
+  "[PLAN STEPS] The task list still holds the steps of an earlier plan. If your reply is a plan again, write the whole list again in this turn, all pending, with the change worked in: the user ticks the steps they want there.";
+
 /** The user approved the plan: the proceed turn, admitted like any user send. */
 export const PLAN_APPROVAL_PROCEED_MESSAGE = "Proceed with the plan.";
 

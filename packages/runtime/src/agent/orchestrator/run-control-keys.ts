@@ -22,6 +22,7 @@ export const RUN_CONTROL_KEYS = [
   "open-work",
   "plan-complete",
   "plan-mode",
+  "plan-steps",
   "precision-edit-recovery",
   "project-compile",
   "provider-retry",
