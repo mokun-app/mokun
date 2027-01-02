@@ -11,7 +11,7 @@
  * pinned `npm install` dies with `command not found: npm`.
  */
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, type StdioOptions } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -40,11 +40,19 @@ export interface LoginShellEnvDeps {
   execPath?: string;
 }
 
-function defaultExecLoginEnv(zshArgs: string[]): string {
-  return execFileSync("/bin/zsh", zshArgs, {
+/**
+ * In a session of its own: an interactive shell makes itself the foreground group of the terminal it
+ * was started from, and after it ends no Ctrl+C reaches Mokun there. Node hands `detached` through to
+ * a synchronous start as well; its types do not list it. What a profile prints is not ours to show.
+ */
+export function runLoginShell(zshArgs: string[]): string {
+  const options = {
     timeout: LOGIN_SHELL_TIMEOUT_MS,
-    encoding: "utf8"
-  });
+    encoding: "utf8" as const,
+    stdio: ["ignore", "pipe", "ignore"] satisfies StdioOptions,
+    detached: true
+  };
+  return execFileSync("/bin/zsh", zshArgs, options);
 }
 
 /** Parse `env` stdout into a ProcessEnv map. */
@@ -156,7 +164,7 @@ function scorePathEnrichment(
 }
 
 function probeLoginShell(zshArgs: string[], deps: LoginShellEnvDeps): NodeJS.ProcessEnv | null {
-  const execLogin = deps.execLoginEnv ?? defaultExecLoginEnv;
+  const execLogin = deps.execLoginEnv ?? runLoginShell;
   try {
     const parsed = parseEnvOutput(execLogin(zshArgs));
     if (Object.keys(parsed).length < MIN_PLAUSIBLE_VAR_COUNT) return null;

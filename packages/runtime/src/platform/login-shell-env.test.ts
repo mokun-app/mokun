@@ -8,7 +8,8 @@ import {
   mergePathValues,
   parseEnvOutput,
   resetLoginShellEnvCache,
-  resolveLoginShellEnv
+  resolveLoginShellEnv,
+  runLoginShell
 } from "./login-shell-env.js";
 
 describe("isLaunchdBaselinePath", () => {
@@ -131,6 +132,13 @@ describe("discoverUserToolPathPrefixes", () => {
 describe("parseEnvOutput", () => {
   it("parses KEY=VALUE lines", () => {
     expect(parseEnvOutput("A=1\nB=two=three\n")).toEqual({ A: "1", B: "two=three" });
+  });
+});
+
+describe("runLoginShell", () => {
+  it.skipIf(process.platform !== "darwin")("leaves the terminal Mokun runs in alone", () => {
+    const [pid, group] = runLoginShell(["-c", "ps -o pid=,pgid= -p $$; :"]).trim().split(/ +/);
+    expect(group).toBe(pid);
   });
 });
 
