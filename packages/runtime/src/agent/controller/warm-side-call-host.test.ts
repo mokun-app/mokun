@@ -16,6 +16,7 @@ import {
 } from "../loop-scenarios/scripted-gateway.js";
 import { renderRequestView } from "../orchestrator/prefix-reuse.js";
 import { quickEditNotice } from "../../design/design-quick-edit.js";
+import { kvSlotLeaseFor, resetKvSlotLeasesForTests } from "../kv-slot-session-guard.js";
 import { warmSideCallLane } from "./warm-side-call-host.js";
 
 class Gateway {
@@ -59,7 +60,7 @@ function view(request: ScriptedRequest): string {
   });
 }
 
-async function liveChat() {
+async function liveChat(baseUrl = "") {
   const gateway = new Gateway();
   const workspaceRoot = await makeTempDir("mokun-warm-lane-");
   const orchestrator = new AgentOrchestrator({
@@ -79,7 +80,7 @@ async function liveChat() {
   const state = { sessionId: "s-1", generating: false, activeModel: "qwen3.6-35b-a3b" };
   const store = { getState: () => state } as unknown as AgentStore;
   const lane = warmSideCallLane(
-    { gateway: gateway as never, getProviderBaseUrl: () => "" },
+    { gateway: gateway as never, getProviderBaseUrl: () => baseUrl },
     store,
     { currentOrchestrator: orchestrator, activeOrchestrator: () => orchestrator }
   );
@@ -141,6 +142,21 @@ describe("warmSideCallLane", () => {
     const answer = await lane.run({ brief: "BRIEF", replyTokens: 300, coldToo: true });
     expect(answer).toEqual({ ok: true, text: "The page is ready." });
     expect(gateway.requests.at(-1)!.messages).toEqual([{ role: "user", content: "BRIEF" }]);
+  });
+
+  it.each([
+    ["http://127.0.0.1:8123/v1", { ok: false, reason: "endpoint_busy" }],
+    ["https://api.example.com/v1", { ok: true, text: "The page is ready." }]
+  ])("with another chat's turn on %s answers %o", async (baseUrl, expected) => {
+    resetKvSlotLeasesForTests();
+    const { lane } = await liveChat(baseUrl);
+    const ticket = await kvSlotLeaseFor(baseUrl).acquire("s-2");
+    try {
+      expect(await lane.run({ brief: "BRIEF", replyTokens: 300, coldToo: true })).toEqual(expected);
+    } finally {
+      ticket.release();
+      resetKvSlotLeasesForTests();
+    }
   });
 
   it("refuses while a turn runs, and without a live prefix sends nothing", async () => {

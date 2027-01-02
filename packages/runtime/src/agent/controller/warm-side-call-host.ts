@@ -2,14 +2,15 @@
  * When a warm side call may start on a conversation: the controller-side half
  * of `warm-side-call.ts`. A side call appended to the live prefix needs the
  * server's slot, so it never starts while this chat runs a turn or while
- * another chat has a submit open on the same endpoint (one local slot: the
+ * another chat has a submit open on the same self-hosted server (one slot: the
  * call would queue behind the turn and evict its KV state); the caller then
- * takes the path it has without a side call.
+ * takes the path it has without a side call. A hosted API has no such slot.
  */
 
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
 import type { AgentStore } from "../store/agent-store.js";
+import { isSelfHostedProviderUrl } from "../../models/provider-url-utils.js";
 import { kvSlotLeaseFor } from "../kv-slot-session-guard.js";
 import {
   runWarmSideCall,
@@ -32,7 +33,8 @@ export function warmSideCallRefusal(
   const state = store.getState();
   if (state.generating) return "turn_running";
   const baseUrl = deps.getProviderBaseUrl?.()?.trim();
-  return baseUrl && kvSlotLeaseFor(baseUrl).busyOtherThan(state.sessionId) ? "endpoint_busy" : null;
+  if (!baseUrl || !isSelfHostedProviderUrl(baseUrl)) return null;
+  return kvSlotLeaseFor(baseUrl).busyOtherThan(state.sessionId) ? "endpoint_busy" : null;
 }
 
 export interface WarmSideCallLane {

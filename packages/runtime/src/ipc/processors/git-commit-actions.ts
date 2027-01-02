@@ -14,6 +14,7 @@ import {
   gitCommitNotice,
   loadGitCommitFiles
 } from "../workspace-git-commit.js";
+import { logRuntimeEvent } from "../../utils/runtime-log.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { asRecordOrEmpty } from "../../utils/unknown-record.js";
 
@@ -73,7 +74,10 @@ async function writtenMessage(
   const answer = await deps.agentController
     .warmSideCallLane()
     .run({ brief, replyTokens: COMMIT_MESSAGE_REPLY_TOKENS, coldToo: true }, signal);
-  if (!answer.ok) return { success: false, reason: answer.reason };
+  if (!answer.ok) {
+    logRuntimeEvent("git", "no commit message drafted", { reason: answer.reason });
+    return { success: false, reason: answer.reason };
+  }
   const message = commitMessageFromReply(answer.text);
   return message ? { success: true, message } : { success: false, reason: "empty" };
 }
